@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -648,9 +650,52 @@ class _MensagemErro extends StatelessWidget {
   }
 }
 
-/// "O Darcy está pensando…" com spinner discreto.
-class _PensandoIndicator extends StatelessWidget {
+/// Etapas de espera exibidas conforme o tempo passa: (segundos, texto).
+///
+/// O backend não expõe streaming para `POST /chat/send` (o único SSE que
+/// existe, `/assistente/analyze-sabia-stream`, é de outro fluxo — análise de
+/// interesse sem autenticação nem histórico). As etapas aqui são estimadas
+/// pelo tempo decorrido, só para a espera de até 90s não parecer travada.
+const List<(int, String)> _etapasDeEspera = [
+  (0, 'O Darcy está pensando…'),
+  (6, 'Consultando seus dados…'),
+  (18, 'Cruzando matérias e turmas…'),
+  (40, 'Escrevendo a resposta — pode levar mais de um minuto…'),
+];
+
+/// Spinner + etapa de espera que avança sozinha com o tempo.
+class _PensandoIndicator extends StatefulWidget {
   const _PensandoIndicator();
+
+  @override
+  State<_PensandoIndicator> createState() => _PensandoIndicatorState();
+}
+
+class _PensandoIndicatorState extends State<_PensandoIndicator> {
+  Timer? _timer;
+  int _segundos = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _timer = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (mounted) setState(() => _segundos++);
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  String get _texto {
+    var texto = _etapasDeEspera.first.$2;
+    for (final (inicio, etapa) in _etapasDeEspera) {
+      if (_segundos >= inicio) texto = etapa;
+    }
+    return texto;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -675,9 +720,17 @@ class _PensandoIndicator extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 10),
-            Text(
-              'O Darcy está pensando…',
-              style: Theme.of(context).textTheme.bodySmall,
+            // Flexible: a etapa mais longa precisa quebrar linha em telas
+            // estreitas em vez de estourar o Row.
+            Flexible(
+              child: AnimatedSwitcher(
+                duration: const Duration(milliseconds: 250),
+                child: Text(
+                  _texto,
+                  key: ValueKey(_texto),
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+              ),
             ),
           ],
         ),

@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <radialGradient id="bgGrad" cx="50%" cy="40%" r="74%">
+      <stop offset="0%"   stop-color="#6320C9"/>
+      <stop offset="42%"  stop-color="#46109E"/>
+      <stop offset="100%" stop-color="#25055A"/>
+    </radialGradient>
+    <radialGradient id="bgVignette" cx="50%" cy="50%" r="50%">
+      <stop offset="58%"  stop-color="#000000" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#0F0028" stop-opacity="0.6"/>
+    </radialGradient>
+    <filter id="glowFar"   x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="38"/></filter>
+    <filter id="glowMid"   x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="15"/></filter>
+    <filter id="glowNear"  x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="4"/></filter>
+    <filter id="glowTight" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="1.6"/></filter>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#bgGrad)"/>
+  <rect width="1024" height="1024" fill="url(#bgVignette)"/>
+  <g transform="rotate(-1.4 512 512)">
+    <g filter="url(#glowFar)">
+      <g opacity="0.85" transform="translate(185.27 407.30) scale(0.79594)">
+        <path d="M 0 250 Q -5 126 6 0" fill="none" stroke="#5F12C6" stroke-width="86.0" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+        <path d="M 8 10 Q 76 126 142 240" fill="none" stroke="#5F12C6" stroke-width="86.0" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+        <path d="M 146 250 Q 153 126 148 0" fill="none" stroke="#5F12C6" stroke-width="86.0" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+        <path d="M 245 0 Q 237 126 242 250" fill="none" stroke="#5F12C6" stroke-width="86.0" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+        <path d="M 243 5 Q 304 -4 367 2" fill="none" stroke="#5F12C6" stroke-width="86.0" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+        <path d="M 242 128 Q 293 121 346 125" fill="none" stroke="#5F12C6" stroke-width="86.0" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+        <path d="M 462 0 Q 455 124 460 245" fill="none" stroke="#5F12C6" stroke-width="86.0" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+        <path d="M 459 249 Q 519 242 579 247" fill="none" stroke="#5F12C6" stroke-width="86.0" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+        <path d="M 672 2 Q 749 126 824 252" fill="none" stroke="#5F12C6" stroke-width="86.0" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+        <path d="M 826 0 Q 749 126 673 251" fill="none" stroke="#5F12C6" stroke-width="86.0" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+      </g>
+      <g opacity="0.9"><circle cx="258" cy="300" r="16.50" fill="#8A2BE8"/>
+      <circle cx="800" cy="330" r="13.80" fill="#8A2BE8"/>
+      <circle cx="158" cy="720" r="15.00" fill="#8A2BE8"/>
+      <circle cx="872" cy="700" r="18.00" fill="#8A2BE8"/>
+      <circle cx="512" cy="258" r="11.40" fill="#8A2BE8"/>
+      <circle cx="628" cy="768" r="12.60" fill="#8A2BE8"/></g>
+    </g>
+    <g filter="url(#glowMid)">
+      <g opacity="0.95" transform="translate(185.27 407.30) scale(0.79594)">
+        <path d="M 0 250 Q -5 126 6 0" fill="none" stroke="#8A2BE8" stroke-width="74.0" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+        <path d="M 8 10 Q 76 126 142 240" fill="none" stroke="#8A2BE8" stroke-width="74.0" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+        <path d="M 146 250 Q 153 126 148 0" fill="none" stroke="#8A2BE8" stroke-width="74.0" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+        <path d="M 245 0 Q 237 126 242 250" fill="none" stroke="#8A2BE8" stroke-width="74.0" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+        <path d="M 243 5 Q 304 -4 367 2" fill="none" stroke="#8A2BE8" stroke-width="74.0" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+        <path d="M 242 128 Q 293 121 346 125" fill="none" stroke="#8A2BE8" stroke-width="74.0" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+        <path d="M 462 0 Q 455 124 460 245" fill="none" stroke="#8A2BE8" stroke-width="74.0" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+        <path d="M 459 249 Q 519 242 579 247" fill="none" stroke="#8A2BE8" stroke-width="74.0" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+        <path d="M 672 2 Q 749 126 824 252" fill="none" stroke="#8A2BE8" stroke-width="74.0" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+        <path d="M 826 0 Q 749 126 673 251" fill="none" stroke="#8A2BE8" stroke-width="74.0" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+      </g>
+      <g opacity="0.9"><circle cx="258" cy="300" r="12.10" fill="#B26BFF"/>
+      <circle cx="800" cy="330" r="10.12" fill="#B26BFF"/>
+      <circle cx="158" cy="720" r="11.00" fill="#B26BFF"/>
+      <circle cx="872" cy="700" r="13.20" fill="#B26BFF"/>
+      <circle cx="512" cy="258" r="8.36" fill="#B26BFF"/>
+      <circle cx="628" cy="768" r="9.24" fill="#B26BFF"/></g>
+    </g>
+    <g filter="url(#glowNear)">
+      <g opacity="1" transform="translate(185.27 407.30) scale(0.79594)">
+        <path d="M 0 250 Q -5 126 6 0" fill="none" stroke="#B26BFF" stroke-width="67.0" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+        <path d="M 8 10 Q 76 126 142 240" fill="none" stroke="#B26BFF" stroke-width="67.0" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+        <path d="M 146 250 Q 153 126 148 0" fill="none" stroke="#B26BFF" stroke-width="67.0" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+        <path d="M 245 0 Q 237 126 242 250" fill="none" stroke="#B26BFF" stroke-width="67.0" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+        <path d="M 243 5 Q 304 -4 367 2" fill="none" stroke="#B26BFF" stroke-width="67.0" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+        <path d="M 242 128 Q 293 121 346 125" fill="none" stroke="#B26BFF" stroke-width="67.0" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+        <path d="M 462 0 Q 455 124 460 245" fill="none" stroke="#B26BFF" stroke-width="67.0" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+        <path d="M 459 249 Q 519 242 579 247" fill="none" stroke="#B26BFF" stroke-width="67.0" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+        <path d="M 672 2 Q 749 126 824 252" fill="none" stroke="#B26BFF" stroke-width="67.0" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+        <path d="M 826 0 Q 749 126 673 251" fill="none" stroke="#B26BFF" stroke-width="67.0" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+      </g>
+      <g opacity="1.0"><circle cx="258" cy="300" r="8.80" fill="#EAD6FF"/>
+      <circle cx="800" cy="330" r="7.36" fill="#EAD6FF"/>
+      <circle cx="158" cy="720" r="8.00" fill="#EAD6FF"/>
+      <circle cx="872" cy="700" r="9.60" fill="#EAD6FF"/>
+      <circle cx="512" cy="258" r="6.08" fill="#EAD6FF"/>
+      <circle cx="628" cy="768" r="6.72" fill="#EAD6FF"/></g>
+    </g>
+    <g filter="url(#glowTight)">
+      <g opacity="1" transform="translate(185.27 407.30) scale(0.79594)">
+        <path d="M 0 250 Q -5 126 6 0" fill="none" stroke="#EAD6FF" stroke-width="60.0" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+        <path d="M 8 10 Q 76 126 142 240" fill="none" stroke="#EAD6FF" stroke-width="60.0" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+        <path d="M 146 250 Q 153 126 148 0" fill="none" stroke="#EAD6FF" stroke-width="60.0" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+        <path d="M 245 0 Q 237 126 242 250" fill="none" stroke="#EAD6FF" stroke-width="60.0" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+        <path d="M 243 5 Q 304 -4 367 2" fill="none" stroke="#EAD6FF" stroke-width="60.0" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+        <path d="M 242 128 Q 293 121 346 125" fill="none" stroke="#EAD6FF" stroke-width="60.0" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+        <path d="M 462 0 Q 455 124 460 245" fill="none" stroke="#EAD6FF" stroke-width="60.0" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+        <path d="M 459 249 Q 519 242 579 247" fill="none" stroke="#EAD6FF" stroke-width="60.0" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+        <path d="M 672 2 Q 749 126 824 252" fill="none" stroke="#EAD6FF" stroke-width="60.0" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+        <path d="M 826 0 Q 749 126 673 251" fill="none" stroke="#EAD6FF" stroke-width="60.0" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+      </g>
+    </g>
+    <g>
+      <g opacity="1" transform="translate(185.27 407.30) scale(0.79594)">
+        <path d="M 0 250 Q -5 126 6 0" fill="none" stroke="#FFFFFF" stroke-width="56.0" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+        <path d="M 8 10 Q 76 126 142 240" fill="none" stroke="#FFFFFF" stroke-width="56.0" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+        <path d="M 146 250 Q 153 126 148 0" fill="none" stroke="#FFFFFF" stroke-width="56.0" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+        <path d="M 245 0 Q 237 126 242 250" fill="none" stroke="#FFFFFF" stroke-width="56.0" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+        <path d="M 243 5 Q 304 -4 367 2" fill="none" stroke="#FFFFFF" stroke-width="56.0" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+        <path d="M 242 128 Q 293 121 346 125" fill="none" stroke="#FFFFFF" stroke-width="56.0" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+        <path d="M 462 0 Q 455 124 460 245" fill="none" stroke="#FFFFFF" stroke-width="56.0" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+        <path d="M 459 249 Q 519 242 579 247" fill="none" stroke="#FFFFFF" stroke-width="56.0" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+        <path d="M 672 2 Q 749 126 824 252" fill="none" stroke="#FFFFFF" stroke-width="56.0" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+        <path d="M 826 0 Q 749 126 673 251" fill="none" stroke="#FFFFFF" stroke-width="56.0" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+      </g>
+      <g opacity="1.0"><circle cx="258" cy="300" r="5.50" fill="#FFFFFF"/>
+      <circle cx="800" cy="330" r="4.60" fill="#FFFFFF"/>
+      <circle cx="158" cy="720" r="5.00" fill="#FFFFFF"/>
+      <circle cx="872" cy="700" r="6.00" fill="#FFFFFF"/>
+      <circle cx="512" cy="258" r="3.80" fill="#FFFFFF"/>
+      <circle cx="628" cy="768" r="4.20" fill="#FFFFFF"/></g>
+    </g>
+  </g>
+</svg>

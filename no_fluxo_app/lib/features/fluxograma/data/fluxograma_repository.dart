@@ -312,3 +312,36 @@ class FluxogramaRepository {
 final fluxogramaRepositoryProvider = Provider<FluxogramaRepository>(
   (ref) => FluxogramaRepository(),
 );
+
+/// Acesso ao fluxograma SALVO do aluno em `dados_users` — classe separada do
+/// [FluxogramaRepository] de propósito: fakes de teste implementam aquela
+/// interface inteira, e a edição manual de status só precisa desta leitura.
+class FluxogramaSalvoRepository {
+  FluxogramaSalvoRepository({SupabaseClient? client})
+    : _clientOverride = client;
+
+  final SupabaseClient? _clientOverride;
+
+  SupabaseClient get _client => _clientOverride ?? SupabaseService.client;
+
+  /// JSON CRU salvo em `dados_users.fluxograma_atual` (a coluna é TEXT com
+  /// JSON). Null quando o usuário ainda não tem fluxograma salvo.
+  ///
+  /// Usado pela edição manual de status: editar o cru (em vez de reserializar
+  /// o model parseado) preserva chaves que o model não conhece
+  /// (`equivalencias_pdf`, campos futuros do site).
+  Future<Map<String, dynamic>?> buscarFluxogramaSalvoJson(int idUser) async {
+    final row = await _client
+        .from('dados_users')
+        .select('fluxograma_atual')
+        .eq('id_user', idUser)
+        .maybeSingle();
+    if (row == null) return null;
+    return decodeJsonMap(row['fluxograma_atual']);
+  }
+}
+
+/// Repositório do fluxograma salvo (override em testes com um fake).
+final fluxogramaSalvoRepositoryProvider = Provider<FluxogramaSalvoRepository>(
+  (ref) => FluxogramaSalvoRepository(),
+);

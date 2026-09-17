@@ -9,6 +9,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/horario_slots.dart';
 import '../data/turmas_providers.dart';
 import '../domain/turmas_logic.dart';
+import 'detalhes_materia_section.dart';
 import 'minhas_assinaturas_section.dart';
 import '../../../core/widgets/vagas_badge.dart';
 
@@ -212,8 +213,9 @@ class _TurmasScreenState extends ConsumerState<TurmasScreen> {
   }
 }
 
-/// Detalhe de uma matéria: botão de seguir a matéria inteira + lista de
-/// turmas ofertadas no período atual.
+/// Detalhe de uma matéria: botão de seguir a matéria inteira, lista de
+/// turmas ofertadas no período atual e, ao final, pré-requisitos e
+/// equivalências (como na busca de disciplinas do site).
 class _TurmasDaMateriaView extends ConsumerWidget {
   final MateriaModel materia;
   final VoidCallback onVoltar;
@@ -292,6 +294,10 @@ class _TurmasDaMateriaView extends ConsumerWidget {
             );
           },
         ),
+        // Pré-requisitos e equivalências ficam depois da oferta: a pergunta
+        // principal desta tela é "tem vaga?", o resto é apoio.
+        const SizedBox(height: 20),
+        DetalhesMateriaSection(codigoMateria: materia.codigoMateria),
       ],
     );
   }

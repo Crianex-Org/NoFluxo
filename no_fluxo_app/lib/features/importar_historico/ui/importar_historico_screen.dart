@@ -325,14 +325,18 @@ class _Cartao extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        border: Border.all(color: AppColors.border),
+    // Material (e não Container+BoxDecoration): o painel de seleção de curso
+    // renderiza ListTiles, que pintam fundo/ink no Material ancestral mais
+    // próximo — com um DecoratedBox colorido no meio, o framework dispara a
+    // assertion "ListTile background color or ink splashes may be invisible"
+    // e derruba os testes de widget.
+    return Material(
+      color: AppColors.surface,
+      shape: RoundedRectangleBorder(
+        side: const BorderSide(color: AppColors.border),
         borderRadius: BorderRadius.circular(20),
       ),
-      child: child,
+      child: Padding(padding: const EdgeInsets.all(20), child: child),
     );
   }
 }

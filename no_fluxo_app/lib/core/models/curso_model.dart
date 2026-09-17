@@ -51,6 +51,59 @@ class PreRequisitoModel {
       expressaoLogica != null ||
       (expressaoOriginal?.trim().isNotEmpty ?? false);
 
+  /// Código de disciplina (ex.: MAT0026) solto no meio de texto/expressão.
+  static final RegExp _codigoRegex = RegExp(r'[A-Za-z]{2,}\d{3,}');
+
+  /// Todos os códigos citados por esta linha, normalizados e sem repetição:
+  /// o join antigo (`codigo_materia_requisito`) e os extraídos da expressão
+  /// (jsonb E/OU e texto SIGAA). É o que vira aresta no grafo de
+  /// pré-requisitos (roadmap, conexões, dependentes) — sem isso, linhas só
+  /// com expressão bloqueiam o status mas "não existem" na visualização.
+  ///
+  /// Nota: numa expressão "OU" basta um dos códigos; a aresta é
+  /// visualização, a avaliação real continua no resolver de status.
+  List<String> get codigosRequisito {
+    final vistos = <String>{};
+    final saida = <String>[];
+
+    void coletarTexto(String texto) {
+      for (final ocorrencia in _codigoRegex.allMatches(texto.toUpperCase())) {
+        final codigo = ocorrencia.group(0)!;
+        if (vistos.add(codigo)) saida.add(codigo);
+      }
+    }
+
+    void coletar(dynamic no) {
+      if (no == null) return;
+      if (no is String) {
+        coletarTexto(no);
+        return;
+      }
+      if (no is List) {
+        no.forEach(coletar);
+        return;
+      }
+      if (no is Map) {
+        final condicoes = no['condicoes'];
+        if (condicoes is List) {
+          condicoes.forEach(coletar);
+          return;
+        }
+        final materias = no['materias'];
+        if (materias is List) {
+          for (final materia in materias) {
+            coletarTexto(materia?.toString() ?? '');
+          }
+        }
+      }
+    }
+
+    coletarTexto(codigoMateriaRequisito);
+    coletar(expressaoLogica);
+    coletarTexto(expressaoOriginal ?? '');
+    return saida;
+  }
+
   /// Normaliza o valor cru de `expressao_logica` (o Supabase pode devolver o
   /// jsonb já decodificado ou como String JSON). Retorna Map/List/String ou
   /// null quando não há expressão utilizável.
@@ -206,7 +259,8 @@ class CursoModel {
     }
 
     final materiaPorCodigo = <String, MateriaModel>{
-      for (final materia in materias) materia.codigoMateria: materia,
+      for (final materia in materias)
+        materia.codigoMateria.trim().toUpperCase(): materia,
     };
     final materiaPorId = <int, MateriaModel>{
       for (final materia in materias) materia.idMateria: materia,
@@ -215,28 +269,43 @@ class CursoModel {
     for (final preReq in preRequisitos) {
       // Defensivo: id fora da matriz é ignorado (o legado estourava aqui).
       final alvo = materiaPorId[preReq.idMateria];
-      final prereq = materiaPorCodigo[preReq.codigoMateriaRequisito];
-      if (alvo != null && prereq != null) {
-        alvo.preRequisitos.add(prereq);
+      if (alvo == null) continue;
+      // Códigos do join antigo E da expressão — requisito só de expressão
+      // também vira aresta (o resolver já o considerava; a UI não).
+      for (final codigo in preReq.codigosRequisito) {
+        final prereq = materiaPorCodigo[codigo];
+        if (prereq == null || identical(prereq, alvo)) continue;
+        if (!alvo.preRequisitos.contains(prereq)) {
+          alvo.preRequisitos.add(prereq);
+        }
       }
     }
   }
 
-  /// Pré-requisitos diretos de uma matéria (sem os indiretos).
+  /// Pré-requisitos diretos de uma matéria (sem os indiretos), incluindo os
+  /// citados só na expressão lógica/texto do SIGAA.
   List<MateriaModel> getDirectPrerequisites(String materiaCode) {
     final materiaPorCodigo = <String, MateriaModel>{
-      for (final materia in materias) materia.codigoMateria: materia,
+      for (final materia in materias)
+        materia.codigoMateria.trim().toUpperCase(): materia,
     };
     final materiaPorId = <int, MateriaModel>{
       for (final materia in materias) materia.idMateria: materia,
     };
+    final codigoAlvo = materiaCode.trim().toUpperCase();
 
     final directPrereqs = <MateriaModel>[];
     for (final preReq in preRequisitos) {
       final alvo = materiaPorId[preReq.idMateria];
-      if (alvo == null || alvo.codigoMateria != materiaCode) continue;
-      final prereq = materiaPorCodigo[preReq.codigoMateriaRequisito];
-      if (prereq != null) directPrereqs.add(prereq);
+      if (alvo == null ||
+          alvo.codigoMateria.trim().toUpperCase() != codigoAlvo) {
+        continue;
+      }
+      for (final codigo in preReq.codigosRequisito) {
+        final prereq = materiaPorCodigo[codigo];
+        if (prereq == null || identical(prereq, alvo)) continue;
+        if (!directPrereqs.contains(prereq)) directPrereqs.add(prereq);
+      }
     }
     return directPrereqs;
   }

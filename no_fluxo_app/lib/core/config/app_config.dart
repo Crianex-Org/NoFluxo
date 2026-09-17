@@ -15,11 +15,14 @@ class AppConfig {
     defaultValue: 'https://lijmhbstgdinsukovyfl.supabase.co',
   );
 
-  /// Chave anônima (pública) do Supabase.
+  /// Chave pública (publishable) do Supabase.
+  ///
+  /// Formato novo `sb_publishable_...` — as legacy API keys (JWT `anon`/
+  /// `service_role`) foram desabilitadas no projeto em 2026-09-04 e não
+  /// funcionam mais.
   static const String supabaseAnonKey = String.fromEnvironment(
     'SUPABASE_ANON_KEY',
-    defaultValue:
-        'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imxpam1oYnN0Z2RpbnN1a292eWZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDc4MzkzNzMsImV4cCI6MjA2MzQxNTM3M30.A0bqhbEOn1SdDa5s6d9xFKHXgwpDZOA-1QJpfftFoco',
+    defaultValue: 'sb_publishable_ACojo7j__XFR-PtxRwmBDQ_FsG7Jouy',
   );
 
   /// URL base da API Express (backend do assistente/planejamento).

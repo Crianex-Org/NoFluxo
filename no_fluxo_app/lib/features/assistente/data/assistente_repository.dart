@@ -4,6 +4,14 @@
 /// Supabase no header e body `{message, curriculoCompleto?}` → `{reply}`.
 /// O histórico da conversa vive NO SERVIDOR (sessão keyed pelo token) — o
 /// app manda só a mensagem nova, nunca o histórico.
+///
+/// Streaming: avaliado e descartado por ora. O único SSE do backend
+/// (`POST /assistente/analyze-sabia-stream`) é de OUTRO fluxo — análise de
+/// interesse por matéria, sem autenticação, sem SupabaseSession (não
+/// persiste histórico) e com resposta em outro formato (ranking de
+/// disciplinas, não o reply com marcadores). Adotá-lo aqui quebraria o
+/// diferencial do app. Se um dia existir um `/chat/send-stream` (SSE
+/// autenticado sobre o orquestrador + sessão), aí sim migrar este POST.
 library;
 
 import 'dart:async';

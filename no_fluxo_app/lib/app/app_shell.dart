@@ -4,7 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../core/dev/dev_panel.dart';
-import '../core/theme/app_colors.dart';
 import '../features/notificacoes/providers/notificacoes_provider.dart';
 
 /// Shell com bottom navigation de 5 abas (IndexedStack preserva o estado de
@@ -33,7 +32,9 @@ class AppShell extends ConsumerWidget {
                       icon: Icon(
                         Icons.bug_report_outlined,
                         size: 18,
-                        color: AppColors.mutedForeground.withValues(alpha: 0.6),
+                        color: Theme.of(
+                          context,
+                        ).colorScheme.onSurfaceVariant.withValues(alpha: 0.6),
                       ),
                       onPressed: () => mostrarDevLogs(context),
                     ),

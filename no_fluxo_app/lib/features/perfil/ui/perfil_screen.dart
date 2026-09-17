@@ -8,12 +8,14 @@ import '../../../core/config/release.dart';
 import '../../../core/models/user_model.dart';
 import '../../../core/services/auth_service.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/theme_mode_provider.dart';
 import '../../suporte/ui/suporte_screen.dart';
 import '../data/perfil_repository.dart';
 import '../domain/progresso_calculator.dart';
+import 'carga_horaria_dashboard.dart';
 import 'novidades_dialog.dart';
 
-/// Tela de Perfil (mobile-first, dark).
+/// Tela de Perfil (mobile-first).
 ///
 /// Logado: header com avatar/curso, cards de progresso por natureza, IRA,
 /// semestre, contagens de matérias, card de estado do histórico (importar /
@@ -144,6 +146,7 @@ class _PerfilLogadoViewState extends ConsumerState<PerfilLogadoView> {
         const SizedBox(height: 20),
         CardHistorico(dados: dados),
         const SizedBox(height: 20),
+        const _SecaoPreferencias(),
         const _SecaoConta(),
         const SizedBox(height: 24),
         const _Rodape(),
@@ -286,6 +289,11 @@ class _SecaoProgresso extends StatelessWidget {
             ),
           ],
         ),
+        // Sem CH total exigida o dashboard não renderiza — evita gap duplo.
+        if (progresso.total.temExigencia) ...[
+          const SizedBox(height: 12),
+          CargaHorariaDashboardCard(progresso: progresso),
+        ],
         const SizedBox(height: 12),
         _CardMaterias(contagem: progresso.contagem),
       ],
@@ -639,8 +647,113 @@ class _CardMensagem extends StatelessWidget {
   }
 }
 
-/// Seção de conta: suporte, novidades e sair. Só aparece para usuário logado
-/// (a view de visitante não a renderiza).
+/// Páginas legais do site — o app não tem versão nativa delas.
+final Uri _kUrlTermos = Uri.parse('${AppConfig.siteUrl}/termos');
+final Uri _kUrlPrivacidade = Uri.parse('${AppConfig.siteUrl}/privacidade');
+
+/// Abre uma página do site no navegador. Erro vira aviso discreto (SnackBar).
+Future<void> _abrirPaginaDoSite(BuildContext context, Uri url) async {
+  try {
+    await launchUrl(url, mode: LaunchMode.externalApplication);
+  } catch (e) {
+    debugPrint('Não foi possível abrir $url: $e');
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Não foi possível abrir a página.')),
+      );
+    }
+  }
+}
+
+/// Seção "Preferências" do perfil. Hoje só o tema; novos itens entram no
+/// mesmo Card separados por Divider.
+class _SecaoPreferencias extends StatelessWidget {
+  const _SecaoPreferencias();
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(left: 4, bottom: 8),
+          child: Text(
+            'Preferências',
+            style: Theme.of(context).textTheme.titleSmall,
+          ),
+        ),
+        const Card(child: Column(children: [_SeletorTema()])),
+        const SizedBox(height: 20),
+      ],
+    );
+  }
+}
+
+/// Seletor de tema do app (claro/escuro/sistema), persistido no aparelho via
+/// [themeModeProvider] — mesma semântica do seletor do site.
+///
+/// "Claro" e "Sistema" ficam DESABILITADOS até a migração das telas que ainda
+/// usam a paleta dark hardcoded ([AppColors]) — com elas ativas, texto claro
+/// cai sobre fundo claro (Perfil, Turmas, login...) e o app fica ilegível.
+/// Reabilitar junto com a troca do padrão para ThemeMode.system (ver
+/// comentário em theme_mode_provider.dart).
+class _SeletorTema extends ConsumerWidget {
+  const _SeletorTema();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final modo = ref.watch(themeModeProvider);
+    final tema = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(
+                Icons.brightness_6_outlined,
+                color: tema.colorScheme.tertiary,
+              ),
+              const SizedBox(width: 16),
+              Text('Tema', style: tema.textTheme.bodyLarge),
+            ],
+          ),
+          const SizedBox(height: 12),
+          SegmentedButton<ThemeMode>(
+            segments: const [
+              ButtonSegment(
+                value: ThemeMode.light,
+                label: Text('Claro'),
+                enabled: false,
+              ),
+              ButtonSegment(value: ThemeMode.dark, label: Text('Escuro')),
+              ButtonSegment(
+                value: ThemeMode.system,
+                label: Text('Sistema'),
+                enabled: false,
+              ),
+            ],
+            selected: {modo},
+            showSelectedIcon: false,
+            onSelectionChanged: (selecao) =>
+                ref.read(themeModeProvider.notifier).definir(selecao.first),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            'Tema claro em breve — algumas telas ainda estão em migração.',
+            style: tema.textTheme.bodySmall?.copyWith(
+              color: AppColors.mutedForeground,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Seção de conta: suporte, novidades, termos/privacidade e sair. Só aparece
+/// para usuário logado (a view de visitante não a renderiza).
 class _SecaoConta extends ConsumerWidget {
   const _SecaoConta();
 
@@ -674,6 +787,26 @@ class _SecaoConta extends ConsumerWidget {
                 // Reabre o dialog manualmente (fora da regra do "1x por
                 // release").
                 onTap: () => mostrarNovidades(context),
+              ),
+              const Divider(height: 1, indent: 16, endIndent: 16),
+              ListTile(
+                leading: const Icon(
+                  Icons.description_outlined,
+                  color: AppColors.accent,
+                ),
+                title: const Text('Termos de Uso'),
+                trailing: const Icon(Icons.open_in_new, size: 18),
+                onTap: () => _abrirPaginaDoSite(context, _kUrlTermos),
+              ),
+              const Divider(height: 1, indent: 16, endIndent: 16),
+              ListTile(
+                leading: const Icon(
+                  Icons.privacy_tip_outlined,
+                  color: AppColors.accent,
+                ),
+                title: const Text('Política de Privacidade'),
+                trailing: const Icon(Icons.open_in_new, size: 18),
+                onTap: () => _abrirPaginaDoSite(context, _kUrlPrivacidade),
               ),
             ],
           ),

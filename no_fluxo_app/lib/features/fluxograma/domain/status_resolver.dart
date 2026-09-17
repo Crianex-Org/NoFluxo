@@ -77,6 +77,19 @@ class ResultadoStatus {
   /// [StatusMateria.naoIniciada].
   StatusMateria statusDe(String codigoMateria) =>
       _porCodigo[_norm(codigoMateria)] ?? StatusMateria.naoIniciada;
+
+  /// Como [statusDe], mas cobrindo também matérias FORA da matriz (coluna
+  /// "Módulo livre"): quando o mapa da matriz não conhece o código, cai nos
+  /// conjuntos do histórico. Usada pelos cards E pelo sheet de detalhes —
+  /// os dois precisam concordar no status exibido.
+  StatusMateria statusComHistorico(String codigoMateria) {
+    final status = statusDe(codigoMateria);
+    if (status != StatusMateria.naoIniciada) return status;
+    final codigo = _norm(codigoMateria);
+    if (codigosConcluidos.contains(codigo)) return StatusMateria.concluida;
+    if (codigosEmCurso.contains(codigo)) return StatusMateria.emCurso;
+    return status;
+  }
 }
 
 String _norm(String codigo) => codigo.trim().toUpperCase();

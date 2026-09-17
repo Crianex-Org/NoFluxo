@@ -12,6 +12,10 @@ class MateriaModel {
 
   /// Semestre sugerido na matriz (0 = optativa/fora da grade sugerida).
   int nivel;
+
+  /// Natureza na matriz (`materias_por_curso.tipo_natureza`):
+  /// 1 = optativa, 0 = obrigatória; null quando a linha não informa.
+  int? tipoNatureza;
   int creditos;
   String? status;
   String? mencao;
@@ -29,6 +33,7 @@ class MateriaModel {
     required this.nomeMateria,
     required this.codigoMateria,
     required this.nivel,
+    this.tipoNatureza,
     required this.creditos,
     this.status,
     this.mencao,
@@ -48,7 +53,18 @@ class MateriaModel {
       codigoMateria: parseStringOr(dados['codigo_materia']),
       creditos: cargaHoraria ~/ 15,
       nivel: parseIntOr(json['nivel']),
+      tipoNatureza: parseIntOrNull(
+        json['tipo_natureza'] ?? dados['tipo_natureza'],
+      ),
     );
+  }
+
+  /// Optativa na matriz — mesma regra do site (`isOptativa` em materia.ts):
+  /// `tipo_natureza` decide; sem ele, cai no legado `nivel == 0`.
+  bool get isOptativa {
+    if (tipoNatureza == 1) return true;
+    if (tipoNatureza == 0) return false;
+    return nivel == 0;
   }
 
   /// Códigos dos pré-requisitos diretos.

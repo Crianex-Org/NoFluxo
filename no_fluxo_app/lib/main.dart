@@ -10,6 +10,7 @@ import 'core/dev/dev_log.dart';
 import 'core/services/auth_service.dart';
 import 'core/services/push_service.dart';
 import 'core/theme/app_theme.dart';
+import 'core/theme/theme_mode_provider.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -35,7 +36,17 @@ Future<void> main() async {
   // Brasília independentemente do fuso do aparelho.
   tz.initializeTimeZones();
 
-  runApp(const ProviderScope(child: NoFluxoApp()));
+  // Tema salvo é lido antes do runApp: o primeiro frame já sai no modo certo.
+  final temaInicial = await carregarThemeModeSalvo();
+
+  runApp(
+    ProviderScope(
+      overrides: [
+        themeModeProvider.overrideWith(() => ThemeModeNotifier(temaInicial)),
+      ],
+      child: const NoFluxoApp(),
+    ),
+  );
 }
 
 class NoFluxoApp extends ConsumerWidget {
@@ -61,7 +72,9 @@ class NoFluxoApp extends ConsumerWidget {
     return MaterialApp.router(
       title: 'NoFluxo UnB',
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.dark(),
+      theme: AppTheme.light(),
+      darkTheme: AppTheme.dark(),
+      themeMode: ref.watch(themeModeProvider),
       routerConfig: router,
     );
   }

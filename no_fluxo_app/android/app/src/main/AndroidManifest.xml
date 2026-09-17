@@ -3,7 +3,7 @@
          (pedida em runtime pelo firebase_messaging via requestPermission). -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <application
-        android:label="no_fluxo_app"
+        android:label="NoFluxo"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

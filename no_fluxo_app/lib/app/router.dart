@@ -47,7 +47,8 @@ final routerProvider = Provider<GoRouter>((ref) {
       final status = auth.valueOrNull?.status ?? AuthStatus.loggedOut;
       final emTelaDeAuth =
           state.matchedLocation == '/login' ||
-          state.matchedLocation == '/signup';
+          state.matchedLocation == '/signup' ||
+          state.matchedLocation == '/esqueci-senha';
 
       if (status == AuthStatus.loggedOut) {
         return emTelaDeAuth ? null : '/login';

@@ -111,10 +111,11 @@ class FakeAuthNotifier extends AuthNotifier {
   Future<AuthState> build() async => estadoInicial;
 
   @override
-  Future<void> recarregarPerfil() async {
+  Future<bool> recarregarPerfil() async {
     recarregamentos++;
     final novo = estadoAposRecarregar;
     if (novo != null) state = AsyncData(novo);
+    return true;
   }
 }
 

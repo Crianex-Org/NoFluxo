@@ -211,11 +211,33 @@ void main() {
     await tester.tap(find.text('FGA0161'));
     await tester.pumpAndSettle();
 
-    // Sheet aberto com ementa, status e pré-requisitos.
+    // O toque abre na aba "Cadeia" (roadmap topológico do site).
+    expect(find.text('Pode cursar esta matéria'), findsOneWidget);
+    expect(
+      find.text('ROADMAP ATÉ ESTA MATÉRIA (ORDEM TOPOLÓGICA)'),
+      findsOneWidget,
+    );
+
+    // Aba "Detalhes": ementa, status e pré-requisitos.
+    await tester.tap(find.text('Detalhes'));
+    await tester.pumpAndSettle();
     expect(find.text('Ementa de CÁLCULO 2.'), findsOneWidget);
     expect(find.text('Ementa'), findsOneWidget);
     expect(find.text('Pré-requisitos'), findsOneWidget);
     expect(find.text('Disponível'), findsWidgets);
+
+    // O sheet ganhou as seções "Equivalências" e "Editar status", então o
+    // botão fica abaixo da dobra do ListView (lazy): rola até ele aparecer.
+    await tester.scrollUntilVisible(
+      find.text('Ver turmas'),
+      120,
+      scrollable: find
+          .descendant(
+            of: find.byType(DraggableScrollableSheet),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
     expect(find.text('Ver turmas'), findsOneWidget);
   });
 

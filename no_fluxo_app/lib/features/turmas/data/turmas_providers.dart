@@ -4,6 +4,7 @@ import '../../../core/models/assinatura_model.dart';
 import '../../../core/models/materia_model.dart';
 import '../../../core/models/turma_model.dart';
 import '../../../core/services/auth_service.dart';
+import 'detalhes_materia_repository.dart';
 import 'turmas_repository.dart';
 
 /// Usuário tem sessão de verdade (não visitante)? Só logado pode assinar
@@ -28,6 +29,15 @@ final buscarMateriasProvider = FutureProvider.autoDispose
 final turmasDaMateriaProvider = FutureProvider.autoDispose
     .family<List<TurmaModel>, int>((ref, idMateria) {
       return ref.watch(turmasRepositoryProvider).turmasDaMateria(idMateria);
+    });
+
+/// Pré-requisitos e equivalências da matéria (RPCs `get_pre_requisitos_materia`
+/// e `get_equivalencias_materia`), chaveadas pelo código da matéria.
+final detalhesMateriaProvider = FutureProvider.autoDispose
+    .family<DetalhesMateriaModel, String>((ref, codigoMateria) {
+      return ref
+          .watch(detalhesMateriaRepositoryProvider)
+          .detalhesDaMateria(codigoMateria);
     });
 
 /// Assinaturas de vaga do usuário logado, com ações de seguir/deixar de

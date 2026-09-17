@@ -8,6 +8,7 @@ import 'package:supabase_flutter/supabase_flutter.dart'
     as supa
     show AuthChangeEvent, OAuthProvider;
 
+import '../config/app_config.dart';
 import '../models/user_model.dart';
 import 'push_service.dart';
 import 'supabase_service.dart';
@@ -285,11 +286,14 @@ class AuthNotifier extends AsyncNotifier<AuthState> {
   }
 
   /// Envia email de recuperação de senha. Retorna null em sucesso.
+  ///
+  /// O link do email abre a página de reset do site (o app ainda não tem tela
+  /// de redefinição própria) — mesma rota que o site usa.
   Future<String?> resetSenha(String email) async {
     try {
       await SupabaseService.auth.resetPasswordForEmail(
         email.trim(),
-        redirectTo: kOAuthRedirectUri,
+        redirectTo: '${AppConfig.siteUrl}/auth/reset-password',
       );
       return null;
     } on AuthException catch (e) {
@@ -300,12 +304,19 @@ class AuthNotifier extends AsyncNotifier<AuthState> {
   }
 
   /// Recarrega o perfil do banco (ex.: depois de upload de histórico).
-  Future<void> recarregarPerfil() async {
-    if (SupabaseService.session == null) return;
+  ///
+  /// Retorna true quando o estado foi de fato atualizado com o perfil novo;
+  /// false quando não havia sessão ou a busca falhou/veio vazia (o estado
+  /// anterior é mantido — quem salvou algo no banco pode avisar o usuário de
+  /// que a tela ficou desatualizada).
+  Future<bool> recarregarPerfil() async {
+    if (SupabaseService.session == null) return false;
     final user = await _carregarPerfil();
     if (user != null) {
       state = AsyncData(AuthState.loggedIn(user));
+      return true;
     }
+    return false;
   }
 
   // ── Internos ───────────────────────────────────────────────────────────────
@@ -333,7 +344,7 @@ class AuthNotifier extends AsyncNotifier<AuthState> {
         'nome_completo': nome,
         'auth_id': authUser.id,
       });
-      return _carregarPerfil();
+      return await _carregarPerfil();
     } on PostgrestException catch (e) {
       if (e.code == '23505') return _carregarPerfil();
       debugPrint('Erro ao registrar usuário: ${e.code} ${e.message}');

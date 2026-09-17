@@ -5,16 +5,20 @@
     "version": "0.2.0",
     "configurations": [
         {
-            "name": "no_fluxo_frontend (porta 5000)",
-            "cwd": "no_fluxo_frontend",
+            "name": "no_fluxo_app (debug)",
+            "cwd": "no_fluxo_app",
             "request": "launch",
             "type": "dart",
+            "program": "lib/main.dart",
             "args": [
-                "--web-port",
-                "5000",
-                "-d",
-                "chrome"
+                "--dart-define-from-file=dev.env.json"
             ]
         },
+        {
+            "name": "no_fluxo_app (attach ao app já rodando)",
+            "cwd": "no_fluxo_app",
+            "request": "attach",
+            "type": "dart"
+        }
     ]
 }

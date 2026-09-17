@@ -2,34 +2,12 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-	<!-- Scheme do deep link de OAuth (nofluxo://auth-callback): o
-	     supabase_flutter (via app_links) captura a volta do login Google e
-	     completa a sessão PKCE. -->
-	<key>CFBundleURLTypes</key>
-	<array>
-		<dict>
-			<key>CFBundleTypeRole</key>
-			<string>Editor</string>
-			<key>CFBundleURLName</key>
-			<string>br.unb.nofluxo.auth</string>
-			<key>CFBundleURLSchemes</key>
-			<array>
-				<string>nofluxo</string>
-			</array>
-		</dict>
-	</array>
-	<!-- Desliga o roteamento de deep link do próprio Flutter/go_router: a URL
-	     nofluxo://auth-callback é consumida pelo supabase_flutter; se o
-	     go_router também a recebesse, tentaria navegar para uma rota
-	     inexistente. -->
-	<key>FlutterDeepLinkingEnabled</key>
-	<false/>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>No Fluxo App</string>
+	<string>NoFluxo</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -44,8 +22,23 @@
 	<string>$(FLUTTER_BUILD_NAME)</string>
 	<key>CFBundleSignature</key>
 	<string>????</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>CFBundleURLName</key>
+			<string>br.unb.nofluxo.auth</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>nofluxo</string>
+			</array>
+		</dict>
+	</array>
 	<key>CFBundleVersion</key>
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
+	<key>FlutterDeepLinkingEnabled</key>
+	<false/>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>UIApplicationSceneManifest</key>

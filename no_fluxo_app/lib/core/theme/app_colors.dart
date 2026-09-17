@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 
-/// Paleta do NoFluxo mobile — dark-only "premium".
+/// Paleta escura do NoFluxo mobile (tema padrão histórico do app).
 ///
 /// Cores base espelham o design do site; as cores por status de matéria são
-/// as usadas nos cards do fluxograma.
+/// as usadas nos cards do fluxograma. A variante clara vive em
+/// [AppColorsLight] — os status de matéria e a marca são compartilhados.
 class AppColors {
   AppColors._();
 
@@ -64,4 +65,35 @@ class AppColors {
   // A cor por status de matéria vive em StatusMateriaX.cor
   // (features/fluxograma/domain/status_resolver.dart) — fonte única; um
   // mapeamento paralelo aqui já divergiu uma vez e foi removido.
+}
+
+/// Variante clara da paleta base, no espírito do tema light do site
+/// (fundo branco, texto quase preto, bordas frias claras).
+///
+/// Só as superfícies/textos mudam; a marca ([AppColors.primary]) e os status
+/// de matéria continuam os mesmos. O lilás [AppColors.accent] é claro demais
+/// sobre branco, então aqui o acento é um roxo mais fechado.
+class AppColorsLight {
+  AppColorsLight._();
+
+  /// Fundo do app.
+  static const Color background = Color(0xFFF7F7FA);
+
+  /// Superfícies elevadas (cards, sheets, dialogs).
+  static const Color surface = Color(0xFFFFFFFF);
+
+  /// Superfície secundária (chips, inputs, botões neutros).
+  static const Color secondary = Color(0xFFEFEFF4);
+
+  /// Texto principal.
+  static const Color foreground = Color(0xFF17171C);
+
+  /// Texto secundário / apagado.
+  static const Color mutedForeground = Color(0xFF5F5F6B);
+
+  /// Bordas e divisores.
+  static const Color border = Color(0xFFE3E3EA);
+
+  /// Acento das features de IA com contraste suficiente no claro.
+  static const Color accent = Color(0xFF6B2FCF);
 }

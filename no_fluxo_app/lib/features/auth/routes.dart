@@ -1,5 +1,6 @@
 import 'package:go_router/go_router.dart';
 
+import 'ui/esqueci_senha_screen.dart';
 import 'ui/login_screen.dart';
 import 'ui/signup_screen.dart';
 
@@ -14,5 +15,10 @@ final List<RouteBase> authRoutes = [
     path: '/signup',
     name: 'signup',
     builder: (context, state) => const SignupScreen(),
+  ),
+  GoRoute(
+    path: '/esqueci-senha',
+    name: 'esqueci-senha',
+    builder: (context, state) => const EsqueciSenhaScreen(),
   ),
 ];
