@@ -88,6 +88,10 @@ void main() {
     expect(find.text(kNovidadesTitulo), findsNothing);
 
     await tester.scrollUntilVisible(find.text('Novidades'), 200);
+    // O Perfil ganhou a entrada "Acessibilidade": garante o item inteiro na
+    // tela (o passo de 200 px pode parar com ele rente à borda).
+    await tester.ensureVisible(find.text('Novidades'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Novidades'));
     await tester.pumpAndSettle();
 

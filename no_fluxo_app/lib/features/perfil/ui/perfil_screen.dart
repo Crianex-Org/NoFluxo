@@ -12,6 +12,7 @@ import '../../../core/theme/theme_mode_provider.dart';
 import '../../suporte/ui/suporte_screen.dart';
 import '../data/perfil_repository.dart';
 import '../domain/progresso_calculator.dart';
+import 'acessibilidade_screen.dart';
 import 'carga_horaria_dashboard.dart';
 import 'novidades_dialog.dart';
 
@@ -682,7 +683,30 @@ class _SecaoPreferencias extends StatelessWidget {
             style: Theme.of(context).textTheme.titleSmall,
           ),
         ),
-        const Card(child: Column(children: [_SeletorTema()])),
+        Card(
+          child: Column(
+            children: [
+              const _SeletorTema(),
+              const Divider(height: 1),
+              ListTile(
+                leading: const Icon(
+                  Icons.accessibility_new,
+                  color: AppColors.accent,
+                ),
+                title: const Text('Acessibilidade'),
+                subtitle: const Text(
+                  'Contraste, tamanho do texto, fonte e movimento',
+                ),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => const AcessibilidadeScreen(),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
         const SizedBox(height: 20),
       ],
     );
