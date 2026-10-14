@@ -109,6 +109,10 @@ class _GradeScreenState extends ConsumerState<GradeScreen> {
     final turma = await showModalBottomSheet<TurmaModel>(
       context: context,
       isScrollControlled: true,
+      // Sem useSafeArea o sheet expandido subia por baixo da barra de status
+      // (título sobre o relógio/Dynamic Island).
+      useSafeArea: true,
+      showDragHandle: true,
       backgroundColor: AppColors.surface,
       builder: (_) => const AdicionarTurmaSheet(),
     );

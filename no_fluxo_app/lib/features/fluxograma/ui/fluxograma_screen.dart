@@ -32,14 +32,35 @@ final cursosDisponiveisProvider = FutureProvider<List<CursoResumo>>((ref) {
   return ref.watch(fluxogramaRepositoryProvider).buscarCursos();
 });
 
+/// Quem está usando o app (status + idUser). As seleções manuais abaixo
+/// observam esta chave: ao entrar, sair ou trocar de conta, voltam a null.
+/// Sem isso, o curso escolhido no modo visitante continuava na tela depois
+/// do login, escondendo o fluxograma do próprio aluno.
+final _identidadeProvider = Provider<(AuthStatus?, int?)>((ref) {
+  return ref.watch(
+    authProvider.select(
+      (auth) => (auth.valueOrNull?.status, auth.valueOrNull?.user?.idUser),
+    ),
+  );
+});
+
 /// Curso escolhido manualmente no seletor (null = nenhum).
-final cursoSelecionadoProvider = StateProvider<CursoResumo?>((ref) => null);
+final cursoSelecionadoProvider = StateProvider<CursoResumo?>((ref) {
+  ref.watch(_identidadeProvider);
+  return null;
+});
 
 /// Matriz escolhida manualmente (null = usa a mais recente do curso).
-final matrizSelecionadaProvider = StateProvider<MatrizResumo?>((ref) => null);
+final matrizSelecionadaProvider = StateProvider<MatrizResumo?>((ref) {
+  ref.watch(_identidadeProvider);
+  return null;
+});
 
 /// "Trocar curso": ignora o fluxograma do aluno e mostra o seletor.
-final trocandoCursoProvider = StateProvider<bool>((ref) => false);
+final trocandoCursoProvider = StateProvider<bool>((ref) {
+  ref.watch(_identidadeProvider);
+  return false;
+});
 
 /// Matriz do próprio aluno, resolvida do histórico (`dados.matrizCurricular`,
 /// com fallback pelo nome do curso). Null para visitante/sem fluxograma.
@@ -1072,10 +1093,22 @@ class _Header extends ConsumerWidget {
               ],
             ),
             const SizedBox(height: 4),
+            // "desta matriz": o Perfil mostra a carga horária do SIGAA, que
+            // pode diferir quando a matriz exibida não é a do histórico.
             Text(
-              '$concluidas de $obrigatorias obrigatórias concluídas',
+              '$concluidas de $obrigatorias obrigatórias desta matriz',
               style: tema.bodySmall,
             ),
+            if (ref.watch(matrizSelecionadaProvider) == null &&
+                dados!.matrizCurricular.trim().isNotEmpty &&
+                dados!.matrizCurricular.trim().toUpperCase() !=
+                    curso.matrizCurricular.trim().toUpperCase()) ...[
+              const SizedBox(height: 8),
+              _AvisoMatrizDiferente(
+                matrizDoHistorico: dados!.matrizCurricular.trim(),
+                matrizExibida: curso.matrizCurricular.trim(),
+              ),
+            ],
           ] else
             Text(
               'Fluxograma genérico da matriz ${curso.matrizCurricular}',
@@ -1385,6 +1418,47 @@ class _OpcaoMatriz extends StatelessWidget {
 
 /// Legenda recolhível (acordeão): cores de status + etiquetas de natureza.
 /// Começa fechada para não roubar espaço vertical do fluxograma no celular.
+/// Avisa quando a matriz do histórico não existe no banco e o fluxograma caiu
+/// no fallback por nome do curso ([matrizDoAlunoProvider]). Sem o aviso, o
+/// aluno via "6360/2" no fluxograma e "6360/1" no Perfil sem explicação.
+class _AvisoMatrizDiferente extends StatelessWidget {
+  final String matrizDoHistorico;
+  final String matrizExibida;
+
+  const _AvisoMatrizDiferente({
+    required this.matrizDoHistorico,
+    required this.matrizExibida,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        color: const Color(0xFFFE9A00).withValues(alpha: 0.10),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Icon(Icons.info_outline, size: 16, color: Color(0xFFFFBA00)),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              'Seu histórico é da matriz $matrizDoHistorico, que ainda não '
+              'está no NoFluxo. Mostrando a $matrizExibida.',
+              style: Theme.of(
+                context,
+              ).textTheme.bodySmall?.copyWith(color: const Color(0xFFFFD230)),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _Legenda extends StatefulWidget {
   const _Legenda();
 

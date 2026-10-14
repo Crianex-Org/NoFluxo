@@ -64,11 +64,12 @@ class AuthState {
 
 /// Deep link de retorno do OAuth em mobile.
 ///
-/// TODO(plataforma): registrar o scheme `nofluxo` nas plataformas:
-///  - Android: intent-filter com `<data android:scheme="nofluxo"
-///    android:host="auth-callback"/>` no AndroidManifest.xml;
-///  - iOS: CFBundleURLTypes com URLScheme `nofluxo` no Info.plist;
-///  - Supabase: adicionar `nofluxo://auth-callback` em Auth > Redirect URLs.
+/// O scheme `nofluxo` já está registrado no AndroidManifest.xml
+/// (intent-filter host `auth-callback`) e no Info.plist (CFBundleURLTypes).
+///
+/// TODO(supabase): adicionar `nofluxo://auth-callback` em Authentication >
+/// URL Configuration > Redirect URLs no painel do Supabase. Sem isso o
+/// Supabase recusa o redirect e o login com Google não volta para o app.
 const String kOAuthRedirectUri = 'nofluxo://auth-callback';
 
 /// Gerencia sessão, perfil e modo visitante.

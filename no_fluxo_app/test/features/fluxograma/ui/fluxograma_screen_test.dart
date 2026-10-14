@@ -187,7 +187,7 @@ void main() {
     expect(find.text('ENGENHARIA DE SOFTWARE'), findsOneWidget);
     // 1 de 2 obrigatórias aprovadas = 50%.
     expect(find.text('50%'), findsOneWidget);
-    expect(find.text('1 de 2 obrigatórias concluídas'), findsOneWidget);
+    expect(find.text('1 de 2 obrigatórias desta matriz'), findsOneWidget);
     expect(find.text('FGA0158'), findsOneWidget);
     expect(find.text('FGA0161'), findsOneWidget);
   });
@@ -336,5 +336,129 @@ void main() {
     await tester.tap(find.byIcon(Icons.undo));
     await tester.pumpAndSettle();
     expect(find.text('FGA0158'), findsOneWidget);
+  });
+
+  testWidgets('curso escolhido como visitante não sobrevive ao login', (
+    tester,
+  ) async {
+    final repositorio = RepositorioFake(
+      cursos: const [
+        CursoResumo(idCurso: 10, nomeCurso: 'ENGENHARIA DE SOFTWARE'),
+      ],
+      matrizes: const [_matrizFixture],
+      curso: _cursoFixture(),
+    );
+    final authFake = AuthFake(const AuthState.anonymous());
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          fluxogramaRepositoryProvider.overrideWithValue(repositorio),
+          authProvider.overrideWith(() => authFake),
+        ],
+        child: const MaterialApp(home: FluxogramaScreen()),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('ENGENHARIA DE SOFTWARE'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Fluxograma genérico'), findsOneWidget);
+
+    authFake.emitir(AuthState.loggedIn(_usuarioComHistorico()));
+    await tester.pumpAndSettle();
+
+    // Abre o fluxograma do próprio aluno, sem precisar de "Voltar ao meu".
+    expect(find.textContaining('Fluxograma genérico'), findsNothing);
+    expect(find.text('1 de 2 obrigatórias desta matriz'), findsOneWidget);
+    expect(find.byIcon(Icons.undo), findsNothing);
+  });
+
+  testWidgets('matéria sem pré-requisito não aparece como pendente', (
+    tester,
+  ) async {
+    final repositorio = RepositorioFake(
+      cursos: const [
+        CursoResumo(idCurso: 10, nomeCurso: 'ENGENHARIA DE SOFTWARE'),
+      ],
+      matrizes: const [_matrizFixture],
+      curso: _cursoFixture(),
+    );
+
+    await tester.pumpWidget(
+      _app(repositorio: repositorio, auth: const AuthState.anonymous()),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('ENGENHARIA DE SOFTWARE'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('FGA0158'));
+    await tester.pumpAndSettle();
+    expect(find.text('Sem pré-requisitos'), findsOneWidget);
+    expect(find.text('Pré-requisitos pendentes'), findsNothing);
+  });
+
+  testWidgets('matéria em curso não aparece como "Pode cursar"', (
+    tester,
+  ) async {
+    final repositorio = RepositorioFake(
+      matrizes: const [_matrizFixture],
+      curso: _cursoFixture(),
+    );
+    final usuario = UserModel(
+      idUser: 1,
+      email: 'aluno@unb.br',
+      nomeCompleto: 'Aluno Teste',
+      dadosFluxograma: DadosFluxogramaUser(
+        nomeCurso: 'ENGENHARIA DE SOFTWARE',
+        matrizCurricular: '6360/2',
+        dadosFluxograma: [
+          [
+            DadosMateria(codigoMateria: 'FGA0158', status: 'APR', mencao: 'MS'),
+            DadosMateria(codigoMateria: 'FGA0161', status: 'MATR', mencao: '-'),
+          ],
+        ],
+      ),
+    );
+
+    await tester.pumpWidget(
+      _app(repositorio: repositorio, auth: AuthState.loggedIn(usuario)),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('FGA0161'));
+    await tester.pumpAndSettle();
+    expect(find.text('Você está cursando esta matéria'), findsOneWidget);
+    expect(find.text('Pode cursar esta matéria'), findsNothing);
+  });
+
+  testWidgets('avisa quando a matriz do histórico não está no NoFluxo', (
+    tester,
+  ) async {
+    final repositorio = RepositorioFake(
+      matrizes: const [_matrizFixture],
+      curso: _cursoFixture(),
+    );
+    final usuario = UserModel(
+      idUser: 1,
+      email: 'aluno@unb.br',
+      nomeCompleto: 'Aluno Teste',
+      dadosFluxograma: DadosFluxogramaUser(
+        nomeCurso: 'ENGENHARIA DE SOFTWARE',
+        matrizCurricular: '6360/1',
+        dadosFluxograma: [
+          [DadosMateria(codigoMateria: 'FGA0158', status: 'APR', mencao: 'MS')],
+        ],
+      ),
+    );
+
+    await tester.pumpWidget(
+      _app(repositorio: repositorio, auth: AuthState.loggedIn(usuario)),
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      find.textContaining('Seu histórico é da matriz 6360/1'),
+      findsOneWidget,
+    );
   });
 }

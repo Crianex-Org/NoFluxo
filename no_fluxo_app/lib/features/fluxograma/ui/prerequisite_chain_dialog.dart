@@ -36,32 +36,19 @@ class CadeiaMateriaView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final status = _statusDe(materia.codigoMateria);
-    // "Pode cursar": disponível, já concluída ou em curso (regra do site).
-    final podeCursar = switch (status) {
-      StatusMateria.disponivel ||
-      StatusMateria.concluida ||
-      StatusMateria.emCurso => true,
-      _ => false,
-    };
 
     final roadmap = ordemTopologicaAte(curso, materia.codigoMateria);
-    final dependentes = materiasDependentes(
-      curso,
-      materia.codigoMateria,
-    );
-    final ancestrais = ancestraisTransitivos(
-      curso,
-      materia.codigoMateria,
-    );
-    final desbloqueia = dependentesTransitivos(
-      curso,
-      materia.codigoMateria,
-    );
+    final dependentes = materiasDependentes(curso, materia.codigoMateria);
+    final ancestrais = ancestraisTransitivos(curso, materia.codigoMateria);
+    final desbloqueia = dependentesTransitivos(curso, materia.codigoMateria);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _BannerPodeCursar(podeCursar: podeCursar),
+        _BannerSituacao(
+          status: status,
+          temPreRequisitos: ancestrais.isNotEmpty,
+        ),
         const SizedBox(height: 20),
         const _TituloSecao(
           icone: Icons.map_outlined,
@@ -286,18 +273,21 @@ class CadeiaMateriaView extends StatelessWidget {
   }
 }
 
-/// Ícone e cor por status nas pills/cards — mapa do site (Check para tudo,
-/// exceto reprovada).
+/// Ícone e cor por status nas pills/cards. Cores do site; o ícone acompanha
+/// o status (antes era check para tudo, o que mostrava "✓ Bloqueada").
 (IconData, Color) _iconeStatus(StatusMateria status) => switch (status) {
   StatusMateria.concluida => (Icons.check, const Color(0xFF05DF72)),
-  StatusMateria.emCurso => (Icons.check, _purple400),
-  StatusMateria.disponivel => (Icons.check, _amber400),
+  StatusMateria.emCurso => (Icons.schedule, _purple400),
+  StatusMateria.disponivel => (Icons.lock_open, _amber400),
   StatusMateria.reprovada => (
     Icons.warning_amber_rounded,
     const Color(0xFFFF6467),
   ),
-  StatusMateria.bloqueada ||
-  StatusMateria.naoIniciada => (Icons.check, const Color(0xFF99A1AF)),
+  StatusMateria.bloqueada => (Icons.lock_outline, const Color(0xFF99A1AF)),
+  StatusMateria.naoIniciada => (
+    Icons.radio_button_unchecked,
+    const Color(0xFF99A1AF),
+  ),
 };
 
 class _TituloSecao extends StatelessWidget {
@@ -333,16 +323,68 @@ class _TituloSecao extends StatelessWidget {
   }
 }
 
-class _BannerPodeCursar extends StatelessWidget {
-  final bool podeCursar;
+/// Situação da matéria no topo da aba "Cadeia".
+///
+/// Antes era um booleano "pode cursar" derivado só do status, o que gerava
+/// duas contradições: matéria sem pré-requisito aparecia como "Pré-requisitos
+/// pendentes" no fluxograma genérico (status [StatusMateria.naoIniciada]) e
+/// matéria já em curso aparecia como "Pode cursar esta matéria".
+class _BannerSituacao extends StatelessWidget {
+  final StatusMateria status;
+  final bool temPreRequisitos;
 
-  const _BannerPodeCursar({required this.podeCursar});
+  const _BannerSituacao({required this.status, required this.temPreRequisitos});
 
   @override
   Widget build(BuildContext context) {
-    final fundo = podeCursar ? const Color(0xFF00C951) : const Color(0xFFFE9A00);
-    final icone = podeCursar ? const Color(0xFF05DF72) : _amber400;
-    final texto = podeCursar ? const Color(0xFF7BF1A8) : const Color(0xFFFFD230);
+    const verde = (Color(0xFF00C951), Color(0xFF05DF72), Color(0xFF7BF1A8));
+    const roxo = (Color(0xFFAD46FF), _purple400, Color(0xFFE9D4FF));
+    const ambar = (Color(0xFFFE9A00), _amber400, Color(0xFFFFD230));
+    const vermelho = (Color(0xFFFB2C36), Color(0xFFFF6467), Color(0xFFFFA2A2));
+    const neutro = (Color(0xFFFFFFFF), Color(0xFFD1D5DC), Color(0xFFE5E7EB));
+
+    final (
+      IconData icone,
+      String texto,
+      (Color, Color, Color) cores,
+    ) = switch (status) {
+      StatusMateria.concluida => (
+        Icons.check_circle_outline,
+        'Você já concluiu esta matéria',
+        verde,
+      ),
+      StatusMateria.emCurso => (
+        Icons.schedule,
+        'Você está cursando esta matéria',
+        roxo,
+      ),
+      StatusMateria.reprovada => (
+        Icons.replay,
+        'Reprovada: precisa cursar de novo',
+        vermelho,
+      ),
+      StatusMateria.disponivel => (
+        Icons.check,
+        'Pode cursar esta matéria',
+        verde,
+      ),
+      StatusMateria.bloqueada => (
+        Icons.lock_outline,
+        'Pré-requisitos pendentes',
+        ambar,
+      ),
+      StatusMateria.naoIniciada when !temPreRequisitos => (
+        Icons.check,
+        'Sem pré-requisitos',
+        verde,
+      ),
+      StatusMateria.naoIniciada => (
+        Icons.info_outline,
+        'Tem pré-requisitos: veja o caminho abaixo',
+        neutro,
+      ),
+    };
+    final (fundo, corIcone, corTexto) = cores;
 
     return Container(
       width: double.infinity,
@@ -353,20 +395,16 @@ class _BannerPodeCursar extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Icon(
-            podeCursar ? Icons.check : Icons.warning_amber_rounded,
-            size: 16,
-            color: icone,
-          ),
+          Icon(icone, size: 16, color: corIcone),
           const SizedBox(width: 8),
-          Text(
-            podeCursar
-                ? 'Pode cursar esta matéria'
-                : 'Pré-requisitos pendentes',
-            style: TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w500,
-              color: texto,
+          Expanded(
+            child: Text(
+              texto,
+              style: TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w500,
+                color: corTexto,
+              ),
             ),
           ),
         ],
@@ -582,11 +620,17 @@ class _CardDependente extends StatelessWidget {
             children: [
               Icon(iconeStatus, size: 12, color: corStatus),
               const SizedBox(width: 4),
-              Text(
-                subtexto,
-                style: TextStyle(
-                  fontSize: 9,
-                  color: const Color(0xFF96F7E4).withValues(alpha: 0.70),
+              // Flexible: "Não iniciada · Optativa · nív. 2" não cabe nos
+              // 150px do card e estourava a linha.
+              Flexible(
+                child: Text(
+                  subtexto,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 9,
+                    color: const Color(0xFF96F7E4).withValues(alpha: 0.70),
+                  ),
                 ),
               ),
             ],
@@ -713,11 +757,7 @@ class _TextoMarqueeState extends State<_TextoMarquee>
               child: OverflowBox(
                 maxWidth: double.infinity,
                 alignment: Alignment.centerLeft,
-                child: Text.rich(
-                  widget.conteudo,
-                  maxLines: 1,
-                  softWrap: false,
-                ),
+                child: Text.rich(widget.conteudo, maxLines: 1, softWrap: false),
               ),
             ),
           ),
