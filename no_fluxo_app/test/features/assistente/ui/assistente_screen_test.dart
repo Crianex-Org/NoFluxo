@@ -6,7 +6,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:no_fluxo_app/core/services/auth_service.dart';
 import 'package:no_fluxo_app/features/assistente/data/assistente_repository.dart';
+import 'package:no_fluxo_app/features/assistente/domain/cota_darcy.dart';
 import 'package:no_fluxo_app/features/assistente/ui/assistente_screen.dart';
+import 'package:no_fluxo_app/features/grade/providers/pedido_montagem.dart';
 
 import '../fakes.dart';
 
@@ -26,6 +28,10 @@ Widget appDeTeste({
             'destino-turmas:${state.uri.queryParameters['codigo'] ?? ''}',
           ),
         ),
+      ),
+      GoRoute(
+        path: '/grade',
+        builder: (_, _) => const Scaffold(body: Text('destino-grade')),
       ),
       GoRoute(
         path: '/login',
@@ -238,5 +244,53 @@ void main() {
     await tester.tap(find.byKey(const Key('chat-enviar')));
     await tester.pumpAndSettle();
     expect(repo.chamadas, isEmpty);
+  });
+
+  testWidgets('mostra a cota de hoje no topo ao abrir', (tester) async {
+    final repo = FakeAssistenteRepository()
+      ..cotaInicial = const CotaDarcy(usadas: 3, limite: 20);
+    await tester.pumpWidget(appDeTeste(repo: repo));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Darcy'), findsOneWidget);
+    expect(find.text('3/20'), findsOneWidget);
+  });
+
+  testWidgets('cota esgotada troca o campo pelo cartão de limite', (
+    tester,
+  ) async {
+    final repo = FakeAssistenteRepository()
+      ..cotaInicial = const CotaDarcy(usadas: 20, limite: 20);
+    await tester.pumpWidget(appDeTeste(repo: repo));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Você usou suas 20 perguntas de hoje'), findsOneWidget);
+    expect(find.text('Pedir mais perguntas'), findsOneWidget);
+    expect(find.byKey(const Key('chat-campo')), findsNothing);
+  });
+
+  testWidgets('"Montar esta grade" leva a sugestão para Planejar', (
+    tester,
+  ) async {
+    final repo = FakeAssistenteRepository(
+      resposta: 'Montei assim:\n[MONTAR_GRADE|IFD0173,FGA0312|T,N]',
+    );
+    late ProviderContainer container;
+    await tester.pumpWidget(appDeTeste(repo: repo));
+    await tester.pumpAndSettle();
+    container = ProviderScope.containerOf(
+      tester.element(find.byType(AssistenteScreen)),
+    );
+
+    await enviarPeloCampo(tester, 'monta uma grade pra mim');
+    expect(find.text('GRADE SUGERIDA'), findsOneWidget);
+
+    await tester.tap(find.text('Montar esta grade'));
+    await tester.pumpAndSettle();
+
+    final pedido = container.read(pedidoMontagemProvider);
+    expect(pedido?.codigos, ['IFD0173', 'FGA0312']);
+    expect(pedido?.turnos, {'T', 'N'});
+    expect(find.text('destino-grade'), findsOneWidget);
   });
 }

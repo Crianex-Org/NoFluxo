@@ -3,9 +3,11 @@ library;
 
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:no_fluxo_app/core/models/user_model.dart';
 import 'package:no_fluxo_app/core/services/auth_service.dart';
 import 'package:no_fluxo_app/features/assistente/data/assistente_repository.dart';
+import 'package:no_fluxo_app/features/assistente/domain/cota_darcy.dart';
 
 /// Auth fake logado, com histórico (matriz curricular) opcional.
 class FakeAuthLogado extends AuthNotifier {
@@ -58,6 +60,18 @@ class FakeAssistenteRepository implements AssistenteRepository {
 
   @override
   Duration get timeout => const Duration(seconds: 90);
+
+  @override
+  final ValueNotifier<CotaDarcy?> cota = ValueNotifier(null);
+
+  /// Cota devolvida ao abrir o chat (null = endpoint indisponível).
+  CotaDarcy? cotaInicial;
+
+  @override
+  Future<CotaDarcy?> carregarCota() async {
+    if (cotaInicial != null) cota.value = cotaInicial;
+    return cotaInicial;
+  }
 
   @override
   Future<String> enviarMensagem(

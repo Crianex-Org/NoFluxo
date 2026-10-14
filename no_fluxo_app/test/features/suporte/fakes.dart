@@ -35,6 +35,7 @@ class FakeSuporteRepository implements SuporteRepository {
     required String title,
     required String description,
     required TicketCategoria categoria,
+    Map<String, dynamic> metadataExtra = const {},
   }) async {
     chamadasCriar.add(
       ChamadaCriarTicket(

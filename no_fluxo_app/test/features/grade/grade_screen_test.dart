@@ -7,6 +7,7 @@ import 'package:no_fluxo_app/core/services/auth_service.dart';
 import 'package:no_fluxo_app/features/grade/data/aula_notification_scheduler.dart';
 import 'package:no_fluxo_app/features/grade/data/grade_repository.dart';
 import 'package:no_fluxo_app/features/grade/domain/grade_builder.dart';
+import 'package:no_fluxo_app/features/grade/providers/pedido_montagem.dart';
 import 'package:no_fluxo_app/features/grade/ui/grade_screen.dart';
 import 'package:no_fluxo_app/features/plano/data/plano_repository.dart';
 import 'package:no_fluxo_app/features/plano/domain/plano_formatura.dart';
@@ -418,5 +419,26 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Plano de Formatura'), findsOneWidget);
     expect(find.widgetWithText(FloatingActionButton, 'Turma'), findsNothing);
+  });
+
+  testWidgets('pedido do Darcy cria o cenário "Sugestão da Darcy"', (
+    tester,
+  ) async {
+    final repo = _GradeRepositoryFake([]);
+    await tester.pumpWidget(
+      _app(auth: _logado(), repo: repo, scheduler: _SchedulerFake()),
+    );
+    await tester.pumpAndSettle();
+
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(GradeScreen)),
+    );
+    container.read(pedidoMontagemProvider.notifier).state =
+        const PedidoMontagem(codigos: ['IFD0173']);
+    await tester.pumpAndSettle();
+
+    expect(repo.cenarios.atual.nome, 'Sugestão da Darcy');
+    expect(container.read(pedidoMontagemProvider), isNull);
+    expect(find.text('Sugestão da Darcy'), findsOneWidget);
   });
 }

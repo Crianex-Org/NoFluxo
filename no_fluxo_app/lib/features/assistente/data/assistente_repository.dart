@@ -17,9 +17,12 @@ library;
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/services/api_client.dart';
+import '../../../core/utils/json_utils.dart';
+import '../domain/cota_darcy.dart';
 
 /// Erro do assistente já com mensagem amigável para exibir no chat.
 class AssistenteException implements Exception {
@@ -31,18 +34,39 @@ class AssistenteException implements Exception {
   String toString() => 'AssistenteException: $mensagem';
 }
 
+/// A cota diária acabou (429 `COTA_DIARIA`).
+class CotaEsgotadaException extends AssistenteException {
+  final CotaDarcy? cota;
+  const CotaEsgotadaException(super.mensagem, this.cota);
+}
+
 /// Envia mensagens ao orquestrador de chat do backend.
 class AssistenteRepository {
   final ApiClient _api;
+
+  /// Última cota conhecida (rodinha do chat). Atualizada a cada resposta,
+  /// pelo 429 e por [carregarCota].
+  final ValueNotifier<CotaDarcy?> cota = ValueNotifier(null);
 
   /// A resposta envolve LLM + tools no servidor — bem mais lenta que uma
   /// rota comum, daí o teto explícito de 90s.
   final Duration timeout;
 
-  const AssistenteRepository(
-    this._api, {
-    this.timeout = const Duration(seconds: 90),
-  });
+  AssistenteRepository(this._api, {this.timeout = const Duration(seconds: 90)});
+
+  /// Estado da cota ao abrir o chat (não consome pergunta). Falha → null.
+  Future<CotaDarcy?> carregarCota() async {
+    try {
+      final json = await _api
+          .getJson('/assistente/cota', autenticado: true)
+          .timeout(const Duration(seconds: 15));
+      final atual = CotaDarcy.fromJson(asMapOrNull(json)?['cota']);
+      if (atual != null) cota.value = atual;
+      return atual;
+    } catch (_) {
+      return null;
+    }
+  }
 
   /// Manda [mensagem] ao Darcy e devolve o reply (texto com marcadores —
   /// ver `domain/reply_parser.dart`).
@@ -62,6 +86,8 @@ class AssistenteRepository {
           }, autenticado: true)
           .timeout(timeout);
 
+      final novaCota = CotaDarcy.fromJson(asMapOrNull(json)?['cota']);
+      if (novaCota != null) cota.value = novaCota;
       final reply = json is Map ? json['reply'] : null;
       if (reply is! String || reply.trim().isEmpty) {
         throw const AssistenteException(
@@ -76,11 +102,29 @@ class AssistenteRepository {
         'O assistente demorou demais para responder. Tente de novo.',
       );
     } on ApiException catch (e) {
+      if (e.statusCode == 429) {
+        final corpo = _corpoJson(e);
+        final esgotada = CotaDarcy.fromJson(corpo?['cota']);
+        if (esgotada != null) cota.value = esgotada;
+        throw CotaEsgotadaException(
+          (corpo?['error'] as String?) ??
+              'Você usou suas perguntas de hoje. O limite renova à meia-noite.',
+          esgotada,
+        );
+      }
       throw AssistenteException(_mensagemDeErro(e));
     } catch (_) {
       throw const AssistenteException(
         'Não foi possível conectar ao assistente. Verifique sua conexão.',
       );
+    }
+  }
+
+  Map<String, dynamic>? _corpoJson(ApiException e) {
+    try {
+      return asMapOrNull(jsonDecode(e.message));
+    } on FormatException {
+      return null;
     }
   }
 

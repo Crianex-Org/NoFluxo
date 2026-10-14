@@ -14,6 +14,7 @@ import '../data/aula_notification_scheduler.dart';
 import '../data/grade_repository.dart';
 import '../domain/grade_builder.dart';
 import '../domain/montagem_automatica.dart';
+import '../providers/pedido_montagem.dart';
 import '../../plano/ui/plano_view.dart';
 import 'adicionar_turma_sheet.dart';
 
@@ -84,6 +85,9 @@ class _GradeScreenState extends ConsumerState<GradeScreen> {
         _carregando = false;
       });
       unawaited(scheduler.sincronizar(turmas));
+      // Pedido do Darcy feito antes de a aba terminar de carregar.
+      final pendente = ref.read(pedidoMontagemProvider);
+      if (pendente != null) unawaited(_atenderPedido(pendente));
     } catch (e) {
       if (!mounted) return;
       setState(() {
@@ -478,11 +482,34 @@ class _GradeScreenState extends ConsumerState<GradeScreen> {
       return;
     }
 
+    await _executarMontagem(
+      candidatas: candidatas,
+      fixas: fixas,
+      creditosFixos: creditosFixos,
+      limite: limite,
+    );
+  }
+
+  /// Busca a oferta, roda o solver e grava no cenário ativo (mantendo as
+  /// turmas travadas). [turnos] restringe a oferta (M/T/N; vazio = todos).
+  Future<void> _executarMontagem({
+    required List<MateriaCandidata> candidatas,
+    required List<TurmaModel> fixas,
+    required int creditosFixos,
+    required int limite,
+    Set<String> turnos = const {},
+  }) async {
     setState(() => _montando = true);
     try {
-      final ofertas = await ref.read(gradeRepositoryProvider).turmasDasMaterias(
-        [for (final c in candidatas) c.codigo],
-      );
+      final todas = await ref.read(gradeRepositoryProvider).turmasDasMaterias([
+        for (final c in candidatas) c.codigo,
+      ]);
+      final ofertas = turnos.isEmpty
+          ? todas
+          : [
+              for (final t in todas)
+                if (_turnosDaTurma(t).every(turnos.contains)) t,
+            ];
       final resultado = montarGradeAutomatica(
         candidatas: candidatas,
         ofertas: ofertas,
@@ -519,10 +546,71 @@ class _GradeScreenState extends ConsumerState<GradeScreen> {
     }
   }
 
+  /// Letras de turno do horário SIGAA ("35T23" → {T}).
+  static Set<String> _turnosDaTurma(TurmaModel t) => {
+    for (final m in RegExp(r'[MTN]').allMatches(t.horario ?? '')) m[0]!,
+  };
+
+  /// Pedido do Darcy ("Montar esta grade"): novo cenário só com as matérias
+  /// sugeridas, sem mexer na grade que o aluno já tinha.
+  Future<void> _atenderPedido(PedidoMontagem pedido) async {
+    ref.read(pedidoMontagemProvider.notifier).state = null;
+    setState(() => _aba = _AbaPlanejar.grade);
+    final id =
+        _cenarios.cenarios.map((c) => c.id).reduce((a, b) => a > b ? a : b) + 1;
+    await ref
+        .read(gradeRepositoryProvider)
+        .salvarCenarios(
+          idUser: _idUser,
+          cenarios: CenariosGrade(
+            ativo: id,
+            cenarios: [
+              ..._cenarios.cenarios,
+              CenarioGrade(id: id, nome: 'Sugestão da Darcy'),
+            ],
+          ),
+        );
+    await _recarregar();
+    if (!mounted) return;
+    final curso = ref.read(resultadoStatusProvider)?.curso;
+    final creditosPorCodigo = <String, int>{
+      if (curso != null)
+        for (final m in curso.materias)
+          m.codigoMateria.trim().toUpperCase(): m.creditos,
+    };
+    final fixas = [
+      for (final t in _turmas)
+        if (!t.manual) t.turma,
+    ];
+    await _executarMontagem(
+      candidatas: [
+        for (final c in pedido.codigos)
+          MateriaCandidata(
+            codigo: c,
+            creditos: creditosPorCodigo[c] ?? _creditosPadrao,
+          ),
+      ],
+      fixas: fixas,
+      creditosFixos: fixas.fold<int>(
+        0,
+        (s, t) =>
+            s +
+            (creditosPorCodigo[(t.codigoMateria ?? '').trim().toUpperCase()] ??
+                _creditosPadrao),
+      ),
+      // A sugestão já foi dimensionada pelo Darcy: só o teto do sistema.
+      limite: 32,
+      turnos: pedido.turnos,
+    );
+  }
+
   // ── Build ──────────────────────────────────────────────────────────────────
 
   @override
   Widget build(BuildContext context) {
+    ref.listen<PedidoMontagem?>(pedidoMontagemProvider, (_, pedido) {
+      if (pedido != null && !_carregando) _atenderPedido(pedido);
+    });
     final asyncAuth = ref.watch(authProvider);
     final auth = asyncAuth.valueOrNull;
 

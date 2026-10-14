@@ -23,6 +23,7 @@ abstract class SuporteRepository {
     required String title,
     required String description,
     required TicketCategoria categoria,
+    Map<String, dynamic> metadataExtra = const {},
   });
 
   /// Chamados do usuário logado, mais recentes primeiro. Lista vazia quando
@@ -83,6 +84,7 @@ class SupabaseSuporteRepository implements SuporteRepository {
     required String title,
     required String description,
     required TicketCategoria categoria,
+    Map<String, dynamic> metadataExtra = const {},
   }) async {
     final authId = _authId;
     if (authId == null) {
@@ -96,7 +98,7 @@ class SupabaseSuporteRepository implements SuporteRepository {
             title: title,
             description: description,
             categoria: categoria,
-            metadata: coletarMetadata(),
+            metadata: {...coletarMetadata(), ...metadataExtra},
           ),
         )
         .select('*')

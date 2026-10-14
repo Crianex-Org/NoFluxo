@@ -8,8 +8,8 @@
 ///  - códigos de matéria (`CIC0007`) → [SegmentoBadge] tocável;
 ///  - `[TURMA|turma|professor|horario|local|vagas|periodo?]` → [BlocoTurma];
 ///  - `[BOTAO|Label|mensagem?]` → [BlocoBotoes] (consecutivos são agrupados);
-///  - `[MONTAR_GRADE|...]` → reconhecido e IGNORADO no v1 (o app ainda não
-///    monta grade a partir do chat).
+///  - `[MONTAR_GRADE|COD1,COD2|M,T|...]` → [BlocoMontarGrade] (cartão que
+///    leva a sugestão para Planejar › Grade).
 ///
 /// Função pura: string → lista de blocos tipados. Marcador malformado não
 /// casa com o regex e degrada naturalmente para texto cru.
@@ -95,6 +95,34 @@ class BlocoBotoes extends BlocoChat {
   const BlocoBotoes(this.botoes);
 }
 
+/// Sugestão de grade do Darcy: matérias e turnos permitidos (M/T/N; vazio =
+/// qualquer turno). Os campos de professor e "incluir em curso" do marcador
+/// do site ainda não são usados no app.
+class BlocoMontarGrade extends BlocoChat {
+  final List<String> codigos;
+  final Set<String> turnos;
+
+  const BlocoMontarGrade({required this.codigos, required this.turnos});
+}
+
+/// Lê o conteúdo de `[MONTAR_GRADE|...]` (mesma tolerância do site: campos
+/// ausentes são aceitos). Null quando não há matéria.
+BlocoMontarGrade? parseMontarGrade(String conteudo) {
+  final partes = conteudo.split('|');
+  final codigos = [
+    for (final c in partes.first.split(','))
+      if (c.trim().isNotEmpty) c.trim().toUpperCase(),
+  ];
+  if (codigos.isEmpty) return null;
+  final turnos = {
+    if (partes.length > 1)
+      for (final t in partes[1].split(','))
+        if (const {'M', 'T', 'N'}.contains(t.trim().toUpperCase()))
+          t.trim().toUpperCase(),
+  };
+  return BlocoMontarGrade(codigos: codigos, turnos: turnos);
+}
+
 /// Mesmo regex do site (ChatPanel.svelte), grupo a grupo:
 ///  1 badge | 2..8 turma | 9..11 botão | 12..13 negrito | 14..15 montar grade.
 final RegExp _marcadores = RegExp(
@@ -172,9 +200,10 @@ List<BlocoChat> parseReply(String reply) {
     } else if (match[12] != null) {
       bolhaAtual.add(SegmentoNegrito(match[13]!));
     } else if (match[14] != null) {
-      // [MONTAR_GRADE|...]: reconhecido para não vazar como texto cru, mas
-      // ignorado no v1 — o app ainda não tem montagem de grade via chat.
+      // [MONTAR_GRADE|...]: vira o cartão "Montar esta grade".
       flushBolha();
+      final sugestao = parseMontarGrade(match[15] ?? '');
+      if (sugestao != null) blocos.add(sugestao);
     }
 
     ultimoIndice = match.end;

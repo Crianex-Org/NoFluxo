@@ -183,18 +183,29 @@ void main() {
   });
 
   group('parseReply — [MONTAR_GRADE|...]', () {
-    test('é ignorado no v1 (não vira bloco), sem engolir o texto ao redor', () {
+    test('vira o cartão de grade sugerida, sem engolir o texto ao redor', () {
       final blocos = parseReply(
-        'Sua grade:\n[MONTAR_GRADE|CIC0007,MAT0025|M,T]\nDepois me conta.',
+        'Sua grade:\n[MONTAR_GRADE|CIC0007,mat0025|M,T,X]\nDepois me conta.',
       );
 
-      expect(blocos, hasLength(2));
-      expect(blocos, everyElement(isA<BlocoBolha>()));
-      final antes = (blocos[0] as BlocoBolha).segmentos.single as SegmentoTexto;
-      expect(antes.valor, contains('Sua grade:'));
+      expect(blocos, hasLength(3));
+      expect(blocos[0], isA<BlocoBolha>());
+      final sugestao = blocos[1] as BlocoMontarGrade;
+      expect(sugestao.codigos, ['CIC0007', 'MAT0025']);
+      expect(sugestao.turnos, {'M', 'T'});
       final depois =
-          (blocos[1] as BlocoBolha).segmentos.single as SegmentoTexto;
+          (blocos[2] as BlocoBolha).segmentos.single as SegmentoTexto;
       expect(depois.valor, contains('Depois me conta.'));
+    });
+
+    test('formato completo do site (professor e em curso) é tolerado', () {
+      final sugestao = parseMontarGrade('CIC0007|N|CIC0007=Fulano|0');
+      expect(sugestao?.codigos, ['CIC0007']);
+      expect(sugestao?.turnos, {'N'});
+    });
+
+    test('sem matéria não vira cartão', () {
+      expect(parseMontarGrade('|M'), isNull);
     });
   });
 

@@ -9,7 +9,11 @@ import '../../../core/services/auth_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/horario_slots.dart';
+import '../../grade/providers/pedido_montagem.dart';
+import '../../suporte/data/suporte_repository.dart';
+import '../../suporte/data/ticket_model.dart';
 import '../data/assistente_repository.dart';
+import '../domain/cota_darcy.dart';
 import '../domain/reply_parser.dart';
 
 /// Chat "Darcy" — Assistente IA do NoFluxo, tela cheia.
@@ -63,6 +67,49 @@ class _AssistenteScreenState extends ConsumerState<AssistenteScreen> {
   final TextEditingController _campo = TextEditingController();
   final ScrollController _scroll = ScrollController();
   bool _pensando = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // Rodinha da cota ao abrir (não consome pergunta). Espera o auth: na
+    // abertura ele ainda pode estar carregando.
+    ref.listenManual<bool>(estaLogadoProvider, (_, logado) {
+      if (logado) ref.read(assistenteRepositoryProvider).carregarCota();
+    }, fireImmediately: true);
+  }
+
+  /// "Montar esta grade": leva a sugestão para Planejar › Grade.
+  void _montarGrade(BlocoMontarGrade sugestao) {
+    ref.read(pedidoMontagemProvider.notifier).state = PedidoMontagem(
+      codigos: sugestao.codigos,
+      turnos: sugestao.turnos,
+    );
+    final router = GoRouter.of(context);
+    Navigator.of(context).maybePop();
+    router.go('/grade');
+  }
+
+  Future<void> _pedirMaisPerguntas() async {
+    final enviado = await showModalBottomSheet<bool>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      showDragHandle: true,
+      backgroundColor: AppColors.surface,
+      builder: (_) => _PedidoMaisPerguntasSheet(
+        cota: ref.read(assistenteRepositoryProvider).cota.value,
+      ),
+    );
+    if (enviado == true && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Pedido enviado. A resposta chega em Perfil › Suporte e feedback.',
+          ),
+        ),
+      );
+    }
+  }
 
   @override
   void dispose() {
@@ -144,8 +191,21 @@ class _AssistenteScreenState extends ConsumerState<AssistenteScreen> {
   Widget build(BuildContext context) {
     final estaLogado = ref.watch(estaLogadoProvider);
 
+    final cota = ref.watch(assistenteRepositoryProvider).cota;
+
     return Scaffold(
-      appBar: AppBar(title: const Text('Assistente IA')),
+      appBar: AppBar(
+        title: const Text('Darcy'),
+        actions: [
+          if (estaLogado)
+            ValueListenableBuilder<CotaDarcy?>(
+              valueListenable: cota,
+              builder: (context, atual, _) => atual == null
+                  ? const SizedBox.shrink()
+                  : _RodinhaCota(cota: atual),
+            ),
+        ],
+      ),
       body: !estaLogado
           ? const _PedirLoginView()
           : SafeArea(
@@ -161,12 +221,21 @@ class _AssistenteScreenState extends ConsumerState<AssistenteScreen> {
                             onEnviar: _enviar,
                             onTentarDeNovo: _tentarDeNovo,
                             onAbrirTurmas: _abrirTurmas,
+                            onMontarGrade: _montarGrade,
                           ),
                   ),
-                  _CampoDeMensagem(
-                    controller: _campo,
-                    enviando: _pensando,
-                    onEnviar: _enviar,
+                  ValueListenableBuilder<CotaDarcy?>(
+                    valueListenable: cota,
+                    builder: (context, atual, _) => atual?.esgotada == true
+                        ? _CardLimite(
+                            cota: atual!,
+                            onPedir: _pedirMaisPerguntas,
+                          )
+                        : _CampoDeMensagem(
+                            controller: _campo,
+                            enviando: _pensando,
+                            onEnviar: _enviar,
+                          ),
                   ),
                 ],
               ),
@@ -300,6 +369,7 @@ class _ListaMensagens extends StatelessWidget {
   final void Function(String) onEnviar;
   final void Function(_ItemErro) onTentarDeNovo;
   final void Function(String) onAbrirTurmas;
+  final void Function(BlocoMontarGrade) onMontarGrade;
 
   const _ListaMensagens({
     required this.mensagens,
@@ -308,6 +378,7 @@ class _ListaMensagens extends StatelessWidget {
     required this.onEnviar,
     required this.onTentarDeNovo,
     required this.onAbrirTurmas,
+    required this.onMontarGrade,
   });
 
   @override
@@ -328,6 +399,7 @@ class _ListaMensagens extends StatelessWidget {
               blocos: blocos,
               onEnviar: onEnviar,
               onAbrirTurmas: onAbrirTurmas,
+              onMontarGrade: onMontarGrade,
             ),
             final _ItemErro erro => _MensagemErro(
               item: erro,
@@ -378,11 +450,13 @@ class _MensagemDarcy extends StatelessWidget {
   final List<BlocoChat> blocos;
   final void Function(String) onEnviar;
   final void Function(String) onAbrirTurmas;
+  final void Function(BlocoMontarGrade) onMontarGrade;
 
   const _MensagemDarcy({
     required this.blocos,
     required this.onEnviar,
     required this.onAbrirTurmas,
+    required this.onMontarGrade,
   });
 
   @override
@@ -423,6 +497,10 @@ class _MensagemDarcy extends StatelessWidget {
                           child: Text(botao.label),
                         ),
                     ],
+                  ),
+                  final BlocoMontarGrade sugestao => _CardMontarGrade(
+                    sugestao: sugestao,
+                    onMontar: () => onMontarGrade(sugestao),
                   ),
                 },
               ),
@@ -783,6 +861,263 @@ class _CampoDeMensagem extends StatelessWidget {
               color: enviando ? AppColors.mutedForeground : AppColors.accent,
             ),
             onPressed: enviando ? null : () => onEnviar(controller.text),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ── Cota e sugestão de grade ─────────────────────────────────────────────────
+
+/// Rodinha da cota no AppBar: azul, âmbar perto do fim, vermelha esgotada.
+class _RodinhaCota extends StatelessWidget {
+  final CotaDarcy cota;
+
+  const _RodinhaCota({required this.cota});
+
+  @override
+  Widget build(BuildContext context) {
+    final cor = cota.esgotada
+        ? const Color(0xFFF87171)
+        : cota.perto
+        ? const Color(0xFFFBBF24)
+        : AppColors.accent;
+    return Tooltip(
+      message: cota.rotulo,
+      child: Semantics(
+        label: cota.rotulo,
+        child: Padding(
+          padding: const EdgeInsets.only(right: 12),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              SizedBox(
+                width: 20,
+                height: 20,
+                child: CircularProgressIndicator(
+                  value: cota.fracao,
+                  strokeWidth: 3,
+                  color: cor,
+                  backgroundColor: AppColors.secondary,
+                ),
+              ),
+              const SizedBox(width: 6),
+              Text(
+                '${cota.usadas}/${cota.limite}',
+                style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                  color: AppColors.mutedForeground,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Substitui o campo de texto quando a cota do dia acabou.
+class _CardLimite extends StatelessWidget {
+  final CotaDarcy cota;
+  final VoidCallback onPedir;
+
+  const _CardLimite({required this.cota, required this.onPedir});
+
+  @override
+  Widget build(BuildContext context) {
+    final tema = Theme.of(context).textTheme;
+    return Container(
+      margin: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: const Color(0xFF991B1B).withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: const Color(0xFF991B1B)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            'Você usou suas ${cota.limite} perguntas de hoje',
+            style: tema.titleSmall,
+          ),
+          const SizedBox(height: 4),
+          Text('O limite renova à meia-noite.', style: tema.bodySmall),
+          const SizedBox(height: 10),
+          OutlinedButton.icon(
+            onPressed: onPedir,
+            icon: const Icon(Icons.add_comment_outlined),
+            label: const Text('Pedir mais perguntas'),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Cartão do `[MONTAR_GRADE|...]`: matérias sugeridas + "Montar esta grade".
+class _CardMontarGrade extends StatelessWidget {
+  final BlocoMontarGrade sugestao;
+  final VoidCallback onMontar;
+
+  const _CardMontarGrade({required this.sugestao, required this.onMontar});
+
+  @override
+  Widget build(BuildContext context) {
+    final tema = Theme.of(context).textTheme;
+    const nomesTurno = {'M': 'manhã', 'T': 'tarde', 'N': 'noite'};
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: AppColors.primary.withValues(alpha: 0.10),
+        borderRadius: BorderRadius.circular(AppTheme.radius),
+        border: Border.all(color: AppColors.primary),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'GRADE SUGERIDA',
+            style: tema.labelSmall?.copyWith(
+              color: AppColors.accent,
+              letterSpacing: 1,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            children: [
+              for (final c in sugestao.codigos)
+                Chip(
+                  label: Text(c, style: AppTheme.codigoMateriaStyle()),
+                  visualDensity: VisualDensity.compact,
+                ),
+            ],
+          ),
+          if (sugestao.turnos.isNotEmpty) ...[
+            const SizedBox(height: 6),
+            Text(
+              'Só ${[for (final t in sugestao.turnos) nomesTurno[t]].join(', ')}',
+              style: tema.bodySmall,
+            ),
+          ],
+          const SizedBox(height: 10),
+          FilledButton.icon(
+            onPressed: onMontar,
+            icon: const Icon(Icons.auto_awesome),
+            label: const Text('Montar esta grade'),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Pedido de mais perguntas: vira um chamado de suporte, como no site.
+class _PedidoMaisPerguntasSheet extends ConsumerStatefulWidget {
+  final CotaDarcy? cota;
+
+  const _PedidoMaisPerguntasSheet({required this.cota});
+
+  @override
+  ConsumerState<_PedidoMaisPerguntasSheet> createState() =>
+      _PedidoMaisPerguntasSheetState();
+}
+
+class _PedidoMaisPerguntasSheetState
+    extends ConsumerState<_PedidoMaisPerguntasSheet> {
+  static const _minMotivo = 10;
+  final _motivo = TextEditingController();
+  OpcaoPedidoDarcy _opcao = OpcaoPedidoDarcy.hoje;
+  bool _enviando = false;
+  String? _erro;
+
+  @override
+  void dispose() {
+    _motivo.dispose();
+    super.dispose();
+  }
+
+  Future<void> _enviar() async {
+    setState(() {
+      _enviando = true;
+      _erro = null;
+    });
+    final pedido = montarPedidoMaisPerguntas(_motivo.text, _opcao, widget.cota);
+    try {
+      await ref
+          .read(suporteRepositoryProvider)
+          .criarTicket(
+            title: pedido.titulo,
+            description: pedido.descricao,
+            categoria: TicketCategoria.duvida,
+            metadataExtra: pedido.metadata,
+          );
+      if (mounted) Navigator.of(context).pop(true);
+    } catch (_) {
+      if (mounted) {
+        setState(() {
+          _enviando = false;
+          _erro = 'Não foi possível enviar o pedido. Tente de novo.';
+        });
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final tema = Theme.of(context).textTheme;
+    final valido = _motivo.text.trim().length >= _minMotivo;
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        16,
+        0,
+        16,
+        16 + MediaQuery.viewInsetsOf(context).bottom,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text('Pedir mais perguntas', style: tema.titleMedium),
+          const SizedBox(height: 4),
+          Text(
+            'O pedido vai para a equipe como um chamado de suporte. A '
+            'resposta aparece em Perfil › Suporte e feedback.',
+            style: tema.bodySmall,
+          ),
+          const SizedBox(height: 12),
+          Wrap(
+            spacing: 8,
+            children: [
+              for (final o in OpcaoPedidoDarcy.values)
+                ChoiceChip(
+                  label: Text(o.rotulo),
+                  selected: _opcao == o,
+                  onSelected: (_) => setState(() => _opcao = o),
+                ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            controller: _motivo,
+            minLines: 3,
+            maxLines: 5,
+            onChanged: (_) => setState(() {}),
+            decoration: const InputDecoration(
+              hintText: 'Para que você precisa de mais perguntas?',
+            ),
+          ),
+          if (_erro != null) ...[
+            const SizedBox(height: 8),
+            Text(_erro!, style: tema.bodySmall?.copyWith(color: Colors.red)),
+          ],
+          const SizedBox(height: 12),
+          FilledButton(
+            onPressed: valido && !_enviando ? _enviar : null,
+            child: Text(_enviando ? 'Enviando…' : 'Enviar pedido'),
           ),
         ],
       ),
