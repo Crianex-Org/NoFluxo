@@ -17,7 +17,15 @@ class TurmaGrade {
   final TurmaModel turma;
   final bool manual;
 
-  const TurmaGrade({required this.turma, this.manual = false});
+  /// Turma manual travada pelo aluno: "Montar automaticamente" não a troca
+  /// nem a remove. Só faz sentido em turma manual (MATR já é fixa).
+  final bool travada;
+
+  const TurmaGrade({
+    required this.turma,
+    this.manual = false,
+    this.travada = false,
+  });
 }
 
 /// Bloco de aula na grade: módulos consecutivos da mesma turma num dia.
@@ -56,6 +64,9 @@ class BlocoAula {
   /// A turma dona do bloco foi adicionada manualmente?
   final bool manual;
 
+  /// A turma dona do bloco está travada (ver [TurmaGrade.travada])?
+  final bool travada;
+
   /// Algum módulo deste bloco é disputado por outra turma da grade?
   final bool conflito;
 
@@ -72,6 +83,7 @@ class BlocoAula {
     this.local,
     this.docente,
     this.manual = false,
+    this.travada = false,
     this.conflito = false,
   });
 }
@@ -198,6 +210,7 @@ GradeSemanal montarGradeSemanal(List<TurmaGrade> turmas) {
                 local: tg.turma.local,
                 docente: tg.turma.docente,
                 manual: tg.manual,
+                travada: tg.travada,
                 conflito: conflito,
               ),
             );

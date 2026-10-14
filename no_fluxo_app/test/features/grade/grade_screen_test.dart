@@ -24,6 +24,8 @@ class _AuthNotifierFake extends AuthNotifier {
 /// Repositório fake: grade em memória.
 class _GradeRepositoryFake implements GradeRepository {
   List<TurmaGrade> turmas;
+  CenariosGrade cenarios = CenariosGrade.padrao;
+  List<TurmaModel> ofertaDaMateria = const [];
 
   _GradeRepositoryFake(this.turmas);
 
@@ -53,7 +55,42 @@ class _GradeRepositoryFake implements GradeRepository {
   Future<List<MateriaBusca>> buscarMaterias(String query) async => const [];
 
   @override
-  Future<List<TurmaModel>> turmasDaMateria(int idMateria) async => const [];
+  Future<List<TurmaModel>> turmasDaMateria(int idMateria) async =>
+      ofertaDaMateria;
+
+  @override
+  Future<List<TurmaModel>> turmasDasMaterias(List<String> codigos) async =>
+      const [];
+
+  @override
+  Future<CenariosGrade> carregarCenarios({required int idUser}) async =>
+      cenarios;
+
+  @override
+  Future<void> salvarCenarios({
+    required int idUser,
+    required CenariosGrade cenarios,
+  }) async {
+    this.cenarios = cenarios;
+  }
+
+  @override
+  Future<void> substituirTurmasManuais({
+    required int idUser,
+    required List<TurmaModel> turmas,
+    required Set<int> travadas,
+  }) async {
+    this.turmas = [
+      for (final t in this.turmas)
+        if (!t.manual) t,
+      for (final t in turmas)
+        TurmaGrade(
+          turma: t,
+          manual: true,
+          travada: travadas.contains(t.idTurmas),
+        ),
+    ];
+  }
 }
 
 /// Agendador fake: nada de plugin nem de shared_preferences.
@@ -146,10 +183,20 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    // Card de configuração.
+    // Aba Planejar: seletor Plano/Grade, cenário e montagem automática.
+    expect(find.text('Planejar'), findsOneWidget);
+    expect(find.text('Minha grade'), findsOneWidget);
+    expect(find.text('Montar automaticamente'), findsOneWidget);
+
+    // Os avisos de aula ficam na engrenagem, não no topo da grade.
+    expect(find.text('Avisar antes da aula'), findsNothing);
+    await tester.tap(find.byTooltip('Ajustes da grade'));
+    await tester.pumpAndSettle();
     expect(find.text('Avisar antes da aula'), findsOneWidget);
     expect(find.byType(Switch), findsOneWidget);
     expect(find.text('30 min'), findsOneWidget);
+    await tester.tapAt(const Offset(10, 10));
+    await tester.pumpAndSettle();
 
     // Dias como seções verticais.
     expect(find.text('Seg'), findsOneWidget);
@@ -251,9 +298,106 @@ void main() {
     await tester.pumpAndSettle();
 
     final antes = scheduler.sincronizacoes;
+    await tester.tap(find.byTooltip('Ajustes da grade'));
+    await tester.pumpAndSettle();
     await tester.tap(find.byType(Switch));
     await tester.pumpAndSettle();
 
     expect(scheduler.sincronizacoes, greaterThan(antes));
+  });
+
+  testWidgets('travar turma manual troca o ícone e persiste a trava', (
+    tester,
+  ) async {
+    final repo = _GradeRepositoryFake([
+      TurmaGrade(
+        turma: _turma(id: 2, codigo: 'FGA0158', horario: '2M12'),
+        manual: true,
+      ),
+    ]);
+
+    await tester.pumpWidget(
+      _app(auth: _logado(), repo: repo, scheduler: _SchedulerFake()),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Travar turma'));
+    await tester.pumpAndSettle();
+
+    expect(repo.turmas.single.travada, isTrue);
+    expect(find.byTooltip('Destravar turma'), findsOneWidget);
+  });
+
+  testWidgets('turma manual em choque oferece "Trocar turma"', (tester) async {
+    final repo = _GradeRepositoryFake([
+      TurmaGrade(
+        turma: _turma(id: 1, codigo: 'FGA0138', horario: '2M12'),
+      ),
+      TurmaGrade(
+        turma: _turma(id: 2, codigo: 'FGA0158', horario: '2M23'),
+        manual: true,
+      ),
+    ]);
+    repo.ofertaDaMateria = [
+      _turma(id: 2, codigo: 'FGA0158', horario: '2M23'),
+      _turma(id: 3, codigo: 'FGA0158', horario: '4T45'),
+    ];
+
+    await tester.pumpWidget(
+      _app(auth: _logado(), repo: repo, scheduler: _SchedulerFake()),
+    );
+    await tester.pumpAndSettle();
+
+    // Só a turma manual em choque tem a ação (a MATR não é trocável aqui).
+    expect(find.text('Trocar turma'), findsOneWidget);
+    await tester.tap(find.text('Trocar turma'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.textContaining('4T45'));
+    await tester.pumpAndSettle();
+
+    expect(repo.turmas.where((t) => t.manual).single.turma.idTurmas, 3);
+    expect(find.text('conflito'), findsNothing);
+  });
+
+  testWidgets('criar cenário ativa o novo e mantém o anterior na lista', (
+    tester,
+  ) async {
+    final repo = _GradeRepositoryFake([]);
+
+    await tester.pumpWidget(
+      _app(auth: _logado(), repo: repo, scheduler: _SchedulerFake()),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Novo cenário'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'Com estágio');
+    await tester.tap(find.text('Salvar'));
+    await tester.pumpAndSettle();
+
+    expect(repo.cenarios.cenarios.map((c) => c.nome), [
+      'Minha grade',
+      'Com estágio',
+    ]);
+    expect(repo.cenarios.atual.nome, 'Com estágio');
+    expect(find.text('Com estágio'), findsOneWidget);
+  });
+
+  testWidgets('segmento Plano mostra o aviso do Plano de Formatura', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _app(
+        auth: _logado(),
+        repo: _GradeRepositoryFake([]),
+        scheduler: _SchedulerFake(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Plano'));
+    await tester.pumpAndSettle();
+    expect(find.text('Plano de Formatura'), findsOneWidget);
+    expect(find.widgetWithText(FloatingActionButton, 'Turma'), findsNothing);
   });
 }

@@ -115,4 +115,96 @@ void main() {
       expect(grade.single.turma.horario, '6M34');
     });
   });
+
+  group('cenários', () {
+    test('sem índice gravado existe só "Minha grade" (cenário 0)', () async {
+      final cenarios = await novoRepo().carregarCenarios(idUser: 42);
+      expect(cenarios.cenarios.single.nome, 'Minha grade');
+      expect(cenarios.ativo, 0);
+    });
+
+    test('cada cenário guarda suas turmas; o 0 usa a chave antiga', () async {
+      final repo = novoRepo();
+      await repo.adicionarTurmaManual(
+        idUser: 42,
+        turma: turma(id: 1, codigo: 'FGA0138', horario: '2M12'),
+      );
+
+      await repo.salvarCenarios(
+        idUser: 42,
+        cenarios: const CenariosGrade(
+          ativo: 1,
+          cenarios: [
+            CenarioGrade(id: 0, nome: 'Minha grade'),
+            CenarioGrade(id: 1, nome: 'Leve'),
+          ],
+        ),
+      );
+      expect(await repo.carregarGrade(dados: null, idUser: 42), isEmpty);
+      await repo.adicionarTurmaManual(
+        idUser: 42,
+        turma: turma(id: 2, codigo: 'FGA0158', horario: '3T23'),
+      );
+
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getString('grade_manual_v1_42_2026.1'), contains('FGA0138'));
+      expect(
+        prefs.getString('grade_manual_v1_42_2026.1_c1'),
+        contains('FGA0158'),
+      );
+
+      // Volta ao cenário 0: só a turma dele.
+      await repo.salvarCenarios(
+        idUser: 42,
+        cenarios: const CenariosGrade(
+          ativo: 0,
+          cenarios: [
+            CenarioGrade(id: 0, nome: 'Minha grade'),
+            CenarioGrade(id: 1, nome: 'Leve'),
+          ],
+        ),
+      );
+      final grade = await repo.carregarGrade(dados: null, idUser: 42);
+      expect(grade.single.turma.codigoMateria, 'FGA0138');
+    });
+
+    test('excluir cenário apaga as turmas dele', () async {
+      final repo = novoRepo();
+      const doisCenarios = CenariosGrade(
+        ativo: 1,
+        cenarios: [
+          CenarioGrade(id: 0, nome: 'Minha grade'),
+          CenarioGrade(id: 1, nome: 'Leve'),
+        ],
+      );
+      await repo.salvarCenarios(idUser: 42, cenarios: doisCenarios);
+      await repo.adicionarTurmaManual(
+        idUser: 42,
+        turma: turma(id: 2, codigo: 'FGA0158', horario: '3T23'),
+      );
+
+      await repo.salvarCenarios(idUser: 42, cenarios: CenariosGrade.padrao);
+
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getString('grade_manual_v1_42_2026.1_c1'), isNull);
+    });
+
+    test('travas sobrevivem a adicionar outra turma', () async {
+      final repo = novoRepo();
+      await repo.substituirTurmasManuais(
+        idUser: 42,
+        turmas: [turma(id: 1, codigo: 'FGA0138', horario: '2M12')],
+        travadas: {1},
+      );
+      await repo.adicionarTurmaManual(
+        idUser: 42,
+        turma: turma(id: 2, codigo: 'FGA0158', horario: '3T23'),
+      );
+
+      final grade = await repo.carregarGrade(dados: null, idUser: 42);
+      final porId = {for (final t in grade) t.turma.idTurmas: t};
+      expect(porId[1]!.travada, isTrue);
+      expect(porId[2]!.travada, isFalse);
+    });
+  });
 }

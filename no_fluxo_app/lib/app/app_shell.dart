@@ -64,10 +64,12 @@ class AppShell extends ConsumerWidget {
               selectedIcon: Icon(Icons.groups),
               label: 'Turmas',
             ),
+            // Plano de Formatura + grade horária (como o grupo
+            // "Planejamento" do site).
             const NavigationDestination(
-              icon: Icon(Icons.calendar_view_week_outlined),
-              selectedIcon: Icon(Icons.calendar_view_week),
-              label: 'Grade',
+              icon: Icon(Icons.event_note_outlined),
+              selectedIcon: Icon(Icons.event_note),
+              label: 'Planejar',
             ),
             NavigationDestination(
               icon: Badge(

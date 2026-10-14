@@ -2,7 +2,7 @@ import 'package:go_router/go_router.dart';
 
 import 'ui/grade_screen.dart';
 
-/// Rotas da aba Grade (grade horária semanal do aluno).
+/// Rotas da aba Planejar (plano de formatura + grade horária semanal).
 final List<RouteBase> gradeRoutes = [
   GoRoute(
     path: '/grade',

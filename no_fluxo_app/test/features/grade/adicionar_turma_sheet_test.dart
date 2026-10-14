@@ -40,6 +40,27 @@ class _GradeRepositoryFake implements GradeRepository {
 
   @override
   Future<List<TurmaModel>> turmasDaMateria(int idMateria) async => turmas;
+
+  @override
+  Future<List<TurmaModel>> turmasDasMaterias(List<String> codigos) async =>
+      turmas;
+
+  @override
+  Future<CenariosGrade> carregarCenarios({required int idUser}) async =>
+      CenariosGrade.padrao;
+
+  @override
+  Future<void> salvarCenarios({
+    required int idUser,
+    required CenariosGrade cenarios,
+  }) async {}
+
+  @override
+  Future<void> substituirTurmasManuais({
+    required int idUser,
+    required List<TurmaModel> turmas,
+    required Set<int> travadas,
+  }) async {}
 }
 
 Widget _app({required GradeRepository repo, required bool logado}) {
