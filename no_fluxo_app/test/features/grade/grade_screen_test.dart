@@ -8,6 +8,8 @@ import 'package:no_fluxo_app/features/grade/data/aula_notification_scheduler.dar
 import 'package:no_fluxo_app/features/grade/data/grade_repository.dart';
 import 'package:no_fluxo_app/features/grade/domain/grade_builder.dart';
 import 'package:no_fluxo_app/features/grade/ui/grade_screen.dart';
+import 'package:no_fluxo_app/features/plano/data/plano_repository.dart';
+import 'package:no_fluxo_app/features/plano/domain/plano_formatura.dart';
 
 // ── Fakes ────────────────────────────────────────────────────────────────────
 
@@ -93,6 +95,24 @@ class _GradeRepositoryFake implements GradeRepository {
   }
 }
 
+/// Plano fake: preferências padrão (onboarding pendente), sem rede.
+class _PlanoRepoFake implements PlanoRepository {
+  @override
+  Future<PreferenciasPlano> carregarPreferencias(int idUser) async =>
+      const PreferenciasPlano();
+
+  @override
+  Future<void> salvarPreferencias(int idUser, PreferenciasPlano p) async {}
+
+  @override
+  Future<PlanoFormatura> gerarPlano({
+    required String curriculoCompleto,
+    required List<String> codigosConcluidos,
+    required int semestreAtual,
+    required PreferenciasPlano preferencias,
+  }) => throw UnimplementedError();
+}
+
 /// Agendador fake: nada de plugin nem de shared_preferences.
 class _SchedulerFake extends AulaNotificationScheduler {
   int sincronizacoes = 0;
@@ -148,6 +168,7 @@ Widget _app({
       authProvider.overrideWith(() => _AuthNotifierFake(auth)),
       gradeRepositoryProvider.overrideWithValue(repo),
       aulaNotificationSchedulerProvider.overrideWithValue(scheduler),
+      planoRepositoryProvider.overrideWithValue(_PlanoRepoFake()),
     ],
     child: const MaterialApp(home: GradeScreen()),
   );
@@ -383,9 +404,7 @@ void main() {
     expect(find.text('Com estágio'), findsOneWidget);
   });
 
-  testWidgets('segmento Plano mostra o aviso do Plano de Formatura', (
-    tester,
-  ) async {
+  testWidgets('segmento Plano abre o Plano de Formatura', (tester) async {
     await tester.pumpWidget(
       _app(
         auth: _logado(),

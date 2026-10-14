@@ -14,6 +14,7 @@ import '../data/aula_notification_scheduler.dart';
 import '../data/grade_repository.dart';
 import '../domain/grade_builder.dart';
 import '../domain/montagem_automatica.dart';
+import '../../plano/ui/plano_view.dart';
 import 'adicionar_turma_sheet.dart';
 
 /// Cor da borda de bloco em conflito de horário.
@@ -596,7 +597,7 @@ class _GradeScreenState extends ConsumerState<GradeScreen> {
           ),
           const SizedBox(height: 16),
           if (_aba == _AbaPlanejar.plano)
-            const _PlanoEmBreve()
+            const PlanoView()
           else ...[
             _BarraCenarios(
               cenarios: _cenarios,
@@ -1274,38 +1275,6 @@ class _TrocarTurmaSheet extends ConsumerWidget {
                 );
               },
             ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Segmento "Plano" até o Plano de Formatura chegar ao app.
-class _PlanoEmBreve extends StatelessWidget {
-  const _PlanoEmBreve();
-
-  @override
-  Widget build(BuildContext context) {
-    final tema = Theme.of(context).textTheme;
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Icon(Icons.flag_outlined, color: AppColors.accent, size: 32),
-          const SizedBox(height: 12),
-          Text('Plano de Formatura', style: tema.titleMedium),
-          const SizedBox(height: 6),
-          Text(
-            'Em breve no app: um plano semestre a semestre até a sua '
-            'formatura, como no site.',
-            style: tema.bodySmall,
           ),
         ],
       ),
