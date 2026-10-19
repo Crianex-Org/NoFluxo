@@ -41,7 +41,8 @@ module.exports = {
       files: ['tests-ts/**/*.ts'],
       rules: {
         'no-var': 'off',
-        '@typescript-eslint/no-var-requires': 'off',
+        // typescript-eslint 8 trocou no-var-requires por no-require-imports
+        '@typescript-eslint/no-require-imports': 'off',
       },
     },
   ],
