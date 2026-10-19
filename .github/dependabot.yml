@@ -19,6 +19,14 @@ updates:
     commit-message:
       prefix: "fix(deps)"
       prefix-development: "chore(deps)"
+    # Majors que não instalam sozinhos (out/2026): TypeScript 7 é a reescrita
+    # nativa e o ts-jest ainda não suporta (#261); eslint 10 exige migrar o
+    # .eslintrc.js para flat config (#258). Migrar à mão e tirar daqui depois.
+    ignore:
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "eslint"
+        update-types: ["version-update:semver-major"]
     groups:
       seguranca:
         applies-to: security-updates

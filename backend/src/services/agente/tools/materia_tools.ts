@@ -73,7 +73,7 @@ export async function consultarTurmasMateria(args: Record<string, unknown>): Pro
             instrucao_llm: "Para exibir as turmas, COPIE E COLE EXATAMENTE o formato gerado abaixo ([TURMA|...]). Não altere nada dentro dos colchetes, pois o frontend usa isso para desenhar a interface.",
             turmas_recentes: turmasFormatadas,
         });
-    } catch (e) {
+    } catch {
         return JSON.stringify({ erro: `Falha ao consultar turmas da matéria ${codigo}.` });
     }
 }
@@ -102,7 +102,7 @@ async function consultarInformacoesMateria(args: Record<string, unknown>): Promi
             ementa: data.ementa || "Não cadastrada.",
             aviso: "Para dificuldade percebida ou recomendação de outros alunos, use a tool consultar_opinioes_disciplina.",
         });
-    } catch (e) {
+    } catch {
         return JSON.stringify({ erro: `Falha ao consultar informações da matéria ${codigo}.` });
     }
 }
@@ -193,7 +193,7 @@ async function consultarOpinioesDisciplina(args: Record<string, unknown>): Promi
             instrucao_llm:
                 `Estes são agregados estatísticos de avaliações reais de alunos sobre a DISCIPLINA (nunca sobre professor específico). Sempre mencione o tamanho da amostra (n_avaliacoes) na resposta. Se n_avaliacoes for menor que 5, deixe claro que a amostra é pequena e pode não ser representativa. Não invente opiniões além destes números, e não fale de professores individuais mesmo que o aluno pergunte por nome.${opiniaoDividida ? " opiniao_dividida=true: avise explicitamente que as opiniões dos alunos variam bastante nessa disciplina (desvio padrão alto), então a média pode não representar bem a experiência de um aluno específico." : ""} Responda em texto corrido (sem lista com hífen/bullet), como nas outras respostas do chat.`,
         });
-    } catch (e) {
+    } catch {
         return JSON.stringify({ erro: `Falha ao consultar opiniões da matéria ${codigo}.` });
     }
 }
