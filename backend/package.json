@@ -46,6 +46,9 @@
     "winston": "^3.19.0",
     "zod": "^4.6.7"
   },
+  "engines": {
+    "node": ">=22"
+  },
   "devDependencies": {
     "@electric-sql/pglite": "^0.5.8",
     "@electric-sql/pglite-pgvector": "^0.0.9",

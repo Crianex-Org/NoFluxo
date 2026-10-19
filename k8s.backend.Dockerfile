@@ -1,13 +1,13 @@
 # NoFluxo Backend Kubernetes Dockerfile
 # Node.js + TypeScript
 
-FROM node:20-alpine AS builder
+FROM node:22-alpine AS builder
 
 WORKDIR /app
 
 # Install Node.js dependencies (include dev for tsc)
 COPY backend/package*.json ./
-RUN npm ci --ignore-scripts || npm install --ignore-scripts
+RUN npm ci --ignore-scripts
 
 # Copy source code
 COPY backend/src/ ./src/
@@ -17,7 +17,7 @@ COPY backend/tsconfig.json ./
 RUN npx tsc
 
 # Production image
-FROM node:20-alpine
+FROM node:22-alpine
 
 WORKDIR /app
 
