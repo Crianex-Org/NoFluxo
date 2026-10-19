@@ -60,3 +60,6 @@ test_historicos/
 testes/
 docs_testes/
 venv/
+
+# Native Flutter app is not consumed by container targets
+/nofluxo_estudos/

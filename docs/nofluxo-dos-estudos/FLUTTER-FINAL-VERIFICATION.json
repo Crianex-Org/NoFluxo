@@ -1,0 +1,341 @@
+{
+  "native": [
+    {
+      "platform": "ios",
+      "phase": "v19",
+      "result": "passed",
+      "artifacts": [
+        {
+          "path": "/private/tmp/nofluxo-study-vertical/native-evidence-v19/ios/account-restored.png",
+          "bytes": 147859,
+          "sha256": "fb47c232f5413c92afe433498070883f5ac827731bfd72b9785128b84d87f200"
+        },
+        {
+          "path": "/private/tmp/nofluxo-study-vertical/native-evidence-v19/ios/after-read.png",
+          "bytes": 318338,
+          "sha256": "b209a5a94432d938fa151cd11001ea348e2cd993cb9baed96e4da46831a30ac8"
+        },
+        {
+          "path": "/private/tmp/nofluxo-study-vertical/native-evidence-v19/ios/dark.png",
+          "bytes": 358844,
+          "sha256": "9825f5d187257bf1d531a3424ab2792c045c324e92573dcec615b8a20615c9d1"
+        },
+        {
+          "path": "/private/tmp/nofluxo-study-vertical/native-evidence-v19/ios/diagnostic.png",
+          "bytes": 218310,
+          "sha256": "f4bf62ad054054b09a53620f538eee9f82f73c1bc6e54c7b26f169da9b54c2dd"
+        },
+        {
+          "path": "/private/tmp/nofluxo-study-vertical/native-evidence-v19/ios/flow.mp4",
+          "bytes": 8143662,
+          "sha256": "cc07a4cdcc07231bc9d4b71854c69381b3341d5e926a737f98df9d73b546e501"
+        },
+        {
+          "path": "/private/tmp/nofluxo-study-vertical/native-evidence-v19/ios/general.png",
+          "bytes": 327280,
+          "sha256": "4be207f45d894c7171cf455071b119d01e0b92b909c0047a0a3802ada59791e4"
+        },
+        {
+          "path": "/private/tmp/nofluxo-study-vertical/native-evidence-v19/ios/large-text.png",
+          "bytes": 253820,
+          "sha256": "e6404769524e29fb6f1b9c61ec738523b86974aeef8d93bb77873194751c84ae"
+        },
+        {
+          "path": "/private/tmp/nofluxo-study-vertical/native-evidence-v19/ios/math-offline.png",
+          "bytes": 112291,
+          "sha256": "472d8c1485281cab02999451ae8fb984f5e707575f83ba124098d76261d994ea"
+        },
+        {
+          "path": "/private/tmp/nofluxo-study-vertical/native-evidence-v19/ios/offline-pending.png",
+          "bytes": 303690,
+          "sha256": "e78d5b62ea32741939ae7b689895af289a1e2e4cf26e168fa6f347abf0f40332"
+        },
+        {
+          "path": "/private/tmp/nofluxo-study-vertical/native-evidence-v19/ios/progress.png",
+          "bytes": 367834,
+          "sha256": "4a0d7bb336a95c2c22674f99b3397142833850fec24894f1b436998f37ff5f12"
+        },
+        {
+          "path": "/private/tmp/nofluxo-study-vertical/native-evidence-v19/ios/question.png",
+          "bytes": 238489,
+          "sha256": "73202810ec3131c5e8ee25b0556b5d9cbb560335bfd0b80f3bb47e90ffa64d5c"
+        },
+        {
+          "path": "/private/tmp/nofluxo-study-vertical/native-evidence-v19/ios/restore.png",
+          "bytes": 395859,
+          "sha256": "71f8e5fd2929facdc654477f9a0e7fb8077df277926082dd1037755e69bbb497"
+        },
+        {
+          "path": "/private/tmp/nofluxo-study-vertical/native-evidence-v19/ios/result.png",
+          "bytes": 280260,
+          "sha256": "a967f22504b7d746461c9d9785fb78a2afe896d08d87a45b40f1a63186d305f2"
+        },
+        {
+          "path": "/private/tmp/nofluxo-study-vertical/native-evidence-v19/ios/review.png",
+          "bytes": 337133,
+          "sha256": "427470fe6d6ee8bf4c7448d6fd5bbf6426819a65c63ac5dbf4c751a686fdc3f0"
+        },
+        {
+          "path": "/private/tmp/nofluxo-study-vertical/native-evidence-v19/ios/theory.png",
+          "bytes": 337012,
+          "sha256": "757ac0c6e4ba8d1d2231e20f042d97d46fb2b7fbedc622f1322473a4ca0bb9fc"
+        },
+        {
+          "path": "/private/tmp/nofluxo-study-vertical/native-evidence-v19/ios/topic.png",
+          "bytes": 331441,
+          "sha256": "05f200fec3db102792099a01aa5753e2bf5cfbb846d4300aa0db5f2723d08830"
+        },
+        {
+          "path": "/private/tmp/nofluxo-study-vertical/native-evidence-v19/ios/tree.png",
+          "bytes": 183209,
+          "sha256": "a31389cc6515d17f18f9bb1881f80b68d1022aa6b8ad4546598f92888c4d8ab1"
+        }
+      ]
+    },
+    {
+      "platform": "android",
+      "phase": "v20",
+      "result": "passed",
+      "artifacts": [
+        {
+          "path": "/private/tmp/nofluxo-study-vertical/native-evidence-v20/android/account-restored.png",
+          "bytes": 116212,
+          "sha256": "6768e0567ee38f9b88d75994fd829ce4e882520014812166f607b884a3009a00"
+        },
+        {
+          "path": "/private/tmp/nofluxo-study-vertical/native-evidence-v20/android/after-read.png",
+          "bytes": 328337,
+          "sha256": "7a5d9226bd2269e4880fc94820985635dda2a6c18c4f20f9e497182d06f0ef84"
+        },
+        {
+          "path": "/private/tmp/nofluxo-study-vertical/native-evidence-v20/android/dark.png",
+          "bytes": 379867,
+          "sha256": "7f1c766b786b9af72bcc6551112be952ceca01ac040acf0081735b5815ed8f7d"
+        },
+        {
+          "path": "/private/tmp/nofluxo-study-vertical/native-evidence-v20/android/diagnostic.png",
+          "bytes": 198537,
+          "sha256": "8884216178eb0a1b77d7e4e804f6e2a0f6d8440f56b21ffbb284ade8f3b1f153"
+        },
+        {
+          "path": "/private/tmp/nofluxo-study-vertical/native-evidence-v20/android/flow.mp4",
+          "bytes": 3319682,
+          "sha256": "5d814c0b9351fab47e07880cf60b250d0cbfd12ab231a8162169f85e3136a0e1"
+        },
+        {
+          "path": "/private/tmp/nofluxo-study-vertical/native-evidence-v20/android/general.png",
+          "bytes": 271612,
+          "sha256": "81cec92e4e4253143e2f35e9b2580773cbb61f476d157f163358a9e367058513"
+        },
+        {
+          "path": "/private/tmp/nofluxo-study-vertical/native-evidence-v20/android/large-text.png",
+          "bytes": 360257,
+          "sha256": "e1749069a0f166ebea1c70c7a1af150db26223f3e86e4791db3468f805073de5"
+        },
+        {
+          "path": "/private/tmp/nofluxo-study-vertical/native-evidence-v20/android/math-offline.png",
+          "bytes": 88969,
+          "sha256": "badc30f735c3bbd9048c2e939e436db2267baed447351ed486fe345009f1b316"
+        },
+        {
+          "path": "/private/tmp/nofluxo-study-vertical/native-evidence-v20/android/offline-pending.png",
+          "bytes": 162346,
+          "sha256": "0c90f947d10ab61213246a0d8587054165c3eaedaec4f1d7c05564ffcfccb8d1"
+        },
+        {
+          "path": "/private/tmp/nofluxo-study-vertical/native-evidence-v20/android/progress.png",
+          "bytes": 380967,
+          "sha256": "7bea7f0790e471d14b298fbbd8d97eea725eec13410229888571f541346c4ef4"
+        },
+        {
+          "path": "/private/tmp/nofluxo-study-vertical/native-evidence-v20/android/question.png",
+          "bytes": 159972,
+          "sha256": "683863b279ff2c41c69d6db12643b4a18bceb9ec75d32e438dde5dd92775510c"
+        },
+        {
+          "path": "/private/tmp/nofluxo-study-vertical/native-evidence-v20/android/restore.png",
+          "bytes": 417673,
+          "sha256": "107e37e46ab51e6395840c3cc428529d52c3ded43931ac5af125ff089e1d2551"
+        },
+        {
+          "path": "/private/tmp/nofluxo-study-vertical/native-evidence-v20/android/result.png",
+          "bytes": 209166,
+          "sha256": "947baa4aec8e9f4abff77eafd53bb0cbcb64c80d99775157d76287d05f5aa848"
+        },
+        {
+          "path": "/private/tmp/nofluxo-study-vertical/native-evidence-v20/android/review.png",
+          "bytes": 246809,
+          "sha256": "084fb16cc23afdef0196a1fc9e9a47703d12542c3c75f8840914452f59002419"
+        },
+        {
+          "path": "/private/tmp/nofluxo-study-vertical/native-evidence-v20/android/theory.png",
+          "bytes": 954474,
+          "sha256": "b7d3c70c1e41dd425b60a083730f5ea0b8966d0aed43ff7f975ae66af7509e0a"
+        },
+        {
+          "path": "/private/tmp/nofluxo-study-vertical/native-evidence-v20/android/topic.png",
+          "bytes": 322681,
+          "sha256": "db0d802f6503fedb80f47bef089262a489d5fc56440273e971a745909b72bcbd"
+        },
+        {
+          "path": "/private/tmp/nofluxo-study-vertical/native-evidence-v20/android/tree.png",
+          "bytes": 152085,
+          "sha256": "4fed4b5c9fb46409e9405225b77a99e29d54ce7453722d9458430346cd88e34e"
+        }
+      ]
+    }
+  ],
+  "normal_main_actual_outage": [
+    {
+      "path": "/private/tmp/nofluxo-study-vertical/normal-main-evidence/cold-proof-receipt.json",
+      "bytes": 868,
+      "sha256": "79b1ce6d6fb88695e22c3a719f96a239d579b7f41a17559337341451d20aae9d"
+    },
+    {
+      "path": "/private/tmp/nofluxo-study-vertical/normal-main-evidence/standard-build-receipt.json",
+      "bytes": 188,
+      "sha256": "a03aab42c78c6fe1e2d697cc16374c136d9ceaa5a36ad754d8a1be84940838b7"
+    },
+    {
+      "path": "/private/tmp/nofluxo-study-vertical/normal-main-evidence/actual-outage-queued.png",
+      "bytes": 154280,
+      "sha256": "3514b18fd60cecf716fb34b0bd6b10567f3ea3fd36aea2d9934d999b0b1cd507"
+    },
+    {
+      "path": "/private/tmp/nofluxo-study-vertical/normal-main-evidence/actual-outage-relaunched-study.png",
+      "bytes": 128271,
+      "sha256": "044d5d3dd4104ec71355a164933691f897f14b11e341ffe4228dacf698c99cf1"
+    },
+    {
+      "path": "/private/tmp/nofluxo-study-vertical/normal-main-evidence/actual-outage-after-sync-history.png",
+      "bytes": 298469,
+      "sha256": "93c532bee807abe35d8b34a888817f372e0dec81b5c876307c39d05ce0ae4b1a"
+    }
+  ],
+  "private_execution_logs": [
+    {
+      "path": "/private/tmp/nofluxo-study-vertical/flutter-ios-journey-v19.log",
+      "bytes": 1984,
+      "sha256": "28b0b4875a13354a6e68ea72d5cdb05ca3df0f3fd313ed0561d4cbc208d50006"
+    },
+    {
+      "path": "/private/tmp/nofluxo-study-vertical/flutter-android-journey-v20.log",
+      "bytes": 40597,
+      "sha256": "6ffb45229590e2605e735898240cd237041d4489d555b902adfc9028d82ceec1"
+    },
+    {
+      "path": "/private/tmp/nofluxo-study-vertical/flutter-android-standard-main.log",
+      "bytes": 127,
+      "sha256": "90f9b5d9881ded0d31aaab7fd3eec42c2f52f60f86e1487cd382020cc2965a66"
+    },
+    {
+      "path": "/private/tmp/nofluxo-study-vertical/flutter-ios-standard-main.log",
+      "bytes": 237,
+      "sha256": "0dda83cf828b0f08b4d2ac2f756fe4c508a5250e65a52cbc6f358e8613e5054c"
+    }
+  ],
+  "source_bindings": [
+    {
+      "path": "/Users/otaviomaya/.codex/worktrees/nofluxo-dos-estudos/2025-1-NoFluxoUNB/nofluxo_estudos/integration_test/journey_test.dart",
+      "bytes": 19391,
+      "sha256": "3ff395bb8f172d1d7831642fe4d1bc5760b9ca68f11621686a8d01ff573cfd54"
+    },
+    {
+      "path": "/Users/otaviomaya/.codex/worktrees/nofluxo-dos-estudos/2025-1-NoFluxoUNB/nofluxo_estudos/integration_test/math_probe_test.dart",
+      "bytes": 2509,
+      "sha256": "81e0616f1f766e44782517b149ea901ae9e995be9210433b592226e0e9cac9ac"
+    },
+    {
+      "path": "/Users/otaviomaya/.codex/worktrees/nofluxo-dos-estudos/2025-1-NoFluxoUNB/nofluxo_estudos/integration_test/support/native_dom.dart",
+      "bytes": 510,
+      "sha256": "02ce8d00c7a53aa7e2d570e97d41c430b50a9d959f5cda3de9e20b3c23345274"
+    },
+    {
+      "path": "/Users/otaviomaya/.codex/worktrees/nofluxo-dos-estudos/2025-1-NoFluxoUNB/nofluxo_estudos/lib/data/api.dart",
+      "bytes": 2158,
+      "sha256": "822a2e5013bf1229fa8d1fe1b24d4b8c7e9bdf8340b27ef5960c005cf76b987e"
+    },
+    {
+      "path": "/Users/otaviomaya/.codex/worktrees/nofluxo-dos-estudos/2025-1-NoFluxoUNB/nofluxo_estudos/lib/data/auth.dart",
+      "bytes": 2203,
+      "sha256": "d1df631b54e42adc9f4d0205d1ed2ba4ca742b2cfff1d45191df973c9cd0f4f0"
+    },
+    {
+      "path": "/Users/otaviomaya/.codex/worktrees/nofluxo-dos-estudos/2025-1-NoFluxoUNB/nofluxo_estudos/lib/data/controller.dart",
+      "bytes": 9473,
+      "sha256": "7f1f6c81c48a6bca9b366ddb504228769a564dfb27ffa0d4719bc84e105a5712"
+    },
+    {
+      "path": "/Users/otaviomaya/.codex/worktrees/nofluxo-dos-estudos/2025-1-NoFluxoUNB/nofluxo_estudos/lib/data/store.dart",
+      "bytes": 10512,
+      "sha256": "3de1e7779cceeed876438063e2d97695b1f1e2138676a6447598df304e82f192"
+    },
+    {
+      "path": "/Users/otaviomaya/.codex/worktrees/nofluxo-dos-estudos/2025-1-NoFluxoUNB/nofluxo_estudos/lib/main.dart",
+      "bytes": 10123,
+      "sha256": "b4487916279590c595b4c41abd89126b58780a5df4b84c78f311775bcc873e9e"
+    },
+    {
+      "path": "/Users/otaviomaya/.codex/worktrees/nofluxo-dos-estudos/2025-1-NoFluxoUNB/nofluxo_estudos/lib/ui/common.dart",
+      "bytes": 6032,
+      "sha256": "9630a3a27d82e11a81eda15b3d8df421212fc229aa43d3cae123df5cf4d30fba"
+    },
+    {
+      "path": "/Users/otaviomaya/.codex/worktrees/nofluxo-dos-estudos/2025-1-NoFluxoUNB/nofluxo_estudos/lib/ui/reader.dart",
+      "bytes": 11538,
+      "sha256": "3341e969b7817ab6ab3f8df948bec390473a7ad3cdfe2c451c5e2bc7963bbbbf"
+    },
+    {
+      "path": "/Users/otaviomaya/.codex/worktrees/nofluxo-dos-estudos/2025-1-NoFluxoUNB/nofluxo_estudos/lib/ui/screens.dart",
+      "bytes": 36971,
+      "sha256": "251c3235d38db60211f576876505afa2b619caadba19171871b74a9672a828d3"
+    },
+    {
+      "path": "/Users/otaviomaya/.codex/worktrees/nofluxo-dos-estudos/2025-1-NoFluxoUNB/nofluxo_estudos/lib/ui/theme.dart",
+      "bytes": 2067,
+      "sha256": "8edc0f878e6ab4e338f4613be70a15ce6a4f9448cebb76f7657d5a73a297d5f7"
+    },
+    {
+      "path": "/Users/otaviomaya/.codex/worktrees/nofluxo-dos-estudos/2025-1-NoFluxoUNB/nofluxo_estudos/test/native_dom_test.dart",
+      "bytes": 761,
+      "sha256": "2f5da757ae8f308d83ef4ae405e08ed407848b688f9e335f8b189241c3d38f9e"
+    },
+    {
+      "path": "/Users/otaviomaya/.codex/worktrees/nofluxo-dos-estudos/2025-1-NoFluxoUNB/nofluxo_estudos/test/review_test.dart",
+      "bytes": 43003,
+      "sha256": "aa60beaaf8f299877feddfb5ad24eb3282ddb5ad27cbc2a2a27bcbf85d7e2d30"
+    },
+    {
+      "path": "/Users/otaviomaya/.codex/worktrees/nofluxo-dos-estudos/2025-1-NoFluxoUNB/nofluxo_estudos/test/study_test.dart",
+      "bytes": 18321,
+      "sha256": "151e73f9779c520d9c555364b57907199ba8b1363b004162f4e798585b99c818"
+    },
+    {
+      "path": "/Users/otaviomaya/.codex/worktrees/nofluxo-dos-estudos/2025-1-NoFluxoUNB/nofluxo_estudos/test_driver/integration_test.dart",
+      "bytes": 145,
+      "sha256": "551d6d594e6cba48c51143aa1e0cac619d3e24382390d7c9e214a4dafa8cf045"
+    }
+  ],
+  "app_readme": {
+    "path": "/Users/otaviomaya/.codex/worktrees/nofluxo-dos-estudos/2025-1-NoFluxoUNB/nofluxo_estudos/README.md",
+    "bytes": 8200,
+    "sha256": "686e6ff9a5e08c8eb28cf0bf0795fe3de79c454f22d4b37401a254113cb67aa1"
+  },
+  "capture_helper": {
+    "path": "/Users/otaviomaya/.codex/worktrees/nofluxo-dos-estudos/2025-1-NoFluxoUNB/nofluxo_estudos/tool/capture_mobile_evidence.py",
+    "bytes": 24919,
+    "sha256": "9a1d7911e98466a2f8d60887d60f36d879ea58604249a626e5a2bce7ef29b563"
+  },
+  "scope": {
+    "flutter_full_unit_widgets": 47,
+    "flutter_analyzer_issues": 0,
+    "ios_native_seconds": 67,
+    "android_native_seconds": 89,
+    "standard_android_actual_api_outage_cold_restart": "passed",
+    "normal_build_qa_raw_value_scan": "passed",
+    "physical_performance_claim": false,
+    "ai_provider_calls": 0,
+    "owned_idle_capture_helper_stopped": true,
+    "ios_standard_main_launched_without_qa_login": true
+  }
+}

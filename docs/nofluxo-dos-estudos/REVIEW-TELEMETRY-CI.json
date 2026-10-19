@@ -1,0 +1,339 @@
+{
+  "review": "Independent adversarial telemetry, local bootstrap and CI review",
+  "reviewed_at": "2026-10-13T21:54:14.887556+00:00",
+  "scope": "Local feature worktree only; no provider, hosted DB, push, deploy or native runtime operation",
+  "status": "pass_with_documented_limits",
+  "findings": [
+    {
+      "id": "BOOTSTRAP-ENABLED",
+      "severity": "P2",
+      "file": "scripts/studies/local_database.py",
+      "line": 263,
+      "status": "fixed_source_rechecked",
+      "detail": "Canonical config sets api/auth/db.migrations enabled true. Existing config with any false passes validate_config and is preserved before start.",
+      "regression": "scripts/studies/test_review_bootstrap.py::test_disabled_migrations_api_and_auth_are_rejected_before_start",
+      "reproduction": "10 bootstrap tests run, this one failed in all 3 subcases; other 9 passed",
+      "verification": "Root requires canonical api/auth/db.migrations enabled is True; all 3 negative subcases now pass."
+    },
+    {
+      "id": "CI-DEVELOPMENT-FIXTURE",
+      "severity": "P1",
+      "file": "backend/tests-ts/studies-learner.test.ts",
+      "line": 171,
+      "status": "fixed_source_rechecked",
+      "detail": "Development visibility test requires fixed checked-in dev subject 0794dbc3-08d1-54f7-9c0c-3bd18a56a519; clean CI loads only 5 starter-bank fixtures and does not ingest development dataset.",
+      "reproduction": "Fixture generator subject keys are calculo1/matematica-discreta-demo/cgu-dados/cgu-infra; no dev subject. Local full suite on already populated DB does not prove clean CI run.",
+      "verification": "Learner test now constructs its own synthetic dev local_review and rejected local_test fixtures; no durable dev plan UUID dependency. PostgreSQL recheck delegated to learner/root."
+    },
+    {
+      "id": "CI-BOOTSTRAP-DISCOVERY",
+      "severity": "P2",
+      "file": ".github/workflows/pipelineCI.yml",
+      "line": 196,
+      "status": "fixed_source_rechecked",
+      "detail": "Bootstrap step matches exact test_local_bootstrap.py, omitting new independent test_review_bootstrap.py. Add explicit second discovery or test_*bootstrap.py pattern.",
+      "verification": "CI discovers test_*bootstrap.py; independent fnmatch guard verifies both bootstrap files execute."
+    },
+    {
+      "id": "BOOTSTRAP-COMPLETE-HISTORY",
+      "severity": "P2",
+      "file": "scripts/studies/local_database.py",
+      "line": 291,
+      "status": "fixed_source_rechecked",
+      "detail": "Root added ordered-prefix preflight and complete=True post-CLI check so CLI success does not imply complete migration readiness.",
+      "verification": "Mocked CLI exit0 with partial persisted history raises and never emits ready; prefix/hole/complete tests passed."
+    }
+  ],
+  "checks": [
+    {
+      "name": "Telemetry transport review",
+      "status": "passed",
+      "result": "3 passed as part of final real PostgreSQL-enabled 13-case run"
+    },
+    {
+      "name": "Telemetry review PostgreSQL",
+      "status": "passed",
+      "result": "Latest14/14 telemetry review tests with STUDY_INTEGRATION=1, including11 PostgreSQL cases after root applied012; Jest2.421s. Original13 preserved."
+    },
+    {
+      "name": "Review TypeScript lint",
+      "status": "passed",
+      "result": "0 errors/warnings for owned telemetry suite"
+    },
+    {
+      "name": "Backend TypeScript checking",
+      "status": "passed",
+      "result": "tsc --noEmit exit0"
+    },
+    {
+      "name": "Existing reviewed Python scripts Black and Flake8",
+      "status": "passed"
+    },
+    {
+      "name": "Owned Python review Black/Flake8",
+      "status": "passed"
+    },
+    {
+      "name": "Bootstrap adversarial regressions",
+      "status": "passed",
+      "result": "19 tests across existing6 and review13; enabled-flag negatives, prefix/hole/full-chain and no-ready-after-partial guards pass"
+    },
+    {
+      "name": "KB query",
+      "status": "initial_metadata_failure_reported_to_root",
+      "result": "Initial query failed invalid DEC-STUDY-009 metadata; later refresh command pending, KB closure owned by root"
+    },
+    {
+      "name": "Actual hosted CI/Supabase CLI startup",
+      "status": "not_executed"
+    }
+  ],
+  "source_sha256": {
+    "backend/src/services/studies/telemetry.ts": "50319c4efcfd95a15344180a452edac3afd1a684f7a56b4a6a69516110e97a53",
+    "backend/src/services/studies/telemetry-router.ts": "5d268eb07ec1fe2412e05c699fcf58ed0b1b1b3bc7857ce9760432a08c6f03c5",
+    "backend/src/studies-http.ts": "ab65310f7ca2d95b2538caf9167a0cd3743b5339a1b20ab797e6a1424c1a3767",
+    "supabase/migrations/202610120008_study_telemetry.sql": "4c2ec89fc444da13c3309cc6e04f517e5b25057e0b0d7b155998248833900dfc",
+    ".github/workflows/pipelineCI.yml": "9c1647538c9c1c30df6022135a41715e03bfb7d3e9d7fa7e358690a7dceadcb3",
+    "scripts/studies/local_database.py": "3981b147c44097f789b286b685f1d63fc099be596cc1893980fc95e1225be88d",
+    "scripts/studies/setup_learner.py": "963548580e745f47c93143504be07cf949f90ba15900a70c0c2f29ebddd8fec5",
+    "scripts/studies/test_migration_chain.py": "5a800d54470043ba7e5addfc5b75190f8bff290fdc6b5d236739b9ea1ed58be2",
+    "backend/tests-ts/studies-learner.test.ts": "b997e39185cbe229aef33eae899e0a6d839114b18290d7014a25b8af79d10659",
+    "backend/tests-ts/studies-review-telemetry.test.ts": "536669a76d173f3d78beb1e4a057ae56997b0e1b27846edadb0b673518b3e1ab",
+    "scripts/studies/test_review_bootstrap.py": "e7f03778649a32893677b91eb80003f59986e3b3d60b488ebf5e5fdd105cc64b",
+    "nofluxo_estudos/tool/capture_mobile_evidence.py": "9a1d7911e98466a2f8d60887d60f36d879ea58604249a626e5a2bce7ef29b563",
+    "scripts/studies/test_capture_bootstrap.py": "a6573e2901d0bbef4c4bf846b53ddb4805368bdff8d31e434920ca5bc6728454",
+    "supabase/migrations/202610120012_study_history_telemetry.sql": "3072b8a1b3eda31d60f57f586c6c141199d8526da82655214648f3ec5f37e2c4"
+  },
+  "unresolved_findings": [],
+  "limits": [
+    "Real enrolled local PostgreSQL and loopback HTTP were tested. This does not prove clean hosted CI CLI startup, native device behavior, public deployment or production retention scheduling.",
+    "Clean-CI development fixture dependency was corrected in source; root reported canonical126/126 in11 PostgreSQL-enabled study suites with zero skips. This follow-up checked evidence calibration without re-running those suites.",
+    "Retention tests exercised the local service pruning path with synthetic review fixtures; owned Auth-user deletion removed their aggregate/loss/watermark rows.",
+    "Existing 8-device permanent watermark limit is intentional and documented; additional-device lifecycle remains a future design gate.",
+    "CLI disabled-config and partial-history refusals are mocked local guard regressions; fresh migration rehearsal evidence is separately owned by root."
+  ],
+  "telemetry_cases": [
+    "Nested free-text /unsafe numeric/duration input rejects before DB access",
+    "Metadata defaults normalize replay hash",
+    "Router verified identity, 409/400/503 and private exception redaction",
+    "Two concurrent conflicting latest bodies produce exactly one commit",
+    "Concurrent eighth/ninth device requests preserve cap and atomic loss",
+    "UTC midnight yields separate daily buckets; obsolete retry neutral",
+    "Age7 counted and age8 ACKexpired without metric/loss but watermark advances",
+    "Count/duration/loss saturate at SQL ceilings; identical retry neutral",
+    "Every error code retention30 /usage180 /loss180 exact boundary; watermark retained",
+    "Account switch per-device sequence cannot contaminate another identity",
+    "JSON property order/default metadata replay hash stable",
+    "Anon/authenticated roles cannot write any metrics/loss/watermark table",
+    "Deleting owned Auth account cascades all telemetry records",
+    "Additive history vs progress independent buckets, retry neutrality and strict unknown backend/SQL enum rejection"
+  ],
+  "doc_calibration": {
+    "status": "pass_with_documented_limits",
+    "review_mode": "read-only prose/structured-evidence/source-hash review; no runtime, native or suite execution in this follow-up",
+    "findings_resolved": [
+      "PLANO now separates local practice/diagnostic/mastery implementation from future simulation deadline, reset and comments policy",
+      "PLANO retention applied/tested local only; FSRS/sync/theme initial implementation distinguished from native and physical/scale gates",
+      "Current data/ops migration chain011 and bootstrap19/workflow11 are separated from older historical counts by final closure",
+      "All seven KB dossiers link current canonical journey and preserve native acceptance held",
+      "Structured native record reports34 unit/widget and analyzer0 with regressions complete while iOS/Android complete acceptance remains false",
+      "Journey explicitly distinguishes upstream Auth429/5xx =>503 from application session quota429"
+    ],
+    "remaining_findings": [],
+    "source_hashes_checked": 21,
+    "source_hash_mismatches": [],
+    "canonical_gate_reported_by_root": {
+      "backend_tests_passed": 126,
+      "backend_suites": 11,
+      "backend_skipped": 0,
+      "bootstrap_tests_passed": 19,
+      "workflow_guards_passed": 11,
+      "KB_protocol_tests_passed": 26,
+      "flutter_tests_passed": 34,
+      "flutter_analyzer_issues": 0
+    },
+    "held_gates": [
+      "Final complete native iOS/Android acceptance and independent rendered visual review",
+      "Actual GitHub CI/clean-run CLI startup",
+      "Physical-device performance and whole-product scale",
+      "Real Claude validation per owner instruction; persistent Voyage index",
+      "Production/deployment/hosted retention scheduling; remaining accepted comments/admin/simulation/reset/game scope"
+    ],
+    "documents_sha256": {
+      "docs/nofluxo-dos-estudos/JORNADA-LOCAL.md": "615fa73563e26ee0582eb70135bd073a3ffc2c72c8ef530c90951b6c3c9d7049",
+      "docs/nofluxo-dos-estudos/JORNADA-VERIFICACAO.json": "d9067505712d283e370dbb14e1fbd692e1a8418fb2a9ce4f8ca822c25fb64d30",
+      "docs/nofluxo-dos-estudos/PLANO.md": "8206b89d7eafadb93293c5ff120995c32358db6d9940f8fb8b11929cf7fa6219",
+      "docs/kb/subsystems/backend-api-and-motor2.md": "69ba5df7a0aa41a3b805303d7c04d323559f206b038752a7c71daf95b1f0ee7f",
+      "docs/kb/subsystems/data-ingestion-and-schema.md": "9ec0ba54f9af9f3e2652171c160dbe7f6e5adfda9a6b49e9b6edda323670408e",
+      "docs/kb/subsystems/auth-security-and-privacy.md": "24eb21bd40ad53f83d3f8c153e4ffb2344ba2783b21176867d6155d0a291d2d7",
+      "docs/kb/subsystems/deployment-ci-and-operations.md": "79f8c0c769c4355c5c43e07fe6233fec901ad5a6474276541909c3b862c224d2",
+      "docs/kb/subsystems/frontend-and-academic-planning.md": "3012463261253c0a741071db0490d09f92f859dc495b7c819624f87cea1480fb",
+      "docs/kb/subsystems/project-and-documentation.md": "4853001d1b0425a3b2c7fb2255a01daa455efccce89d9da1f64a500455587630",
+      "docs/kb/subsystems/darcy-ai-orchestration.md": "7212fb5af41366e4de10102f749c7c3f632acf8903b6ca039c2b8c40546b7296"
+    }
+  },
+  "native_capture_infrastructure": {
+    "status": "implemented_and_mock_verified_native_acceptance_held",
+    "source_owner": "review_telemetry_ci per root reassignment; Flutter author owns Dart driver and real simulator proof",
+    "scope": "Initial infrastructure tests used mocks/temp files only. Later user-authorized recorder diagnostics performed exact emulator-5554 QEMU/echo/PID readbacks and own recorder start/stop/pull/remove; full native journey and visual acceptance remain separate.",
+    "tests_passed": 21,
+    "Black": "passed",
+    "Flake8": "passed",
+    "root_all_bootstrap_expected_count": 40,
+    "root_all_bootstrap_execution": "passed; this agent full40 Python3.11 passed0.098s; root reran current40 Python3.14 successfully",
+    "resolved_findings": [
+      {
+        "id": "CAPTURE-EXPLICIT-TARGETS",
+        "severity": "P2",
+        "status": "fixed_mock_verified",
+        "detail": "CLI requires explicit iOS UUID, Android even emulator port5554..5682, absolute executable adb and dedicated output path; every adb command includes -s; privileged/provider/remote-adb env removed."
+      },
+      {
+        "id": "CAPTURE-OUTPUT-GUARDS",
+        "severity": "P1",
+        "status": "fixed_mock_verified",
+        "detail": "Pre-existing output/platform/artifact/trace symlinks and hardlinked target files refuse writes; supplied symlink ancestors refuse except standard macOS /tmp,/var aliases. Fixed artifact names prevent traversal."
+      },
+      {
+        "id": "CAPTURE-OWNED-CLEANUP",
+        "severity": "P1",
+        "status": "fixed_mock_verified",
+        "detail": "Remote recording uses generated unique session path and captured PID, verified before signaling; unrelated ps rows and reused PID are not killed. Local owned Popen fallback INT→terminate→kill is bounded; failed cleanup retains ownership and reports failure."
+      },
+      {
+        "id": "CAPTURE-BOUNDED-REQUESTS",
+        "severity": "P2",
+        "status": "fixed_mock_verified",
+        "detail": "Malformed/partial/private-field requests fail with fixed error codes. Body2048B/socket5s, native command5s,8HTTP workers,512trace entries,32MiB image ceiling and180s recorder timers bound operations; import executes no CLI/server/native work."
+      },
+      {
+        "id": "CAPTURE-CAUSAL-CORROBORATION",
+        "severity": "P2",
+        "status": "fixed_mock_verified",
+        "detail": "Full Dart harness already checks actual rendered Theme/scaler after settings; helper now corroborates settings order/ticket+OS readback+supplied render metrics, with consumed ticket preventing repeated stale appearance acceptance. This is a mocked contract proof, not actual OS/native acceptance."
+      },
+      {
+        "id": "CAPTURE-TRACE-AND-STALE-MEDIA",
+        "severity": "P2",
+        "status": "fixed_mock_verified",
+        "detail": "Atomic trace publication does not append accepted entry or publish ticket on write failure. PNG signature/end marker and nonempty/size checks reject corrupt captures; existing flow.mp4 refuses recording to avoid relabeling stale footage."
+      }
+    ],
+    "contract": {
+      "port": 58431,
+      "bind": "127.0.0.1",
+      "appearance_capture_required_fields": [
+        "platform",
+        "name",
+        "settings_id",
+        "rendered.brightness",
+        "rendered.text_scale"
+      ],
+      "other_checkpoint_and_math_probe_body": "existing platform/name remains supported",
+      "CLI_required": [
+        "--output-dir",
+        "--ios",
+        "--android",
+        "--adb"
+      ]
+    },
+    "CI": "Studies pathfilter watches nofluxo_estudos/tool/**; fnmatch regression verifies actual helper path triggers; new test_capture_bootstrap.py matches existing test_*bootstrap.py discovery",
+    "source_sha256": {
+      "nofluxo_estudos/tool/capture_mobile_evidence.py": "9a1d7911e98466a2f8d60887d60f36d879ea58604249a626e5a2bce7ef29b563",
+      "scripts/studies/test_capture_bootstrap.py": "a6573e2901d0bbef4c4bf846b53ddb4805368bdff8d31e434920ca5bc6728454",
+      ".github/workflows/pipelineCI.yml": "9c1647538c9c1c30df6022135a41715e03bfb7d3e9d7fa7e358690a7dceadcb3"
+    },
+    "root_all_bootstrap_passed": 40,
+    "root_all_bootstrap_seconds": 0.108,
+    "root_all_7_authorized_Python_Black_Flake8": "passed per root",
+    "root_workflow_guard_tests_passed": 11,
+    "root_workflow_guard_seconds": 8.171,
+    "Python_version_runs": [
+      {
+        "version": "3.11",
+        "runtime": "/opt/homebrew/opt/python@3.11/bin/python3.11",
+        "scope": "current full40 mocked bootstrap passed0.098s plus explicitly authorized recorder-only smoke",
+        "actual_native_acceptance": "not claimed"
+      },
+      {
+        "version": "3.14",
+        "scope": "root reported current full40 mocked bootstrap passed",
+        "actual_native_acceptance": "not claimed",
+        "unittest_seconds": 0.108
+      }
+    ],
+    "initial_mock_tests_passed": 19,
+    "initial_mock_test_seconds": 0.074,
+    "tests_run": "21 capture regressions included in full40 bootstrap discovery; Python3.11 passed0.098s",
+    "quoting_and_process_exit_fix": {
+      "status": "passed_actual_emulator_recorder_smoke_and_regressions",
+      "reproduced_defects": [
+        {
+          "cause": "adb concatenates shell args; unquoted sh -c receives nohup alone instead of entire recorder/background script",
+          "actual_proof": "Benign printf on verified emulator-5554: unquoted exit1/no stdout; shlex.quote(script) exit0/exact expected stdout",
+          "regression_proof": "New joined-shell regression failed with13parsed args instead of required3 beforefix, thenpassed"
+        },
+        {
+          "cause": "Android toybox ps returns1 plus header-only stdout and empty stderr after selected PID exits",
+          "actual_proof": "Initial owned recorderPID4020 started/verified andSIGINTended; ps thenexit1 with stdoutPIDARGS only, stderrblank",
+          "fix_boundary": "Only returncode1+empty stderr+exactPIDARGS header is interpreted absent. Permission/device/command failures still propagate; absent never authorizes killing another process."
+        }
+      ],
+      "selected_emulator": "emulator-5554",
+      "qemu_verified": true,
+      "final_owned_smoke_pid": "4091",
+      "final_owned_smoke_registry_cleared": true,
+      "final_owned_smoke_remote_file_removed": true,
+      "final_owned_smoke_file_bytes": 31723,
+      "final_owned_smoke_sha256": "c9e0fb2cee7c0b172e16c1b9ea6c23a8058a155c2a29c95bba4e878039491e61",
+      "final_smoke_evidence_file": "/private/var/folders/_n/kgqbsdjd4wq795k96xtwnyqw0000gn/T/nofluxo-owned-recorder-smoke2-rwuwq3qy/smoke-evidence.json",
+      "media_calibration": {
+        "codec": "h264",
+        "width": 720,
+        "height": 1280,
+        "decodable_frames": 1,
+        "duration_seconds": 0,
+        "meaning": "Static-screen short recorder-only proof of start/ownership/stop/pull/remove. Does not prove motion timing, complete Android journey or final visual acceptance."
+      },
+      "scope": "Explicitly authorized emulator-5554 recorder-only smoke and readbacks; no physical device, app UI control, app source change or PostgreSQL operation. Full Android retry owned by Flutter author."
+    },
+    "bootstrap_runs": [
+      {
+        "runner": "review_telemetry_ci",
+        "Python": "3.11",
+        "passed": 40,
+        "seconds": 0.098
+      },
+      {
+        "runner": "root",
+        "Python": "3.14",
+        "passed": 40,
+        "seconds": 0.108,
+        "log": "/private/tmp/nofluxo-study-vertical/bootstrap-with-capture-final-r2.log"
+      }
+    ]
+  },
+  "history_section_telemetry": {
+    "status": "passed_local_after_root_guarded_migration",
+    "change": "One additive history section in backend validation and SQL CHECK. Original008 retained byte-for-byte;012 replaces only telemetry_daily_section_check with prior12 allowed values plus history.",
+    "migration_applied_by": "root guarded local bootstrap; API restart reported by root; this agent did not apply migrations",
+    "migration_sha256": "3072b8a1b3eda31d60f57f586c6c141199d8526da82655214648f3ec5f37e2c4",
+    "original008_sha256": "4c2ec89fc444da13c3309cc6e04f517e5b25057e0b0d7b155998248833900dfc",
+    "regression": "Same-day/same-code history/progress counters and durations remain distinct; duplicate batches do not increment; unknown histories is denied at backend and SQL while last_sequence stays2.",
+    "existing_tests_preserved": 13,
+    "new_PostgreSQL_cases": 1,
+    "latest_telemetry_tests_passed": 14,
+    "latest_telemetry_tests_skipped": 0,
+    "latest_jest_seconds": 2.421,
+    "transport_only_passed": 3,
+    "targeted_ESLint": "passed,0errors/warnings",
+    "backend_TypeScript_checking": "passed",
+    "full_canonical127_and_fresh_chain12": "Root reported127/127 study tests passed44.311s and fresh private-schema chain012 rehearsal passed; no rerun by this agent.",
+    "source_sha256": {
+      "backend/src/services/studies/telemetry.ts": "50319c4efcfd95a15344180a452edac3afd1a684f7a56b4a6a69516110e97a53",
+      "backend/tests-ts/studies-review-telemetry.test.ts": "536669a76d173f3d78beb1e4a057ae56997b0e1b27846edadb0b673518b3e1ab",
+      "supabase/migrations/202610120012_study_history_telemetry.sql": "3072b8a1b3eda31d60f57f586c6c141199d8526da82655214648f3ec5f37e2c4",
+      "supabase/migrations/202610120008_study_telemetry.sql": "4c2ec89fc444da13c3309cc6e04f517e5b25057e0b0d7b155998248833900dfc"
+    }
+  }
+}

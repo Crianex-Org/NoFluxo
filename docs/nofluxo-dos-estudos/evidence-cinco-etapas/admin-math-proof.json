@@ -1,0 +1,9 @@
+{
+  "svg": 3,
+  "chemistry": true,
+  "currency": true,
+  "terminal_R_tex": true,
+  "escaped_untrusted_markup": true,
+  "opaque_sandbox": true,
+  "network": "loopback_only"
+}

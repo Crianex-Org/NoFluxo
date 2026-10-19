@@ -1,0 +1,1286 @@
+{
+  "schema_version": 1,
+  "queries": [
+    {
+      "id": "cloud-topic-01",
+      "family_key": "cloud-panorama",
+      "split": "dev",
+      "stratum": "alias",
+      "search_kind": "topic",
+      "query": "IaaS PaaS SaaS",
+      "expected_doc_ids": [
+        "topic:modelos-servico-nuvem"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "As três siglas nomeiam o contrato canônico."
+    },
+    {
+      "id": "cloud-topic-02",
+      "family_key": "cloud-panorama",
+      "split": "dev",
+      "stratum": "alias",
+      "search_kind": "topic",
+      "query": "Modelos de serviço cloud",
+      "expected_doc_ids": [
+        "topic:modelos-servico-nuvem"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "Alias direto do tópico, sem exigir grafia idêntica ao título."
+    },
+    {
+      "id": "cloud-topic-03",
+      "family_key": "cloud-panorama",
+      "split": "dev",
+      "stratum": "paraphrase",
+      "search_kind": "topic",
+      "query": "Qual conteúdo compara infraestrutura, plataforma e software como serviço?",
+      "expected_doc_ids": [
+        "topic:modelos-servico-nuvem"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "Busca a comparação que delimita o tópico."
+    },
+    {
+      "id": "cloud-topic-04",
+      "family_key": "cloud-panorama",
+      "split": "dev",
+      "stratum": "scope",
+      "search_kind": "topic",
+      "query": "No edital de infraestrutura da CGU, onde estudo os três tipos de serviço em nuvem?",
+      "expected_doc_ids": [
+        "topic:modelos-servico-nuvem"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "cgu-infra"
+      ],
+      "rationale": "Seleciona o assunto correto e a unidade sobre modelos de serviço."
+    },
+    {
+      "id": "cloud-topic-05",
+      "family_key": "cloud-camadas",
+      "split": "test",
+      "stratum": "paraphrase",
+      "search_kind": "topic",
+      "query": "Preciso estudar quem mantém cada camada quando um órgão contrata computação na nuvem.",
+      "expected_doc_ids": [
+        "topic:modelos-servico-nuvem"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "cgu-infra"
+      ],
+      "rationale": "Controle de camadas pertence ao escopo do tópico."
+    },
+    {
+      "id": "cloud-topic-06",
+      "family_key": "cloud-camadas",
+      "split": "test",
+      "stratum": "paraphrase",
+      "search_kind": "topic",
+      "query": "Em qual tópico entram sistema convidado, plataforma gerenciada e aplicativo pronto?",
+      "expected_doc_ids": [
+        "topic:modelos-servico-nuvem"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "Contrasta capacidades recebidas nos três modelos."
+    },
+    {
+      "id": "cloud-topic-07",
+      "family_key": "cloud-camadas",
+      "split": "test",
+      "stratum": "scope",
+      "search_kind": "topic",
+      "query": "Assunto de nuvem que explica quando o cliente ainda administra o sistema operacional.",
+      "expected_doc_ids": [
+        "topic:modelos-servico-nuvem"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "cgu-infra"
+      ],
+      "rationale": "A gestão do sistema operacional distingue abstrações."
+    },
+    {
+      "id": "cloud-topic-08",
+      "family_key": "cloud-camadas",
+      "split": "test",
+      "stratum": "paraphrase",
+      "search_kind": "topic",
+      "query": "Conteúdo para classificar serviços pelo controle do cliente, sem decorar marcas.",
+      "expected_doc_ids": [
+        "topic:modelos-servico-nuvem"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "A classificação pelo controle é central ao contrato."
+    },
+    {
+      "id": "cloud-topic-09",
+      "family_key": "cloud-responsabilidades",
+      "split": "dev",
+      "stratum": "alias",
+      "search_kind": "topic",
+      "query": "Responsabilidade compartilhada ao usar IaaS, PaaS ou SaaS",
+      "expected_doc_ids": [
+        "topic:modelos-servico-nuvem"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "cgu-infra"
+      ],
+      "rationale": "Responsabilidade é objetivo explícito dentro do tema."
+    },
+    {
+      "id": "cloud-topic-10",
+      "family_key": "cloud-responsabilidades",
+      "split": "dev",
+      "stratum": "paraphrase",
+      "search_kind": "topic",
+      "query": "Quero entender quais cuidados com usuários e dados continuam meus num serviço pronto.",
+      "expected_doc_ids": [
+        "topic:modelos-servico-nuvem"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "cgu-infra"
+      ],
+      "rationale": "Identidades e dados não são excluídos pela abstração."
+    },
+    {
+      "id": "cloud-topic-11",
+      "family_key": "cloud-responsabilidades",
+      "split": "dev",
+      "stratum": "scope",
+      "search_kind": "topic",
+      "query": "Tópico sobre as obrigações de configuração que um serviço gerenciado não elimina.",
+      "expected_doc_ids": [
+        "topic:modelos-servico-nuvem"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "cgu-infra"
+      ],
+      "rationale": "Usa obrigações no sentido operacional, coberto pelo tópico."
+    },
+    {
+      "id": "cloud-topic-12",
+      "family_key": "cloud-responsabilidades",
+      "split": "dev",
+      "stratum": "paraphrase",
+      "search_kind": "topic",
+      "query": "Onde encontro a diferença entre manter o código próprio e manter a plataforma?",
+      "expected_doc_ids": [
+        "topic:modelos-servico-nuvem"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "Relaciona fronteira de aplicação e plataforma."
+    },
+    {
+      "id": "cloud-topic-13",
+      "family_key": "cloud-eixos",
+      "split": "test",
+      "stratum": "ambiguity",
+      "search_kind": "topic",
+      "query": "Nuvem privada e SaaS são classificações do mesmo tipo?",
+      "expected_doc_ids": [
+        "topic:modelos-servico-nuvem"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "cgu-infra"
+      ],
+      "rationale": "A dúvida precisa distinguir implantação de serviço."
+    },
+    {
+      "id": "cloud-topic-14",
+      "family_key": "cloud-eixos",
+      "split": "test",
+      "stratum": "paraphrase",
+      "search_kind": "topic",
+      "query": "Área que separa o que contrato na nuvem de como ela é implantada.",
+      "expected_doc_ids": [
+        "topic:modelos-servico-nuvem"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "cgu-infra"
+      ],
+      "rationale": "Busca a distinção entre os dois eixos, não configuração de nuvens."
+    },
+    {
+      "id": "cloud-topic-15",
+      "family_key": "cloud-eixos",
+      "split": "test",
+      "stratum": "ambiguity",
+      "search_kind": "topic",
+      "query": "Uma solução com VM e aplicativo pronto tem um só modelo de serviço?",
+      "expected_doc_ids": [
+        "topic:modelos-servico-nuvem"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "cgu-infra"
+      ],
+      "rationale": "A composição de componentes está no contrato."
+    },
+    {
+      "id": "cloud-topic-16",
+      "family_key": "cloud-eixos",
+      "split": "test",
+      "stratum": "scope",
+      "search_kind": "topic",
+      "query": "Modelos de serviço de nuvem para CGU, sem dimensionamento nem tutorial de produto.",
+      "expected_doc_ids": [
+        "topic:modelos-servico-nuvem"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "cgu-infra"
+      ],
+      "rationale": "Delimita o tópico conceitual por inclusões e exclusões."
+    },
+    {
+      "id": "cloud-theory-01",
+      "family_key": "cloud-panorama",
+      "split": "dev",
+      "stratum": "paraphrase",
+      "search_kind": "theory",
+      "query": "Explique do recurso virtual até a aplicação pronta, com exemplos de IaaS, PaaS e SaaS.",
+      "expected_doc_ids": [
+        "theory:modelos-servico-nuvem"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "cgu-infra"
+      ],
+      "rationale": "A teoria oferece exemplos nos três níveis."
+    },
+    {
+      "id": "cloud-theory-02",
+      "family_key": "cloud-panorama",
+      "split": "dev",
+      "stratum": "alias",
+      "search_kind": "theory",
+      "query": "Quero uma leitura inicial sobre infraestrutura, plataforma e software como serviço.",
+      "expected_doc_ids": [
+        "theory:modelos-servico-nuvem"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "Nome expandido das siglas aponta ao material teórico."
+    },
+    {
+      "id": "cloud-theory-03",
+      "family_key": "cloud-panorama",
+      "split": "dev",
+      "stratum": "paraphrase",
+      "search_kind": "theory",
+      "query": "Como identificar o modelo de serviço a partir da capacidade contratada?",
+      "expected_doc_ids": [
+        "theory:modelos-servico-nuvem"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "cgu-infra"
+      ],
+      "rationale": "O texto começa pelo critério de capacidade entregue."
+    },
+    {
+      "id": "cloud-theory-04",
+      "family_key": "cloud-panorama",
+      "split": "dev",
+      "stratum": "scope",
+      "search_kind": "theory",
+      "query": "Texto didático sobre modelos de serviço do bloco de nuvem da CGU Infraestrutura.",
+      "expected_doc_ids": [
+        "theory:modelos-servico-nuvem"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "cgu-infra"
+      ],
+      "rationale": "Adoção do material está no assunto indicado."
+    },
+    {
+      "id": "cloud-theory-05",
+      "family_key": "cloud-camadas",
+      "split": "test",
+      "stratum": "ambiguity",
+      "search_kind": "theory",
+      "query": "Não entendo por que ter um painel não significa controlar o sistema operacional.",
+      "expected_doc_ids": [
+        "theory:modelos-servico-nuvem"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "cgu-infra"
+      ],
+      "rationale": "O texto separa configurações expostas de camadas administradas."
+    },
+    {
+      "id": "cloud-theory-06",
+      "family_key": "cloud-camadas",
+      "split": "test",
+      "stratum": "paraphrase",
+      "search_kind": "theory",
+      "query": "Qual é a explicação sobre o que a equipe opera depois de migrar de IaaS para PaaS?",
+      "expected_doc_ids": [
+        "theory:modelos-servico-nuvem"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "cgu-infra"
+      ],
+      "rationale": "As seções de IaaS e PaaS sustentam a comparação."
+    },
+    {
+      "id": "cloud-theory-07",
+      "family_key": "cloud-camadas",
+      "split": "test",
+      "stratum": "scope",
+      "search_kind": "theory",
+      "query": "Ler sobre máquinas com imagem pronta e scripts sem confundir isso com SaaS ou PaaS.",
+      "expected_doc_ids": [
+        "theory:modelos-servico-nuvem"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "cgu-infra"
+      ],
+      "rationale": "São dois exemplos operacionais expressos no texto."
+    },
+    {
+      "id": "cloud-theory-08",
+      "family_key": "cloud-camadas",
+      "split": "test",
+      "stratum": "paraphrase",
+      "search_kind": "theory",
+      "query": "Preciso compreender as camadas de hardware, sistema convidado e aplicação na nuvem.",
+      "expected_doc_ids": [
+        "theory:modelos-servico-nuvem"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "A divisão de controle é explicitamente explicada."
+    },
+    {
+      "id": "cloud-theory-09",
+      "family_key": "cloud-responsabilidades",
+      "split": "dev",
+      "stratum": "paraphrase",
+      "search_kind": "theory",
+      "query": "Por que usar SaaS não me dispensa de revisar quem pode acessar informações?",
+      "expected_doc_ids": [
+        "theory:modelos-servico-nuvem"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "cgu-infra"
+      ],
+      "rationale": "A teoria trata responsabilidades retidas em dados e identidades."
+    },
+    {
+      "id": "cloud-theory-10",
+      "family_key": "cloud-responsabilidades",
+      "split": "dev",
+      "stratum": "scope",
+      "search_kind": "theory",
+      "query": "Explique a diferença entre segurança do serviço e permissões dos meus dados no S3.",
+      "expected_doc_ids": [
+        "theory:modelos-servico-nuvem"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "cgu-infra"
+      ],
+      "rationale": "O exemplo documentado distingue plataforma e acesso aos dados."
+    },
+    {
+      "id": "cloud-theory-11",
+      "family_key": "cloud-responsabilidades",
+      "split": "dev",
+      "stratum": "paraphrase",
+      "search_kind": "theory",
+      "query": "Material que mostra por que código próprio ainda precisa de segurança em PaaS.",
+      "expected_doc_ids": [
+        "theory:modelos-servico-nuvem"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "cgu-infra"
+      ],
+      "rationale": "O exemplo de autorização no código demonstra responsabilidade remanescente."
+    },
+    {
+      "id": "cloud-theory-12",
+      "family_key": "cloud-responsabilidades",
+      "split": "dev",
+      "stratum": "ambiguity",
+      "search_kind": "theory",
+      "query": "Software como serviço pode deixar configurações de grupos com o cliente?",
+      "expected_doc_ids": [
+        "theory:modelos-servico-nuvem"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "cgu-infra"
+      ],
+      "rationale": "O texto explica configurações limitadas e gestão de identidades."
+    },
+    {
+      "id": "cloud-theory-13",
+      "family_key": "cloud-eixos",
+      "split": "test",
+      "stratum": "alias",
+      "search_kind": "theory",
+      "query": "Explicação para não misturar nuvem pública, privada e híbrida com IaaS, PaaS e SaaS.",
+      "expected_doc_ids": [
+        "theory:modelos-servico-nuvem"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "O material distingue os dois conjuntos de rótulos."
+    },
+    {
+      "id": "cloud-theory-14",
+      "family_key": "cloud-eixos",
+      "split": "test",
+      "stratum": "paraphrase",
+      "search_kind": "theory",
+      "query": "Se um projeto usa vários tipos de serviço, como devo classificar seus componentes?",
+      "expected_doc_ids": [
+        "theory:modelos-servico-nuvem"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "cgu-infra"
+      ],
+      "rationale": "A teoria recomenda explicitar a unidade de classificação."
+    },
+    {
+      "id": "cloud-theory-15",
+      "family_key": "cloud-eixos",
+      "split": "test",
+      "stratum": "ambiguity",
+      "search_kind": "theory",
+      "query": "Página sobre o que fazer quando a proposta só informa navegador e assinatura.",
+      "expected_doc_ids": [
+        "theory:modelos-servico-nuvem"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "cgu-infra"
+      ],
+      "rationale": "O critério explicado evita concluir o modelo por informações insuficientes."
+    },
+    {
+      "id": "cloud-theory-16",
+      "family_key": "cloud-eixos",
+      "split": "test",
+      "stratum": "scope",
+      "search_kind": "theory",
+      "query": "Leitura conceitual para comparar nuvem sem escolher produto por nome comercial.",
+      "expected_doc_ids": [
+        "theory:modelos-servico-nuvem"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "cgu-infra"
+      ],
+      "rationale": "Delimita classificação, não avaliação comercial detalhada."
+    },
+    {
+      "id": "cloud-question-01",
+      "family_key": "cloud-guest-os",
+      "split": "dev",
+      "stratum": "paraphrase",
+      "search_kind": "question",
+      "query": "Questão de certo ou errado: quem atualiza o sistema convidado instalado pelo cliente em IaaS?",
+      "expected_doc_ids": [
+        "question:modelos-servico-nuvem:nuvem-01"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "cgu-infra"
+      ],
+      "rationale": "O item aborda a manutenção do sistema convidado, não hardware."
+    },
+    {
+      "id": "cloud-question-02",
+      "family_key": "cloud-guest-os",
+      "split": "dev",
+      "stratum": "scope",
+      "search_kind": "question",
+      "query": "Treinar a separação entre administrar a infraestrutura e aplicar patches na VM do consumidor.",
+      "expected_doc_ids": [
+        "question:modelos-servico-nuvem:nuvem-01",
+        "question:modelos-servico-nuvem:nuvem-12"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "cgu-infra"
+      ],
+      "rationale": "Ambos contrastam camada operada pelo provedor com controle do consumidor."
+    },
+    {
+      "id": "cloud-question-03",
+      "family_key": "cloud-saas-api",
+      "split": "test",
+      "stratum": "ambiguity",
+      "search_kind": "question",
+      "query": "Uma API de um aplicativo pronto transforma SaaS em plataforma?",
+      "expected_doc_ids": [
+        "question:modelos-servico-nuvem:nuvem-02"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "cgu-infra"
+      ],
+      "rationale": "O item refuta classificar o modelo apenas pela interface de programação."
+    },
+    {
+      "id": "cloud-question-04",
+      "family_key": "cloud-saas-api",
+      "split": "test",
+      "stratum": "paraphrase",
+      "search_kind": "question",
+      "query": "Exercício sobre consumir funcionalidades de software por interface de programação sem publicar código próprio.",
+      "expected_doc_ids": [
+        "question:modelos-servico-nuvem:nuvem-02"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "cgu-infra"
+      ],
+      "rationale": "Corresponde à distinção entre acesso a SaaS e implantação em PaaS."
+    },
+    {
+      "id": "cloud-question-05",
+      "family_key": "cloud-paas-code",
+      "split": "dev",
+      "stratum": "paraphrase",
+      "search_kind": "question",
+      "query": "Controle do código da aplicação quando o sistema operacional é mantido por uma plataforma.",
+      "expected_doc_ids": [
+        "question:modelos-servico-nuvem:nuvem-03",
+        "question:modelos-servico-nuvem:nuvem-16",
+        "question:modelos-servico-nuvem:nuvem-13"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "cgu-infra"
+      ],
+      "rationale": "Os dois itens mantêm responsabilidades do código próprio em PaaS."
+    },
+    {
+      "id": "cloud-question-06",
+      "family_key": "cloud-paas-code",
+      "split": "dev",
+      "stratum": "scope",
+      "search_kind": "question",
+      "query": "Quero julgar uma afirmação sobre configurações da minha aplicação implantada em PaaS.",
+      "expected_doc_ids": [
+        "question:modelos-servico-nuvem:nuvem-03"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "cgu-infra"
+      ],
+      "rationale": "O julgamento CE trata controle da aplicação e configuração."
+    },
+    {
+      "id": "cloud-question-07",
+      "family_key": "cloud-saas-access",
+      "split": "test",
+      "stratum": "ambiguity",
+      "search_kind": "question",
+      "query": "SaaS elimina a gestão de quais pessoas podem ver os dados da organização?",
+      "expected_doc_ids": [
+        "question:modelos-servico-nuvem:nuvem-04",
+        "question:modelos-servico-nuvem:nuvem-14"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "cgu-infra"
+      ],
+      "rationale": "A afirmação geral e a auditoria concreta avaliam acesso retido."
+    },
+    {
+      "id": "cloud-question-08",
+      "family_key": "cloud-saas-access",
+      "split": "test",
+      "stratum": "paraphrase",
+      "search_kind": "question",
+      "query": "Questão sobre a responsabilidade do cliente por usuários de aplicativo gerenciado.",
+      "expected_doc_ids": [
+        "question:modelos-servico-nuvem:nuvem-04",
+        "question:modelos-servico-nuvem:nuvem-14"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "cgu-infra"
+      ],
+      "rationale": "Ambos os itens exigem distinguir operação do serviço de gestão de identidades."
+    },
+    {
+      "id": "cloud-question-09",
+      "family_key": "cloud-components",
+      "split": "dev",
+      "stratum": "ambiguity",
+      "search_kind": "question",
+      "query": "Uma solução pode combinar VM para legado e software pronto para comunicação?",
+      "expected_doc_ids": [
+        "question:modelos-servico-nuvem:nuvem-05"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "cgu-infra"
+      ],
+      "rationale": "É a composição concreta descrita no item."
+    },
+    {
+      "id": "cloud-question-10",
+      "family_key": "cloud-components",
+      "split": "dev",
+      "stratum": "paraphrase",
+      "search_kind": "question",
+      "query": "Praticar classificação por componente em vez de atribuir uma sigla ao projeto inteiro.",
+      "expected_doc_ids": [
+        "question:modelos-servico-nuvem:nuvem-05"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "cgu-infra"
+      ],
+      "rationale": "O item permite capacidades distintas no mesmo projeto."
+    },
+    {
+      "id": "cloud-question-11",
+      "family_key": "cloud-private",
+      "split": "test",
+      "stratum": "ambiguity",
+      "search_kind": "question",
+      "query": "Nuvem privada garante que o serviço seja infraestrutura como serviço?",
+      "expected_doc_ids": [
+        "question:modelos-servico-nuvem:nuvem-06"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "cgu-infra"
+      ],
+      "rationale": "O item diferencia caráter privado de capacidade oferecida."
+    },
+    {
+      "id": "cloud-question-12",
+      "family_key": "cloud-private",
+      "split": "test",
+      "stratum": "scope",
+      "search_kind": "question",
+      "query": "Exercício em que a palavra privada é insuficiente para determinar IaaS.",
+      "expected_doc_ids": [
+        "question:modelos-servico-nuvem:nuvem-06"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "cgu-infra"
+      ],
+      "rationale": "Localiza a falsa inferência específica sobre nuvem privada."
+    },
+    {
+      "id": "cloud-question-13",
+      "family_key": "cloud-scripts",
+      "split": "dev",
+      "stratum": "ambiguity",
+      "search_kind": "question",
+      "query": "Automatizar patches das minhas VMs muda IaaS para PaaS?",
+      "expected_doc_ids": [
+        "question:modelos-servico-nuvem:nuvem-07"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "cgu-infra"
+      ],
+      "rationale": "O item separa automação local de transferência de responsabilidades."
+    },
+    {
+      "id": "cloud-question-14",
+      "family_key": "cloud-scripts",
+      "split": "dev",
+      "stratum": "paraphrase",
+      "search_kind": "question",
+      "query": "Buscar exercício sobre scripts que instalam software mas deixam a operação com a equipe.",
+      "expected_doc_ids": [
+        "question:modelos-servico-nuvem:nuvem-07"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "cgu-infra"
+      ],
+      "rationale": "Reproduz a condição operacional relevante sem repetir o enunciado."
+    },
+    {
+      "id": "cloud-question-15",
+      "family_key": "cloud-vm-image",
+      "split": "test",
+      "stratum": "ambiguity",
+      "search_kind": "question",
+      "query": "Uma imagem de VM já vem com aplicação instalada: isso basta para dizer SaaS?",
+      "expected_doc_ids": [
+        "question:modelos-servico-nuvem:nuvem-08"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "cgu-infra"
+      ],
+      "rationale": "O item rejeita inferência de SaaS pela instalação inicial."
+    },
+    {
+      "id": "cloud-question-16",
+      "family_key": "cloud-vm-image",
+      "split": "test",
+      "stratum": "paraphrase",
+      "search_kind": "question",
+      "query": "Questão sobre confundir software pré-instalado em máquina virtual com aplicativo oferecido como serviço.",
+      "expected_doc_ids": [
+        "question:modelos-servico-nuvem:nuvem-08"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "cgu-infra"
+      ],
+      "rationale": "O erro conceitual coincide com a família da imagem pronta."
+    },
+    {
+      "id": "cloud-question-17",
+      "family_key": "cloud-tool-compatibility",
+      "split": "dev",
+      "stratum": "ambiguity",
+      "search_kind": "question",
+      "query": "Devo checar bibliotecas e linguagens disponíveis antes de migrar aplicação para PaaS?",
+      "expected_doc_ids": [
+        "question:modelos-servico-nuvem:nuvem-09"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "cgu-infra"
+      ],
+      "rationale": "O item trata compatibilidade com o ambiente suportado."
+    },
+    {
+      "id": "cloud-question-18",
+      "family_key": "cloud-tool-compatibility",
+      "split": "dev",
+      "stratum": "paraphrase",
+      "search_kind": "question",
+      "query": "Prática sobre restrições das ferramentas aceitas numa plataforma de implantação.",
+      "expected_doc_ids": [
+        "question:modelos-servico-nuvem:nuvem-09"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "cgu-infra"
+      ],
+      "rationale": "A seleção depende de verificar suporte de ferramentas."
+    },
+    {
+      "id": "cloud-question-19",
+      "family_key": "cloud-s3-permissions",
+      "split": "test",
+      "stratum": "ambiguity",
+      "search_kind": "question",
+      "query": "O armazenamento gerenciado S3 retira do cliente o dever de configurar permissões?",
+      "expected_doc_ids": [
+        "question:modelos-servico-nuvem:nuvem-10"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "cgu-infra"
+      ],
+      "rationale": "O item documenta o controle de acesso persistente no exemplo S3."
+    },
+    {
+      "id": "cloud-question-20",
+      "family_key": "cloud-s3-permissions",
+      "split": "test",
+      "stratum": "scope",
+      "search_kind": "question",
+      "query": "Questão da AWS sobre guardar dados sem administrar o SO e ainda precisar autorizar acessos.",
+      "expected_doc_ids": [
+        "question:modelos-servico-nuvem:nuvem-10"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "cgu-infra"
+      ],
+      "rationale": "O caso S3 aborda exatamente essa abstração."
+    },
+    {
+      "id": "cloud-question-21",
+      "family_key": "cloud-saas-settings",
+      "split": "dev",
+      "stratum": "ambiguity",
+      "search_kind": "question",
+      "query": "Configurar grupos dentro do software pronto é compatível com SaaS?",
+      "expected_doc_ids": [
+        "question:modelos-servico-nuvem:nuvem-11"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "cgu-infra"
+      ],
+      "rationale": "O item reconhece configuração limitada no SaaS."
+    },
+    {
+      "id": "cloud-question-22",
+      "family_key": "cloud-saas-settings",
+      "split": "dev",
+      "stratum": "paraphrase",
+      "search_kind": "question",
+      "query": "Treinar diferença entre preferências do aplicativo e administração do sistema operacional.",
+      "expected_doc_ids": [
+        "question:modelos-servico-nuvem:nuvem-11"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "cgu-infra"
+      ],
+      "rationale": "O item delimita o que as configurações do consumidor significam."
+    },
+    {
+      "id": "cloud-question-23",
+      "family_key": "cloud-physical",
+      "split": "test",
+      "stratum": "paraphrase",
+      "search_kind": "question",
+      "query": "Quem troca equipamentos físicos no datacenter num serviço IaaS?",
+      "expected_doc_ids": [
+        "question:modelos-servico-nuvem:nuvem-12"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "cgu-infra"
+      ],
+      "rationale": "O item contesta a atribuição de manutenção física ao consumidor."
+    },
+    {
+      "id": "cloud-question-24",
+      "family_key": "cloud-physical",
+      "split": "test",
+      "stratum": "ambiguity",
+      "search_kind": "question",
+      "query": "Infraestrutura como serviço concede ao cliente manutenção direta do hardware do provedor?",
+      "expected_doc_ids": [
+        "question:modelos-servico-nuvem:nuvem-12"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "cgu-infra"
+      ],
+      "rationale": "A responsabilidade física é o foco exclusivo desse julgamento."
+    },
+    {
+      "id": "cloud-question-25",
+      "family_key": "cloud-api-platform",
+      "split": "dev",
+      "stratum": "paraphrase",
+      "search_kind": "question",
+      "query": "Classificar a hospedagem de uma API própria quando o fornecedor mantém o sistema operacional.",
+      "expected_doc_ids": [
+        "question:modelos-servico-nuvem:nuvem-13",
+        "question:modelos-servico-nuvem:nuvem-03"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "cgu-infra"
+      ],
+      "rationale": "O cenário ABCD e o julgamento CE identificam a mesma fronteira de PaaS."
+    },
+    {
+      "id": "cloud-question-26",
+      "family_key": "cloud-api-platform",
+      "split": "dev",
+      "stratum": "scope",
+      "search_kind": "question",
+      "query": "Exercício com quatro alternativas sobre enviar código de API a uma plataforma gerenciada.",
+      "expected_doc_ids": [
+        "question:modelos-servico-nuvem:nuvem-13"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "cgu-infra"
+      ],
+      "rationale": "Formato e cenário selecionam o item de classificação."
+    },
+    {
+      "id": "cloud-question-27",
+      "family_key": "cloud-stale-accounts",
+      "split": "test",
+      "stratum": "paraphrase",
+      "search_kind": "question",
+      "query": "Auditoria encontrou conta de ex-servidor ativa em SaaS: qual controle deve ser corrigido?",
+      "expected_doc_ids": [
+        "question:modelos-servico-nuvem:nuvem-14"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "cgu-infra"
+      ],
+      "rationale": "O item pede encaminhamento para revogação de acesso."
+    },
+    {
+      "id": "cloud-question-28",
+      "family_key": "cloud-stale-accounts",
+      "split": "test",
+      "stratum": "scope",
+      "search_kind": "question",
+      "query": "Questão para escolher uma medida diante de usuários desligados que ainda acessam o aplicativo.",
+      "expected_doc_ids": [
+        "question:modelos-servico-nuvem:nuvem-14"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "cgu-infra"
+      ],
+      "rationale": "A ação corretiva, e não só o princípio geral, é avaliada."
+    },
+    {
+      "id": "cloud-question-29",
+      "family_key": "cloud-commercial",
+      "split": "dev",
+      "stratum": "ambiguity",
+      "search_kind": "question",
+      "query": "Navegador e assinatura mensal dizem qual modelo de nuvem foi contratado?",
+      "expected_doc_ids": [
+        "question:modelos-servico-nuvem:nuvem-15",
+        "question:modelos-servico-nuvem:nuvem-20"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "cgu-infra"
+      ],
+      "rationale": "O item 15 trata insuficiência; o 20 compara os critérios com controle das camadas."
+    },
+    {
+      "id": "cloud-question-30",
+      "family_key": "cloud-commercial",
+      "split": "dev",
+      "stratum": "paraphrase",
+      "search_kind": "question",
+      "query": "Exercício sobre não deduzir SaaS só pelo jeito de acessar ou pagar o serviço.",
+      "expected_doc_ids": [
+        "question:modelos-servico-nuvem:nuvem-15",
+        "question:modelos-servico-nuvem:nuvem-02",
+        "question:modelos-servico-nuvem:nuvem-20"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "cgu-infra"
+      ],
+      "rationale": "As três questões tratam interfaces ou critérios comerciais insuficientes."
+    },
+    {
+      "id": "cloud-question-31",
+      "family_key": "cloud-code-migration",
+      "split": "test",
+      "stratum": "paraphrase",
+      "search_kind": "question",
+      "query": "Depois de mudar de IaaS para PaaS, quem corrige autorização defeituosa no código da equipe?",
+      "expected_doc_ids": [
+        "question:modelos-servico-nuvem:nuvem-16"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "cgu-infra"
+      ],
+      "rationale": "O caso exige localizar a tarefa de segurança que permanece."
+    },
+    {
+      "id": "cloud-question-32",
+      "family_key": "cloud-code-migration",
+      "split": "test",
+      "stratum": "scope",
+      "search_kind": "question",
+      "query": "Questão de migração que contrapõe manutenção do SO e correção da aplicação própria.",
+      "expected_doc_ids": [
+        "question:modelos-servico-nuvem:nuvem-16",
+        "question:modelos-servico-nuvem:nuvem-03"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "cgu-infra"
+      ],
+      "rationale": "Ambos sustentam a responsabilidade do consumidor pela aplicação."
+    },
+    {
+      "id": "cloud-question-33",
+      "family_key": "cloud-three-contracts",
+      "split": "dev",
+      "stratum": "paraphrase",
+      "search_kind": "question",
+      "query": "Associar três contratos: VMs com sistema da equipe, ambiente de implantação e aplicativo pronto.",
+      "expected_doc_ids": [
+        "question:modelos-servico-nuvem:nuvem-17"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "cgu-infra"
+      ],
+      "rationale": "A questão de sequência pede classificar os três contratos."
+    },
+    {
+      "id": "cloud-question-34",
+      "family_key": "cloud-three-contracts",
+      "split": "dev",
+      "stratum": "alias",
+      "search_kind": "question",
+      "query": "Treino com cinco alternativas para ordenar IaaS, PaaS e SaaS conforme a capacidade recebida.",
+      "expected_doc_ids": [
+        "question:modelos-servico-nuvem:nuvem-17"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "cgu-infra"
+      ],
+      "rationale": "Formato e tarefa identificam o exercício comparativo."
+    },
+    {
+      "id": "cloud-question-35",
+      "family_key": "cloud-os-requirement",
+      "split": "test",
+      "stratum": "paraphrase",
+      "search_kind": "question",
+      "query": "Preciso instalar meu sistema operacional: qual modelo de serviço procurar?",
+      "expected_doc_ids": [
+        "question:modelos-servico-nuvem:nuvem-18"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "cgu-infra"
+      ],
+      "rationale": "O item seleciona a oferta que atende ao controle exigido."
+    },
+    {
+      "id": "cloud-question-36",
+      "family_key": "cloud-os-requirement",
+      "split": "test",
+      "stratum": "scope",
+      "search_kind": "question",
+      "query": "Exercício de seleção de serviço quando administrar o ambiente convidado é requisito obrigatório.",
+      "expected_doc_ids": [
+        "question:modelos-servico-nuvem:nuvem-18",
+        "question:modelos-servico-nuvem:nuvem-01"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "cgu-infra"
+      ],
+      "rationale": "A seleção e a responsabilidade em IaaS satisfazem o requisito conceitual."
+    },
+    {
+      "id": "cloud-question-37",
+      "family_key": "cloud-public-saas",
+      "split": "dev",
+      "stratum": "ambiguity",
+      "search_kind": "question",
+      "query": "Inventário descreve aplicação como SaaS numa nuvem pública: há contradição?",
+      "expected_doc_ids": [
+        "question:modelos-servico-nuvem:nuvem-19"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "cgu-infra"
+      ],
+      "rationale": "O item examina a descrição simultânea de dois eixos."
+    },
+    {
+      "id": "cloud-question-38",
+      "family_key": "cloud-public-saas",
+      "split": "dev",
+      "stratum": "paraphrase",
+      "search_kind": "question",
+      "query": "Questão sobre registrar modelo de implantação e modelo de serviço sem tratá-los como sinônimos.",
+      "expected_doc_ids": [
+        "question:modelos-servico-nuvem:nuvem-19",
+        "question:modelos-servico-nuvem:nuvem-06"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "cgu-infra"
+      ],
+      "rationale": "Ambas as questões separam as duas taxonomias."
+    },
+    {
+      "id": "cloud-question-39",
+      "family_key": "cloud-managed-comparison",
+      "split": "test",
+      "stratum": "paraphrase",
+      "search_kind": "question",
+      "query": "Qual pergunta técnica ajuda a comparar duas ofertas que se dizem gerenciadas?",
+      "expected_doc_ids": [
+        "question:modelos-servico-nuvem:nuvem-20"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "cgu-infra"
+      ],
+      "rationale": "O item escolhe o critério de fronteira operacional."
+    },
+    {
+      "id": "cloud-question-40",
+      "family_key": "cloud-managed-comparison",
+      "split": "test",
+      "stratum": "scope",
+      "search_kind": "question",
+      "query": "Exercício que distingue preço, SLA e interface do controle de sistema e aplicação.",
+      "expected_doc_ids": [
+        "question:modelos-servico-nuvem:nuvem-20",
+        "question:modelos-servico-nuvem:nuvem-15"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "cgu-infra"
+      ],
+      "rationale": "O item 20 enumera esses critérios; o 15 avalia informação comercial insuficiente."
+    },
+    {
+      "id": "cloud-question-41",
+      "family_key": "cloud-guest-os",
+      "split": "dev",
+      "stratum": "paraphrase",
+      "search_kind": "question",
+      "query": "Problema sobre patches na VM sem confundir o convidado com o host físico.",
+      "expected_doc_ids": [
+        "question:modelos-servico-nuvem:nuvem-01",
+        "question:modelos-servico-nuvem:nuvem-12"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "cgu-infra"
+      ],
+      "rationale": "As duas camadas contrastadas são avaliadas pelos itens 1 e 12."
+    },
+    {
+      "id": "cloud-question-42",
+      "family_key": "cloud-saas-api",
+      "split": "test",
+      "stratum": "scope",
+      "search_kind": "question",
+      "query": "Quero uma pegadinha de interface: usar o software por API não é hospedar a própria aplicação.",
+      "expected_doc_ids": [
+        "question:modelos-servico-nuvem:nuvem-02",
+        "question:modelos-servico-nuvem:nuvem-13"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "cgu-infra"
+      ],
+      "rationale": "As questões contrapõem API de consumo e API própria implantada."
+    },
+    {
+      "id": "cloud-question-43",
+      "family_key": "cloud-paas-code",
+      "split": "dev",
+      "stratum": "ambiguity",
+      "search_kind": "question",
+      "query": "Julgar se ganhar uma plataforma pronta impede continuar controlando minha aplicação.",
+      "expected_doc_ids": [
+        "question:modelos-servico-nuvem:nuvem-03",
+        "question:modelos-servico-nuvem:nuvem-16"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "cgu-infra"
+      ],
+      "rationale": "A abstração não elimina controle e segurança do código próprio."
+    },
+    {
+      "id": "cloud-question-44",
+      "family_key": "cloud-saas-access",
+      "split": "test",
+      "stratum": "scope",
+      "search_kind": "question",
+      "query": "Encontrar questão que refute segurança totalmente terceirizada quando o consumidor usa SaaS.",
+      "expected_doc_ids": [
+        "question:modelos-servico-nuvem:nuvem-04",
+        "question:modelos-servico-nuvem:nuvem-14"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "cgu-infra"
+      ],
+      "rationale": "Os itens mostram responsabilidades de identidade que continuam no cliente."
+    },
+    {
+      "id": "cloud-question-45",
+      "family_key": "cloud-components",
+      "split": "dev",
+      "stratum": "paraphrase",
+      "search_kind": "question",
+      "query": "Prática sobre uma arquitetura que usa infraestrutura virtual e um serviço de colaboração separado.",
+      "expected_doc_ids": [
+        "question:modelos-servico-nuvem:nuvem-05"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "cgu-infra"
+      ],
+      "rationale": "O caso multimodelo contém componentes distintos."
+    },
+    {
+      "id": "cloud-question-46",
+      "family_key": "cloud-private",
+      "split": "test",
+      "stratum": "ambiguity",
+      "search_kind": "question",
+      "query": "Uma categoria de implantação determina sozinha a categoria de serviço?",
+      "expected_doc_ids": [
+        "question:modelos-servico-nuvem:nuvem-06",
+        "question:modelos-servico-nuvem:nuvem-19"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "cgu-infra"
+      ],
+      "rationale": "As duas questões mostram independência dos eixos."
+    },
+    {
+      "id": "cloud-question-47",
+      "family_key": "cloud-scripts",
+      "split": "dev",
+      "stratum": "paraphrase",
+      "search_kind": "question",
+      "query": "Questão que exige distinguir serviço gerenciado de máquina automatizada por scripts do cliente.",
+      "expected_doc_ids": [
+        "question:modelos-servico-nuvem:nuvem-07",
+        "question:modelos-servico-nuvem:nuvem-20"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "cgu-infra"
+      ],
+      "rationale": "Os itens ajudam separar operação do consumidor e abstração oferecida."
+    },
+    {
+      "id": "cloud-question-48",
+      "family_key": "cloud-vm-image",
+      "split": "test",
+      "stratum": "ambiguity",
+      "search_kind": "question",
+      "query": "Procurar julgamento sobre software pronto numa imagem, sem saber quem o mantém depois.",
+      "expected_doc_ids": [
+        "question:modelos-servico-nuvem:nuvem-08"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "cgu-infra"
+      ],
+      "rationale": "O item recusa prova de SaaS por pré-instalação."
+    }
+  ]
+}

@@ -1,0 +1,186 @@
+{
+  "schema": "local-cgu-activation-evidence-v1",
+  "result": "pass",
+  "database_audit": "../../../supabase/study-content/cgu-activation-20261014/database-audit.json",
+  "api_smoke": "../../../supabase/study-content/cgu-activation-20261014/full-exam-api-smoke.json",
+  "backend": {
+    "tests": 198,
+    "suites": 20,
+    "integration": true
+  },
+  "flutter": {
+    "tests": 68,
+    "analyzer_issues": 0
+  },
+  "capture_cleanup": {
+    "tests": 30,
+    "matching_birth_zombie_no_signal": true,
+    "reused_PID_rejected": true
+  },
+  "native": {
+    "ios": {
+      "pass": true,
+      "questions": 170,
+      "fixture": false,
+      "test_seconds": 25,
+      "run": "r2",
+      "clip_seconds": 21.275
+    },
+    "android": {
+      "pass": true,
+      "questions": 170,
+      "fixture": false,
+      "test_seconds": 44,
+      "run": "r4",
+      "recovery": "same AVD preserved disk, explicit Pixel resolution and host graphics",
+      "clip_seconds": 36.176289
+    }
+  },
+  "rejected_runs": {
+    "ios_r1": "test did not await asynchronous practice readiness; incomplete capture",
+    "android_r2": "stalled startup before test body, incomplete",
+    "android_r3": "body failure masked by400recorder cleanup; incomplete; body origin not asserted as app defect"
+  },
+  "limits": [
+    "QA synthetic users and enrolled local Supabase only",
+    "Captured emulator clips/screens do not prove physical device FPS or competitive design benchmark",
+    "No Claude API, Voyage refresh, hosted write, push, merge or deploy during activation"
+  ],
+  "files": {
+    "ios/account-restored.png": {
+      "bytes": 360232,
+      "sha256": "894ec6e9fb04dba04fdd875bfa4fe338f65a34fb06f66aa02dcc3641032d347d",
+      "source_run": "r2"
+    },
+    "ios/comments.png": {
+      "bytes": 225599,
+      "sha256": "8ef11fd996dda8e929bcb49577bc0a1041a349c0c60552549a8c2f2ea2a61e35",
+      "source_run": "r2"
+    },
+    "ios/devices.png": {
+      "bytes": 360232,
+      "sha256": "894ec6e9fb04dba04fdd875bfa4fe338f65a34fb06f66aa02dcc3641032d347d",
+      "source_run": "r2"
+    },
+    "ios/exam-result.png": {
+      "bytes": 419916,
+      "sha256": "0a486e04a394c675fdf797db15e1b0296b3daebc60b6b59bf248812f55f44cb3",
+      "source_run": "r2"
+    },
+    "ios/exam.png": {
+      "bytes": 305391,
+      "sha256": "3079544598f06856a9474e4b9252a0696a5593b4c1d7af050bb620dbfb14b7b0",
+      "source_run": "r2"
+    },
+    "ios/flow.mp4": {
+      "bytes": 9153043,
+      "sha256": "af62a8a42c855712c4c80410632235bad4e4c52590c42819279bef907ae84e72",
+      "source_run": "r2"
+    },
+    "ios/tree.png": {
+      "bytes": 201929,
+      "sha256": "bb346fb4c9f4ab613a5a949e3b2513ec4ba6cdaaf3e0d95f9e803fc6cedc8250",
+      "source_run": "r2"
+    },
+    "android/account-restored.png": {
+      "bytes": 344150,
+      "sha256": "e4e71d8d3d31f3b95caa1119b79a8954eb540eb13109c6bc89728f0ab3558f15",
+      "source_run": "r4"
+    },
+    "android/comments.png": {
+      "bytes": 150588,
+      "sha256": "8eb2ae6122d3ee1eda36c13518e3e5c57c9219a8c34b338cc689522cd3405c2a",
+      "source_run": "r4"
+    },
+    "android/devices.png": {
+      "bytes": 344150,
+      "sha256": "e4e71d8d3d31f3b95caa1119b79a8954eb540eb13109c6bc89728f0ab3558f15",
+      "source_run": "r4"
+    },
+    "android/exam-result.png": {
+      "bytes": 449958,
+      "sha256": "a8dc77342cea3bd0524d83659f13996457981835607d538e989643e4fef26d65",
+      "source_run": "r4"
+    },
+    "android/exam.png": {
+      "bytes": 286718,
+      "sha256": "077ef03b3034c2782552a8add7bfcbea8a4fa66ac04bf4aaceeee72f3c6cd329",
+      "source_run": "r4"
+    },
+    "android/flow.mp4": {
+      "bytes": 5233793,
+      "sha256": "650a37e8e9124c5d8011e7396a8a5f56331804c90f0ca70479129b2fafa7e551",
+      "source_run": "r4"
+    },
+    "android/tree.png": {
+      "bytes": 169122,
+      "sha256": "7f8552292270714dc1b0dbe918b11a0d6f195b5f1a204842af3fdf13369f388a",
+      "source_run": "r4"
+    },
+    "backend-tests.txt": {
+      "bytes": 181,
+      "sha256": "493c6e03c00c143b9863c73d94c0660903d0ed80569d9c3d6039af7e3a53509a",
+      "raw_source_sha256": "493c6e03c00c143b9863c73d94c0660903d0ed80569d9c3d6039af7e3a53509a"
+    },
+    "router-tests.txt": {
+      "bytes": 195,
+      "sha256": "ac1a778fffc0442fb4a5c16a5def2cf3a7290f75de1ff6b941434fd8c4e722cf",
+      "raw_source_sha256": "ac1a778fffc0442fb4a5c16a5def2cf3a7290f75de1ff6b941434fd8c4e722cf"
+    },
+    "flutter-tests.txt": {
+      "bytes": 16450,
+      "sha256": "502266e28cb7b9e30eeecee80ca71b863fdad4f423eb4fa82ca862a2acbcfba2",
+      "raw_source_sha256": "502266e28cb7b9e30eeecee80ca71b863fdad4f423eb4fa82ca862a2acbcfba2"
+    },
+    "analyze.txt": {
+      "bytes": 2077,
+      "sha256": "4725888f61adeb02f2d411803e3913b38ab4bc30fccf7ba48c47222c18f29841",
+      "raw_source_sha256": "adb2793ede3118d027a6c27260dc8473e14e913829f784b44cfb08717a301122"
+    },
+    "capture-tests.txt": {
+      "bytes": 129,
+      "sha256": "05dfd0636ecf1803f94b5870b857720baf7ba825b2109c73f991955f30689c52",
+      "raw_source_sha256": "05dfd0636ecf1803f94b5870b857720baf7ba825b2109c73f991955f30689c52"
+    },
+    "api-smoke.txt": {
+      "bytes": 194,
+      "sha256": "67f1e8d6256927939881793b90a4265fd79f57fb11e1587ed4c79f0a77e56ea7",
+      "raw_source_sha256": "67f1e8d6256927939881793b90a4265fd79f57fb11e1587ed4c79f0a77e56ea7"
+    },
+    "native-ios.txt": {
+      "bytes": 2936,
+      "sha256": "8f3558d4e64b0c0d8f7a12fb896b030b0e72031b0eeafda4b1ab0c64a3d1bb8d",
+      "raw_source_sha256": "6eba6699c387f0248305038d39874c0fcf07070ae2e25a98e688d2ca8002e954"
+    },
+    "native-android.txt": {
+      "bytes": 23436,
+      "sha256": "00d004936386d39a8a8c531c95f7970fe0a2792a485b179eb0d7733fef851fd4",
+      "raw_source_sha256": "e06bad1995da65e7f05b5e8881ac039eed0eb2d61725912fb8bedd2cb1890a7c"
+    },
+    "rejected-ios-r1.txt": {
+      "bytes": 36182,
+      "sha256": "dc3cad728d6f5df63e0447ce3af56e6531f70a0a8fb256a8c6f179fbdc848957",
+      "raw_source_sha256": "bff3ae4ee9bdc2ad6a4558f60656b68b43e4d1ba609cec4a1c4b077835a0a6d5"
+    },
+    "rejected-android-r2.txt": {
+      "bytes": 6680,
+      "sha256": "24f149d3cc6b8d8551a353915da81ede312b9ebd68867bcbc39d08c452c2d5dc",
+      "raw_source_sha256": "24f149d3cc6b8d8551a353915da81ede312b9ebd68867bcbc39d08c452c2d5dc"
+    },
+    "rejected-android-r3.txt": {
+      "bytes": 22362,
+      "sha256": "263a27ebf00442c10c0748225de1962a098bae2a6534e5b486be1ac0c380c1a3",
+      "raw_source_sha256": "d75ba883038aade8c568e4c8e64a00b3b8f36a896822c108da6b1f7794cf9bd4"
+    },
+    "native-ios-trace.json": {
+      "bytes": 2398,
+      "sha256": "722f3ff429a2a7352aa598521522978bb0d9c2e541f0776287be8e8e408fdd2c"
+    },
+    "native-android-trace.json": {
+      "bytes": 2450,
+      "sha256": "1f1d9c83dcf48953e90b7e28c349558c82f91bd520ea4e56b4b68209c6c4c1b8"
+    }
+  },
+  "independent_native_review": "../../../supabase/study-content/cgu-activation-20261014/native-review.json",
+  "normal_build_audit": "../../../supabase/study-content/cgu-activation-20261014/normal-build-audit.json"
+}

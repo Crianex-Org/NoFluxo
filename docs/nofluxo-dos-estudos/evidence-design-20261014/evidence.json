@@ -1,0 +1,120 @@
+{
+  "date": "2026-10-14",
+  "scope": "enrolled local Supabase and task simulators only",
+  "branch": "feat/nofluxo-dos-estudos",
+  "backend": {
+    "tests": 202,
+    "suites": 22,
+    "result": "pass"
+  },
+  "flutter": {
+    "tests": 71,
+    "analyzer": "no issues",
+    "result": "pass"
+  },
+  "capture": {
+    "tests": 33,
+    "result": "pass"
+  },
+  "website_token_parity": {
+    "tests": 3,
+    "result": "pass"
+  },
+  "kb_tooling": {
+    "tests": 26,
+    "result": "pass"
+  },
+  "appllama": {
+    "authenticated": true,
+    "auth": "OAuth",
+    "unique_screens_examined": 94,
+    "screen_details": 4,
+    "credits_used": 22,
+    "remaining": 1478
+  },
+  "native": {
+    "ios-learning": {
+      "result": "pass",
+      "run": "learning-r4",
+      "target": "integration_test/journey_test.dart",
+      "elapsed_script": "01:24"
+    },
+    "android-learning": {
+      "result": "pass",
+      "run": "learning-r6",
+      "target": "integration_test/journey_test.dart",
+      "elapsed_script": "01:38"
+    },
+    "ios-exam": {
+      "result": "pass",
+      "run": "full-r3",
+      "target": "integration_test/community_journey_test.dart",
+      "elapsed_script": "00:26"
+    },
+    "android-exam": {
+      "result": "pass",
+      "run": "full-r4",
+      "target": "integration_test/community_journey_test.dart",
+      "elapsed_script": "00:31"
+    }
+  },
+  "visual_review": {
+    "method": "primary agent source review, native stills and sampled motion frames",
+    "blockers_remaining": [],
+    "checked": [
+      "course hierarchy",
+      "question readability",
+      "selected alternatives",
+      "native confirmation and index sheet",
+      "score sections",
+      "dark contrast",
+      "long labels",
+      "iOS accessibility scale 3.117647 and Android scale 1.5",
+      "restored light/1.0 before normal builds"
+    ],
+    "previews": "preview.png",
+    "motion_export": "600px width,24fps H.264 previews; source captures in private runtime; no physical-frame-rate claim"
+  },
+  "normal_builds": {
+    "target": "lib/main.dart",
+    "qa_defines": false,
+    "installed_and_launched": [
+      "iPhone17 iOS26.2 D0B17199-054D-491F-90C4-604EB3AAF3F0",
+      "Pixel6Pro API35 emulator-5554"
+    ],
+    "audit": "normal-build-audit.json"
+  },
+  "rejected_or_superseded_runs": [
+    {
+      "run": "full-r1/android",
+      "reason": "emulator package/activity services unavailable before app startup"
+    },
+    {
+      "run": "learning-r1/ios",
+      "reason": "runtime label used community target; accepted only as superseded exam check, never learning acceptance"
+    },
+    {
+      "run": "learning-r2/ios",
+      "reason": "test did not scroll to explanation below a long question"
+    },
+    {
+      "run": "learning-r3/ios",
+      "reason": "test attempted to reveal a lazily unbuilt large-text row"
+    },
+    {
+      "run": "learning-r4/android",
+      "reason": "test top-aligned a row beneath a pinned header; interrupted and retried with centered taps"
+    },
+    {
+      "run": "learning-r5/android",
+      "reason": "emulator system services stalled during installation before test startup"
+    }
+  ],
+  "limits": [
+    "Claude API remains pending by owner; no new content semantic validation claimed",
+    "Simulator debug flow timing is not physical device FPS or benchmark",
+    "No hosted DB, deployment or public adoption/download evidence",
+    "Normal build audit matches 10 known private values across 657 uncompressed files; not a general secret detector"
+  ],
+  "saved_log_normalization": "CR/LF normalized and trailing line whitespace removed; original runtime logs retained privately"
+}

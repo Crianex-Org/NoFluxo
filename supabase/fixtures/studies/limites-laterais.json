@@ -1,0 +1,812 @@
+{
+  "schema_version": 1,
+  "dataset_key": "calculo1-limites-laterais-original-v1",
+  "origin": "ai_original",
+  "source_refs": [
+    {
+      "key": "openstax-limites",
+      "title": "OpenStax Calculus Volume 1 — 2.2 The Limit of a Function",
+      "url": "https://openstax.org/books/calculus-volume-1/pages/2-2-the-limit-of-a-function",
+      "locator": "One-Sided Limits; Theorem 2.2 Relating One-Sided and Two-Sided Limits. Referência conceitual verificada; itens e exemplos deste arquivo são originais."
+    },
+    {
+      "key": "openstax-leis",
+      "title": "OpenStax Calculus Volume 1 — 2.3 The Limit Laws",
+      "url": "https://openstax.org/books/calculus-volume-1/pages/2-3-the-limit-laws",
+      "locator": "Limites de polinômios e simplificação algébrica em vizinhança perfurada. Referência conceitual; sem transcrição de exercícios."
+    }
+  ],
+  "topics": [
+    {
+      "key": "limites-laterais-funcoes-reais",
+      "title": "Limites laterais de funções reais",
+      "aliases": [
+        "limite pela esquerda",
+        "limite pela direita",
+        "one-sided limits"
+      ],
+      "scope": "Limites laterais finitos em pontos reais, interpretação da direção e do domínio, funções por partes e leitura gráfica textual; decisão sobre limite bilateral finito e influência do valor pontual.",
+      "exclusions": [
+        "Definição formal épsilon-delta e suas provas.",
+        "Limites no infinito e estudo de assíntotas.",
+        "Limites infinitos como objetos do sistema de números reais estendidos.",
+        "Regra de L’Hôpital e derivação."
+      ],
+      "prior_knowledge_keys": [],
+      "objectives": [
+        {
+          "key": "ler-notacao",
+          "text": "Distinguir aproximação da entrada pela esquerda e pela direita sem impor direção à saída."
+        },
+        {
+          "key": "selecionar-ramo",
+          "text": "Selecionar a fórmula válida perto do ponto pelo lado solicitado."
+        },
+        {
+          "key": "comparar-laterais",
+          "text": "Decidir a existência de limite bilateral finito comparando as aproximações laterais."
+        },
+        {
+          "key": "separar-valor-limite",
+          "text": "Separar valor isolado da função e limite na vizinhança perfurada."
+        },
+        {
+          "key": "simplificar-vizinhanca",
+          "text": "Simplificar uma expressão algébrica somente nas entradas onde a igualdade é válida."
+        },
+        {
+          "key": "interpretar-grafico",
+          "text": "Obter limites laterais de descrições precisas dos ramos e distinguir círculos abertos de pontos preenchidos."
+        },
+        {
+          "key": "verificar-dominio",
+          "text": "Verificar se existem entradas do domínio arbitrariamente próximas pelo lado considerado."
+        },
+        {
+          "key": "avaliar-evidencia",
+          "text": "Distinguir tabelas finitas de evidência suficiente e detectar aproximações laterais incompatíveis."
+        }
+      ],
+      "subject_keys": [
+        "calculo1"
+      ],
+      "taxonomy_path": [
+        "Matemática",
+        "Cálculo",
+        "Limites",
+        "Limites laterais"
+      ],
+      "theory": {
+        "title": "Como interpretar e calcular limites laterais",
+        "summary": "Direção da entrada, escolha de ramo, limites finitos e domínio; exemplos originais de furo, salto e coincidência de aproximações.",
+        "body_markdown": "# Limites laterais de funções reais\n\n## O que você vai aprender\n\nAo terminar esta seção, você deverá conseguir ler a notação de aproximação pela esquerda e pela direita, selecionar a expressão correta de uma função definida por partes e decidir se existe um limite bilateral finito. Também deverá separar o valor atribuído à função em um ponto do comportamento nos pontos próximos. O foco é local: não precisamos desenhar toda a função para investigar uma pequena região ao redor do ponto escolhido.\n\nSão conhecimentos prévios a leitura de intervalos, a comparação de números reais, a avaliação de expressões algébricas e a fatoração de polinômios simples. A definição formal com épsilon e delta, limites no infinito e demonstrações sobre assíntotas serão tratados em outros tópicos. Aqui não usaremos derivadas nem a regra de L'Hôpital.\n\n## A direção pertence à entrada\n\nA escrita $x\\to a^-$ significa que usamos entradas menores que $a$, cada vez mais próximas de $a$. Já $x\\to a^+$ utiliza entradas maiores que $a$. O sinal indica de qual lado a entrada se aproxima; não informa se a saída é positiva, negativa, crescente ou decrescente. Por exemplo, a função constante $f(x)=-8$ tem limite lateral direito igual a $-8$: aproximar pela direita não obriga a saída a ser positiva.\n\nImagine um pesquisador aproximando um controle de temperatura do valor $a$ por configurações inferiores ou superiores. A direção da alteração no controle não determina, sozinha, a direção de alteração na resposta do equipamento. Em gráficos, a mesma separação aparece entre a coordenada horizontal, que indica a entrada, e a vertical, que registra a saída.\n\n## Valor no ponto e vizinhança perfurada\n\nPara estudar um limite em $a$, analisamos entradas próximas de $a$, mas diferentes de $a$. Essa é a ideia de uma vizinhança perfurada. Uma função pode não estar definida exatamente em $a$ e ainda apresentar comportamento local bem determinado. Também pode receber um valor isolado nesse ponto que não coincide com o limite.\n\nConsidere $h(x)=x+6$ para $x\\ne 2$ e $h(2)=100$. Quando $x$ se aproxima de $2$ por qualquer lado, $x+6$ se aproxima de $8$. Portanto, os dois limites laterais valem $8$, embora $h(2)=100$. Trocar apenas $h(2)$ por $-40$ não muda nenhuma dessas aproximações. A continuidade, que exige a compatibilidade com o valor no ponto, é uma propriedade adicional e será estudada separadamente.\n\n## Como ler uma função por partes\n\nLeia primeiro a condição que acompanha cada expressão. Se queremos o limite pela esquerda de $a$, precisamos da fórmula válida para entradas um pouco menores que $a$. A fórmula usada exatamente em $a$ não tem prioridade nessa escolha.\n\nComo exemplo original, tome\n\n$$p(x)=\\begin{cases}3x+2,&x<1,\\\\x^2+7,&x>1,\\\\-5,&x=1.\\end{cases}$$\n\nÀ esquerda de $1$, a expressão relevante é $3x+2$, cujo valor se aproxima de $5$. À direita, a expressão relevante é $x^2+7$, cuja saída se aproxima de $8$. Assim,\n\n$$\\lim_{x\\to1^-}p(x)=5,\\qquad \\lim_{x\\to1^+}p(x)=8.$$\n\nO valor isolado $p(1)=-5$ não corrige a diferença entre as aproximações. Calcular uma média entre $5$ e $8$ também não produz um limite bilateral: é necessário um único valor compatível com ambas as direções.\n\n## Critério para um limite bilateral finito\n\nQuando o domínio oferece entradas arbitrariamente próximas de $a$ dos dois lados, o limite bilateral finito existe se, e somente se, os dois limites laterais existem como números reais e são iguais. Se ambos valem $L$, o limite bilateral vale $L$. Se são diferentes, o bilateral não existe. Se um lado não apresenta aproximação a um único número real, tampouco existe limite bilateral finito.\n\nÉ possível que fórmulas diferentes produzam o mesmo resultado. Para $q(x)=x+4$ quando $x<0$ e $q(x)=2x+4$ quando $x>0$, os dois lados se aproximam de $4$. A diferença entre as expressões não impede o limite. Em contraste, coincidência em alguns pontos amostrados não substitui a investigação de todos os valores suficientemente próximos.\n\n## Um furo que pode ser preenchido\n\nPara $x\\ne -3$, considere\n\n$$r(x)=\\frac{x^2-9}{x+3}.$$\n\nA fatoração permite escrever $r(x)=x-3$ nessa parte do domínio. Portanto, os limites laterais em $-3$ valem $-6$. Não estamos calculando a expressão original em $-3$ nem dividindo por zero: usamos uma igualdade válida nos pontos próximos, diferentes de $-3$. Se definirmos $r(-3)=-6$, preencheremos o furo de maneira compatível com as aproximações. Essa é a situação chamada de descontinuidade removível quando a função está originalmente sem o valor ou possui outro valor no ponto.\n\nUm salto é diferente. Se as aproximações laterais são, por exemplo, $2$ e $9$, nenhum valor isolado no ponto consegue torná-las iguais. A distinção importa ao interpretar gráficos com círculos abertos e pontos preenchidos: o círculo indica uma extremidade de ramo que não é incluída, enquanto o ponto preenchido informa um valor efetivamente atribuído.\n\n## Leitura de gráficos descritos em texto\n\nUma descrição pode substituir uma imagem quando declara precisamente o comportamento dos ramos. Se ela diz que o ramo esquerdo se aproxima de $(4,-1)$ e o direito também se aproxima desse par, então ambos os limites laterais são $-1$. Um ponto preenchido em $(4,6)$ informa $f(4)=6$, mas não muda os limites. Se os ramos se aproximam de alturas diferentes, há um salto.\n\nUma tabela finita fornece evidência numérica útil, mas não uma prova universal. Uma função poderia acompanhar os valores amostrados e oscilar entre eles. Nas questões deste tópico, descrições que afirmam a aproximação de um ramo são hipóteses matemáticas; descrições que fornecem apenas amostras não ganham automaticamente essa força.\n\n## Atenção ao domínio\n\nUm limite lateral exige pontos do domínio arbitrariamente próximos pelo lado escolhido. Para $s(x)=\\sqrt{x-4}$ no domínio $[4,\\infty)$, existe aproximação pela direita em $4$, e o limite vale zero. Não há entradas do domínio à esquerda de $4$ para investigar aquela direção.\n\nNeste tópico, a expressão “limite bilateral” pressupõe disponibilidade dos dois lados. Uma convenção mais geral de limite relativo ao domínio pode considerar o comportamento em uma extremidade usando apenas o lado disponível. Por isso, os enunciados sobre extremos indicarão expressamente a convenção utilizada; ausência de domínio à esquerda não será confundida com uma oscilação ou um salto.\n\n## Roteiro de resolução\n\nIdentifique o ponto e a direção solicitada. Verifique quais entradas próximas pertencem ao domínio. Escolha a fórmula ou o ramo correspondente, simplifique apenas onde a igualdade é válida e obtenha cada aproximação. Compare os resultados se a pergunta for bilateral. Só depois consulte o valor da função no ponto, quando a questão pedir essa informação ou discutir continuidade.\n\nAo revisar um erro, procure sua origem: escolha do ramo, interpretação da direção, manipulação algébrica, leitura do domínio ou confusão entre limite e valor pontual. Essa classificação ajuda a praticar a habilidade que faltou, em vez de repetir mecanicamente toda a solução.\n",
+        "source_keys": [
+          "openstax-limites",
+          "openstax-leis"
+        ]
+      },
+      "questions": [
+        {
+          "key": "ll-01-ramo-esquerdo",
+          "format": "ABCD",
+          "stem": "Seja $f(x)=2x-1$ para $x<2$, $f(x)=x^2+2$ para $x>2$ e $f(2)=10$. Qual é $\\lim_{x\\to2^-}f(x)$?",
+          "options": [
+            {
+              "id": "a",
+              "text": "$3$"
+            },
+            {
+              "id": "b",
+              "text": "$6$"
+            },
+            {
+              "id": "c",
+              "text": "$10$"
+            },
+            {
+              "id": "d",
+              "text": "Não existe."
+            }
+          ],
+          "explanation": "À esquerda de $2$, vale $2x-1$. Logo a aproximação é $2\\cdot2-1=3$. O valor $f(2)$ não participa do limite.",
+          "distractor_explanations": {
+            "b": "Usa o ramo direito em vez do esquerdo.",
+            "c": "Confunde o valor isolado com a aproximação lateral.",
+            "d": "Um salto bilateral não impede a existência do limite esquerdo."
+          },
+          "objective_keys": [
+            "selecionar-ramo"
+          ],
+          "initial_difficulty": 1,
+          "difficulty_rationale": "Uma seleção de ramo e avaliação linear.",
+          "family_key": "ll-01-ramo-esquerdo",
+          "source_keys": [
+            "openstax-limites"
+          ],
+          "correct_option_id": "a"
+        },
+        {
+          "key": "ll-02-ramo-direito",
+          "format": "ABCDE",
+          "stem": "Se $g(x)=x-4$ para $x<-1$ e $g(x)=x^2+2$ para $x\\ge-1$, determine $\\lim_{x\\to-1^+}g(x)$.",
+          "options": [
+            {
+              "id": "a",
+              "text": "$-5$"
+            },
+            {
+              "id": "b",
+              "text": "$1$"
+            },
+            {
+              "id": "c",
+              "text": "$-1$"
+            },
+            {
+              "id": "d",
+              "text": "$3$"
+            },
+            {
+              "id": "e",
+              "text": "Não existe."
+            }
+          ],
+          "explanation": "As entradas imediatamente maiores que $-1$ usam $x^2+2$. O resultado é $(-1)^2+2=3$.",
+          "distractor_explanations": {
+            "a": "Corresponde ao ramo esquerdo.",
+            "b": "Ignora o termo constante 2.",
+            "c": "Confunde o ponto de aproximação com a saída.",
+            "e": "A expressão quadrática tem aproximação bem definida."
+          },
+          "objective_keys": [
+            "selecionar-ramo"
+          ],
+          "initial_difficulty": 1,
+          "difficulty_rationale": "Escolha de ramo com avaliação em número negativo.",
+          "family_key": "ll-02-ramo-direito",
+          "source_keys": [
+            "openstax-limites"
+          ],
+          "correct_option_id": "d"
+        },
+        {
+          "key": "ll-03-modulo-salto",
+          "format": "ABCD",
+          "stem": "Para $u(x)=|x+2|/(x+2)$, definida em $\\mathbb R\\setminus\\{-2\\}$, qual afirmação é correta?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Os dois limites laterais valem 1."
+            },
+            {
+              "id": "b",
+              "text": "O esquerdo vale -1, o direito vale 1 e o bilateral não existe."
+            },
+            {
+              "id": "c",
+              "text": "Os dois limites laterais valem -1."
+            },
+            {
+              "id": "d",
+              "text": "O bilateral vale 0."
+            }
+          ],
+          "explanation": "Se $x<-2$, $|x+2|=-(x+2)$ e a razão vale $-1$. Se $x>-2$, a razão vale $1$. A diferença impede o limite bilateral.",
+          "distractor_explanations": {
+            "a": "Ignora a mudança de sinal do argumento do módulo.",
+            "c": "Aplica a expressão do lado esquerdo aos dois lados.",
+            "d": "A média das aproximações não é um limite."
+          },
+          "objective_keys": [
+            "comparar-laterais",
+            "selecionar-ramo"
+          ],
+          "initial_difficulty": 3,
+          "difficulty_rationale": "Exige análise de sinal e comparação de duas direções.",
+          "family_key": "ll-03-modulo-salto",
+          "source_keys": [
+            "openstax-limites"
+          ],
+          "correct_option_id": "b"
+        },
+        {
+          "key": "ll-04-furo-racional",
+          "format": "ABCDE",
+          "stem": "Defina $v(x)=(x^2-25)/(x-5)$ para $x\\ne5$ e $v(5)=71$. Qual é o limite bilateral finito de $v$ em $5$?",
+          "options": [
+            {
+              "id": "a",
+              "text": "$0$"
+            },
+            {
+              "id": "b",
+              "text": "$5$"
+            },
+            {
+              "id": "c",
+              "text": "$10$"
+            },
+            {
+              "id": "d",
+              "text": "$71$"
+            },
+            {
+              "id": "e",
+              "text": "Não existe."
+            }
+          ],
+          "explanation": "Para $x\\ne5$, $x^2-25=(x-5)(x+5)$ e $v(x)=x+5$. Ambos os lados tendem a $10$, independentemente do valor 71 atribuído em 5.",
+          "distractor_explanations": {
+            "a": "Trata a forma 0/0 como resultado igual a zero.",
+            "b": "Esquece o segundo termo da expressão simplificada.",
+            "d": "Usa o valor pontual em vez da vizinhança perfurada.",
+            "e": "O denominador zero no ponto não impede um limite."
+          },
+          "objective_keys": [
+            "separar-valor-limite",
+            "simplificar-vizinhanca"
+          ],
+          "initial_difficulty": 2,
+          "difficulty_rationale": "Fatoração e distinção entre expressão próxima e valor pontual.",
+          "family_key": "ll-familia-furo-racional",
+          "source_keys": [
+            "openstax-limites"
+          ],
+          "correct_option_id": "c"
+        },
+        {
+          "key": "ll-05-grafico-furo",
+          "format": "ABCD",
+          "stem": "Um gráfico tem os ramos esquerdo e direito aproximando-se do círculo aberto $(3,-2)$. Há ainda um ponto preenchido em $(3,7)$. Qual é $\\lim_{x\\to3}f(x)$?",
+          "options": [
+            {
+              "id": "a",
+              "text": "$7$"
+            },
+            {
+              "id": "b",
+              "text": "$3$"
+            },
+            {
+              "id": "c",
+              "text": "$-2$"
+            },
+            {
+              "id": "d",
+              "text": "Não existe."
+            }
+          ],
+          "explanation": "Ambos os ramos se aproximam da altura -2. O ponto preenchido informa apenas f(3)=7.",
+          "distractor_explanations": {
+            "a": "Confunde o ponto preenchido com a aproximação dos ramos.",
+            "b": "Usa a coordenada horizontal como valor da saída.",
+            "d": "Um furo com aproximações coincidentes não impede o limite."
+          },
+          "objective_keys": [
+            "interpretar-grafico",
+            "separar-valor-limite"
+          ],
+          "initial_difficulty": 1,
+          "difficulty_rationale": "Leitura direta de uma descrição gráfica completa.",
+          "family_key": "ll-05-grafico-furo",
+          "source_keys": [
+            "openstax-limites"
+          ],
+          "correct_option_id": "c"
+        },
+        {
+          "key": "ll-06-grafico-salto",
+          "format": "ABCDE",
+          "stem": "O ramo de um gráfico com $x<0$ aproxima-se de $(0,4)$; o ramo com $x>0$ aproxima-se de $(0,-1)$. O ponto preenchido em $x=0$ está na altura 2. Qual diagnóstico é correto?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Limite bilateral 2."
+            },
+            {
+              "id": "b",
+              "text": "Limite bilateral 1,5."
+            },
+            {
+              "id": "c",
+              "text": "Limite bilateral 4."
+            },
+            {
+              "id": "d",
+              "text": "Limite bilateral -1."
+            },
+            {
+              "id": "e",
+              "text": "Não existe limite bilateral finito, pois os laterais são diferentes."
+            }
+          ],
+          "explanation": "O limite esquerdo é 4 e o direito é -1. A diferença produz um salto; a altura do ponto e a média aritmética não o eliminam.",
+          "distractor_explanations": {
+            "a": "Usa o ponto isolado no lugar dos ramos.",
+            "b": "Calcula uma média sem justificativa como limite.",
+            "c": "Considera apenas a esquerda.",
+            "d": "Considera apenas a direita."
+          },
+          "objective_keys": [
+            "interpretar-grafico",
+            "comparar-laterais"
+          ],
+          "initial_difficulty": 2,
+          "difficulty_rationale": "Exige comparar informações de três elementos do gráfico.",
+          "family_key": "ll-06-grafico-salto",
+          "source_keys": [
+            "openstax-limites"
+          ],
+          "correct_option_id": "e"
+        },
+        {
+          "key": "ll-07-valor-isolado",
+          "format": "CE",
+          "stem": "Se os dois limites laterais de $f$ em $a$ existem e valem 6, alterar apenas $f(a)$ de 6 para 100 não altera esses limites laterais.",
+          "options": [],
+          "explanation": "Certo. Os limites laterais analisam entradas diferentes de a; a troca de um valor isolado não modifica essas entradas.",
+          "distractor_explanations": {},
+          "objective_keys": [
+            "separar-valor-limite"
+          ],
+          "initial_difficulty": 1,
+          "difficulty_rationale": "Avalia a independência entre valor isolado e limite.",
+          "family_key": "ll-07-valor-isolado",
+          "source_keys": [
+            "openstax-limites"
+          ],
+          "correct_boolean": true
+        },
+        {
+          "key": "ll-08-media-nao-limite",
+          "format": "CE",
+          "stem": "Se $\\lim_{x\\to a^-}f(x)=2$ e $\\lim_{x\\to a^+}f(x)=8$, então $\\lim_{x\\to a}f(x)=5$.",
+          "options": [],
+          "explanation": "Errado. A média 5 não é aproximada por nenhum dos lados. Como 2 e 8 são diferentes, o limite bilateral não existe.",
+          "distractor_explanations": {},
+          "objective_keys": [
+            "comparar-laterais"
+          ],
+          "initial_difficulty": 1,
+          "difficulty_rationale": "Detecta uma interpretação conceitual indevida de média.",
+          "family_key": "ll-08-media-nao-limite",
+          "source_keys": [
+            "openstax-limites"
+          ],
+          "correct_boolean": false
+        },
+        {
+          "key": "ll-09-parametro-constante",
+          "format": "ABCD",
+          "stem": "Para $f_k(x)=3x+k$ se $x<1$ e $f_k(x)=x^2+5$ se $x>1$, qual valor de $k$ faz existir um limite bilateral finito em 1?",
+          "options": [
+            {
+              "id": "a",
+              "text": "$2$"
+            },
+            {
+              "id": "b",
+              "text": "$3$"
+            },
+            {
+              "id": "c",
+              "text": "$5$"
+            },
+            {
+              "id": "d",
+              "text": "$6$"
+            }
+          ],
+          "explanation": "O limite esquerdo é $3+k$ e o direito é $6$. A igualdade $3+k=6$ dá $k=3$.",
+          "distractor_explanations": {
+            "a": "Iguala o valor do parâmetro a uma diferença incorreta.",
+            "c": "Usa somente o termo constante do ramo direito.",
+            "d": "Confunde o parâmetro com o valor comum do limite."
+          },
+          "objective_keys": [
+            "comparar-laterais",
+            "selecionar-ramo"
+          ],
+          "initial_difficulty": 3,
+          "difficulty_rationale": "Exige montar e resolver uma condição de igualdade de limites.",
+          "family_key": "ll-familia-ajuste-parametro",
+          "source_keys": [
+            "openstax-limites"
+          ],
+          "correct_option_id": "b"
+        },
+        {
+          "key": "ll-10-parametro-coeficiente",
+          "format": "ABCDE",
+          "stem": "Considere $w_a(x)=ax+1$ para $x<2$ e $w_a(x)=x+4$ para $x>2$. Qual valor de $a$ iguala os dois limites laterais em 2?",
+          "options": [
+            {
+              "id": "a",
+              "text": "$2$"
+            },
+            {
+              "id": "b",
+              "text": "$3$"
+            },
+            {
+              "id": "c",
+              "text": "$5$"
+            },
+            {
+              "id": "d",
+              "text": "$5/2$"
+            },
+            {
+              "id": "e",
+              "text": "$6$"
+            }
+          ],
+          "explanation": "O lado esquerdo tende a $2a+1$ e o direito a $6$. Então $2a+1=6$, de onde $a=5/2$.",
+          "distractor_explanations": {
+            "a": "Não resolve corretamente a condição linear.",
+            "b": "Esquece o termo +1 ao dividir o limite 6 por 2.",
+            "c": "Subtrai 1, mas não divide pelo coeficiente 2.",
+            "e": "Toma o limite direito como parâmetro."
+          },
+          "objective_keys": [
+            "comparar-laterais",
+            "selecionar-ramo"
+          ],
+          "initial_difficulty": 3,
+          "difficulty_rationale": "Há variável como coeficiente e solução racional.",
+          "family_key": "ll-familia-ajuste-parametro",
+          "source_keys": [
+            "openstax-limites"
+          ],
+          "correct_option_id": "d"
+        },
+        {
+          "key": "ll-11-extremo-dominio",
+          "format": "ABCDE",
+          "stem": "Para $s(x)=\\sqrt{x-4}$, com domínio $[4,\\infty)$, qual descrição é correta? Neste item, aproximação lateral exige pontos do domínio daquele lado arbitrariamente próximos de 4.",
+          "options": [
+            {
+              "id": "a",
+              "text": "O limite direito é 0; não há aproximação pelo domínio à esquerda de 4."
+            },
+            {
+              "id": "b",
+              "text": "Os dois limites laterais valem 0."
+            },
+            {
+              "id": "c",
+              "text": "O limite direito vale 4."
+            },
+            {
+              "id": "d",
+              "text": "O limite esquerdo vale -4."
+            },
+            {
+              "id": "e",
+              "text": "O limite direito não existe, pois a raiz é zero em 4."
+            }
+          ],
+          "explanation": "Para $x>4$, $\\sqrt{x-4}\\to0$. Não existem entradas do domínio menores que 4. A ausência desse lado não é uma saída igual a zero.",
+          "distractor_explanations": {
+            "b": "Atribui um limite a um lado sem entradas disponíveis.",
+            "c": "Confunde entrada com saída.",
+            "d": "Usa valores reais fora do domínio da raiz.",
+            "e": "Uma função pode ter limite lateral igual a zero."
+          },
+          "objective_keys": [
+            "verificar-dominio"
+          ],
+          "initial_difficulty": 2,
+          "difficulty_rationale": "Exige verificar a existência de entradas, além de avaliar a raiz.",
+          "family_key": "ll-11-extremo-dominio",
+          "source_keys": [
+            "openstax-limites"
+          ],
+          "correct_option_id": "a"
+        },
+        {
+          "key": "ll-12-fatoracao-esquerda",
+          "format": "ABCD",
+          "stem": "Para $t(x)=(x^2-1)/(x+1)$, com $x\\ne-1$, calcule $\\lim_{x\\to-1^-}t(x)$.",
+          "options": [
+            {
+              "id": "a",
+              "text": "$0$"
+            },
+            {
+              "id": "b",
+              "text": "$-1$"
+            },
+            {
+              "id": "c",
+              "text": "$-2$"
+            },
+            {
+              "id": "d",
+              "text": "Não existe."
+            }
+          ],
+          "explanation": "No domínio perfurado, $t(x)=x-1$. Ao aproximar $x$ de $-1$ pela esquerda, a saída tende a $-2$.",
+          "distractor_explanations": {
+            "a": "Confunde a expressão indeterminada com zero.",
+            "b": "Usa apenas o ponto de aproximação.",
+            "d": "A exclusão do ponto não impede a aproximação esquerda."
+          },
+          "objective_keys": [
+            "simplificar-vizinhanca"
+          ],
+          "initial_difficulty": 2,
+          "difficulty_rationale": "Simplifica uma expressão racional válida fora do ponto.",
+          "family_key": "ll-familia-furo-racional",
+          "source_keys": [
+            "openstax-limites"
+          ],
+          "correct_option_id": "c"
+        },
+        {
+          "key": "ll-13-parte-inteira",
+          "format": "ABCD",
+          "stem": "A função $F(x)=\\lfloor x\\rfloor$ devolve o maior inteiro menor ou igual a $x$. Qual é o par $(\\lim_{x\\to3^-}F(x),\\lim_{x\\to3^+}F(x))$?",
+          "options": [
+            {
+              "id": "a",
+              "text": "$(3,3)$"
+            },
+            {
+              "id": "b",
+              "text": "$(2,3)$"
+            },
+            {
+              "id": "c",
+              "text": "$(2,4)$"
+            },
+            {
+              "id": "d",
+              "text": "$(3,4)$"
+            }
+          ],
+          "explanation": "Imediatamente abaixo de 3, as entradas estão entre 2 e 3 e a parte inteira é 2. Imediatamente acima de 3, estão entre 3 e 4 e a parte inteira é 3.",
+          "distractor_explanations": {
+            "a": "Usa F(3) também para as entradas menores que 3.",
+            "c": "Arredonda para cima no lado direito.",
+            "d": "Confunde a parte inteira com o próximo inteiro."
+          },
+          "objective_keys": [
+            "selecionar-ramo",
+            "comparar-laterais"
+          ],
+          "initial_difficulty": 3,
+          "difficulty_rationale": "Aplica uma definição por intervalos, não uma fórmula contínua.",
+          "family_key": "ll-13-parte-inteira",
+          "source_keys": [
+            "openstax-limites"
+          ],
+          "correct_option_id": "b"
+        },
+        {
+          "key": "ll-14-formulas-distintas",
+          "format": "CE",
+          "stem": "Se $f(x)=-x$ para $x<0$ e $f(x)=x$ para $x>0$, os dois limites laterais em 0 são iguais, mesmo que as fórmulas sejam diferentes.",
+          "options": [],
+          "explanation": "Certo. Pelo lado esquerdo, -x tende a 0; pelo direito, x também tende a 0. Fórmulas diferentes podem ter a mesma aproximação.",
+          "distractor_explanations": {},
+          "objective_keys": [
+            "comparar-laterais"
+          ],
+          "initial_difficulty": 1,
+          "difficulty_rationale": "Distingue igualdade de aproximação de igualdade das fórmulas.",
+          "family_key": "ll-14-formulas-distintas",
+          "source_keys": [
+            "openstax-limites"
+          ],
+          "correct_boolean": true
+        },
+        {
+          "key": "ll-15-modulo-zero",
+          "format": "ABCDE",
+          "stem": "Para $m(x)=|x+1|$, qual é $\\lim_{x\\to-1^-}m(x)$?",
+          "options": [
+            {
+              "id": "a",
+              "text": "$-1$"
+            },
+            {
+              "id": "b",
+              "text": "$1$"
+            },
+            {
+              "id": "c",
+              "text": "$0$"
+            },
+            {
+              "id": "d",
+              "text": "Não existe."
+            },
+            {
+              "id": "e",
+              "text": "$-2$"
+            }
+          ],
+          "explanation": "Quando $x<-1$, $|x+1|=-(x+1)$; essa expressão tende a zero quando x se aproxima de -1.",
+          "distractor_explanations": {
+            "a": "Confunde o argumento de aproximação com o valor do módulo.",
+            "b": "Interpreta módulo como constante igual a 1.",
+            "d": "Uma mudança de fórmula no módulo não impede este limite.",
+            "e": "Substitui incorretamente na expressão."
+          },
+          "objective_keys": [
+            "selecionar-ramo"
+          ],
+          "initial_difficulty": 2,
+          "difficulty_rationale": "Interpretação do módulo no lado negativo.",
+          "family_key": "ll-15-modulo-zero",
+          "source_keys": [
+            "openstax-limites"
+          ],
+          "correct_option_id": "c"
+        },
+        {
+          "key": "ll-16-oscilacao-direita",
+          "format": "ABCD",
+          "stem": "Perto de 0, um ramo esquerdo é constante igual a 2. Pelo lado direito, há duas sequências de entradas positivas tendendo a 0: em uma, todas as saídas são 1; na outra, todas são -1. O que se pode concluir sobre o limite bilateral finito em 0?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Vale 2."
+            },
+            {
+              "id": "b",
+              "text": "Vale 0."
+            },
+            {
+              "id": "c",
+              "text": "Vale 1."
+            },
+            {
+              "id": "d",
+              "text": "Não existe."
+            }
+          ],
+          "explanation": "As duas sequências do lado direito têm saídas incompatíveis com uma única aproximação. Portanto, o limite direito finito não existe, e o bilateral finito também não existe.",
+          "distractor_explanations": {
+            "a": "O comportamento esquerdo não resolve a falha do lado direito.",
+            "b": "A média das saídas incompatíveis não estabelece limite.",
+            "c": "Considera somente uma das sequências dadas."
+          },
+          "objective_keys": [
+            "comparar-laterais",
+            "avaliar-evidencia"
+          ],
+          "initial_difficulty": 4,
+          "difficulty_rationale": "Usa duas sequências conflitantes como evidência de não existência.",
+          "family_key": "ll-16-oscilacao-direita",
+          "source_keys": [
+            "openstax-limites"
+          ],
+          "correct_option_id": "d"
+        },
+        {
+          "key": "ll-17-amostras-finitas",
+          "format": "CE",
+          "stem": "Conhecer os valores de uma função em cinco entradas próximas de $a$ à esquerda e em cinco à direita é sempre suficiente para provar a existência do limite bilateral em $a$.",
+          "options": [],
+          "explanation": "Errado. As dez amostras são um conjunto finito. Sem outras hipóteses sobre a função, o comportamento nas entradas não amostradas pode ser incompatível com um limite.",
+          "distractor_explanations": {},
+          "objective_keys": [
+            "avaliar-evidencia"
+          ],
+          "initial_difficulty": 3,
+          "difficulty_rationale": "Exige distinguir evidência numérica finita de uma afirmação universal.",
+          "family_key": "ll-17-amostras-finitas",
+          "source_keys": [
+            "openstax-limites"
+          ],
+          "correct_boolean": false
+        },
+        {
+          "key": "ll-18-direcao-saida",
+          "format": "CE",
+          "stem": "A notação $x\\to2^-$ obriga os valores $f(x)$ a serem menores que o limite lateral, quando esse limite existe.",
+          "options": [],
+          "explanation": "Errado. O sinal restringe x, não f(x). Em $f(x)=7-x$, entradas menores que 2 produzem saídas maiores que 5, embora o limite esquerdo seja 5.",
+          "distractor_explanations": {},
+          "objective_keys": [
+            "ler-notacao"
+          ],
+          "initial_difficulty": 2,
+          "difficulty_rationale": "Requer separar a direção da entrada da posição das saídas.",
+          "family_key": "ll-18-direcao-saida",
+          "source_keys": [
+            "openstax-limites"
+          ],
+          "correct_boolean": false
+        },
+        {
+          "key": "ll-19-direcao-entrada",
+          "format": "ABCD",
+          "stem": "Qual sequência de entradas pode ser usada para aproximar-se de $a=-2$ pela direita?",
+          "options": [
+            {
+              "id": "a",
+              "text": "$x_n=-2-1/n$"
+            },
+            {
+              "id": "b",
+              "text": "$x_n=2+1/n$"
+            },
+            {
+              "id": "c",
+              "text": "$x_n=-2+1/n$"
+            },
+            {
+              "id": "d",
+              "text": "$x_n=-2$ para todo $n$."
+            }
+          ],
+          "explanation": "Para todo inteiro positivo n, $-2+1/n>-2$ e $1/n\\to0$. Logo essas entradas tendem a -2 pela direita.",
+          "distractor_explanations": {
+            "a": "A sequência está à esquerda de -2.",
+            "b": "A sequência tende a 2, não a -2.",
+            "d": "Não é uma aproximação perfurada pelo lado direito."
+          },
+          "objective_keys": [
+            "ler-notacao",
+            "verificar-dominio"
+          ],
+          "initial_difficulty": 2,
+          "difficulty_rationale": "Traduz uma direção de aproximação em sequência explícita.",
+          "family_key": "ll-19-direcao-entrada",
+          "source_keys": [
+            "openstax-limites"
+          ],
+          "correct_option_id": "c"
+        },
+        {
+          "key": "ll-20-preencher-furo",
+          "format": "ABCDE",
+          "stem": "Seja $z(x)=x+1$ para $x<0$, $z(x)=2x+1$ para $x>0$ e $z(0)=b$. Que valor de $b$ torna o valor no ponto igual ao limite bilateral finito em 0?",
+          "options": [
+            {
+              "id": "a",
+              "text": "$0$"
+            },
+            {
+              "id": "b",
+              "text": "$1$"
+            },
+            {
+              "id": "c",
+              "text": "$2$"
+            },
+            {
+              "id": "d",
+              "text": "$-1$"
+            },
+            {
+              "id": "e",
+              "text": "Nenhum valor, pois as fórmulas são diferentes."
+            }
+          ],
+          "explanation": "Os dois ramos tendem a 1 em 0. Portanto, o limite bilateral é 1 e o valor compatível no ponto é $b=1$.",
+          "distractor_explanations": {
+            "a": "Confunde o ponto de aproximação com o limite.",
+            "c": "Toma o coeficiente do ramo direito como saída.",
+            "d": "Troca o sinal do termo constante.",
+            "e": "Fórmulas diferentes não impedem limites coincidentes."
+          },
+          "objective_keys": [
+            "separar-valor-limite",
+            "comparar-laterais"
+          ],
+          "initial_difficulty": 2,
+          "difficulty_rationale": "Combina dois limites com a escolha de valor no ponto.",
+          "family_key": "ll-20-preencher-furo",
+          "source_keys": [
+            "openstax-limites"
+          ],
+          "correct_option_id": "b"
+        }
+      ]
+    }
+  ]
+}

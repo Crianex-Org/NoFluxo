@@ -1,0 +1,1690 @@
+{
+ "lexicon_sha256": "5d11f0d1e813c745b7d19624ffa68b7f0bedfcee9ada267e7caf10597a380a5c",
+ "lexicon_version": "2026-10-19.1",
+ "vectors_sha256": "f669a623c1fef4de1c250dc9386ecd0eacf213f92295713a7f6b50a46ee8bb3d",
+ "vectors": [
+  {
+   "input": "puta",
+   "tokens": [
+    "puta"
+   ],
+   "verdict": "terms"
+  },
+  {
+   "input": "PUTA",
+   "tokens": [
+    "puta"
+   ],
+   "verdict": "terms"
+  },
+  {
+   "input": "Puta!",
+   "tokens": [
+    "putai/puta"
+   ],
+   "verdict": "terms"
+  },
+  {
+   "input": "\uff50\uff55\uff54\uff41",
+   "tokens": [
+    "puta"
+   ],
+   "verdict": "terms"
+  },
+  {
+   "input": "\ud835\udc29\ud835\udc2e\ud835\udc2d\ud835\udc1a",
+   "tokens": [
+    "puta"
+   ],
+   "verdict": "terms"
+  },
+  {
+   "input": "\u24df\u24e4\u24e3\u24d0",
+   "tokens": [
+    "puta"
+   ],
+   "verdict": "terms"
+  },
+  {
+   "input": "p\u1d58\u1d57\u1d43",
+   "tokens": [
+    "puta"
+   ],
+   "verdict": "terms"
+  },
+  {
+   "input": "\uff50\uff55\uff54\uff41 \uff4d\uff45\uff52\uff44\uff41",
+   "tokens": [
+    "puta",
+    "merda"
+   ],
+   "verdict": "terms"
+  },
+  {
+   "input": "p\u200buta",
+   "tokens": [
+    "puta"
+   ],
+   "verdict": "terms"
+  },
+  {
+   "input": "p\u00aduta",
+   "tokens": [
+    "puta"
+   ],
+   "verdict": "terms"
+  },
+  {
+   "input": "p\u202eu\u200dt\u2060a",
+   "tokens": [
+    "puta"
+   ],
+   "verdict": "terms"
+  },
+  {
+   "input": "p\u3164u\u3164t\u3164a",
+   "tokens": [
+    "puta"
+   ],
+   "verdict": "terms"
+  },
+  {
+   "input": "p\u115fu\u1160t\uffa0a\u2800",
+   "tokens": [
+    "puta"
+   ],
+   "verdict": "terms"
+  },
+  {
+   "input": "\u0440ut\u0430",
+   "tokens": [
+    "puta"
+   ],
+   "verdict": "terms"
+  },
+  {
+   "input": "\u03c1\u03c5t\u03b1",
+   "tokens": [
+    "puta"
+   ],
+   "verdict": "terms"
+  },
+  {
+   "input": "p\u00fat\u00e0",
+   "tokens": [
+    "puta"
+   ],
+   "verdict": "terms"
+  },
+  {
+   "input": "P\u00daTA",
+   "tokens": [
+    "puta"
+   ],
+   "verdict": "terms"
+  },
+  {
+   "input": "idi\u00f4ta",
+   "tokens": [
+    "idiota"
+   ],
+   "verdict": "terms"
+  },
+  {
+   "input": "pu\u0301ta",
+   "tokens": [
+    "puta"
+   ],
+   "verdict": "terms"
+  },
+  {
+   "input": "IDIOTA",
+   "tokens": [
+    "idiota"
+   ],
+   "verdict": "terms"
+  },
+  {
+   "input": "\u0131diota",
+   "tokens": [
+    "diota"
+   ],
+   "verdict": "ok"
+  },
+  {
+   "input": "p0rr4",
+   "tokens": [
+    "pora"
+   ],
+   "verdict": "terms"
+  },
+  {
+   "input": "put4",
+   "tokens": [
+    "puta"
+   ],
+   "verdict": "terms"
+  },
+  {
+   "input": "p u t 4",
+   "tokens": [
+    "puta"
+   ],
+   "verdict": "terms"
+  },
+  {
+   "input": "c4r4lh0",
+   "tokens": [
+    "caralho"
+   ],
+   "verdict": "terms"
+  },
+  {
+   "input": "m3rd4",
+   "tokens": [
+    "merda"
+   ],
+   "verdict": "terms"
+  },
+  {
+   "input": "b0st4",
+   "tokens": [
+    "bosta"
+   ],
+   "verdict": "terms"
+  },
+  {
+   "input": "1d10t4",
+   "tokens": [
+    "idiota"
+   ],
+   "verdict": "terms"
+  },
+  {
+   "input": "1diota",
+   "tokens": [
+    "idiota"
+   ],
+   "verdict": "terms"
+  },
+  {
+   "input": "$hit",
+   "tokens": [
+    "shit/hit"
+   ],
+   "verdict": "terms"
+  },
+  {
+   "input": "f0d4",
+   "tokens": [
+    "foda"
+   ],
+   "verdict": "terms"
+  },
+  {
+   "input": "puuuta",
+   "tokens": [
+    "puta"
+   ],
+   "verdict": "terms"
+  },
+  {
+   "input": "porrraaa",
+   "tokens": [
+    "pora"
+   ],
+   "verdict": "terms"
+  },
+  {
+   "input": "merdaaa",
+   "tokens": [
+    "merda"
+   ],
+   "verdict": "terms"
+  },
+  {
+   "input": "caaaralho",
+   "tokens": [
+    "caralho"
+   ],
+   "verdict": "terms"
+  },
+  {
+   "input": "PORRRRA",
+   "tokens": [
+    "pora"
+   ],
+   "verdict": "terms"
+  },
+  {
+   "input": "p u t a",
+   "tokens": [
+    "puta"
+   ],
+   "verdict": "terms"
+  },
+  {
+   "input": "p.u.t.a",
+   "tokens": [
+    "puta"
+   ],
+   "verdict": "terms"
+  },
+  {
+   "input": "p-u-t-a",
+   "tokens": [
+    "puta"
+   ],
+   "verdict": "terms"
+  },
+  {
+   "input": "p*u*t*a",
+   "tokens": [
+    "puta"
+   ],
+   "verdict": "terms"
+  },
+  {
+   "input": "p_u_t_a",
+   "tokens": [
+    "puta"
+   ],
+   "verdict": "terms"
+  },
+  {
+   "input": "i d i o t a",
+   "tokens": [
+    "idiota"
+   ],
+   "verdict": "terms"
+  },
+  {
+   "input": "a, b, c",
+   "tokens": [
+    "a",
+    "b",
+    "c"
+   ],
+   "verdict": "ok"
+  },
+  {
+   "input": "p, u, t, a",
+   "tokens": [
+    "p",
+    "u",
+    "t",
+    "a"
+   ],
+   "verdict": "ok"
+  },
+  {
+   "input": "p u",
+   "tokens": [
+    "p",
+    "u"
+   ],
+   "verdict": "ok"
+  },
+  {
+   "input": "x y z",
+   "tokens": [
+    "xyz"
+   ],
+   "verdict": "ok"
+  },
+  {
+   "input": "p  u  t  a",
+   "tokens": [
+    "p",
+    "u",
+    "t",
+    "a"
+   ],
+   "verdict": "ok"
+  },
+  {
+   "input": "vai tomar no cu",
+   "tokens": [
+    "vai",
+    "tomar",
+    "no",
+    "cu"
+   ],
+   "verdict": "terms"
+  },
+  {
+   "input": "Vai tomar no CU!",
+   "tokens": [
+    "vai",
+    "tomar",
+    "no",
+    "cui/cu"
+   ],
+   "verdict": "terms"
+  },
+  {
+   "input": "no seu cu",
+   "tokens": [
+    "no",
+    "seu",
+    "cu"
+   ],
+   "verdict": "terms"
+  },
+  {
+   "input": "seu arrombado",
+   "tokens": [
+    "seu",
+    "arombado"
+   ],
+   "verdict": "terms"
+  },
+  {
+   "input": "sua arrombada",
+   "tokens": [
+    "sua",
+    "arombada"
+   ],
+   "verdict": "terms"
+  },
+  {
+   "input": "sua piranha",
+   "tokens": [
+    "sua",
+    "piranha"
+   ],
+   "verdict": "terms"
+  },
+  {
+   "input": "filhodaputa",
+   "tokens": [
+    "filhodaputa"
+   ],
+   "verdict": "terms"
+  },
+  {
+   "input": "filho da puta",
+   "tokens": [
+    "filho",
+    "da",
+    "puta"
+   ],
+   "verdict": "terms"
+  },
+  {
+   "input": "motherfucker",
+   "tokens": [
+    "motherfucker"
+   ],
+   "verdict": "terms"
+  },
+  {
+   "input": "bullshits",
+   "tokens": [
+    "bulshits"
+   ],
+   "verdict": "terms"
+  },
+  {
+   "input": "vaitomarnocu",
+   "tokens": [
+    "vaitomarnocu"
+   ],
+   "verdict": "terms"
+  },
+  {
+   "input": "fuck you",
+   "tokens": [
+    "fuck",
+    "you"
+   ],
+   "verdict": "terms"
+  },
+  {
+   "input": "seu viado",
+   "tokens": [
+    "seu",
+    "viado"
+   ],
+   "verdict": "terms"
+  },
+  {
+   "input": "macaco imundo",
+   "tokens": [
+    "macaco",
+    "imundo"
+   ],
+   "verdict": "terms"
+  },
+  {
+   "input": "vou te matar",
+   "tokens": [
+    "vou",
+    "te",
+    "matar"
+   ],
+   "verdict": "terms"
+  },
+  {
+   "input": "vou matar voc\u00ea",
+   "tokens": [
+    "vou",
+    "matar",
+    "voce"
+   ],
+   "verdict": "terms"
+  },
+  {
+   "input": "vou matar vc",
+   "tokens": [
+    "vou",
+    "matar",
+    "vc"
+   ],
+   "verdict": "terms"
+  },
+  {
+   "input": "vou matar tu",
+   "tokens": [
+    "vou",
+    "matar",
+    "tu"
+   ],
+   "verdict": "terms"
+  },
+  {
+   "input": "te mato",
+   "tokens": [
+    "te",
+    "mato"
+   ],
+   "verdict": "terms"
+  },
+  {
+   "input": "eu mato voc\u00ea",
+   "tokens": [
+    "eu",
+    "mato",
+    "voce"
+   ],
+   "verdict": "terms"
+  },
+  {
+   "input": "te matar",
+   "tokens": [
+    "te",
+    "matar"
+   ],
+   "verdict": "terms"
+  },
+  {
+   "input": "vou te pegar",
+   "tokens": [
+    "vou",
+    "te",
+    "pegar"
+   ],
+   "verdict": "terms"
+  },
+  {
+   "input": "vou te bater",
+   "tokens": [
+    "vou",
+    "te",
+    "bater"
+   ],
+   "verdict": "terms"
+  },
+  {
+   "input": "vou bater em voc\u00ea",
+   "tokens": [
+    "vou",
+    "bater",
+    "em",
+    "voce"
+   ],
+   "verdict": "terms"
+  },
+  {
+   "input": "voc\u00ea vai morrer",
+   "tokens": [
+    "voce",
+    "vai",
+    "morer"
+   ],
+   "verdict": "terms"
+  },
+  {
+   "input": "vc vai morrer",
+   "tokens": [
+    "vc",
+    "vai",
+    "morer"
+   ],
+   "verdict": "terms"
+  },
+  {
+   "input": "Vou TE matar!!!",
+   "tokens": [
+    "vou",
+    "te",
+    "matari/matar"
+   ],
+   "verdict": "terms"
+  },
+  {
+   "input": "porra!",
+   "tokens": [
+    "porai/pora"
+   ],
+   "verdict": "terms"
+  },
+  {
+   "input": "Que porra!",
+   "tokens": [
+    "que",
+    "porai/pora"
+   ],
+   "verdict": "terms"
+  },
+  {
+   "input": "seu idiota!!!",
+   "tokens": [
+    "seu",
+    "idiotai/idiota"
+   ],
+   "verdict": "terms"
+  },
+  {
+   "input": "merda!!",
+   "tokens": [
+    "merdai/merda"
+   ],
+   "verdict": "terms"
+  },
+  {
+   "input": "p0rr@!",
+   "tokens": [
+    "porai/pora/por"
+   ],
+   "verdict": "terms"
+  },
+  {
+   "input": "put@",
+   "tokens": [
+    "puta/put"
+   ],
+   "verdict": "terms"
+  },
+  {
+   "input": "idiot@",
+   "tokens": [
+    "idiota/idiot"
+   ],
+   "verdict": "terms"
+  },
+  {
+   "input": "|diota",
+   "tokens": [
+    "idiota/diota"
+   ],
+   "verdict": "terms"
+  },
+  {
+   "input": "!!!puta",
+   "tokens": [
+    "iputa/puta"
+   ],
+   "verdict": "terms"
+  },
+  {
+   "input": "puta$",
+   "tokens": [
+    "putas/puta"
+   ],
+   "verdict": "terms"
+  },
+  {
+   "input": "(idiota)",
+   "tokens": [
+    "idiota"
+   ],
+   "verdict": "terms"
+  },
+  {
+   "input": "circuito",
+   "tokens": [
+    "circuito"
+   ],
+   "verdict": "ok"
+  },
+  {
+   "input": "cuidado",
+   "tokens": [
+    "cuidado"
+   ],
+   "verdict": "ok"
+  },
+  {
+   "input": "paulista",
+   "tokens": [
+    "paulista"
+   ],
+   "verdict": "ok"
+  },
+  {
+   "input": "Cu",
+   "tokens": [
+    "cu"
+   ],
+   "verdict": "ok"
+  },
+  {
+   "input": "estupro",
+   "tokens": [
+    "estupro"
+   ],
+   "verdict": "ok"
+  },
+  {
+   "input": "homic\u00eddio",
+   "tokens": [
+    "homicidio"
+   ],
+   "verdict": "ok"
+  },
+  {
+   "input": "kill -9",
+   "tokens": [
+    "kil",
+    "9"
+   ],
+   "verdict": "ok"
+  },
+  {
+   "input": "matar processo",
+   "tokens": [
+    "matar",
+    "proceso"
+   ],
+   "verdict": "ok"
+  },
+  {
+   "input": "CRL",
+   "tokens": [
+    "crl"
+   ],
+   "verdict": "ok"
+  },
+  {
+   "input": "fdp da normal",
+   "tokens": [
+    "fdp",
+    "da",
+    "normal"
+   ],
+   "verdict": "ok"
+  },
+  {
+   "input": "Chaos Monkey",
+   "tokens": [
+    "chaos",
+    "monkey"
+   ],
+   "verdict": "ok"
+  },
+  {
+   "input": "lixo eletr\u00f4nico",
+   "tokens": [
+    "lixo",
+    "eletronico"
+   ],
+   "verdict": "ok"
+  },
+  {
+   "input": "rola pau pinto",
+   "tokens": [
+    "rola",
+    "pau",
+    "pinto"
+   ],
+   "verdict": "ok"
+  },
+  {
+   "input": "macaco prego",
+   "tokens": [
+    "macaco",
+    "prego"
+   ],
+   "verdict": "ok"
+  },
+  {
+   "input": "bicha",
+   "tokens": [
+    "bicha"
+   ],
+   "verdict": "ok"
+  },
+  {
+   "input": "racismo e drogas",
+   "tokens": [
+    "racismo",
+    "e",
+    "drogas"
+   ],
+   "verdict": "ok"
+  },
+  {
+   "input": "aborto",
+   "tokens": [
+    "aborto"
+   ],
+   "verdict": "ok"
+  },
+  {
+   "input": "master slave replication",
+   "tokens": [
+    "master",
+    "slave",
+    "replication"
+   ],
+   "verdict": "ok"
+  },
+  {
+   "input": "abort e dump",
+   "tokens": [
+    "abort",
+    "e",
+    "dump"
+   ],
+   "verdict": "ok"
+  },
+  {
+   "input": "O processo foi encerrado com kill -9.",
+   "tokens": [
+    "o",
+    "proceso",
+    "foi",
+    "encerado",
+    "com",
+    "kil",
+    "9"
+   ],
+   "verdict": "ok"
+  },
+  {
+   "input": "cofre arrombado",
+   "tokens": [
+    "cofre",
+    "arombado"
+   ],
+   "verdict": "ok"
+  },
+  {
+   "input": "porta arrombada",
+   "tokens": [
+    "porta",
+    "arombada"
+   ],
+   "verdict": "ok"
+  },
+  {
+   "input": "A piranha \u00e9 um peixe",
+   "tokens": [
+    "a",
+    "piranha",
+    "e",
+    "um",
+    "peixe"
+   ],
+   "verdict": "ok"
+  },
+  {
+   "input": "piranha the fish",
+   "tokens": [
+    "piranha",
+    "the",
+    "fish"
+   ],
+   "verdict": "ok"
+  },
+  {
+   "input": "arrombado",
+   "tokens": [
+    "arombado"
+   ],
+   "verdict": "ok"
+  },
+  {
+   "input": "piranha",
+   "tokens": [
+    "piranha"
+   ],
+   "verdict": "ok"
+  },
+  {
+   "input": "Seu Fulano passou na prova",
+   "tokens": [
+    "seu",
+    "fulano",
+    "pasou",
+    "na",
+    "prova"
+   ],
+   "verdict": "ok"
+  },
+  {
+   "input": "A popula\u00e7\u00e3o teve a sua vez",
+   "tokens": [
+    "a",
+    "populacao",
+    "teve",
+    "a",
+    "sua",
+    "vez"
+   ],
+   "verdict": "ok"
+  },
+  {
+   "input": "",
+   "tokens": [],
+   "verdict": "ok"
+  },
+  {
+   "input": "\u3053\u3093\u306b\u3061\u306f",
+   "tokens": [],
+   "verdict": "ok"
+  },
+  {
+   "input": "\ud83d\ude00 puta \ud83d\ude00",
+   "tokens": [
+    "puta"
+   ],
+   "verdict": "terms"
+  },
+  {
+   "input": "R$ 61 98765-4321",
+   "tokens": [
+    "rs/r",
+    "61",
+    "98765",
+    "4321"
+   ],
+   "verdict": "ok"
+  },
+  {
+   "input": "\u20ac 61 98765-4321",
+   "tokens": [
+    "61",
+    "98765",
+    "4321"
+   ],
+   "verdict": "ok"
+  },
+  {
+   "input": "\u00a361 98765-4321",
+   "tokens": [
+    "61",
+    "98765",
+    "4321"
+   ],
+   "verdict": "ok"
+  },
+  {
+   "input": "Ele vai te ligar amanh\u00e3",
+   "tokens": [
+    "ele",
+    "vai",
+    "te",
+    "ligar",
+    "amanha"
+   ],
+   "verdict": "ok"
+  },
+  {
+   "input": "setup.py",
+   "tokens": [
+    "setup",
+    "py"
+   ],
+   "verdict": "ok"
+  },
+  {
+   "input": "README.md",
+   "tokens": [
+    "readme",
+    "md"
+   ],
+   "verdict": "ok"
+  },
+  {
+   "input": "git@github.com:org/repo.git",
+   "tokens": [
+    "gitagithub",
+    "com",
+    "org",
+    "repo",
+    "git"
+   ],
+   "verdict": "ok"
+  },
+  {
+   "input": "RCPT TO:<a@b.c>",
+   "tokens": [
+    "rcpt",
+    "to",
+    "ab",
+    "c"
+   ],
+   "verdict": "ok"
+  },
+  {
+   "input": "@Override",
+   "tokens": [
+    "aoveride/overide"
+   ],
+   "verdict": "ok"
+  },
+  {
+   "input": "@param name",
+   "tokens": [
+    "aparam/param",
+    "name"
+   ],
+   "verdict": "ok"
+  },
+  {
+   "input": "Node.js",
+   "tokens": [
+    "node",
+    "js"
+   ],
+   "verdict": "ok"
+  },
+  {
+   "input": "ASP.NET",
+   "tokens": [
+    "asp",
+    "net"
+   ],
+   "verdict": "ok"
+  },
+  {
+   "input": "VB.NET",
+   "tokens": [
+    "vb",
+    "net"
+   ],
+   "verdict": "ok"
+  },
+  {
+   "input": "Socket.io",
+   "tokens": [
+    "socket",
+    "io"
+   ],
+   "verdict": "ok"
+  },
+  {
+   "input": "errei.me ajuda",
+   "tokens": [
+    "erei",
+    "me",
+    "ajuda"
+   ],
+   "verdict": "ok"
+  },
+  {
+   "input": "Fala.BR",
+   "tokens": [
+    "fala",
+    "br"
+   ],
+   "verdict": "ok"
+  },
+  {
+   "input": "den\u00fancia no canal Fala.BR da CGU",
+   "tokens": [
+    "denuncia",
+    "no",
+    "canal",
+    "fala",
+    "br",
+    "da",
+    "cgu"
+   ],
+   "verdict": "ok"
+  },
+  {
+   "input": "errei.br certeza",
+   "tokens": [
+    "erei",
+    "br",
+    "certeza"
+   ],
+   "verdict": "ok"
+  },
+  {
+   "input": "questao.Com certeza",
+   "tokens": [
+    "questao",
+    "com",
+    "certeza"
+   ],
+   "verdict": "ok"
+  },
+  {
+   "input": "errei.com certeza",
+   "tokens": [
+    "erei",
+    "com",
+    "certeza"
+   ],
+   "verdict": "ok"
+  },
+  {
+   "input": "x = a + b",
+   "tokens": [
+    "x",
+    "a",
+    "b"
+   ],
+   "verdict": "ok"
+  },
+  {
+   "input": "import os.path",
+   "tokens": [
+    "import",
+    "os",
+    "path"
+   ],
+   "verdict": "ok"
+  },
+  {
+   "input": "printf(\"%d\", n);",
+   "tokens": [
+    "printf",
+    "d",
+    "n"
+   ],
+   "verdict": "ok"
+  },
+  {
+   "input": "2^32 = 4294967296",
+   "tokens": [
+    "2",
+    "32",
+    "4294967296"
+   ],
+   "verdict": "ok"
+  },
+  {
+   "input": "2^32 4294967296",
+   "tokens": [
+    "2",
+    "32",
+    "4294967296"
+   ],
+   "verdict": "ok"
+  },
+  {
+   "input": "epoch 1697040000",
+   "tokens": [
+    "epoch",
+    "1697040000"
+   ],
+   "verdict": "ok"
+  },
+  {
+   "input": "20231018143000",
+   "tokens": [
+    "20231018143000"
+   ],
+   "verdict": "ok"
+  },
+  {
+   "input": "550e8400-e29b-41d4-a716-446655440000",
+   "tokens": [
+    "soe8ao",
+    "e29b",
+    "aida",
+    "ati6",
+    "446655440000"
+   ],
+   "verdict": "ok"
+  },
+  {
+   "input": "123e4567-e89b-12d3-a456-426614174000",
+   "tokens": [
+    "i2eas6t",
+    "e89b",
+    "i2de",
+    "as6",
+    "426614174000"
+   ],
+   "verdict": "ok"
+  },
+  {
+   "input": "2^64 = 18446744073709551616",
+   "tokens": [
+    "2",
+    "64",
+    "18446744073709551616"
+   ],
+   "verdict": "ok"
+  },
+  {
+   "input": "IP 192.168.0.1",
+   "tokens": [
+    "ip",
+    "192",
+    "168",
+    "0",
+    "1"
+   ],
+   "verdict": "ok"
+  },
+  {
+   "input": "numero 192.168.0.1",
+   "tokens": [
+    "numero",
+    "192",
+    "168",
+    "0",
+    "1"
+   ],
+   "verdict": "ok"
+  },
+  {
+   "input": "Lei 8.112/1990",
+   "tokens": [
+    "lei",
+    "8",
+    "112",
+    "1990"
+   ],
+   "verdict": "ok"
+  },
+  {
+   "input": "R$ 1.234,56",
+   "tokens": [
+    "rs/r",
+    "1",
+    "234",
+    "56"
+   ],
+   "verdict": "ok"
+  },
+  {
+   "input": "R$ 1.234.567.890",
+   "tokens": [
+    "rs/r",
+    "1",
+    "234",
+    "567",
+    "890"
+   ],
+   "verdict": "ok"
+  },
+  {
+   "input": "US$ 61987654321",
+   "tokens": [
+    "us",
+    "61987654321"
+   ],
+   "verdict": "ok"
+  },
+  {
+   "input": "numero 25.000.000",
+   "tokens": [
+    "numero",
+    "25",
+    "000",
+    "000"
+   ],
+   "verdict": "ok"
+  },
+  {
+   "input": "10.000.000",
+   "tokens": [
+    "10",
+    "000",
+    "000"
+   ],
+   "verdict": "ok"
+  },
+  {
+   "input": "Processo 00190.100123/2023-45",
+   "tokens": [
+    "proceso",
+    "00190",
+    "100123",
+    "2023",
+    "45"
+   ],
+   "verdict": "ok"
+  },
+  {
+   "input": "CNPJ 12.345.678/0001-95",
+   "tokens": [
+    "cnpj",
+    "12",
+    "345",
+    "678",
+    "0001",
+    "95"
+   ],
+   "verdict": "ok"
+  },
+  {
+   "input": "INT_MAX = 2147483647",
+   "tokens": [
+    "int",
+    "max",
+    "2147483647"
+   ],
+   "verdict": "ok"
+  },
+  {
+   "input": "1234567890",
+   "tokens": [
+    "1234567890"
+   ],
+   "verdict": "ok"
+  },
+  {
+   "input": "61987654321",
+   "tokens": [
+    "61987654321"
+   ],
+   "verdict": "ok"
+  },
+  {
+   "input": "CPF 111.111.111-11",
+   "tokens": [
+    "cpf",
+    "111",
+    "111",
+    "111",
+    "11"
+   ],
+   "verdict": "ok"
+  },
+  {
+   "input": "CPF 529.982.247-24",
+   "tokens": [
+    "cpf",
+    "529",
+    "982",
+    "247",
+    "24"
+   ],
+   "verdict": "ok"
+  },
+  {
+   "input": "Art. 37 da CF/88, inciso XXI",
+   "tokens": [
+    "art",
+    "37",
+    "da",
+    "cf",
+    "88",
+    "inciso",
+    "xi"
+   ],
+   "verdict": "ok"
+  },
+  {
+   "input": "Em 18/10/2026 \u00e0s 14:30",
+   "tokens": [
+    "em",
+    "18",
+    "10",
+    "2026",
+    "as",
+    "14",
+    "30"
+   ],
+   "verdict": "ok"
+  },
+  {
+   "input": "sala 3333-4444",
+   "tokens": [
+    "sala",
+    "3333",
+    "4444"
+   ],
+   "verdict": "ok"
+  },
+  {
+   "input": "(61) 98765-4321",
+   "tokens": [],
+   "verdict": "contact"
+  },
+  {
+   "input": "(61)98765-4321",
+   "tokens": [],
+   "verdict": "contact"
+  },
+  {
+   "input": "61 98765-4321",
+   "tokens": [],
+   "verdict": "contact"
+  },
+  {
+   "input": "+55 61 987654321",
+   "tokens": [],
+   "verdict": "contact"
+  },
+  {
+   "input": "+55 (61) 98765-4321",
+   "tokens": [],
+   "verdict": "contact"
+  },
+  {
+   "input": "6 1 9 8 7 6 5 4 3 2 1",
+   "tokens": [],
+   "verdict": "contact"
+  },
+  {
+   "input": "6.1.9.8.7.6.5.4.3.2.1",
+   "tokens": [],
+   "verdict": "contact"
+  },
+  {
+   "input": "zap 98765-4321",
+   "tokens": [],
+   "verdict": "contact"
+  },
+  {
+   "input": "meu whats 61987654321",
+   "tokens": [],
+   "verdict": "contact"
+  },
+  {
+   "input": "61987654321 \u00e9 meu zap",
+   "tokens": [],
+   "verdict": "contact"
+  },
+  {
+   "input": "tel 6133334444",
+   "tokens": [],
+   "verdict": "contact"
+  },
+  {
+   "input": "11 3333-4444",
+   "tokens": [],
+   "verdict": "contact"
+  },
+  {
+   "input": "liga 3333-4444",
+   "tokens": [],
+   "verdict": "contact"
+  },
+  {
+   "input": "zap 987654321",
+   "tokens": [],
+   "verdict": "contact"
+  },
+  {
+   "input": "whatsapp: 5561987654321",
+   "tokens": [],
+   "verdict": "contact"
+  },
+  {
+   "input": "529.982.247-25",
+   "tokens": [],
+   "verdict": "contact"
+  },
+  {
+   "input": "CPF 52998224725",
+   "tokens": [],
+   "verdict": "contact"
+  },
+  {
+   "input": "meu cpf \u00e9 529.982.247-25",
+   "tokens": [],
+   "verdict": "contact"
+  },
+  {
+   "input": "fulano@gmail.com",
+   "tokens": [],
+   "verdict": "contact"
+  },
+  {
+   "input": "meu email \u00e9 fulano@unb.br",
+   "tokens": [],
+   "verdict": "contact"
+  },
+  {
+   "input": "FULANO@GMAIL.COM",
+   "tokens": [],
+   "verdict": "contact"
+  },
+  {
+   "input": "\uff46\uff55\uff4c\uff41\uff4e\uff4f\uff20\uff47\uff4d\uff41\uff49\uff4c\uff0e\uff43\uff4f\uff4d",
+   "tokens": [],
+   "verdict": "contact"
+  },
+  {
+   "input": "fulano arroba gmail ponto com",
+   "tokens": [],
+   "verdict": "contact"
+  },
+  {
+   "input": "fulano (at) gmail (dot) com",
+   "tokens": [],
+   "verdict": "contact"
+  },
+  {
+   "input": "fulano [at] gmail [dot] com.br",
+   "tokens": [],
+   "verdict": "contact"
+  },
+  {
+   "input": "meu insta \u00e9 @fulano.estuda",
+   "tokens": [],
+   "verdict": "contact"
+  },
+  {
+   "input": "segue @fulano_ok",
+   "tokens": [],
+   "verdict": "contact"
+  },
+  {
+   "input": "telegram @fulano123",
+   "tokens": [],
+   "verdict": "contact"
+  },
+  {
+   "input": "@fulano123 \u00e9 meu insta",
+   "tokens": [],
+   "verdict": "contact"
+  },
+  {
+   "input": "bit.ly/x",
+   "tokens": [],
+   "verdict": "contact"
+  },
+  {
+   "input": "wa.me/5561987654321",
+   "tokens": [],
+   "verdict": "contact"
+  },
+  {
+   "input": "t.me/fulano",
+   "tokens": [],
+   "verdict": "contact"
+  },
+  {
+   "input": "fulano.com.br",
+   "tokens": [],
+   "verdict": "contact"
+  },
+  {
+   "input": "fulano.com",
+   "tokens": [],
+   "verdict": "contact"
+  },
+  {
+   "input": "fulano.com/x",
+   "tokens": [],
+   "verdict": "contact"
+  },
+  {
+   "input": "fulano.com.",
+   "tokens": [],
+   "verdict": "contact"
+  },
+  {
+   "input": "www.fulano.net",
+   "tokens": [],
+   "verdict": "contact"
+  },
+  {
+   "input": "https://x.io",
+   "tokens": [],
+   "verdict": "contact"
+  },
+  {
+   "input": "gov.br.evil.com",
+   "tokens": [],
+   "verdict": "contact"
+  },
+  {
+   "input": "https://gov.br.evil.com/x",
+   "tokens": [],
+   "verdict": "contact"
+  },
+  {
+   "input": "evilgov.br",
+   "tokens": [],
+   "verdict": "contact"
+  },
+  {
+   "input": "https://evilgov.br/x",
+   "tokens": [],
+   "verdict": "contact"
+  },
+  {
+   "input": "https://gov.br@evil.com",
+   "tokens": [],
+   "verdict": "contact"
+  },
+  {
+   "input": "https://ex\u00e4mple.com",
+   "tokens": [],
+   "verdict": "contact"
+  },
+  {
+   "input": "https://xn--e1afmkfd.xn--p1ai",
+   "tokens": [],
+   "verdict": "contact"
+  },
+  {
+   "input": "http://x.io:8080/a",
+   "tokens": [],
+   "verdict": "contact"
+  },
+  {
+   "input": "docs.google.com/abc",
+   "tokens": [],
+   "verdict": "contact"
+  },
+  {
+   "input": "Acesse HTTPS://FULANO.COM/X",
+   "tokens": [],
+   "verdict": "contact"
+  },
+  {
+   "input": "www.planalto.gov.br/ccivil_03/leis/l8112cons.htm",
+   "tokens": [
+    "w",
+    "planalto",
+    "gov",
+    "br",
+    "civil",
+    "03",
+    "leis",
+    "l8i2cons",
+    "htm"
+   ],
+   "verdict": "ok"
+  },
+  {
+   "input": "planalto.gov.br/ccivil_03",
+   "tokens": [
+    "planalto",
+    "gov",
+    "br",
+    "civil",
+    "03"
+   ],
+   "verdict": "ok"
+  },
+  {
+   "input": "https://www.stj.jus.br/sites/portalp/",
+   "tokens": [
+    "htps",
+    "w",
+    "stj",
+    "jus",
+    "br",
+    "sites",
+    "portalp"
+   ],
+   "verdict": "ok"
+  },
+  {
+   "input": "stj.jus.br",
+   "tokens": [
+    "stj",
+    "jus",
+    "br"
+   ],
+   "verdict": "ok"
+  },
+  {
+   "input": "cebraspe.org.br",
+   "tokens": [
+    "cebraspe",
+    "org",
+    "br"
+   ],
+   "verdict": "ok"
+  },
+  {
+   "input": "https://cebraspe.org.br/concursos",
+   "tokens": [
+    "htps",
+    "cebraspe",
+    "org",
+    "br",
+    "concursos"
+   ],
+   "verdict": "ok"
+  },
+  {
+   "input": "camara.leg.br",
+   "tokens": [
+    "camara",
+    "leg",
+    "br"
+   ],
+   "verdict": "ok"
+  },
+  {
+   "input": "https://www.gov.br:443/pt-br",
+   "tokens": [
+    "htps",
+    "w",
+    "gov",
+    "br",
+    "443",
+    "pt",
+    "br"
+   ],
+   "verdict": "ok"
+  }
+ ]
+}

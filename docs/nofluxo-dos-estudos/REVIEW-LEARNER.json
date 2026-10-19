@@ -1,0 +1,297 @@
+{
+  "review_id": "independent-learner-20261013",
+  "updated_at_utc": "2026-10-13T20:15:25.399817+00:00",
+  "scope": "isolated local learner API / event ledger / immutable ACK / deterministic scheduler / due selection",
+  "environment": {
+    "worktree": "/Users/otaviomaya/.codex/worktrees/nofluxo-dos-estudos/2025-1-NoFluxoUNB",
+    "branch": "feat/nofluxo-dos-estudos",
+    "database_project": "nofluxo-studies-local-20261012",
+    "postgres_port": 58422,
+    "auth_port": 58421,
+    "hosted_access": false,
+    "real_provider_calls": 0,
+    "push_merge_deploy": false,
+    "qa_accounts_used": false,
+    "fixture_policy": "Dedicated ephemeral local Auth user and self-contained owned subjects/content/editorial keys. Synthetic semantic fixture validator is fake test transport, not model validation. Existing baseline cloud topic read only; no original bank head/revision changed."
+  },
+  "verdict": {
+    "blocking_findings_remaining": 0,
+    "resolved_findings": 6,
+    "scope_limit": "Six application findings resolved; final current-harness canonical126/126 in11suites passed on enrolled local PostgreSQL/Auth, no skips. Native/product/production acceptance remains a separate coordinator gate."
+  },
+  "findings": [
+    {
+      "id": "LR-001",
+      "priority": "P2",
+      "status": "resolved_verified_local",
+      "path": "backend/src/services/studies/learner.ts",
+      "original_lines": "174-177 / 88-94",
+      "current_lines": "177-193",
+      "title": "History pagination materialized the full ledger before applying cursor and limit",
+      "reproduction": "130 owned attempts; request history limit=7 repeatedly. PostgreSQL query observer returned 130 attempt rows per page despite seven public items. Baseline regression failed expected<=8 received130.",
+      "impact": "Database transfer, memory, JSON parsing and shared catalog lock duration grow with all subject history on every page. Existing public limit did not bound the underlying ledger read.",
+      "fix": "History uses server WHERE accepted_seq<cursor ORDER BY accepted_seq DESC LIMIT requested limit before loading ACK/explanation.",
+      "verification": "Pagination regression traverses all130 unique events exactly once and every underlying attempt result is <=8 rows (implementation uses7)."
+    },
+    {
+      "id": "LR-002",
+      "priority": "P2",
+      "status": "resolved_verified_local",
+      "path": "backend/src/services/studies/learner.ts",
+      "original_lines": "88-106",
+      "current_lines": "88-106",
+      "title": "Progress unnecessarily transferred full immutable ACK explanations",
+      "reproduction": "Ten owned valid answers followed by progress(). Observer found10 ACK-bearing rows; baseline regression failed expected0 received10.",
+      "impact": "Repeated progress/general requests copied question explanations and answer/client data that the projection does not need.",
+      "fix": "Progress query selects only session/accuracy/order/evidence/membership fields, excluding ACK, answer and client timestamp.",
+      "verification": "After10 correct answers, progress preserves learned/mastered output while observed ACK-bearing ledger rows=0."
+    },
+    {
+      "id": "LR-003",
+      "priority": "P2",
+      "status": "resolved_verified_local",
+      "path": "backend/src/services/studies/learner.ts",
+      "original_lines": "139-142",
+      "current_lines": "142-145",
+      "title": "Global answer rotation overrode earliest-due review priority",
+      "reproduction": "Twenty distinct due cards, then one extra answer making total accepted count21. Ordered due candidates1..20; baseline review selected2..11 and skipped candidate1.",
+      "impact": "An unrelated answer shifts which due item is reviewed, so the oldest due card can be bypassed despite sorted due candidates.",
+      "fix": "Review selection starts at offset0; practice/general rotation remains separate.",
+      "verification": "Own regression expects exactly the ten earliest due distinct item IDs and question_count10."
+    },
+    {
+      "id": "LR-004",
+      "priority": "P2",
+      "status": "resolved_verified_local",
+      "path": "backend/src/services/studies/learner.ts",
+      "original_lines": "163-170",
+      "current_lines": "117-126 / 151-174 / 177-193",
+      "title": "Explanation text duplicated inside every attempt ACK",
+      "reproduction": "Original submit stored complete explanation in a.ack for each repeat although slot.revision_id already pins immutable published content. New fixture uses2760-byte explanations to expose repeated logical storage.",
+      "impact": "Long explanations are repeated per attempt instead of referenced through the immutable slot revision.",
+      "fix": "New stored ACK omits explanation; submit/retry/session/history hydrate it from the slot original immutable revision. Legacy stored ACKs containing explanation remain supported and no old attempts are rewritten.",
+      "verification": "Stored ACK has no explanation. After a new published correction, exact retry/session ACK equals original, history retains original explanation with evidence_valid:false, current slot evidence false, and stored ACK unchanged. Strengthened case flips CE key true->false: original offline answer remains correct:true/correct_answer:true with stale_evidence:true, review_due:null, original explanation and current valid_attempts:0."
+    },
+    {
+      "id": "LR-005",
+      "priority": "P2",
+      "status": "resolved_verified_local",
+      "path": "backend/src/services/studies/learner.ts",
+      "current_lines": "139-140",
+      "schema_path": "supabase/migrations/202610120007_study_learner.sql",
+      "title": "Open-session quota has no indexed attempt-by-session lookup",
+      "reproduction": "Read-only EXPLAIN(FORMAT JSON) of exact quota SQL on dedicated local review user: learner_sessions_user_idx outer scan, correlated SubPlan Aggregate -> Seq Scan on learner_attempts filtered only by session_id=s.id. No session_id attempt index exists in007/009.",
+      "impact": "Session creation computes completedness by scanning the global attempt table once per historical user session; existing learner_attempts_user_order_idx cannot satisfy the session-only lookup. This is a source/schema query-path concern, not measured production throughput.",
+      "recommended_fix": "Add a new additive migration indexing learner_attempts(session_id), preserving hashes of applied007/009. Verify the exact quota query has an indexed execution path; no data rewrite is needed.",
+      "verification": "Coordinator guarded local apply and fresh001-011 chain rollback rehearsal passed. Independent final11 and final12 suites capture actual quota SQL/parameters and verify an indexed session_id predicate path under READONLY EXPLAIN with enable_seqscan=off; no index name is hardcoded.",
+      "fix": "Additive migration202610120011_study_attempt_session_index.sql creates learner_attempts_session_idx(session_id), without changing applied007/009."
+    },
+    {
+      "id": "LR-006",
+      "priority": "P2",
+      "status": "resolved_verified_local",
+      "path": "backend/src/services/studies/learner-router.ts",
+      "current_lines": "17-18",
+      "title": "Temporary Auth429 rate limiting misclassified as invalid credentials",
+      "reproduction": "Mocked Auth API429 with over_request_rate_limit: expected503 AUTH_UNAVAILABLE, received401 LOGIN_REQUIRED. Independent pre-fix pure test failed1 with11 skipped.",
+      "impact": "A valid session is reported as invalid during transient provider throttling, which can mislead client authentication handling.",
+      "fix": "429 joins network/0/5xx in the transient503 AUTH_UNAVAILABLE branch; invalid credentials remain401.",
+      "verification": "Final12 suite passes injected429 rejection without invoking learner service, alongside anonymous/malformed/revoked/network cases."
+    }
+  ],
+  "executed_checks": [
+    {
+      "command": "Node20 Jest studies-review-learner.test.ts (STUDY_INTEGRATION absent)",
+      "result": "passed4, skipped4 baseline unit pass",
+      "note": "Initial suite before extension."
+    },
+    {
+      "command": "STUDY_INTEGRATION=1 Node20 Jest --config backend/package.json --runInBand --runTestsByPath backend/tests-ts/studies-review-learner.test.ts",
+      "phase": "baseline",
+      "result": "failed3, passed5",
+      "duration_seconds": 7.052,
+      "assertions": "History130rows vs<=8; progress10ACKs vs0; dueReviewpositions2-11 vs1-10."
+    },
+    {
+      "command": "STUDY_INTEGRATION=1 Node20 Jest --config backend/package.json --runInBand --runTestsByPath backend/tests-ts/studies-review-learner.test.ts",
+      "phase": "after_source_fix_and_self_contained_fixture",
+      "result": "passed10/10",
+      "duration_seconds": 28.139,
+      "coverage": [
+        "anonymous/malformed/revoked/timeout Auth rejection",
+        "bounded cursor pagination completeness",
+        "skinny progress preserves learning/mastery",
+        "earliest due review ordering/distinct slots",
+        "compact ACK and exact retry/session/history after correction",
+        "bigint cursor overflow rejected before SQL",
+        "immutable sessions/slots/attempts/feedback/theory reads",
+        "anon/authenticated SELECT grants absent on six learner tables"
+      ]
+    },
+    {
+      "command": "Node20 ESLint tests-ts/studies-review-learner.test.ts (backend cwd)",
+      "result": "0errors,24warnings",
+      "note": "Warnings are explicit-any test fixture types. Initial attempted .eslintrc.json path was absent; corrected to actual backend config discovery."
+    },
+    {
+      "command": "Node20 backend/node_modules/typescript/bin/tsc --noEmit (backend cwd)",
+      "result": "passed",
+      "note": "Earlier concurrent editorial.ts missing uuid import was fixed before this independent rerun."
+    },
+    {
+      "command": "Readonly EXPLAIN(FORMAT JSON) of learner session quota query",
+      "result": "confirmed global learner_attempts Seq Scan inside correlated SubPlan",
+      "limits": "Planner evidence only; query not run with ANALYZE and no throughput claim."
+    },
+    {
+      "command": "Canonical STUDY_INTEGRATION=1 npm --prefix backend run test:studies",
+      "phase": "coordinator_executed_prior_to_quota_index_and_429_extension",
+      "result": "passed124/124 in11suites",
+      "duration_seconds": 94.53,
+      "authority": "Trusted coordinator message",
+      "note": "Included independently strengthened10-case CE-key correction file and clean-stack original19-case learner suite."
+    },
+    {
+      "command": "STUDY_INTEGRATION=1 Node20 Jest studies-review-learner.test.ts --runInBand",
+      "phase": "after_additive011",
+      "result": "passed11/11",
+      "duration_seconds": 33.955,
+      "test_sha256": "fd21ddb1d41131938c656e28afaf68412ac7a8e51a3cdf5f2fe17beb7a86285d"
+    },
+    {
+      "command": "Node20 Jest studies-review-learner.test.ts --testNamePattern=temporarily rate-limited Auth (no STUDY_INTEGRATION)",
+      "phase": "Auth429_baseline",
+      "result": "failed1, skipped11",
+      "duration_seconds": 7.541,
+      "assertion": "Expected503 received401"
+    },
+    {
+      "command": "STUDY_INTEGRATION=1 Node20 Jest studies-review-learner.test.ts --runInBand",
+      "phase": "final_current_source_and_test",
+      "result": "passed12/12",
+      "duration_seconds": 33.44,
+      "test_sha256": "973afe669a64901361284705c1bd794151ef1aed8eda6d50e2eabbaebe42b974",
+      "learner_sha256": "20a145890a7483e048c1a295a9ab00f956eab56b2440f6771f30d1c08c0dfd6d",
+      "router_sha256": "43584da12ccd1b1439ddfc9e42dc4083bd6630dc693a33a054fc58c8e774651b"
+    },
+    {
+      "command": "Node20 ESLint backend/tests-ts/studies-review-learner.test.ts",
+      "phase": "final",
+      "result": "0errors,32warnings",
+      "note": "Test fixture explicit-any and two guarded quota non-null assertions; no source changes after final execution."
+    },
+    {
+      "command": "Guarded local migration011 apply + fresh001-011 chain rollback rehearsal",
+      "phase": "coordinator_executed",
+      "result": "passed; rollback_verified:true",
+      "authority": "Trusted coordinator message"
+    },
+    {
+      "command": "Node20 backend/node_modules/typescript/bin/tsc --noEmit (backend cwd)",
+      "phase": "final_current_source",
+      "result": "passed"
+    },
+    {
+      "command": "Canonical STUDY_INTEGRATION=1 npm --prefix backend run test:studies",
+      "phase": "coordinator_aggregate126_attempt1_native_cpu_contention",
+      "result": "Stopped after existing diagnostic fixture exceeded10s Jest default; uncancelled work then overlapped another fixture",
+      "authority": "Trusted coordinator message",
+      "note": "No application assertion relaxation; runtime Auth/SQL/lock limits unchanged."
+    },
+    {
+      "command": "Canonical STUDY_INTEGRATION=1 npm --prefix backend run test:studies",
+      "phase": "coordinator_aggregate126_attempt2_native_cpu_contention",
+      "result": "passed125/126; sole failure own130-answer history fixture exceeded10s Jest default",
+      "authority": "Trusted coordinator message",
+      "note": "Original author19 all passed; no assertion failure reported for the timed-out history case."
+    },
+    {
+      "command": "Node20 Jest studies-review-learner.test.ts (STUDY_INTEGRATION absent)",
+      "phase": "explicit_per_case_fixture_budget",
+      "result": "passed5, skipped7",
+      "duration_seconds": 6.33,
+      "test_sha256": "365f187454ebd52905d90e488a3431af4343c82c8225f2d4e6543d2fe0c23ed9"
+    },
+    {
+      "command": "Independent source review of author and reviewer timeout scoping plus local Jest implementation",
+      "result": "passed explicit per-test/hook60s; pure defaults unchanged; global jest.setTimeout removed",
+      "author_test_sha256": "b997e39185cbe229aef33eae899e0a6d839114b18290d7014a25b8af79d10659",
+      "evidence": "jest-runtime/build/index.js2417 sets global TEST_TIMEOUT_SYMBOL; jest-circus1161 uses test.timeout or global default. Explicit test(name,fn,60000) avoids widening pure cases."
+    },
+    {
+      "command": "STUDY_INTEGRATION=1 npm --prefix backend run test:studies",
+      "phase": "final_current_source_and_explicit_per_pg_case_harness",
+      "result": "passed126/126 in11suites; no skipped cases",
+      "duration_seconds": 143.176,
+      "authority": "Trusted coordinator message",
+      "reviewer_test_sha256": "365f187454ebd52905d90e488a3431af4343c82c8225f2d4e6543d2fe0c23ed9",
+      "author_test_sha256": "b997e39185cbe229aef33eae899e0a6d839114b18290d7014a25b8af79d10659",
+      "scope": "Enrolled local PostgreSQL/Auth only; includes all12 independent learner cases and clean-stack author19; explicit60s PG fixture budgets, pure test defaults unchanged."
+    }
+  ],
+  "storage_measurement": {
+    "class": "synthetic_local_read_only_measurement",
+    "attempts": 164,
+    "owned_subjects": 5,
+    "stored_explanation_count": 0,
+    "compact_ack_json_text_utf8_bytes": 46062,
+    "equivalent_full_public_ack_json_text_utf8_bytes": 501818,
+    "referenced_explanation_utf8_bytes": 452640,
+    "logical_json_text_bytes_avoided": 455756,
+    "actual_stored_ack_pg_column_bytes": 46224,
+    "method": "Latest dedicated learner-review local Auth user; join attempts->slots->original immutable revision; compare octet_length(ack::text) to ack||jsonb_build_object(explanation,payload.explanation). pg_column_size(ack) reported separately.",
+    "limits": "Synthetic2760-byte explanations; logical JSON text comparison is not a physical pre/post table or TOAST benchmark, not production capacity, and not extrapolated to users/month.",
+    "cohort": "Prior final focused12 suite (test SHA973afe669a64901361284705c1bd794151ef1aed8eda6d50e2eabbaebe42b974), dedicated ephemeral account;164attempts across5subjects containing attempts;7owned fixtures total. Subsequent change only adjusts integration fixture test budget, not payload/ACK logic."
+  },
+  "residuals": [
+    {
+      "severity": "documented_capacity_gate",
+      "path": "backend/src/services/studies/learner.ts",
+      "lines": "88-106",
+      "description": "Progress still reconstructs completion/mastery from all historical skinny attempt rows for that user/subject and scans reads per topic. Narrow fields resolve ACK amplification; asymptotic history growth remains.",
+      "recommended_future_check": "Benchmark multi-year/account histories and topic cardinality before a student pilot; if material, SQL aggregates for complete sessions plus per-topic last10 windows/current hash joins, preserving correction-aware invalidation and immutable history."
+    },
+    {
+      "severity": "documented_capacity_gate",
+      "path": "backend/src/services/studies/learner.ts",
+      "lines": "49-63 / 110-116",
+      "description": "Roster loads current subject content and dueCards loads all current subject card rows before JavaScript filtering. reviews() returns whole due queue; session output remains<=10 distinct items.",
+      "recommended_future_check": "Use skinny card SELECT and bounded due-page/cursor queries if measured subject cardinalities require it. Hash-aware stale reset must remain correct. No throughput/capacity claim is made here."
+    },
+    {
+      "severity": "product_gate",
+      "path": "backend/src/services/studies/learner.ts",
+      "lines": "139-141",
+      "description": "50 unfinished sessions quota has no abandon/expiry route; completing recoverable original sessions is currently how quota can be reclaimed.",
+      "recommended_future_check": "Consider accepted abandon/expiry policy without mutating immutable historical sessions; not independently tested as an accepted product requirement."
+    }
+  ],
+  "source_hashes_sha256": {
+    "backend/src/services/studies/learner.ts": "20a145890a7483e048c1a295a9ab00f956eab56b2440f6771f30d1c08c0dfd6d",
+    "backend/src/services/studies/learner-router.ts": "43584da12ccd1b1439ddfc9e42dc4083bd6630dc693a33a054fc58c8e774651b",
+    "backend/src/services/studies/database.ts": "29463f58dc322eb760063e0422aa83382ac5e81cb01aef70c9d0014fcfe9c231",
+    "backend/src/studies-http.ts": "ab65310f7ca2d95b2538caf9167a0cd3743b5339a1b20ab797e6a1424c1a3767",
+    "supabase/migrations/202610120007_study_learner.sql": "ec3c40adbd9242817d559e56affd5515a3db2670bf6c6e8a137f94441424dd15",
+    "supabase/migrations/202610120009_study_learner_session_scope.sql": "5b006009269b8108ce3e57618116a36520e6cccd0e4200b29a33749002a51f23",
+    "supabase/migrations/202610120006_study_shared_adoptions.sql": "905cb0ee370e1566143f74381fcfbed222d3c218136b4c8fbed3c3781e12554e",
+    "supabase/migrations/202610120005_study_development_review.sql": "9b21ab1580f5238c4d52cd95d14bf0c21306073eae296066f364a132d532b98f",
+    "backend/tests-ts/studies-review-learner.test.ts": "365f187454ebd52905d90e488a3431af4343c82c8225f2d4e6543d2fe0c23ed9",
+    "supabase/migrations/202610120011_study_attempt_session_index.sql": "97c22231ee5b32453c8b4fdff91a6ce48336bd296231ef66b6ccd511941c5664",
+    "backend/tests-ts/studies-learner.test.ts": "b997e39185cbe229aef33eae899e0a6d839114b18290d7014a25b8af79d10659"
+  },
+  "test_fixture_lifecycle": {
+    "reason": "Every PG case publishes a fresh20-question bank; the history case also performs130 real submit transactions. Native/Xcode CPU contention exceeded Jest10s unit default despite application assertions passing in prior focused runs.",
+    "reviewer_pg_cases": 7,
+    "author_pg_cases": 15,
+    "per_pg_case_timeout_ms": 60000,
+    "pg_beforeAll_afterAll_timeout_ms": 60000,
+    "reviewer_pure_auth_cases": 5,
+    "author_pure_cases": 4,
+    "pure_case_timeout": "unchanged default10s",
+    "runtime_auth_timeout_ms": 8000,
+    "runtime_sql_timeout_ms": 30000,
+    "runtime_lock_timeout_ms": 5000,
+    "application_assertions": "unchanged",
+    "sla_change": false
+  }
+}

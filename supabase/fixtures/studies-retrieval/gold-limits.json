@@ -1,0 +1,1170 @@
+{
+  "schema_version": 1,
+  "queries": [
+    {
+      "id": "limits-001",
+      "family_key": "limits-direction-input",
+      "split": "dev",
+      "stratum": "alias",
+      "search_kind": "topic",
+      "query": "Em qual tópico encontro limite pela esquerda e pela direita?",
+      "expected_doc_ids": [
+        "topic:limites-laterais-funcoes-reais"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "O pedido corresponde ao escopo explícito do tópico e da teoria de limites laterais; outros tópicos do banco não ensinam esse conceito."
+    },
+    {
+      "id": "limits-002",
+      "family_key": "limits-branch-selection",
+      "split": "dev",
+      "stratum": "paraphrase",
+      "search_kind": "topic",
+      "query": "Quero aprender a escolher o trecho de uma função que vale antes ou depois do ponto de aproximação.",
+      "expected_doc_ids": [
+        "topic:limites-laterais-funcoes-reais"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "O pedido corresponde ao escopo explícito do tópico e da teoria de limites laterais; outros tópicos do banco não ensinam esse conceito."
+    },
+    {
+      "id": "limits-003",
+      "family_key": "limits-absolute-one-sided",
+      "split": "dev",
+      "stratum": "formula_conditions",
+      "search_kind": "topic",
+      "query": "Que assunto explica por que |x-a|/(x-a) se comporta de modo diferente nos dois lados de a?",
+      "expected_doc_ids": [
+        "topic:limites-laterais-funcoes-reais"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "O pedido corresponde ao escopo explícito do tópico e da teoria de limites laterais; outros tópicos do banco não ensinam esse conceito."
+    },
+    {
+      "id": "limits-004",
+      "family_key": "limits-removable-factor",
+      "split": "dev",
+      "stratum": "paraphrase",
+      "search_kind": "topic",
+      "query": "Estou procurando o conteúdo sobre aproximação de funções racionais num ponto retirado do domínio.",
+      "expected_doc_ids": [
+        "topic:limites-laterais-funcoes-reais"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "O pedido corresponde ao escopo explícito do tópico e da teoria de limites laterais; outros tópicos do banco não ensinam esse conceito."
+    },
+    {
+      "id": "limits-005",
+      "family_key": "limits-isolated-point",
+      "split": "dev",
+      "stratum": "ambiguity",
+      "search_kind": "topic",
+      "query": "Meu professor mudou somente o valor marcado no ponto; onde estudo por que o limite continua igual?",
+      "expected_doc_ids": [
+        "topic:limites-laterais-funcoes-reais"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "O pedido corresponde ao escopo explícito do tópico e da teoria de limites laterais; outros tópicos do banco não ensinam esse conceito."
+    },
+    {
+      "id": "limits-006",
+      "family_key": "limits-domain-endpoint",
+      "split": "dev",
+      "stratum": "scope",
+      "search_kind": "topic",
+      "query": "No Cálculo 1, qual tópico trata da aproximação à direita numa extremidade do domínio?",
+      "expected_doc_ids": [
+        "topic:limites-laterais-funcoes-reais"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "calculo1"
+      ],
+      "rationale": "O pedido corresponde ao escopo explícito do tópico e da teoria de limites laterais; outros tópicos do banco não ensinam esse conceito."
+    },
+    {
+      "id": "limits-007",
+      "family_key": "limits-direction-input",
+      "split": "dev",
+      "stratum": "formula_conditions",
+      "search_kind": "topic",
+      "query": "Preciso revisar o significado de x → a⁻ e x → a⁺, sem confundir isso com o sinal da função.",
+      "expected_doc_ids": [
+        "topic:limites-laterais-funcoes-reais"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "O pedido corresponde ao escopo explícito do tópico e da teoria de limites laterais; outros tópicos do banco não ensinam esse conceito."
+    },
+    {
+      "id": "limits-008",
+      "family_key": "limits-branch-selection",
+      "split": "dev",
+      "stratum": "scope",
+      "search_kind": "topic",
+      "query": "Procure em Cálculo 1 o tópico de limites em funções definidas por partes.",
+      "expected_doc_ids": [
+        "topic:limites-laterais-funcoes-reais"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "calculo1"
+      ],
+      "rationale": "O pedido corresponde ao escopo explícito do tópico e da teoria de limites laterais; outros tópicos do banco não ensinam esse conceito."
+    },
+    {
+      "id": "limits-009",
+      "family_key": "limits-graph-reading",
+      "split": "test",
+      "stratum": "paraphrase",
+      "search_kind": "topic",
+      "query": "Quero estudar como interpretar ramos de gráficos perto de um buraco ou de um salto.",
+      "expected_doc_ids": [
+        "topic:limites-laterais-funcoes-reais"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "O pedido corresponde ao escopo explícito do tópico e da teoria de limites laterais; outros tópicos do banco não ensinam esse conceito."
+    },
+    {
+      "id": "limits-010",
+      "family_key": "limits-finite-bilateral",
+      "split": "test",
+      "stratum": "alias",
+      "search_kind": "topic",
+      "query": "Limite bilateral finito e comparação dos limites laterais.",
+      "expected_doc_ids": [
+        "topic:limites-laterais-funcoes-reais"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "O pedido corresponde ao escopo explícito do tópico e da teoria de limites laterais; outros tópicos do banco não ensinam esse conceito."
+    },
+    {
+      "id": "limits-011",
+      "family_key": "limits-fit-parameter",
+      "split": "test",
+      "stratum": "paraphrase",
+      "search_kind": "topic",
+      "query": "Qual conteúdo uso para ajustar um parâmetro e fazer duas aproximações laterais coincidirem?",
+      "expected_doc_ids": [
+        "topic:limites-laterais-funcoes-reais"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "O pedido corresponde ao escopo explícito do tópico e da teoria de limites laterais; outros tópicos do banco não ensinam esse conceito."
+    },
+    {
+      "id": "limits-012",
+      "family_key": "limits-integer-step",
+      "split": "test",
+      "stratum": "formula_conditions",
+      "search_kind": "topic",
+      "query": "Onde aprendo a estudar os limites de floor(x) junto de um inteiro?",
+      "expected_doc_ids": [
+        "topic:limites-laterais-funcoes-reais"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "O pedido corresponde ao escopo explícito do tópico e da teoria de limites laterais; outros tópicos do banco não ensinam esse conceito."
+    },
+    {
+      "id": "limits-013",
+      "family_key": "limits-evidence-sufficiency",
+      "split": "test",
+      "stratum": "ambiguity",
+      "search_kind": "topic",
+      "query": "Tenho uma tabela de números perto do ponto. Que tópico explica quando ela não basta para garantir o limite?",
+      "expected_doc_ids": [
+        "topic:limites-laterais-funcoes-reais"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "O pedido corresponde ao escopo explícito do tópico e da teoria de limites laterais; outros tópicos do banco não ensinam esse conceito."
+    },
+    {
+      "id": "limits-014",
+      "family_key": "limits-graph-reading",
+      "split": "test",
+      "stratum": "scope",
+      "search_kind": "topic",
+      "query": "No programa de Cálculo 1, quero o assunto dos limites lidos em círculos abertos e pontos preenchidos.",
+      "expected_doc_ids": [
+        "topic:limites-laterais-funcoes-reais"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "calculo1"
+      ],
+      "rationale": "O pedido corresponde ao escopo explícito do tópico e da teoria de limites laterais; outros tópicos do banco não ensinam esse conceito."
+    },
+    {
+      "id": "limits-015",
+      "family_key": "limits-finite-bilateral",
+      "split": "test",
+      "stratum": "paraphrase",
+      "search_kind": "topic",
+      "query": "Procuro a regra que decide se um único valor atende à aproximação pelos dois lados.",
+      "expected_doc_ids": [
+        "topic:limites-laterais-funcoes-reais"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "O pedido corresponde ao escopo explícito do tópico e da teoria de limites laterais; outros tópicos do banco não ensinam esse conceito."
+    },
+    {
+      "id": "limits-016",
+      "family_key": "limits-evidence-sufficiency",
+      "split": "test",
+      "stratum": "formula_conditions",
+      "search_kind": "topic",
+      "query": "Quero o tópico que usa duas sequências chegando pelo mesmo lado com saídas incompatíveis para negar um limite.",
+      "expected_doc_ids": [
+        "topic:limites-laterais-funcoes-reais"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "O pedido corresponde ao escopo explícito do tópico e da teoria de limites laterais; outros tópicos do banco não ensinam esse conceito."
+    },
+    {
+      "id": "limits-017",
+      "family_key": "limits-direction-input",
+      "split": "dev",
+      "stratum": "paraphrase",
+      "search_kind": "theory",
+      "query": "Me mostre uma explicação de por que aproximar pela direita não exige que f(x) seja positivo.",
+      "expected_doc_ids": [
+        "theory:limites-laterais-funcoes-reais"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "O pedido corresponde ao escopo explícito do tópico e da teoria de limites laterais; outros tópicos do banco não ensinam esse conceito."
+    },
+    {
+      "id": "limits-018",
+      "family_key": "limits-branch-selection",
+      "split": "dev",
+      "stratum": "paraphrase",
+      "search_kind": "theory",
+      "query": "Preciso de uma aula escrita com exemplos resolvidos de seleção do ramo esquerdo e direito.",
+      "expected_doc_ids": [
+        "theory:limites-laterais-funcoes-reais"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "O pedido corresponde ao escopo explícito do tópico e da teoria de limites laterais; outros tópicos do banco não ensinam esse conceito."
+    },
+    {
+      "id": "limits-019",
+      "family_key": "limits-absolute-one-sided",
+      "split": "dev",
+      "stratum": "alias",
+      "search_kind": "theory",
+      "query": "Material teórico de limites laterais com escolha da expressão válida em cada lado de uma função por partes.",
+      "expected_doc_ids": [
+        "theory:limites-laterais-funcoes-reais"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "A teoria explica a seleção do ramo segundo x<a ou x>a, com exemplos algébricos resolvidos; não exige uma seção de cálculo de módulo ausente do texto."
+    },
+    {
+      "id": "limits-020",
+      "family_key": "limits-removable-factor",
+      "split": "dev",
+      "stratum": "formula_conditions",
+      "search_kind": "theory",
+      "query": "Quero entender por que cancelar x-a é permitido perto de a, mas não significa dividir por zero no ponto.",
+      "expected_doc_ids": [
+        "theory:limites-laterais-funcoes-reais"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "O pedido corresponde ao escopo explícito do tópico e da teoria de limites laterais; outros tópicos do banco não ensinam esse conceito."
+    },
+    {
+      "id": "limits-021",
+      "family_key": "limits-isolated-point",
+      "split": "dev",
+      "stratum": "paraphrase",
+      "search_kind": "theory",
+      "query": "Há um texto que diferencie o valor da função no ponto e o valor ao qual ela se aproxima?",
+      "expected_doc_ids": [
+        "theory:limites-laterais-funcoes-reais"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "O pedido corresponde ao escopo explícito do tópico e da teoria de limites laterais; outros tópicos do banco não ensinam esse conceito."
+    },
+    {
+      "id": "limits-022",
+      "family_key": "limits-domain-endpoint",
+      "split": "dev",
+      "stratum": "scope",
+      "search_kind": "theory",
+      "query": "Na teoria de Cálculo 1, explique por que a raiz com domínio [4,∞) só admite aproximação pela direita em 4.",
+      "expected_doc_ids": [
+        "theory:limites-laterais-funcoes-reais"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "calculo1"
+      ],
+      "rationale": "O pedido corresponde ao escopo explícito do tópico e da teoria de limites laterais; outros tópicos do banco não ensinam esse conceito."
+    },
+    {
+      "id": "limits-023",
+      "family_key": "limits-direction-input",
+      "split": "dev",
+      "stratum": "alias",
+      "search_kind": "theory",
+      "query": "Explicação didática da notação de limite unilateral.",
+      "expected_doc_ids": [
+        "theory:limites-laterais-funcoes-reais"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "O pedido corresponde ao escopo explícito do tópico e da teoria de limites laterais; outros tópicos do banco não ensinam esse conceito."
+    },
+    {
+      "id": "limits-024",
+      "family_key": "limits-branch-selection",
+      "split": "dev",
+      "stratum": "formula_conditions",
+      "search_kind": "theory",
+      "query": "Procuro teoria sobre uma função com uma fórmula em x<a e outra em x>a; como escolher em cada limite?",
+      "expected_doc_ids": [
+        "theory:limites-laterais-funcoes-reais"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "O pedido corresponde ao escopo explícito do tópico e da teoria de limites laterais; outros tópicos do banco não ensinam esse conceito."
+    },
+    {
+      "id": "limits-025",
+      "family_key": "limits-graph-reading",
+      "split": "test",
+      "stratum": "ambiguity",
+      "search_kind": "theory",
+      "query": "Quero ler sobre um gráfico com bolinha vazia e bolinha cheia na mesma abscissa: qual delas informa o limite?",
+      "expected_doc_ids": [
+        "theory:limites-laterais-funcoes-reais"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "O pedido corresponde ao escopo explícito do tópico e da teoria de limites laterais; outros tópicos do banco não ensinam esse conceito."
+    },
+    {
+      "id": "limits-026",
+      "family_key": "limits-finite-bilateral",
+      "split": "test",
+      "stratum": "paraphrase",
+      "search_kind": "theory",
+      "query": "Explique por que tirar a média de dois limites diferentes não resolve um salto.",
+      "expected_doc_ids": [
+        "theory:limites-laterais-funcoes-reais"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "O pedido corresponde ao escopo explícito do tópico e da teoria de limites laterais; outros tópicos do banco não ensinam esse conceito."
+    },
+    {
+      "id": "limits-027",
+      "family_key": "limits-fit-parameter",
+      "split": "test",
+      "stratum": "paraphrase",
+      "search_kind": "theory",
+      "query": "Preciso de fundamento teórico para igualar expressões laterais ao procurar um parâmetro.",
+      "expected_doc_ids": [
+        "theory:limites-laterais-funcoes-reais"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "O pedido corresponde ao escopo explícito do tópico e da teoria de limites laterais; outros tópicos do banco não ensinam esse conceito."
+    },
+    {
+      "id": "limits-028",
+      "family_key": "limits-integer-step",
+      "split": "test",
+      "stratum": "paraphrase",
+      "search_kind": "theory",
+      "query": "Busco uma explicação de como analisar limites locais quando a função muda de expressão por intervalos.",
+      "expected_doc_ids": [
+        "theory:limites-laterais-funcoes-reais"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "O pedido corresponde ao escopo explícito do tópico e da teoria de limites laterais; outros tópicos do banco não ensinam esse conceito."
+    },
+    {
+      "id": "limits-029",
+      "family_key": "limits-evidence-sufficiency",
+      "split": "test",
+      "stratum": "paraphrase",
+      "search_kind": "theory",
+      "query": "Quero material que explique a diferença entre indícios numa tabela e prova da existência de limite.",
+      "expected_doc_ids": [
+        "theory:limites-laterais-funcoes-reais"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "O pedido corresponde ao escopo explícito do tópico e da teoria de limites laterais; outros tópicos do banco não ensinam esse conceito."
+    },
+    {
+      "id": "limits-030",
+      "family_key": "limits-graph-reading",
+      "split": "test",
+      "stratum": "scope",
+      "search_kind": "theory",
+      "query": "Mostre em Cálculo 1 uma teoria com descrição textual de gráficos e limites em pontos de salto.",
+      "expected_doc_ids": [
+        "theory:limites-laterais-funcoes-reais"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "calculo1"
+      ],
+      "rationale": "O pedido corresponde ao escopo explícito do tópico e da teoria de limites laterais; outros tópicos do banco não ensinam esse conceito."
+    },
+    {
+      "id": "limits-031",
+      "family_key": "limits-finite-bilateral",
+      "split": "test",
+      "stratum": "formula_conditions",
+      "search_kind": "theory",
+      "query": "Qual leitura explica a condição lim à esquerda = lim à direita para existir um limite real bilateral?",
+      "expected_doc_ids": [
+        "theory:limites-laterais-funcoes-reais"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "O pedido corresponde ao escopo explícito do tópico e da teoria de limites laterais; outros tópicos do banco não ensinam esse conceito."
+    },
+    {
+      "id": "limits-032",
+      "family_key": "limits-evidence-sufficiency",
+      "split": "test",
+      "stratum": "ambiguity",
+      "search_kind": "theory",
+      "query": "Gostaria de entender uma aproximação que não chega a um único número, embora existam valores próximos do ponto.",
+      "expected_doc_ids": [
+        "theory:limites-laterais-funcoes-reais"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "O pedido corresponde ao escopo explícito do tópico e da teoria de limites laterais; outros tópicos do banco não ensinam esse conceito."
+    },
+    {
+      "id": "limits-033",
+      "family_key": "limits-branch-selection",
+      "split": "dev",
+      "stratum": "formula_conditions",
+      "search_kind": "question",
+      "query": "Exercício de limite esquerdo em 2: trecho 2x−1 à esquerda, quadrático à direita e um valor separado no ponto.",
+      "expected_doc_ids": [
+        "question:limites-laterais-funcoes-reais:ll-01-ramo-esquerdo"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "O item usa ramos linear e quadrático e pede especificamente a aproximação esquerda em 2."
+    },
+    {
+      "id": "limits-034",
+      "family_key": "limits-branch-selection",
+      "split": "dev",
+      "stratum": "paraphrase",
+      "search_kind": "question",
+      "query": "Quero treinar escolher o ramo certo de uma função por partes para calcular só um dos lados.",
+      "expected_doc_ids": [
+        "question:limites-laterais-funcoes-reais:ll-01-ramo-esquerdo",
+        "question:limites-laterais-funcoes-reais:ll-02-ramo-direito"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "O item usa ramos linear e quadrático e pede especificamente a aproximação esquerda em 2. O item pede a aproximação direita em −1 e exige selecionar o ramo quadrático."
+    },
+    {
+      "id": "limits-035",
+      "family_key": "limits-branch-selection",
+      "split": "dev",
+      "stratum": "formula_conditions",
+      "search_kind": "question",
+      "query": "Procure um limite pela direita em −1 cuja expressão do lado solicitado seja x²+2.",
+      "expected_doc_ids": [
+        "question:limites-laterais-funcoes-reais:ll-02-ramo-direito"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "O item pede a aproximação direita em −1 e exige selecionar o ramo quadrático."
+    },
+    {
+      "id": "limits-036",
+      "family_key": "limits-branch-selection",
+      "split": "dev",
+      "stratum": "scope",
+      "search_kind": "question",
+      "query": "No Cálculo 1, preciso de uma questão de aproximação direita com ponto negativo e duas fórmulas.",
+      "expected_doc_ids": [
+        "question:limites-laterais-funcoes-reais:ll-02-ramo-direito"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "calculo1"
+      ],
+      "rationale": "O item pede a aproximação direita em −1 e exige selecionar o ramo quadrático."
+    },
+    {
+      "id": "limits-037",
+      "family_key": "limits-absolute-one-sided",
+      "split": "dev",
+      "stratum": "formula_conditions",
+      "search_kind": "question",
+      "query": "Pergunta sobre o quociente |x+2|/(x+2) perto de −2, comparando as duas direções.",
+      "expected_doc_ids": [
+        "question:limites-laterais-funcoes-reais:ll-03-modulo-salto"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "O item usa módulo dividido pelo argumento, exigindo analisar sinais e comparar aproximações distintas."
+    },
+    {
+      "id": "limits-038",
+      "family_key": "limits-absolute-one-sided",
+      "split": "dev",
+      "stratum": "paraphrase",
+      "search_kind": "question",
+      "query": "Exercício em que o módulo dividido pelo próprio argumento produz um salto e impede a aproximação bilateral.",
+      "expected_doc_ids": [
+        "question:limites-laterais-funcoes-reais:ll-03-modulo-salto"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "O item usa módulo dividido pelo argumento, exigindo analisar sinais e comparar aproximações distintas."
+    },
+    {
+      "id": "limits-039",
+      "family_key": "limits-removable-factor",
+      "split": "dev",
+      "stratum": "formula_conditions",
+      "search_kind": "question",
+      "query": "Limite de (x²−25)/(x−5) com um valor isolado definido em x=5.",
+      "expected_doc_ids": [
+        "question:limites-laterais-funcoes-reais:ll-04-furo-racional"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "O item combina fatoração racional, furo no domínio e valor pontual que não modifica o limite."
+    },
+    {
+      "id": "limits-040",
+      "family_key": "limits-removable-factor",
+      "split": "dev",
+      "stratum": "paraphrase",
+      "search_kind": "question",
+      "query": "Quero resolver uma questão racional com furo, fatoração e valor pontual que não coincide com a aproximação.",
+      "expected_doc_ids": [
+        "question:limites-laterais-funcoes-reais:ll-04-furo-racional"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "O item combina fatoração racional, furo no domínio e valor pontual que não modifica o limite."
+    },
+    {
+      "id": "limits-041",
+      "family_key": "limits-graph-reading",
+      "split": "test",
+      "stratum": "formula_conditions",
+      "search_kind": "question",
+      "query": "Questão de gráfico que chega à altura −2 dos dois lados de x=3, mas tem um ponto fechado em outra altura.",
+      "expected_doc_ids": [
+        "question:limites-laterais-funcoes-reais:ll-05-grafico-furo"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "O gráfico textual fornece dois ramos coincidentes e um ponto preenchido em outra altura."
+    },
+    {
+      "id": "limits-042",
+      "family_key": "limits-graph-reading",
+      "split": "test",
+      "stratum": "paraphrase",
+      "search_kind": "question",
+      "query": "Busco um exercício para distinguir a bolinha preenchida do limite de dois ramos que chegam ao mesmo buraco.",
+      "expected_doc_ids": [
+        "question:limites-laterais-funcoes-reais:ll-05-grafico-furo"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "O gráfico textual fornece dois ramos coincidentes e um ponto preenchido em outra altura."
+    },
+    {
+      "id": "limits-043",
+      "family_key": "limits-graph-reading",
+      "split": "test",
+      "stratum": "formula_conditions",
+      "search_kind": "question",
+      "query": "Procure uma descrição de gráfico com aproximações laterais 4 e −1 em zero e ponto marcado na altura 2.",
+      "expected_doc_ids": [
+        "question:limites-laterais-funcoes-reais:ll-06-grafico-salto"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "O gráfico textual apresenta dois limites finitos distintos e um valor isolado no ponto de salto."
+    },
+    {
+      "id": "limits-044",
+      "family_key": "limits-graph-reading",
+      "split": "test",
+      "stratum": "paraphrase",
+      "search_kind": "question",
+      "query": "Quero uma questão sobre salto em gráfico na qual a altura escolhida no ponto não resolve a diferença dos ramos.",
+      "expected_doc_ids": [
+        "question:limites-laterais-funcoes-reais:ll-06-grafico-salto"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "O gráfico textual apresenta dois limites finitos distintos e um valor isolado no ponto de salto."
+    },
+    {
+      "id": "limits-045",
+      "family_key": "limits-isolated-point",
+      "split": "dev",
+      "stratum": "paraphrase",
+      "search_kind": "question",
+      "query": "Certo ou errado sobre mudar apenas a imagem no ponto sem mexer nas aproximações laterais.",
+      "expected_doc_ids": [
+        "question:limites-laterais-funcoes-reais:ll-07-valor-isolado"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "A afirmação julga a preservação de limites após alterar somente o valor no ponto."
+    },
+    {
+      "id": "limits-046",
+      "family_key": "limits-isolated-point",
+      "split": "dev",
+      "stratum": "formula_conditions",
+      "search_kind": "question",
+      "query": "Afirmação sobre trocar f(a) de 6 para 100 quando os limites dos dois lados já são 6.",
+      "expected_doc_ids": [
+        "question:limites-laterais-funcoes-reais:ll-07-valor-isolado"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "A afirmação julga a preservação de limites após alterar somente o valor no ponto."
+    },
+    {
+      "id": "limits-047",
+      "family_key": "limits-finite-bilateral",
+      "split": "test",
+      "stratum": "paraphrase",
+      "search_kind": "question",
+      "query": "Quero julgar a ideia de que o limite dos dois lados pode ser obtido fazendo a média das aproximações diferentes.",
+      "expected_doc_ids": [
+        "question:limites-laterais-funcoes-reais:ll-08-media-nao-limite"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "A afirmação confronta a média incorreta de dois limites laterais diferentes."
+    },
+    {
+      "id": "limits-048",
+      "family_key": "limits-finite-bilateral",
+      "split": "test",
+      "stratum": "formula_conditions",
+      "search_kind": "question",
+      "query": "Questão CE com limites laterais 2 e 8 e alegação de limite bilateral igual a 5.",
+      "expected_doc_ids": [
+        "question:limites-laterais-funcoes-reais:ll-08-media-nao-limite"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "A afirmação confronta a média incorreta de dois limites laterais diferentes."
+    },
+    {
+      "id": "limits-049",
+      "family_key": "limits-fit-parameter",
+      "split": "test",
+      "stratum": "formula_conditions",
+      "search_kind": "question",
+      "query": "Determine a constante k para compatibilizar os ramos 3x+k e x²+5 na aproximação a 1.",
+      "expected_doc_ids": [
+        "question:limites-laterais-funcoes-reais:ll-09-parametro-constante"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "A igualdade dos limites determina um parâmetro somado ao ramo linear."
+    },
+    {
+      "id": "limits-050",
+      "family_key": "limits-fit-parameter",
+      "split": "test",
+      "stratum": "paraphrase",
+      "search_kind": "question",
+      "query": "Procuro exercício de escolher um parâmetro para que os limites pela esquerda e pela direita sejam iguais.",
+      "expected_doc_ids": [
+        "question:limites-laterais-funcoes-reais:ll-09-parametro-constante",
+        "question:limites-laterais-funcoes-reais:ll-10-parametro-coeficiente"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "A igualdade dos limites determina um parâmetro somado ao ramo linear. A igualdade dos limites determina o coeficiente do ramo linear."
+    },
+    {
+      "id": "limits-051",
+      "family_key": "limits-fit-parameter",
+      "split": "test",
+      "stratum": "formula_conditions",
+      "search_kind": "question",
+      "query": "Procure o ajuste do coeficiente a no ramo ax+1, com x+4 do outro lado de 2.",
+      "expected_doc_ids": [
+        "question:limites-laterais-funcoes-reais:ll-10-parametro-coeficiente"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "A igualdade dos limites determina o coeficiente do ramo linear."
+    },
+    {
+      "id": "limits-052",
+      "family_key": "limits-fit-parameter",
+      "split": "test",
+      "stratum": "scope",
+      "search_kind": "question",
+      "query": "No Cálculo 1, quero uma questão de igualar limites de dois trechos para descobrir o coeficiente que multiplica x.",
+      "expected_doc_ids": [
+        "question:limites-laterais-funcoes-reais:ll-10-parametro-coeficiente"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "calculo1"
+      ],
+      "rationale": "A igualdade dos limites determina o coeficiente do ramo linear."
+    },
+    {
+      "id": "limits-053",
+      "family_key": "limits-domain-endpoint",
+      "split": "dev",
+      "stratum": "formula_conditions",
+      "search_kind": "question",
+      "query": "Exercício de √(x−4) no domínio [4,∞): verificar de qual lado há entradas próximas de 4.",
+      "expected_doc_ids": [
+        "question:limites-laterais-funcoes-reais:ll-11-extremo-dominio"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "O domínio da raiz permite aproximação direita e não oferece entradas pela esquerda no extremo."
+    },
+    {
+      "id": "limits-054",
+      "family_key": "limits-domain-endpoint",
+      "split": "dev",
+      "stratum": "paraphrase",
+      "search_kind": "question",
+      "query": "Quero praticar a diferença entre limite direito existente e ausência de pontos do domínio pelo lado esquerdo.",
+      "expected_doc_ids": [
+        "question:limites-laterais-funcoes-reais:ll-11-extremo-dominio"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "O domínio da raiz permite aproximação direita e não oferece entradas pela esquerda no extremo."
+    },
+    {
+      "id": "limits-055",
+      "family_key": "limits-removable-factor",
+      "split": "dev",
+      "stratum": "formula_conditions",
+      "search_kind": "question",
+      "query": "Pergunta sobre a aproximação esquerda em −1 da razão (x²−1)/(x+1).",
+      "expected_doc_ids": [
+        "question:limites-laterais-funcoes-reais:ll-12-fatoracao-esquerda"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "O item simplifica uma razão por fatoração e solicita a aproximação pela esquerda do ponto excluído."
+    },
+    {
+      "id": "limits-056",
+      "family_key": "limits-removable-factor",
+      "split": "dev",
+      "stratum": "scope",
+      "search_kind": "question",
+      "query": "Busco em Cálculo 1 um limite racional calculado após fatoração numa vizinhança perfurada.",
+      "expected_doc_ids": [
+        "question:limites-laterais-funcoes-reais:ll-04-furo-racional",
+        "question:limites-laterais-funcoes-reais:ll-12-fatoracao-esquerda"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "calculo1"
+      ],
+      "rationale": "O item combina fatoração racional, furo no domínio e valor pontual que não modifica o limite. O item simplifica uma razão por fatoração e solicita a aproximação pela esquerda do ponto excluído."
+    },
+    {
+      "id": "limits-057",
+      "family_key": "limits-integer-step",
+      "split": "test",
+      "stratum": "alias",
+      "search_kind": "question",
+      "query": "Exercício de limites da função piso ou parte inteira em um número inteiro.",
+      "expected_doc_ids": [
+        "question:limites-laterais-funcoes-reais:ll-13-parte-inteira"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "O item compara dois degraus da função parte inteira imediatamente antes e depois de um inteiro."
+    },
+    {
+      "id": "limits-058",
+      "family_key": "limits-integer-step",
+      "split": "test",
+      "stratum": "formula_conditions",
+      "search_kind": "question",
+      "query": "Quero comparar floor(x) quando x chega a 3 por baixo e por cima.",
+      "expected_doc_ids": [
+        "question:limites-laterais-funcoes-reais:ll-13-parte-inteira"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "O item compara dois degraus da função parte inteira imediatamente antes e depois de um inteiro."
+    },
+    {
+      "id": "limits-059",
+      "family_key": "limits-finite-bilateral",
+      "split": "test",
+      "stratum": "paraphrase",
+      "search_kind": "question",
+      "query": "Questão CE sobre duas fórmulas distintas que, apesar disso, chegam ao mesmo limite.",
+      "expected_doc_ids": [
+        "question:limites-laterais-funcoes-reais:ll-14-formulas-distintas"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "A afirmação trata de dois ramos diferentes que convergem ao mesmo número."
+    },
+    {
+      "id": "limits-060",
+      "family_key": "limits-finite-bilateral",
+      "split": "test",
+      "stratum": "formula_conditions",
+      "search_kind": "question",
+      "query": "Busque a afirmação com −x à esquerda e x à direita de zero para julgar se os limites coincidem.",
+      "expected_doc_ids": [
+        "question:limites-laterais-funcoes-reais:ll-14-formulas-distintas"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "A afirmação trata de dois ramos diferentes que convergem ao mesmo número."
+    },
+    {
+      "id": "limits-061",
+      "family_key": "limits-absolute-one-sided",
+      "split": "dev",
+      "stratum": "formula_conditions",
+      "search_kind": "question",
+      "query": "Limite de |x+1| quando a entrada chega a −1 por valores menores.",
+      "expected_doc_ids": [
+        "question:limites-laterais-funcoes-reais:ll-15-modulo-zero"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "O item exige interpretar o módulo pela esquerda do ponto em que seu argumento zera."
+    },
+    {
+      "id": "limits-062",
+      "family_key": "limits-absolute-one-sided",
+      "split": "dev",
+      "stratum": "paraphrase",
+      "search_kind": "question",
+      "query": "Quero exercitar a escolha do sinal no valor absoluto durante uma aproximação pela esquerda.",
+      "expected_doc_ids": [
+        "question:limites-laterais-funcoes-reais:ll-03-modulo-salto",
+        "question:limites-laterais-funcoes-reais:ll-15-modulo-zero"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "O item usa módulo dividido pelo argumento, exigindo analisar sinais e comparar aproximações distintas. O item exige interpretar o módulo pela esquerda do ponto em que seu argumento zera."
+    },
+    {
+      "id": "limits-063",
+      "family_key": "limits-evidence-sufficiency",
+      "split": "test",
+      "stratum": "paraphrase",
+      "search_kind": "question",
+      "query": "Exercício em que um lado é constante e o outro tem duas sequências com saídas diferentes, impossibilitando um único limite.",
+      "expected_doc_ids": [
+        "question:limites-laterais-funcoes-reais:ll-16-oscilacao-direita"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "Duas sequências do lado direito têm imagens incompatíveis com uma única aproximação."
+    },
+    {
+      "id": "limits-064",
+      "family_key": "limits-evidence-sufficiency",
+      "split": "test",
+      "stratum": "formula_conditions",
+      "search_kind": "question",
+      "query": "Procure o item com entradas positivas tendendo a zero: uma sequência dá 1 e outra dá −1.",
+      "expected_doc_ids": [
+        "question:limites-laterais-funcoes-reais:ll-16-oscilacao-direita"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "Duas sequências do lado direito têm imagens incompatíveis com uma única aproximação."
+    },
+    {
+      "id": "limits-065",
+      "family_key": "limits-evidence-sufficiency",
+      "split": "test",
+      "stratum": "paraphrase",
+      "search_kind": "question",
+      "query": "Certo ou errado sobre uma pequena tabela de amostras ser sempre suficiente para provar que há limite.",
+      "expected_doc_ids": [
+        "question:limites-laterais-funcoes-reais:ll-17-amostras-finitas"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "A afirmação discute se dez amostras finitas provam, por si, uma propriedade de limite."
+    },
+    {
+      "id": "limits-066",
+      "family_key": "limits-evidence-sufficiency",
+      "split": "test",
+      "stratum": "formula_conditions",
+      "search_kind": "question",
+      "query": "Questão que fornece cinco entradas à esquerda e cinco à direita e pergunta se isso garante um limite bilateral.",
+      "expected_doc_ids": [
+        "question:limites-laterais-funcoes-reais:ll-17-amostras-finitas"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "A afirmação discute se dez amostras finitas provam, por si, uma propriedade de limite."
+    },
+    {
+      "id": "limits-067",
+      "family_key": "limits-direction-input",
+      "split": "dev",
+      "stratum": "ambiguity",
+      "search_kind": "question",
+      "query": "Quero uma afirmação CE que confronte a confusão entre chegar pela esquerda e ter saídas abaixo do limite.",
+      "expected_doc_ids": [
+        "question:limites-laterais-funcoes-reais:ll-18-direcao-saida"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "A afirmação distingue o sentido da entrada da posição das imagens em relação ao limite."
+    },
+    {
+      "id": "limits-068",
+      "family_key": "limits-direction-input",
+      "split": "dev",
+      "stratum": "formula_conditions",
+      "search_kind": "question",
+      "query": "Encontre a pergunta que interpreta x→2⁻ como uma suposta obrigação para os valores de f(x).",
+      "expected_doc_ids": [
+        "question:limites-laterais-funcoes-reais:ll-18-direcao-saida"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "A afirmação distingue o sentido da entrada da posição das imagens em relação ao limite."
+    },
+    {
+      "id": "limits-069",
+      "family_key": "limits-direction-input",
+      "split": "dev",
+      "stratum": "paraphrase",
+      "search_kind": "question",
+      "query": "Exercício de escolher uma sequência de entradas que chegue pela direita a um ponto negativo.",
+      "expected_doc_ids": [
+        "question:limites-laterais-funcoes-reais:ll-19-direcao-entrada"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "O item pede uma sequência de entradas que alcance um ponto negativo pela direita."
+    },
+    {
+      "id": "limits-070",
+      "family_key": "limits-direction-input",
+      "split": "dev",
+      "stratum": "formula_conditions",
+      "search_kind": "question",
+      "query": "Procure a escolha entre −2+1/n, −2−1/n e outras sequências para aproximar −2 pela direita.",
+      "expected_doc_ids": [
+        "question:limites-laterais-funcoes-reais:ll-19-direcao-entrada"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "O item pede uma sequência de entradas que alcance um ponto negativo pela direita."
+    },
+    {
+      "id": "limits-071",
+      "family_key": "limits-finite-bilateral",
+      "split": "test",
+      "stratum": "paraphrase",
+      "search_kind": "question",
+      "query": "Quero preencher o valor no ponto para combiná-lo com o limite de dois ramos distintos que já coincidem.",
+      "expected_doc_ids": [
+        "question:limites-laterais-funcoes-reais:ll-20-preencher-furo"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "Os dois ramos têm a mesma aproximação e o item pede o valor pontual compatível."
+    },
+    {
+      "id": "limits-072",
+      "family_key": "limits-finite-bilateral",
+      "split": "test",
+      "stratum": "formula_conditions",
+      "search_kind": "question",
+      "query": "Questão de achar b em z(0), tendo x+1 para x<0 e 2x+1 para x>0.",
+      "expected_doc_ids": [
+        "question:limites-laterais-funcoes-reais:ll-20-preencher-furo"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "Os dois ramos têm a mesma aproximação e o item pede o valor pontual compatível."
+    },
+    {
+      "id": "limits-073",
+      "family_key": "limits-branch-selection",
+      "split": "dev",
+      "stratum": "scope",
+      "search_kind": "question",
+      "query": "Liste questões de Cálculo 1 para calcular um limite lateral escolhendo o ramo de uma função por partes, com ponto de troca explícito.",
+      "expected_doc_ids": [
+        "question:limites-laterais-funcoes-reais:ll-01-ramo-esquerdo",
+        "question:limites-laterais-funcoes-reais:ll-02-ramo-direito",
+        "question:limites-laterais-funcoes-reais:ll-03-modulo-salto",
+        "question:limites-laterais-funcoes-reais:ll-09-parametro-constante",
+        "question:limites-laterais-funcoes-reais:ll-10-parametro-coeficiente",
+        "question:limites-laterais-funcoes-reais:ll-13-parte-inteira",
+        "question:limites-laterais-funcoes-reais:ll-14-formulas-distintas",
+        "question:limites-laterais-funcoes-reais:ll-15-modulo-zero",
+        "question:limites-laterais-funcoes-reais:ll-20-preencher-furo"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "calculo1"
+      ],
+      "rationale": "O pedido amplo inclui cálculo e comparação a partir da seleção de ramos: trechos explícitos (1, 2, 9, 10, 14, 20), sinal local do módulo (3, 15) e degraus da parte inteira (13). Ajuste de parâmetros e coincidência de aproximações também exigem selecionar as fórmulas de cada lado."
+    },
+    {
+      "id": "limits-074",
+      "family_key": "limits-removable-factor",
+      "split": "dev",
+      "stratum": "alias",
+      "search_kind": "question",
+      "query": "Questões sobre furo removível de expressão racional e fatoração antes de calcular o limite.",
+      "expected_doc_ids": [
+        "question:limites-laterais-funcoes-reais:ll-04-furo-racional",
+        "question:limites-laterais-funcoes-reais:ll-12-fatoracao-esquerda"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "O item combina fatoração racional, furo no domínio e valor pontual que não modifica o limite. O item simplifica uma razão por fatoração e solicita a aproximação pela esquerda do ponto excluído."
+    },
+    {
+      "id": "limits-075",
+      "family_key": "limits-direction-input",
+      "split": "dev",
+      "stratum": "ambiguity",
+      "search_kind": "question",
+      "query": "Quero questões que me obriguem a pensar no significado da direção de chegada da entrada, não só substituir numa fórmula.",
+      "expected_doc_ids": [
+        "question:limites-laterais-funcoes-reais:ll-18-direcao-saida",
+        "question:limites-laterais-funcoes-reais:ll-19-direcao-entrada"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "A afirmação distingue o sentido da entrada da posição das imagens em relação ao limite. O item pede uma sequência de entradas que alcance um ponto negativo pela direita."
+    },
+    {
+      "id": "limits-076",
+      "family_key": "limits-isolated-point",
+      "split": "dev",
+      "stratum": "paraphrase",
+      "search_kind": "question",
+      "query": "Exercícios em que o valor marcado exatamente no ponto precisa ser separado do limite que existe ao redor dele.",
+      "expected_doc_ids": [
+        "question:limites-laterais-funcoes-reais:ll-04-furo-racional",
+        "question:limites-laterais-funcoes-reais:ll-05-grafico-furo",
+        "question:limites-laterais-funcoes-reais:ll-07-valor-isolado",
+        "question:limites-laterais-funcoes-reais:ll-20-preencher-furo"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "O item combina fatoração racional, furo no domínio e valor pontual que não modifica o limite. O gráfico textual fornece dois ramos coincidentes e um ponto preenchido em outra altura. A afirmação julga a preservação de limites após alterar somente o valor no ponto. Os dois ramos têm a mesma aproximação e o item pede o valor pontual compatível."
+    },
+    {
+      "id": "limits-077",
+      "family_key": "limits-graph-reading",
+      "split": "test",
+      "stratum": "alias",
+      "search_kind": "question",
+      "query": "Prática de limites laterais a partir de gráficos descritos em texto.",
+      "expected_doc_ids": [
+        "question:limites-laterais-funcoes-reais:ll-05-grafico-furo",
+        "question:limites-laterais-funcoes-reais:ll-06-grafico-salto"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "O gráfico textual fornece dois ramos coincidentes e um ponto preenchido em outra altura. O gráfico textual apresenta dois limites finitos distintos e um valor isolado no ponto de salto."
+    },
+    {
+      "id": "limits-078",
+      "family_key": "limits-finite-bilateral",
+      "split": "test",
+      "stratum": "scope",
+      "search_kind": "question",
+      "query": "No Cálculo 1, encontre situações de salto com limites laterais finitos diferentes, em expressão ou gráfico.",
+      "expected_doc_ids": [
+        "question:limites-laterais-funcoes-reais:ll-01-ramo-esquerdo",
+        "question:limites-laterais-funcoes-reais:ll-02-ramo-direito",
+        "question:limites-laterais-funcoes-reais:ll-03-modulo-salto",
+        "question:limites-laterais-funcoes-reais:ll-06-grafico-salto",
+        "question:limites-laterais-funcoes-reais:ll-08-media-nao-limite",
+        "question:limites-laterais-funcoes-reais:ll-13-parte-inteira"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "calculo1"
+      ],
+      "rationale": "Os itens 1 e 2 têm aproximações distintas calculáveis pelos dois ramos; 3 apresenta salto por sinal do módulo; 6 descreve salto gráfico; 8 fornece limites finitos diferentes; 13 compara degraus distintos da parte inteira. Todos oferecem casos positivos de aproximações laterais finitas desiguais."
+    },
+    {
+      "id": "limits-079",
+      "family_key": "limits-fit-parameter",
+      "split": "test",
+      "stratum": "paraphrase",
+      "search_kind": "question",
+      "query": "Quero questões de compatibilização das aproximações: ajustar constante ou coeficiente para eliminar a diferença entre os dois lados.",
+      "expected_doc_ids": [
+        "question:limites-laterais-funcoes-reais:ll-09-parametro-constante",
+        "question:limites-laterais-funcoes-reais:ll-10-parametro-coeficiente"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "A igualdade dos limites determina um parâmetro somado ao ramo linear. A igualdade dos limites determina o coeficiente do ramo linear."
+    },
+    {
+      "id": "limits-080",
+      "family_key": "limits-evidence-sufficiency",
+      "split": "test",
+      "stratum": "ambiguity",
+      "search_kind": "question",
+      "query": "Preciso de questões sobre informação insuficiente ou incompatível para estabelecer um limite, usando tabelas ou sequências.",
+      "expected_doc_ids": [
+        "question:limites-laterais-funcoes-reais:ll-16-oscilacao-direita",
+        "question:limites-laterais-funcoes-reais:ll-17-amostras-finitas"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "Duas sequências do lado direito têm imagens incompatíveis com uma única aproximação. A afirmação discute se dez amostras finitas provam, por si, uma propriedade de limite."
+    }
+  ]
+}

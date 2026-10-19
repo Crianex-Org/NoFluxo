@@ -1,13 +1,16 @@
 # NoFluxo Backend Kubernetes Dockerfile
 # Node.js + TypeScript
 
-FROM node:20-alpine AS builder
+FROM node:22-alpine AS builder
 
 WORKDIR /app
 
 # Install Node.js dependencies (include dev for tsc)
 COPY backend/package*.json ./
-RUN npm ci --ignore-scripts || npm install --ignore-scripts
+# npm ci only: a lockfile out of sync must fail the build. A silent `npm install` fallback once
+# resolved @supabase/supabase-js to a release whose realtime client needs a native WebSocket
+# (absent in Node 20) and shipped an image that crash-looped at import (2026-10-19).
+RUN npm ci --ignore-scripts
 
 # Copy source code
 COPY backend/src/ ./src/
@@ -17,7 +20,7 @@ COPY backend/tsconfig.json ./
 RUN npx tsc
 
 # Production image
-FROM node:20-alpine
+FROM node:22-alpine
 
 WORKDIR /app
 

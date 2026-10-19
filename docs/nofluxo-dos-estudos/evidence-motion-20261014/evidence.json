@@ -1,0 +1,106 @@
+{
+  "date": "2026-10-14",
+  "scope": "local Supabase and task simulators only",
+  "baseline_pushed_commit": "eaae28460a53d960e1055fb84110dcb699a92bf4",
+  "flutter": {
+    "tests": 77,
+    "result": "pass",
+    "analyzer": "no issues"
+  },
+  "capture": {
+    "tests": 34,
+    "result": "pass"
+  },
+  "token_parity": {
+    "tests": 3,
+    "roles": 20,
+    "result": "pass"
+  },
+  "appllama": {
+    "unique_screens_examined": 60,
+    "details": 3,
+    "credits_used": 12,
+    "remaining": 1466,
+    "third_party_media_not_redistributed": true
+  },
+  "native": {
+    "ios-learning": {
+      "run": "learning-r5",
+      "target_entry_verified": "real local study journey, offline evidence and account boundaries",
+      "result": "pass",
+      "elapsed_test": "01:52"
+    },
+    "android-learning": {
+      "run": "learning-r2",
+      "target_entry_verified": "real local study journey, offline evidence and account boundaries",
+      "result": "pass",
+      "elapsed_test": "01:36"
+    },
+    "ios-exam": {
+      "run": "full-r2",
+      "target_entry_verified": "real local comments, durable timed exam and device journey",
+      "result": "pass",
+      "elapsed_test": "00:24"
+    },
+    "android-exam": {
+      "run": "full-r2",
+      "target_entry_verified": "real local comments, durable timed exam and device journey",
+      "result": "pass",
+      "elapsed_test": "00:30"
+    },
+    "ios-navigation": {
+      "run": "motion-r5",
+      "target_entry_verified": "native push, cancelled back gesture, return, tabs, keyboard and auth boundary",
+      "result": "pass",
+      "elapsed_test": "00:11"
+    },
+    "android-navigation": {
+      "run": "motion-r6",
+      "target_entry_verified": "native push, cancelled back gesture, return, tabs, keyboard and auth boundary",
+      "result": "pass",
+      "elapsed_test": "00:14"
+    }
+  },
+  "visual_review": {
+    "status": "complete",
+    "reviewed": [
+      "58 final native stills in four contact sheets",
+      "Preview and before/after",
+      "Both navigation recordings sampled every 250 ms"
+    ],
+    "findings": "Readable hierarchy and corrected duplicate titles; long text wraps and scrolls. No physical FPS claim. Android shows software keyboard; iOS capture shows focused fields with simulator hardware keyboard enabled."
+  },
+  "normal_builds": {
+    "status": "pass",
+    "entrypoint": "lib/main.dart",
+    "qa_defines": false,
+    "installed_on_task_simulators": true,
+    "ios": {
+      "files_scanned": 98,
+      "known_private_values": 54,
+      "matches": [],
+      "result": "pass"
+    },
+    "android": {
+      "files_scanned": 559,
+      "known_private_values": 54,
+      "matches": [],
+      "result": "pass"
+    },
+    "apk_sha256": "ec337c55d14d5211c327ebbabdc0632437f7beb62745906515619e9b85452c1d",
+    "ios_executable_sha256": "e55d249ff1ca81d7c1d6d024313d0977de856a6f2a28c2cfc5c37b2ca5cef29b",
+    "limit": "Exact known private byte scan, not a general secret detector; debug local builds only"
+  },
+  "limits": [
+    "Simulator recordings are debug; no physical-device frame-rate/performance claim",
+    "Reduce Motion verified in widget scenarios; native settings not claimed",
+    "No hosted operation, new content publication, migration or paid embedding/validation provider call",
+    "Runtime entry guards reject stale/incorrect test targets"
+  ],
+  "kb": {
+    "tests": 26,
+    "result": "pass",
+    "snapshot_diff_reviewed": true,
+    "unexpected_paths_or_removals": false
+  }
+}

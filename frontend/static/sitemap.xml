@@ -5,4 +5,8 @@
   <url><loc>https://no-fluxo.crianex.com/disciplinas</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://no-fluxo.crianex.com/termos</loc><changefreq>yearly</changefreq><priority>0.4</priority></url>
   <url><loc>https://no-fluxo.crianex.com/privacidade</loc><changefreq>yearly</changefreq><priority>0.4</priority></url>
+  <url><loc>https://no-fluxo.crianex.com/estudos/privacidade</loc><changefreq>yearly</changefreq><priority>0.4</priority></url>
+  <url><loc>https://no-fluxo.crianex.com/estudos/suporte</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://no-fluxo.crianex.com/estudos/regras</loc><changefreq>monthly</changefreq><priority>0.4</priority></url>
+  <url><loc>https://no-fluxo.crianex.com/excluir-conta</loc><changefreq>yearly</changefreq><priority>0.4</priority></url>
 </urlset>

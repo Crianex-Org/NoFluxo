@@ -1,0 +1,157 @@
+
+> frontend@3.0.0 check
+> svelte-kit sync && svelte-check --tsconfig ./tsconfig.json
+
+Loading svelte-check in workspace: /Users/otaviomaya/.codex/worktrees/nofluxo-dos-estudos/2025-1-NoFluxoUNB/frontend
+Getting Svelte diagnostics...
+
+/Users/otaviomaya/.codex/worktrees/nofluxo-dos-estudos/2025-1-NoFluxoUNB/frontend/src/lib/components/fluxograma/modal/ManualStatusEditor.svelte:68:18
+Error: Property 'isManual' does not exist on type 'DadosFluxogramaUser'. (ts)
+		<h3 class="text-sm font-semibold text-foreground/90">Status da Disciplina</h3>
+		{#if userData?.isManual}
+			<button type="button" disabled={salvandoManual} onclick={removerManual} class="text-[11px] font-bold uppercase tracking-wider text-red-700 dark:text-red-400 transition-colors hover:text-red-800 dark:hover:text-red-300 disabled:opacity-50">
+
+/Users/otaviomaya/.codex/worktrees/nofluxo-dos-estudos/2025-1-NoFluxoUNB/frontend/src/lib/components/planejamento/MontadorGradeView.svelte:114:28
+Warn: This reference only captures the initial value of `limiteCreditos`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally (svelte)
+	 */
+	let limiteSessao = $state(limiteCreditos);
+	$effect(() => {
+
+/Users/otaviomaya/.codex/worktrees/nofluxo-dos-estudos/2025-1-NoFluxoUNB/frontend/src/lib/components/plano-formatura/SemestrePlanCard.svelte:113:38
+Error: Type 'TipoSemestre' is not assignable to type '"recomendado" | "estimado" | undefined'.
+  Type '"em_curso"' is not assignable to type '"recomendado" | "estimado" | undefined'. (ts)
+				{#if 'codigo' in item}
+					<MateriaPlanCard materia={item} tipoSemestre={semestre.tipo} bind:hoveredCode />
+				{:else}
+
+/Users/otaviomaya/.codex/worktrees/nofluxo-dos-estudos/2025-1-NoFluxoUNB/frontend/src/lib/components/ui/AnimatedSection.svelte:35:28
+Warn: This reference only captures the initial value of `animation`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally (svelte)
+
+	const config = flyConfigs[animation] || flyConfigs['slide-up'];
+</script>
+
+/Users/otaviomaya/.codex/worktrees/nofluxo-dos-estudos/2025-1-NoFluxoUNB/frontend/src/lib/components/upload/CourseSelectionModal.svelte:48:2
+Warn: Elements with the 'dialog' interactive role must have a tabindex value
+https://svelte.dev/e/a11y_interactive_supports_focus (svelte)
+	<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
+	<div
+		class="overlay"
+		role="dialog"
+		aria-modal="true"
+		aria-label="Selecionar curso"
+		transition:fade={{ duration: 200 }}
+		onkeydown={handleKeydown}
+	>
+		<div
+			class="modal"
+			use:clickOutside={{ onClickOutside: onclose }}
+			transition:fly={{ y: 30, duration: 250 }}
+		>
+			<!-- Header -->
+			<div class="border-b border-border px-6 py-4 flex items-start justify-between gap-4">
+				<div>
+					<h2 class="text-lg font-bold text-foreground">Selecionar Curso</h2>
+					<p class="mt-1 text-sm text-muted-foreground">
+						{courseError.message || 'Encontramos mais de um curso possível. Selecione o correto:'}
+					</p>
+				</div>
+				<button type="button" onclick={onclose} class="rounded-full p-1 text-muted-foreground hover:bg-foreground/10 hover:text-foreground transition-colors" aria-label="Fechar">
+					<X class="h-5 w-5" />
+				</button>
+			</div>
+
+			<div class="border-b border-border px-6 py-3">
+				<div class="relative">
+					<Search class="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+					<input
+						type="text"
+						bind:value={searchQuery}
+						placeholder="Pesquisar curso..."
+						class="w-full rounded-lg border border-border-strong bg-background py-2 pl-9 pr-4 text-sm text-foreground placeholder:text-muted-foreground transition-all focus:border-ring focus:outline-none focus:ring-1 focus:ring-ring dark:border-foreground/10 dark:bg-foreground/5 dark:focus:border-ring"
+					/>
+				</div>
+			</div>
+
+			<!-- Course List -->
+			<div class="max-h-64 overflow-y-auto px-6 py-4">
+				<div class="space-y-2">
+					{#if filteredCourses.length === 0}
+						<p class="text-center text-sm text-muted-foreground py-4">Nenhum curso encontrado.</p>
+					{/if}
+					{#each filteredCourses as curso}
+						{@const option = { nome_curso: curso.nome_curso, id_curso: curso.id_curso, matriz_curricular: curso.matriz_curricular }}
+						{@const optionKey = curso.id_curso != null ? String(curso.id_curso) : `${curso.nome_curso}|${curso.matriz_curricular ?? ''}`}
+						<label
+							class="course-option"
+							class:selected={selectedOptionKey === optionKey}
+						>
+							<input
+								type="radio"
+								name="course"
+								value={optionKey}
+								class="sr-only"
+								checked={selectedOptionKey === optionKey}
+								onchange={() => {
+									selectedOptionKey = optionKey;
+									selectedCourse = option;
+								}}
+							/>
+							<div
+								class="radio-dot"
+								class:active={selectedOptionKey === optionKey}
+							></div>
+							<span class="text-sm text-foreground/90">
+								{curso.nome_curso}{#if curso.turno}
+									<span class="text-muted-foreground"> ({curso.turno === 'NOTURNO' ? 'Noturno' : curso.turno === 'DIURNO' ? 'Diurno' : curso.turno})</span>
+								{/if}{#if curso.matriz_curricular}
+									<span class="text-muted-foreground"> — {curso.matriz_curricular}</span>
+								{/if}
+							</span>
+						</label>
+					{/each}
+				</div>
+			</div>
+
+			<!-- Footer -->
+			<div class="flex gap-3 border-t border-border px-6 py-4">
+				<button type="button" class="cancel-btn flex-1" onclick={onclose}>Cancelar</button>
+				<button
+					type="button"
+					class="confirm-btn"
+					disabled={!selectedCourse}
+					onclick={handleConfirm}
+				>
+					Confirmar
+				</button>
+			</div>
+		</div>
+	</div>
+{/if}
+
+/Users/otaviomaya/.codex/worktrees/nofluxo-dos-estudos/2025-1-NoFluxoUNB/frontend/src/routes/(protected)/upload-historico/+page.svelte:26:5
+Error: Type '{ nome_curso: string; id_curso: number; matriz_curricular: string; turno: string | null | undefined; }[]' is not assignable to type '{ nome_curso: string; id_curso?: number | undefined; matriz_curricular?: string | undefined; turno?: string | undefined; }[]'.
+  Type '{ nome_curso: string; id_curso: number; matriz_curricular: string; turno: string | null | undefined; }' is not assignable to type '{ nome_curso: string; id_curso?: number | undefined; matriz_curricular?: string | undefined; turno?: string | undefined; }'.
+    Types of property 'turno' are incompatible.
+      Type 'string | null | undefined' is not assignable to type 'string | undefined'.
+        Type 'null' is not assignable to type 'string | undefined'. (ts)
+					'Neste modo, você preencherá as disciplinas aprovadas clicando nelas no fluxograma. Para começar, selecione seu curso:',
+				cursos_disponiveis: courses.map((c) => ({
+					nome_curso: c.nomeCurso,
+
+/Users/otaviomaya/.codex/worktrees/nofluxo-dos-estudos/2025-1-NoFluxoUNB/frontend/src/routes/fluxogramas/+page.svelte:108:42
+Error: Property 'message' does not exist on type '{}'. (ts)
+		} catch (err) {
+		    error = err instanceof Error ? err.message : 'Erro ao carregar cursos';
+		    console.error('FluxogramaService.getAllCursos error:', err);
+
+/Users/otaviomaya/.codex/worktrees/nofluxo-dos-estudos/2025-1-NoFluxoUNB/frontend/src/routes/privacidade/+page.svelte:83:2
+Warn: Unused CSS selector ".prose strong"
+https://svelte.dev/e/css_unused_selector (svelte)
+
+	.prose strong {
+		font-weight: 600;
+
+====================================
+svelte-check found 4 errors and 4 warnings in 8 files

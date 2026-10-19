@@ -30,6 +30,9 @@ export default defineConfig({
 			},
 			workbox: {
 				globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
+				// MathJax (2,3 MB) só serve à prévia de autoria do admin; fica fora do
+				// precache de todo visitante e é baixado sob demanda.
+				globIgnores: ['**/studies/**'],
 				navigateFallback: '/'
 			}
 		})

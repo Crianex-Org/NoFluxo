@@ -1,0 +1,43 @@
+{
+  "source": "iOS v19 full native test,67s; independent visual review accepted",
+  "screenshots": [
+    {
+      "file": "tree.png",
+      "bytes": 183209,
+      "sha256": "a31389cc6515d17f18f9bb1881f80b68d1022aa6b8ad4546598f92888c4d8ab1"
+    },
+    {
+      "file": "theory.png",
+      "bytes": 337012,
+      "sha256": "757ac0c6e4ba8d1d2231e20f042d97d46fb2b7fbedc622f1322473a4ca0bb9fc"
+    },
+    {
+      "file": "result.png",
+      "bytes": 280260,
+      "sha256": "a967f22504b7d746461c9d9785fb78a2afe896d08d87a45b40f1a63186d305f2"
+    },
+    {
+      "file": "dark.png",
+      "bytes": 358844,
+      "sha256": "9825f5d187257bf1d531a3424ab2792c045c324e92573dcec615b8a20615c9d1"
+    },
+    {
+      "file": "large-text.png",
+      "bytes": 253820,
+      "sha256": "e6404769524e29fb6f1b9c61ec738523b86974aeef8d93bb77873194751c84ae"
+    },
+    {
+      "file": "math-offline.png",
+      "bytes": 112291,
+      "sha256": "472d8c1485281cab02999451ae8fb984f5e707575f83ba124098d76261d994ea"
+    }
+  ],
+  "video": {
+    "tracked": false,
+    "source_path": "/private/tmp/nofluxo-study-vertical/native-evidence-v19/ios/flow.mp4",
+    "bytes": 8143662,
+    "sha256": "cc07a4cdcc07231bc9d4b71854c69381b3341d5e926a737f98df9d73b546e501",
+    "scope": "tree through progress; excludes later offline/account/diagnostic/review stages"
+  },
+  "phone_performance_claim": false
+}

@@ -40,6 +40,35 @@ A conciliação registra essas diferenças, sem promovê-las a implementação.
 Preços, captação, margens e participação societária ficam em anexo financeiro
 local protegido pelo Git, separado destes contratos compartilhados.
 
+## Proposta específica dos Estudos — 18/10/2026
+
+Por pedido explícito do mantenedor, o [guia de fluxos dos Estudos](nofluxo-dos-estudos/guia-fluxos/README.md)
+apresenta a proposta de matérias gratuitas para estudantes de universidades
+parceiras, começando pela UnB como parceria pretendida, e oferta paga fora de
+parceria ou piloto. Referências iniciais: R$ 5 por matéria e R$ 15 por concurso;
+duração, periodicidade e critérios de elegibilidade ainda serão definidos.
+
+A estratégia de expansão inclui apresentações em salas de Cálculo 1, explicando
+o apoio ao estudo no aplicativo e o planejamento acadêmico no site. Em outras
+universidades, pilotos gratuitos podem reunir estudantes e evidência de uso para
+negociar financiamento institucional que mantenha o acesso gratuito aos alunos.
+Condições de piloto e continuidade devem ser comunicadas desde o início.
+
+Propõe-se receber o histórico emitido pela universidade para conferir instituição
+e vínculo conforme a oferta e aproveitar seus dados na mesma conta do site.
+As duas finalidades são explicadas antes do envio, com revisão da extração pelo
+estudante. O importador acadêmico existente não comprova autenticidade documental
+ou matrícula ativa; a elegibilidade integrada ainda é proposta. Métricas para
+negociação são agregadas, sem compartilhar históricos individuais.
+
+Esta proposta é específica dos Estudos (DEC-STUDY-017/018): não declara cobrança
+ou elegibilidade implementada, parceria firmada, visitas realizadas ou adoção
+medida; preserva a gratuidade do planejamento acadêmico. Qualifica a orientação
+anterior de monetização exclusivamente institucional para permitir essa alternativa
+futura. Os valores acima foram fornecidos pelo mantenedor para a apresentação;
+dados financeiros internos, captação, margens e participação societária continuam
+no anexo privado. Alcance e sustentabilidade são objetivos, não resultados observados.
+
 ## Voz e exemplos
 
 | Situação | Comunicação adequada | Evitar |

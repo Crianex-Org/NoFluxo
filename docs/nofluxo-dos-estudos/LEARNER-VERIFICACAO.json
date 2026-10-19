@@ -1,0 +1,66 @@
+{
+  "environment": "local",
+  "project": "nofluxo-studies-local-20261012",
+  "db_port": 58422,
+  "auth_port": 58421,
+  "learner_port": 58430,
+  "provider_api_calls": 0,
+  "claude_validation": "pending",
+  "scheduler": {
+    "package": "ts-fsrs",
+    "version": "5.4.2",
+    "enable_fuzz": false,
+    "correct": "Good",
+    "incorrect": "Again"
+  },
+  "verified": {
+    "focused_learner_suite": {
+      "passed": 19,
+      "failed": 0,
+      "duration_seconds": 15.995
+    },
+    "canonical_study_suites": {
+      "passed": 95,
+      "failed": 0,
+      "suites": 7,
+      "duration_seconds": 24.208
+    },
+    "typescript": "passed",
+    "black_check": "passed",
+    "flake8": "passed",
+    "python_compile": "passed",
+    "setup_idempotent_reuse": "passed"
+  },
+  "source_sha256": {
+    "backend/src/services/studies/learner.ts": "93cf529243b19bb566655b849f7adfd2c1010b1e97c7e451d819f7d7ad7bb132",
+    "backend/src/services/studies/learner-router.ts": "887dbb848fd3e73d3f791126a13fc68ff572dae5a76dce080730315a65f7e10e",
+    "backend/src/studies-http.ts": "2e59f6f4003dbd1116a8668c58ae8330433187c630735f32559aaec398eb3b3f",
+    "backend/tests-ts/studies-learner.test.ts": "c999c3b9ba37365d11cf9fa21bed417ef87589f32c65b1eb310973ae2946b00f",
+    "supabase/migrations/202610120007_study_learner.sql": "ec3c40adbd9242817d559e56affd5515a3db2670bf6c6e8a137f94441424dd15",
+    "supabase/migrations/202610120009_study_learner_session_scope.sql": "5b006009269b8108ce3e57618116a36520e6cccd0e4200b29a33749002a51f23",
+    "scripts/studies/setup_learner.py": "963548580e745f47c93143504be07cf949f90ba15900a70c0c2f29ebddd8fec5"
+  },
+  "coverage": [
+    "local JWT HTTP verification and body impersonation rejection",
+    "public DTO answer leak guards",
+    "practice10 regardless accuracy, diagnostic10/8, mastered8last10 repeats",
+    "idempotent retry and concurrent one-slot acceptance",
+    "server order independent client timestamp",
+    "payload correction and topic split evidence invalidation preserving history",
+    "unchanged semantic payload mapping revision preserves learning",
+    "FSRS persisted JSON repeated scheduling and reset on stale mapping",
+    "distinct variable-length due review sessions",
+    "secondary assesses and teaches membership",
+    "immutable PostgreSQL ledger and owned fixed mistake feedback",
+    "theory read independent idempotent events",
+    "explicit local_review development subject gate",
+    "dynamic session evidence validity separate immutable ACK",
+    "Auth503 outage classification separate invalid credential401"
+  ],
+  "limits": [
+    "Test semantic fixtures use mock transport; no model/API validation performed.",
+    "No hosted deployment or production acceptance.",
+    "Learner event immutable retention/reset account deletion policy remains future contract.",
+    "Backend offline protocol verified; Flutter persistence and simulator proof owned by milestone3."
+  ]
+}

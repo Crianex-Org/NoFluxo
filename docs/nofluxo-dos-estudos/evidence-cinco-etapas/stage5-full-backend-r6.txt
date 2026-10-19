@@ -1,0 +1,10 @@
+
+> backend@3.0.0 test:studies
+> jest --testPathPatterns='studies-.*\.test\.ts$' --runInBand
+
+
+Test Suites: 19 passed, 19 total
+Tests:       195 passed, 195 total
+Snapshots:   0 total
+Time:        106.863 s
+Ran all test suites matching studies-.*\.test\.ts$.

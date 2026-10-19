@@ -1,0 +1,1305 @@
+{
+  "schema_version": 1,
+  "queries": [
+    {
+      "id": "derivatives-topic-01",
+      "family_key": "derivatives-name",
+      "split": "dev",
+      "stratum": "alias",
+      "search_kind": "topic",
+      "query": "Regra de Leibniz para a primeira derivada de um produto",
+      "expected_doc_ids": [
+        "topic:regra-produto"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "calculo1"
+      ],
+      "rationale": "Alias histórico delimitado à primeira derivada, não à fórmula de ordem n."
+    },
+    {
+      "id": "derivatives-topic-02",
+      "family_key": "derivatives-name",
+      "split": "dev",
+      "stratum": "alias",
+      "search_kind": "topic",
+      "query": "Derivada de uma multiplicação de funções",
+      "expected_doc_ids": [
+        "topic:regra-produto"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "calculo1"
+      ],
+      "rationale": "Nome informal da operação que o contrato do tópico ensina."
+    },
+    {
+      "id": "derivatives-topic-03",
+      "family_key": "derivatives-name",
+      "split": "dev",
+      "stratum": "alias",
+      "search_kind": "topic",
+      "query": "Em qual tópico está a regra do produto?",
+      "expected_doc_ids": [
+        "topic:regra-produto"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "calculo1"
+      ],
+      "rationale": "Navegação direta por nome canônico."
+    },
+    {
+      "id": "derivatives-topic-04",
+      "family_key": "derivatives-name",
+      "split": "dev",
+      "stratum": "alias",
+      "search_kind": "topic",
+      "query": "diferenciação de produtos",
+      "expected_doc_ids": [
+        "topic:regra-produto"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "calculo1"
+      ],
+      "rationale": "Alias curto sem repetição de um enunciado de exercício."
+    },
+    {
+      "id": "derivatives-topic-05",
+      "family_key": "derivatives-structure",
+      "split": "dev",
+      "stratum": "paraphrase",
+      "search_kind": "topic",
+      "query": "Quero aprender a derivar duas funções multiplicadas sem multiplicar as duas derivadas",
+      "expected_doc_ids": [
+        "topic:regra-produto"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "calculo1"
+      ],
+      "rationale": "A intenção é a estrutura correta da regra do produto."
+    },
+    {
+      "id": "derivatives-topic-06",
+      "family_key": "derivatives-geometry",
+      "split": "dev",
+      "stratum": "scope",
+      "search_kind": "topic",
+      "query": "Assunto para calcular a mudança da área quando os dois lados de um retângulo estão variando",
+      "expected_doc_ids": [
+        "topic:regra-produto"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "calculo1"
+      ],
+      "rationale": "Aplicação de produto de grandezas dependentes de uma variável."
+    },
+    {
+      "id": "derivatives-topic-07",
+      "family_key": "derivatives-three-factors",
+      "split": "test",
+      "stratum": "scope",
+      "search_kind": "topic",
+      "query": "Como organizar a derivação quando há três funções multiplicando umas às outras?",
+      "expected_doc_ids": [
+        "topic:regra-produto"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "calculo1"
+      ],
+      "rationale": "Extensão a três fatores está explicitamente incluída."
+    },
+    {
+      "id": "derivatives-topic-08",
+      "family_key": "derivatives-calculus-navigation",
+      "split": "dev",
+      "stratum": "ambiguity",
+      "search_kind": "topic",
+      "query": "Estou entre estudar aproximação pela esquerda e pela direita ou derivar multiplicações; quais tópicos daqui atendem essas duas tarefas?",
+      "expected_doc_ids": [
+        "topic:limites-laterais-funcoes-reais",
+        "topic:regra-produto"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "calculo1"
+      ],
+      "rationale": "Duas intenções expressas: aceitar ambos os tópicos presentes, não forçar um único resultado."
+    },
+    {
+      "id": "derivatives-topic-09",
+      "family_key": "derivatives-hypotheses",
+      "split": "test",
+      "stratum": "formula_conditions",
+      "search_kind": "topic",
+      "query": "Qual tópico examina quando a multiplicação de funções é diferenciável em um ponto?",
+      "expected_doc_ids": [
+        "topic:regra-produto"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "calculo1"
+      ],
+      "rationale": "O contrato inclui hipóteses pontuais e contraexemplos."
+    },
+    {
+      "id": "derivatives-topic-10",
+      "family_key": "derivatives-hypotheses",
+      "split": "test",
+      "stratum": "paraphrase",
+      "search_kind": "topic",
+      "query": "A continuidade das parcelas que multiplico basta para eu derivar o resultado? Quero estudar essa dúvida.",
+      "expected_doc_ids": [
+        "topic:regra-produto"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "calculo1"
+      ],
+      "rationale": "Dúvida sobre continuidade versus diferenciabilidade dos fatores."
+    },
+    {
+      "id": "derivatives-topic-11",
+      "family_key": "derivatives-exponential",
+      "split": "dev",
+      "stratum": "formula_conditions",
+      "search_kind": "topic",
+      "query": "Preciso estudar \\(x^2e^x\\) e repetir a derivação uma segunda vez",
+      "expected_doc_ids": [
+        "topic:regra-produto"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "calculo1"
+      ],
+      "rationale": "Segunda derivada de produtos elementares está no escopo; não é ordem n geral."
+    },
+    {
+      "id": "derivatives-topic-12",
+      "family_key": "derivatives-constants",
+      "split": "test",
+      "stratum": "paraphrase",
+      "search_kind": "topic",
+      "query": "Derivar um múltiplo constante mantendo seu coeficiente pertence a qual conteúdo deste banco?",
+      "expected_doc_ids": [
+        "topic:regra-produto"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "calculo1"
+      ],
+      "rationale": "O corpus contém essa ligação entre produto e múltiplo constante."
+    },
+    {
+      "id": "derivatives-topic-13",
+      "family_key": "derivatives-calculus-navigation",
+      "split": "dev",
+      "stratum": "scope",
+      "search_kind": "topic",
+      "query": "Mostre os conteúdos deste Cálculo 1 para limites laterais e para regra de multiplicação na derivada",
+      "expected_doc_ids": [
+        "topic:limites-laterais-funcoes-reais",
+        "topic:regra-produto"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "calculo1"
+      ],
+      "rationale": "Enumera dois conteúdos de Cálculo 1 presentes; ambos são aceitáveis."
+    },
+    {
+      "id": "derivatives-topic-14",
+      "family_key": "derivatives-excluded-scope",
+      "split": "test",
+      "stratum": "scope",
+      "search_kind": "topic",
+      "query": "Quero especificamente aprender a regra do quociente para derivar divisões",
+      "expected_doc_ids": [],
+      "forbidden_doc_ids": [
+        "topic:regra-produto"
+      ],
+      "subject_keys": [
+        "calculo1"
+      ],
+      "rationale": "Não existe tópico de quociente neste corpus; o produto o exclui expressamente."
+    },
+    {
+      "id": "derivatives-topic-15",
+      "family_key": "derivatives-excluded-scope",
+      "split": "test",
+      "stratum": "ambiguity",
+      "search_kind": "topic",
+      "query": "Produto escalar de campos vetoriais, com gradiente e derivadas parciais",
+      "expected_doc_ids": [],
+      "forbidden_doc_ids": [
+        "topic:regra-produto"
+      ],
+      "subject_keys": [
+        "calculo1"
+      ],
+      "rationale": "A palavra produto não autoriza mapear conteúdo multivariável ao contrato univariável."
+    },
+    {
+      "id": "derivatives-topic-16",
+      "family_key": "derivatives-excluded-scope",
+      "split": "test",
+      "stratum": "formula_conditions",
+      "search_kind": "topic",
+      "query": "Fórmula geral de Leibniz para derivada de ordem n com coeficientes binomiais",
+      "expected_doc_ids": [],
+      "forbidden_doc_ids": [
+        "topic:regra-produto"
+      ],
+      "subject_keys": [
+        "calculo1"
+      ],
+      "rationale": "A regra geral de ordem n está explicitamente excluída, mesmo que o alias Leibniz coincida."
+    },
+    {
+      "id": "derivatives-theory-01",
+      "family_key": "derivatives-name",
+      "split": "dev",
+      "stratum": "alias",
+      "search_kind": "theory",
+      "query": "Aula de regra do produto",
+      "expected_doc_ids": [
+        "theory:regra-produto"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "calculo1"
+      ],
+      "rationale": "Referência curta à seção teórica publicada."
+    },
+    {
+      "id": "derivatives-theory-02",
+      "family_key": "derivatives-structure",
+      "split": "dev",
+      "stratum": "paraphrase",
+      "search_kind": "theory",
+      "query": "Explique por que cada fator de uma multiplicação contribui separadamente para a taxa de mudança",
+      "expected_doc_ids": [
+        "theory:regra-produto"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "calculo1"
+      ],
+      "rationale": "A teoria apresenta interpretação das contribuições."
+    },
+    {
+      "id": "derivatives-theory-03",
+      "family_key": "derivatives-structure",
+      "split": "dev",
+      "stratum": "formula_conditions",
+      "search_kind": "theory",
+      "query": "Demonstração da derivada de um produto usando quociente de incrementos e continuidade",
+      "expected_doc_ids": [
+        "theory:regra-produto"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "calculo1"
+      ],
+      "rationale": "Há demonstração pontual por soma e subtração de termo intermediário."
+    },
+    {
+      "id": "derivatives-theory-04",
+      "family_key": "derivatives-structure",
+      "split": "dev",
+      "stratum": "paraphrase",
+      "search_kind": "theory",
+      "query": "Preciso de um roteiro para escolher os fatores, derivar cada um e conferir a soma antes de simplificar",
+      "expected_doc_ids": [
+        "theory:regra-produto"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "calculo1"
+      ],
+      "rationale": "A seção ensina o procedimento e a conferência."
+    },
+    {
+      "id": "derivatives-theory-05",
+      "family_key": "derivatives-mistakes",
+      "split": "test",
+      "stratum": "paraphrase",
+      "search_kind": "theory",
+      "query": "Texto que explique meu erro de multiplicar as derivadas quando a função original é uma multiplicação",
+      "expected_doc_ids": [
+        "theory:regra-produto"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "calculo1"
+      ],
+      "rationale": "O material contrasta a regra válida com esse erro."
+    },
+    {
+      "id": "derivatives-theory-06",
+      "family_key": "derivatives-constants",
+      "split": "test",
+      "stratum": "formula_conditions",
+      "search_kind": "theory",
+      "query": "Por que a regra do produto continua funcionando quando um dos fatores é constante?",
+      "expected_doc_ids": [
+        "theory:regra-produto"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "calculo1"
+      ],
+      "rationale": "A fórmula e o tratamento dos fatores permitem explicar o múltiplo constante."
+    },
+    {
+      "id": "derivatives-theory-07",
+      "family_key": "derivatives-hypotheses",
+      "split": "test",
+      "stratum": "ambiguity",
+      "search_kind": "theory",
+      "query": "Material sobre fatores com quina cujo produto fica suave no zero",
+      "expected_doc_ids": [
+        "theory:regra-produto"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "calculo1"
+      ],
+      "rationale": "O exemplo de valores absolutos mostra que hipóteses suficientes não são necessárias."
+    },
+    {
+      "id": "derivatives-theory-08",
+      "family_key": "derivatives-hypotheses",
+      "split": "test",
+      "stratum": "formula_conditions",
+      "search_kind": "theory",
+      "query": "Leitura sobre por que continuidade dos fatores não garante derivada do produto",
+      "expected_doc_ids": [
+        "theory:regra-produto"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "calculo1"
+      ],
+      "rationale": "A seção de hipóteses discute explicitamente essa distinção."
+    },
+    {
+      "id": "derivatives-theory-09",
+      "family_key": "derivatives-exponential",
+      "split": "dev",
+      "stratum": "scope",
+      "search_kind": "theory",
+      "query": "Quero o desenvolvimento da segunda derivada de uma multiplicação, incluindo o termo misto que aparece duas vezes",
+      "expected_doc_ids": [
+        "theory:regra-produto"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "calculo1"
+      ],
+      "rationale": "A teoria inclui aplicação repetida da regra e o termo 2u'v'."
+    },
+    {
+      "id": "derivatives-theory-10",
+      "family_key": "derivatives-trigonometric",
+      "split": "test",
+      "stratum": "scope",
+      "search_kind": "theory",
+      "query": "Passo a passo para derivar potência de x multiplicada por seno, cuidando de radianos",
+      "expected_doc_ids": [
+        "theory:regra-produto"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "calculo1"
+      ],
+      "rationale": "Um exemplo elementar e a convenção angular atendem à intenção."
+    },
+    {
+      "id": "derivatives-theory-11",
+      "family_key": "derivatives-point-data",
+      "split": "dev",
+      "stratum": "paraphrase",
+      "search_kind": "theory",
+      "query": "Como calcular a derivada do produto quando só conheço os valores dos fatores e das derivadas num ponto?",
+      "expected_doc_ids": [
+        "theory:regra-produto"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "calculo1"
+      ],
+      "rationale": "Há exemplo sem fórmulas completas das funções."
+    },
+    {
+      "id": "derivatives-theory-12",
+      "family_key": "derivatives-three-factors",
+      "split": "test",
+      "stratum": "formula_conditions",
+      "search_kind": "theory",
+      "query": "Explicação de como agrupar uma multiplicação tripla para chegar às três contribuições da derivada",
+      "expected_doc_ids": [
+        "theory:regra-produto"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "calculo1"
+      ],
+      "rationale": "A extensão por agrupamento aparece na seção."
+    },
+    {
+      "id": "derivatives-theory-13",
+      "family_key": "derivatives-logarithm",
+      "split": "dev",
+      "stratum": "scope",
+      "search_kind": "theory",
+      "query": "Leitura que conecte produto por logaritmo e o cuidado de não incluir zero no domínio",
+      "expected_doc_ids": [
+        "theory:regra-produto"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "calculo1"
+      ],
+      "rationale": "A teoria usa x ln x e explicita x>0."
+    },
+    {
+      "id": "derivatives-theory-14",
+      "family_key": "derivatives-excluded-scope",
+      "split": "test",
+      "stratum": "scope",
+      "search_kind": "theory",
+      "query": "Demonstração completa da regra de Leibniz para qualquer ordem inteira n",
+      "expected_doc_ids": [],
+      "forbidden_doc_ids": [
+        "theory:regra-produto"
+      ],
+      "subject_keys": [
+        "calculo1"
+      ],
+      "rationale": "A teoria só estende a três fatores e à segunda derivada; não ensina a fórmula geral."
+    },
+    {
+      "id": "derivatives-theory-15",
+      "family_key": "derivatives-calculus-navigation",
+      "split": "dev",
+      "stratum": "ambiguity",
+      "search_kind": "theory",
+      "query": "Quero as explicações disponíveis tanto para limites de um lado quanto para derivar produtos",
+      "expected_doc_ids": [
+        "theory:limites-laterais-funcoes-reais",
+        "theory:regra-produto"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "calculo1"
+      ],
+      "rationale": "A solicitação abrange duas seções presentes; ambas devem ser aceitas."
+    },
+    {
+      "id": "derivatives-theory-16",
+      "family_key": "derivatives-excluded-scope",
+      "split": "test",
+      "stratum": "scope",
+      "search_kind": "theory",
+      "query": "Na coleção CGU infraestrutura, procure uma aula sobre a derivada de produtos",
+      "expected_doc_ids": [],
+      "forbidden_doc_ids": [
+        "theory:regra-produto"
+      ],
+      "subject_keys": [
+        "cgu-infra"
+      ],
+      "rationale": "O filtro de assunto exclui a teoria de Cálculo 1, mesmo com correspondência textual."
+    },
+    {
+      "id": "derivatives-question-01",
+      "family_key": "derivatives-structure",
+      "split": "dev",
+      "stratum": "paraphrase",
+      "search_kind": "question",
+      "query": "Exercício de múltipla escolha para selecionar a estrutura certa da derivada de dois fatores",
+      "expected_doc_ids": [
+        "question:regra-produto:regra-produto-q01"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "calculo1"
+      ],
+      "rationale": "Pede reconhecimento da fórmula, atendido pelo item 01."
+    },
+    {
+      "id": "derivatives-question-02",
+      "family_key": "derivatives-structure",
+      "split": "dev",
+      "stratum": "formula_conditions",
+      "search_kind": "question",
+      "query": "Quero comparar fórmulas para a primeira derivada de u vezes v com ambos diferenciáveis",
+      "expected_doc_ids": [
+        "question:regra-produto:regra-produto-q01"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "calculo1"
+      ],
+      "rationale": "Seleção de expressão geral, sem situação numérica."
+    },
+    {
+      "id": "derivatives-question-03",
+      "family_key": "derivatives-point-data",
+      "split": "dev",
+      "stratum": "paraphrase",
+      "search_kind": "question",
+      "query": "Um problema que já forneça quatro valores no mesmo ponto, com sinais negativos, para eu calcular a derivada da multiplicação",
+      "expected_doc_ids": [
+        "question:regra-produto:regra-produto-q02"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "calculo1"
+      ],
+      "rationale": "O item 02 fornece todos os dados e exige controlar sinais."
+    },
+    {
+      "id": "derivatives-question-04",
+      "family_key": "derivatives-point-data",
+      "split": "dev",
+      "stratum": "scope",
+      "search_kind": "question",
+      "query": "Praticar o cálculo da taxa de um produto usando dados numéricos dados, sem descobrir a fórmula das funções",
+      "expected_doc_ids": [
+        "question:regra-produto:regra-produto-q02",
+        "question:regra-produto:regra-produto-q10"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "calculo1"
+      ],
+      "rationale": "Aceita tanto o produto abstrato com quatro dados quanto a taxa da área com dados dos lados; ambas calculam diretamente a taxa do produto."
+    },
+    {
+      "id": "derivatives-question-05",
+      "family_key": "derivatives-polynomial",
+      "split": "dev",
+      "stratum": "scope",
+      "search_kind": "question",
+      "query": "Derivar e simplificar uma multiplicação entre um polinômio quadrático e outro cúbico",
+      "expected_doc_ids": [
+        "question:regra-produto:regra-produto-q03"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "calculo1"
+      ],
+      "rationale": "O item 03 é exatamente esse tipo de tarefa, sem copiar seus coeficientes."
+    },
+    {
+      "id": "derivatives-question-06",
+      "family_key": "derivatives-polynomial",
+      "split": "dev",
+      "stratum": "paraphrase",
+      "search_kind": "question",
+      "query": "Questão em que eu possa conferir o resultado expandindo um produto de polinômios antes de derivar",
+      "expected_doc_ids": [
+        "question:regra-produto:regra-produto-q03",
+        "question:regra-produto:regra-produto-q16",
+        "question:regra-produto:regra-produto-q18"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "calculo1"
+      ],
+      "rationale": "A tarefa aceita produtos polinomiais concretos com expansão útil: quadrático-cúbico, três lineares e cúbico-afim; não restringir a um único item."
+    },
+    {
+      "id": "derivatives-question-07",
+      "family_key": "derivatives-trigonometric",
+      "split": "test",
+      "stratum": "formula_conditions",
+      "search_kind": "question",
+      "query": "Julgar uma igualdade de primeira derivada para um fator linear multiplicado pelo seno",
+      "expected_doc_ids": [
+        "question:regra-produto:regra-produto-q04"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "calculo1"
+      ],
+      "rationale": "O item CE 04 testa essa igualdade."
+    },
+    {
+      "id": "derivatives-question-08",
+      "family_key": "derivatives-trigonometric",
+      "split": "test",
+      "stratum": "paraphrase",
+      "search_kind": "question",
+      "query": "Uma afirmação certo ou errado de derivação que conserve o seno numa parcela e derive o seno na outra",
+      "expected_doc_ids": [
+        "question:regra-produto:regra-produto-q04"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "calculo1"
+      ],
+      "rationale": "Especifica a estrutura da afirmação trigonométrica, sem entregar o gabarito."
+    },
+    {
+      "id": "derivatives-question-09",
+      "family_key": "derivatives-mistakes",
+      "split": "test",
+      "stratum": "ambiguity",
+      "search_kind": "question",
+      "query": "Questão para julgar a tese de que a derivada de uma multiplicação é obtida multiplicando as derivadas",
+      "expected_doc_ids": [
+        "question:regra-produto:regra-produto-q05"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "calculo1"
+      ],
+      "rationale": "A tese falsa é o objeto do item 05; não é pedido para selecionar a fórmula válida."
+    },
+    {
+      "id": "derivatives-question-10",
+      "family_key": "derivatives-mistakes",
+      "split": "test",
+      "stratum": "paraphrase",
+      "search_kind": "question",
+      "query": "Quero uma proposição geral errada sobre produtos que eu possa refutar com duas funções lineares",
+      "expected_doc_ids": [
+        "question:regra-produto:regra-produto-q05"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "calculo1"
+      ],
+      "rationale": "O item 05 é refutável por u=v=x; a query descreve o método de crítica."
+    },
+    {
+      "id": "derivatives-question-11",
+      "family_key": "derivatives-three-factors",
+      "split": "test",
+      "stratum": "formula_conditions",
+      "search_kind": "question",
+      "query": "Exercício para escolher uma fórmula geral com a contribuição de cada um de três fatores diferenciáveis",
+      "expected_doc_ids": [
+        "question:regra-produto:regra-produto-q06"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "calculo1"
+      ],
+      "rationale": "O item 06 é de reconhecimento de fórmula para três funções abstratas."
+    },
+    {
+      "id": "derivatives-question-12",
+      "family_key": "derivatives-three-factors",
+      "split": "test",
+      "stratum": "paraphrase",
+      "search_kind": "question",
+      "query": "Tenho dificuldade em contar parcelas: busque alternativas para a primeira derivada de uma multiplicação tripla",
+      "expected_doc_ids": [
+        "question:regra-produto:regra-produto-q06"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "calculo1"
+      ],
+      "rationale": "A contagem de contribuições é central ao item 06."
+    },
+    {
+      "id": "derivatives-question-13",
+      "family_key": "derivatives-exponential",
+      "split": "dev",
+      "stratum": "scope",
+      "search_kind": "question",
+      "query": "Questão de primeira derivada de fator linear vezes exponencial, seguida de avaliação num ponto",
+      "expected_doc_ids": [
+        "question:regra-produto:regra-produto-q07"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "calculo1"
+      ],
+      "rationale": "O item 07 pede valor pontual após diferenciar esse produto."
+    },
+    {
+      "id": "derivatives-question-14",
+      "family_key": "derivatives-exponential",
+      "split": "dev",
+      "stratum": "paraphrase",
+      "search_kind": "question",
+      "query": "Treinar quando substituir o valor de x depois de derivar uma multiplicação com e elevado a x",
+      "expected_doc_ids": [
+        "question:regra-produto:regra-produto-q07"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "calculo1"
+      ],
+      "rationale": "Intenção pontual distingue este item do de segunda derivada."
+    },
+    {
+      "id": "derivatives-question-15",
+      "family_key": "derivatives-hypotheses",
+      "split": "test",
+      "stratum": "formula_conditions",
+      "search_kind": "question",
+      "query": "Proposição para decidir se fatores contínuos já tornam o produto diferenciável",
+      "expected_doc_ids": [
+        "question:regra-produto:regra-produto-q08"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "calculo1"
+      ],
+      "rationale": "O item 08 afirma essa suficiência e exige avaliá-la."
+    },
+    {
+      "id": "derivatives-question-16",
+      "family_key": "derivatives-hypotheses",
+      "split": "test",
+      "stratum": "paraphrase",
+      "search_kind": "question",
+      "query": "Preciso testar a diferença entre estar sem salto e ter derivada numa multiplicação de funções",
+      "expected_doc_ids": [
+        "question:regra-produto:regra-produto-q08"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "calculo1"
+      ],
+      "rationale": "Paráfrase informal de continuidade versus diferenciabilidade."
+    },
+    {
+      "id": "derivatives-question-17",
+      "family_key": "derivatives-hypotheses",
+      "split": "test",
+      "stratum": "ambiguity",
+      "search_kind": "question",
+      "query": "Questão em que duas funções sem derivada num ponto têm produto com derivada nesse mesmo ponto",
+      "expected_doc_ids": [
+        "question:regra-produto:regra-produto-q09"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "calculo1"
+      ],
+      "rationale": "Esse contraexemplo à necessidade é o objeto do item 09."
+    },
+    {
+      "id": "derivatives-question-18",
+      "family_key": "derivatives-hypotheses",
+      "split": "test",
+      "stratum": "formula_conditions",
+      "search_kind": "question",
+      "query": "Julgar o caso de dois fatores de valor absoluto multiplicados em zero",
+      "expected_doc_ids": [
+        "question:regra-produto:regra-produto-q09"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "calculo1"
+      ],
+      "rationale": "O item 09 explora precisamente o cancelamento da quina no produto."
+    },
+    {
+      "id": "derivatives-question-19",
+      "family_key": "derivatives-geometry",
+      "split": "dev",
+      "stratum": "scope",
+      "search_kind": "question",
+      "query": "Exercício de crescimento da área de um retângulo com comprimento e largura mudando ao mesmo tempo",
+      "expected_doc_ids": [
+        "question:regra-produto:regra-produto-q10"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "calculo1"
+      ],
+      "rationale": "O item 10 é a aplicação geométrica de taxa com dois fatores."
+    },
+    {
+      "id": "derivatives-question-20",
+      "family_key": "derivatives-geometry",
+      "split": "dev",
+      "stratum": "paraphrase",
+      "search_kind": "question",
+      "query": "Quero praticar uma taxa de variação de área usando velocidades dos lados e checando a unidade final",
+      "expected_doc_ids": [
+        "question:regra-produto:regra-produto-q10"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "calculo1"
+      ],
+      "rationale": "Tarefa de interpretação física com unidade m²/s."
+    },
+    {
+      "id": "derivatives-question-21",
+      "family_key": "derivatives-inverse-data",
+      "split": "test",
+      "stratum": "paraphrase",
+      "search_kind": "question",
+      "query": "Um exercício que dê a taxa do produto e peça recuperar a derivada desconhecida de um fator",
+      "expected_doc_ids": [
+        "question:regra-produto:regra-produto-q11"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "calculo1"
+      ],
+      "rationale": "O item 11 resolve a regra como equação inversa."
+    },
+    {
+      "id": "derivatives-question-22",
+      "family_key": "derivatives-inverse-data",
+      "split": "test",
+      "stratum": "scope",
+      "search_kind": "question",
+      "query": "Dados pontuais incompletos: calcular a velocidade de um fator sabendo os demais valores e a velocidade total",
+      "expected_doc_ids": [
+        "question:regra-produto:regra-produto-q11"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "calculo1"
+      ],
+      "rationale": "Não pede a derivada do produto, já fornecida; distingue o item 11 do 02."
+    },
+    {
+      "id": "derivatives-question-23",
+      "family_key": "derivatives-geometry",
+      "split": "dev",
+      "stratum": "scope",
+      "search_kind": "question",
+      "query": "Problema de reta tangente para uma potência quadrática multiplicada pelo cosseno",
+      "expected_doc_ids": [
+        "question:regra-produto:regra-produto-q12"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "calculo1"
+      ],
+      "rationale": "O item 12 pede uma equação geométrica, não só a fórmula da derivada."
+    },
+    {
+      "id": "derivatives-question-24",
+      "family_key": "derivatives-geometry",
+      "split": "dev",
+      "stratum": "paraphrase",
+      "search_kind": "question",
+      "query": "Treinar encontrar a reta tangente na origem quando uma função é um produto trigonométrico com potência",
+      "expected_doc_ids": [
+        "question:regra-produto:regra-produto-q12"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "calculo1"
+      ],
+      "rationale": "A origem e a reta tangente delimitam a tarefa do item 12."
+    },
+    {
+      "id": "derivatives-question-25",
+      "family_key": "derivatives-point-data",
+      "split": "dev",
+      "stratum": "formula_conditions",
+      "search_kind": "question",
+      "query": "Afirmação para analisar a derivada da multiplicação quando ambos os fatores se anulam no ponto",
+      "expected_doc_ids": [
+        "question:regra-produto:regra-produto-q13"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "calculo1"
+      ],
+      "rationale": "O item 13 avalia uma conclusão sem valores explícitos das derivadas."
+    },
+    {
+      "id": "derivatives-question-26",
+      "family_key": "derivatives-point-data",
+      "split": "dev",
+      "stratum": "paraphrase",
+      "search_kind": "question",
+      "query": "Exercício conceitual com dois zeros dos fatores, mas derivadas dos fatores que podem ser diferentes de zero",
+      "expected_doc_ids": [
+        "question:regra-produto:regra-produto-q13"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "calculo1"
+      ],
+      "rationale": "Distingue o caso de zeros simultâneos de um cálculo tabelado comum."
+    },
+    {
+      "id": "derivatives-question-27",
+      "family_key": "derivatives-logarithm",
+      "split": "dev",
+      "stratum": "scope",
+      "search_kind": "question",
+      "query": "Praticar primeira derivada de um produto que combine fator linear e logaritmo natural",
+      "expected_doc_ids": [
+        "question:regra-produto:regra-produto-q14"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "calculo1"
+      ],
+      "rationale": "O item 14 é dedicado à combinação x ln x."
+    },
+    {
+      "id": "derivatives-question-28",
+      "family_key": "derivatives-logarithm",
+      "split": "dev",
+      "stratum": "formula_conditions",
+      "search_kind": "question",
+      "query": "Uma questão com alternativas sobre derivação de produto por logaritmo, restrita a entradas positivas",
+      "expected_doc_ids": [
+        "question:regra-produto:regra-produto-q14"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "calculo1"
+      ],
+      "rationale": "O domínio positivo faz parte do enunciado do item 14."
+    },
+    {
+      "id": "derivatives-question-29",
+      "family_key": "derivatives-trigonometric",
+      "split": "test",
+      "stratum": "paraphrase",
+      "search_kind": "question",
+      "query": "Calcular um valor pontual da derivada do produto de seno por cosseno",
+      "expected_doc_ids": [
+        "question:regra-produto:regra-produto-q15"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "calculo1"
+      ],
+      "rationale": "O item 15 pede um valor, ao contrário da afirmação geral do item 04."
+    },
+    {
+      "id": "derivatives-question-30",
+      "family_key": "derivatives-trigonometric",
+      "split": "test",
+      "stratum": "formula_conditions",
+      "search_kind": "question",
+      "query": "Questão de derivação trigonométrica que force cuidar do sinal negativo da derivada do cosseno",
+      "expected_doc_ids": [
+        "question:regra-produto:regra-produto-q15"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "calculo1"
+      ],
+      "rationale": "Esse sinal determina o cálculo no item 15; a tarefa solicitada é pontual."
+    },
+    {
+      "id": "derivatives-question-31",
+      "family_key": "derivatives-three-factors",
+      "split": "test",
+      "stratum": "scope",
+      "search_kind": "question",
+      "query": "Derivar e simplificar um produto de três expressões lineares em x",
+      "expected_doc_ids": [
+        "question:regra-produto:regra-produto-q16"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "calculo1"
+      ],
+      "rationale": "O item 16 é o cálculo concreto com três fatores lineares."
+    },
+    {
+      "id": "derivatives-question-32",
+      "family_key": "derivatives-three-factors",
+      "split": "test",
+      "stratum": "paraphrase",
+      "search_kind": "question",
+      "query": "Exercício algébrico de três fatores em que expandir antes serve para conferir a derivada",
+      "expected_doc_ids": [
+        "question:regra-produto:regra-produto-q16"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "calculo1"
+      ],
+      "rationale": "A tarefa concreta distingue o item 16 da fórmula abstrata do 06."
+    },
+    {
+      "id": "derivatives-question-33",
+      "family_key": "derivatives-constants",
+      "split": "test",
+      "stratum": "ambiguity",
+      "search_kind": "question",
+      "query": "Questão sobre por que a derivada zero do fator constante não zera a derivada do produto inteiro",
+      "expected_doc_ids": [
+        "question:regra-produto:regra-produto-q17"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "calculo1"
+      ],
+      "rationale": "O item 17 confronta diretamente essa interpretação incorreta."
+    },
+    {
+      "id": "derivatives-question-34",
+      "family_key": "derivatives-constants",
+      "split": "test",
+      "stratum": "paraphrase",
+      "search_kind": "question",
+      "query": "Preciso escolher a justificativa certa para manter um coeficiente constante ao derivar um monômio",
+      "expected_doc_ids": [
+        "question:regra-produto:regra-produto-q17"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "calculo1"
+      ],
+      "rationale": "Tarefa de justificativa de múltiplo constante presente no item 17."
+    },
+    {
+      "id": "derivatives-question-35",
+      "family_key": "derivatives-mistakes",
+      "split": "test",
+      "stratum": "paraphrase",
+      "search_kind": "question",
+      "query": "Um exercício que mostre uma resposta parcialmente derivada e peça o termo que ficou faltando",
+      "expected_doc_ids": [
+        "question:regra-produto:regra-produto-q18"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "calculo1"
+      ],
+      "rationale": "O item 18 apresenta explicitamente uma parcela omitida."
+    },
+    {
+      "id": "derivatives-question-36",
+      "family_key": "derivatives-mistakes",
+      "split": "test",
+      "stratum": "scope",
+      "search_kind": "question",
+      "query": "Corrigir o cálculo de uma potência cúbica vezes um fator afim quando só a potência foi derivada",
+      "expected_doc_ids": [
+        "question:regra-produto:regra-produto-q18"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "calculo1"
+      ],
+      "rationale": "O item 18 exige completar a contribuição do fator afim."
+    },
+    {
+      "id": "derivatives-question-37",
+      "family_key": "derivatives-exponential",
+      "split": "dev",
+      "stratum": "scope",
+      "search_kind": "question",
+      "query": "Questão de segunda derivada de uma potência quadrática vezes exponencial",
+      "expected_doc_ids": [
+        "question:regra-produto:regra-produto-q19"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "calculo1"
+      ],
+      "rationale": "O item 19 é o único com derivada de ordem dois no corpus."
+    },
+    {
+      "id": "derivatives-question-38",
+      "family_key": "derivatives-exponential",
+      "split": "dev",
+      "stratum": "paraphrase",
+      "search_kind": "question",
+      "query": "Treinar derivar duas vezes um produto e não perder a contribuição mista da exponencial com o polinômio",
+      "expected_doc_ids": [
+        "question:regra-produto:regra-produto-q19"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "calculo1"
+      ],
+      "rationale": "A dificuldade específica do item 19 é rastrear o termo misto."
+    },
+    {
+      "id": "derivatives-question-39",
+      "family_key": "derivatives-hypotheses",
+      "split": "test",
+      "stratum": "formula_conditions",
+      "search_kind": "question",
+      "query": "Uma afirmação para decidir se basta diferenciabilidade no ponto, sem exigência em todos os vizinhos",
+      "expected_doc_ids": [
+        "question:regra-produto:regra-produto-q20"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "calculo1"
+      ],
+      "rationale": "O item 20 diferencia hipótese pontual de hipótese em intervalo."
+    },
+    {
+      "id": "derivatives-question-40",
+      "family_key": "derivatives-hypotheses",
+      "split": "test",
+      "stratum": "paraphrase",
+      "search_kind": "question",
+      "query": "Julgar até onde precisam valer as hipóteses da regra do produto quando só calculo a derivada em a",
+      "expected_doc_ids": [
+        "question:regra-produto:regra-produto-q20"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "calculo1"
+      ],
+      "rationale": "O alcance local da hipótese é a intenção, não continuidade isolada."
+    },
+    {
+      "id": "derivatives-question-41",
+      "family_key": "derivatives-trigonometric",
+      "split": "test",
+      "stratum": "scope",
+      "search_kind": "question",
+      "query": "Exercícios de produtos envolvendo funções trigonométricas, incluindo cálculo e aplicação geométrica",
+      "expected_doc_ids": [
+        "question:regra-produto:regra-produto-q04",
+        "question:regra-produto:regra-produto-q12",
+        "question:regra-produto:regra-produto-q15"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "calculo1"
+      ],
+      "rationale": "Todos os três itens com seno/cosseno são aceitos, sem escolher artificialmente só um."
+    },
+    {
+      "id": "derivatives-question-42",
+      "family_key": "derivatives-point-data",
+      "split": "dev",
+      "stratum": "scope",
+      "search_kind": "question",
+      "query": "Questões que usem apenas dados dos fatores no ponto, em vez de fórmulas completas das funções",
+      "expected_doc_ids": [
+        "question:regra-produto:regra-produto-q02",
+        "question:regra-produto:regra-produto-q11",
+        "question:regra-produto:regra-produto-q13"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "calculo1"
+      ],
+      "rationale": "Dados pontuais diretos, inferência e zeros dos fatores atendem à intenção."
+    },
+    {
+      "id": "derivatives-question-43",
+      "family_key": "derivatives-mistakes",
+      "split": "test",
+      "stratum": "paraphrase",
+      "search_kind": "question",
+      "query": "Prática de diagnóstico de procedimento errado na derivação de uma multiplicação",
+      "expected_doc_ids": [
+        "question:regra-produto:regra-produto-q05",
+        "question:regra-produto:regra-produto-q17",
+        "question:regra-produto:regra-produto-q18"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "calculo1"
+      ],
+      "rationale": "A tese geral, a constante e a parcela omitida são os três procedimentos errados apresentados."
+    },
+    {
+      "id": "derivatives-question-44",
+      "family_key": "derivatives-three-factors",
+      "split": "test",
+      "stratum": "scope",
+      "search_kind": "question",
+      "query": "Quero praticar a primeira derivada de produtos de exatamente três fatores",
+      "expected_doc_ids": [
+        "question:regra-produto:regra-produto-q06",
+        "question:regra-produto:regra-produto-q16"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "calculo1"
+      ],
+      "rationale": "Aceita reconhecimento de fórmula e cálculo concreto para três fatores."
+    },
+    {
+      "id": "derivatives-question-45",
+      "family_key": "derivatives-hypotheses",
+      "split": "test",
+      "stratum": "scope",
+      "search_kind": "question",
+      "query": "Questões para comparar continuidade, diferenciabilidade e o alcance das hipóteses da regra do produto",
+      "expected_doc_ids": [
+        "question:regra-produto:regra-produto-q08",
+        "question:regra-produto:regra-produto-q09",
+        "question:regra-produto:regra-produto-q20"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "calculo1"
+      ],
+      "rationale": "As três questões são sobre hipóteses; não selecionar só o item mais semelhante por palavras."
+    },
+    {
+      "id": "derivatives-question-46",
+      "family_key": "derivatives-polynomial",
+      "split": "dev",
+      "stratum": "scope",
+      "search_kind": "question",
+      "query": "Exercícios de derivação de produtos exclusivamente polinomiais",
+      "expected_doc_ids": [
+        "question:regra-produto:regra-produto-q03",
+        "question:regra-produto:regra-produto-q16",
+        "question:regra-produto:regra-produto-q17",
+        "question:regra-produto:regra-produto-q18"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "calculo1"
+      ],
+      "rationale": "Inclui dois e três fatores, fator constante e correção de parcela; exclui os produtos transcendentais."
+    },
+    {
+      "id": "derivatives-question-47",
+      "family_key": "derivatives-exponential",
+      "split": "dev",
+      "stratum": "scope",
+      "search_kind": "question",
+      "query": "Praticar derivadas de produto entre polinômio e exponencial, de primeira ou segunda ordem",
+      "expected_doc_ids": [
+        "question:regra-produto:regra-produto-q07",
+        "question:regra-produto:regra-produto-q19"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "calculo1"
+      ],
+      "rationale": "Os dois itens exponenciais são elegíveis; a ordem é explicitamente aberta."
+    },
+    {
+      "id": "derivatives-question-48",
+      "family_key": "derivatives-geometry",
+      "split": "dev",
+      "stratum": "paraphrase",
+      "search_kind": "question",
+      "query": "Aplicações geométricas da derivada de um produto: taxas de área e equação da tangente",
+      "expected_doc_ids": [
+        "question:regra-produto:regra-produto-q10",
+        "question:regra-produto:regra-produto-q12"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "calculo1"
+      ],
+      "rationale": "Ambas as aplicações geométricas expressamente pedidas são relevantes."
+    }
+  ]
+}

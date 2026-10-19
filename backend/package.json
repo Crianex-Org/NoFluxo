@@ -20,7 +20,11 @@
     "lint": "eslint 'src/**/*.ts' 'tests-ts/**/*.ts'",
     "lint:fix": "eslint 'src/**/*.ts' 'tests-ts/**/*.ts' --fix",
     "type-check": "tsc --noEmit",
-    "export-schema": "tsx scripts/export_schema.ts"
+    "export-schema": "tsx scripts/export_schema.ts",
+    "studies:mcp": "tsx src/studies-mcp.ts",
+    "test:studies": "jest --testPathPatterns='studies-.*\\.test\\.ts$' --runInBand",
+    "studies:http": "tsx src/studies-http.ts",
+    "contas:reconciliar": "tsx scripts/reconciliar_exclusoes.ts"
   },
   "keywords": [
     "typescript",
@@ -32,6 +36,7 @@
   "author": "Squad 03",
   "license": "GPL-3.0-only",
   "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.1",
     "@openai/agents": "^0.13.5",
     "@supabase/supabase-js": "^2.118.0",
     "axios": "^1.10.0",
@@ -43,6 +48,8 @@
     "form-data": "^4.0.3",
     "helmet": "^7.1.0",
     "openai": "^6.48.0",
+    "pg": "^8.23.1",
+    "ts-fsrs": "5.4.2",
     "winston": "^3.19.0",
     "zod": "^4.6.7"
   },
@@ -55,6 +62,7 @@
     "@types/form-data": "^2.5.2",
     "@types/jest": "^30.0.0",
     "@types/node": "^20.10.0",
+    "@types/pg": "^8.23.1",
     "@typescript-eslint/eslint-plugin": "^6.13.1",
     "@typescript-eslint/parser": "^6.13.1",
     "eslint": "^8.54.0",

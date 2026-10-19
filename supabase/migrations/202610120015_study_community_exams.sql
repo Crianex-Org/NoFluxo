@@ -1,0 +1,20 @@
+BEGIN;
+CREATE TABLE study.comments(id uuid PRIMARY KEY,user_id uuid NOT NULL REFERENCES auth.users(id),subject_id uuid NOT NULL REFERENCES study.subjects(id),item_id uuid NOT NULL REFERENCES study.content_items(id),revision_id uuid NOT NULL REFERENCES study.content_revisions(id),parent_id uuid REFERENCES study.comments(id),body text NOT NULL CHECK(length(body) BETWEEN 1 AND 2000),spoiler boolean NOT NULL DEFAULT true,status text NOT NULL DEFAULT 'visible' CHECK(status IN('visible','hidden')),request_hash text NOT NULL,created_at timestamptz NOT NULL DEFAULT clock_timestamp());
+CREATE INDEX study_comments_thread ON study.comments(subject_id,item_id,created_at,id);
+CREATE INDEX study_comments_user_rate ON study.comments(user_id,created_at);
+CREATE TABLE study.comment_likes(comment_id uuid NOT NULL REFERENCES study.comments(id),user_id uuid NOT NULL REFERENCES auth.users(id),PRIMARY KEY(comment_id,user_id));
+CREATE TABLE study.comment_reports(comment_id uuid NOT NULL REFERENCES study.comments(id),user_id uuid NOT NULL REFERENCES auth.users(id),reason text NOT NULL CHECK(reason IN('spoiler','factual','abuse','spam','other')),created_at timestamptz NOT NULL DEFAULT clock_timestamp(),PRIMARY KEY(comment_id,user_id));
+CREATE TABLE study.comment_moderations(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),comment_id uuid NOT NULL REFERENCES study.comments(id),actor_id uuid NOT NULL REFERENCES auth.users(id),status text NOT NULL CHECK(status IN('visible','hidden')),created_at timestamptz NOT NULL DEFAULT clock_timestamp());
+CREATE TABLE study.exam_sessions(id uuid PRIMARY KEY,user_id uuid NOT NULL REFERENCES auth.users(id),subject_id uuid NOT NULL REFERENCES study.subjects(id),release_id uuid NOT NULL REFERENCES study.curriculum_releases(id),question_count integer NOT NULL CHECK(question_count BETWEEN 1 AND 100),created_at timestamptz NOT NULL DEFAULT clock_timestamp(),deadline timestamptz NOT NULL,finished_at timestamptz,request_hash text NOT NULL,preset text NOT NULL CHECK(preset='infra_training_v1'),CHECK(deadline>created_at));
+CREATE INDEX study_exam_user ON study.exam_sessions(user_id,created_at DESC);
+CREATE TABLE study.exam_slots(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),session_id uuid NOT NULL REFERENCES study.exam_sessions(id),item_id uuid NOT NULL REFERENCES study.content_items(id),revision_id uuid NOT NULL REFERENCES study.content_revisions(id),position integer NOT NULL,UNIQUE(session_id,position));
+CREATE TABLE study.exam_answers(event_id uuid PRIMARY KEY,user_id uuid NOT NULL REFERENCES auth.users(id),session_id uuid NOT NULL REFERENCES study.exam_sessions(id),slot_id uuid NOT NULL UNIQUE REFERENCES study.exam_slots(id),answer jsonb NOT NULL,correct boolean NOT NULL,request_hash text NOT NULL,accepted_at timestamptz NOT NULL DEFAULT clock_timestamp());
+CREATE INDEX study_exam_answers_session ON study.exam_answers(session_id);
+ALTER TABLE study.telemetry_devices ADD COLUMN retired_at timestamptz;
+ALTER TABLE study.telemetry_daily DROP CONSTRAINT telemetry_daily_section_check;
+ALTER TABLE study.telemetry_daily ADD CONSTRAINT telemetry_daily_section_check CHECK(section IN('auth','subjects','tree','theory','practice','diagnostic','general','review','progress','history','download','sync','settings','comments','simulado'));
+DO $$ DECLARE t text;BEGIN FOREACH t IN ARRAY ARRAY['comments','comment_likes','comment_reports','comment_moderations','exam_sessions','exam_slots','exam_answers'] LOOP EXECUTE format('ALTER TABLE study.%I ENABLE ROW LEVEL SECURITY',t);EXECUTE format('REVOKE ALL ON study.%I FROM PUBLIC,anon,authenticated',t);EXECUTE format('GRANT ALL ON study.%I TO service_role',t);END LOOP;END $$;
+-- Exam immutable answer/slot history; session finish and moderation are mutable controls.
+CREATE TRIGGER study_exam_answers_immutable BEFORE UPDATE OR DELETE ON study.exam_answers FOR EACH ROW EXECUTE FUNCTION study._deny_mutation();
+CREATE TRIGGER study_exam_slots_immutable BEFORE UPDATE OR DELETE ON study.exam_slots FOR EACH ROW EXECUTE FUNCTION study._deny_mutation();
+COMMIT;

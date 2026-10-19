@@ -1,7 +1,8 @@
 <script lang="ts">
+	import { authStore } from '$lib/stores/auth';
 	import { page } from '$app/stores';
 	import { ROUTES } from '$lib/config/routes';
-	import { LayoutDashboard, Ticket, Settings } from 'lucide-svelte';
+	import { LayoutDashboard, Ticket, Settings, BookOpen } from 'lucide-svelte';
 
 	const links = [
 		{ href: ROUTES.ADMIN_DASHBOARD, label: 'Dashboard', icon: LayoutDashboard },
@@ -20,6 +21,9 @@
 			<span>{l.label}</span>
 		</a>
 	{/each}
+	{#if $authStore.user?.adminRole === 'superadmin'}
+	<a href={ROUTES.ADMIN_ESTUDOS} class="admin-nav-link" class:active={active(ROUTES.ADMIN_ESTUDOS)}><BookOpen class="h-4 w-4"/><span>Estudos</span></a>
+	{/if}
 </nav>
 
 <style>

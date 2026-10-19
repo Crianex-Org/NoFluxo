@@ -1,0 +1,588 @@
+{
+  "schema_version": 1,
+  "dataset_key": "starter-estatistica-descritiva-v1",
+  "source_refs": [
+    {
+      "key": "center",
+      "title": "OpenStax — Introductory Statistics 2e: 2.5 Measures of the Center of the Data",
+      "url": "https://openstax.org/books/introductory-statistics-2e/pages/2-5-measures-of-the-center-of-the-data",
+      "locator": "Seção 2.5; referência conceitual. Exemplos e questões desta fixture são originais, sem reprodução de questões oficiais."
+    },
+    {
+      "key": "spread",
+      "title": "OpenStax — Introductory Statistics 2e: 2.7 Measures of the Spread of the Data",
+      "url": "https://openstax.org/books/introductory-statistics-2e/pages/2-7-measures-of-the-spread-of-the-data",
+      "locator": "Seção 2.7; variâncias populacional e amostral, desvio padrão e unidades."
+    },
+    {
+      "key": "edital-cgu",
+      "title": "Edital CGU nº 1, de 8 de outubro de 2026",
+      "url": "https://www.in.gov.br/web/dou/-/edital-cgu-n-1-de-8-de-outubro-de-2026-737675154",
+      "locator": "Item 15.2.4, Cargo 2, Estatística, Programação e Análise de Dados, 1.1; referência de escopo segundo contagem do edital registrada no projeto. Estas questões não são itens oficiais da banca."
+    }
+  ],
+  "topics": [
+    {
+      "key": "medidas-posicao-dispersao",
+      "title": "Medidas de posição e dispersão",
+      "aliases": [
+        "medidas de tendência central",
+        "média mediana moda e variância"
+      ],
+      "scope": "Resumir e comparar listas numéricas finitas por média, mediana, moda, variância populacional, variância amostral corrigida e desvio padrão; compreender pesos, unidades, transformações e limites de agregados. Pressupõe operações aritméticas básicas e leitura de expressões algébricas simples.",
+      "exclusions": [
+        "Quartis, percentis e convenções de interpolação",
+        "Probabilidade e distribuições de amostragem",
+        "Intervalos de confiança e testes de hipóteses",
+        "Regressão e correlação",
+        "Testes formais de detecção de outliers",
+        "Coeficiente de variação"
+      ],
+      "prior_knowledge_keys": [],
+      "objectives": [
+        {
+          "key": "media",
+          "text": "Calcular média simples, ponderada por frequências e conjunta de grupos."
+        },
+        {
+          "key": "mediana",
+          "text": "Ordenar observações e determinar mediana com quantidade par ou ímpar."
+        },
+        {
+          "key": "moda",
+          "text": "Reconhecer moda única ou múltiplas modas sem impor ordenação às categorias."
+        },
+        {
+          "key": "dispersao",
+          "text": "Distinguir variância populacional, variância amostral corrigida e desvio padrão."
+        },
+        {
+          "key": "transformacoes",
+          "text": "Interpretar unidades e efeitos de translação ou multiplicação dos dados."
+        },
+        {
+          "key": "interpretacao",
+          "text": "Identificar sensibilidade a extremos e limites de inferências baseadas em resumos."
+        }
+      ],
+      "subject_keys": [
+        "cgu-dados"
+      ],
+      "taxonomy_path": [
+        "Matemática",
+        "Estatística",
+        "Estatística descritiva",
+        "Medidas de posição e dispersão"
+      ],
+      "theory": {
+        "title": "Centro, variabilidade e leitura cuidadosa de resumos",
+        "summary": "Média simples e ponderada, mediana, moda, variâncias com denominadores explícitos, desvio padrão, unidades, transformações e interpretação de extremos e dados agrupados. Exemplos originais com cálculos passo a passo.",
+        "body_markdown": "# Medidas de posição e dispersão\n\n## O que um resumo consegue dizer\n\nUma lista de observações pode ser longa, mas uma única média também pode esconder diferenças importantes. Medidas de posição descrevem um centro ou uma localização; medidas de dispersão descrevem quanto os valores se afastam uns dos outros ou desse centro. Nesta seção trabalhamos com dados numéricos individuais e frequências explícitas. Antes de calcular, identifique a variável, sua unidade, o número de observações e se os dados são a população inteira ou apenas uma amostra. Não é necessário supor distribuição normal para calcular os resumos apresentados aqui.\n\nConsidere três atendimentos que duraram 2, 4 e 6 minutos. É possível resumir o centro desses tempos e sua variação, mas os resumos não informam a ordem em que os atendimentos ocorreram. Tampouco demonstram por que um atendimento demorou mais. Descrição numérica não estabelece causalidade, nem autoriza uma conclusão sobre uma população diferente da observada.\n\n## Média e pesos\n\nA média aritmética de uma lista com $n$ valores é\n\n$$\\bar{x}=\\frac{1}{n}\\sum_{i=1}^{n}x_i.$$\n\nNos tempos 2, 4 e 6, a soma é 12 e a média é 4 minutos. Quando um valor aparece várias vezes, sua frequência funciona como peso. Dez registros com valor 2 e trinta com valor 6 têm média $(10\\cdot2+30\\cdot6)/40=5$. Os pesos devem representar quantas observações entram no resumo, ou outra ponderação definida pelo problema; não podem ser escolhidos apenas para produzir uma resposta desejada.\n\nPara reunir dois grupos, recupere suas somas por meio do tamanho e da média de cada grupo. Um grupo de vinte pessoas com média 6 e outro de cinco pessoas com média 10 têm média conjunta $(20\\cdot6+5\\cdot10)/25=6{,}8$. A média simples das duas médias seria 8, mas daria a mesma importância a grupos de tamanhos diferentes. Não confunda reunir todas as observações com atribuir pesos iguais aos grupos.\n\n## Mediana e moda\n\nA mediana exige ordenar os dados. Com quantidade ímpar de observações, é o valor central. Com quantidade par, usamos a média aritmética dos dois valores centrais. A lista 9, 1, 5 e 3, depois de ordenada, vira 1, 3, 5 e 9; sua mediana é $(3+5)/2=4$. A mediana não precisa coincidir com um dos valores observados.\n\nA moda é um valor de maior frequência. Nesta seção, chamamos de bimodal um conjunto em que dois valores empatam na maior frequência e aparecem mais vezes que os demais. Em 2, 2, 4, 4 e 7, as modas são 2 e 4. Não adotamos aqui uma convenção para declarar moda quando todos os valores aparecem uma única vez. Para categorias sem ordem, a moda ainda pode ter significado; média e mediana numéricas não devem ser atribuídas automaticamente aos códigos dessas categorias.\n\n## Extremos e informação perdida\n\nNa lista 2, 3, 3, 4 e 100, a média é $112/5=22{,}4$, enquanto a mediana é 3. Se apenas o último valor aumentar para 1000, a mediana continua 3 e a média aumenta 180 unidades. Esse exemplo mostra resistência da mediana à magnitude daquele extremo, não uma regra segundo a qual qualquer mudança deixa toda mediana inalterada. Alterar valores centrais pode alterá-la. Também não estamos aplicando um teste formal para classificar uma observação como anômala.\n\nConhecer o número de observações e a média não permite reconstruir a lista. Os conjuntos 0, 0 e 12 e 4, 4 e 4 têm tamanho três e média 4, mas medianas 0 e 4. Se o dado original só fornece intervalos e frequências, substituir cada intervalo pelo seu ponto médio produz uma estimativa da média. Sem os valores internos, não existe garantia de que a estimativa coincida com a média exata.\n\n## Variância: declare o denominador\n\nPara descrever uma população finita de $N$ valores, definimos\n\n$$\\sigma^2=\\frac{1}{N}\\sum_{i=1}^{N}(x_i-\\mu)^2.$$\n\nPara uma amostra com $n\\geq2$, a variância amostral corrigida usada aqui é\n\n$$s^2=\\frac{1}{n-1}\\sum_{i=1}^{n}(x_i-\\bar{x})^2.$$\n\nNos valores 2, 4 e 6, os desvios em relação à média 4 são $-2$, 0 e 2; os quadrados somam 8. Se esses três tempos formam a população completa, a variância é $8/3$ minutos quadrados. Se constituem uma amostra e o exercício pede a fórmula corrigida, a variância é $8/2=4$ minutos quadrados. Com apenas uma observação, a fórmula corrigida não está definida, pois o denominador seria zero.\n\nOs desvios simples somam zero, porque a média equilibra a soma. Por isso, somar desvios sem elevá-los ao quadrado não mede dispersão. A variância é não negativa e vale zero exatamente quando todos os valores são iguais. Listas com a mesma média podem ter dispersões diferentes: 0 e 10 têm média 5, assim como 5 e 5, mas apenas a segunda lista é constante.\n\n## Desvio padrão, unidades e transformações\n\nO desvio padrão é a raiz quadrada não negativa da variância. Ele volta à unidade original: tempos em minutos têm variância em minutos quadrados e desvio padrão em minutos. Não confunda esse resumo com a média dos módulos dos desvios; são cálculos distintos.\n\nSomar uma constante a todas as observações desloca a média e a mediana, mas mantém a variância e o desvio padrão. Multiplicar cada observação por uma constante $a$ multiplica a média por $a$, a variância por $a^2$ e o desvio padrão por $|a|$. Ao conferir uma solução, verifique a ordenação, os pesos, o denominador e as unidades antes de interpretar o resultado.",
+        "source_keys": [
+          "center",
+          "spread",
+          "edital-cgu"
+        ]
+      },
+      "questions": [
+        {
+          "key": "media-lista",
+          "format": "CE",
+          "stem": "Os valores 3, 5, 8 e 12 têm média aritmética igual a 7.",
+          "options": [],
+          "correct_boolean": true,
+          "explanation": "A soma é $3+5+8+12=28$; dividir pelas quatro observações resulta em $28/4=7$.",
+          "distractor_explanations": {
+            "false": "Julgar falso pode resultar de dividir por um número diferente de quatro ou confundir a soma 28 com a média; a média correta é 28/4=7."
+          },
+          "objective_keys": [
+            "media"
+          ],
+          "initial_difficulty": 1,
+          "difficulty_rationale": "Exige apenas soma e divisão pelo número de observações.",
+          "family_key": "media-lista",
+          "source_keys": [
+            "center"
+          ]
+        },
+        {
+          "key": "mediana-ordem",
+          "format": "ABCD",
+          "stem": "Qual é a mediana dos valores 9, 1, 5 e 3?",
+          "options": [
+            {
+              "id": "a",
+              "text": "3"
+            },
+            {
+              "id": "b",
+              "text": "4"
+            },
+            {
+              "id": "c",
+              "text": "4,5"
+            },
+            {
+              "id": "d",
+              "text": "5"
+            }
+          ],
+          "correct_option_id": "b",
+          "explanation": "Ordenando: 1, 3, 5, 9. Os dois valores centrais são 3 e 5, cuja média é 4.",
+          "distractor_explanations": {
+            "a": "É o menor dos dois valores centrais, sem realizar a média exigida para tamanho par.",
+            "c": "É a média aritmética dos quatro valores, não a mediana.",
+            "d": "É o maior dos dois valores centrais."
+          },
+          "objective_keys": [
+            "mediana"
+          ],
+          "initial_difficulty": 1,
+          "difficulty_rationale": "Requer ordenar e aplicar a regra para quantidade par.",
+          "family_key": "mediana-ordem",
+          "source_keys": [
+            "center"
+          ]
+        },
+        {
+          "key": "duas-modas",
+          "format": "CE",
+          "stem": "No conjunto 2, 2, 4, 4 e 7, os valores 2 e 4 são modas, pois empatam na maior frequência.",
+          "options": [],
+          "correct_boolean": true,
+          "explanation": "2 e 4 aparecem duas vezes; 7 aparece uma vez. Há duas modas e o conjunto é bimodal.",
+          "distractor_explanations": {
+            "false": "Julgar falso por exigir uma única moda ignora que dois valores podem empatar na frequência máxima: 2 e 4 aparecem duas vezes cada."
+          },
+          "objective_keys": [
+            "moda"
+          ],
+          "initial_difficulty": 1,
+          "difficulty_rationale": "Avalia contagem de frequências, sem cálculos adicionais.",
+          "family_key": "duas-modas",
+          "source_keys": [
+            "center"
+          ]
+        },
+        {
+          "key": "media-frequencias",
+          "format": "ABCDE",
+          "stem": "Uma variável assume valor 2 em dez registros e valor 6 em trinta registros. Qual é a média dos quarenta registros?",
+          "options": [
+            {
+              "id": "a",
+              "text": "3"
+            },
+            {
+              "id": "b",
+              "text": "4"
+            },
+            {
+              "id": "c",
+              "text": "5"
+            },
+            {
+              "id": "d",
+              "text": "6"
+            },
+            {
+              "id": "e",
+              "text": "8"
+            }
+          ],
+          "correct_option_id": "c",
+          "explanation": "A soma ponderada é $10\\cdot2+30\\cdot6=200$; a média é $200/40=5$.",
+          "distractor_explanations": {
+            "a": "Não corresponde à soma ponderada dividida pela frequência total.",
+            "b": "É a média sem pesos de 2 e 6, ignorando que 6 ocorre três vezes mais.",
+            "d": "É o valor mais frequente, não a média.",
+            "e": "É a soma dos dois valores distintos, sem considerar frequências e denominador."
+          },
+          "objective_keys": [
+            "media"
+          ],
+          "initial_difficulty": 2,
+          "difficulty_rationale": "Exige usar frequências como pesos, em vez de calcular média simples dos valores distintos.",
+          "family_key": "media-frequencias",
+          "source_keys": [
+            "center"
+          ]
+        },
+        {
+          "key": "media-grupos",
+          "format": "CE",
+          "stem": "Um grupo de vinte observações tem média 6 e outro de cinco observações tem média 10. Ao reunir os grupos, a média das vinte e cinco observações é 8.",
+          "options": [],
+          "correct_boolean": false,
+          "explanation": "As somas são $20\\cdot6=120$ e $5\\cdot10=50$. A média conjunta é $170/25=6{,}8$. O valor 8 daria pesos iguais a grupos de tamanhos distintos.",
+          "distractor_explanations": {
+            "true": "Julgar verdadeiro dá peso igual às médias 6 e 10, embora o primeiro grupo tenha quatro vezes mais observações; a média conjunta correta é 6,8."
+          },
+          "objective_keys": [
+            "media"
+          ],
+          "initial_difficulty": 2,
+          "difficulty_rationale": "Exige distinguir média conjunta de média sem pesos das médias de grupos.",
+          "family_key": "media-grupos",
+          "source_keys": [
+            "center"
+          ]
+        },
+        {
+          "key": "media-intervalo",
+          "format": "CE",
+          "stem": "Para dados reais e pesos não negativos cuja soma é positiva, a média ponderada fica entre o menor e o maior valor dos dados, inclusive.",
+          "options": [],
+          "correct_boolean": true,
+          "explanation": "Ao dividir pela soma dos pesos, obtêm-se coeficientes não negativos que somam 1. A combinação não pode ficar abaixo do mínimo nem acima do máximo.",
+          "distractor_explanations": {
+            "false": "Julgar falso pode decorrer de admitir pesos negativos ou de esquecer a divisão pela soma dos pesos. Com pesos não negativos e soma positiva, essa divisão produz uma combinação convexa e a média permanece no intervalo dos valores."
+          },
+          "objective_keys": [
+            "media"
+          ],
+          "initial_difficulty": 3,
+          "difficulty_rationale": "Pede interpretação geral da média ponderada e das hipóteses sobre os pesos.",
+          "family_key": "media-intervalo",
+          "source_keys": [
+            "center"
+          ]
+        },
+        {
+          "key": "soma-desvios",
+          "format": "CE",
+          "stem": "Em qualquer lista finita não vazia de números reais, a soma dos desvios em relação à média aritmética é zero.",
+          "options": [],
+          "correct_boolean": true,
+          "explanation": "Como $\\bar{x}=(\\sum x_i)/n$, temos $\\sum(x_i-\\bar{x})=\\sum x_i-n\\bar{x}=0$.",
+          "distractor_explanations": {
+            "false": "Julgar falso confunde os desvios simples, que se cancelam em torno da média, com módulos ou quadrados dos desvios, que medem dispersão e não precisam somar zero."
+          },
+          "objective_keys": [
+            "media",
+            "dispersao"
+          ],
+          "initial_difficulty": 2,
+          "difficulty_rationale": "Avalia uma propriedade algébrica do centro, sem confundir desvio com desvio quadrático.",
+          "family_key": "soma-desvios",
+          "source_keys": [
+            "spread"
+          ]
+        },
+        {
+          "key": "adicao-constante",
+          "format": "CE",
+          "stem": "Somar 10 a cada valor de uma população finita aumenta sua média em 10, mas mantém a variância populacional.",
+          "options": [],
+          "correct_boolean": true,
+          "explanation": "Se $y_i=x_i+10$, então $\\mu_y=\\mu_x+10$ e $y_i-\\mu_y=x_i-\\mu_x$. Os desvios quadráticos e seu denominador permanecem iguais.",
+          "distractor_explanations": {
+            "false": "Julgar falso confunde deslocamento do centro com aumento da dispersão: a constante também entra na nova média e se cancela em cada desvio."
+          },
+          "objective_keys": [
+            "transformacoes",
+            "dispersao"
+          ],
+          "initial_difficulty": 2,
+          "difficulty_rationale": "Requer compreender translação dos dados e cancelamento da constante nos desvios.",
+          "family_key": "adicao-constante",
+          "source_keys": [
+            "spread"
+          ]
+        },
+        {
+          "key": "escala-negativa",
+          "format": "CE",
+          "stem": "Se cada observação for multiplicada por $-3$, o desvio padrão populacional também será multiplicado por $-3$.",
+          "options": [],
+          "correct_boolean": false,
+          "explanation": "O desvio padrão é não negativo e é multiplicado por $|-3|=3$. A variância é multiplicada por $(-3)^2=9$.",
+          "distractor_explanations": {
+            "true": "Julgar verdadeiro transfere o sinal da constante ao desvio padrão. Essa medida é não negativa e usa o módulo da escala; neste caso seu fator é 3."
+          },
+          "objective_keys": [
+            "transformacoes",
+            "dispersao"
+          ],
+          "initial_difficulty": 2,
+          "difficulty_rationale": "Explora confusão frequente entre sinal da escala, variância e desvio padrão.",
+          "family_key": "escala-negativa",
+          "source_keys": [
+            "spread"
+          ]
+        },
+        {
+          "key": "variancia-populacao",
+          "format": "ABCD",
+          "stem": "Os valores 2, 4 e 6 constituem a população inteira. Defina variância populacional como a soma dos desvios quadráticos em relação à média, dividida pelo tamanho da população. Qual é essa variância?",
+          "options": [
+            {
+              "id": "a",
+              "text": "2"
+            },
+            {
+              "id": "b",
+              "text": "$8/3$"
+            },
+            {
+              "id": "c",
+              "text": "4"
+            },
+            {
+              "id": "d",
+              "text": "8"
+            }
+          ],
+          "correct_option_id": "b",
+          "explanation": "A média é 4 e a soma dos desvios quadráticos é $(-2)^2+0^2+2^2=8$. Como são três valores na população, a variância é $8/3$.",
+          "distractor_explanations": {
+            "a": "É o desvio padrão amostral corrigido desses números, não a variância populacional pedida.",
+            "c": "Usa divisor 2, que corresponde à fórmula amostral corrigida, não à populacional.",
+            "d": "É a soma dos desvios quadráticos sem dividir pelo tamanho da população."
+          },
+          "objective_keys": [
+            "dispersao"
+          ],
+          "initial_difficulty": 2,
+          "difficulty_rationale": "Pede cálculo curto e escolha explícita do denominador populacional.",
+          "family_key": "variancia-populacao",
+          "source_keys": [
+            "spread"
+          ]
+        },
+        {
+          "key": "variancia-amostral",
+          "format": "CE",
+          "stem": "Para a amostra 2, 4 e 6, usando variância amostral corrigida $s^2=\\sum(x_i-\\bar{x})^2/(n-1)$, obtêm-se variância 4 e desvio padrão 2.",
+          "options": [],
+          "correct_boolean": true,
+          "explanation": "A média é 4, a soma dos desvios quadráticos é 8 e $n-1=2$. Portanto $s^2=8/2=4$ e $s=\\sqrt4=2$.",
+          "distractor_explanations": {
+            "false": "Julgar falso pode decorrer de usar divisor n=3 no lugar de n−1=2, ou de confundir variância 4 com desvio padrão 2. A fórmula indicada exige o divisor corrigido."
+          },
+          "objective_keys": [
+            "dispersao"
+          ],
+          "initial_difficulty": 2,
+          "difficulty_rationale": "Exige seguir a fórmula corrigida e distinguir variância de sua raiz quadrada.",
+          "family_key": "variancia-amostral",
+          "source_keys": [
+            "spread"
+          ]
+        },
+        {
+          "key": "amostra-unitaria",
+          "format": "CE",
+          "stem": "A fórmula de variância amostral corrigida $s^2=\\sum(x_i-\\bar{x})^2/(n-1)$ atribui variância zero a uma amostra com exatamente uma observação.",
+          "options": [],
+          "correct_boolean": false,
+          "explanation": "Com $n=1$, o denominador é zero. Embora o único desvio seja zero, a expressão seria $0/0$, que não define uma variância.",
+          "distractor_explanations": {
+            "true": "Julgar verdadeiro transforma indevidamente 0/0 em zero. Na fórmula corrigida, uma única observação deixa o denominador n−1 igual a zero."
+          },
+          "objective_keys": [
+            "dispersao"
+          ],
+          "initial_difficulty": 2,
+          "difficulty_rationale": "Avalia o domínio da fórmula e impede substituir uma expressão indefinida por zero.",
+          "family_key": "amostra-unitaria",
+          "source_keys": [
+            "spread"
+          ]
+        },
+        {
+          "key": "unidades-tempo",
+          "format": "CE",
+          "stem": "Se uma variável registra tempos em minutos, sua variância é expressa em minutos quadrados e seu desvio padrão em minutos.",
+          "options": [],
+          "correct_boolean": true,
+          "explanation": "Os desvios têm unidade de minuto e seus quadrados têm unidade de minuto quadrado. A raiz quadrada da variância retorna à unidade original.",
+          "distractor_explanations": {
+            "false": "Julgar falso confunde as unidades da variância com as do desvio padrão: os desvios são elevados ao quadrado na variância e a raiz devolve minutos."
+          },
+          "objective_keys": [
+            "transformacoes",
+            "dispersao"
+          ],
+          "initial_difficulty": 1,
+          "difficulty_rationale": "Exige interpretação dimensional direta.",
+          "family_key": "unidades-tempo",
+          "source_keys": [
+            "spread"
+          ]
+        },
+        {
+          "key": "variancia-zero",
+          "format": "CE",
+          "stem": "Em uma população finita não vazia de números reais, a variância populacional é zero se, e somente se, todas as observações são iguais.",
+          "options": [],
+          "correct_boolean": true,
+          "explanation": "A variância é uma média de quadrados não negativos. Ela é zero apenas quando cada desvio em relação à média é zero; nesse caso todos os valores coincidem.",
+          "distractor_explanations": {
+            "false": "Julgar falso pressupõe que desvios quadráticos positivos possam se cancelar. Como todos os termos são não negativos, soma zero exige cada desvio igual a zero."
+          },
+          "objective_keys": [
+            "dispersao"
+          ],
+          "initial_difficulty": 3,
+          "difficulty_rationale": "Pede raciocínio nos dois sentidos, usando a não negatividade dos quadrados.",
+          "family_key": "variancia-zero",
+          "source_keys": [
+            "spread"
+          ]
+        },
+        {
+          "key": "centro-extremo",
+          "format": "ABCDE",
+          "stem": "Os tempos de cinco tarefas, em minutos, foram 2, 3, 3, 4 e 100. Qual par informa, respectivamente, a média aritmética e a mediana?",
+          "options": [
+            {
+              "id": "a",
+              "text": "3 e 22,4"
+            },
+            {
+              "id": "b",
+              "text": "22,4 e 3"
+            },
+            {
+              "id": "c",
+              "text": "20 e 3"
+            },
+            {
+              "id": "d",
+              "text": "22,4 e 4"
+            },
+            {
+              "id": "e",
+              "text": "3 e 3"
+            }
+          ],
+          "correct_option_id": "b",
+          "explanation": "Os tempos somam 112, de modo que a média é $112/5=22{,}4$. A lista já está ordenada e o terceiro valor, 3, é a mediana.",
+          "distractor_explanations": {
+            "a": "Troca a ordem das duas medidas pedidas.",
+            "c": "Dividir somente o maior valor por cinco ignora os outros tempos.",
+            "d": "A mediana é o terceiro valor; 4 é o quarto valor.",
+            "e": "3 é também a moda, mas não é a média aritmética."
+          },
+          "objective_keys": [
+            "media",
+            "mediana",
+            "interpretacao"
+          ],
+          "initial_difficulty": 2,
+          "difficulty_rationale": "Combina duas medidas e interpretação de um valor extremo.",
+          "family_key": "centro-extremo",
+          "source_keys": [
+            "center"
+          ]
+        },
+        {
+          "key": "substituir-extremo",
+          "format": "CE",
+          "stem": "Na lista ordenada 2, 3, 3, 4 e 100, substituir apenas 100 por 1000 mantém a mediana e aumenta a média aritmética em 180.",
+          "options": [],
+          "correct_boolean": true,
+          "explanation": "O terceiro valor permanece 3. A soma aumenta $1000-100=900$; como o tamanho continua cinco, a média aumenta $900/5=180$.",
+          "distractor_explanations": {
+            "false": "Julgar falso pode confundir a posição central com a magnitude do maior valor ou dividir o aumento 900 por um tamanho diferente de cinco; a mediana continua 3 e a média aumenta 180."
+          },
+          "objective_keys": [
+            "media",
+            "mediana",
+            "interpretacao"
+          ],
+          "initial_difficulty": 2,
+          "difficulty_rationale": "Avalia resposta de resumos distintos a uma alteração localizada, sem recalcular toda a lista.",
+          "family_key": "substituir-extremo",
+          "source_keys": [
+            "center"
+          ]
+        },
+        {
+          "key": "mesmo-centro",
+          "format": "CE",
+          "stem": "As populações de valores 0 e 10, e de valores 5 e 5, têm a mesma média aritmética, mas variâncias populacionais diferentes.",
+          "options": [],
+          "correct_boolean": true,
+          "explanation": "Ambas têm média 5. A primeira variância é $[(-5)^2+5^2]/2=25$; a segunda é zero. Igualdade das médias não determina a dispersão.",
+          "distractor_explanations": {
+            "false": "Julgar falso assume que a média determina a dispersão. As duas populações têm média 5, mas seus desvios quadráticos produzem variâncias 25 e zero."
+          },
+          "objective_keys": [
+            "dispersao",
+            "interpretacao"
+          ],
+          "initial_difficulty": 2,
+          "difficulty_rationale": "Exige separar posição de dispersão em comparação entre duas populações.",
+          "family_key": "mesmo-centro",
+          "source_keys": [
+            "spread"
+          ]
+        },
+        {
+          "key": "desvio-absoluto",
+          "format": "CE",
+          "stem": "Para a população 0, 0 e 6, o desvio padrão populacional é igual à média dos módulos dos desvios em relação à média, isto é, $8/3$.",
+          "options": [],
+          "correct_boolean": false,
+          "explanation": "A média é 2. Os módulos dos desvios somam $2+2+4=8$, mas os quadrados somam $4+4+16=24$. O desvio padrão é $\\sqrt{24/3}=\\sqrt8$, diferente de $8/3$.",
+          "distractor_explanations": {
+            "true": "Julgar verdadeiro confunde a média dos módulos dos desvios, 8/3, com a raiz da média dos quadrados, raiz de 8; essas operações geram medidas diferentes."
+          },
+          "objective_keys": [
+            "dispersao"
+          ],
+          "initial_difficulty": 3,
+          "difficulty_rationale": "Contrasta dois resumos de dispersão que usam operações diferentes e valores próximos.",
+          "family_key": "desvio-absoluto",
+          "source_keys": [
+            "spread"
+          ]
+        },
+        {
+          "key": "resumo-insuficiente",
+          "format": "CE",
+          "stem": "Conhecer apenas o número de observações e a média aritmética de uma lista não permite, em geral, determinar sua mediana.",
+          "options": [],
+          "correct_boolean": true,
+          "explanation": "As listas 0, 0, 12 e 4, 4, 4 têm três observações e média 4, mas medianas 0 e 4. O mesmo tamanho e a mesma média permitem medianas diferentes.",
+          "distractor_explanations": {
+            "false": "Julgar falso trata média e mediana como intercambiáveis. As listas 0, 0, 12 e 4, 4, 4 conservam tamanho e média, mas têm medianas distintas."
+          },
+          "objective_keys": [
+            "mediana",
+            "interpretacao"
+          ],
+          "initial_difficulty": 3,
+          "difficulty_rationale": "Requer compreender perda de informação e um contraexemplo, não apenas aplicar uma fórmula.",
+          "family_key": "resumo-insuficiente",
+          "source_keys": [
+            "center"
+          ]
+        },
+        {
+          "key": "intervalos-pontos-medios",
+          "format": "CE",
+          "stem": "Quando conhecemos somente intervalos de classes e suas frequências, substituir todos os valores de cada classe por seu ponto médio fornece necessariamente a média aritmética exata dos dados originais.",
+          "options": [],
+          "correct_boolean": false,
+          "explanation": "A ponderação dos pontos médios fornece uma estimativa. Por exemplo, dois valores na classe $[0,10)$ podem ser 1 e 3, com média 2; usar o ponto médio 5 para ambos produz média 5. As frequências não revelam os valores internos.",
+          "distractor_explanations": {
+            "true": "Julgar verdadeiro supõe que todos os valores de uma classe sejam iguais ao ponto médio. Intervalos e frequências não fixam os valores internos, portanto o resultado é uma estimativa."
+          },
+          "objective_keys": [
+            "media",
+            "interpretacao"
+          ],
+          "initial_difficulty": 3,
+          "difficulty_rationale": "Avalia a diferença entre dados individuais e aproximação baseada em classes.",
+          "family_key": "intervalos-pontos-medios",
+          "source_keys": [
+            "center"
+          ]
+        }
+      ]
+    }
+  ]
+}
