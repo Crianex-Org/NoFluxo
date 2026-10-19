@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { z } from 'zod';
-import { ids, EditorialError, manifestSchema, requireCondition, uuid } from './services/studies/contracts';
+import { ids, manifestSchema, requireCondition, uuid } from './services/studies/contracts';
 import { localPool } from './services/studies/database';
 import { StudySearch, VoyageEmbedding, searchSchema } from './services/studies/search';
 import { EditorialService } from './services/studies/editorial';

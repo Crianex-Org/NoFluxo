@@ -181,7 +181,12 @@ REQUIRED_OBJECTS = {
     ),
     "202610120029": (
         [(f, f"to_regprocedure('{f}') IS NOT NULL") for f in FUNCTIONS_0029]
-        + [("study_private.authorship_transfer", "to_regclass('study_private.authorship_transfer') IS NOT NULL")]
+        + [
+            (
+                "study_private.authorship_transfer",
+                "to_regclass('study_private.authorship_transfer') IS NOT NULL",
+            )
+        ]
         + [
             (
                 "trigger content_revision_sealed uses _content_revision_sealed",
@@ -196,7 +201,10 @@ REQUIRED_OBJECTS = {
                 "AND tgfoid = to_regprocedure('study.erase_learner_on_auth_delete()'))",
             ),
         ]
-        + [(f"index study.{i}", f"to_regclass('study.{i}') IS NOT NULL") for i in INDEXES_0029]
+        + [
+            (f"index study.{i}", f"to_regclass('study.{i}') IS NOT NULL")
+            for i in INDEXES_0029
+        ]
     ),
 }
 

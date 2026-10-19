@@ -60,7 +60,7 @@ export class StudyCommunity {
   const more=rows.length>50,page=rows.slice(0,50),last=more?rows[49]:null;
   // hidden_by_you: visible comments of this item removed for the caller inside this page's own window (cursor .. last returned row).
   const hidden=(await c.query(`SELECT EXISTS(SELECT 1 FROM study.comments m WHERE m.subject_id=$2 AND m.item_id=$3 AND m.status='visible' AND ${hiddenFor('m','$1')} AND ($4::timestamptz IS NULL OR (m.created_at,m.id)<($4::timestamptz,$5::uuid)) AND ($6::timestamptz IS NULL OR (m.created_at,m.id)>=($6::timestamptz,$7::uuid))) h`,[user,subject,item,cursor?.[0]??null,cursor?.[1]??null,last?.cursor_ts??null,last?.id??null])).rows[0].h as boolean;
-  const items=page.map(({cursor_ts,...r}:any)=>{if(!r.own)delete r.status;return r;});
+  const items=page.map(({cursor_ts:_cursorTs,...r}:any)=>{if(!r.own)delete r.status;return r;});
   return {items,next_before:last?Buffer.from(JSON.stringify([last.cursor_ts,last.id])).toString('base64url'):null,hidden_by_you:hidden,terms_required:false,terms_version};});}
  private async termsAccepted(c:PoolClient,user:string){return (await c.query('SELECT 1 FROM study.community_terms_acceptances WHERE user_id=$1 AND version=$2',[user,COMMUNITY_TERMS_VERSION])).rowCount!==0;}
  async comment(user:string,subject:string,item:string,raw:unknown){const input=this.parse(z.object({event_id:uuid,parent_id:uuid.nullable().default(null),body:z.string().trim().min(1).max(2000),spoiler:z.boolean().default(true)}).strict(),raw);return this.run(user,async c=>{const revision=await this.commentsGate(c,user,subject,item);const hash=digest({subject,item,...input});const prior=(await c.query('SELECT user_id,status,request_hash FROM study.comments WHERE id=$1',[input.event_id])).rows[0];

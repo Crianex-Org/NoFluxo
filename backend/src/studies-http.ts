@@ -41,7 +41,7 @@ export async function runStudyHttp():Promise<void> {
  app.use('/studies',createCommunityStatusRouter(true));
  app.use('/studies',createCommunityRouter(community));
  app.use('/studies',createLearnerRouter(learner));
- app.use((error:unknown,req:express.Request,res:express.Response,_next:express.NextFunction)=>{res.status(error instanceof SyntaxError?400:413).json({error:'INVALID_REQUEST'});});
+ app.use((error:unknown,_req:express.Request,res:express.Response,_next:express.NextFunction)=>{res.status(error instanceof SyntaxError?400:413).json({error:'INVALID_REQUEST'});});
  const port=learnerPort(process.env);
  const c=await pool.connect();try{const {verifyTarget}=await import('./services/studies/database');await verifyTarget(c);}finally{c.release();}
  await telemetry.prune();

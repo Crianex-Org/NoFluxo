@@ -166,7 +166,7 @@ async function withFixture(action:(f:any)=>Promise<void>) {
    await c.query("INSERT INTO study.search_documents(kind,revision_id,document,text_hash) VALUES('theory',$1,$2,$3) ON CONFLICT DO NOTHING",[revision,payload.summary,sha(payload.summary)]);
    oldContents.push({item,revision});
   }
-  async function key(caps:string[],allowed=subject){const token='taxonomy_test_'+randomBytes(32).toString('base64url');await c.query("INSERT INTO study.editorial_keys(secret_hash,label,subject_ids,capabilities,expires_at) VALUES($1,'controlled-taxonomy-regression',ARRAY[$2::uuid],$3,now()+interval '1 hour')",[sha(token),allowed,caps]);return token;}
+  const key=async(caps:string[],allowed=subject)=>{const token='taxonomy_test_'+randomBytes(32).toString('base64url');await c.query("INSERT INTO study.editorial_keys(secret_hash,label,subject_ids,capabilities,expires_at) VALUES($1,'controlled-taxonomy-regression',ARRAY[$2::uuid],$3,now()+interval '1 hour')",[sha(token),allowed,caps]);return token;};
   const token=await key(['read','stage','validate','publish','load_development']);
   const shared=await key(['read','read_library','stage','validate','publish','shared_write']);
   const readOnly=await key(['read']),wrong=await key(['read','stage'],randomUUID());

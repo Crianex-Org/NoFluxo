@@ -693,11 +693,6 @@ function linha(nome: keyof typeof CENARIOS): Record<string, any> {
     if (r.error !== undefined) throw new Error(`cenário ${nome} falhou: ${r.error}`);
     return r.rows[0];
 }
-const erro = (nome: keyof typeof CENARIOS) => {
-    const r = leitor(nome);
-    if (r.error === undefined) throw new Error(`cenário ${nome} deveria falhar`);
-    return r;
-};
 /** Resultado de pg_temp.try: 'ok' ou 'SQLSTATE:mensagem'. */
 const recusou = (texto: string, mensagem: string, estado?: string) => {
     expect(texto).toContain(mensagem);

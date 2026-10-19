@@ -53,6 +53,7 @@ abstract final class NoFluxoWebTokens {
     final values = brightness == Brightness.dark ? dark : light;
     final hsl = values[role];
     if (hsl == null) throw ArgumentError.value(role, 'role');
-    return HSLColor.fromAHSL(1, hsl[0], hsl[1] / 100, hsl[2] / 100).toColor();
+    return HSLColor.fromAHSL(1, hsl[0], hsl[1] / 100, hsl[2] / 100)
+        .toColor();
   }
 }

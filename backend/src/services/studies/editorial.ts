@@ -9,7 +9,7 @@ import { ValidationPacket, Validator, validationResultSchema } from './validator
  */
 export function curriculumLearningShape(node:Record<string,unknown>|null|undefined):unknown {
   if(!node)return null;
-  const {title,...shape}=node;
+  const {title:_title,...shape}=node;
   return shape;
 }
 

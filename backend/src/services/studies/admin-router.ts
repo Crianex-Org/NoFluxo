@@ -15,7 +15,7 @@ export async function requireStudySuperadmin(pool:Pool,user:string):Promise<void
 }
 export function createStudyAdminRouter(pool:Pool,editorial:EditorialService,key:string,authenticate:RequestHandler):Router {
  const router=Router();router.use(authenticate);router.use((_req,res,next)=>{res.set('Cache-Control','private, no-store');next();});
- router.use(async(req,res,next)=>{try{await requireStudySuperadmin(pool,res.locals.studyUserId);next();}
+ router.use(async(_req,res,next)=>{try{await requireStudySuperadmin(pool,res.locals.studyUserId);next();}
   catch(e){const code=e instanceof EditorialError?e.code:'ADMIN_AUTH_UNAVAILABLE';res.status(code==='SUPERADMIN_REQUIRED'?403:503).json({error:code});}});
  router.use(json({limit:'2mb'}));
  const id=(value:unknown)=>{const p=uuid.safeParse(value);requireCondition(p.success,'INVALID_REQUEST');return p.data;};

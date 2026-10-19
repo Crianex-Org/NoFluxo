@@ -125,7 +125,7 @@ export function createCommentFilter(lex: CommentLexicon) {
   function badAuthority(authority: string, requireTld: boolean): boolean {
     if (authority.includes('@')) return true;
     const host = asciiLower(authority.replace(/:\d*$/, '').replace(/[.,;:!?)\]}]+$/, ''));
-    if (/[^\x00-\x7f]/.test(host) || host.split('.').some((l) => l.startsWith('xn--'))) return true;
+    if (/[\u0080-\uffff]/.test(host) || host.split('.').some((l) => l.startsWith('xn--'))) return true;
     if (requireTld && !tlds.some((t) => host.endsWith('.' + t))) return false;
     return !allowedHost(host);
   }

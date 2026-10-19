@@ -420,7 +420,9 @@ class BundleTests(unittest.TestCase):
         # comment_blocks anchor, so it never precedes it and never requires existence.
         body = self.verify_body()
         outer = body.index("IF to_regclass('study.comment_blocks') IS NOT NULL THEN")
-        inner_anchor = "IF to_regprocedure('study._erase_learner(uuid)') IS NOT NULL THEN"
+        inner_anchor = (
+            "IF to_regprocedure('study._erase_learner(uuid)') IS NOT NULL THEN"
+        )
         self.assertEqual(body.count(inner_anchor), 1)
         inner = body.index(inner_anchor)
         self.assertGreater(inner, outer)
@@ -431,7 +433,9 @@ class BundleTests(unittest.TestCase):
         self.assertIn("'erasure_trigger_not_delegating'", body)
         self.assertIn("'erasure_body_unsafe'", body)
         # g_src is re-read from _erase_learner BEFORE the table loop and AFTER the delegation check
-        reread = body.index("WHERE p.oid = to_regprocedure('study._erase_learner(uuid)')")
+        reread = body.index(
+            "WHERE p.oid = to_regprocedure('study._erase_learner(uuid)')"
+        )
         self.assertLess(body.index(delegating), reread)
         self.assertLess(reread, tables)
         # maintainer-only functions: never executable by service_role / study_learner when they exist
@@ -550,9 +554,7 @@ class BundleTests(unittest.TestCase):
     def test_completeness_checks_the_required_objects_of_the_0027_after_the_last_file(
         self,
     ):
-        self.assertEqual(
-            sorted(bpa.REQUIRED_OBJECTS), ["202610120027", "202610120029"]
-        )
+        self.assertEqual(sorted(bpa.REQUIRED_OBJECTS), ["202610120027", "202610120029"])
         body = self.migration("202610120027").body
         labels = [label for label, _ in bpa.REQUIRED_OBJECTS["202610120027"]]
         for name in re.findall(r"CREATE POLICY (production_\w+) ON study\.(\w+)", body):
@@ -585,9 +587,7 @@ class BundleTests(unittest.TestCase):
     def test_completeness_checks_every_object_created_by_0029(self):
         body = self.migration("202610120029").body
         labels = [label for label, _ in bpa.REQUIRED_OBJECTS["202610120029"]]
-        created = re.findall(
-            r"CREATE FUNCTION (study\.\w+)\(([^)]*)\)", body
-        )
+        created = re.findall(r"CREATE FUNCTION (study\.\w+)\(([^)]*)\)", body)
         self.assertEqual(len(created), 6)
         for name, args in created:
             sig = (
@@ -601,7 +601,10 @@ class BundleTests(unittest.TestCase):
                 + ")"
             )
             self.assertIn(sig, labels)
-        self.assertEqual(sorted(bpa.FUNCTIONS_0029), sorted(l for l in labels if l.startswith("study.") and "(" in l))
+        self.assertEqual(
+            sorted(bpa.FUNCTIONS_0029),
+            sorted(l for l in labels if l.startswith("study.") and "(" in l),
+        )
         for table in re.findall(r"CREATE TABLE ([\w.]+)", body):
             self.assertIn(table, labels)
         indexes = re.findall(r"CREATE INDEX (\w+) ON study\.", body)
@@ -609,7 +612,9 @@ class BundleTests(unittest.TestCase):
         self.assertEqual(len(indexes), 15)
         for name in indexes:
             self.assertIn(f"index study.{name}", labels)
-        self.assertIn("trigger content_revision_sealed uses _content_revision_sealed", labels)
+        self.assertIn(
+            "trigger content_revision_sealed uses _content_revision_sealed", labels
+        )
         tail = self.text[self.text.index("DO $objects$") :]
         self.assertIn("to_regprocedure('study._erase_learner(uuid)') IS NOT NULL", tail)
 
@@ -617,11 +622,23 @@ class BundleTests(unittest.TestCase):
         m = self.migration("202610120029")
         raw = m.path.read_text()
         self.assertNotIn("\r", raw)
-        code = [x for x in raw.split("\n") if x.strip() and not x.lstrip().startswith("--")]
+        code = [
+            x for x in raw.split("\n") if x.strip() and not x.lstrip().startswith("--")
+        ]
         self.assertEqual(code[0], "BEGIN;")
-        self.assertEqual(code[-2], "REVOKE EXECUTE ON ALL FUNCTIONS IN SCHEMA study FROM PUBLIC, anon, authenticated;")
+        self.assertEqual(
+            code[-2],
+            "REVOKE EXECUTE ON ALL FUNCTIONS IN SCHEMA study FROM PUBLIC, anon, authenticated;",
+        )
         self.assertEqual(code[-1], "COMMIT;")
-        self.assertEqual(sum(1 for x in raw.split("\n") if x.strip() in ("BEGIN;", "COMMIT;", "END;", "ROLLBACK;")), 2)
+        self.assertEqual(
+            sum(
+                1
+                for x in raw.split("\n")
+                if x.strip() in ("BEGIN;", "COMMIT;", "END;", "ROLLBACK;")
+            ),
+            2,
+        )
         bodies = re.findall(r"\$fn\$(.*?)\$fn\$", m.body, flags=re.S)
         self.assertEqual(len(bodies), 7)
         checked = 0
@@ -648,13 +665,20 @@ class BundleTests(unittest.TestCase):
         self.assertEqual(m.body.count("SECURITY DEFINER SET search_path = ''"), 7)
         self.assertIn("service_role, study_learner;", m.body)
         # lock keys of the batches: the trigger keys 714007 and 17 (not the comment-section key)
-        batch = bpa.function_body(raw, "study.apagar_lote_de_estudo(uuid,integer,integer)")
+        batch = bpa.function_body(
+            raw, "study.apagar_lote_de_estudo(uuid,integer,integer)"
+        )
         self.assertIn("714007", batch)
         self.assertIn("17)", batch)
         self.assertNotIn("812041", batch)
         self.assertIn("ORDER BY accepted_seq DESC", batch)
         refusal = bpa.function_body(raw, "study._erase_refusal(uuid)")
-        for token in ("content_revisions", "admin_actions", "comment_moderations", "comment_suspensions"):
+        for token in (
+            "content_revisions",
+            "admin_actions",
+            "comment_moderations",
+            "comment_suspensions",
+        ):
             self.assertIn(token, refusal)
         learner = bpa.function_body(raw, "study._erase_learner(uuid)")
         for table in (

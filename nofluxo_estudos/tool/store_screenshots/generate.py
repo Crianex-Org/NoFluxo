@@ -180,8 +180,15 @@ def main() -> None:
         folder = out / store
         folder.mkdir(parents=True, exist_ok=True)
         for i, (name, head, sub) in enumerate(SHOTS, 1):
-            render(page(w, h, captures / name, head, sub), folder / f"{i:02d}.png", w, h)
-    render(feature_graphic(captures / "unit-path.png"), out / "play-feature-graphic.png", 1024, 500)
+            render(
+                page(w, h, captures / name, head, sub), folder / f"{i:02d}.png", w, h
+            )
+    render(
+        feature_graphic(captures / "unit-path.png"),
+        out / "play-feature-graphic.png",
+        1024,
+        500,
+    )
     print("ok", out)
 
 

@@ -20,7 +20,11 @@ TOKEN = "123456:bot-token-value"
 class StudiesApiConfigTest(unittest.TestCase):
     def test_comment_keys_are_optional_not_required(self):
         cfg = dc.APPS["studies-api"]
-        for key in ("TELEGRAM_BOT_TOKEN", "TELEGRAM_CHAT_IDS", "STUDY_COMMENTS_ENABLED"):
+        for key in (
+            "TELEGRAM_BOT_TOKEN",
+            "TELEGRAM_CHAT_IDS",
+            "STUDY_COMMENTS_ENABLED",
+        ):
             self.assertIn(key, cfg.deploy_env_optional_keys)
             self.assertNotIn(key, cfg.deploy_env_keys)
 

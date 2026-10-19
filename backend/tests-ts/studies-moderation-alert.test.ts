@@ -120,7 +120,7 @@ describe('alerts fire only after COMMIT',()=>{
   return null;
  };
  test('notify runs after COMMIT with counts, never before',async()=>{
-  const order:string[]=[];const {pool,log}=fakePool((sql,p)=>{if(sql==='COMMIT')order.push('COMMIT');return answer()(sql);});
+  const order:string[]=[];const {pool,log}=fakePool((sql)=>{if(sql==='COMMIT')order.push('COMMIT');return answer()(sql);});
   const community=new StudyCommunity(pool,false,false,TARGET,{notify:e=>{order.push('notify:'+JSON.stringify(e));}});
   expect(await community.react(user,subject,item,comment,{reason:'abuse'},true)).toEqual({accepted:true});
   expect(order).toEqual(['COMMIT','notify:'+JSON.stringify({comment_id:comment,reason:'abuse',pending:4,held:2})]);
@@ -129,7 +129,7 @@ describe('alerts fire only after COMMIT',()=>{
  });
  test('no notification when the function says alert=false or the transaction rolls back',async()=>{
   const seen:string[]=[];const quiet=fakePool(answer({alert:false}).bind(null));
-  await new StudyCommunity(quiet.pool,false,false,TARGET,{notify:e=>{seen.push('x');}}).react(user,subject,item,comment,{reason:'spam'},true);expect(seen).toEqual([]);
+  await new StudyCommunity(quiet.pool,false,false,TARGET,{notify:()=>{seen.push('x');}}).react(user,subject,item,comment,{reason:'spam'},true);expect(seen).toEqual([]);
   const failing=fakePool((sql)=>sql==='COMMIT'?new Error('commit failed'):answer()(sql));
   await expect(new StudyCommunity(failing.pool,false,false,TARGET,{notify:()=>{seen.push('y');}}).react(user,subject,item,comment,{reason:'abuse'},true)).rejects.toThrow('commit failed');expect(seen).toEqual([]);expect(failing.log).toContain('ROLLBACK');
  });
