@@ -37,6 +37,14 @@ def main():
         body = re.sub(r"^(?:BEGIN|COMMIT);\s*$", "", source.read_text(), flags=re.M)
         # Rewrite schema tokens in quoted function bodies as well as DDL. Auth and
         # roles stay those of the verified local stack; no existing study rows change.
+        # study_private (0026) and the auth.users trigger it creates would collide with the
+        # chain already applied by the CLI, so they get rehearsal-private names too.
+        body = re.sub(r"\bstudy_private\b", schema + "_private", body)
+        body = re.sub(
+            r"\bstudy_erase_learner_before_auth_delete\b",
+            schema + "_erase_trigger",
+            body,
+        )
         sql.append(re.sub(r"\bstudy\b", schema, body))
     required = [
         "adoption_versions",

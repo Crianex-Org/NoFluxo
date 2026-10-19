@@ -67,7 +67,8 @@ describe('CGU learner acceptance independent oracle and immutable receipts',()=>
  });
 });
 
-describe('CGU learner acceptance fail-closed local/candidate gates',()=>{
+// verify_cgu_acceptance only accepts private outputs under macOS /private/tmp (local QA tool), so these gates run only on macOS.
+(process.platform==='darwin'?describe:describe.skip)('CGU learner acceptance fail-closed local/candidate gates',()=>{
  let folder:string;
  beforeEach(()=>{folder=fs.mkdtempSync('/private/tmp/nofluxo-learning-acceptance-test-');});
  afterEach(()=>{fs.rmSync(folder,{recursive:true,force:true});});
