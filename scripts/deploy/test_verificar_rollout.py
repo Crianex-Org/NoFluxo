@@ -34,6 +34,12 @@ class AppsDoAlvoTest(unittest.TestCase):
     def test_alvo_unico(self):
         self.assertEqual([c.key for c in vr.apps_do_alvo("backend")], ["backend"])
 
+    def test_api_estudos_e_independente(self):
+        target = vr.apps_do_alvo("studies-api")
+        self.assertEqual(len(target), 1)
+        self.assertEqual(target[0].domain, "no-fluxo-api-estudos.crianex.com")
+        self.assertEqual(target[0].port, 3326)
+
     def test_alvo_desconhecido(self):
         with self.assertRaises(SystemExit):
             vr.apps_do_alvo("banco")

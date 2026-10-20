@@ -1,0 +1,50 @@
+{
+  "tool_registered": true,
+  "result": {
+    "profile": "voyage-4-512-v1",
+    "release_id": "2fba176e-19e2-5b3e-ab60-e213b88f2a60",
+    "mode": "hybrid",
+    "counts": {
+      "documents": 2160,
+      "vector_ready": 2160
+    },
+    "items": [
+      {
+        "kind": "topic",
+        "revision_id": "69bbbfc0-49cf-5c56-a990-1b4794c81b2b",
+        "summary": "DNS e DHCP\nSubdivisão do conteúdo redes1.1, limitada aos objetivos servicos: DNS e DHCP.\nCGU, nível graduação, aplicação e diagnóstico. Pré-requisitos de redes e sistemas são informativos; não bloqueiam estudo.\n[{\"key\": \"servicos\", \"description\": \"Diagnosticar DNS e concessões DHCP.\"}]\n[\"Comandos específicos de fabricante e memorização de versões não são exigidos.\"]",
+        "score": 0.0163934426229508,
+        "vector_ready": true
+      },
+      {
+        "kind": "topic",
+        "revision_id": "746958b9-9f90-5cc9-84d7-7efc17819505",
+        "summary": "Modelos TCP/IP e OSI; IPv4 e IPv6, DNS, DHCP, roteamento, segmentação, balanceamento e qualidade de serviço\nModelos OSI/TCP-IP, IPv4/IPv6, DNS, DHCP, seleção de rotas, segmentação, balanceamento e QoS em redes de serviços.\nCGU, nível graduação, aplicação e diagnóstico. Pré-requisitos de redes e sistemas são informativos; não bloqueiam estudo.\n[{\"key\": \"camadas\", \"description\": \"Relacionar encapsulamento e responsabilidades OSI/TCP-IP.\"}, {\"key\": \"enderecos\", \"description\": \"Interpretar prefixos IPv4 e características IPv6.\"}, {\"key\": \"servicos\", \"description\": \"Diagnosticar DNS e concessões DHCP.\"}, {\"key\": \"caminhos\", \"description\": \"Aplicar roteamento, segmentação e balanceamento.\"}, {\"key\": \"qos\", \"description\": \"Avaliar prioridades, latência, jitter e capacidade.\"}]\n[\"Comandos específicos de fabricante e memorização de versões não são exigidos.\"]",
+        "score": 0.0161290322580645,
+        "vector_ready": true
+      },
+      {
+        "kind": "topic",
+        "revision_id": "b6dfb75b-edf3-5a5b-9269-45332e740598",
+        "summary": "Comunicação entre nuvem e ambiente local\nConectividade entre redes locais e nuvem: VPN site-to-site, circuito privado, endereçamento, rotas de ida e volta, DNS híbrido, segurança de transporte e disponibilidade do caminho.\nGraduação CGU: reconhecer conceitos, aplicar decisões e diagnosticar cenários. Pré-requisitos são informativos, não bloqueiam estudo.\n[{\"key\": \"selecionar-conexao\", \"description\": \"Comparar VPN e circuito privado conforme requisitos.\"}, {\"key\": \"validar-caminho\", \"description\": \"Diagnosticar endereçamento, DNS e roteamento bidirecional.\"}, {\"key\": \"proteger-transporte\", \"description\": \"Separar conectividade, criptografia e autorização.\"}, {\"key\": \"testar-resiliencia\", \"description\": \"Avaliar redundância e evidência de failover.\"}]\n[\"Configuração proprietária detalhada de equipamentos\", \"Arquitetura completa de aplicações multinuvem\"]",
+        "score": 0.0158730158730159,
+        "vector_ready": true
+      },
+      {
+        "kind": "topic",
+        "revision_id": "062c2ec8-21f7-5516-b7f3-b204effb62d4",
+        "summary": "Redes locais, sem fio e de longa distância\nLAN cabeada, WLAN e WAN: alcance e administração, comutação/roteamento, meio compartilhado, segmentação, conectividade entre unidades, segurança e diagnóstico de desempenho.\nCGU, nível de graduação, reconhecimento, aplicação e diagnóstico. Conhecimentos prévios são informativos e não bloqueiam o estudo.\n[{\"key\": \"classificar\", \"description\": \"Distinguir LAN, WLAN e WAN por função e alcance.\"}, {\"key\": \"projetar\", \"description\": \"Selecionar segmentação e conectividade coerentes com requisitos.\"}, {\"key\": \"diagnosticar\", \"description\": \"Diagnosticar gargalos locais, rádio e enlaces de longa distância.\"}]\n[\"Detalhes de todos os padrões IEEE e comandos específicos de fabricantes.\"]",
+        "score": 0.015625,
+        "vector_ready": true
+      },
+      {
+        "kind": "topic",
+        "revision_id": "4205a5c0-421b-5643-b47c-65f5e2f7380e",
+        "summary": "Redes virtuais, integração com ambiente local, elasticidade, escalabilidade e portabilidade\nRedes lógicas em nuvem, endereçamento, sub-redes, rotas e controles; conectividade híbrida VPN/enlace dedicado e DNS; distinção elasticidade/escalabilidade e limites da portabilidade.\nCGU, nível de graduação; aplicação, diagnóstico e avaliação de alternativas. Pré-requisitos de redes, sistemas e administração são informacionais, sem exigência de domínio prévio para acesso.\n[{\"key\": \"redes\", \"description\": \"Diagnosticar rotas, endereços e controles em redes virtuais e híbridas.\"}, {\"key\": \"escala\", \"description\": \"Distinguir expansão de capacidade e elasticidade conforme gargalos.\"}, {\"key\": \"portabilidade\", \"description\": \"Avaliar requisitos e compromissos para transportar cargas entre ambientes.\"}]\n[\"Preços e limites comerciais\", \"Comandos específicos de provedores\"]",
+        "score": 0.0153846153846154,
+        "vector_ready": true
+      }
+    ],
+    "note": "Candidates only. Inspect exact contracts and use SQL inventory for complete counts."
+  }
+}

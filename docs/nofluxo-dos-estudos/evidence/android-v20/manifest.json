@@ -1,0 +1,45 @@
+{
+  "source": "Android v20 full native test,89s; independent fresh stills and covered motion accepted",
+  "screenshots": [
+    {
+      "file": "tree.png",
+      "bytes": 152085,
+      "sha256": "4fed4b5c9fb46409e9405225b77a99e29d54ce7453722d9458430346cd88e34e"
+    },
+    {
+      "file": "theory.png",
+      "bytes": 954474,
+      "sha256": "b7d3c70c1e41dd425b60a083730f5ea0b8966d0aed43ff7f975ae66af7509e0a"
+    },
+    {
+      "file": "result.png",
+      "bytes": 209166,
+      "sha256": "947baa4aec8e9f4abff77eafd53bb0cbcb64c80d99775157d76287d05f5aa848"
+    },
+    {
+      "file": "dark.png",
+      "bytes": 379867,
+      "sha256": "7f1c766b786b9af72bcc6551112be952ceca01ac040acf0081735b5815ed8f7d"
+    },
+    {
+      "file": "large-text.png",
+      "bytes": 360257,
+      "sha256": "e1749069a0f166ebea1c70c7a1af150db26223f3e86e4791db3468f805073de5"
+    },
+    {
+      "file": "math-offline.png",
+      "bytes": 88969,
+      "sha256": "badc30f735c3bbd9048c2e939e436db2267baed447351ed486fe345009f1b316"
+    }
+  ],
+  "video": {
+    "tracked": false,
+    "source_path": "/private/tmp/nofluxo-study-vertical/native-evidence-v20/android/flow.mp4",
+    "bytes": 3319682,
+    "sha256": "5d814c0b9351fab47e07880cf60b250d0cbfd12ab231a8162169f85e3136a0e1",
+    "duration_seconds": 37.047678,
+    "resolution": "720x1280",
+    "scope": "tree through progress; excludes later offline/account/diagnostic/review stages"
+  },
+  "phone_performance_claim": false
+}

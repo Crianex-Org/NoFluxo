@@ -1,0 +1,13 @@
+{
+  "result": "pass",
+  "build_target": "lib/main.dart",
+  "qa_defines": false,
+  "known_private_values_checked": 10,
+  "uncompressed_files_checked": 657,
+  "android_apk_sha256": "601785f49d079098785aa59092286c538b45fff0869520216c137cc5e0d78597",
+  "ios_runner_sha256": "dc600869eac7d890e23fccc3dfd135c3db138307c94a59064063766ff500a107",
+  "limits": [
+    "Exact known-byte scan; not a general secret detector",
+    "Synthetic credentials and provider/editorial/service secrets are not embedded in normal builds"
+  ]
+}

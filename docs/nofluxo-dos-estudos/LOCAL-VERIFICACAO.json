@@ -1,0 +1,91 @@
+{
+  "observed_at": "2026-10-12T17:07:15.165037+00:00",
+  "scope": "isolated_local_supabase_only",
+  "project": "nofluxo-studies-local-20261012",
+  "postgres_version": "17.6",
+  "pgvector_version": "0.8.2",
+  "supabase_cli_version": "2.116.0",
+  "counts": {
+    "topics": 5,
+    "families": 95,
+    "subjects": 4,
+    "theories": 5,
+    "adoptions": 105,
+    "questions": 100,
+    "catalog_seq": 238,
+    "taxonomy_nodes": 17,
+    "source_revisions": 12
+  },
+  "fixture_bank_sha256": "fc697919b5add062572ca102a9d62090f167e3336d9d5011e7256bb2464a997b",
+  "sql_regression": {
+    "exit_code": 0,
+    "pass_notices": 71,
+    "transaction": "ROLLBACK",
+    "log_sha256": "51327f7ec4d1f699cce89620060b2b7511f149e387f4e5129adb8f1db37e2824"
+  },
+  "migrations": [
+    {
+      "file": "supabase/migrations/202610120001_study_content_foundation.sql",
+      "sha256": "efc4fc8818be30a5708b861a877dd8a11ddc292bf820a1069e129d9f0b673ed6",
+      "applied_local": true
+    },
+    {
+      "file": "supabase/migrations/202610120002_study_adoption_scope.sql",
+      "sha256": "e5e9528900356608eef1257198564e9fef5adafbc753c1fcbe926de0906ec257",
+      "applied_local": true
+    }
+  ],
+  "content_review": {
+    "questions_reviewed": 100,
+    "reviewers": [
+      "content_model_critic",
+      "independent_alternative"
+    ],
+    "corrections": [
+      "Median non-membership clarified",
+      "Cloud CE reasons made item-specific",
+      "Statistics CE reasons made item-specific; weighted mean normalization clarified"
+    ],
+    "semantic_api_validation": "not_run",
+    "mathjax_rendering": "not_run"
+  },
+  "remote_database_modified": false,
+  "paid_provider_calls": 0,
+  "concurrency_regression": {
+    "passed": true,
+    "baseline": 238,
+    "a_provisional": 239,
+    "b_provisional": 239,
+    "uncommitted_invisible": true,
+    "b_lock_wait_observed": true,
+    "final_clock": 238,
+    "test_publications_remaining": 0
+  },
+  "rerun_checks": {
+    "tracked_local_bootstrap": "passed",
+    "unchanged_fixture_bank": "skipped_identical"
+  },
+  "python_quality": {
+    "black_version": "25.11.0",
+    "black_repository_check": "passed_45_files",
+    "flake8_version": "7.3.0",
+    "flake8_repository_check": "passed"
+  },
+  "frontend_boundary_check": {
+    "command": "npm --prefix frontend run check:boundaries",
+    "result": "unavailable_missing_script_in_this_checkout",
+    "frontend_changes": false
+  },
+  "independent_final_reviews": {
+    "schema_security": "passed_local_scope",
+    "storage_arithmetic": "passed",
+    "local_target_guard_correction": "DOCKER_HOST overrides rejected before Docker commands"
+  },
+  "helper_hashes": {
+    "scripts/studies/load_fixtures.py": "8d0315613d895135404649d33ce06251871e250e5435b0c342e9625384441b99",
+    "scripts/studies/local_database.py": "95fa3f099121088a23844ba5f0db7478de1471319990cff87ac2f2c08dd17f6d",
+    "scripts/studies/measure_storage.py": "1d2fbe3a11223bb45b484543afb867bfa62e1ef3e3f96631e4aef7c57b2fcd29",
+    "scripts/studies/test_clock_concurrency.py": "76eff5b0db8cdbad89ec0d9a7aa9859366dd5fd25ca796f238ad24db2c77b9d8",
+    "scripts/studies/test_foundation.sql": "46774775fb34ad89de35e8c79148288c208adbd1aa206f841982cd7a88bd7562"
+  }
+}

@@ -5,7 +5,7 @@ import AxeBuilder from '@axe-core/playwright';
  * Varredura axe (WCAG 2 A/AA + 2.2 AA) nas rotas públicas, nos dois temas e com alto
  * contraste ligado. Cobre também os mecanismos de teclado: skip link e foco no <main>.
  */
-const ROTAS = ['/', '/login', '/fluxogramas', '/acessibilidade'] as const;
+const ROTAS = ['/', '/login', '/fluxogramas', '/acessibilidade', '/excluir-conta'] as const;
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag22aa'];
 
 for (const tema of ['light', 'dark'] as const) {

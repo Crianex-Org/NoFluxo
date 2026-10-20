@@ -1,0 +1,665 @@
+{
+  "schema_version": 1,
+  "dataset_key": "studies-cloud-service-models-2026-10-12",
+  "source_refs": [
+    {
+      "key": "nist-sp800-145",
+      "title": "NIST SP 800-145 — The NIST Definition of Cloud Computing",
+      "url": "https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-145.pdf",
+      "locator": "Section 2, Service Models and Deployment Models, printed pages 2–3; September 2011"
+    },
+    {
+      "key": "azure-shared-responsibility",
+      "title": "Microsoft Learn — Shared responsibility in the cloud",
+      "url": "https://learn.microsoft.com/en-us/azure/security/fundamentals/shared-responsibility",
+      "locator": "Service models; responsibility matrix; responsibilities retained; accessed 2026-10-12"
+    },
+    {
+      "key": "aws-shared-responsibility",
+      "title": "AWS — Shared Responsibility Model",
+      "url": "https://aws.amazon.com/compliance/shared-responsibility-model/",
+      "locator": "Customer responsibility: EC2, S3 and DynamoDB examples; accessed 2026-10-12"
+    },
+    {
+      "key": "cgu-edital-2026",
+      "title": "Edital CGU nº 1, de 8 de outubro de 2026",
+      "url": "https://www.in.gov.br/web/dou/-/edital-cgu-n-1-de-8-de-outubro-de-2026-737675154",
+      "locator": "15.2.4 — Cargo 3: Infraestrutura de TI; Computação em Nuvem, Virtualização e Automação; 1.1"
+    }
+  ],
+  "topics": [
+    {
+      "key": "modelos-servico-nuvem",
+      "title": "Modelos de serviço em nuvem: IaaS, PaaS e SaaS",
+      "aliases": [
+        "modelos de serviço cloud",
+        "infraestrutura plataforma e software como serviço",
+        "IaaS PaaS SaaS"
+      ],
+      "scope": "Classificar capacidades contratadas em IaaS/PaaS/SaaS, comparar controle das camadas e responsabilidades de configuração, distinguindo modelos de serviço de modelos de implantação. Tratamento conceitual para concursos de infraestrutura, com exemplos operacionais delimitados.",
+      "exclusions": [
+        "Arquitetura detalhada de produtos específicos",
+        "Dimensionamento, custos e contratos comerciais",
+        "Configuração prática de serviços AWS ou Azure",
+        "Compliance jurídico e obrigações legais contratuais",
+        "Caracterização completa dos modelos de implantação",
+        "Virtualização de baixo nível e Kubernetes"
+      ],
+      "prior_knowledge_keys": [],
+      "objectives": [
+        {
+          "key": "classificar-servico",
+          "text": "Classificar o modelo de serviço a partir da capacidade oferecida e reconhecer descrições insuficientes."
+        },
+        {
+          "key": "comparar-controle",
+          "text": "Comparar controle do consumidor sobre infraestrutura, sistema operacional, plataforma e aplicação."
+        },
+        {
+          "key": "analisar-responsabilidade",
+          "text": "Identificar responsabilidades de dados, identidades e aplicação que persistem em ofertas gerenciadas."
+        },
+        {
+          "key": "distinguir-eixos",
+          "text": "Distinguir modelo de serviço de modelo de implantação e analisar soluções com componentes de modelos diferentes."
+        }
+      ],
+      "subject_keys": [
+        "cgu-infra"
+      ],
+      "taxonomy_path": [
+        "Computação",
+        "Infraestrutura",
+        "Computação em nuvem",
+        "Modelos de serviço"
+      ],
+      "theory": {
+        "title": "Do recurso virtual à aplicação pronta: como classificar serviços de nuvem",
+        "summary": "Critério de classificação baseado na capacidade contratada e nas camadas operadas. Exemplos de IaaS/PaaS/SaaS, limites de inferência, responsabilidade compartilhada e separação entre modelo de serviço e implantação.",
+        "body_markdown": "## A pergunta que identifica o modelo\n\nUma organização quer disponibilizar um sistema na nuvem. Antes de escolher um rótulo, pergunte: **qual capacidade ela está contratando e quais camadas continua operando?** O nome comercial, o modo de pagamento e o uso de um navegador não respondem sozinhos. Neste tópico, classificamos o serviço entregue ao consumidor em IaaS, PaaS ou SaaS, usando a divisão de controle como critério. Os casos são didáticos e não substituem a documentação de um serviço específico.\n\nA sigla IaaS significa infraestrutura como serviço; PaaS, plataforma como serviço; e SaaS, software como serviço. A infraestrutura física continua existindo nos três casos. O que muda é a interface oferecida ao cliente e quanto da operação técnica fica sob responsabilidade do fornecedor.\n\n## IaaS: montar sobre recursos fundamentais\n\nImagine que a equipe recebe máquinas virtuais, discos e recursos de rede. Ela instala um sistema operacional, escolhe bibliotecas, configura uma aplicação e decide como aplicar atualizações no ambiente convidado. Esse cenário representa IaaS. O consumidor obtém recursos fundamentais para executar seu próprio conjunto de software; não ganha a operação direta dos equipamentos físicos do provedor.\n\nA flexibilidade traz trabalho. Escolher uma imagem pronta de máquina pode simplificar a instalação inicial, mas não transforma automaticamente essa contratação em SaaS. É necessário verificar quem mantém o sistema operacional e os componentes instalados depois do provisionamento. Da mesma forma, usar scripts para atualizar cem máquinas muda o procedimento de manutenção, não a camada que a equipe administra.\n\n## PaaS: publicar aplicações sobre uma plataforma\n\nAgora considere uma equipe que envia o código de uma API a um ambiente suportado pelo fornecedor. Ela escolhe configurações da aplicação e acompanha seu comportamento, enquanto a plataforma administra as camadas de infraestrutura e sistema operacional subjacentes. O objeto contratado está mais próximo de uma plataforma de execução: PaaS.\n\nA aplicação continua exigindo decisões do consumidor. Um erro de autorização no código escrito pela equipe não desaparece porque o sistema operacional passou a ser mantido por outra organização. As ferramentas, bibliotecas e linguagens aceitas também podem condicionar a implantação. O critério não é prometer liberdade irrestrita, mas reconhecer a combinação entre aplicação do consumidor e ambiente operado pelo provedor.\n\n## SaaS: utilizar uma aplicação disponibilizada\n\nNum terceiro cenário, os servidores de um órgão passam a usar um aplicativo de correio e colaboração oferecido como serviço. Administradores cadastram pessoas e ajustam configurações disponíveis, sem instalar nem manter a aplicação no sistema operacional do fornecedor. A capacidade recebida é o uso do software: SaaS.\n\nConfigurações de conta não equivalem à administração do ambiente subjacente. Um painel que permite criar grupos ou definir permissões continua compatível com SaaS. O acesso pode ocorrer por navegador ou por uma interface de programação. Portanto, a presença de uma API não basta para reclassificar o serviço como PaaS.\n\n## Separar classificação de responsabilidade\n\nA classificação descreve uma abstração útil, mas não autoriza afirmar que o cliente deixou de cuidar da segurança. Convém escrever uma lista concreta de controles: quem atualiza o sistema convidado, quem corrige o código da aplicação, quem cria contas, quem concede acesso aos dados e quem protege os dispositivos que usam o serviço?\n\nNas orientações consultadas da Microsoft, dados, identidades e configurações permanecem entre as responsabilidades do cliente nos três modelos. Já a manutenção de sistemas operacionais é atribuída ao cliente em IaaS e ao provedor em PaaS e SaaS. Isso é uma matriz de responsabilidades para os serviços descritos, não uma conclusão jurídica sobre qualquer contrato existente.\n\nA AWS também exemplifica o cuidado com abstrações diferentes: num ambiente EC2, o cliente mantém o sistema operacional convidado e o software que instala; em serviços abstraídos como S3, o fornecedor opera camadas que o consumidor não administra diretamente. Ainda assim, configurar permissões e tratar os próprios dados continua sendo tarefa do cliente. Não precisamos encaixar à força todo serviço gerenciado num rótulo universal para reconhecer essa diferença operacional.\n\n## Modelo de serviço e modelo de implantação\n\nIaaS, PaaS e SaaS respondem **o que é oferecido e quem opera cada camada**. Nuvem pública, privada, comunitária e híbrida respondem a outro eixo de organização do ambiente. Saber que uma nuvem é privada não determina se sua interface oferece máquinas, uma plataforma ou um aplicativo pronto. Uma descrição completa pode precisar dos dois eixos.\n\nUma solução também pode consumir mais de um modelo. Por exemplo: uma aplicação própria sobre uma plataforma, uma máquina virtual para uma dependência legada e um aplicativo de colaboração para a equipe. A unidade de classificação deve ser explicitada; classificar cada componente é mais informativo que atribuir uma única sigla ao projeto inteiro.\n\n## Como resolver os exercícios\n\nSublinhe primeiro a capacidade contratada. Depois, procure no enunciado quem controla o sistema operacional e quem desenvolve ou apenas utiliza a aplicação. Se faltarem essas informações, reconheça a insuficiência em vez de inventar responsabilidades. Em questões de certo ou errado, atenção a termos absolutos como “nenhuma”, “sempre” e “exclusivamente”: eles frequentemente tornam falsa uma afirmação que parecia razoável.\n\nPara revisar, construa três cartões com exemplos originais e explique a classificação sem consultar as siglas. Em seguida, acrescente um controle que continua com o consumidor em cada caso. O objetivo é ligar abstração e responsabilidade, não decorar uma lista de marcas comerciais.",
+        "source_keys": [
+          "nist-sp800-145",
+          "azure-shared-responsibility",
+          "aws-shared-responsibility"
+        ]
+      },
+      "questions": [
+        {
+          "key": "nuvem-01",
+          "format": "CE",
+          "stem": "Em um serviço IaaS no qual o consumidor instala seu próprio sistema operacional em máquinas virtuais, a manutenção desse sistema convidado não se transfere automaticamente ao provedor de infraestrutura.",
+          "options": [],
+          "correct_boolean": true,
+          "explanation": "O objeto contratado é infraestrutura. A equipe continua administrando o sistema convidado descrito no caso; a operação da infraestrutura subjacente é outra camada.",
+          "distractor_explanations": {
+            "false": "Julgar a afirmação errada confundiria a operação da infraestrutura do fornecedor com a manutenção do sistema operacional convidado que o próprio consumidor instalou."
+          },
+          "objective_keys": [
+            "comparar-controle"
+          ],
+          "initial_difficulty": 2,
+          "difficulty_rationale": "Exige separar sistema convidado de infraestrutura física.",
+          "family_key": "iaas-sistema-convidado",
+          "source_keys": [
+            "nist-sp800-145",
+            "aws-shared-responsibility"
+          ]
+        },
+        {
+          "key": "nuvem-02",
+          "format": "CE",
+          "stem": "Uma aplicação pronta disponibilizada como SaaS deixa de ser SaaS quando também oferece uma API para utilização de suas funcionalidades.",
+          "options": [],
+          "correct_boolean": false,
+          "explanation": "Uma API pode ser uma forma de consumir a aplicação pronta. O canal de acesso, isoladamente, não transforma o consumidor em responsável por implantar aplicações numa plataforma.",
+          "distractor_explanations": {
+            "true": "Julgar a afirmação certa trataria a API como prova de PaaS. A interface pode simplesmente permitir usar as funcionalidades de uma aplicação pronta, sem implantar aplicações do consumidor."
+          },
+          "objective_keys": [
+            "classificar-servico"
+          ],
+          "initial_difficulty": 2,
+          "difficulty_rationale": "Combate confusão entre interface de acesso e modelo contratado.",
+          "family_key": "saas-interface-programacao",
+          "source_keys": [
+            "nist-sp800-145"
+          ]
+        },
+        {
+          "key": "nuvem-03",
+          "format": "CE",
+          "stem": "Ao publicar uma aplicação própria em PaaS, o consumidor pode continuar controlando o código e configurações dessa aplicação, embora não administre o sistema operacional subjacente.",
+          "options": [],
+          "correct_boolean": true,
+          "explanation": "O cenário combina aplicação do consumidor e plataforma operada pelo fornecedor. A abstração elimina certas tarefas de infraestrutura, sem eliminar o controle da aplicação implantada.",
+          "distractor_explanations": {
+            "false": "Julgar a afirmação errada pressuporia que transferir a manutenção do sistema operacional também retira o controle do código e das configurações da aplicação própria."
+          },
+          "objective_keys": [
+            "comparar-controle"
+          ],
+          "initial_difficulty": 1,
+          "difficulty_rationale": "Reconhecimento direto da fronteira típica de PaaS.",
+          "family_key": "paas-controle-aplicacao",
+          "source_keys": [
+            "nist-sp800-145"
+          ]
+        },
+        {
+          "key": "nuvem-04",
+          "format": "CE",
+          "stem": "No modelo SaaS, o fato de o provedor operar a aplicação dispensa o consumidor de administrar quais usuários de sua organização têm acesso aos dados.",
+          "options": [],
+          "correct_boolean": false,
+          "explanation": "Operar a aplicação não determina quem deve receber acesso no contexto da organização consumidora. A concessão e revisão de acesso continua sendo um controle relevante do cliente.",
+          "distractor_explanations": {
+            "true": "Julgar a afirmação certa confundiria operação da aplicação com gestão de acesso da organização. Contas, permissões e decisões sobre quem pode consultar seus dados continuam exigindo administração."
+          },
+          "objective_keys": [
+            "analisar-responsabilidade"
+          ],
+          "initial_difficulty": 1,
+          "difficulty_rationale": "Identifica falsa eliminação de responsabilidade de acesso.",
+          "family_key": "saas-contas-dados",
+          "source_keys": [
+            "azure-shared-responsibility"
+          ]
+        },
+        {
+          "key": "nuvem-05",
+          "format": "CE",
+          "stem": "Uma solução pode usar uma máquina virtual em IaaS para um componente legado e consumir uma aplicação SaaS para comunicação, sem que os dois componentes precisem receber a mesma classificação de serviço.",
+          "options": [],
+          "correct_boolean": true,
+          "explanation": "A classificação pode ser feita por componente e capacidade contratada. A composição descrita não estabelece um único modelo obrigatório para o projeto.",
+          "distractor_explanations": {
+            "false": "Julgar a afirmação errada imporia uma sigla única a componentes que recebem capacidades diferentes: recursos virtuais para um sistema e software pronto para outro."
+          },
+          "objective_keys": [
+            "distinguir-eixos"
+          ],
+          "initial_difficulty": 2,
+          "difficulty_rationale": "Exige definir a unidade de classificação.",
+          "family_key": "composicao-multimodelo",
+          "source_keys": [
+            "nist-sp800-145",
+            "azure-shared-responsibility"
+          ]
+        },
+        {
+          "key": "nuvem-06",
+          "format": "CE",
+          "stem": "A expressão “nuvem privada”, sozinha, é suficiente para concluir que o serviço contratado é IaaS.",
+          "options": [],
+          "correct_boolean": false,
+          "explanation": "Privada indica um modelo de implantação. Não informa, por si, se o consumidor recebe recursos fundamentais, uma plataforma de aplicação ou software pronto.",
+          "distractor_explanations": {
+            "true": "Julgar a afirmação certa deduziria o modelo de serviço a partir do modelo de implantação. O caráter privado não informa se a oferta entrega infraestrutura, plataforma ou aplicação."
+          },
+          "objective_keys": [
+            "distinguir-eixos"
+          ],
+          "initial_difficulty": 2,
+          "difficulty_rationale": "Cruza dois eixos taxonômicos que não se determinam mutuamente.",
+          "family_key": "privada-nao-implica-iaas",
+          "source_keys": [
+            "nist-sp800-145"
+          ]
+        },
+        {
+          "key": "nuvem-07",
+          "format": "CE",
+          "stem": "Automatizar por scripts a instalação e as atualizações de software em máquinas IaaS, mantendo essas tarefas sob controle da equipe consumidora, não basta para reclassificar o serviço como PaaS.",
+          "options": [],
+          "correct_boolean": true,
+          "explanation": "O procedimento ficou automatizado, mas a responsabilidade pelas camadas descritas permaneceu com a equipe. A classificação depende da capacidade recebida do fornecedor.",
+          "distractor_explanations": {
+            "false": "Julgar a afirmação errada tomaria automatização de tarefas pela equipe como transferência de operação ao provedor. Scripts não alteram, por si, as responsabilidades descritas."
+          },
+          "objective_keys": [
+            "classificar-servico"
+          ],
+          "initial_difficulty": 3,
+          "difficulty_rationale": "Distingue ferramenta operacional de mudança da abstração contratada.",
+          "family_key": "automacao-sem-transferencia",
+          "source_keys": [
+            "nist-sp800-145"
+          ]
+        },
+        {
+          "key": "nuvem-08",
+          "format": "CE",
+          "stem": "Uma imagem de máquina virtual com software pré-instalado prova, sem outras informações, que o cliente está contratando SaaS.",
+          "options": [],
+          "correct_boolean": false,
+          "explanation": "A imagem é um ponto de partida. Se o cliente continua administrando sistema convidado e aplicação, a instalação inicial simplificada não demonstra entrega de uma aplicação SaaS.",
+          "distractor_explanations": {
+            "true": "Julgar a afirmação certa tomaria a instalação inicial do software como prova de consumo de aplicativo pronto. Uma imagem pode continuar exigindo manutenção do sistema e da aplicação pelo cliente."
+          },
+          "objective_keys": [
+            "classificar-servico"
+          ],
+          "initial_difficulty": 3,
+          "difficulty_rationale": "Exige evitar inferência a partir de um artefato de provisionamento.",
+          "family_key": "imagem-pronta-insuficiente",
+          "source_keys": [
+            "nist-sp800-145"
+          ]
+        },
+        {
+          "key": "nuvem-09",
+          "format": "CE",
+          "stem": "Ao avaliar uma plataforma que permite implantar aplicações, é pertinente verificar as linguagens, bibliotecas e ferramentas suportadas pelo fornecedor antes de planejar a migração.",
+          "options": [],
+          "correct_boolean": true,
+          "explanation": "A aplicação precisa ser compatível com o ambiente que a plataforma oferece. A análise de suporte evita presumir que qualquer conjunto de ferramentas poderá ser implantado sem adaptação.",
+          "distractor_explanations": {
+            "false": "Julgar a afirmação errada presumiria compatibilidade irrestrita da plataforma. Linguagens e ferramentas suportadas influenciam se a aplicação pode ser implantada e quais adaptações serão necessárias."
+          },
+          "objective_keys": [
+            "comparar-controle"
+          ],
+          "initial_difficulty": 2,
+          "difficulty_rationale": "Conecta a definição de PaaS a uma decisão de compatibilidade.",
+          "family_key": "paas-suporte-ferramentas",
+          "source_keys": [
+            "nist-sp800-145"
+          ]
+        },
+        {
+          "key": "nuvem-10",
+          "format": "CE",
+          "stem": "Segundo o exemplo de Amazon S3 na documentação de responsabilidade compartilhada da AWS, o fornecedor operar camadas de infraestrutura e plataforma implica que o cliente não precisa configurar permissões de acesso a seus dados.",
+          "options": [],
+          "correct_boolean": false,
+          "explanation": "As permissões relativas aos dados do cliente não desaparecem com a abstração do serviço. O exemplo distingue operação da plataforma de decisões de acesso e tratamento dos dados.",
+          "distractor_explanations": {
+            "true": "Julgar a afirmação certa confundiria administração das camadas do serviço com autorização de acesso aos dados armazenados. Abstrair infraestrutura não elimina decisões de permissões do cliente."
+          },
+          "objective_keys": [
+            "analisar-responsabilidade"
+          ],
+          "initial_difficulty": 2,
+          "difficulty_rationale": "Interpreta o caso gerenciado sem forçar uma classificação de produto.",
+          "family_key": "armazenamento-gerenciado-acesso",
+          "source_keys": [
+            "aws-shared-responsibility"
+          ]
+        },
+        {
+          "key": "nuvem-11",
+          "format": "CE",
+          "stem": "Permitir que o administrador de uma aplicação SaaS configure grupos e preferências de sua organização é compatível com a utilização de software como serviço.",
+          "options": [],
+          "correct_boolean": true,
+          "explanation": "Configurações disponibilizadas ao usuário não equivalem a administrar o sistema operacional ou instalar o software no ambiente do fornecedor.",
+          "distractor_explanations": {
+            "false": "Julgar a afirmação errada equipararia preferências e grupos disponíveis na aplicação ao controle de seu sistema operacional. Configurações limitadas do consumidor são compatíveis com SaaS."
+          },
+          "objective_keys": [
+            "comparar-controle"
+          ],
+          "initial_difficulty": 2,
+          "difficulty_rationale": "Distingue configuração de aplicação de gestão da infraestrutura.",
+          "family_key": "saas-configuracao-limitada",
+          "source_keys": [
+            "nist-sp800-145"
+          ]
+        },
+        {
+          "key": "nuvem-12",
+          "format": "CE",
+          "stem": "A sigla IaaS significa que o consumidor assume a manutenção dos equipamentos físicos do datacenter do provedor.",
+          "options": [],
+          "correct_boolean": false,
+          "explanation": "O consumidor administra recursos expostos pelo serviço, e não a infraestrutura física subjacente. O enunciado confunde controle sobre recursos virtualizados com operação do datacenter.",
+          "distractor_explanations": {
+            "true": "Julgar a afirmação certa atribuiria ao consumidor a infraestrutura física que o serviço abstrai. Controlar recursos virtuais não implica manter equipamentos do datacenter do fornecedor."
+          },
+          "objective_keys": [
+            "comparar-controle"
+          ],
+          "initial_difficulty": 1,
+          "difficulty_rationale": "Verifica o limite físico da abstração IaaS.",
+          "family_key": "iaas-limite-fisico",
+          "source_keys": [
+            "nist-sp800-145"
+          ]
+        },
+        {
+          "key": "nuvem-13",
+          "format": "ABCD",
+          "stem": "Um órgão contrata um serviço para publicar uma API desenvolvida por sua equipe. O fornecedor mantém o sistema operacional da plataforma; a equipe entrega o código e configura a aplicação. Qual modelo melhor descreve a capacidade contratada?",
+          "options": [
+            {
+              "id": "A",
+              "text": "IaaS, porque toda aplicação precisa de infraestrutura."
+            },
+            {
+              "id": "B",
+              "text": "PaaS, porque a equipe implanta sua aplicação sobre uma plataforma gerenciada."
+            },
+            {
+              "id": "C",
+              "text": "SaaS, porque o fornecedor mantém o sistema operacional."
+            },
+            {
+              "id": "D",
+              "text": "Nuvem híbrida, porque existem responsabilidades dos dois lados."
+            }
+          ],
+          "correct_option_id": "B",
+          "explanation": "A divisão descrita corresponde a uma plataforma de implantação de aplicações. Infraestrutura existir ou responsabilidades serem compartilhadas não responde ao mesmo critério de classificação.",
+          "distractor_explanations": {
+            "A": "A presença de infraestrutura é comum aos modelos; falta controle do sistema operacional pelo consumidor.",
+            "C": "SaaS descreve consumo de aplicação disponibilizada, enquanto o caso envolve aplicação desenvolvida e implantada pela equipe.",
+            "D": "Híbrida pertence ao eixo de implantação; responsabilidade compartilhada não prova composição de nuvens."
+          },
+          "objective_keys": [
+            "classificar-servico"
+          ],
+          "initial_difficulty": 2,
+          "difficulty_rationale": "Aplicação da definição a um caso concreto.",
+          "family_key": "api-propria-plataforma",
+          "source_keys": [
+            "nist-sp800-145"
+          ]
+        },
+        {
+          "key": "nuvem-14",
+          "format": "ABCD",
+          "stem": "Uma auditoria analisa um aplicativo SaaS e encontra contas de ex-servidores com acesso ativo. Qual encaminhamento é coerente com responsabilidade compartilhada?",
+          "options": [
+            {
+              "id": "A",
+              "text": "Aceitar o acesso, pois administrar usuários é sempre atribuição exclusiva do provedor SaaS."
+            },
+            {
+              "id": "B",
+              "text": "Exigir acesso ao sistema operacional do fornecedor para poder remover contas."
+            },
+            {
+              "id": "C",
+              "text": "Revisar o processo de concessão e revogação de acesso do órgão nas funcionalidades disponíveis."
+            },
+            {
+              "id": "D",
+              "text": "Migrar para IaaS, pois SaaS não permite controles de identidade."
+            }
+          ],
+          "correct_option_id": "C",
+          "explanation": "A deficiência está na gestão de acesso da organização consumidora. A correção deve atuar no controle disponível correspondente, sem pressupor acesso ao sistema operacional ou mudança obrigatória de modelo.",
+          "distractor_explanations": {
+            "A": "A administração das identidades da organização não é eliminada pela contratação de SaaS.",
+            "B": "Revogar acesso na aplicação não depende, em regra, de administrar o sistema operacional subjacente.",
+            "D": "O cenário não demonstra ausência de controle no SaaS nem necessidade de migração."
+          },
+          "objective_keys": [
+            "analisar-responsabilidade"
+          ],
+          "initial_difficulty": 3,
+          "difficulty_rationale": "Seleciona medida adequada sem confundir camadas.",
+          "family_key": "auditoria-contas-obsoletas",
+          "source_keys": [
+            "azure-shared-responsibility"
+          ]
+        },
+        {
+          "key": "nuvem-15",
+          "format": "ABCD",
+          "stem": "Uma proposta comercial informa apenas “acesso por navegador, assinatura mensal e recursos na nuvem”. Que conclusão sobre IaaS, PaaS ou SaaS é justificável?",
+          "options": [
+            {
+              "id": "A",
+              "text": "É necessariamente SaaS, pois utiliza navegador."
+            },
+            {
+              "id": "B",
+              "text": "É necessariamente IaaS, pois cobra assinatura."
+            },
+            {
+              "id": "C",
+              "text": "É necessariamente PaaS, pois há recursos na nuvem."
+            },
+            {
+              "id": "D",
+              "text": "Os dados são insuficientes; é necessário identificar a capacidade entregue e as camadas controladas."
+            }
+          ],
+          "correct_option_id": "D",
+          "explanation": "Navegador, assinatura e hospedagem não especificam suficientemente a abstração entregue. Um painel web pode permitir consumir diferentes capacidades.",
+          "distractor_explanations": {
+            "A": "O navegador também pode ser interface de administração ou implantação de outros serviços.",
+            "B": "O modo de cobrança não estabelece controle sobre sistema operacional e aplicações.",
+            "C": "A existência de recursos na nuvem não demonstra uma plataforma de implantação de aplicações."
+          },
+          "objective_keys": [
+            "classificar-servico"
+          ],
+          "initial_difficulty": 3,
+          "difficulty_rationale": "Exige reconhecer insuficiência informacional.",
+          "family_key": "proposta-dados-insuficientes",
+          "source_keys": [
+            "nist-sp800-145"
+          ]
+        },
+        {
+          "key": "nuvem-16",
+          "format": "ABCD",
+          "stem": "Uma equipe migra uma aplicação de máquinas IaaS para uma plataforma PaaS que mantém o sistema operacional subjacente. Qual tarefa permanece ligada à aplicação própria da equipe?",
+          "options": [
+            {
+              "id": "A",
+              "text": "Corrigir uma falha de autorização no código que a própria equipe desenvolveu."
+            },
+            {
+              "id": "B",
+              "text": "Substituir fisicamente discos do datacenter do provedor."
+            },
+            {
+              "id": "C",
+              "text": "Atualizar manualmente o sistema operacional gerenciado que a plataforma não expõe."
+            },
+            {
+              "id": "D",
+              "text": "Administrar o hipervisor físico como condição para publicar a aplicação."
+            }
+          ],
+          "correct_option_id": "A",
+          "explanation": "A mudança transfere certas operações da plataforma, mas o código próprio continua exigindo controle de segurança. O caso delimita que o sistema operacional não é administrado pela equipe.",
+          "distractor_explanations": {
+            "B": "A infraestrutura física não é transferida ao consumidor pela migração descrita.",
+            "C": "O enunciado atribui essa camada ao fornecedor e não a expõe para manutenção manual.",
+            "D": "A publicação em PaaS não implica controle do hipervisor físico."
+          },
+          "objective_keys": [
+            "analisar-responsabilidade"
+          ],
+          "initial_difficulty": 3,
+          "difficulty_rationale": "Compara responsabilidades antes e depois da migração.",
+          "family_key": "migracao-codigo-proprio",
+          "source_keys": [
+            "nist-sp800-145",
+            "azure-shared-responsibility"
+          ]
+        },
+        {
+          "key": "nuvem-17",
+          "format": "ABCDE",
+          "stem": "Considere três contratos: (1) recursos virtuais nos quais a equipe instala e mantém seu sistema operacional; (2) ambiente gerenciado para implantar aplicações da equipe; (3) aplicativo pronto utilizado pelos servidores. A sequência mais adequada é:",
+          "options": [
+            {
+              "id": "A",
+              "text": "SaaS — PaaS — IaaS."
+            },
+            {
+              "id": "B",
+              "text": "PaaS — IaaS — SaaS."
+            },
+            {
+              "id": "C",
+              "text": "IaaS — SaaS — PaaS."
+            },
+            {
+              "id": "D",
+              "text": "IaaS — PaaS — SaaS."
+            },
+            {
+              "id": "E",
+              "text": "Nuvem privada — híbrida — pública."
+            }
+          ],
+          "correct_option_id": "D",
+          "explanation": "A sequência acompanha os objetos recebidos: recursos fundamentais, plataforma de execução e uso de software disponibilizado.",
+          "distractor_explanations": {
+            "A": "Inverte o primeiro e o terceiro contratos.",
+            "B": "Troca infraestrutura com sistema operacional do cliente por plataforma gerenciada.",
+            "C": "O segundo contrato implanta aplicações próprias; o terceiro utiliza aplicação pronta.",
+            "E": "Esses são modelos de implantação e não são inferíveis dos contratos descritos."
+          },
+          "objective_keys": [
+            "classificar-servico"
+          ],
+          "initial_difficulty": 2,
+          "difficulty_rationale": "Compara os três modelos na mesma decisão.",
+          "family_key": "tres-contratos-sequencia",
+          "source_keys": [
+            "nist-sp800-145"
+          ]
+        },
+        {
+          "key": "nuvem-18",
+          "format": "ABCDE",
+          "stem": "Uma contratação precisa permitir instalar um sistema operacional escolhido pela equipe e executar software próprio com administração do ambiente convidado. Considerando somente essa necessidade, qual alternativa é mais compatível?",
+          "options": [
+            {
+              "id": "A",
+              "text": "SaaS sem qualquer controle do sistema convidado."
+            },
+            {
+              "id": "B",
+              "text": "IaaS que exponha recursos virtuais com o controle exigido."
+            },
+            {
+              "id": "C",
+              "text": "PaaS que não permita ao cliente administrar o sistema operacional, independentemente das demais capacidades."
+            },
+            {
+              "id": "D",
+              "text": "Qualquer serviço com cobrança mensal, sem verificar suas interfaces."
+            },
+            {
+              "id": "E",
+              "text": "Um aplicativo de colaboração pronto, porque toda nuvem permite instalar sistemas operacionais."
+            }
+          ],
+          "correct_option_id": "B",
+          "explanation": "O requisito central é controle do sistema convidado e execução de software escolhido pelo consumidor. Isso orienta a busca por uma oferta de infraestrutura que efetivamente exponha esses controles.",
+          "distractor_explanations": {
+            "A": "Não atende ao controle requerido.",
+            "C": "A restrição descrita conflita com o requisito de administrar o sistema operacional.",
+            "D": "Cobrança não garante a capacidade técnica necessária.",
+            "E": "A utilização de aplicativo pronto não implica instalar sistemas operacionais no ambiente do fornecedor."
+          },
+          "objective_keys": [
+            "comparar-controle"
+          ],
+          "initial_difficulty": 3,
+          "difficulty_rationale": "Relaciona requisito de controle à seleção do modelo sem prometer características de todo produto.",
+          "family_key": "requisito-sistema-operacional",
+          "source_keys": [
+            "nist-sp800-145"
+          ]
+        },
+        {
+          "key": "nuvem-19",
+          "format": "ABCDE",
+          "stem": "Um inventário técnico registra “nuvem pública” como modelo de implantação e “SaaS” como modelo de serviço para um aplicativo de colaboração. Qual avaliação é correta?",
+          "options": [
+            {
+              "id": "A",
+              "text": "O registro é contraditório, pois SaaS somente existe em nuvem privada."
+            },
+            {
+              "id": "B",
+              "text": "O registro é redundante, pois pública e SaaS significam a mesma coisa."
+            },
+            {
+              "id": "C",
+              "text": "O registro usa dois eixos diferentes, que podem descrever simultaneamente o ambiente e a capacidade consumida."
+            },
+            {
+              "id": "D",
+              "text": "O registro comprova que o cliente administra o sistema operacional da aplicação."
+            },
+            {
+              "id": "E",
+              "text": "O registro transforma o aplicativo em IaaS por estar em nuvem pública."
+            }
+          ],
+          "correct_option_id": "C",
+          "explanation": "A implantação e a capacidade oferecida são classificações distintas. A descrição combina os dois eixos sem que um substitua o outro.",
+          "distractor_explanations": {
+            "A": "Não há exclusividade de implantação privada na definição de SaaS.",
+            "B": "Os rótulos respondem a perguntas diferentes.",
+            "D": "A informação de implantação pública não concede controle do sistema operacional.",
+            "E": "Nuvem pública não determina entrega de infraestrutura como serviço."
+          },
+          "objective_keys": [
+            "distinguir-eixos"
+          ],
+          "initial_difficulty": 2,
+          "difficulty_rationale": "Interpreta metadados complementares sem fundir taxonomias.",
+          "family_key": "inventario-dois-eixos",
+          "source_keys": [
+            "nist-sp800-145"
+          ]
+        },
+        {
+          "key": "nuvem-20",
+          "format": "ABCDE",
+          "stem": "Para comparar duas ofertas que se anunciam como “gerenciadas”, uma equipe quer uma pergunta mais útil que o rótulo comercial. Qual pergunta melhor identifica a fronteira de abstração relevante ao modelo de serviço?",
+          "options": [
+            {
+              "id": "A",
+              "text": "O uso é cobrado por mês, por requisição ou por capacidade reservada?"
+            },
+            {
+              "id": "B",
+              "text": "O serviço é acessado por navegador, aplicativo cliente ou API?"
+            },
+            {
+              "id": "C",
+              "text": "A infraestrutura é pública, privada ou híbrida?"
+            },
+            {
+              "id": "D",
+              "text": "O serviço prevê disponibilidade contratual maior ou menor que a alternativa?"
+            },
+            {
+              "id": "E",
+              "text": "Quem administra o sistema operacional e quem implanta ou mantém a aplicação consumida?"
+            }
+          ],
+          "correct_option_id": "E",
+          "explanation": "A fronteira operacional e a capacidade oferecida ajudam a comparar modelos. “Gerenciado” pode qualificar várias camadas e não classifica sozinho a oferta.",
+          "distractor_explanations": {
+            "A": "Cobrança importa para custos, mas não determina a capacidade oferecida ou as camadas administradas.",
+            "B": "O canal de acesso pode existir em modelos de serviço diferentes; sozinho não define a abstração.",
+            "C": "A pergunta identifica o modelo de implantação, que pertence a outro eixo de classificação.",
+            "D": "O compromisso de disponibilidade é relevante à contratação, mas não define IaaS, PaaS ou SaaS."
+          },
+          "objective_keys": [
+            "classificar-servico"
+          ],
+          "initial_difficulty": 3,
+          "difficulty_rationale": "Distingue a fronteira operacional de outros critérios úteis na contratação, mas insuficientes para classificar o modelo de serviço.",
+          "family_key": "comparacao-fronteira-operacional",
+          "source_keys": [
+            "nist-sp800-145"
+          ]
+        }
+      ]
+    }
+  ]
+}

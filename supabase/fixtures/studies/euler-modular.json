@@ -1,0 +1,705 @@
+{
+  "schema_version": 1,
+  "dataset_key": "euler-modular-demo-v1",
+  "source_refs": [
+    {
+      "key": "mit-mcs-euler",
+      "title": "MIT Mathematics for Computer Science — capítulo 8, seção 8.10",
+      "url": "https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-spring-2015/mit6_042js15_textbook.pdf",
+      "locator": "Seções 8.9–8.10; teorema 8.10.3, corolário 8.10.8 e seção 8.10.1; páginas impressas 273–279. Fonte conceitual; questões e exemplos são originais."
+    }
+  ],
+  "topics": [
+    {
+      "key": "teorema-euler-modular",
+      "title": "Teorema de Euler na aritmética modular",
+      "aliases": [
+        "Teorema de Euler para congruências",
+        "Teorema de Fermat–Euler"
+      ],
+      "scope": "Reconhecer e aplicar o teorema de Euler a potências inteiras não negativas módulo n>1, verificando coprimalidade, calculando totientes simples e inversos modulares, e criticando usos inválidos.",
+      "exclusions": [
+        "Fórmula de Euler para poliedros",
+        "Caminhos e circuitos eulerianos em grafos",
+        "Identidade de Euler com números complexos",
+        "Critério de Euler para resíduos quadráticos",
+        "RSA e criptografia aplicada",
+        "Totientes de fatorações extensas",
+        "Expoentes negativos sem definição de inverso"
+      ],
+      "prior_knowledge_keys": [
+        "congruencias-modulares",
+        "maximo-divisor-comum",
+        "funcao-totiente-euler"
+      ],
+      "objectives": [
+        {
+          "key": "verificar-hipoteses",
+          "text": "Verificar n>1 e coprimalidade antes de aplicar Euler, distinguindo módulos primos e compostos."
+        },
+        {
+          "key": "calcular-totiente",
+          "text": "Calcular totientes por enumeração, potência de primo e produto de dois primos distintos."
+        },
+        {
+          "key": "reduzir-potencias",
+          "text": "Reduzir potências via Euler, normalizando bases negativas e justificando a redução do expoente."
+        },
+        {
+          "key": "calcular-inversos",
+          "text": "Decidir existência e calcular inversos por a^(φ(n)−1), verificando o produto."
+        },
+        {
+          "key": "distinguir-limites",
+          "text": "Distinguir o expoente fornecido pelo teorema do menor período multiplicativo."
+        },
+        {
+          "key": "analisar-argumentos",
+          "text": "Explicar a permutação de resíduos coprimos e identificar cancelamento modular inválido."
+        }
+      ],
+      "subject_keys": [
+        "matematica-discreta-demo"
+      ],
+      "taxonomy_path": [
+        "Matemática",
+        "Matemática Discreta",
+        "Teoria dos números",
+        "Aritmética modular",
+        "Teorema de Euler"
+      ],
+      "theory": {
+        "title": "Teorema de Euler: hipóteses, potências e inversos",
+        "summary": "Procedimento seguro para simplificar potências módulo n com bases coprimas, totientes pequenos, inversos e contraexemplos. Inclui bases negativas e a diferença entre um período válido e o menor período.",
+        "body_markdown": "# Teorema de Euler na aritmética modular\n\n## 1. O problema que vamos resolver\n\nImagine que uma questão peça o resto de $7^{100}$ na divisão por 15. Calcular a potência inteira e só depois dividir seria desnecessário. Podemos trabalhar apenas com restos, desde que usemos uma regra válida para reduzir o expoente. Este tópico ensina a reconhecer essa regra, verificar suas hipóteses e explicar por que uma aplicação aparentemente convincente pode estar errada. O nome Euler aparece em muitas áreas; aqui trataremos exclusivamente do resultado de teoria dos números sobre potências módulo um inteiro.\n\n## 2. Retomar congruência e coprimalidade\n\nEscrever $x\\equiv y\\pmod n$ significa que $n$ divide $x-y$. Para $n>1$, os restos usuais são os inteiros de 0 até $n-1$. Somar e multiplicar preserva congruências; por isso podemos substituir uma base pelo seu resto antes de elevar a uma potência inteira não negativa. Assim, 17 e 2 produzem as mesmas potências módulo 15. Essa substituição da base não deve ser confundida com reduzir o expoente: a segunda operação precisa de uma justificativa adicional.\n\nDois inteiros são coprimos quando seu máximo divisor comum é 1. A coprimalidade não exige que cada número seja primo: 10 e 21 são compostos, mas coprimos. Já 6 e 10 não são, pois ambos são divisíveis por 2. Conferir esse detalhe antes de usar o teorema evita um erro recorrente.\n\n## 3. A função totiente\n\nPara $n>1$, $\\varphi(n)$ conta quantos inteiros de 1 até $n$ são coprimos com $n$. O próprio $n$ não entra nessa contagem. Para 12, os números contados são 1, 5, 7 e 11, logo $\\varphi(12)=4$. Para um primo $p$, temos $\\varphi(p)=p-1$. Para uma potência de primo, $\\varphi(p^k)=p^k-p^{k-1}$: excluímos exatamente os múltiplos de $p$. Por exemplo, $\\varphi(25)=25-5=20$.\n\nSe $p$ e $q$ forem primos distintos, $\\varphi(pq)=(p-1)(q-1)$. Portanto $\\varphi(15)=8$ e $\\varphi(35)=24$. Não aplique essa expressão com o mesmo primo repetido; para $p^2$ vale $p(p-1)$. Conhecer a fatoração ajuda, mas em módulos pequenos uma enumeração cuidadosa também resolve.\n\n## 4. Enunciado e procedimento\n\nSe $n>1$ e $\\gcd(a,n)=1$, então\n\n$$a^{\\varphi(n)}\\equiv1\\pmod n.$$\n\nSe um expoente não negativo $m$ é escrito como $m=q\\varphi(n)+r$, com $0\\le r<\\varphi(n)$, segue que\n\n$$a^m\\equiv a^r\\pmod n.$$\n\nO roteiro é: conferir coprimalidade; calcular o totiente; dividir o expoente por esse totiente; calcular a potência pequena que restou; apresentar o resto no intervalo usual. Na resolução de uma questão, registrar a primeira etapa é tão importante quanto fazer a conta final.\n\n## 5. Exemplos resolvidos\n\nPara $7^{100}$ módulo 15, a base é coprima com o módulo e o totiente é 8. Como $100=12\\cdot8+4$, calculamos $7^4$. Temos $7^2=49\\equiv4\\pmod{15}$; elevando novamente ao quadrado, $7^4\\equiv16\\equiv1\\pmod{15}$. O resto é 1. Repare que o expoente reduzido não era zero: uma segunda conta revelou um ciclo menor.\n\nPara $2^{2025}$ módulo 9, o totiente é 6 e a coprimalidade vale. Como $2025=337\\cdot6+3$, a potência equivale a $2^3=8$ módulo 9. Para uma base negativa, primeiro normalize seu resto: $-3\\equiv7\\pmod{10}$. Então $(-3)^{14}\\equiv7^2\\equiv9\\pmod{10}$, porque o totiente de 10 é 4 e o expoente deixa resto 2.\n\n## 6. Inversos e significado da hipótese\n\nUm inverso de $a$ módulo $n$ é um inteiro $b$ tal que $ab\\equiv1\\pmod n$. Ele existe exatamente quando $\\gcd(a,n)=1$. Euler oferece $b=a^{\\varphi(n)-1}$, pois multiplicar por mais um fator $a$ completa o expoente do teorema. Para 3 módulo 10, $3^3=27\\equiv7$; de fato, $3\\cdot7=21$ deixa resto 1.\n\nA prova pode ser entendida como uma permutação dos resíduos coprimos: multiplicar todos eles por uma base invertível conserva o conjunto. Comparar os produtos e cancelar fatores invertíveis produz a identidade de Euler. Cancelar um fator arbitrário seria inválido: $2\\cdot1\\equiv2\\cdot5\\pmod8$, mas 1 e 5 não são congruentes módulo 8.\n\n## 7. Limites e erros frequentes\n\nO teorema fornece um período válido, não necessariamente o menor. Para 4 módulo 9, o expoente 3 já produz 1, embora o totiente seja 6. Além disso, calcular corretamente o totiente não compensa uma hipótese falsa. Para $6^8$ módulo 10, reduzir o expoente módulo 4 daria indevidamente $6^0=1$. As potências positivas de 6 deixam resto 6 nesse módulo; a base não é coprima.\n\nAntes da prática, explique em palavras a diferença entre reduzir a base e reduzir o expoente, identifique um par composto que seja coprimo e construa um contraexemplo com base não invertível. Esses três testes mostram compreensão além da memorização de uma fórmula.\n",
+        "source_keys": [
+          "mit-mcs-euler"
+        ]
+      },
+      "questions": [
+        {
+          "key": "euler-hipotese-coprimos",
+          "format": "CE",
+          "stem": "Para todo inteiro $a$ e todo inteiro $n>1$ com $\\gcd(a,n)=1$, vale $a^{\\varphi(n)}\\equiv1\\pmod n$.",
+          "options": [],
+          "correct_boolean": true,
+          "explanation": "Esta é a forma do teorema de Euler usada neste tópico. A coprimalidade é uma hipótese, e o módulo deve ser maior que 1.",
+          "distractor_explanations": {},
+          "objective_keys": [
+            "verificar-hipoteses"
+          ],
+          "initial_difficulty": 1,
+          "difficulty_rationale": "Reconhecimento direto de uma condição ou definição.",
+          "family_key": "euler-hipotese-coprimos",
+          "source_keys": [
+            "mit-mcs-euler"
+          ]
+        },
+        {
+          "key": "euler-nao-coprimos-contraexemplo",
+          "format": "CE",
+          "stem": "O teorema de Euler garante que $6^4\\equiv1\\pmod{10}$, pois $\\varphi(10)=4$.",
+          "options": [],
+          "correct_boolean": false,
+          "explanation": "$\\gcd(6,10)=2$, portanto a hipótese falha. Além disso, $6^2\\equiv6\\pmod{10}$ e $6^4\\equiv6\\pmod{10}$, não 1.",
+          "distractor_explanations": {},
+          "objective_keys": [
+            "verificar-hipoteses"
+          ],
+          "initial_difficulty": 2,
+          "difficulty_rationale": "Exige conferir uma hipótese ou executar uma etapa curta.",
+          "family_key": "euler-nao-coprimos-contraexemplo",
+          "source_keys": [
+            "mit-mcs-euler"
+          ]
+        },
+        {
+          "key": "euler-periodo-nao-minimo",
+          "format": "CE",
+          "stem": "Se $\\gcd(a,n)=1$, o menor inteiro positivo $d$ com $a^d\\equiv1\\pmod n$ é necessariamente $\\varphi(n)$.",
+          "options": [],
+          "correct_boolean": false,
+          "explanation": "Euler fornece um expoente que funciona, não afirma que ele é mínimo. Para $a=4$ e $n=9$, $\\varphi(9)=6$, mas $4^3=64\\equiv1\\pmod9$, e os expoentes 1 e 2 não dão 1.",
+          "distractor_explanations": {},
+          "objective_keys": [
+            "distinguir-limites"
+          ],
+          "initial_difficulty": 3,
+          "difficulty_rationale": "Exige combinar hipóteses e mais de uma etapa de cálculo ou argumento.",
+          "family_key": "euler-periodo-nao-minimo",
+          "source_keys": [
+            "mit-mcs-euler"
+          ]
+        },
+        {
+          "key": "euler-inverso-criterio",
+          "format": "CE",
+          "stem": "Para $n>1$, um inteiro $a$ possui inverso multiplicativo módulo $n$ se, e somente se, $\\gcd(a,n)=1$.",
+          "options": [],
+          "correct_boolean": true,
+          "explanation": "Se $ab\\equiv1\\pmod n$, qualquer divisor comum de $a$ e $n$ divide 1. Reciprocamente, para coprimos, Euler fornece o inverso $a^{\\varphi(n)-1}$.",
+          "distractor_explanations": {},
+          "objective_keys": [
+            "calcular-inversos"
+          ],
+          "initial_difficulty": 2,
+          "difficulty_rationale": "Exige conferir uma hipótese ou executar uma etapa curta.",
+          "family_key": "euler-inverso-criterio",
+          "source_keys": [
+            "mit-mcs-euler"
+          ]
+        },
+        {
+          "key": "euler-primo-fermat",
+          "format": "CE",
+          "stem": "Se $p$ é primo e $p$ não divide $a$, o teorema de Euler resulta em $a^{p-1}\\equiv1\\pmod p$.",
+          "options": [],
+          "correct_boolean": true,
+          "explanation": "Para um primo $p$, todos os inteiros de 1 a $p-1$ são coprimos com $p$, logo $\\varphi(p)=p-1$. A condição $p\\nmid a$ garante coprimalidade.",
+          "distractor_explanations": {},
+          "objective_keys": [
+            "verificar-hipoteses"
+          ],
+          "initial_difficulty": 2,
+          "difficulty_rationale": "Exige conferir uma hipótese ou executar uma etapa curta.",
+          "family_key": "euler-primo-fermat",
+          "source_keys": [
+            "mit-mcs-euler"
+          ]
+        },
+        {
+          "key": "euler-mesmo-primo-phi",
+          "format": "CE",
+          "stem": "Para todo primo $p$, temos $\\varphi(p^2)=(p-1)^2$.",
+          "options": [],
+          "correct_boolean": false,
+          "explanation": "Os múltiplos de $p$ entre 1 e $p^2$ são exatamente $p$ números. Assim, $\\varphi(p^2)=p^2-p=p(p-1)$. A expressão $(p-1)^2$ serviria ao produto de dois primos distintos se ambos fossem substituídos incorretamente pelo mesmo primo.",
+          "distractor_explanations": {},
+          "objective_keys": [
+            "calcular-totiente"
+          ],
+          "initial_difficulty": 2,
+          "difficulty_rationale": "Exige conferir uma hipótese ou executar uma etapa curta.",
+          "family_key": "euler-mesmo-primo-phi",
+          "source_keys": [
+            "mit-mcs-euler"
+          ]
+        },
+        {
+          "key": "euler-reducao-base",
+          "format": "CE",
+          "stem": "Para calcular $17^{100}\\pmod{15}$, pode-se substituir a base 17 por 2 antes de aplicar Euler, pois $17\\equiv2\\pmod{15}$ e $\\gcd(2,15)=1$.",
+          "options": [],
+          "correct_boolean": true,
+          "explanation": "Congruências são preservadas por potências inteiras não negativas. A base reduzida 2 é coprima com 15; portanto podemos usar $\\varphi(15)=8$ para reduzir o expoente.",
+          "distractor_explanations": {},
+          "objective_keys": [
+            "reduzir-potencias"
+          ],
+          "initial_difficulty": 2,
+          "difficulty_rationale": "Exige conferir uma hipótese ou executar uma etapa curta.",
+          "family_key": "euler-reducao-base",
+          "source_keys": [
+            "mit-mcs-euler"
+          ]
+        },
+        {
+          "key": "euler-cancelamento-invalido",
+          "format": "CE",
+          "stem": "Da congruência $2x\\equiv2y\\pmod8$, pode-se sempre concluir $x\\equiv y\\pmod8$.",
+          "options": [],
+          "correct_boolean": false,
+          "explanation": "A multiplicação por 2 não é invertível módulo 8. Tome $x=1$ e $y=5$: $2x\\equiv2y\\equiv2\\pmod8$, mas $1\\not\\equiv5\\pmod8$. A coprimalidade é o que permite o cancelamento na prova de Euler.",
+          "distractor_explanations": {},
+          "objective_keys": [
+            "analisar-argumentos"
+          ],
+          "initial_difficulty": 3,
+          "difficulty_rationale": "Exige combinar hipóteses e mais de uma etapa de cálculo ou argumento.",
+          "family_key": "euler-cancelamento-invalido",
+          "source_keys": [
+            "mit-mcs-euler"
+          ]
+        },
+        {
+          "key": "euler-phi-enumeracao",
+          "format": "ABCD",
+          "stem": "Quais resíduos entre 0 e 11 são coprimos com 12?",
+          "options": [
+            {
+              "id": "a",
+              "text": "1, 3, 5, 7, 9, 11"
+            },
+            {
+              "id": "b",
+              "text": "1, 5, 7, 11"
+            },
+            {
+              "id": "c",
+              "text": "0, 1, 5, 7, 11"
+            },
+            {
+              "id": "d",
+              "text": "2, 4, 8, 10"
+            }
+          ],
+          "correct_option_id": "b",
+          "explanation": "Os resíduos que não são divisíveis por 2 nem por 3 são 1, 5, 7 e 11. São quatro, logo φ(12)=4.",
+          "distractor_explanations": {
+            "a": "3 e 9 têm divisor comum 3 com 12.",
+            "c": "0 tem máximo divisor comum 12 com 12 e não é coprimo.",
+            "d": "Todos os resíduos desta alternativa são pares e têm divisor comum 2 com 12."
+          },
+          "objective_keys": [
+            "calcular-totiente"
+          ],
+          "initial_difficulty": 2,
+          "difficulty_rationale": "Exige conferir uma hipótese ou executar uma etapa curta.",
+          "family_key": "euler-phi-enumeracao",
+          "source_keys": [
+            "mit-mcs-euler"
+          ]
+        },
+        {
+          "key": "euler-phi-primos-distintos",
+          "format": "ABCD",
+          "stem": "Qual é $\\varphi(35)$?",
+          "options": [
+            {
+              "id": "a",
+              "text": "24"
+            },
+            {
+              "id": "b",
+              "text": "12"
+            },
+            {
+              "id": "c",
+              "text": "30"
+            },
+            {
+              "id": "d",
+              "text": "34"
+            }
+          ],
+          "correct_option_id": "a",
+          "explanation": "Como $35=5\\cdot7$ com primos distintos, $\\varphi(35)=(5-1)(7-1)=24$.",
+          "distractor_explanations": {
+            "c": "30 desconta os múltiplos de 7, mas deixa de descontar os múltiplos de 5 que restam.",
+            "d": "34 usa a fórmula n−1 válida para n primo; 35 é composto.",
+            "b": "12 conta apenas uma parte dos resíduos e não satisfaz a fórmula para 5 e 7."
+          },
+          "objective_keys": [
+            "calcular-totiente"
+          ],
+          "initial_difficulty": 2,
+          "difficulty_rationale": "Exige conferir uma hipótese ou executar uma etapa curta.",
+          "family_key": "euler-phi-primos-distintos",
+          "source_keys": [
+            "mit-mcs-euler"
+          ]
+        },
+        {
+          "key": "euler-phi-potencia-prima",
+          "format": "ABCD",
+          "stem": "Qual é $\\varphi(25)$?",
+          "options": [
+            {
+              "id": "a",
+              "text": "5"
+            },
+            {
+              "id": "b",
+              "text": "16"
+            },
+            {
+              "id": "c",
+              "text": "20"
+            },
+            {
+              "id": "d",
+              "text": "24"
+            }
+          ],
+          "correct_option_id": "c",
+          "explanation": "$25=5^2$. Entre 1 e 25, há cinco múltiplos de 5; os outros vinte são coprimos com 25. Portanto $\\varphi(25)=25-5=20$.",
+          "distractor_explanations": {
+            "a": "5 conta os múltiplos de 5, que são justamente os excluídos.",
+            "b": "16 corresponde a (5−1)², fórmula inadequada para um único primo repetido.",
+            "d": "24 trataria 25 como se fosse primo."
+          },
+          "objective_keys": [
+            "calcular-totiente"
+          ],
+          "initial_difficulty": 2,
+          "difficulty_rationale": "Exige conferir uma hipótese ou executar uma etapa curta.",
+          "family_key": "euler-phi-potencia-prima",
+          "source_keys": [
+            "mit-mcs-euler"
+          ]
+        },
+        {
+          "key": "euler-aplicabilidade-par",
+          "format": "ABCDE",
+          "stem": "Em qual dos pares $(a,n)$ abaixo Euler garante $a^{\\varphi(n)}\\equiv1\\pmod n$?",
+          "options": [
+            {
+              "id": "a",
+              "text": "$(6,9)$"
+            },
+            {
+              "id": "b",
+              "text": "$(8,12)$"
+            },
+            {
+              "id": "c",
+              "text": "$(10,15)$"
+            },
+            {
+              "id": "d",
+              "text": "$(10,21)$"
+            },
+            {
+              "id": "e",
+              "text": "$(14,35)$"
+            }
+          ],
+          "correct_option_id": "d",
+          "explanation": "Apenas $\\gcd(10,21)=1$. Os demais pares compartilham um fator primo. Não é necessário que o módulo seja primo.",
+          "distractor_explanations": {
+            "a": "6 e 9 têm fator comum 3.",
+            "b": "8 e 12 têm fator comum 4.",
+            "c": "10 e 15 têm fator comum 5.",
+            "e": "14 e 35 têm fator comum 7."
+          },
+          "objective_keys": [
+            "verificar-hipoteses"
+          ],
+          "initial_difficulty": 2,
+          "difficulty_rationale": "Exige conferir uma hipótese ou executar uma etapa curta.",
+          "family_key": "euler-aplicabilidade-par",
+          "source_keys": [
+            "mit-mcs-euler"
+          ]
+        },
+        {
+          "key": "euler-potencia-multiplo-periodo",
+          "format": "ABCD",
+          "stem": "Qual é o resto de $7^{100}$ na divisão por 15?",
+          "options": [
+            {
+              "id": "a",
+              "text": "0"
+            },
+            {
+              "id": "b",
+              "text": "1"
+            },
+            {
+              "id": "c",
+              "text": "4"
+            },
+            {
+              "id": "d",
+              "text": "7"
+            }
+          ],
+          "correct_option_id": "b",
+          "explanation": "$\\gcd(7,15)=1$ e $\\varphi(15)=8$. Como $100\\equiv4\\pmod8$, resta calcular $7^4$. Temos $7^2\\equiv4$ e $7^4\\equiv16\\equiv1\\pmod{15}$.",
+          "distractor_explanations": {
+            "a": "Uma base coprima não tem potência congruente a 0.",
+            "c": "4 é o resto de 7², mas falta elevar esse resultado ao quadrado.",
+            "d": "7 seria o resto de expoentes congruentes a 1 no ciclo, o que não ocorre aqui."
+          },
+          "objective_keys": [
+            "reduzir-potencias"
+          ],
+          "initial_difficulty": 3,
+          "difficulty_rationale": "Exige combinar hipóteses e mais de uma etapa de cálculo ou argumento.",
+          "family_key": "euler-potencia-reducao-computacional",
+          "source_keys": [
+            "mit-mcs-euler"
+          ]
+        },
+        {
+          "key": "euler-potencia-com-resto",
+          "format": "ABCDE",
+          "stem": "Qual é o resto de $2^{2025}$ na divisão por 9?",
+          "options": [
+            {
+              "id": "a",
+              "text": "1"
+            },
+            {
+              "id": "b",
+              "text": "2"
+            },
+            {
+              "id": "c",
+              "text": "4"
+            },
+            {
+              "id": "d",
+              "text": "7"
+            },
+            {
+              "id": "e",
+              "text": "8"
+            }
+          ],
+          "correct_option_id": "e",
+          "explanation": "$\\varphi(9)=6$ e $2025=6\\cdot337+3$. Assim, $2^{2025}\\equiv2^3=8\\pmod9$.",
+          "distractor_explanations": {
+            "a": "1 corresponderia a expoente múltiplo de 6; 2025 deixa resto 3.",
+            "b": "2 corresponderia a resto 1 no expoente.",
+            "c": "4 corresponderia a resto 2 no expoente.",
+            "d": "7 é o resto de 2⁴, não de 2³."
+          },
+          "objective_keys": [
+            "reduzir-potencias"
+          ],
+          "initial_difficulty": 3,
+          "difficulty_rationale": "Exige combinar hipóteses e mais de uma etapa de cálculo ou argumento.",
+          "family_key": "euler-potencia-reducao-computacional",
+          "source_keys": [
+            "mit-mcs-euler"
+          ]
+        },
+        {
+          "key": "euler-inverso-formula",
+          "format": "ABCD",
+          "stem": "Usando Euler, qual expressão sempre fornece um inverso de $a$ módulo $n$, quando $n>1$ e $\\gcd(a,n)=1$?",
+          "options": [
+            {
+              "id": "a",
+              "text": "$a^{\\varphi(n)}$"
+            },
+            {
+              "id": "b",
+              "text": "$a^{\\varphi(n)-1}$"
+            },
+            {
+              "id": "c",
+              "text": "$\\varphi(n)-1$"
+            },
+            {
+              "id": "d",
+              "text": "$a^{n-1}$"
+            }
+          ],
+          "correct_option_id": "b",
+          "explanation": "Multiplicar $a^{\\varphi(n)-1}$ por $a$ produz $a^{\\varphi(n)}\\equiv1\\pmod n$. Essa é exatamente a condição de inverso.",
+          "distractor_explanations": {
+            "a": "a^φ(n) representa 1 módulo n; não é necessariamente o inverso de a.",
+            "c": "O expoente φ(n)−1 sozinho não é a potência que Euler fornece.",
+            "d": "n−1 não é, em geral, o expoente adequado para módulos compostos. Por exemplo, a=2 e n=9 dão 2⁸≡4, que não é inverso de 2."
+          },
+          "objective_keys": [
+            "calcular-inversos"
+          ],
+          "initial_difficulty": 2,
+          "difficulty_rationale": "Exige conferir uma hipótese ou executar uma etapa curta.",
+          "family_key": "euler-inverso-formula",
+          "source_keys": [
+            "mit-mcs-euler"
+          ]
+        },
+        {
+          "key": "euler-inverso-numerico",
+          "format": "ABCD",
+          "stem": "Qual é o inverso de 3 módulo 10 entre os representantes 0 a 9?",
+          "options": [
+            {
+              "id": "a",
+              "text": "1"
+            },
+            {
+              "id": "b",
+              "text": "3"
+            },
+            {
+              "id": "c",
+              "text": "7"
+            },
+            {
+              "id": "d",
+              "text": "9"
+            }
+          ],
+          "correct_option_id": "c",
+          "explanation": "$\\varphi(10)=4$, então Euler fornece $3^3=27\\equiv7\\pmod{10}$. A verificação é $3\\cdot7=21\\equiv1\\pmod{10}$.",
+          "distractor_explanations": {
+            "a": "3·1 deixa resto 3.",
+            "b": "3·3 deixa resto 9.",
+            "d": "3·9 deixa resto 7."
+          },
+          "objective_keys": [
+            "calcular-inversos"
+          ],
+          "initial_difficulty": 3,
+          "difficulty_rationale": "Exige combinar hipóteses e mais de uma etapa de cálculo ou argumento.",
+          "family_key": "euler-inverso-numerico",
+          "source_keys": [
+            "mit-mcs-euler"
+          ]
+        },
+        {
+          "key": "euler-potencia-nao-coprima",
+          "format": "ABCD",
+          "stem": "Um aluno reduz o expoente de $6^8\\pmod{10}$ módulo $\\varphi(10)=4$ e conclui que o resto é $6^0=1$. Qual avaliação está correta?",
+          "options": [
+            {
+              "id": "a",
+              "text": "O resultado 1 está correto, pois qualquer expoente pode ser reduzido módulo φ(n)."
+            },
+            {
+              "id": "b",
+              "text": "O resultado é 0, porque a base é par."
+            },
+            {
+              "id": "c",
+              "text": "O resultado é 6; Euler não autoriza a redução, pois a base não é coprima com o módulo."
+            },
+            {
+              "id": "d",
+              "text": "O cálculo não possui resto definido."
+            }
+          ],
+          "correct_option_id": "c",
+          "explanation": "$\\gcd(6,10)=2$. Para todo expoente positivo, $6^k$ termina em 6: a indução usa $6\\cdot6\\equiv6\\pmod{10}$. Portanto $6^8\\equiv6\\pmod{10}$.",
+          "distractor_explanations": {
+            "a": "A regra de redução derivada de Euler exige coprimalidade.",
+            "b": "Ser par não implica divisibilidade por 10.",
+            "d": "Todo inteiro tem resto único entre 0 e 9 ao ser dividido por 10."
+          },
+          "objective_keys": [
+            "verificar-hipoteses"
+          ],
+          "initial_difficulty": 3,
+          "difficulty_rationale": "Exige combinar hipóteses e mais de uma etapa de cálculo ou argumento.",
+          "family_key": "euler-potencia-nao-coprima",
+          "source_keys": [
+            "mit-mcs-euler"
+          ]
+        },
+        {
+          "key": "euler-prova-permutacao",
+          "format": "ABCD",
+          "stem": "Na prova de Euler, por que multiplicar cada resíduo coprimo com $n$ por um inteiro $a$ coprimo com $n$ apenas permuta esses resíduos?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Porque multiplicar por a é invertível módulo n, conserva coprimalidade e não identifica resíduos distintos."
+            },
+            {
+              "id": "b",
+              "text": "Porque todos os resíduos têm o mesmo valor numérico."
+            },
+            {
+              "id": "c",
+              "text": "Porque φ(n) é sempre primo."
+            },
+            {
+              "id": "d",
+              "text": "Porque qualquer multiplicação é invertível módulo n."
+            }
+          ],
+          "correct_option_id": "a",
+          "explanation": "A existência do inverso de $a$ torna a aplicação injetiva; o produto de coprimos com $n$ continua coprimo com $n$. Em um conjunto finito, essa aplicação é uma permutação.",
+          "distractor_explanations": {
+            "c": "φ(9)=6, por exemplo, não é primo; primalidade de φ(n) não entra na prova.",
+            "d": "Uma base com divisor comum com n pode identificar resíduos e não tem inverso.",
+            "b": "Os representantes são distintos; a igualdade de conjuntos vem da bijeção, não da igualdade de cada valor."
+          },
+          "objective_keys": [
+            "analisar-argumentos"
+          ],
+          "initial_difficulty": 4,
+          "difficulty_rationale": "Exige analisar um argumento e identificar precisamente sua falha.",
+          "family_key": "euler-prova-permutacao",
+          "source_keys": [
+            "mit-mcs-euler"
+          ]
+        },
+        {
+          "key": "euler-base-negativa",
+          "format": "ABCD",
+          "stem": "Qual é o resto de $(-3)^{14}$ na divisão por 10?",
+          "options": [
+            {
+              "id": "a",
+              "text": "1"
+            },
+            {
+              "id": "b",
+              "text": "3"
+            },
+            {
+              "id": "c",
+              "text": "7"
+            },
+            {
+              "id": "d",
+              "text": "9"
+            }
+          ],
+          "correct_option_id": "d",
+          "explanation": "$-3\\equiv7\\pmod{10}$, $\\gcd(7,10)=1$ e $\\varphi(10)=4$. Como $14\\equiv2\\pmod4$, o resto é $7^2\\equiv49\\equiv9\\pmod{10}$.",
+          "distractor_explanations": {
+            "a": "14 não é múltiplo de 4 e a potência reduzida não é 1.",
+            "b": "3 não é o resultado de elevar a base reduzida ao quadrado.",
+            "c": "7 é apenas o resto da base, antes da exponenciação."
+          },
+          "objective_keys": [
+            "reduzir-potencias"
+          ],
+          "initial_difficulty": 3,
+          "difficulty_rationale": "Exige combinar hipóteses e mais de uma etapa de cálculo ou argumento.",
+          "family_key": "euler-potencia-reducao-computacional",
+          "source_keys": [
+            "mit-mcs-euler"
+          ]
+        },
+        {
+          "key": "euler-etapa-expoente",
+          "format": "ABCD",
+          "stem": "Para calcular $2^{101}\\pmod{15}$ por Euler, qual redução do expoente é justificada?",
+          "options": [
+            {
+              "id": "a",
+              "text": "$101\\equiv1\\pmod8$"
+            },
+            {
+              "id": "b",
+              "text": "$101\\equiv5\\pmod8$"
+            },
+            {
+              "id": "c",
+              "text": "$101\\equiv11\\pmod{15}$"
+            },
+            {
+              "id": "d",
+              "text": "$101\\equiv1\\pmod{10}$"
+            }
+          ],
+          "correct_option_id": "b",
+          "explanation": "$\\varphi(15)=8$ e $101=8\\cdot12+5$. Assim, $2^{101}\\equiv2^5=32\\equiv2\\pmod{15}$. Embora um período menor também possa ser encontrado, o passo pedido usa diretamente Euler.",
+          "distractor_explanations": {
+            "a": "101−1=100 não é múltiplo de 8.",
+            "c": "A igualdade aritmética 101≡11 mod 15 é verdadeira, mas não é a redução de expoente fornecida por Euler.",
+            "d": "A igualdade 101≡1 mod 10 é verdadeira, mas 10 não é φ(15); Euler não autoriza essa troca."
+          },
+          "objective_keys": [
+            "reduzir-potencias"
+          ],
+          "initial_difficulty": 3,
+          "difficulty_rationale": "Exige combinar hipóteses e mais de uma etapa de cálculo ou argumento.",
+          "family_key": "euler-potencia-reducao-computacional",
+          "source_keys": [
+            "mit-mcs-euler"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,793 @@
+{
+  "schema_version": 1,
+  "dataset_key": "calculo1-regra-produto-original-v1",
+  "content_origin": "ai_original",
+  "source_refs": [
+    {
+      "key": "openstax-calculus-3-3",
+      "title": "OpenStax — Calculus Volume 1, 3.3 Differentiation Rules",
+      "url": "https://openstax.org/books/calculus-volume-1/pages/3-3-differentiation-rules",
+      "locator": "Seção 3.3: Product Rule e diferenciação de produtos; referência conceitual, sem transcrição de exercícios."
+    },
+    {
+      "key": "mit-1801sc-product-rule",
+      "title": "MIT OpenCourseWare — 18.01SC, Session 9: Product Rule",
+      "url": "https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/pages/1.-differentiation/part-a-definition-and-basic-rules/session-9-product-rule/",
+      "locator": "Session 9, visão geral e aula sobre a regra do produto; referência conceitual, sem reprodução de material."
+    }
+  ],
+  "topics": [
+    {
+      "key": "regra-produto",
+      "title": "Regra do produto",
+      "aliases": [
+        "Derivada de um produto",
+        "Diferenciação de produtos",
+        "Regra de Leibniz para dois fatores"
+      ],
+      "scope": "Aplicar e justificar a regra do produto para funções reais de uma variável, com fatores diferenciáveis no ponto de interesse; calcular produtos de dois e três fatores, inferir dados pontuais, interpretar taxas e diferenciar produtos duas vezes em exemplos elementares. Trigonometria em radianos.",
+      "exclusions": [
+        "Regra geral de Leibniz para a n-ésima derivada",
+        "Produtos vetoriais e diferenciação multivariável",
+        "Regra do quociente",
+        "Ensino da regra da cadeia",
+        "Demonstrações em espaços abstratos"
+      ],
+      "prior_knowledge_keys": [
+        "funcoes-reais",
+        "derivada-definicao",
+        "derivadas-elementares"
+      ],
+      "objectives": [
+        {
+          "key": "aplicar-dois-fatores",
+          "text": "Identificar fatores e calcular a primeira derivada de um produto de duas funções, preservando domínio e sinais."
+        },
+        {
+          "key": "usar-dados-ponto",
+          "text": "Calcular ou inferir valores de derivadas de produtos a partir de dados pontuais."
+        },
+        {
+          "key": "diagnosticar-erros",
+          "text": "Reconhecer omissão de termos e uso indevido do produto das derivadas, justificando a correção."
+        },
+        {
+          "key": "interpretar-taxas",
+          "text": "Interpretar a derivada do produto como taxa de variação ou inclinação e verificar unidades."
+        },
+        {
+          "key": "estender-produtos",
+          "text": "Aplicar a regra a três fatores ou reaplicá-la para a segunda derivada de exemplos elementares."
+        },
+        {
+          "key": "avaliar-hipoteses",
+          "text": "Distinguir continuidade, diferenciabilidade dos fatores e condições suficientes para diferenciar o produto."
+        }
+      ],
+      "subject_keys": [
+        "calculo1"
+      ],
+      "taxonomy_path": [
+        "Matemática",
+        "Cálculo",
+        "Derivadas",
+        "Regra do produto"
+      ],
+      "theory": {
+        "title": "Derivar um produto: contribuições, cálculo e hipóteses",
+        "summary": "A derivada de um produto soma as contribuições de cada fator. A seção explica a fórmula, fornece um roteiro de cálculo, exemplos elementares, aplicações pontuais e cuidados com diferenciabilidade.",
+        "body_markdown": "# Regra do produto\n\n## O que você vai aprender\n\nAo concluir esta seção, você deverá reconhecer quando uma expressão é um produto de funções, calcular sua derivada sem perder parcelas, usar valores fornecidos em um ponto e explicar quais hipóteses tornam a regra válida. Os exercícios incluem produtos de dois ou três fatores, interpretação de taxas e identificação de erros. Trabalhamos com funções reais de uma variável; argumentos trigonométricos são medidos em radianos.\n\n## Duas contribuições para uma variação\n\nConsidere um retângulo cujos lados dependem do tempo. Sua área pode mudar porque o comprimento muda, porque a largura muda ou porque ambos mudam. Multiplicar somente as duas velocidades não fornece a velocidade da área: além de ignorar o tamanho dos lados, essa operação produz unidades inadequadas. A derivada precisa reunir as contribuições de cada fator.\n\nSe \\(u\\) e \\(v\\) estão definidas em uma vizinhança de \\(a\\) e são diferenciáveis em \\(a\\), o produto \\(h(x)=u(x)v(x)\\) também é diferenciável nesse ponto e\n\n\\[\nh'(a)=u'(a)v(a)+u(a)v'(a).\n\\]\n\nQuando essas hipóteses valem em todo um intervalo aberto, podemos escrever \\(h'(x)=u'(x)v(x)+u(x)v'(x)\\) nesse intervalo. Observe a estrutura: cada parcela deriva exatamente um fator e conserva o outro. As duas parcelas são somadas. Trocar a ordem dos fatores muda a aparência da escrita, mas não o resultado.\n\n## Por que a fórmula tem essa forma?\n\nNo quociente de diferenças do produto, somar e subtrair \\(u(a)v(a+\\Delta x)\\) permite separar a variação:\n\n\\[\n\\frac{u(a+\\Delta x)v(a+\\Delta x)-u(a)v(a)}{\\Delta x}\n=\n\\frac{u(a+\\Delta x)-u(a)}{\\Delta x}v(a+\\Delta x)\n+\nu(a)\\frac{v(a+\\Delta x)-v(a)}{\\Delta x}.\n\\]\n\nA diferenciabilidade de \\(v\\) em \\(a\\) implica sua continuidade ali. Assim, ao tomar o limite, \\(v(a+\\Delta x)\\) tende a \\(v(a)\\), e os dois quocientes tendem a \\(u'(a)\\) e \\(v'(a)\\). Essa passagem explica tanto a soma quanto a presença dos fatores que não foram derivados.\n\n## Um roteiro de cálculo\n\nPrimeiro identifique os fatores completos, incluindo parênteses. Calcule suas derivadas separadamente e escreva as duas parcelas da regra antes de simplificar. Se a pergunta solicitar um valor em um ponto, substitua somente depois de conferir a expressão. Verifique também o domínio: por exemplo, \\(\\ln x\\) exige \\(x>0\\).\n\nPara \\(h(x)=(x^2+2)(x-3)\\), escolha \\(u=x^2+2\\) e \\(v=x-3\\). Como \\(u'=2x\\) e \\(v'=1\\),\n\n\\[\nh'(x)=2x(x-3)+(x^2+2)=3x^2-6x+2.\n\\]\n\nExpandir o produto antes de derivar também funciona e serve como conferência independente. A escolha depende do que deixa o cálculo mais claro; a regra do produto não obriga a manter a expressão fatorada.\n\n## Produtos com funções elementares\n\nPara \\(p(x)=x^2\\sin x\\), a contribuição da potência é \\(2x\\sin x\\), e a contribuição do seno é \\(x^2\\cos x\\). Logo,\n\n\\[\np'(x)=2x\\sin x+x^2\\cos x.\n\\]\n\nPara \\(q(x)=x\\ln x\\), com \\(x>0\\), temos \\(q'(x)=\\ln x+1\\). O número \\(1\\) vem de \\(x(1/x)\\); não aparece porque o logaritmo seria constante. Para \\(r(x)=(x-2)e^x\\), obtemos \\(r'(x)=e^x+(x-2)e^x=(x-1)e^x\\).\n\nEsses exemplos pressupõem que você já conhece as derivadas elementares utilizadas. Diferenciar uma composição dentro de um fator pode exigir a regra da cadeia, assunto distinto que não substitui a regra do produto.\n\n## Valores e aplicações em um ponto\n\nNão é necessário conhecer fórmulas completas de \\(u\\) e \\(v\\). Se, em \\(a\\), \\(u(a)=4\\), \\(u'(a)=-1\\), \\(v(a)=3\\) e \\(v'(a)=2\\), então \\(h'(a)=(-1)3+4(2)=5\\). Um valor negativo de uma derivada não significa que a derivada do produto também será negativa; as duas contribuições precisam ser calculadas.\n\nNuma aplicação de área, suponha que um retângulo tenha comprimento \\(5\\) m crescendo a \\(1\\) m/s e largura \\(2\\) m crescendo a \\(0{,}4\\) m/s. A área cresce a \\(1\\cdot2+5\\cdot0{,}4=4\\) m²/s. Cada parcela já possui a unidade correta.\n\n## Três fatores e aplicações repetidas\n\nAgrupando dois fatores e aplicando a mesma regra, resulta\n\n\\[\n(uvw)'=u'vw+uv'w+uvw'.\n\\]\n\nSão três contribuições, cada uma com apenas um fator derivado. Para uma segunda derivada de \\(uv\\), derive novamente as duas parcelas da primeira derivada. O resultado é \\(u''v+2u'v'+uv''\\), quando os fatores são duas vezes diferenciáveis. O termo intermediário aparece duas vezes; omiti-lo é um erro frequente.\n\n## Hipóteses, exceções e conferência\n\nContinuidade dos fatores, sozinha, não garante diferenciabilidade. A função \\(|x|\\) é contínua e não possui derivada em zero. Também não podemos concluir que fatores não diferenciáveis sempre produzem um produto não diferenciável: \\(|x||x|=x^2\\) possui derivada em zero. As hipóteses da regra são suficientes, e não uma caracterização necessária de todo produto diferenciável.\n\nAntes de responder, confira quatro pontos: preservou o fator não derivado em cada parcela? Incluiu todas as contribuições? Respeitou domínio e sinais? O resultado faz sentido no ponto pedido? O objetivo é justificar o cálculo, e não memorizar uma frase sem relacioná-la à expressão.\n",
+        "source_keys": [
+          "openstax-calculus-3-3",
+          "mit-1801sc-product-rule"
+        ]
+      },
+      "questions": [
+        {
+          "key": "regra-produto-q01",
+          "format": "ABCD",
+          "stem": "Se \\(u\\) e \\(v\\) são diferenciáveis em um intervalo aberto, qual expressão representa a derivada de \\(h(x)=u(x)v(x)\\)?",
+          "options": [
+            {
+              "id": "a",
+              "text": "\\(u'(x)v'(x)\\)"
+            },
+            {
+              "id": "b",
+              "text": "\\(u'(x)v(x)+u(x)v'(x)\\)"
+            },
+            {
+              "id": "c",
+              "text": "\\(u'(x)+v'(x)\\)"
+            },
+            {
+              "id": "d",
+              "text": "\\(u'(x)v(x)-u(x)v'(x)\\)"
+            }
+          ],
+          "explanation": "Cada fator pode contribuir para a variação do produto. Mantendo um fator enquanto derivamos o outro, obtemos \\(h'=u'v+uv'\\). A ordem dos dois termos pode ser trocada.",
+          "distractor_explanations": {
+            "a": "Multiplicar as derivadas ignora os valores dos fatores.",
+            "c": "Essa é a regra da soma, não a do produto.",
+            "d": "O sinal entre as contribuições é positivo; a subtração não representa a regra do produto."
+          },
+          "objective_keys": [
+            "aplicar-dois-fatores"
+          ],
+          "initial_difficulty": 1,
+          "difficulty_rationale": "Reconhecimento direto da estrutura da regra, sem cálculo adicional.",
+          "family_key": "regra-produto-familia-01",
+          "source_keys": [
+            "openstax-calculus-3-3",
+            "mit-1801sc-product-rule"
+          ],
+          "correct_option_id": "b"
+        },
+        {
+          "key": "regra-produto-q02",
+          "format": "ABCDE",
+          "stem": "Considere \\(h(x)=u(x)v(x)\\), com fatores diferenciáveis em \\(x=2\\). Sabendo que \\(u(2)=-2\\), \\(u'(2)=3\\), \\(v(2)=5\\) e \\(v'(2)=-4\\), qual é \\(h'(2)\\)?",
+          "options": [
+            {
+              "id": "a",
+              "text": "\\(-12\\)"
+            },
+            {
+              "id": "b",
+              "text": "\\(7\\)"
+            },
+            {
+              "id": "c",
+              "text": "\\(23\\)"
+            },
+            {
+              "id": "d",
+              "text": "\\(-23\\)"
+            },
+            {
+              "id": "e",
+              "text": "\\(-10\\)"
+            }
+          ],
+          "explanation": "\\(h'(2)=u'(2)v(2)+u(2)v'(2)=3\\cdot5+(-2)(-4)=15+8=23\\). É preciso combinar derivadas com valores, não multiplicar somente as derivadas.",
+          "distractor_explanations": {
+            "a": "É o produto das duas derivadas, que não é a derivada do produto.",
+            "b": "Resulta de subtrair a segunda contribuição: 15−8.",
+            "d": "Troca indevidamente o sinal do resultado.",
+            "e": "É o valor de h(2), não de sua derivada."
+          },
+          "objective_keys": [
+            "usar-dados-ponto"
+          ],
+          "initial_difficulty": 2,
+          "difficulty_rationale": "Requer selecionar dados e controlar dois sinais negativos.",
+          "family_key": "regra-produto-familia-02",
+          "source_keys": [
+            "openstax-calculus-3-3",
+            "mit-1801sc-product-rule"
+          ],
+          "correct_option_id": "c"
+        },
+        {
+          "key": "regra-produto-q03",
+          "format": "ABCD",
+          "stem": "Qual é a derivada de \\(h(x)=(x^2+1)(x^3-2x)\\)?",
+          "options": [
+            {
+              "id": "a",
+              "text": "\\(6x^3-4x\\)"
+            },
+            {
+              "id": "b",
+              "text": "\\(5x^4-x^2-2\\)"
+            },
+            {
+              "id": "c",
+              "text": "\\(5x^4-3x^2+2\\)"
+            },
+            {
+              "id": "d",
+              "text": "\\(5x^4-3x^2-2\\)"
+            }
+          ],
+          "explanation": "Pela regra do produto, \\(h'=2x(x^3-2x)+(x^2+1)(3x^2-2)\\). A expansão dá \\(2x^4-4x^2+3x^4+x^2-2=5x^4-3x^2-2\\). Também podemos conferir expandindo \\(h=x^5-x^3-2x\\) antes de derivar.",
+          "distractor_explanations": {
+            "a": "Corresponde a multiplicar 2x por 3x²−2, derivando os dois fatores juntos.",
+            "b": "Combina incorretamente os coeficientes de x² na expansão.",
+            "c": "O termo constante vem de 1·(−2), portanto é −2."
+          },
+          "objective_keys": [
+            "aplicar-dois-fatores"
+          ],
+          "initial_difficulty": 3,
+          "difficulty_rationale": "Exige regra, distributividade e simplificação de termos semelhantes.",
+          "family_key": "regra-produto-familia-03",
+          "source_keys": [
+            "openstax-calculus-3-3",
+            "mit-1801sc-product-rule"
+          ],
+          "correct_option_id": "d"
+        },
+        {
+          "key": "regra-produto-q04",
+          "format": "CE",
+          "stem": "Para \\(h(x)=x\\sin x\\), com \\(x\\) em radianos, vale \\(h'(x)=\\sin x+x\\cos x\\) para todo \\(x\\in\\mathbb{R}\\).",
+          "options": [],
+          "explanation": "As funções x e seno são diferenciáveis em toda a reta. A regra dá \\(1\\cdot\\sin x+x\\cdot\\cos x=\\sin x+x\\cos x\\).",
+          "distractor_explanations": {},
+          "objective_keys": [
+            "aplicar-dois-fatores"
+          ],
+          "initial_difficulty": 1,
+          "difficulty_rationale": "Aplicação imediata a uma potência de grau um e uma função trigonométrica.",
+          "family_key": "regra-produto-familia-04",
+          "source_keys": [
+            "openstax-calculus-3-3",
+            "mit-1801sc-product-rule"
+          ],
+          "correct_boolean": true
+        },
+        {
+          "key": "regra-produto-q05",
+          "format": "CE",
+          "stem": "Um estudante afirma: “Se \\(h(x)=u(x)v(x)\\), com ambos os fatores diferenciáveis, então \\(h'(x)=u'(x)v'(x)\\) em todo ponto do domínio.” Essa afirmação é correta.",
+          "options": [],
+          "explanation": "A afirmação geral é falsa. Tomando u(x)=v(x)=x, temos h(x)=x² e h'(x)=2x, enquanto u'(x)v'(x)=1. A regra válida é h'=u'v+uv'. Pode haver coincidência em algum ponto, mas isso não torna a expressão uma regra geral.",
+          "distractor_explanations": {},
+          "objective_keys": [
+            "diagnosticar-erros"
+          ],
+          "initial_difficulty": 1,
+          "difficulty_rationale": "Avalia a distinção entre uma regra geral e coincidências particulares.",
+          "family_key": "regra-produto-familia-05",
+          "source_keys": [
+            "openstax-calculus-3-3",
+            "mit-1801sc-product-rule"
+          ],
+          "correct_boolean": false
+        },
+        {
+          "key": "regra-produto-q06",
+          "format": "ABCDE",
+          "stem": "Se \\(u\\), \\(v\\) e \\(w\\) são diferenciáveis em um intervalo, qual fórmula é válida para \\(h(x)=u(x)v(x)w(x)\\)? Nas alternativas, todos os fatores são avaliados no mesmo \\(x\\).",
+          "options": [
+            {
+              "id": "a",
+              "text": "\\(h'=u'v'w'\\)"
+            },
+            {
+              "id": "b",
+              "text": "\\(h'=u'vw+uv'w+uvw'\\)"
+            },
+            {
+              "id": "c",
+              "text": "\\(h'=u'vw+uvw'\\)"
+            },
+            {
+              "id": "d",
+              "text": "\\(h'=u'v'w+u'vw'+uv'w'\\)"
+            },
+            {
+              "id": "e",
+              "text": "\\(h'=u'+v'+w'\\)"
+            }
+          ],
+          "explanation": "Agrupe uv como primeiro fator: h'=(uv)'w+(uv)w'. Substituindo (uv)'=u'v+uv', obtemos h'=u'vw+uv'w+uvw'. Cada parcela deriva exatamente um dos três fatores.",
+          "distractor_explanations": {
+            "a": "Deriva os três fatores simultaneamente e perde as contribuições individuais.",
+            "c": "Omite a contribuição da variação de v.",
+            "d": "Deriva dois fatores em cada parcela, contrariando a regra da primeira derivada.",
+            "e": "Representa uma soma de funções, não um produto."
+          },
+          "objective_keys": [
+            "estender-produtos"
+          ],
+          "initial_difficulty": 2,
+          "difficulty_rationale": "Exige estender a regra por agrupamento e distinguir três contribuições.",
+          "family_key": "regra-produto-familia-06",
+          "source_keys": [
+            "openstax-calculus-3-3",
+            "mit-1801sc-product-rule"
+          ],
+          "correct_option_id": "b"
+        },
+        {
+          "key": "regra-produto-q07",
+          "format": "ABCD",
+          "stem": "Se \\(h(x)=xe^x\\), qual é \\(h'(1)\\)?",
+          "options": [
+            {
+              "id": "a",
+              "text": "\\(e\\)"
+            },
+            {
+              "id": "b",
+              "text": "\\(e+1\\)"
+            },
+            {
+              "id": "c",
+              "text": "\\(2e\\)"
+            },
+            {
+              "id": "d",
+              "text": "\\(e^2\\)"
+            }
+          ],
+          "explanation": "A derivada é h'(x)=e^x+xe^x=(1+x)e^x. Em x=1, resulta 2e. Substituir x=1 antes de derivar transformaria a função em um número e perderia sua dependência de x.",
+          "distractor_explanations": {
+            "a": "Inclui apenas uma das duas contribuições e também coincide com h(1).",
+            "b": "Substitui indevidamente uma das contribuições por 1.",
+            "d": "Multiplicar e por e não corresponde aos termos e+e."
+          },
+          "objective_keys": [
+            "usar-dados-ponto"
+          ],
+          "initial_difficulty": 2,
+          "difficulty_rationale": "Combina derivação elementar e avaliação posterior em um ponto.",
+          "family_key": "regra-produto-familia-07",
+          "source_keys": [
+            "openstax-calculus-3-3",
+            "mit-1801sc-product-rule"
+          ],
+          "correct_option_id": "c"
+        },
+        {
+          "key": "regra-produto-q08",
+          "format": "CE",
+          "stem": "Se \\(u\\) e \\(v\\) são contínuas em \\(a\\), isso já garante que \\(uv\\) seja diferenciável em \\(a\\).",
+          "options": [],
+          "explanation": "Continuidade não basta. Tome u(x)=|x| e v(x)=1, contínuas em zero. Seu produto é |x|, cuja derivada lateral esquerda em zero é −1 e a direita é 1. Portanto o produto não é diferenciável ali.",
+          "distractor_explanations": {},
+          "objective_keys": [
+            "avaliar-hipoteses"
+          ],
+          "initial_difficulty": 2,
+          "difficulty_rationale": "Requer distinguir continuidade de diferenciabilidade e interpretar um contraexemplo.",
+          "family_key": "regra-produto-familia-08",
+          "source_keys": [
+            "openstax-calculus-3-3",
+            "mit-1801sc-product-rule"
+          ],
+          "correct_boolean": false
+        },
+        {
+          "key": "regra-produto-q09",
+          "format": "CE",
+          "stem": "Embora \\(u(x)=|x|\\) e \\(v(x)=|x|\\) não sejam diferenciáveis em zero, o produto \\(h(x)=u(x)v(x)\\) é diferenciável nesse ponto.",
+          "options": [],
+          "explanation": "O produto é |x|²=x² para todo x real; portanto h'(0)=0. A regra do produto não pode ser aplicada diretamente aos fatores em zero, pois suas derivadas não existem ali. A simplificação fornece uma função cuja derivada pode ser calculada.",
+          "distractor_explanations": {},
+          "objective_keys": [
+            "avaliar-hipoteses"
+          ],
+          "initial_difficulty": 3,
+          "difficulty_rationale": "Avalia que as hipóteses da regra são suficientes, mas não necessárias para todo produto diferenciável.",
+          "family_key": "regra-produto-familia-09",
+          "source_keys": [
+            "openstax-calculus-3-3",
+            "mit-1801sc-product-rule"
+          ],
+          "correct_boolean": true
+        },
+        {
+          "key": "regra-produto-q10",
+          "format": "ABCDE",
+          "stem": "Um retângulo tem comprimento \\(L(t)\\) e largura \\(W(t)\\), ambos diferenciáveis. Em certo instante, \\(L=4\\) m, \\(L'=2\\) m/s, \\(W=3\\) m e \\(W'=0{,}5\\) m/s. Qual é a taxa de variação da área nesse instante?",
+          "options": [
+            {
+              "id": "a",
+              "text": "\\(1\\ \\mathrm{m^2/s}\\)"
+            },
+            {
+              "id": "b",
+              "text": "\\(6\\ \\mathrm{m^2/s}\\)"
+            },
+            {
+              "id": "c",
+              "text": "\\(2\\ \\mathrm{m^2/s}\\)"
+            },
+            {
+              "id": "d",
+              "text": "\\(8\\ \\mathrm{m^2/s}\\)"
+            },
+            {
+              "id": "e",
+              "text": "\\(12\\ \\mathrm{m^2/s}\\)"
+            }
+          ],
+          "explanation": "A=LW implica A'=L'W+LW'. Assim A'=2·3+4·0,5=6+2=8 m²/s. O produto L'W' teria unidade m²/s², inadequada para a taxa de variação da área; esse é outro modo de detectar o erro.",
+          "distractor_explanations": {
+            "a": "É o valor numérico de L'W'; a unidade correta dessa multiplicação seria m²/s².",
+            "b": "Considera somente o crescimento do comprimento.",
+            "c": "Considera somente o crescimento da largura.",
+            "e": "É a área naquele instante, que vale 12 m², e não sua taxa."
+          },
+          "objective_keys": [
+            "interpretar-taxas"
+          ],
+          "initial_difficulty": 2,
+          "difficulty_rationale": "Traduz uma situação geométrica para a regra e verifica unidades.",
+          "family_key": "regra-produto-familia-10",
+          "source_keys": [
+            "openstax-calculus-3-3",
+            "mit-1801sc-product-rule"
+          ],
+          "correct_option_id": "d"
+        },
+        {
+          "key": "regra-produto-q11",
+          "format": "ABCD",
+          "stem": "Seja \\(h=uv\\), com fatores diferenciáveis em \\(x=4\\). São conhecidos \\(u(4)=3\\), \\(u'(4)=2\\), \\(v(4)=5\\) e \\(h'(4)=19\\). Quanto vale \\(v'(4)\\)?",
+          "options": [
+            {
+              "id": "a",
+              "text": "\\(3\\)"
+            },
+            {
+              "id": "b",
+              "text": "\\(9\\)"
+            },
+            {
+              "id": "c",
+              "text": "\\(\\frac{19}{2}\\)"
+            },
+            {
+              "id": "d",
+              "text": "\\(\\frac{29}{3}\\)"
+            }
+          ],
+          "explanation": "A regra impõe 19=2·5+3v'(4). Logo 3v'(4)=9 e v'(4)=3. Primeiro calculamos a contribuição conhecida, depois isolamos a derivada desconhecida.",
+          "distractor_explanations": {
+            "b": "É o valor de 3v'(4), antes da divisão por 3.",
+            "c": "Obtém-se assumindo incorretamente h'=u'v'.",
+            "d": "Soma 10 a 19, em vez de subtrair a contribuição já conhecida."
+          },
+          "objective_keys": [
+            "usar-dados-ponto"
+          ],
+          "initial_difficulty": 3,
+          "difficulty_rationale": "Usa a regra como equação para inferir uma derivada desconhecida.",
+          "family_key": "regra-produto-familia-11",
+          "source_keys": [
+            "openstax-calculus-3-3",
+            "mit-1801sc-product-rule"
+          ],
+          "correct_option_id": "a"
+        },
+        {
+          "key": "regra-produto-q12",
+          "format": "ABCD",
+          "stem": "Para \\(h(x)=x^2\\cos x\\), qual é a equação da reta tangente ao gráfico no ponto de abscissa \\(0\\)?",
+          "options": [
+            {
+              "id": "a",
+              "text": "\\(y=x\\)"
+            },
+            {
+              "id": "b",
+              "text": "\\(y=1\\)"
+            },
+            {
+              "id": "c",
+              "text": "\\(y=-x\\)"
+            },
+            {
+              "id": "d",
+              "text": "\\(y=0\\)"
+            }
+          ],
+          "explanation": "h(0)=0²cos0=0. A derivada é h'(x)=2xcosx−x²senx, e h'(0)=0. A reta tangente satisfaz y−h(0)=h'(0)(x−0), portanto y=0.",
+          "distractor_explanations": {
+            "a": "Usa inclinação 1, que é cos0, ignorando a derivação do produto.",
+            "b": "Confunde cos0 com o valor da função completa h(0).",
+            "c": "A inclinação não é −1; ambos os termos da derivada se anulam em zero."
+          },
+          "objective_keys": [
+            "interpretar-taxas"
+          ],
+          "initial_difficulty": 3,
+          "difficulty_rationale": "Exige calcular valor da função, derivada e equação da tangente.",
+          "family_key": "regra-produto-familia-12",
+          "source_keys": [
+            "openstax-calculus-3-3",
+            "mit-1801sc-product-rule"
+          ],
+          "correct_option_id": "d"
+        },
+        {
+          "key": "regra-produto-q13",
+          "format": "CE",
+          "stem": "Se \\(u\\) e \\(v\\) são diferenciáveis em \\(a\\) e \\(u(a)=v(a)=0\\), então \\((uv)'(a)=0\\), mesmo quando \\(u'(a)\\) e \\(v'(a)\\) são não nulas.",
+          "options": [],
+          "explanation": "A regra dá (uv)'(a)=u'(a)·0+0·v'(a)=0. Cada contribuição contém o valor de um dos fatores, e ambos se anulam no ponto. Isso não afirma que o produto seja constante numa vizinhança.",
+          "distractor_explanations": {},
+          "objective_keys": [
+            "usar-dados-ponto"
+          ],
+          "initial_difficulty": 2,
+          "difficulty_rationale": "Requer analisar a fórmula com informações parciais, sem escolher funções concretas.",
+          "family_key": "regra-produto-familia-13",
+          "source_keys": [
+            "openstax-calculus-3-3",
+            "mit-1801sc-product-rule"
+          ],
+          "correct_boolean": true
+        },
+        {
+          "key": "regra-produto-q14",
+          "format": "ABCDE",
+          "stem": "No domínio \\(x>0\\), qual é a derivada de \\(h(x)=x\\ln x\\)?",
+          "options": [
+            {
+              "id": "a",
+              "text": "\\(\\frac1x\\)"
+            },
+            {
+              "id": "b",
+              "text": "\\(\\ln x\\)"
+            },
+            {
+              "id": "c",
+              "text": "\\(\\ln x+1\\)"
+            },
+            {
+              "id": "d",
+              "text": "\\(\\ln x+x\\)"
+            },
+            {
+              "id": "e",
+              "text": "\\(1\\)"
+            }
+          ],
+          "explanation": "h'=1·lnx+x·(1/x)=lnx+1, para x>0. O domínio permite cancelar x sem incluir zero. A parcela constante resulta da multiplicação x·(1/x).",
+          "distractor_explanations": {
+            "a": "É a derivada do logaritmo isolado, não do produto.",
+            "b": "Omite a contribuição da derivada de ln x.",
+            "d": "Troca a derivada 1/x do logaritmo por 1.",
+            "e": "Considera somente a segunda parcela e omite ln x."
+          },
+          "objective_keys": [
+            "aplicar-dois-fatores"
+          ],
+          "initial_difficulty": 2,
+          "difficulty_rationale": "Combina regra, derivada de logaritmo e domínio.",
+          "family_key": "regra-produto-familia-14",
+          "source_keys": [
+            "openstax-calculus-3-3",
+            "mit-1801sc-product-rule"
+          ],
+          "correct_option_id": "c"
+        },
+        {
+          "key": "regra-produto-q15",
+          "format": "ABCD",
+          "stem": "Considere \\(h(x)=\\sin x\\cos x\\), com \\(x\\) em radianos. Qual é \\(h'(\\pi/4)\\)?",
+          "options": [
+            {
+              "id": "a",
+              "text": "\\(\\frac12\\)"
+            },
+            {
+              "id": "b",
+              "text": "\\(1\\)"
+            },
+            {
+              "id": "c",
+              "text": "\\(-\\frac12\\)"
+            },
+            {
+              "id": "d",
+              "text": "\\(0\\)"
+            }
+          ],
+          "explanation": "h'=cosx·cosx+senx·(−senx)=cos²x−sen²x. Em π/4, ambos os quadrados valem 1/2, logo h'=0. Também h=(1/2)sen(2x) fornece h'=cos(2x), confirmando o resultado.",
+          "distractor_explanations": {
+            "a": "É h(π/4), não sua derivada.",
+            "b": "Soma os quadrados e perde o sinal negativo da derivada do cosseno.",
+            "c": "É o produto das derivadas nesse ponto, que não é a regra correta."
+          },
+          "objective_keys": [
+            "usar-dados-ponto"
+          ],
+          "initial_difficulty": 3,
+          "difficulty_rationale": "Controla o sinal da derivada do cosseno e valores trigonométricos.",
+          "family_key": "regra-produto-familia-15",
+          "source_keys": [
+            "openstax-calculus-3-3",
+            "mit-1801sc-product-rule"
+          ],
+          "correct_option_id": "d"
+        },
+        {
+          "key": "regra-produto-q16",
+          "format": "ABCDE",
+          "stem": "Qual é a derivada de \\(h(x)=x(x-1)(x+2)\\)?",
+          "options": [
+            {
+              "id": "a",
+              "text": "\\(1\\)"
+            },
+            {
+              "id": "b",
+              "text": "\\(3x^2+2x-2\\)"
+            },
+            {
+              "id": "c",
+              "text": "\\(3x^2+x-2\\)"
+            },
+            {
+              "id": "d",
+              "text": "\\(2x+1\\)"
+            },
+            {
+              "id": "e",
+              "text": "\\(3x^2+2x+2\\)"
+            }
+          ],
+          "explanation": "Para três fatores, h'=(x−1)(x+2)+x(x+2)+x(x−1). Somando, obtemos x²+x−2+x²+2x+x²−x=3x²+2x−2. Expandir h=x³+x²−2x oferece uma conferência.",
+          "distractor_explanations": {
+            "a": "Multiplica as três derivadas, todas iguais a 1.",
+            "c": "Erra a soma dos coeficientes lineares: 1+2−1=2.",
+            "d": "Deriva apenas o produto dos dois últimos fatores e omite o fator inicial x.",
+            "e": "Troca o sinal do termo constante da derivada."
+          },
+          "objective_keys": [
+            "estender-produtos"
+          ],
+          "initial_difficulty": 3,
+          "difficulty_rationale": "Requer três contribuições e simplificação polinomial.",
+          "family_key": "regra-produto-familia-16",
+          "source_keys": [
+            "openstax-calculus-3-3",
+            "mit-1801sc-product-rule"
+          ],
+          "correct_option_id": "b"
+        },
+        {
+          "key": "regra-produto-q17",
+          "format": "ABCD",
+          "stem": "Um estudante usa a regra do produto em \\(h(x)=7x^2\\). Qual conclusão é correta?",
+          "options": [
+            {
+              "id": "a",
+              "text": "\\(h'(x)=0\\), pois a derivada de \\(7\\) é zero."
+            },
+            {
+              "id": "b",
+              "text": "\\(h'(x)=14x\\), pois \\(0\\cdot x^2+7\\cdot2x=14x\\)."
+            },
+            {
+              "id": "c",
+              "text": "\\(h'(x)=2x\\), pois o fator constante pode ser eliminado."
+            },
+            {
+              "id": "d",
+              "text": "\\(h'(x)=7x^2+14x\\), pois a primeira parcela conserva o produto original."
+            }
+          ],
+          "explanation": "A constante pode ser vista como uma função u(x)=7, com u'=0. A regra dá 0·x²+7·2x=14x, consistente com a regra do múltiplo constante.",
+          "distractor_explanations": {
+            "a": "Apenas a primeira contribuição é zero; a segunda permanece.",
+            "c": "Um fator constante não desaparece ao derivar.",
+            "d": "Na primeira parcela, 7 precisa ser derivado; sua derivada é zero."
+          },
+          "objective_keys": [
+            "diagnosticar-erros"
+          ],
+          "initial_difficulty": 1,
+          "difficulty_rationale": "Mostra a relação entre a regra do produto e a do múltiplo constante.",
+          "family_key": "regra-produto-familia-17",
+          "source_keys": [
+            "openstax-calculus-3-3",
+            "mit-1801sc-product-rule"
+          ],
+          "correct_option_id": "b"
+        },
+        {
+          "key": "regra-produto-q18",
+          "format": "ABCD",
+          "stem": "Ao derivar \\(h(x)=x^3(x+1)\\), uma estudante escreveu apenas \\(h'(x)=3x^2(x+1)\\). Que termo deve ser acrescentado para corrigir a resposta?",
+          "options": [
+            {
+              "id": "a",
+              "text": "\\(3x^2\\)"
+            },
+            {
+              "id": "b",
+              "text": "\\(x+1\\)"
+            },
+            {
+              "id": "c",
+              "text": "\\(x^3\\)"
+            },
+            {
+              "id": "d",
+              "text": "\\(1\\)"
+            }
+          ],
+          "explanation": "Além de derivar x³, é preciso derivar x+1 e manter x³. A contribuição ausente é x³·1=x³. Assim h'=3x²(x+1)+x³=4x³+3x².",
+          "distractor_explanations": {
+            "a": "Deriva novamente o primeiro fator, mas o termo ausente deriva o segundo.",
+            "b": "Conserva o segundo fator sem a derivada necessária.",
+            "d": "É a derivada do segundo fator isolada; falta multiplicá-la por x³."
+          },
+          "objective_keys": [
+            "diagnosticar-erros"
+          ],
+          "initial_difficulty": 2,
+          "difficulty_rationale": "Identifica qual parcela foi omitida em um procedimento parcialmente correto.",
+          "family_key": "regra-produto-familia-18",
+          "source_keys": [
+            "openstax-calculus-3-3",
+            "mit-1801sc-product-rule"
+          ],
+          "correct_option_id": "c"
+        },
+        {
+          "key": "regra-produto-q19",
+          "format": "ABCDE",
+          "stem": "Se \\(h(x)=x^2e^x\\), qual é sua segunda derivada \\(h''(x)\\)?",
+          "options": [
+            {
+              "id": "a",
+              "text": "\\(e^x(x^2+2)\\)"
+            },
+            {
+              "id": "b",
+              "text": "\\(e^x(x^2+2x+2)\\)"
+            },
+            {
+              "id": "c",
+              "text": "\\(2e^x\\)"
+            },
+            {
+              "id": "d",
+              "text": "\\(e^x(x^2+4x+2)\\)"
+            },
+            {
+              "id": "e",
+              "text": "\\(e^x(x^2+4x)\\)"
+            }
+          ],
+          "explanation": "Primeiro, h'=e^x(x²+2x). Aplicando a regra novamente, h''=e^x(x²+2x)+e^x(2x+2)=e^x(x²+4x+2). A parcela 4x resulta de duas contribuições de 2x.",
+          "distractor_explanations": {
+            "a": "Omite o termo misto 4x, deixando apenas as contribuições das segundas derivadas dos fatores.",
+            "b": "Inclui apenas uma das duas contribuições de 2x.",
+            "c": "Deriva o polinômio duas vezes, mas ignora as contribuições da exponencial.",
+            "e": "Omite a derivada 2 do termo 2x na primeira derivada."
+          },
+          "objective_keys": [
+            "estender-produtos"
+          ],
+          "initial_difficulty": 4,
+          "difficulty_rationale": "Exige aplicar a regra duas vezes e rastrear todas as parcelas.",
+          "family_key": "regra-produto-familia-19",
+          "source_keys": [
+            "openstax-calculus-3-3",
+            "mit-1801sc-product-rule"
+          ],
+          "correct_option_id": "d"
+        },
+        {
+          "key": "regra-produto-q20",
+          "format": "CE",
+          "stem": "Se \\(u\\) e \\(v\\) estão definidas em uma vizinhança aberta de \\(a\\) e são diferenciáveis em \\(a\\), basta essa diferenciabilidade no ponto para concluir que \\((uv)'(a)=u'(a)v(a)+u(a)v'(a)\\). Não é necessário supor que sejam diferenciáveis em toda a vizinhança.",
+          "options": [],
+          "explanation": "A conclusão é pontual. A demonstração usa os quocientes de diferenças em a e a continuidade dos fatores em a, que decorre da diferenciabilidade naquele ponto. Não usa derivadas nos demais pontos. Para afirmar uma fórmula em todo um intervalo, as hipóteses precisariam valer em cada ponto dele.",
+          "distractor_explanations": {},
+          "objective_keys": [
+            "avaliar-hipoteses"
+          ],
+          "initial_difficulty": 3,
+          "difficulty_rationale": "Distingue uma afirmação pontual de uma afirmação válida em um intervalo.",
+          "family_key": "regra-produto-familia-20",
+          "source_keys": [
+            "openstax-calculus-3-3",
+            "mit-1801sc-product-rule"
+          ],
+          "correct_boolean": true
+        }
+      ]
+    }
+  ]
+}

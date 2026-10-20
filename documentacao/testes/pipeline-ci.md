@@ -19,6 +19,8 @@ Um PR só de documentação pode deixar jobs de área pulados. Portanto, o workf
 | `testes-python` | `python -m pytest`, em `DBA/tests/` | Dependências de `DBA/tests/requirements.txt`, pytest/cov/mock, Tesseract e Poppler |
 | `testes-backend` | `npm ci` e `npm test`, em `backend/` | Node 20 |
 | `testes-frontend` | `npm ci` e `npx vitest run --passWithNoTests`, em `frontend/` | Node 20; variáveis públicas sintéticas para os clientes importados |
+| `testes-studies` | Stack Supabase local isolada, migrations/fixtures/enrollment/Auth sintéticos, bootstrap unittest, chain rehearsal, Jest study com PostgreSQL e TypeScript | Node20, Python3.11, CLI2.116.0 |
+| `testes-flutter` | Configuração pública de exemplo, lockfile, analyzer e unit/widget tests | Flutter3.41.4 |
 
 O job Python usa a cobertura e o piso definidos em `DBA/tests/pytest.ini`. O principal job frontend não executa toda a suíte Playwright, `svelte-check`, lint ou build. O job backend executa Jest, não todos os checks de qualidade presentes em scripts npm.
 
@@ -45,3 +47,9 @@ flake8 .
 ```
 
 Para uma reprodução próxima ao runner, use as versões de Python/Node e `npm ci` previstas no YAML, além das dependências OCR/PDF. Uma execução local aprovada não demonstra que o run remoto passou ou que uma revisão foi publicada.
+
+## Fatia Estudos na branch —13/10/2026
+
+Os jobs novos são path-filtered e rodam também no push da main. `testes-studies` usa somente Docker/Supabase local58421/58422; não recebe Secrets nem chama validadores pagos. Descobre `test_*bootstrap.py` e `studies-*.test.ts`, em vez de uma lista fixa, e verifica cadeia completa antes de reportar readiness. `testes-flutter` copia somente `.env.example`, sem credenciais QA.
+
+Os comandos equivalentes foram executados localmente; o workflow atualizado ainda não foi executado no GitHub. A jornada nativa iOS/Android, WebViews MathJax, offline e evidência visual são gates separados, fora do job unit/widget Ubuntu. Ver `docs/nofluxo-dos-estudos/JORNADA-LOCAL.md` para resultados e limites. As condições existentes de deploy permanecem as mesmas.

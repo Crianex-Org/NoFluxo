@@ -21,6 +21,7 @@ COPY frontend/ ./
 ARG PUBLIC_SUPABASE_URL
 ARG PUBLIC_SUPABASE_ANON_KEY
 ARG PUBLIC_API_URL=https://api-nofluxo.crianex.com
+ARG PUBLIC_STUDIES_API_URL=https://no-fluxo-api-estudos.crianex.com
 ARG PUBLIC_REDIRECT_URL=https://no-fluxo.crianex.com
 ARG PUBLIC_ENVIRONMENT=production
 # Commit publicado: vai para /health.json para o workflow confirmar o rollout

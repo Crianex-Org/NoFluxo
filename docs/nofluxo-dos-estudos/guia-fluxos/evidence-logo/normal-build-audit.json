@@ -1,0 +1,27 @@
+{
+  "entrypoint": "lib/main.dart",
+  "qa_defines": false,
+  "installed_on_both_simulators": true,
+  "ios": {
+    "files": 100,
+    "known_private_values": 20,
+    "hits": [],
+    "result": "pass"
+  },
+  "android": {
+    "files": 561,
+    "known_private_values": 20,
+    "hits": [],
+    "result": "pass"
+  },
+  "document_files": {
+    "files": 57,
+    "known_private_values": 20,
+    "hits": [],
+    "result": "pass"
+  },
+  "limit": "Exact known private bytes, not a general secret detector",
+  "font_and_license_bundled": true,
+  "apk_sha256": "358f35db0b3bcb9f6388f228ce4f0f5de68af2c2474305731601ef92a61d9812",
+  "ios_executable_sha256": "91cb0e7cc76f6f1b552b3496a0ed6cea253664753f362bc2b174fbd923c8cf76"
+}

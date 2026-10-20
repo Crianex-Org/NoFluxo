@@ -1,0 +1,620 @@
+{
+  "date": "2026-10-14",
+  "status": "verified-local; current iteration uncommitted",
+  "previous_published_commit": "406df2d218a68f1a15ff99f4eefd4bd860d77769",
+  "source_hashes_current_checkout": {
+    "nofluxo_estudos/integration_test/community_journey_test.dart": "73aa520cb9dc4c0ef20f56d57f7e53f8d156831cd27d43533048c2dc292542cb",
+    "nofluxo_estudos/integration_test/journey_test.dart": "746d4e7da2e288d0acc9454772438aedc0158c494796faf42a2cca0959367930",
+    "nofluxo_estudos/integration_test/math_probe_test.dart": "a333374cb34fb265a5e7b53a43fbdf876bdd266ec1f537be0ffb12f70c274059",
+    "nofluxo_estudos/integration_test/motion_journey_test.dart": "e39592aaa8c65134235a929dd3984fde2f74f2f971f615a126cf1c8e2ffe01f2",
+    "nofluxo_estudos/integration_test/support/native_dom.dart": "5f0e4579f8de6eaebfd76db503f8a64b6a5a52ef93118fd85e5a03fb9697ec10",
+    "nofluxo_estudos/lib/data/api.dart": "822a2e5013bf1229fa8d1fe1b24d4b8c7e9bdf8340b27ef5960c005cf76b987e",
+    "nofluxo_estudos/lib/data/auth.dart": "d1df631b54e42adc9f4d0205d1ed2ba4ca742b2cfff1d45191df973c9cd0f4f0",
+    "nofluxo_estudos/lib/data/controller.dart": "389985e21993e0bea6f279960c80c06e89bfa656c3406370a423a823141a34d8",
+    "nofluxo_estudos/lib/data/store.dart": "b31eafd497fee00aa28cb913888c47a336dbea9334a927fb89129e7f02b79329",
+    "nofluxo_estudos/lib/main.dart": "ee18a95c226fa38b63ba5d74c613f1e20f5c52d49664cb19b34bb2e471c81ed1",
+    "nofluxo_estudos/lib/ui/common.dart": "e17d58bb783db1431f3df59101911ff3910784b39b75bdd923d218781322248c",
+    "nofluxo_estudos/lib/ui/community.dart": "5374840f1fe7cdc3182df3fee412ae30407004635b1f7eb69239e18b4e23f99f",
+    "nofluxo_estudos/lib/ui/curriculum.dart": "6d6fc7f14c4f4c7861600d8c57ad6353ac8173aa07e5a67c2ecf4220c42fb82f",
+    "nofluxo_estudos/lib/ui/reader.dart": "1c2537708c581a8d014d64c847e23d5dddf493414172bce8fc54e2b90a514257",
+    "nofluxo_estudos/lib/ui/screens.dart": "83f410a50155c9f6b068f2ecde44170d474322a05493dc81ce0b472dea23d720",
+    "nofluxo_estudos/lib/ui/study_art.dart": "90703dea171150645943c71d21fe2127d007084f8e2ec7dc863c9602027bffe0",
+    "nofluxo_estudos/lib/ui/theme.dart": "928fd126cf4584f4e2602d8bd570c7095169aa340db8dfa65f625d29512af331",
+    "nofluxo_estudos/lib/ui/web_tokens.g.dart": "f9f943bd1d86c07522c65438957a67600904723e29e709c8b945d6e61f5d009a",
+    "nofluxo_estudos/test/currency_math_test.dart": "4640db2c87fa08d68e8e1ff1faf9e37c1f3b8827814fb332e936e25d2851c15a",
+    "nofluxo_estudos/test/curriculum_projection_test.dart": "882058f6957a405bc863b1fb23ad83b106c94fc7572c7b74034e0e609174bbd4",
+    "nofluxo_estudos/test/design_accessibility_test.dart": "75f8cac2abfe3346804bff7f651050e4aa09715084642ef30f370d34c7dae7dd",
+    "nofluxo_estudos/test/design_iteration_test.dart": "a227e8f693ae63881bd3e9309aabf2d7bbbadea25aead495f3194a1930bc07fa",
+    "nofluxo_estudos/test/design_tokens_test.dart": "60ef0d90c67da4a36a2710fe379e3f5627264e166f67d2cccc29b77833322c32",
+    "nofluxo_estudos/test/exam_revision_review_test.dart": "c9017caf8e46d10bbb61335d7da9fc4f80f0027b590e6d2908fb43cebec870df",
+    "nofluxo_estudos/test/motion_interaction_test.dart": "2e2528ecb8674ac3a9a2d4e4e1f2fe1fd52fd94ab8e52f77a222122c3bfbca2f",
+    "nofluxo_estudos/test/native_dom_test.dart": "d6d8ef2fda0fab92733b0cd8a66faf244c434ca0919404b3691eff72e10b2976",
+    "nofluxo_estudos/test/review_test.dart": "632e517de7f64d075799e90cefcee4151d082f1162d8a308527dcf55d658cb78",
+    "nofluxo_estudos/test/study_test.dart": "883bdba01d7c74ac5cded87839133230f4f0b440d98b1b702b67d295a764b606"
+  },
+  "source_evidence_limit": "Hashes are the reviewed final checkout; not attestation that every prior native binary has identical source. iOSmotion-r16 precedes one comparator-reflexivity line; Androidlearning-r11 precedes utility-icon/close-label polish, which final motion/exam runs cover.",
+  "checks": {
+    "flutter": 102,
+    "analyzer": "no issues",
+    "capture": 36,
+    "web_flutter_token_parity": 3,
+    "frontend_boundaries": "unavailable: script absent on branch, no bypass; no frontend client edits",
+    "kb_tests": 26,
+    "kb_inventory": "complete",
+    "source_snapshot": "reviewed and refreshed",
+    "git_diff_check": "pass"
+  },
+  "native_journeys": [
+    {
+      "platform": "ios",
+      "run": "motion-r16",
+      "kind": "motion",
+      "result": "pass",
+      "duration_debug_test": "00:27",
+      "entrypoint": "integration_test/motion_journey_test.dart",
+      "qa_config_removed": true,
+      "log_sha256": "bac7cec6eca77597dd37fe9621f6c717fcd3b494e046194ec9d219580b199b31",
+      "trace": "evidence-composicao-20261014/ios-motion-trace.json"
+    },
+    {
+      "platform": "android",
+      "run": "motion-r16",
+      "kind": "motion",
+      "result": "pass",
+      "duration_debug_test": "00:29",
+      "entrypoint": "integration_test/motion_journey_test.dart",
+      "qa_config_removed": true,
+      "log_sha256": "ace00803cd601b17804f9bcf71552e31d889f5ca4f7edba073de03c4818fa868",
+      "trace": "evidence-composicao-20261014/android-motion-trace.json"
+    },
+    {
+      "platform": "ios",
+      "run": "learning-r12",
+      "kind": "learning",
+      "result": "pass",
+      "duration_debug_test": "01:25",
+      "entrypoint": "integration_test/journey_test.dart",
+      "qa_config_removed": true,
+      "log_sha256": "9eb466547a6afe6ffb97cbda9a0e0a2112949b67147ce961612be63fc3608ebc",
+      "trace": "evidence-composicao-20261014/ios-learning-trace.json"
+    },
+    {
+      "platform": "android",
+      "run": "learning-r11",
+      "kind": "learning",
+      "result": "pass",
+      "duration_debug_test": "01:28",
+      "entrypoint": "integration_test/journey_test.dart",
+      "qa_config_removed": true,
+      "log_sha256": "33f92aaffd6591287255f6b73c049964b954e68382684e967b983ad4375342b8",
+      "trace": "evidence-composicao-20261014/android-learning-trace.json"
+    },
+    {
+      "platform": "ios",
+      "run": "full-r7",
+      "kind": "exam",
+      "result": "pass",
+      "duration_debug_test": "00:42",
+      "entrypoint": "integration_test/community_journey_test.dart",
+      "qa_config_removed": true,
+      "log_sha256": "73267c76e0cabbf1579e71189efd7f02ab6446f9df2452fe7fc0125552cf513c",
+      "trace": "evidence-composicao-20261014/ios-exam-trace.json"
+    },
+    {
+      "platform": "android",
+      "run": "full-r7",
+      "kind": "exam",
+      "result": "pass",
+      "duration_debug_test": "00:47",
+      "entrypoint": "integration_test/community_journey_test.dart",
+      "qa_config_removed": true,
+      "log_sha256": "01d508c7d2b13215a2a8f9e1411a8811bf635308dcf28ba289c6fee63a0a8702",
+      "trace": "evidence-composicao-20261014/android-exam-trace.json"
+    }
+  ],
+  "normal_build_audit": "evidence-composicao-20261014/normal-build-audit.json",
+  "files": [
+    {
+      "file": "evidence-composicao-20261014/ios-motion-login.png",
+      "origin": "ios/motion-r16/login",
+      "sha256": "55b8c19ceb7ab522b6ae38127449f699edb569206d85294bcb1382af178a3fef",
+      "size_bytes": 142204,
+      "dimensions": [
+        1206,
+        2622
+      ]
+    },
+    {
+      "file": "evidence-composicao-20261014/ios-motion-subjects.png",
+      "origin": "ios/motion-r16/subjects",
+      "sha256": "57cca5fa8556628226b9f2371353c766f53ce93e18d3205bcca33b19d9b57840",
+      "size_bytes": 258715,
+      "dimensions": [
+        1206,
+        2622
+      ]
+    },
+    {
+      "file": "evidence-composicao-20261014/ios-motion-tree.png",
+      "origin": "ios/motion-r16/tree",
+      "sha256": "8b34c2f8f1ec02d67cc100fd9043dcf791dc9518ba8c8ba518fb72af476a5734",
+      "size_bytes": 306644,
+      "dimensions": [
+        1206,
+        2622
+      ]
+    },
+    {
+      "file": "evidence-composicao-20261014/ios-motion-review.png",
+      "origin": "ios/motion-r16/review",
+      "sha256": "ef7589f1fb30ae2b7c089bc94109d4f9a5f39f066faf2c59483c80a034f8ee87",
+      "size_bytes": 169620,
+      "dimensions": [
+        1206,
+        2622
+      ]
+    },
+    {
+      "file": "evidence-composicao-20261014/ios-motion-account.png",
+      "origin": "ios/motion-r16/account",
+      "sha256": "9cdddd3ad6a83f860335a6fbee9197cbe942acd81e1b3834ac0f111e45d6cd68",
+      "size_bytes": 250450,
+      "dimensions": [
+        1206,
+        2622
+      ]
+    },
+    {
+      "file": "evidence-composicao-20261014/ios-motion-dark.png",
+      "origin": "ios/motion-r16/dark",
+      "sha256": "350d6236be13e6033998e03a016291fa208630b22d1146701d8d1e3c1094151e",
+      "size_bytes": 245988,
+      "dimensions": [
+        1206,
+        2622
+      ]
+    },
+    {
+      "file": "evidence-composicao-20261014/ios-motion-large-text.png",
+      "origin": "ios/motion-r16/large-text",
+      "sha256": "fcf3bd2180dbb37313962a67bed2fb88a91f375e1f596bdc1e572b10d504bea9",
+      "size_bytes": 232556,
+      "dimensions": [
+        1206,
+        2622
+      ]
+    },
+    {
+      "file": "evidence-composicao-20261014/ios-motion-restore.png",
+      "origin": "ios/motion-r16/restore",
+      "sha256": "9cdddd3ad6a83f860335a6fbee9197cbe942acd81e1b3834ac0f111e45d6cd68",
+      "size_bytes": 250450,
+      "dimensions": [
+        1206,
+        2622
+      ]
+    },
+    {
+      "file": "evidence-composicao-20261014/ios-motion-navigation-back.png",
+      "origin": "ios/motion-r16/navigation-back",
+      "sha256": "57cca5fa8556628226b9f2371353c766f53ce93e18d3205bcca33b19d9b57840",
+      "size_bytes": 258715,
+      "dimensions": [
+        1206,
+        2622
+      ]
+    },
+    {
+      "file": "evidence-composicao-20261014/ios-motion.mp4",
+      "origin": "ios/motion-r16/flow.mp4",
+      "sha256": "77b1fa2e8eb972a0728d86774e1a6fc325cdafc99a6b1e36449976e0b856c5c3",
+      "size_bytes": 403104,
+      "derivation": "scaled to1280px height, CRF30; timing retained; no FPS/performance claim"
+    },
+    {
+      "file": "evidence-composicao-20261014/android-motion-login.png",
+      "origin": "android/motion-r16/login",
+      "sha256": "28616d9b97d72c44903addbe47e13677ff7cc7583f8e3316b33fe33ab91e7d1c",
+      "size_bytes": 97003,
+      "dimensions": [
+        1440,
+        3120
+      ]
+    },
+    {
+      "file": "evidence-composicao-20261014/android-motion-subjects.png",
+      "origin": "android/motion-r16/subjects",
+      "sha256": "8d7e39553575bcb85e46c1b857db819b2dc8b4320f222554f60b9dd9c68c16c4",
+      "size_bytes": 218261,
+      "dimensions": [
+        1440,
+        3120
+      ]
+    },
+    {
+      "file": "evidence-composicao-20261014/android-motion-tree.png",
+      "origin": "android/motion-r16/tree",
+      "sha256": "13fe0301c1d7b6e88e99f5769aac21f796fe1d4ba4cc5b1120af3b5780e70a3f",
+      "size_bytes": 290743,
+      "dimensions": [
+        1440,
+        3120
+      ]
+    },
+    {
+      "file": "evidence-composicao-20261014/android-motion-review.png",
+      "origin": "android/motion-r16/review",
+      "sha256": "eb818608d412b6a6888c1b03ce9adb6d76b7b63f5212785d431148e562343b01",
+      "size_bytes": 136003,
+      "dimensions": [
+        1440,
+        3120
+      ]
+    },
+    {
+      "file": "evidence-composicao-20261014/android-motion-account.png",
+      "origin": "android/motion-r16/account",
+      "sha256": "fd4c18a86db213f4d0c08aef7bd05c9a291b8e5b1fe8c23909bbe31589c25e85",
+      "size_bytes": 230222,
+      "dimensions": [
+        1440,
+        3120
+      ]
+    },
+    {
+      "file": "evidence-composicao-20261014/android-motion-dark.png",
+      "origin": "android/motion-r16/dark",
+      "sha256": "4da747fc886eaea9e9908ceadfb8cb6025ed6f6d63f009cd965b2ac73a177ad5",
+      "size_bytes": 230038,
+      "dimensions": [
+        1440,
+        3120
+      ]
+    },
+    {
+      "file": "evidence-composicao-20261014/android-motion-large-text.png",
+      "origin": "android/motion-r16/large-text",
+      "sha256": "1985d7baeb5f1f01eed6ce577978b4fdc7435e0dab8236633489fa08dffdebdf",
+      "size_bytes": 257983,
+      "dimensions": [
+        1440,
+        3120
+      ]
+    },
+    {
+      "file": "evidence-composicao-20261014/android-motion-restore.png",
+      "origin": "android/motion-r16/restore",
+      "sha256": "fd4c18a86db213f4d0c08aef7bd05c9a291b8e5b1fe8c23909bbe31589c25e85",
+      "size_bytes": 230222,
+      "dimensions": [
+        1440,
+        3120
+      ]
+    },
+    {
+      "file": "evidence-composicao-20261014/android-motion-navigation-back.png",
+      "origin": "android/motion-r16/navigation-back",
+      "sha256": "e1c0a4ea66806cc907a13b12dd77133551e222febbaf0ccb71bb09a278429d77",
+      "size_bytes": 217773,
+      "dimensions": [
+        1440,
+        3120
+      ]
+    },
+    {
+      "file": "evidence-composicao-20261014/android-motion.mp4",
+      "origin": "android/motion-r16/flow.mp4",
+      "sha256": "5bcad00db002231bf4ae87b546dcdf28d62b6e8d25237f79e51a55b00cc9459c",
+      "size_bytes": 478234,
+      "derivation": "scaled to1280px height, CRF30; timing retained; no FPS/performance claim"
+    },
+    {
+      "file": "evidence-composicao-20261014/ios-learning-topic.png",
+      "origin": "ios/learning-r12/topic",
+      "sha256": "571f275563331388e1123a00052211be8f763f2ed2ccd7109404eb285eda1b48",
+      "size_bytes": 250422,
+      "dimensions": [
+        1206,
+        2622
+      ]
+    },
+    {
+      "file": "evidence-composicao-20261014/ios-learning-theory.png",
+      "origin": "ios/learning-r12/theory",
+      "sha256": "66c4c24540efc79a923ce25a7aaba920ffccf39ca18140e4023d7c5eb9846752",
+      "size_bytes": 330635,
+      "dimensions": [
+        1206,
+        2622
+      ]
+    },
+    {
+      "file": "evidence-composicao-20261014/ios-learning-question.png",
+      "origin": "ios/learning-r12/question",
+      "sha256": "de33d9efbe246923d92eb55138d0360a368e644784ab74be18785f907fd212ab",
+      "size_bytes": 281287,
+      "dimensions": [
+        1206,
+        2622
+      ]
+    },
+    {
+      "file": "evidence-composicao-20261014/ios-learning-result.png",
+      "origin": "ios/learning-r12/result",
+      "sha256": "51e25d6c03a8224b413b3cab33652eca9e2b4e802d6590918c49b2782134cfd2",
+      "size_bytes": 296823,
+      "dimensions": [
+        1206,
+        2622
+      ]
+    },
+    {
+      "file": "evidence-composicao-20261014/ios-learning-progress.png",
+      "origin": "ios/learning-r12/progress",
+      "sha256": "722c0a02cfd5c9d9c5c252360168ae6348b352c4656bc15d57baff54bba54938",
+      "size_bytes": 276165,
+      "dimensions": [
+        1206,
+        2622
+      ]
+    },
+    {
+      "file": "evidence-composicao-20261014/ios-learning-dark.png",
+      "origin": "ios/learning-r12/dark",
+      "sha256": "486556b0616c809c67b8d70620f52751a544942203736b55e92ddd664ca0f18a",
+      "size_bytes": 271385,
+      "dimensions": [
+        1206,
+        2622
+      ]
+    },
+    {
+      "file": "evidence-composicao-20261014/ios-learning-large-text.png",
+      "origin": "ios/learning-r12/large-text",
+      "sha256": "a50ebe32ab52862df4ac8698519cf7e73af23ca9b28c923972d0232383293913",
+      "size_bytes": 239097,
+      "dimensions": [
+        1206,
+        2622
+      ]
+    },
+    {
+      "file": "evidence-composicao-20261014/ios-learning-offline-pending.png",
+      "origin": "ios/learning-r12/offline-pending",
+      "sha256": "1e31e2f45925b2c543f4f4e0d2fcbe998eff0b57b9cf96ed10fbbd445bc80fe9",
+      "size_bytes": 197714,
+      "dimensions": [
+        1206,
+        2622
+      ]
+    },
+    {
+      "file": "evidence-composicao-20261014/ios-learning.mp4",
+      "origin": "ios/learning-r12/flow.mp4",
+      "sha256": "b183ee86296480ac9597e3b9fdde7f35a17005f675016414262a3267556618d0",
+      "size_bytes": 943639,
+      "derivation": "scaled to1280px height, CRF30; timing retained; no FPS/performance claim"
+    },
+    {
+      "file": "evidence-composicao-20261014/android-learning-topic.png",
+      "origin": "android/learning-r11/topic",
+      "sha256": "83c1c1a91b102b96a05eaef55bd836109db3ccfa3be9e15436302491cf2b5d32",
+      "size_bytes": 225368,
+      "dimensions": [
+        1440,
+        3120
+      ]
+    },
+    {
+      "file": "evidence-composicao-20261014/android-learning-theory.png",
+      "origin": "android/learning-r11/theory",
+      "sha256": "89d023223866c99cdd3bb83210dceba3e55d94266ea2c8118ec3ee82be904903",
+      "size_bytes": 917947,
+      "dimensions": [
+        1440,
+        3120
+      ]
+    },
+    {
+      "file": "evidence-composicao-20261014/android-learning-question.png",
+      "origin": "android/learning-r11/question",
+      "sha256": "418c4d9002756b69cf680da1439a63a89ab91c155ade278b865bbe6c04b02f62",
+      "size_bytes": 247149,
+      "dimensions": [
+        1440,
+        3120
+      ]
+    },
+    {
+      "file": "evidence-composicao-20261014/android-learning-result.png",
+      "origin": "android/learning-r11/result",
+      "sha256": "6c96fd5e0c973778311946fc001f78d214840371bbbc94b40215aeb6cf669928",
+      "size_bytes": 315590,
+      "dimensions": [
+        1440,
+        3120
+      ]
+    },
+    {
+      "file": "evidence-composicao-20261014/android-learning-progress.png",
+      "origin": "android/learning-r11/progress",
+      "sha256": "f9748a295a411233eb00393005185e95fede495d5ce3dfba5295349112ba0abc",
+      "size_bytes": 244943,
+      "dimensions": [
+        1440,
+        3120
+      ]
+    },
+    {
+      "file": "evidence-composicao-20261014/android-learning-dark.png",
+      "origin": "android/learning-r11/dark",
+      "sha256": "fcc38442617d64d03b306458094e48c43a50ac05da83c1e999be5630252061cb",
+      "size_bytes": 243739,
+      "dimensions": [
+        1440,
+        3120
+      ]
+    },
+    {
+      "file": "evidence-composicao-20261014/android-learning-large-text.png",
+      "origin": "android/learning-r11/large-text",
+      "sha256": "547b22f9f3da0b1caa66ce2acd8e8bdd631c621b82446a60cc48d638b5fe9f88",
+      "size_bytes": 361929,
+      "dimensions": [
+        1440,
+        3120
+      ]
+    },
+    {
+      "file": "evidence-composicao-20261014/android-learning-offline-pending.png",
+      "origin": "android/learning-r11/offline-pending",
+      "sha256": "b18380c84a39952636e30dcb1fdc18ab84dbd4b7f999a1373d8cbb920b923549",
+      "size_bytes": 166333,
+      "dimensions": [
+        1440,
+        3120
+      ]
+    },
+    {
+      "file": "evidence-composicao-20261014/android-learning.mp4",
+      "origin": "android/learning-r11/flow.mp4",
+      "sha256": "997962057e448fbbe046cd1af95dc460d1ca27a283837b093f2f37d160f7eb33",
+      "size_bytes": 1006620,
+      "derivation": "scaled to1280px height, CRF30; timing retained; no FPS/performance claim"
+    },
+    {
+      "file": "evidence-composicao-20261014/ios-exam-exam.png",
+      "origin": "ios/full-r7/exam",
+      "sha256": "884688a0a8a8d421c3df903d3e119b90b3995d6b7cf7cbf963936411b524651f",
+      "size_bytes": 236609,
+      "dimensions": [
+        1206,
+        2622
+      ]
+    },
+    {
+      "file": "evidence-composicao-20261014/ios-exam-exam-result.png",
+      "origin": "ios/full-r7/exam-result",
+      "sha256": "7cb9f66e2d546768a6c361c190d56aa70d27c8120acfbcc56017f1bc83135a97",
+      "size_bytes": 354226,
+      "dimensions": [
+        1206,
+        2622
+      ]
+    },
+    {
+      "file": "evidence-composicao-20261014/ios-exam.mp4",
+      "origin": "ios/full-r7/flow.mp4",
+      "sha256": "86e5eda406c378cb1f5b338cba541e07286bfafa024d18f3c0fcc9df14e5ed05",
+      "size_bytes": 1068173,
+      "derivation": "scaled to1280px height, CRF30; timing retained; no FPS/performance claim"
+    },
+    {
+      "file": "evidence-composicao-20261014/android-exam-exam.png",
+      "origin": "android/full-r7/exam",
+      "sha256": "d5f5031b33b69ce3eef907ad2a34cc80c620ecbd606f384ddaa4cdb327179c3d",
+      "size_bytes": 195946,
+      "dimensions": [
+        1440,
+        3120
+      ]
+    },
+    {
+      "file": "evidence-composicao-20261014/android-exam-exam-result.png",
+      "origin": "android/full-r7/exam-result",
+      "sha256": "32fa358b28d1f503b81e905f681c2977a78d2df4a4e4bf6ecba08258b66a91fc",
+      "size_bytes": 325846,
+      "dimensions": [
+        1440,
+        3120
+      ]
+    },
+    {
+      "file": "evidence-composicao-20261014/android-exam.mp4",
+      "origin": "android/full-r7/flow.mp4",
+      "sha256": "0dee4a69a2be074004ae57fc403c24d94d3475848f0c1847093c6b2be3963c48",
+      "size_bytes": 1181435,
+      "derivation": "scaled to1280px height, CRF30; timing retained; no FPS/performance claim"
+    },
+    {
+      "file": "evidence-composicao-20261014/normal-login-light.png",
+      "origin": "normal main entrypoint build",
+      "sha256": "cf2c20536b63a6ea84ad543787a9bca514be768270658d0b01beb7f138f29178",
+      "size_bytes": 141598,
+      "dimensions": [
+        1206,
+        2622
+      ]
+    },
+    {
+      "file": "evidence-composicao-20261014/normal-login-dark.png",
+      "origin": "normal main entrypoint build",
+      "sha256": "4ca4647a6c82e6178e6ba03b448af932a26a7f445eedbcf6cf031005d38e471d",
+      "size_bytes": 140782,
+      "dimensions": [
+        1206,
+        2622
+      ]
+    },
+    {
+      "file": "evidence-composicao-20261014/normal-login-large-text.png",
+      "origin": "normal main entrypoint build",
+      "sha256": "3a5dadfb621f0d64010b044def6495e721eab08c124b55d5a661998c51057107",
+      "size_bytes": 193170,
+      "dimensions": [
+        1206,
+        2622
+      ]
+    },
+    {
+      "file": "evidence-composicao-20261014/normal-android-normal.png",
+      "origin": "normal main entrypoint build",
+      "sha256": "eac51278b037c053551c0f3fe20043b09816d7f917adf5eb13a3d5c3642711c4",
+      "size_bytes": 97442,
+      "dimensions": [
+        1440,
+        3120
+      ]
+    },
+    {
+      "file": "evidence-composicao-20261014/preview.png",
+      "origin": "derived board of owned iOS Home/topic/progress captures",
+      "sha256": "719f3d861b744772d93d620b8f74695ad2dd224b7e0bca750f6fb7af690da02d",
+      "size_bytes": 215017,
+      "derivation": "resized thumbnails with external labels; original PNGs retained"
+    }
+  ],
+  "reviewers": {
+    "identity": "r16 iOSXL and Android Home/Reviews/Account light-dark-large-restored: no remaining blockers; split-word finding closed",
+    "learning": "iOSr7/Androidr8 learning pixels, final source/projection/test/report consistency: no authorization/mastery blockers; comparator equality fixed; multiple placement choice remains valid local deterministic canonical context",
+    "feel": "r16 iOS/Android state pixels and26 one-second Android video samples: no remaining blockers; full hands-on feel/FPS/latency not claimed"
+  },
+  "rejected_runs": [
+    {
+      "run": "ios motion-r12/13",
+      "reason": "initial crowded Home and transient ready-button screenshot; composition and ready capture corrected"
+    },
+    {
+      "run": "ios motion-r14/15",
+      "reason": "largest-text tab overlap then utility word fragmentation; fixed native tab sizing and yielding decorative icons"
+    },
+    {
+      "run": "android learning-r8/r9/r10",
+      "reason": "test tap missed during IME/route metrics; bounded diagnostic confirmed signed-out Login with no error; actual hit-target guard fixed r11. Incidental emulator screenshot stall recovered only scoped owned QEMU without wipe."
+    },
+    {
+      "run": "android full-r4",
+      "reason": "test ensureVisible called while lazy control unmounted after keyboard layout; guarded presence and readiness fixed r5"
+    },
+    {
+      "run": "ios full-r6",
+      "reason": "test editor was below viewport after shared comments loaded; explicitly reveal ready editor before typing; r7 verifies final flow"
+    }
+  ],
+  "limits": [
+    "local synthetic data, no deployment/hosted state claim",
+    "Claude API remains pending; no content publication, migrations or embedding/provider calls in this iteration",
+    "debug simulator journeys and still/temporal review; no physical performance measurement",
+    "guide PDF edition3 uses only current mobile composition; editorial diagrams labelled separately; see guia-fluxos/verification.json"
+  ]
+}

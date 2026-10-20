@@ -1,0 +1,30 @@
+{
+  "backend/src/services/studies/learner.ts": {
+    "image_sha256": "106814a0af6618a0d7088ebbedffca74f2db432f5f74ad2f427a5e2e47c9d10f",
+    "base_4b_transpiled_sha256": "106814a0af6618a0d7088ebbedffca74f2db432f5f74ad2f427a5e2e47c9d10f",
+    "canonical_dirty_transpiled_sha256": "f1cfca0b7dfbc088521a43ea98140e6fc941b520053f08a069998a5fd94401eb",
+    "image_equals_base4b": true,
+    "image_equals_current_canonical": false
+  },
+  "backend/src/studies-production-http.ts": {
+    "image_sha256": "e49c821dbee6f55897121e0febb63f2b0635987a766d21ec9dd30b3fcdf3a4b1",
+    "base_4b_transpiled_sha256": "1c69f87fa37118220b5a4346b226a238aab7336d9c60f3b1f61a7dd9560af39c",
+    "canonical_dirty_transpiled_sha256": "e49c821dbee6f55897121e0febb63f2b0635987a766d21ec9dd30b3fcdf3a4b1",
+    "image_equals_base4b": false,
+    "image_equals_current_canonical": true
+  },
+  "backend/src/services/studies/production.ts": {
+    "image_sha256": "0f4889bb9bb74e5abe908fd9467b271f84e3f4e93f5dfbeb14b5e799aa1d8de9",
+    "base_4b_transpiled_sha256": "31a94bd7630432bcd57fa5932a5e85fe6b3ebfc5188e2318644bd4243567199d",
+    "canonical_dirty_transpiled_sha256": "0f4889bb9bb74e5abe908fd9467b271f84e3f4e93f5dfbeb14b5e799aa1d8de9",
+    "image_equals_base4b": false,
+    "image_equals_current_canonical": true
+  },
+  "backend/src/services/studies/learner-router.ts": {
+    "image_sha256": "405675dc72381a7e62cab70eda2801224da2d7e73e7f605e76c92fdfd1613acd",
+    "base_4b_transpiled_sha256": "d05b3fb2529954119f3be88ea528a5e254e56cb88bc40bf9ba1e5c0feae532ac",
+    "canonical_dirty_transpiled_sha256": "405675dc72381a7e62cab70eda2801224da2d7e73e7f605e76c92fdfd1613acd",
+    "image_equals_base4b": false,
+    "image_equals_current_canonical": true
+  }
+}

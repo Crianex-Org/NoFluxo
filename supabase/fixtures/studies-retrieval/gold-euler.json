@@ -1,0 +1,577 @@
+{
+  "schema_version": 1,
+  "queries": [
+    {
+      "id": "euler-topic-alias-fermat",
+      "family_key": "topic-recognition",
+      "split": "dev",
+      "stratum": "alias",
+      "search_kind": "topic",
+      "query": "Onde estudar o teorema de Fermat–Euler para restos de potências?",
+      "expected_doc_ids": [
+        "topic:teorema-euler-modular"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "Alias explícito do contrato canônico."
+    },
+    {
+      "id": "euler-topic-alias-totiente",
+      "family_key": "topic-recognition",
+      "split": "dev",
+      "stratum": "alias",
+      "search_kind": "topic",
+      "query": "Teorema do totiente de Euler em congruências",
+      "expected_doc_ids": [
+        "topic:teorema-euler-modular"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "Nome informal identifica o resultado modular, sem confundir com outros resultados de Euler."
+    },
+    {
+      "id": "euler-topic-coprimos",
+      "family_key": "topic-recognition",
+      "split": "dev",
+      "stratum": "paraphrase",
+      "search_kind": "topic",
+      "query": "Quero aprender a usar a quantidade de números coprimos para simplificar uma potência muito grande.",
+      "expected_doc_ids": [
+        "topic:teorema-euler-modular"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "Intenção sobre a ligação entre totiente e redução de potências."
+    },
+    {
+      "id": "euler-topic-unidades",
+      "family_key": "topic-recognition",
+      "split": "dev",
+      "stratum": "formula_conditions",
+      "search_kind": "topic",
+      "query": "Resultado que dá a elevado a phi(n) igual a um módulo n, quando mdc(a,n) é um.",
+      "expected_doc_ids": [
+        "topic:teorema-euler-modular"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "Notação informal traduzida para as hipóteses do contrato."
+    },
+    {
+      "id": "euler-topic-deep-path",
+      "family_key": "topic-scope",
+      "split": "test",
+      "stratum": "scope",
+      "search_kind": "topic",
+      "query": "Na matemática discreta, qual assunto dentro de aritmética modular trata da potência phi(n)?",
+      "expected_doc_ids": [
+        "topic:teorema-euler-modular"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "matematica-discreta-demo"
+      ],
+      "rationale": "Navegação pela hierarquia profunda da taxonomia."
+    },
+    {
+      "id": "euler-topic-composite",
+      "family_key": "topic-scope",
+      "split": "test",
+      "stratum": "paraphrase",
+      "search_kind": "topic",
+      "query": "Existe uma generalização do pequeno teorema de Fermat que funciona também para módulos compostos?",
+      "expected_doc_ids": [
+        "topic:teorema-euler-modular"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "O objetivo é encontrar a generalização modular, não restringir a módulos primos."
+    },
+    {
+      "id": "euler-topic-euler-disambiguated",
+      "family_key": "topic-scope",
+      "split": "test",
+      "stratum": "ambiguity",
+      "search_kind": "topic",
+      "query": "Procuro Euler de teoria dos números: o das potências e restos, com função totiente.",
+      "expected_doc_ids": [
+        "topic:teorema-euler-modular"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "O usuário fornece contexto suficiente para resolver a polissemia do nome Euler."
+    },
+    {
+      "id": "euler-topic-boundaries",
+      "family_key": "topic-scope",
+      "split": "test",
+      "stratum": "scope",
+      "search_kind": "topic",
+      "query": "Qual tópico ensina quando posso reduzir um expoente pelo totiente e quando isso falha?",
+      "expected_doc_ids": [
+        "topic:teorema-euler-modular"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "matematica-discreta-demo"
+      ],
+      "rationale": "A delimitação inclui validade e contraexemplos, não somente cálculo mecânico."
+    },
+    {
+      "id": "euler-theory-checklist",
+      "family_key": "theory-procedure",
+      "split": "test",
+      "stratum": "paraphrase",
+      "search_kind": "theory",
+      "query": "Preciso de um roteiro explicado para achar restos de potências sem calcular números enormes.",
+      "expected_doc_ids": [
+        "theory:teorema-euler-modular"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "A seção teórica fornece procedimento e exemplos completos."
+    },
+    {
+      "id": "euler-theory-negative",
+      "family_key": "theory-procedure",
+      "split": "test",
+      "stratum": "formula_conditions",
+      "search_kind": "theory",
+      "query": "Material que explique como tratar uma base negativa antes de usar a potência de Euler módulo dez.",
+      "expected_doc_ids": [
+        "theory:teorema-euler-modular"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "Busca por teoria sobre normalização da base e hipóteses, com exemplo resolvido."
+    },
+    {
+      "id": "euler-theory-phi",
+      "family_key": "theory-procedure",
+      "split": "test",
+      "stratum": "paraphrase",
+      "search_kind": "theory",
+      "query": "Quero revisar a contagem de coprimos, phi de potência de primo e o produto de dois primos diferentes.",
+      "expected_doc_ids": [
+        "theory:teorema-euler-modular"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "A teoria apresenta as três formas pequenas de calcular o totiente."
+    },
+    {
+      "id": "euler-theory-inverse",
+      "family_key": "theory-procedure",
+      "split": "test",
+      "stratum": "scope",
+      "search_kind": "theory",
+      "query": "Na trilha de matemática discreta, quero ler como Euler ajuda a obter inversos multiplicativos.",
+      "expected_doc_ids": [
+        "theory:teorema-euler-modular"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "matematica-discreta-demo"
+      ],
+      "rationale": "Explicação curricular sobre inversos é coberta no material teórico."
+    },
+    {
+      "id": "euler-theory-proof",
+      "family_key": "theory-argument",
+      "split": "dev",
+      "stratum": "paraphrase",
+      "search_kind": "theory",
+      "query": "Por que a multiplicação pelos resíduos coprimos rearranja o conjunto e permite provar o teorema?",
+      "expected_doc_ids": [
+        "theory:teorema-euler-modular"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "A intenção é aprender a ideia da prova, além de resolver uma questão específica."
+    },
+    {
+      "id": "euler-theory-cancel",
+      "family_key": "theory-argument",
+      "split": "dev",
+      "stratum": "formula_conditions",
+      "search_kind": "theory",
+      "query": "Explique por que cortar um fator igual dos dois lados de uma congruência pode dar errado.",
+      "expected_doc_ids": [
+        "theory:teorema-euler-modular"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "A teoria conecta cancelamento válido à invertibilidade e fornece contraexemplo."
+    },
+    {
+      "id": "euler-theory-valid-minimal",
+      "family_key": "theory-argument",
+      "split": "dev",
+      "stratum": "ambiguity",
+      "search_kind": "theory",
+      "query": "Estou confundindo o expoente de Euler com o menor ciclo das potências. Quero uma explicação.",
+      "expected_doc_ids": [
+        "theory:teorema-euler-modular"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "A seção de limites distingue período válido de período mínimo."
+    },
+    {
+      "id": "euler-theory-trap",
+      "family_key": "theory-argument",
+      "split": "dev",
+      "stratum": "paraphrase",
+      "search_kind": "theory",
+      "query": "Material de estudo sobre o erro de aplicar phi(n) sem verificar se a base e o módulo têm fator comum.",
+      "expected_doc_ids": [
+        "theory:teorema-euler-modular"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "A explicação trata expressamente da hipótese esquecida e do caso de base não invertível."
+    },
+    {
+      "id": "euler-q-hypothesis",
+      "family_key": "question-intent-euler-hipotese-coprimos",
+      "split": "dev",
+      "stratum": "formula_conditions",
+      "search_kind": "question",
+      "query": "Uma questão de certo ou errado sobre as condições n maior que um e mdc da base com o módulo igual a um.",
+      "expected_doc_ids": [
+        "question:teorema-euler-modular:euler-hipotese-coprimos"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "Busca pela avaliação explícita das hipóteses do enunciado."
+    },
+    {
+      "id": "euler-q-six-four",
+      "family_key": "question-intent-euler-nao-coprimos-contraexemplo",
+      "split": "test",
+      "stratum": "formula_conditions",
+      "search_kind": "question",
+      "query": "Exercício que testa a conclusão de que seis à quarta daria resto um módulo dez.",
+      "expected_doc_ids": [
+        "question:teorema-euler-modular:euler-nao-coprimos-contraexemplo"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "O item é o contraexemplo concreto de coprimalidade ausente."
+    },
+    {
+      "id": "euler-q-minimal",
+      "family_key": "question-intent-euler-periodo-nao-minimo",
+      "split": "dev",
+      "stratum": "ambiguity",
+      "search_kind": "question",
+      "query": "Quero uma questão que desafie a ideia de que phi(n) sempre é o menor expoente que retorna ao resto um.",
+      "expected_doc_ids": [
+        "question:teorema-euler-modular:euler-periodo-nao-minimo"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "O alvo avalia precisamente a alegação de minimalidade."
+    },
+    {
+      "id": "euler-q-inverse-exists",
+      "family_key": "question-intent-euler-inverso-criterio",
+      "split": "test",
+      "stratum": "paraphrase",
+      "search_kind": "question",
+      "query": "Certo ou errado: a existência de inverso modular é caracterizada pela coprimalidade?",
+      "expected_doc_ids": [
+        "question:teorema-euler-modular:euler-inverso-criterio"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "Intenção de testar o critério de existência, e não calcular um inverso particular."
+    },
+    {
+      "id": "euler-q-fermat",
+      "family_key": "question-intent-euler-primo-fermat",
+      "split": "dev",
+      "stratum": "formula_conditions",
+      "search_kind": "question",
+      "query": "Um item ligando o caso de módulo primo ao expoente p menos um, para uma base que não é múltipla de p.",
+      "expected_doc_ids": [
+        "question:teorema-euler-modular:euler-primo-fermat"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "A especialização de Euler recupera Fermat com sua hipótese correta."
+    },
+    {
+      "id": "euler-q-prime-square",
+      "family_key": "question-intent-euler-mesmo-primo-phi",
+      "split": "test",
+      "stratum": "formula_conditions",
+      "search_kind": "question",
+      "query": "Questão sobre o erro de usar (p−1) ao quadrado como totiente de p ao quadrado.",
+      "expected_doc_ids": [
+        "question:teorema-euler-modular:euler-mesmo-primo-phi"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "O alvo distingue primo repetido e produto de primos distintos."
+    },
+    {
+      "id": "euler-q-reduce-base",
+      "family_key": "question-intent-euler-reducao-base",
+      "split": "dev",
+      "stratum": "paraphrase",
+      "search_kind": "question",
+      "query": "Preciso de um item que pergunte se posso trocar a base dezessete por dois numa potência módulo quinze.",
+      "expected_doc_ids": [
+        "question:teorema-euler-modular:euler-reducao-base"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "Identifica a substituição de base por um representante congruente."
+    },
+    {
+      "id": "euler-q-cancel",
+      "family_key": "question-intent-euler-cancelamento-invalido",
+      "split": "test",
+      "stratum": "formula_conditions",
+      "search_kind": "question",
+      "query": "Exercício sobre dividir uma congruência de módulo oito por dois e perder soluções.",
+      "expected_doc_ids": [
+        "question:teorema-euler-modular:euler-cancelamento-invalido"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "O contraexemplo de cancelamento usa fator não invertível."
+    },
+    {
+      "id": "euler-q-enumerate",
+      "family_key": "question-intent-euler-phi-enumeracao",
+      "split": "dev",
+      "stratum": "paraphrase",
+      "search_kind": "question",
+      "query": "Quero identificar quais representantes módulo doze não compartilham fatores com doze.",
+      "expected_doc_ids": [
+        "question:teorema-euler-modular:euler-phi-enumeracao"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "O item pede enumeração de resíduos coprimos, não só o número total."
+    },
+    {
+      "id": "euler-q-thirty-five",
+      "family_key": "question-intent-euler-phi-primos-distintos",
+      "split": "test",
+      "stratum": "formula_conditions",
+      "search_kind": "question",
+      "query": "Uma questão para calcular o totiente do produto cinco vezes sete.",
+      "expected_doc_ids": [
+        "question:teorema-euler-modular:euler-phi-primos-distintos"
+      ],
+      "forbidden_doc_ids": [
+        "question:teorema-euler-modular:euler-phi-potencia-prima"
+      ],
+      "subject_keys": [],
+      "rationale": "O produto de dois primos distintos determina phi(35)."
+    },
+    {
+      "id": "euler-q-twenty-five",
+      "family_key": "question-intent-euler-phi-potencia-prima",
+      "split": "dev",
+      "stratum": "formula_conditions",
+      "search_kind": "question",
+      "query": "Exercício de phi aplicado ao quadrado de cinco.",
+      "expected_doc_ids": [
+        "question:teorema-euler-modular:euler-phi-potencia-prima"
+      ],
+      "forbidden_doc_ids": [
+        "question:teorema-euler-modular:euler-phi-primos-distintos"
+      ],
+      "subject_keys": [],
+      "rationale": "A potência prima exige excluir os múltiplos do primo."
+    },
+    {
+      "id": "euler-q-check-pairs",
+      "family_key": "question-intent-euler-aplicabilidade-par",
+      "split": "test",
+      "stratum": "paraphrase",
+      "search_kind": "question",
+      "query": "Quero escolher entre vários pares de base e módulo aquele em que o teorema realmente pode ser usado.",
+      "expected_doc_ids": [
+        "question:teorema-euler-modular:euler-aplicabilidade-par"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "O item compara coprimalidade de cinco pares."
+    },
+    {
+      "id": "euler-q-seven-hundred",
+      "family_key": "question-intent-euler-potencia-multiplo-periodo",
+      "split": "dev",
+      "stratum": "formula_conditions",
+      "search_kind": "question",
+      "query": "Questão de resto: base sete, expoente cem, divisor quinze.",
+      "expected_doc_ids": [
+        "question:teorema-euler-modular:euler-potencia-multiplo-periodo"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "Identificadores numéricos distinguem esta potência das outras questões de cálculo."
+    },
+    {
+      "id": "euler-q-two-2025",
+      "family_key": "question-intent-euler-potencia-com-resto",
+      "split": "test",
+      "stratum": "formula_conditions",
+      "search_kind": "question",
+      "query": "Procuro um exercício com dois elevado a dois mil e vinte e cinco, tomando resto por nove.",
+      "expected_doc_ids": [
+        "question:teorema-euler-modular:euler-potencia-com-resto"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "O expoente deixa resto três quando dividido por phi(9)."
+    },
+    {
+      "id": "euler-q-inverse-expression",
+      "family_key": "question-intent-euler-inverso-formula",
+      "split": "dev",
+      "stratum": "paraphrase",
+      "search_kind": "question",
+      "query": "Qual exercício pede escolher a potência que representa o inverso da base usando Euler?",
+      "expected_doc_ids": [
+        "question:teorema-euler-modular:euler-inverso-formula"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "O alvo seleciona uma fórmula de inverso, sem fixar base e módulo."
+    },
+    {
+      "id": "euler-q-inverse-three",
+      "family_key": "question-intent-euler-inverso-numerico",
+      "split": "test",
+      "stratum": "formula_conditions",
+      "search_kind": "question",
+      "query": "Preciso praticar o número que multiplicado por três dá resto um quando dividido por dez.",
+      "expected_doc_ids": [
+        "question:teorema-euler-modular:euler-inverso-numerico"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "Essa intenção corresponde ao inverso de três módulo dez."
+    },
+    {
+      "id": "euler-q-six-eight",
+      "family_key": "question-intent-euler-potencia-nao-coprima",
+      "split": "dev",
+      "stratum": "ambiguity",
+      "search_kind": "question",
+      "query": "Questão para criticar um aluno que transformou seis à oitava em seis à zero módulo dez.",
+      "expected_doc_ids": [
+        "question:teorema-euler-modular:euler-potencia-nao-coprima"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "O aluno aplica a redução de expoente sem a hipótese; o alvo contém esse argumento."
+    },
+    {
+      "id": "euler-q-proof-permutation",
+      "family_key": "question-intent-euler-prova-permutacao",
+      "split": "test",
+      "stratum": "paraphrase",
+      "search_kind": "question",
+      "query": "Um exercício sobre por que a aplicação de multiplicar por uma unidade modular é uma permutação dos resíduos coprimos.",
+      "expected_doc_ids": [
+        "question:teorema-euler-modular:euler-prova-permutacao"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "O alvo testa o passo de bijeção na prova."
+    },
+    {
+      "id": "euler-q-negative-base",
+      "family_key": "question-intent-euler-base-negativa",
+      "split": "dev",
+      "stratum": "formula_conditions",
+      "search_kind": "question",
+      "query": "Quero resolver a potência de menos três com expoente quatorze, considerando apenas o último algarismo.",
+      "expected_doc_ids": [
+        "question:teorema-euler-modular:euler-base-negativa"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "Último algarismo equivale a resto módulo dez; o sinal faz parte da base."
+    },
+    {
+      "id": "euler-q-exponent-101",
+      "family_key": "question-intent-euler-etapa-expoente",
+      "split": "test",
+      "stratum": "formula_conditions",
+      "search_kind": "question",
+      "query": "Item que pede a redução correta de cento e um ao usar Euler para dois elevado a cento e um módulo quinze.",
+      "expected_doc_ids": [
+        "question:teorema-euler-modular:euler-etapa-expoente"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "A etapa avaliada é reduzir o expoente módulo oito, não módulo quinze."
+    },
+    {
+      "id": "euler-q-inverse-criterion-words",
+      "family_key": "question-intent-euler-inverso-criterio",
+      "split": "test",
+      "stratum": "scope",
+      "search_kind": "question",
+      "query": "Na matemática discreta, quero testar se basta não ter divisor comum maior que um para existir um inverso.",
+      "expected_doc_ids": [
+        "question:teorema-euler-modular:euler-inverso-criterio"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "matematica-discreta-demo"
+      ],
+      "rationale": "Paráfrase do critério de existência, com filtro de assunto."
+    },
+    {
+      "id": "euler-q-prime-square-fallacy",
+      "family_key": "question-intent-euler-mesmo-primo-phi",
+      "split": "test",
+      "stratum": "formula_conditions",
+      "search_kind": "question",
+      "query": "Quero julgar a afirmação de que o totiente de p ao quadrado seria (p menos um) ao quadrado, para qualquer primo p.",
+      "expected_doc_ids": [
+        "question:teorema-euler-modular:euler-mesmo-primo-phi"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "A afirmação exata identifica o item CE sobre φ(p²)=(p−1)², distinguindo-o da questão numérica sobre φ(25)."
+    },
+    {
+      "id": "euler-q-smallest-cycle-example",
+      "family_key": "question-intent-euler-periodo-nao-minimo",
+      "split": "dev",
+      "stratum": "paraphrase",
+      "search_kind": "question",
+      "query": "Qual questão usa quatro módulo nove para mostrar que um ciclo menor pode existir antes de phi(n)?",
+      "expected_doc_ids": [
+        "question:teorema-euler-modular:euler-periodo-nao-minimo"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "A solução deste item fornece esse contraexemplo ao período mínimo."
+    },
+    {
+      "id": "euler-q-cancel-concrete",
+      "family_key": "question-intent-euler-cancelamento-invalido",
+      "split": "test",
+      "stratum": "formula_conditions",
+      "search_kind": "question",
+      "query": "Procuro o contraexemplo em que um e cinco parecem iguais depois de multiplicar por dois módulo oito.",
+      "expected_doc_ids": [
+        "question:teorema-euler-modular:euler-cancelamento-invalido"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "Identifica o par de resíduos usado para invalidar cancelamento por dois."
+    }
+  ]
+}

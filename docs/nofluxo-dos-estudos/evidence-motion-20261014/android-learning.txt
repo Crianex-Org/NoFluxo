@@ -1,0 +1,533 @@
+Resolving dependencies...
+Downloading packages...
+  app_links 7.0.0 (7.2.2 available)
+  app_links_linux 1.0.3 (1.0.4 available)
+  app_links_platform_interface 2.0.2 (2.0.4 available)
+  app_links_web 1.0.4 (1.0.5 available)
+  clock 1.1.2 (1.1.3 available)
+  code_assets 1.2.1 (2.1.0 available)
+  cupertino_icons 1.0.8 (2.0.0 available)
+  flutter_dotenv 5.2.1 (6.0.1 available)
+  flutter_secure_storage 10.0.0 (11.2.0 available)
+  flutter_secure_storage_darwin 0.2.0 (0.4.3 available)
+  functions_client 2.6.4 (2.7.1 available)
+  go_router 17.2.3 (18.0.2 available)
+  gotrue 2.25.0 (2.27.3 available)
+  hooks 2.0.2 (2.2.0 available)
+  html 0.15.6 (0.15.7 available)
+  intl 0.20.2 (0.20.3 available)
+  matcher 0.12.19 (0.12.20 available)
+  material_color_utilities 0.13.0 (0.13.1 available)
+  meta 1.17.0 (1.19.0 available)
+  objective_c 9.5.0 (9.6.2 available)
+  platform 3.1.6 (3.2.0 available)
+  postgrest 2.8.0 (2.9.1 available)
+  realtime_client 2.10.0 (2.13.2 available)
+  record_use 0.6.0 (1.1.1 available)
+  shared_preferences_android 2.4.23 (2.4.28 available)
+  sqflite 2.4.2+1 (2.4.4+2 available)
+  sqflite_android 2.4.2+3 (2.4.4+1 available)
+  sqflite_common 2.5.8 (2.5.14 available)
+  sqflite_common_ffi 2.3.6 (2.4.4 available)
+  sqflite_darwin 2.4.2 (2.4.4+1 available)
+  sqflite_platform_interface 2.4.0 (2.4.2 available)
+  sqlite3 2.9.4 (3.7.1 available)
+  stack_trace 1.12.1 (1.12.2 available)
+  storage_client 2.6.0 (2.8.1 available)
+  supabase 2.13.4 (2.16.5 available)
+  supabase_flutter 2.15.4 (2.18.3 available)
+  synchronized 3.4.0+1 (3.5.0 available)
+  test_api 0.7.10 (0.7.15 available)
+  url_launcher_android 6.3.30 (6.3.33 available)
+  uuid 4.5.3 (4.6.0 available)
+  vector_math 2.2.0 (2.4.3 available)
+  webview_flutter 4.13.1 (4.14.1 available)
+  webview_flutter_android 4.12.0 (4.14.1 available)
+  webview_flutter_wkwebview 3.25.1 (3.27.0 available)
+Got dependencies!
+44 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+Running Gradle task 'assembleDebug'...                             22.7s
+✓ Built build/app/outputs/flutter-apk/app-debug.apk
+Installing build/app/outputs/flutter-apk/app-debug.apk...        1,723ms
+I/flutter (10632): The Dart VM service is listening on http://127.0.0.1:42577/-PUUn77OP8Y=/
+W/nofluxo_estudos(10632): Accessing hidden method Landroid/view/accessibility/AccessibilityNodeInfo;->getSourceNodeId()J (unsupported,test-api, reflection, allowed)
+W/nofluxo_estudos(10632): Accessing hidden method Landroid/view/accessibility/AccessibilityRecord;->getSourceNodeId()J (unsupported, reflection, allowed)
+W/nofluxo_estudos(10632): Accessing hidden field Landroid/view/accessibility/AccessibilityNodeInfo;->mChildNodeIds:Landroid/util/LongArray; (unsupported, reflection, allowed)
+W/nofluxo_estudos(10632): Accessing hidden method Landroid/util/LongArray;->get(I)J (unsupported, reflection, allowed)
+D/FlutterRenderer(10632): Width is zero. 0,0
+W/HWUI    (10632): Unknown dataspace 0
+I/Choreographer(10632): Skipped 85 frames!  The application may be doing too much work on its main thread.
+I/WindowExtensionsImpl(10632): Initializing Window Extensions, vendor API level=6, activity embedding enabled=true
+D/FlutterRenderer(10632): Width is zero. 0,0
+D/FlutterJNI(10632): Sending viewport metrics to the engine.
+W/HWUI    (10632): Failed to choose config with EGL_SWAP_BEHAVIOR_PRESERVED, retrying without...
+W/HWUI    (10632): Failed to initialize 101010-2 format, error = EGL_SUCCESS
+I/Gralloc4(10632): mapper 4.x is not supported
+I/nofluxo_estudos(10632): Compiler allocated 5250KB to compile void android.view.ViewRootImpl.performTraversals()
+I/Choreographer(10632): Skipped 52 frames!  The application may be doing too much work on its main thread.
+D/FlutterJNI(10632): Sending viewport metrics to the engine.
+VMServiceFlutterDriver: Connecting to Flutter application at http://127.0.0.1:60449/-PUUn77OP8Y=/
+VMServiceFlutterDriver: Isolate found with number: 8960632075103399
+VMServiceFlutterDriver: Isolate 8960632075103399 is runnable.
+VMServiceFlutterDriver: Isolate is paused at start.
+VMServiceFlutterDriver: Attempting to resume isolate
+I/flutter (10632): 00:00 +0: real local study journey, offline evidence and account boundaries
+VMServiceFlutterDriver: Connected to Flutter application.
+D/FlutterSecureStorage(10632): No data found in EncryptedSharedPreferences.
+W/FlutterSecureStorage(10632): Algorithm changed detected.
+E/FlutterSecureStorage(10632): Key mismatch detected during cipher initialization: Algorithm changed detected
+E/FlutterSecureStorage(10632): This typically occurs after an algorithm change.
+E/FlutterSecureStorage(10632): Stored key cannot be decrypted with current algorithm.
+I/FlutterSecureStorage(10632): migrateOnAlgorithmChange is enabled. Attempting data migration...
+I/FlutterSecureStorage(10632): Starting data migration from saved to current cipher algorithms...
+I/FlutterSecureStorage(10632): Detected non-biometric migration: FROM=com.it_nomads.fluttersecurestorage.ciphers.KeyCipherImplementationRSA18@9ecc01f, TO=AES_GCM_NoPadding
+I/FlutterSecureStorage(10632): Starting non-biometric migration (no authentication required)...
+D/FlutterSecureStorage(10632): Step 1/6: Initializing saved cipher...
+D/FlutterSecureStorage(10632): Step 2/6: Decrypting all data with saved cipher...
+D/FlutterSecureStorage(10632): Successfully decrypted 0 items with saved cipher
+D/FlutterSecureStorage(10632): Step 3/6: Deleting old RSA key from Android KeyStore...
+D/FlutterSecureStorage(10632): Old key deleted from KeyStore
+D/FlutterSecureStorage(10632): Step 4/6: Updating algorithm markers to current...
+D/FlutterSecureStorage(10632): Algorithm markers updated to current
+D/FlutterSecureStorage(10632): Step 5/6: Initializing current cipher with fresh AES key...
+I/FlutterSecureStorage(10632): Step 6/6: No data to migrate, continuing...
+I/FlutterSecureStorage(10632): Non-biometric migration completed successfully! Migrated 0 items.
+I/FlutterSecureStorage(10632): Data migration completed successfully!
+I/flutter (10632): supabase.supabase_flutter: INFO: ***** Supabase init completed *****
+I/flutter (10632): Journey bootstrap ready
+I/flutter (10632): supabase.auth: INFO: Signing out user with scope: local
+I/flutter (10632): Journey local signout ready
+I/flutter (10632): Journey before first pump owner=signed-out
+I/flutter (10632): Journey first pump complete
+D/FlutterJNI(10632): Sending viewport metrics to the engine.
+I/ImeTracker(10632): com.crianex.nofluxo_estudos:dc920078: onRequestShow at ORIGIN_CLIENT reason SHOW_SOFT_INPUT fromUser false
+D/InputMethodManager(10632): showSoftInput() view=io.flutter.embedding.android.FlutterView{8ec1064 VFE...... .F....ID 0,0-1440,3120 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+I/ImeTracker(10632): com.crianex.nofluxo_estudos:270f7b4d: onRequestShow at ORIGIN_CLIENT reason SHOW_SOFT_INPUT fromUser false
+D/InputMethodManager(10632): showSoftInput() view=io.flutter.embedding.android.FlutterView{8ec1064 VFE...... .F....ID 0,0-1440,3120 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+I/ImeTracker(10632): com.crianex.nofluxo_estudos:4fda4eb5: onRequestShow at ORIGIN_CLIENT reason SHOW_SOFT_INPUT fromUser false
+D/InputMethodManager(10632): showSoftInput() view=io.flutter.embedding.android.FlutterView{8ec1064 VFE...... .F....ID 0,0-1440,3120 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+I/ImeTracker(10632): com.crianex.nofluxo_estudos:f217ff6d: onRequestShow at ORIGIN_CLIENT reason SHOW_SOFT_INPUT fromUser false
+D/InputMethodManager(10632): showSoftInput() view=io.flutter.embedding.android.FlutterView{8ec1064 VFE...... .F....ID 0,0-1440,3120 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+W/RemoteInputConnectionImpl(10632): getSurroundingText on inactive InputConnection
+I/AssistStructure(10632): Flattened final assist data: 708 bytes, containing 1 windows, 4 views
+I/AssistStructure(10632): Flattened final assist data: 708 bytes, containing 1 windows, 4 views
+W/RemoteInputConnectionImpl(10632): getSurroundingText on inactive InputConnection
+W/RemoteInputConnectionImpl(10632): getSurroundingText on inactive InputConnection
+W/RemoteInputConnectionImpl(10632): getSurroundingText on inactive InputConnection
+W/RemoteInputConnectionImpl(10632): requestCursorUpdates on inactive InputConnection
+D/InsetsController(10632): show(ime(), fromIme=true)
+W/InteractionJankMonitor(10632): Initializing without READ_DEVICE_CONFIG permission. enabled=true, interval=1, missedFrameThreshold=3, frameTimeThreshold=64, package=com.crianex.nofluxo_estudos
+D/FlutterJNI(10632): Sending viewport metrics to the engine.
+D/FlutterJNI(10632): Sending viewport metrics to the engine.
+D/EGL_emulation(10632): app_time_stats: avg=491.55ms min=136.62ms max=2333.67ms count=7
+D/InsetsController(10632): show(ime(), fromIme=true)
+I/ImeTracker(10632): com.crianex.nofluxo_estudos:270f7b4d: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+D/FlutterJNI(10632): Sending viewport metrics to the engine.
+D/ProfileInstaller(10632): Installing profile for com.crianex.nofluxo_estudos
+I/ImeTracker(10632): com.crianex.nofluxo_estudos:dc920078: onShown
+D/FlutterJNI(10632): Sending viewport metrics to the engine.
+D/FlutterJNI(10632): Sending viewport metrics to the engine.
+I/ImeTracker(10632): com.crianex.nofluxo_estudos:30bc54a9: onRequestHide at ORIGIN_CLIENT reason HIDE_SOFT_INPUT fromUser false
+D/InputConnectionAdaptor(10632): The input method toggled cursor monitoring on
+D/InputConnectionAdaptor(10632): The input method toggled cursor monitoring off
+D/InputConnectionAdaptor(10632): The input method toggled cursor monitoring on
+D/InsetsController(10632): show(ime(), fromIme=true)
+I/ImeTracker(10632): com.crianex.nofluxo_estudos:4fda4eb5: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+D/InsetsController(10632): show(ime(), fromIme=true)
+I/ImeTracker(10632): com.crianex.nofluxo_estudos:f217ff6d: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+D/InsetsController(10632): hide(ime(), fromIme=true)
+D/InputConnectionAdaptor(10632): The input method toggled cursor monitoring off
+D/FlutterJNI(10632): Sending viewport metrics to the engine.
+D/EGL_emulation(10632): app_time_stats: avg=652.68ms min=96.15ms max=2816.03ms count=6
+W/WindowOnBackDispatcher(10632): sendCancelIfRunning: isInProgress=false callback=ImeCallback=ImeOnBackInvokedCallback@218338016 Callback=android.window.IOnBackInvokedCallback$Stub$Proxy@1e5827e
+D/FlutterJNI(10632): Sending viewport metrics to the engine.
+W/FrameTracker(10632): Missed App frame:UNKNOWN: 72, 65593, 0, CUJ=J<IME_INSETS_SHOW_ANIMATION::0@1@com.crianex.nofluxo_estudos>
+W/FrameTracker(10632): Missed App frame:UNKNOWN: 88, 65738, 0, CUJ=J<IME_INSETS_SHOW_ANIMATION::0@1@com.crianex.nofluxo_estudos>
+W/FrameTracker(10632): Missed SF frame:UNKNOWN: 88, 65738, 0, CUJ=J<IME_INSETS_SHOW_ANIMATION::0@1@com.crianex.nofluxo_estudos>
+D/FlutterJNI(10632): Sending viewport metrics to the engine.
+D/FlutterJNI(10632): Sending viewport metrics to the engine.
+D/FlutterJNI(10632): Sending viewport metrics to the engine.
+D/FlutterJNI(10632): Sending viewport metrics to the engine.
+D/FlutterJNI(10632): Sending viewport metrics to the engine.
+D/FlutterJNI(10632): Sending viewport metrics to the engine.
+D/FlutterJNI(10632): Sending viewport metrics to the engine.
+D/FlutterJNI(10632): Sending viewport metrics to the engine.
+I/ImeTracker(10632): com.crianex.nofluxo_estudos:21386fe0: onRequestHide at ORIGIN_CLIENT reason HIDE_SOFT_INPUT_ON_ANIMATION_STATE_CHANGED fromUser false
+I/ImeTracker(10632): com.crianex.nofluxo_estudos:30bc54a9: onHidden
+D/FlutterJNI(10632): Sending viewport metrics to the engine.
+D/FlutterJNI(10632): Sending viewport metrics to the engine.
+D/FlutterJNI(10632): Sending viewport metrics to the engine.
+D/EGL_emulation(10632): app_time_stats: avg=165.21ms min=74.14ms max=252.63ms count=7
+D/EGL_emulation(10632): app_time_stats: avg=256.56ms min=162.41ms max=333.53ms count=4
+I/flutter (10632): CHECKPOINT subjects
+W/nofluxo_estudos(10632): ApkAssets: Deleting an ApkAssets object '<empty> and /product/app/talkback/talkback.apk' with 1 weak references
+W/nofluxo_estudos(10632): ApkAssets: Deleting an ApkAssets object '/vendor/overlay/EmulatorTalkBackOverlay/EmulatorTalkBackOverlay.apk' with 1 weak references
+D/EGL_emulation(10632): app_time_stats: avg=558.84ms min=266.12ms max=851.57ms count=2
+D/EGL_emulation(10632): app_time_stats: avg=126.42ms min=6.30ms max=280.79ms count=9
+I/flutter (10632): CHECKPOINT tree
+D/EGL_emulation(10632): app_time_stats: avg=341.73ms min=266.03ms max=564.61ms count=4
+W/WindowOnBackDispatcher(10632): sendCancelIfRunning: isInProgress=false callback=io.flutter.embedding.android.FlutterActivity$1@c648bad
+W/WindowOnBackDispatcher(10632): sendCancelIfRunning: isInProgress=false callback=io.flutter.embedding.android.FlutterActivity$1@c648bad
+D/EGL_emulation(10632): app_time_stats: avg=83.21ms min=4.07ms max=160.51ms count=12
+W/WindowOnBackDispatcher(10632): sendCancelIfRunning: isInProgress=false callback=io.flutter.embedding.android.FlutterActivity$1@c648bad
+D/EGL_emulation(10632): app_time_stats: avg=95.83ms min=2.78ms max=183.85ms count=11
+W/WindowOnBackDispatcher(10632): sendCancelIfRunning: isInProgress=false callback=io.flutter.embedding.android.FlutterActivity$1@c648bad
+D/EGL_emulation(10632): app_time_stats: avg=107.29ms min=13.79ms max=161.07ms count=10
+W/WindowOnBackDispatcher(10632): sendCancelIfRunning: isInProgress=false callback=io.flutter.embedding.android.FlutterActivity$1@c648bad
+W/WindowOnBackDispatcher(10632): sendCancelIfRunning: isInProgress=false callback=io.flutter.embedding.android.FlutterActivity$1@c648bad
+D/EGL_emulation(10632): app_time_stats: avg=90.74ms min=2.61ms max=131.90ms count=11
+D/EGL_emulation(10632): app_time_stats: avg=154.52ms min=4.20ms max=284.78ms count=7
+E/FrameTracker(10632): force finish cuj, time out: J<IME_INSETS_HIDE_ANIMATION::1@1@com.crianex.nofluxo_estudos>
+W/FrameTracker(10632): Missed SF frame:UNKNOWN: 66, 65913, 0, CUJ=J<IME_INSETS_HIDE_ANIMATION::1@1@com.crianex.nofluxo_estudos>
+W/FrameTracker(10632): Missed SF frame:UNKNOWN: 66, 65949, 0, CUJ=J<IME_INSETS_HIDE_ANIMATION::1@1@com.crianex.nofluxo_estudos>
+W/FrameTracker(10632): Missed SF frame:UNKNOWN: 66, 65979, 0, CUJ=J<IME_INSETS_HIDE_ANIMATION::1@1@com.crianex.nofluxo_estudos>
+W/FrameTracker(10632): Missed SF frame:UNKNOWN: 80, 66001, 0, CUJ=J<IME_INSETS_HIDE_ANIMATION::1@1@com.crianex.nofluxo_estudos>
+W/FrameTracker(10632): Missed SF frame:UNKNOWN: 66, 66046, 0, CUJ=J<IME_INSETS_HIDE_ANIMATION::1@1@com.crianex.nofluxo_estudos>
+W/FrameTracker(10632): Missed SF frame:UNKNOWN: 66, 66068, 0, CUJ=J<IME_INSETS_HIDE_ANIMATION::1@1@com.crianex.nofluxo_estudos>
+W/FrameTracker(10632): Missed App frame:UNKNOWN: 74, 66090, 0, CUJ=J<IME_INSETS_HIDE_ANIMATION::1@1@com.crianex.nofluxo_estudos>
+W/FrameTracker(10632): Missed SF frame:UNKNOWN: 74, 66090, 0, CUJ=J<IME_INSETS_HIDE_ANIMATION::1@1@com.crianex.nofluxo_estudos>
+W/FrameTracker(10632): Missed SF frame:UNKNOWN: 66, 66112, 0, CUJ=J<IME_INSETS_HIDE_ANIMATION::1@1@com.crianex.nofluxo_estudos>
+W/FrameTracker(10632): Missed App frame:UNKNOWN: 74, 66133, 0, CUJ=J<IME_INSETS_HIDE_ANIMATION::1@1@com.crianex.nofluxo_estudos>
+W/FrameTracker(10632): Missed SF frame:UNKNOWN: 74, 66133, 0, CUJ=J<IME_INSETS_HIDE_ANIMATION::1@1@com.crianex.nofluxo_estudos>
+V/PerfettoTrigger(10632): Triggering /system/bin/trigger_perfetto com.android.telemetry.interaction-jank-monitor-81
+I/flutter (10632): CHECKPOINT topic
+D/EGL_emulation(10632): app_time_stats: avg=388.96ms min=263.79ms max=633.92ms count=3
+W/WindowOnBackDispatcher(10632): sendCancelIfRunning: isInProgress=false callback=io.flutter.embedding.android.FlutterActivity$1@c648bad
+I/WebViewFactory(10632): Loading com.google.android.webview version 124.0.6367.219 (code 636771932)
+W/ResourcesManager(10632): Found a null ResourcesImpl, skipped.
+W/ResourcesManager(10632): Found a null ResourcesImpl, skipped.
+W/ResourcesManager(10632): Found a null ResourcesImpl, skipped.
+W/ResourcesManager(10632): Found a null ResourcesImpl, skipped.
+V/ResourcesManager(10632): The following library key has been added: ResourcesKey{ mHash=6b301467 mResDir=null mSplitDirs=[] mOverlayDirs=[/product/overlay/EmulationPixel6Pro/EmulationPixel6ProOverlay.apk,/product/overlay/NavigationBarModeGestural/NavigationBarModeGesturalOverlay.apk,/data/resource-cache/com.android.systemui-neutral-UpKI.frro,/data/resource-cache/com.android.systemui-accent-styW.frro,/data/resource-cache/com.android.systemui-dynamic-c880.frro] mLibDirs=[/data/app/~~vxpt6Zjhi6zXZsxjkIFaOw==/com.google.android.webview-nBIxodvgi0KvzQ29AhoUcw==/WebViewGoogle.apk,/data/app/~~4JfI5DC-qUI9VBu84tasNw==/com.google.android.trichromelibrary_636771932-_PGPuANjyjVOTRyvZiIV_Q==/TrichromeLibrary.apk,/system_ext/framework/androidx.window.extensions.jar] mDisplayId=0 mOverrideConfig=v35 mCompatInfo={560dpi always-compat} mLoaders=[]}
+W/ziparchive(10632): Unable to open '/data/app/~~4JfI5DC-qUI9VBu84tasNw==/com.google.android.trichromelibrary_636771932-_PGPuANjyjVOTRyvZiIV_Q==/TrichromeLibrary.dm': No such file or directory
+W/ziparchive(10632): Unable to open '/data/app/~~4JfI5DC-qUI9VBu84tasNw==/com.google.android.trichromelibrary_636771932-_PGPuANjyjVOTRyvZiIV_Q==/TrichromeLibrary.dm': No such file or directory
+W/nofluxo_estudos(10632): Entry not found
+D/nativeloader(10632): Configuring clns-8 for other apk /data/app/~~4JfI5DC-qUI9VBu84tasNw==/com.google.android.trichromelibrary_636771932-_PGPuANjyjVOTRyvZiIV_Q==/TrichromeLibrary.apk. target_sdk_version=34, uses_libraries=ALL, library_path=/data/app/~~vxpt6Zjhi6zXZsxjkIFaOw==/com.google.android.webview-nBIxodvgi0KvzQ29AhoUcw==/lib/arm64:/data/app/~~vxpt6Zjhi6zXZsxjkIFaOw==/com.google.android.webview-nBIxodvgi0KvzQ29AhoUcw==/WebViewGoogle.apk!/lib/arm64-v8a:/data/app/~~4JfI5DC-qUI9VBu84tasNw==/com.google.android.trichromelibrary_636771932-_PGPuANjyjVOTRyvZiIV_Q==/TrichromeLibrary.apk!/lib/arm64-v8a, permitted_path=/data:/mnt/expand
+D/ApplicationLoaders(10632): Returning zygote-cached class loader: /system_ext/framework/androidx.window.extensions.jar
+D/nativeloader(10632): Configuring clns-9 for other apk /data/app/~~vxpt6Zjhi6zXZsxjkIFaOw==/com.google.android.webview-nBIxodvgi0KvzQ29AhoUcw==/WebViewGoogle.apk. target_sdk_version=34, uses_libraries=, library_path=/data/app/~~vxpt6Zjhi6zXZsxjkIFaOw==/com.google.android.webview-nBIxodvgi0KvzQ29AhoUcw==/lib/arm64:/data/app/~~vxpt6Zjhi6zXZsxjkIFaOw==/com.google.android.webview-nBIxodvgi0KvzQ29AhoUcw==/WebViewGoogle.apk!/lib/arm64-v8a:/data/app/~~4JfI5DC-qUI9VBu84tasNw==/com.google.android.trichromelibrary_636771932-_PGPuANjyjVOTRyvZiIV_Q==/TrichromeLibrary.apk!/lib/arm64-v8a, permitted_path=/data:/mnt/expand
+I/cr_WVCFactoryProvider(10632): Loaded version=124.0.6367.219 minSdkVersion=29 isBundle=false multiprocess=true packageId=2
+D/nativeloader(10632): Load /data/app/~~4JfI5DC-qUI9VBu84tasNw==/com.google.android.trichromelibrary_636771932-_PGPuANjyjVOTRyvZiIV_Q==/TrichromeLibrary.apk!/lib/arm64-v8a/libmonochrome_64.so using ns clns-9 from class loader (caller=/data/app/~~vxpt6Zjhi6zXZsxjkIFaOw==/com.google.android.webview-nBIxodvgi0KvzQ29AhoUcw==/WebViewGoogle.apk): ok
+D/nativeloader(10632): Load /system/lib64/libwebviewchromium_plat_support.so using ns clns-9 from class loader (caller=/data/app/~~vxpt6Zjhi6zXZsxjkIFaOw==/com.google.android.webview-nBIxodvgi0KvzQ29AhoUcw==/WebViewGoogle.apk): ok
+I/chromium(10632): [1014/120151.865241:INFO:variations_seed_loader.cc(66)] Failed to open file for reading.: No such file or directory (2)
+I/cr_VariationsUtils(10632): Failed reading seed file "/data/user/0/com.crianex.nofluxo_estudos/app_webview/variations_seed_new"
+I/chromium(10632): [1014/120151.867686:INFO:variations_seed_loader.cc(66)] Failed to open file for reading.: No such file or directory (2)
+I/cr_VariationsUtils(10632): Failed reading seed file "/data/user/0/com.crianex.nofluxo_estudos/app_webview/variations_seed"
+I/cr_VariationsUtils(10632): Requesting new seed from IVariationsSeedServer
+I/cr_LibraryLoader(10632): Successfully loaded native library
+I/cr_CachingUmaRecorder(10632): Flushed 6 samples from 6 histograms, 0 samples were dropped.
+I/cr_CombinedPProvider(10632): #registerProvider() provider:WV.V7@7a5fd1 isPolicyCacheEnabled:false policyProvidersSize:0
+I/cr_PolicyProvider(10632): #setManagerAndSource() 0
+W/nofluxo_estudos(10632): ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~vxpt6Zjhi6zXZsxjkIFaOw==/com.google.android.webview-nBIxodvgi0KvzQ29AhoUcw==/WebViewGoogle.apk' with 2 weak references
+I/cr_CombinedPProvider(10632): #linkNativeInternal() 1
+I/cr_AppResProvider(10632): #getApplicationRestrictionsFromUserManager() Bundle[EMPTY_PARCEL]
+I/cr_PolicyProvider(10632): #notifySettingsAvailable() 0
+I/cr_CombinedPProvider(10632): #onSettingsAvailable() 0
+I/cr_CombinedPProvider(10632): #flushPolicies()
+W/chromium(10632): [WARNING:dns_config_service_android.cc(81)] Failed to read DnsConfig.
+I/PlatformViewsController(10632): Hosting view in view hierarchy for platform view: 0
+I/PlatformViewsController(10632): PlatformView is using SurfaceProducer backend
+D/EGL_emulation(10632): app_time_stats: avg=127.98ms min=2.91ms max=327.04ms count=8
+D/FlutterJNI(10632): Sending viewport metrics to the engine.
+D/EGL_emulation(10632): app_time_stats: avg=1184.57ms min=1.39ms max=12792.10ms count=11
+W/cr_media(10632): BLUETOOTH_CONNECT permission is missing.
+W/cr_media(10632): registerBluetoothIntentsIfNeeded: Requires BLUETOOTH permission
+D/FlutterJNI(10632): Sending viewport metrics to the engine.
+I/chromium(10632): [INFO:CONSOLE(1)] "MathJax localStorage error: Failed to read the 'localStorage' property from 'Window': Access is denied for this document.", source: about:blank (1)
+D/EGL_emulation(10632): app_time_stats: avg=180.09ms min=109.42ms max=333.30ms count=6
+D/EGL_emulation(10632): app_time_stats: avg=62.69ms min=7.51ms max=448.06ms count=15
+D/EGL_emulation(10632): app_time_stats: avg=251.67ms min=178.90ms max=295.46ms count=4
+I/flutter (10632): CHECKPOINT theory
+D/EGL_emulation(10632): app_time_stats: avg=133.40ms min=15.47ms max=464.48ms count=8
+W/WindowOnBackDispatcher(10632): sendCancelIfRunning: isInProgress=false callback=io.flutter.embedding.android.FlutterActivity$1@c648bad
+D/EGL_emulation(10632): app_time_stats: avg=190.18ms min=6.28ms max=2210.91ms count=17
+D/EGL_emulation(10632): app_time_stats: avg=1120.94ms min=5.59ms max=2236.29ms count=2
+I/flutter (10632): Journey reading queued/synced status=ok
+D/EGL_emulation(10632): app_time_stats: avg=152.33ms min=12.06ms max=295.34ms count=7
+I/flutter (10632): CHECKPOINT after-read
+D/EGL_emulation(10632): app_time_stats: avg=297.06ms min=265.29ms max=385.27ms count=4
+W/WindowOnBackDispatcher(10632): sendCancelIfRunning: isInProgress=false callback=io.flutter.embedding.android.FlutterActivity$1@c648bad
+D/EGL_emulation(10632): app_time_stats: avg=104.95ms min=30.31ms max=226.95ms count=10
+D/EGL_emulation(10632): app_time_stats: avg=241.08ms min=120.17ms max=280.10ms count=5
+I/flutter (10632): CHECKPOINT question
+D/EGL_emulation(10632): app_time_stats: avg=141.90ms min=10.55ms max=644.02ms count=7
+D/EGL_emulation(10632): app_time_stats: avg=132.08ms min=23.87ms max=296.69ms count=9
+D/EGL_emulation(10632): app_time_stats: avg=152.56ms min=16.76ms max=272.31ms count=7
+I/flutter (10632): CHECKPOINT result
+D/EGL_emulation(10632): app_time_stats: avg=296.25ms min=265.89ms max=383.89ms count=4
+D/EGL_emulation(10632): app_time_stats: avg=76.19ms min=4.30ms max=117.28ms count=14
+D/EGL_emulation(10632): app_time_stats: avg=101.94ms min=10.76ms max=291.85ms count=10
+D/EGL_emulation(10632): app_time_stats: avg=80.25ms min=17.57ms max=172.33ms count=13
+D/EGL_emulation(10632): app_time_stats: avg=160.74ms min=32.18ms max=295.37ms count=7
+D/EGL_emulation(10632): app_time_stats: avg=93.75ms min=5.45ms max=268.12ms count=11
+D/EGL_emulation(10632): app_time_stats: avg=91.54ms min=34.58ms max=141.50ms count=11
+D/EGL_emulation(10632): app_time_stats: avg=116.05ms min=6.24ms max=288.58ms count=9
+D/EGL_emulation(10632): app_time_stats: avg=72.04ms min=18.14ms max=154.65ms count=14
+D/EGL_emulation(10632): app_time_stats: avg=83.01ms min=15.09ms max=277.34ms count=13
+D/EGL_emulation(10632): app_time_stats: avg=100.57ms min=8.76ms max=291.25ms count=11
+D/EGL_emulation(10632): app_time_stats: avg=76.28ms min=12.03ms max=121.42ms count=14
+D/EGL_emulation(10632): app_time_stats: avg=92.75ms min=16.66ms max=280.86ms count=11
+D/EGL_emulation(10632): app_time_stats: avg=81.74ms min=12.18ms max=117.96ms count=13
+D/EGL_emulation(10632): app_time_stats: avg=85.61ms min=16.12ms max=292.54ms count=12
+D/EGL_emulation(10632): app_time_stats: avg=96.27ms min=16.12ms max=214.53ms count=12
+D/EGL_emulation(10632): app_time_stats: avg=95.86ms min=7.68ms max=313.13ms count=10
+D/EGL_emulation(10632): app_time_stats: avg=84.01ms min=19.43ms max=297.55ms count=14
+W/WindowOnBackDispatcher(10632): sendCancelIfRunning: isInProgress=false callback=io.flutter.embedding.android.FlutterActivity$1@c648bad
+D/EGL_emulation(10632): app_time_stats: avg=73.58ms min=3.69ms max=143.94ms count=14
+W/WindowOnBackDispatcher(10632): sendCancelIfRunning: isInProgress=false callback=io.flutter.embedding.android.FlutterActivity$1@c648bad
+D/EGL_emulation(10632): app_time_stats: avg=210.14ms min=116.69ms max=281.94ms count=6
+I/flutter (10632): CHECKPOINT progress
+D/FlutterJNI(10632): Sending viewport metrics to the engine.
+D/EGL_emulation(10632): app_time_stats: avg=7681.24ms min=87.36ms max=30419.45ms count=4
+D/EGL_emulation(10632): app_time_stats: avg=1009.56ms min=266.71ms max=1752.41ms count=2
+D/FlutterJNI(10632): Sending viewport metrics to the engine.
+I/flutter (10632): RENDER_METRICS dark brightness=Brightness.dark scale=1.0
+I/flutter (10632): CHECKPOINT dark
+D/EGL_emulation(10632): app_time_stats: avg=1653.75ms min=1653.75ms max=1653.75ms count=1
+D/EGL_emulation(10632): app_time_stats: avg=434.80ms min=259.85ms max=907.19ms count=4
+D/EGL_emulation(10632): app_time_stats: avg=202.42ms min=118.24ms max=268.78ms count=5
+I/flutter (10632): RENDER_METRICS large-text brightness=Brightness.dark scale=1.5
+I/flutter (10632): CHECKPOINT large-text
+D/EGL_emulation(10632): app_time_stats: avg=2439.84ms min=2439.84ms max=2439.84ms count=1
+D/EGL_emulation(10632): app_time_stats: avg=293.89ms min=104.08ms max=990.09ms count=5
+D/FlutterJNI(10632): Sending viewport metrics to the engine.
+I/flutter (10632): RENDER_METRICS restore brightness=Brightness.light scale=1.0
+I/flutter (10632): CHECKPOINT restore
+D/EGL_emulation(10632): app_time_stats: avg=427.55ms min=263.42ms max=865.45ms count=4
+I/PlatformViewsController(10632): Hosting view in view hierarchy for platform view: 2
+I/PlatformViewsController(10632): PlatformView is using SurfaceProducer backend
+I/PlatformViewsController(10632): Hosting view in view hierarchy for platform view: 1
+I/PlatformViewsController(10632): PlatformView is using SurfaceProducer backend
+D/FlutterJNI(10632): Sending viewport metrics to the engine.
+D/EGL_emulation(10632): app_time_stats: avg=1158.82ms min=54.28ms max=2263.37ms count=2
+W/nofluxo_estudos(10632): ApkAssets: Deleting an ApkAssets object '<empty> and /product/app/talkback/talkback.apk' with 1 weak references
+W/nofluxo_estudos(10632): ApkAssets: Deleting an ApkAssets object '/vendor/overlay/EmulatorTalkBackOverlay/EmulatorTalkBackOverlay.apk' with 1 weak references
+D/FlutterJNI(10632): Sending viewport metrics to the engine.
+I/chromium(10632): [INFO:CONSOLE(1)] "MathJax localStorage error: Failed to read the 'localStorage' property from 'Window': Access is denied for this document.", source: about:blank (1)
+I/chromium(10632): [INFO:CONSOLE(1)] "MathJax localStorage error: Failed to read the 'localStorage' property from 'Window': Access is denied for this document.", source: about:blank (1)
+D/FlutterJNI(10632): Sending viewport metrics to the engine.
+D/EGL_emulation(10632): app_time_stats: avg=125.12ms min=104.69ms max=183.67ms count=8
+I/flutter (10632): MATH_RESULT svg=2 type=int
+D/EGL_emulation(10632): app_time_stats: avg=123.22ms min=11.93ms max=312.92ms count=9
+D/EGL_emulation(10632): app_time_stats: avg=111.70ms min=11.66ms max=325.34ms count=11
+D/EGL_emulation(10632): app_time_stats: avg=99.33ms min=2.85ms max=265.79ms count=11
+I/flutter (10632): CHECKPOINT math-offline
+D/EGL_emulation(10632): app_time_stats: avg=301.49ms min=265.32ms max=405.57ms count=4
+W/WindowOnBackDispatcher(10632): sendCancelIfRunning: isInProgress=false callback=io.flutter.embedding.android.FlutterActivity$1@c648bad
+D/EGL_emulation(10632): app_time_stats: avg=212.01ms min=12.62ms max=1924.73ms count=10
+D/EGL_emulation(10632): app_time_stats: avg=157.36ms min=8.83ms max=1910.16ms count=16
+D/EGL_emulation(10632): app_time_stats: avg=141.06ms min=5.29ms max=1895.91ms count=15
+D/EGL_emulation(10632): app_time_stats: avg=116.42ms min=93.32ms max=136.53ms count=9
+D/EGL_emulation(10632): app_time_stats: avg=75.79ms min=7.24ms max=138.17ms count=14
+W/WindowOnBackDispatcher(10632): sendCancelIfRunning: isInProgress=false callback=io.flutter.embedding.android.FlutterActivity$1@c648bad
+D/EGL_emulation(10632): app_time_stats: avg=101.42ms min=33.81ms max=133.33ms count=11
+D/EGL_emulation(10632): app_time_stats: avg=85.80ms min=14.80ms max=147.88ms count=12
+D/EGL_emulation(10632): app_time_stats: avg=151.69ms min=20.14ms max=299.46ms count=8
+I/flutter (10632): CHECKPOINT offline-pending
+I/flutter (10632): supabase.auth: INFO: Signing out user with scope: local
+I/flutter (10632): Journey local signout ready
+W/WindowOnBackDispatcher(10632): sendCancelIfRunning: isInProgress=false callback=io.flutter.embedding.android.FlutterActivity$1@c648bad
+I/ImeTracker(10632): com.crianex.nofluxo_estudos:ba381f9f: onRequestShow at ORIGIN_CLIENT reason SHOW_SOFT_INPUT fromUser false
+D/InputMethodManager(10632): showSoftInput() view=io.flutter.embedding.android.FlutterView{8ec1064 VFE...... .F...... 0,0-1440,3120 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+I/ImeTracker(10632): com.crianex.nofluxo_estudos:520f3d6c: onRequestShow at ORIGIN_CLIENT reason SHOW_SOFT_INPUT fromUser false
+D/InputMethodManager(10632): showSoftInput() view=io.flutter.embedding.android.FlutterView{8ec1064 VFE...... .F...... 0,0-1440,3120 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+I/AssistStructure(10632): Flattened final assist data: 648 bytes, containing 1 windows, 4 views
+I/ImeTracker(10632): com.crianex.nofluxo_estudos:ae88682e: onRequestShow at ORIGIN_CLIENT reason SHOW_SOFT_INPUT fromUser false
+D/InputMethodManager(10632): showSoftInput() view=io.flutter.embedding.android.FlutterView{8ec1064 VFE...... .F...... 0,0-1440,3120 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+I/ImeTracker(10632): com.crianex.nofluxo_estudos:1e77212: onRequestShow at ORIGIN_CLIENT reason SHOW_SOFT_INPUT fromUser false
+D/InputMethodManager(10632): showSoftInput() view=io.flutter.embedding.android.FlutterView{8ec1064 VFE...... .F...... 0,0-1440,3120 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+I/AssistStructure(10632): Flattened final assist data: 708 bytes, containing 1 windows, 4 views
+W/RemoteInputConnectionImpl(10632): requestCursorUpdates on inactive InputConnection
+D/InsetsController(10632): show(ime(), fromIme=true)
+D/FlutterJNI(10632): Sending viewport metrics to the engine.
+D/EGL_emulation(10632): app_time_stats: avg=1538.04ms min=97.46ms max=5823.26ms count=4
+D/FlutterJNI(10632): Sending viewport metrics to the engine.
+D/InsetsController(10632): show(ime(), fromIme=true)
+I/ImeTracker(10632): com.crianex.nofluxo_estudos:520f3d6c: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+D/FlutterJNI(10632): Sending viewport metrics to the engine.
+D/FlutterJNI(10632): Sending viewport metrics to the engine.
+D/FlutterJNI(10632): Sending viewport metrics to the engine.
+D/InputConnectionAdaptor(10632): The input method toggled cursor monitoring on
+D/FlutterJNI(10632): Sending viewport metrics to the engine.
+D/FlutterJNI(10632): Sending viewport metrics to the engine.
+D/InputConnectionAdaptor(10632): The input method toggled cursor monitoring off
+D/FlutterJNI(10632): Sending viewport metrics to the engine.
+D/InputConnectionAdaptor(10632): The input method toggled cursor monitoring on
+D/InsetsController(10632): show(ime(), fromIme=true)
+I/ImeTracker(10632): com.crianex.nofluxo_estudos:ae88682e: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+D/FlutterJNI(10632): Sending viewport metrics to the engine.
+D/InsetsController(10632): show(ime(), fromIme=true)
+I/ImeTracker(10632): com.crianex.nofluxo_estudos:1e77212: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+D/FlutterJNI(10632): Sending viewport metrics to the engine.
+D/FlutterJNI(10632): Sending viewport metrics to the engine.
+D/FlutterJNI(10632): Sending viewport metrics to the engine.
+D/FlutterJNI(10632): Sending viewport metrics to the engine.
+D/FlutterJNI(10632): Sending viewport metrics to the engine.
+D/FlutterJNI(10632): Sending viewport metrics to the engine.
+D/FlutterJNI(10632): Sending viewport metrics to the engine.
+D/FlutterJNI(10632): Sending viewport metrics to the engine.
+D/EGL_emulation(10632): app_time_stats: avg=153.49ms min=27.68ms max=434.91ms count=7
+D/FlutterJNI(10632): Sending viewport metrics to the engine.
+I/ImeTracker(10632): com.crianex.nofluxo_estudos:ba381f9f: onShown
+D/FlutterJNI(10632): Sending viewport metrics to the engine.
+D/FlutterJNI(10632): Sending viewport metrics to the engine.
+I/ImeTracker(10632): com.crianex.nofluxo_estudos:7d632c9c: onRequestHide at ORIGIN_CLIENT reason HIDE_SOFT_INPUT fromUser false
+D/InsetsController(10632): hide(ime(), fromIme=true)
+D/InputConnectionAdaptor(10632): The input method toggled cursor monitoring off
+D/FlutterJNI(10632): Sending viewport metrics to the engine.
+W/WindowOnBackDispatcher(10632): sendCancelIfRunning: isInProgress=false callback=ImeCallback=ImeOnBackInvokedCallback@218338016 Callback=android.window.IOnBackInvokedCallback$Stub$Proxy@9af139e
+D/FlutterJNI(10632): Sending viewport metrics to the engine.
+D/FlutterJNI(10632): Sending viewport metrics to the engine.
+D/FlutterJNI(10632): Sending viewport metrics to the engine.
+D/FlutterJNI(10632): Sending viewport metrics to the engine.
+D/FlutterJNI(10632): Sending viewport metrics to the engine.
+D/FlutterJNI(10632): Sending viewport metrics to the engine.
+D/FlutterJNI(10632): Sending viewport metrics to the engine.
+D/EGL_emulation(10632): app_time_stats: avg=28.40ms min=1.29ms max=575.59ms count=26
+D/FlutterJNI(10632): Sending viewport metrics to the engine.
+D/FlutterJNI(10632): Sending viewport metrics to the engine.
+D/FlutterJNI(10632): Sending viewport metrics to the engine.
+D/FlutterJNI(10632): Sending viewport metrics to the engine.
+D/FlutterJNI(10632): Sending viewport metrics to the engine.
+D/FlutterJNI(10632): Sending viewport metrics to the engine.
+D/FlutterJNI(10632): Sending viewport metrics to the engine.
+D/FlutterJNI(10632): Sending viewport metrics to the engine.
+I/ImeTracker(10632): com.crianex.nofluxo_estudos:7bd9f16: onRequestHide at ORIGIN_CLIENT reason HIDE_SOFT_INPUT_ON_ANIMATION_STATE_CHANGED fromUser false
+I/ImeTracker(10632): com.crianex.nofluxo_estudos:7d632c9c: onHidden
+D/FlutterJNI(10632): Sending viewport metrics to the engine.
+D/FlutterJNI(10632): Sending viewport metrics to the engine.
+D/FlutterJNI(10632): Sending viewport metrics to the engine.
+D/EGL_emulation(10632): app_time_stats: avg=99.14ms min=14.80ms max=187.39ms count=11
+I/flutter (10632): supabase.auth: INFO: Signing out user with scope: local
+I/flutter (10632): Journey local signout ready
+I/ImeTracker(10632): com.crianex.nofluxo_estudos:599c42f: onRequestShow at ORIGIN_CLIENT reason SHOW_SOFT_INPUT fromUser false
+D/InputMethodManager(10632): showSoftInput() view=io.flutter.embedding.android.FlutterView{8ec1064 VFE...... .F...... 0,0-1440,3120 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+I/ImeTracker(10632): com.crianex.nofluxo_estudos:a0097951: onRequestShow at ORIGIN_CLIENT reason SHOW_SOFT_INPUT fromUser false
+D/InputMethodManager(10632): showSoftInput() view=io.flutter.embedding.android.FlutterView{8ec1064 VFE...... .F...... 0,0-1440,3120 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+I/AssistStructure(10632): Flattened final assist data: 648 bytes, containing 1 windows, 4 views
+I/ImeTracker(10632): com.crianex.nofluxo_estudos:4520aba1: onRequestShow at ORIGIN_CLIENT reason SHOW_SOFT_INPUT fromUser false
+D/InputMethodManager(10632): showSoftInput() view=io.flutter.embedding.android.FlutterView{8ec1064 VFE...... .F...... 0,0-1440,3120 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+I/ImeTracker(10632): com.crianex.nofluxo_estudos:eb5a788c: onRequestShow at ORIGIN_CLIENT reason SHOW_SOFT_INPUT fromUser false
+D/InputMethodManager(10632): showSoftInput() view=io.flutter.embedding.android.FlutterView{8ec1064 VFE...... .F...... 0,0-1440,3120 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+W/RemoteInputConnectionImpl(10632): requestCursorUpdates on inactive InputConnection
+I/AssistStructure(10632): Flattened final assist data: 708 bytes, containing 1 windows, 4 views
+D/InsetsController(10632): show(ime(), fromIme=true)
+D/FlutterJNI(10632): Sending viewport metrics to the engine.
+D/InsetsController(10632): show(ime(), fromIme=true)
+I/ImeTracker(10632): com.crianex.nofluxo_estudos:a0097951: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+D/FlutterJNI(10632): Sending viewport metrics to the engine.
+D/FlutterJNI(10632): Sending viewport metrics to the engine.
+D/FlutterJNI(10632): Sending viewport metrics to the engine.
+D/FlutterJNI(10632): Sending viewport metrics to the engine.
+D/InputConnectionAdaptor(10632): The input method toggled cursor monitoring on
+D/FlutterJNI(10632): Sending viewport metrics to the engine.
+D/InputConnectionAdaptor(10632): The input method toggled cursor monitoring off
+D/FlutterJNI(10632): Sending viewport metrics to the engine.
+D/InputConnectionAdaptor(10632): The input method toggled cursor monitoring on
+D/InsetsController(10632): show(ime(), fromIme=true)
+I/ImeTracker(10632): com.crianex.nofluxo_estudos:4520aba1: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+D/FlutterJNI(10632): Sending viewport metrics to the engine.
+D/EGL_emulation(10632): app_time_stats: avg=54.04ms min=1.56ms max=688.20ms count=17
+D/InsetsController(10632): show(ime(), fromIme=true)
+I/ImeTracker(10632): com.crianex.nofluxo_estudos:eb5a788c: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+D/FlutterJNI(10632): Sending viewport metrics to the engine.
+D/FlutterJNI(10632): Sending viewport metrics to the engine.
+D/FlutterJNI(10632): Sending viewport metrics to the engine.
+D/FlutterJNI(10632): Sending viewport metrics to the engine.
+D/FlutterJNI(10632): Sending viewport metrics to the engine.
+D/FlutterJNI(10632): Sending viewport metrics to the engine.
+D/FlutterJNI(10632): Sending viewport metrics to the engine.
+D/FlutterJNI(10632): Sending viewport metrics to the engine.
+D/FlutterJNI(10632): Sending viewport metrics to the engine.
+D/FlutterJNI(10632): Sending viewport metrics to the engine.
+D/FlutterJNI(10632): Sending viewport metrics to the engine.
+I/ImeTracker(10632): com.crianex.nofluxo_estudos:599c42f: onShown
+D/FlutterJNI(10632): Sending viewport metrics to the engine.
+D/FlutterJNI(10632): Sending viewport metrics to the engine.
+D/EGL_emulation(10632): app_time_stats: avg=118.66ms min=31.24ms max=248.87ms count=9
+I/ImeTracker(10632): com.crianex.nofluxo_estudos:fcbd6544: onRequestHide at ORIGIN_CLIENT reason HIDE_SOFT_INPUT fromUser false
+D/InsetsController(10632): hide(ime(), fromIme=true)
+D/InputConnectionAdaptor(10632): The input method toggled cursor monitoring off
+D/FlutterJNI(10632): Sending viewport metrics to the engine.
+W/WindowOnBackDispatcher(10632): sendCancelIfRunning: isInProgress=false callback=ImeCallback=ImeOnBackInvokedCallback@218338016 Callback=android.window.IOnBackInvokedCallback$Stub$Proxy@969cd62
+D/FlutterJNI(10632): Sending viewport metrics to the engine.
+D/FlutterJNI(10632): Sending viewport metrics to the engine.
+D/FlutterJNI(10632): Sending viewport metrics to the engine.
+D/FlutterJNI(10632): Sending viewport metrics to the engine.
+D/FlutterJNI(10632): Sending viewport metrics to the engine.
+D/FlutterJNI(10632): Sending viewport metrics to the engine.
+D/FlutterJNI(10632): Sending viewport metrics to the engine.
+D/FlutterJNI(10632): Sending viewport metrics to the engine.
+D/FlutterJNI(10632): Sending viewport metrics to the engine.
+D/EGL_emulation(10632): app_time_stats: avg=34.19ms min=1.23ms max=537.57ms count=22
+D/FlutterJNI(10632): Sending viewport metrics to the engine.
+D/FlutterJNI(10632): Sending viewport metrics to the engine.
+I/ImeTracker(10632): com.crianex.nofluxo_estudos:980a9d2b: onRequestHide at ORIGIN_CLIENT reason HIDE_SOFT_INPUT_ON_ANIMATION_STATE_CHANGED fromUser false
+I/ImeTracker(10632): com.crianex.nofluxo_estudos:fcbd6544: onHidden
+D/FlutterJNI(10632): Sending viewport metrics to the engine.
+D/FlutterJNI(10632): Sending viewport metrics to the engine.
+D/FlutterJNI(10632): Sending viewport metrics to the engine.
+D/EGL_emulation(10632): app_time_stats: avg=138.06ms min=9.55ms max=586.76ms count=11
+I/flutter (10632): CHECKPOINT account-restored
+D/EGL_emulation(10632): app_time_stats: avg=295.27ms min=263.72ms max=379.59ms count=4
+D/EGL_emulation(10632): app_time_stats: avg=74.75ms min=6.51ms max=185.86ms count=14
+W/WindowOnBackDispatcher(10632): sendCancelIfRunning: isInProgress=false callback=io.flutter.embedding.android.FlutterActivity$1@c648bad
+D/EGL_emulation(10632): app_time_stats: avg=112.68ms min=34.58ms max=152.00ms count=9
+D/EGL_emulation(10632): app_time_stats: avg=85.82ms min=20.60ms max=282.64ms count=14
+D/EGL_emulation(10632): app_time_stats: avg=306.19ms min=265.36ms max=410.46ms count=4
+I/flutter (10632): CHECKPOINT general
+W/WindowOnBackDispatcher(10632): sendCancelIfRunning: isInProgress=false callback=io.flutter.embedding.android.FlutterActivity$1@c648bad
+E/FrameTracker(10632): force finish cuj, time out: J<IME_INSETS_SHOW_ANIMATION::0@1@com.crianex.nofluxo_estudos>
+D/EGL_emulation(10632): app_time_stats: avg=142.28ms min=3.45ms max=625.19ms count=7
+W/WindowOnBackDispatcher(10632): sendCancelIfRunning: isInProgress=false callback=io.flutter.embedding.android.FlutterActivity$1@c648bad
+E/FrameTracker(10632): force finish cuj, time out: J<IME_INSETS_HIDE_ANIMATION::1@1@com.crianex.nofluxo_estudos>
+D/EGL_emulation(10632): app_time_stats: avg=90.21ms min=4.10ms max=143.19ms count=11
+W/WindowOnBackDispatcher(10632): sendCancelIfRunning: isInProgress=false callback=io.flutter.embedding.android.FlutterActivity$1@c648bad
+E/FrameTracker(10632): force finish cuj, time out: J<IME_INSETS_SHOW_ANIMATION::0@1@com.crianex.nofluxo_estudos>
+D/EGL_emulation(10632): app_time_stats: avg=77.20ms min=5.14ms max=135.78ms count=12
+W/WindowOnBackDispatcher(10632): sendCancelIfRunning: isInProgress=false callback=io.flutter.embedding.android.FlutterActivity$1@c648bad
+E/FrameTracker(10632): force finish cuj, time out: J<IME_INSETS_HIDE_ANIMATION::1@1@com.crianex.nofluxo_estudos>
+W/FrameTracker(10632): Missed SF frame:UNKNOWN: 66, 86163, 0, CUJ=J<IME_INSETS_HIDE_ANIMATION::1@1@com.crianex.nofluxo_estudos>
+W/FrameTracker(10632): Missed App frame:UNKNOWN: 88, 86185, 0, CUJ=J<IME_INSETS_HIDE_ANIMATION::1@1@com.crianex.nofluxo_estudos>
+W/FrameTracker(10632): Missed SF frame:UNKNOWN: 88, 86185, 0, CUJ=J<IME_INSETS_HIDE_ANIMATION::1@1@com.crianex.nofluxo_estudos>
+W/FrameTracker(10632): Missed SF frame:UNKNOWN: 66, 86214, 0, CUJ=J<IME_INSETS_HIDE_ANIMATION::1@1@com.crianex.nofluxo_estudos>
+W/FrameTracker(10632): Missed App frame:UNKNOWN: 74, 86236, 0, CUJ=J<IME_INSETS_HIDE_ANIMATION::1@1@com.crianex.nofluxo_estudos>
+W/FrameTracker(10632): Missed SF frame:UNKNOWN: 74, 86236, 0, CUJ=J<IME_INSETS_HIDE_ANIMATION::1@1@com.crianex.nofluxo_estudos>
+W/FrameTracker(10632): Missed SF frame:UNKNOWN: 66, 86288, 0, CUJ=J<IME_INSETS_HIDE_ANIMATION::1@1@com.crianex.nofluxo_estudos>
+W/FrameTracker(10632): Missed App frame:UNKNOWN: 74, 86317, 0, CUJ=J<IME_INSETS_HIDE_ANIMATION::1@1@com.crianex.nofluxo_estudos>
+W/FrameTracker(10632): Missed SF frame:UNKNOWN: 74, 86317, 0, CUJ=J<IME_INSETS_HIDE_ANIMATION::1@1@com.crianex.nofluxo_estudos>
+W/FrameTracker(10632): Missed App frame:UNKNOWN: 74, 86332, 0, CUJ=J<IME_INSETS_HIDE_ANIMATION::1@1@com.crianex.nofluxo_estudos>
+W/FrameTracker(10632): Missed SF frame:UNKNOWN: 74, 86332, 0, CUJ=J<IME_INSETS_HIDE_ANIMATION::1@1@com.crianex.nofluxo_estudos>
+W/FrameTracker(10632): Missed App frame:UNKNOWN: 74, 86354, 0, CUJ=J<IME_INSETS_HIDE_ANIMATION::1@1@com.crianex.nofluxo_estudos>
+W/FrameTracker(10632): Missed SF frame:UNKNOWN: 74, 86354, 0, CUJ=J<IME_INSETS_HIDE_ANIMATION::1@1@com.crianex.nofluxo_estudos>
+W/FrameTracker(10632): Missed SF frame:UNKNOWN: 66, 86376, 0, CUJ=J<IME_INSETS_HIDE_ANIMATION::1@1@com.crianex.nofluxo_estudos>
+W/FrameTracker(10632): Missed App frame:UNKNOWN: 88, 86411, 0, CUJ=J<IME_INSETS_HIDE_ANIMATION::1@1@com.crianex.nofluxo_estudos>
+W/FrameTracker(10632): Missed SF frame:UNKNOWN: 88, 86411, 0, CUJ=J<IME_INSETS_HIDE_ANIMATION::1@1@com.crianex.nofluxo_estudos>
+V/PerfettoTrigger(10632): Not triggering com.android.telemetry.interaction-jank-monitor-81 - not enough time since last trigger
+W/WindowOnBackDispatcher(10632): sendCancelIfRunning: isInProgress=false callback=io.flutter.embedding.android.FlutterActivity$1@c648bad
+D/EGL_emulation(10632): app_time_stats: avg=68.38ms min=4.16ms max=137.54ms count=14
+D/EGL_emulation(10632): app_time_stats: avg=328.71ms min=113.46ms max=686.32ms count=4
+W/WindowOnBackDispatcher(10632): sendCancelIfRunning: isInProgress=false callback=io.flutter.embedding.android.FlutterActivity$1@c648bad
+D/EGL_emulation(10632): app_time_stats: avg=124.57ms min=27.33ms max=321.89ms count=8
+W/WindowOnBackDispatcher(10632): sendCancelIfRunning: isInProgress=false callback=io.flutter.embedding.android.FlutterActivity$1@c648bad
+D/EGL_emulation(10632): app_time_stats: avg=88.12ms min=4.18ms max=144.35ms count=12
+W/WindowOnBackDispatcher(10632): sendCancelIfRunning: isInProgress=false callback=io.flutter.embedding.android.FlutterActivity$1@c648bad
+D/EGL_emulation(10632): app_time_stats: avg=92.30ms min=21.07ms max=183.41ms count=11
+D/EGL_emulation(10632): app_time_stats: avg=87.39ms min=17.98ms max=117.97ms count=12
+D/EGL_emulation(10632): app_time_stats: avg=156.29ms min=13.26ms max=310.04ms count=8
+I/flutter (10632): CHECKPOINT diagnostic
+D/EGL_emulation(10632): app_time_stats: avg=267.12ms min=84.92ms max=450.30ms count=4
+W/WindowOnBackDispatcher(10632): sendCancelIfRunning: isInProgress=false callback=io.flutter.embedding.android.FlutterActivity$1@c648bad
+W/WindowOnBackDispatcher(10632): sendCancelIfRunning: isInProgress=false callback=io.flutter.embedding.android.FlutterActivity$1@c648bad
+W/WindowOnBackDispatcher(10632): sendCancelIfRunning: isInProgress=false callback=io.flutter.embedding.android.FlutterActivity$1@c648bad
+D/EGL_emulation(10632): app_time_stats: avg=203.39ms min=5.13ms max=722.75ms count=8
+D/EGL_emulation(10632): app_time_stats: avg=112.25ms min=20.22ms max=273.34ms count=10
+D/EGL_emulation(10632): app_time_stats: avg=90.31ms min=16.52ms max=159.14ms count=12
+D/EGL_emulation(10632): app_time_stats: avg=114.65ms min=25.91ms max=302.44ms count=9
+D/EGL_emulation(10632): app_time_stats: avg=270.62ms min=263.87ms max=283.69ms count=4
+I/flutter (10632): CHECKPOINT review
+W/WindowOnBackDispatcher(10632): sendCancelIfRunning: isInProgress=false callback=io.flutter.embedding.android.FlutterActivity$1@c648bad
+D/EGL_emulation(10632): app_time_stats: avg=115.38ms min=7.75ms max=448.46ms count=9
+I/flutter (10632): 01:36 +1: (tearDownAll)
+I/flutter (10632): 01:36 +2: All tests passed!
+All tests passed.

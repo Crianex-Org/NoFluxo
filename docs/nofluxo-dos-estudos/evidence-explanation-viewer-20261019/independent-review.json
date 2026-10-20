@@ -1,0 +1,70 @@
+{
+  "status": "passed",
+  "reviewer": "explanation_ui_review",
+  "checked_at": "2026-10-19T14:09:59.803314+00:00",
+  "tests": {
+    "parser": 14,
+    "viewer": 14,
+    "writing": 5,
+    "session_design": 14,
+    "total": 47,
+    "passed": 47
+  },
+  "source_sha256": {
+    "test/explanation_viewer_test.dart": "344ae6826311baa5ead830f0eb713b547d6c2d7034c3c904ea24c4f68dec86a3",
+    "lib/ui/explanation_viewer.dart": "572f705eb94118f91f6e70e3521863be09f76684ef83c53b64dd92bc2801bb8c",
+    "integration_test/support/explanation_fixture.dart": "b88ef7f8026399e9162606b28a5cba6bd75b749193f95791a5ef3f082070ec4b",
+    "lib/ui/reader.dart": "bf89e4a4c81dc34120c0d7a2bf29b08e26e2a0fb8806a50494c22de1a52a61b6",
+    "lib/ui/session_ui.dart": "480f46f61db69e8142db0fc5eb7148fdad6121a2bb119ff23cb9576fc4f4f939"
+  },
+  "logs": [
+    "/private/tmp/explanation-widget-review-tests-final.log",
+    "/private/tmp/explanation-widget-review-analyze.log"
+  ],
+  "coverage": [
+    "all five option sources",
+    "independent per-option step positions",
+    "rapid open guard",
+    "system back dismisses drawer",
+    "no unacknowledged explanations",
+    "legacy missing metadata fallback",
+    "actual accepted quiz answer no inline explanation or automatic advance or resubmit",
+    "pending offline no spoiler",
+    "offline acknowledged history all five alternatives",
+    "iOS and Android 320x568 and844x390 at2x text directly hit-testable pagination, alternatives toggle, next and close",
+    "open drawer follows light-dark theme and1x-2x text on both platforms without changing drawer State or losing alternative selection; actual sheet Material, drawer surface and reader theme/panel properties agree",
+    "actual SessionScreen FeedbackPanel behind open drawer with ReduceMotion enabled before dark-theme/2x changes on both platforms; no AnimatedSize in FeedbackPanel and no layout exceptions"
+  ],
+  "limitations": [
+    "WebView/MathJax bridge is stubbed in widget tests; native rendering and writing animation require separate native verification."
+  ],
+  "unresolved_findings": [],
+  "log_sha256": {
+    "/private/tmp/explanation-widget-review-tests-final.log": "d78498a85780fd40af61e23df31e5f59368eb5765db71438c07317a5e6470b05",
+    "/private/tmp/explanation-widget-review-analyze.log": "1b34499c768292af42661f06b4c0363a2e04ee321895c489f067c2c8ed722301"
+  },
+  "resolved_findings": [
+    "Native concept-card header/background clipping resolved by CSS panel within single WebView; final iOS screenshot independently inspected.",
+    "Reveal-all in scroll body leaves pinned arrows reachable at2x text.",
+    "Dark sheet and mathematical reader backgrounds now match; final iOS dark screenshot independently inspected with no stale gray rectangles.",
+    "Reduced-motion background FeedbackPanel bypasses zero-duration AnimatedSize; both real-session widget regressions and native iOS journey pass."
+  ],
+  "native_visual_review": {
+    "platform": "iOS Simulator",
+    "status": "passed",
+    "images": {
+      "04-solution-concept.png": "830873312133e8544a8f2a5f55aacef9021b0453c4d873cc350fb6cd5680577a",
+      "08-dark-reduced-motion.png": "d93792ca8944a7a20d479a70500dc918c0e242ffcc5382766e8df56a4a8c05a3",
+      "09-large-text.png": "93a5993d4785e1dcc443ea066c21fb129e47d711e2b69a890af8a97f879e2570"
+    },
+    "findings": [],
+    "observations": [
+      "Continuous rounded concept panel, complete title/formula/body.",
+      "Dark text and math surfaces match sheet background without stale gray rectangles.",
+      "2x text retains visible navigation; explanation body remains scrollable."
+    ],
+    "limitations": [
+      "These screenshots demonstrate layout, not frame-rate performance. Motion is verified by the separate native harness and recording review."
+    ]
+  }
+}

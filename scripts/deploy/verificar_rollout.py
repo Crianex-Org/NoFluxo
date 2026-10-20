@@ -48,7 +48,7 @@ def mesmo_commit(no_ar: str | None, esperado: str) -> bool:
 
 def apps_do_alvo(alvo: str) -> list[AppConfig]:
     if alvo == "all":
-        escolhidos = list(APPS.values())
+        escolhidos = [cfg for key, cfg in APPS.items() if key != "studies-api"]
     elif alvo in APPS:
         escolhidos = [APPS[alvo]]
     else:

@@ -1,0 +1,29 @@
+{
+  "status": "passed",
+  "reviewer": "explanation_ui_review",
+  "checked_at": "2026-10-19T14:16:40.582272+00:00",
+  "scope": "Only three existing review tests adapted to the separate explanation drawer",
+  "tests": {
+    "review": 25,
+    "viewer": 14,
+    "total": 39,
+    "passed": 39
+  },
+  "source_sha256": {
+    "test/review_test.dart": "54dd2dad30f9c84de6bc6e9c867c805ffd6ff28fa590018abc7606d3cec6cb9c",
+    "test/explanation_viewer_test.dart": "344ae6826311baa5ead830f0eb713b547d6c2d7034c3c904ea24c4f68dec86a3"
+  },
+  "logs": {
+    "/private/tmp/explanation-existing-review-regressions-final.log": "7a4122b657ffc6bb5485a0c1e43832d2626e3b3e63970a47a0a118886152d289",
+    "/private/tmp/explanation-existing-review-analyze.log": "ce35d6c2969737492ff5ca07b9dd0bae1cf0510ba266a8031f833e174b7db793"
+  },
+  "preserved_assertions": [
+    "late previous-slot ACK cannot grade next question",
+    "double old Continue callbacks cannot skip next unanswered slot",
+    "drawer open-close does not advance first question",
+    "next unanswered slot has no old explanation and no explanation action",
+    "history reader telemetry exact set history/render/1 andhistory/unexpected/1",
+    "history drawer closes back to History without changing current section"
+  ],
+  "unresolved_findings": []
+}

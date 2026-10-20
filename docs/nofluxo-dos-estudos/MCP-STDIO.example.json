@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "nofluxo-studies-local": {
+      "command": "/Users/otaviomaya/.nvm/versions/node/v20.19.0/bin/node",
+      "args": [
+        "/Users/otaviomaya/.codex/worktrees/nofluxo-dos-estudos/2025-1-NoFluxoUNB/backend/node_modules/tsx/dist/cli.mjs",
+        "/Users/otaviomaya/.codex/worktrees/nofluxo-dos-estudos/2025-1-NoFluxoUNB/backend/src/studies-mcp.ts"
+      ],
+      "env": {
+        "STUDY_ENV_FILE": "/Users/otaviomaya/.codex/worktrees/nofluxo-dos-estudos/2025-1-NoFluxoUNB/.env.local"
+      }
+    }
+  }
+}

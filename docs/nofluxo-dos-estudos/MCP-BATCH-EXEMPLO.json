@@ -1,0 +1,149 @@
+{
+  "subject_id": "11e87ecc-bd99-59e1-b5fc-9e9b8bb933d2",
+  "expected_release_id": "a5a1a942-c10e-5e9c-9b19-17229fd86917",
+  "release_id": "c7d1bda0-e97e-4914-b17e-bacaac918a8e",
+  "title": "Synthetic MCP stage/preview example",
+  "rationale": "Demonstrate manifest shape only; not approved semantic content.",
+  "topics": [],
+  "nodes": [
+    {
+      "id": "b6df0487-e9c2-5907-b256-c143633d8fb4",
+      "parent_id": null,
+      "title": "CGU — Infraestrutura de TI — amostra local",
+      "position": 0,
+      "topic_revision_id": null
+    },
+    {
+      "id": "e89335d7-250b-5f39-94d3-579ffbcde3a6",
+      "parent_id": "b6df0487-e9c2-5907-b256-c143633d8fb4",
+      "title": "Modelos de serviço em nuvem: IaaS, PaaS e SaaS",
+      "position": 0,
+      "topic_revision_id": "9e07ac8f-ed79-5ec9-be14-7eff5e43ebfb"
+    }
+  ],
+  "sources": [
+    {
+      "id": "920d2ac3-300e-49d1-b50b-9776096d0586",
+      "revision_id": "0e26dc6b-2881-4784-b236-557b8320a379",
+      "key": "synthetic-mcp-example-00c7dbc7-c79d-47b5-8843-dbdcc34c724e",
+      "title": "Synthetic authoring example, not official study material",
+      "kind": "author_reference",
+      "excerpt": "Synthetic example: SaaS provides a ready managed application. IaaS provides infrastructure resources, whereas PaaS provides an application platform. This is a plumbing example, not fetched source evidence.",
+      "locator": "Synthetic example paragraph 1",
+      "rights_notes": "Original synthetic example; do not distribute to learners.",
+      "reference_date": "2026-10-13"
+    }
+  ],
+  "contents": [
+    {
+      "id": "6d7d8864-244f-49ee-b565-51ed846040ee",
+      "revision_id": "0bb394de-892f-401f-aaef-f40054dc7683",
+      "kind": "question",
+      "origin": "ai_generated",
+      "expected_library_revision_id": null,
+      "payload": {
+        "format": "ABCD",
+        "stem": "No cenário de exemplo, o consumidor usa uma aplicação pronta gerenciada pelo fornecedor. Qual é o modelo de serviço?",
+        "options": [
+          {
+            "id": "A",
+            "text": "IaaS"
+          },
+          {
+            "id": "B",
+            "text": "SaaS"
+          },
+          {
+            "id": "C",
+            "text": "PaaS"
+          },
+          {
+            "id": "D",
+            "text": "Nuvem pública, independentemente da capacidade oferecida"
+          }
+        ],
+        "correct_option_id": "B",
+        "explanation": "A capacidade fornecida neste exemplo é uma aplicação pronta, portanto SaaS.",
+        "distractor_explanations": {
+          "A": "IaaS oferece recursos de infraestrutura.",
+          "C": "PaaS oferece plataforma para aplicações do consumidor.",
+          "D": "Nuvem pública caracteriza implantação, não modelo de serviço."
+        },
+        "difficulty": 1,
+        "difficulty_rationale": "Reconhecimento direto da capacidade oferecida."
+      },
+      "family_id": "1d127091-dcf4-4310-9859-e978ef2cf8ad",
+      "family_label": "Synthetic service recognition example",
+      "author_label": "synthetic-example",
+      "generation_metadata": {
+        "test_fixture": true,
+        "semantic_validation": "not_run"
+      },
+      "alignments": [
+        {
+          "topic_revision_id": "9e07ac8f-ed79-5ec9-be14-7eff5e43ebfb",
+          "role": "primary",
+          "objective_keys": []
+        },
+        {
+          "topic_revision_id": "9e07ac8f-ed79-5ec9-be14-7eff5e43ebfb",
+          "role": "assesses",
+          "objective_keys": [
+            "classificar-servico"
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "source_revision_id": "0e26dc6b-2881-4784-b236-557b8320a379",
+          "locator": "Synthetic example paragraph 1"
+        }
+      ],
+      "placements": [
+        {
+          "node_id": "e89335d7-250b-5f39-94d3-579ffbcde3a6",
+          "purpose": "guided"
+        }
+      ]
+    },
+    {
+      "id": "61000244-e3fd-42f1-85ba-e9243840f3ad",
+      "revision_id": "c881d344-1e6b-4008-9f74-86a802cd5961",
+      "kind": "theory",
+      "origin": "human_authored",
+      "expected_library_revision_id": null,
+      "payload": {
+        "summary": "Exemplo sintético de teoria sobre SaaS",
+        "body_markdown": "Neste exemplo, SaaS fornece uma aplicação pronta gerenciada. O texto apenas demonstra a estrutura de autoria; não é material aprovado para alunos."
+      },
+      "family_id": null,
+      "author_label": "synthetic-example",
+      "generation_metadata": {
+        "test_fixture": true,
+        "semantic_validation": "not_run"
+      },
+      "alignments": [
+        {
+          "topic_revision_id": "9e07ac8f-ed79-5ec9-be14-7eff5e43ebfb",
+          "role": "teaches",
+          "objective_keys": [
+            "classificar-servico"
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "source_revision_id": "0e26dc6b-2881-4784-b236-557b8320a379",
+          "locator": "Synthetic example paragraph 1"
+        }
+      ],
+      "placements": [
+        {
+          "node_id": "e89335d7-250b-5f39-94d3-579ffbcde3a6",
+          "purpose": "theory"
+        }
+      ]
+    }
+  ],
+  "adoptions": []
+}

@@ -1,0 +1,53 @@
+-- [RENDER] simplified v3 bundle: conditional verify_chain + prefix adopt + file blocks 0022/0023 + completeness (REQUIRED_OBJECTS)
+\set ON_ERROR_STOP on
+\i /private/tmp/claude-501/-Users-otaviomaya-Documents-GitHub-2025-1-NoFluxoUNB-nofluxo-dos-estudos-teste-design/78ea3153-d484-4e56-89c1-3f31c3125e9a/scratchpad/rev3/vc_v3.sql
+BEGIN;
+DO $adopt$
+DECLARE hist text[]; src text[] := ARRAY['202610120001','202610120002','202610120003','202610120004','202610120005','202610120006','202610120007','202610120008','202610120009','202610120010','202610120011','202610120012','202610120013','202610120014','202610120015','202610120016','202610120017','202610120018','202610120019','202610120020','202610120021','202610120022','202610120023']; v text; ok boolean;
+  probes jsonb := jsonb_build_object(
+    '202610120022', 'SELECT to_regclass(''study.comment_blocks'') IS NOT NULL AND to_regclass(''study.comment_block_actions'') IS NOT NULL AND to_regprocedure(''study._comment_update_guard()'') IS NOT NULL',
+    '202610120023', 'SELECT to_regclass(''study.erasure_grants'') IS NOT NULL AND to_regprocedure(''study.apagar_dados_da_conta(uuid)'') IS NOT NULL AND to_regprocedure(''study.apagar_lote_de_estudo(uuid,integer,integer)'') IS NOT NULL');
+  shas jsonb := (SELECT jsonb_object_agg(v2, s2) FROM (VALUES ('202610120001','efc4fc8818be30a5708b861a877dd8a11ddc292bf820a1069e129d9f0b673ed6'),('202610120002','e5e9528900356608eef1257198564e9fef5adafbc753c1fcbe926de0906ec257'),('202610120003','11832f9340fe991be216d4050a7feb684edac9180f10c5b2f434a3e364f82b9f'),('202610120004','437783f2a960e0a7fbdec0c68da20e0dba2cf203b130b7a1f1b9384f3c768c1c'),('202610120005','9b21ab1580f5238c4d52cd95d14bf0c21306073eae296066f364a132d532b98f'),('202610120006','905cb0ee370e1566143f74381fcfbed222d3c218136b4c8fbed3c3781e12554e'),('202610120007','ec3c40adbd9242817d559e56affd5515a3db2670bf6c6e8a137f94441424dd15'),('202610120008','4c2ec89fc444da13c3309cc6e04f517e5b25057e0b0d7b155998248833900dfc'),('202610120009','5b006009269b8108ce3e57618116a36520e6cccd0e4200b29a33749002a51f23'),('202610120010','7077fad65eae76554ce8aa1c9bc8013b477ec1afbb9cadabcc01b52999b6f50c'),('202610120011','97c22231ee5b32453c8b4fdff91a6ce48336bd296231ef66b6ccd511941c5664'),('202610120012','3072b8a1b3eda31d60f57f586c6c141199d8526da82655214648f3ec5f37e2c4'),('202610120013','230367ed1b0a9abbbd8df09691cf6f14134dfae5b47b98a82b32daad3ff12b45'),('202610120014','fca5c84a64033d8734e909dfad28a39432e62a5f5df171960dc25a387023167b'),('202610120015','aeda265a597c4afdb55997fba242e62d4de25b92bc64d72833f7df05cf2130c2'),('202610120016','af0a58cf2f1ddc9f204e95941d020750c0348649a7e293e8d232fb526ad206ff'),('202610120017','e8723bb134af4cadc9ec2f5e146d7714d88371366e861799528b69fbaae15036'),('202610120018','913bb7399f95e4aa83b0611691c84444bd0189c24ac6d7348d5293059778a845'),('202610120019','e5fab0d242a74318491e5d757baa7732facfc16801d9870e093286a53995e057'),('202610120020','d719096cd652cd2574e150fa7585562f633e31ce463c37c5ead08584e774d49d'),('202610120021','75b0ab0e77b7e19661060d5a7dd045add44805d09b68190d9dd89da217f77987'), ('202610120022','e3f0c84a8cd089482ebc82f322729f522ab6741405d7e8022c6098d54b08cf5f'), ('202610120023','13eef3dda04af5dfd19d5446a07c43ba02eaaaa0956d2cc0776774d8e9dc56ac')) x(v2,s2));
+BEGIN
+  IF EXISTS (SELECT 1 FROM study_ops.migration_ledger) THEN RAISE EXCEPTION 'STUDY_ADOPT_LEDGER_NOT_EMPTY'; END IF;
+  SELECT coalesce(array_agg(version ORDER BY version), '{}') INTO hist FROM supabase_migrations.schema_migrations;
+  IF cardinality(hist) < 21 OR hist <> src[1:cardinality(hist)] THEN RAISE EXCEPTION 'STUDY_UNSUPPORTED_LOCAL_HISTORY %', array_to_string(hist, ','); END IF;
+  FOREACH v IN ARRAY hist LOOP
+    IF v > '202610120021' THEN
+      IF NOT probes ? v THEN RAISE EXCEPTION 'STUDY_ADOPT_NO_PROBE %', v; END IF;
+      EXECUTE probes->>v INTO ok;
+      IF NOT ok THEN RAISE EXCEPTION 'STUDY_ADOPT_PROBE_FAILED %', v; END IF;
+    END IF;
+  END LOOP;
+  PERFORM study_ops.verify_chain('full');
+  INSERT INTO study_ops.migration_ledger(version, source_sha256) SELECT h, shas->>h FROM unnest(hist) h;
+  RAISE NOTICE 'adopted prefix of %', cardinality(hist);
+END $adopt$;
+COMMIT;
+SELECT study_ops.migration_pending('202610120022','e3f0c84a8cd089482ebc82f322729f522ab6741405d7e8022c6098d54b08cf5f','202610120021') AS pending \gset
+\if :pending
+\echo 'applying 0022'
+BEGIN;
+SELECT study_ops.claim_migration('202610120022','e3f0c84a8cd089482ebc82f322729f522ab6741405d7e8022c6098d54b08cf5f','202610120021');
+\i /private/tmp/claude-501/-Users-otaviomaya-Documents-GitHub-2025-1-NoFluxoUNB-nofluxo-dos-estudos-teste-design/78ea3153-d484-4e56-89c1-3f31c3125e9a/scratchpad/rev3/body22.sql
+INSERT INTO supabase_migrations.schema_migrations(version) VALUES ('202610120022');
+COMMIT;
+\endif
+SELECT study_ops.migration_pending('202610120023','13eef3dda04af5dfd19d5446a07c43ba02eaaaa0956d2cc0776774d8e9dc56ac','202610120022') AS pending \gset
+\if :pending
+\echo 'applying 0023'
+BEGIN;
+SELECT study_ops.claim_migration('202610120023','13eef3dda04af5dfd19d5446a07c43ba02eaaaa0956d2cc0776774d8e9dc56ac','202610120022');
+\i /private/tmp/claude-501/-Users-otaviomaya-Documents-GitHub-2025-1-NoFluxoUNB-nofluxo-dos-estudos-teste-design/78ea3153-d484-4e56-89c1-3f31c3125e9a/scratchpad/rev3/body23.sql
+INSERT INTO supabase_migrations.schema_migrations(version) VALUES ('202610120023');
+COMMIT;
+\endif
+DO $complete$ DECLARE miss text[] := '{}'; BEGIN
+  IF (SELECT count(*) FROM study_ops.migration_ledger) <> 23 THEN RAISE EXCEPTION 'STUDY_CHAIN_INCOMPLETE ledger'; END IF;
+  SELECT array_agg(o) INTO miss FROM unnest(ARRAY['study.comment_blocks','study.comment_block_actions','study.comment_suspensions','study.community_terms_acceptances','study.erasure_grants']) o WHERE to_regclass(o) IS NULL;
+  SELECT coalesce(miss,'{}') || coalesce(array_agg(f),'{}') INTO miss FROM unnest(ARRAY['study._comment_update_guard()','study._deny_learner_mutation()','study._content_revision_sealed()','study.apagar_dados_da_conta(uuid)','study.apagar_lote_de_estudo(uuid,integer,integer)','study._recusa_editorial(uuid)','study.transferir_autoria_editorial(uuid,uuid)']) f WHERE to_regprocedure(f) IS NULL;
+  IF (SELECT count(*) FROM pg_trigger WHERE tgfoid = to_regprocedure('study._deny_learner_mutation()')) <> 8 THEN miss := miss || 'triggers:_deny_learner_mutation'::text; END IF;
+  IF cardinality(miss) > 0 THEN RAISE EXCEPTION 'STUDY_CHAIN_INCOMPLETE (missing %)', miss; END IF;
+END $complete$;
+SELECT study_ops.verify_chain('full');
+SELECT count(*) AS ledger FROM study_ops.migration_ledger;

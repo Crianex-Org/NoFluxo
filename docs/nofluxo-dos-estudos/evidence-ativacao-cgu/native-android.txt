@@ -1,0 +1,289 @@
+Resolving dependencies...
+Downloading packages...
+  app_links 7.0.0 (7.2.2 available)
+  app_links_linux 1.0.3 (1.0.4 available)
+  app_links_platform_interface 2.0.2 (2.0.4 available)
+  app_links_web 1.0.4 (1.0.5 available)
+  clock 1.1.2 (1.1.3 available)
+  code_assets 1.2.1 (2.1.0 available)
+  cupertino_icons 1.0.8 (2.0.0 available)
+  flutter_dotenv 5.2.1 (6.0.1 available)
+  flutter_secure_storage 10.0.0 (11.2.0 available)
+  flutter_secure_storage_darwin 0.2.0 (0.4.3 available)
+  functions_client 2.6.4 (2.7.1 available)
+  go_router 17.2.3 (18.0.2 available)
+  gotrue 2.25.0 (2.27.3 available)
+  hooks 2.0.2 (2.2.0 available)
+  html 0.15.6 (0.15.7 available)
+  intl 0.20.2 (0.20.3 available)
+  matcher 0.12.19 (0.12.20 available)
+  material_color_utilities 0.13.0 (0.13.1 available)
+  meta 1.17.0 (1.19.0 available)
+  objective_c 9.5.0 (9.6.2 available)
+  platform 3.1.6 (3.2.0 available)
+  postgrest 2.8.0 (2.9.1 available)
+  realtime_client 2.10.0 (2.13.2 available)
+  record_use 0.6.0 (1.1.1 available)
+  shared_preferences_android 2.4.23 (2.4.28 available)
+  sqflite 2.4.2+1 (2.4.4+2 available)
+  sqflite_android 2.4.2+3 (2.4.4+1 available)
+  sqflite_common 2.5.8 (2.5.14 available)
+  sqflite_common_ffi 2.3.6 (2.4.4 available)
+  sqflite_darwin 2.4.2 (2.4.4+1 available)
+  sqflite_platform_interface 2.4.0 (2.4.2 available)
+  sqlite3 2.9.4 (3.7.1 available)
+  stack_trace 1.12.1 (1.12.2 available)
+  storage_client 2.6.0 (2.8.1 available)
+  supabase 2.13.4 (2.16.5 available)
+  supabase_flutter 2.15.4 (2.18.3 available)
+  synchronized 3.4.0+1 (3.5.0 available)
+  test_api 0.7.10 (0.7.15 available)
+  url_launcher_android 6.3.30 (6.3.33 available)
+  uuid 4.5.3 (4.6.0 available)
+  vector_math 2.2.0 (2.4.3 available)
+  webview_flutter 4.13.1 (4.14.1 available)
+  webview_flutter_android 4.12.0 (4.14.1 available)
+  webview_flutter_wkwebview 3.25.1 (3.27.0 available)
+Got dependencies!
+44 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+Running Gradle task 'assembleDebug'...                             15.2s
+✓ Built build/app/outputs/flutter-apk/app-debug.apk
+Installing build/app/outputs/flutter-apk/app-debug.apk...          991ms
+I/flutter ( 3070): The Dart VM service is listening on http://127.0.0.1:38769/JvIgHn0ZMwI=/
+W/nofluxo_estudos( 3070): Accessing hidden method Landroid/view/accessibility/AccessibilityNodeInfo;->getSourceNodeId()J (unsupported,test-api, reflection, allowed)
+W/nofluxo_estudos( 3070): Accessing hidden method Landroid/view/accessibility/AccessibilityRecord;->getSourceNodeId()J (unsupported, reflection, allowed)
+W/nofluxo_estudos( 3070): Accessing hidden field Landroid/view/accessibility/AccessibilityNodeInfo;->mChildNodeIds:Landroid/util/LongArray; (unsupported, reflection, allowed)
+W/nofluxo_estudos( 3070): Accessing hidden method Landroid/util/LongArray;->get(I)J (unsupported, reflection, allowed)
+D/FlutterRenderer( 3070): Width is zero. 0,0
+W/HWUI    ( 3070): Unknown dataspace 0
+I/WindowExtensionsImpl( 3070): Initializing Window Extensions, vendor API level=6, activity embedding enabled=true
+D/FlutterRenderer( 3070): Width is zero. 0,0
+D/FlutterJNI( 3070): Sending viewport metrics to the engine.
+W/HWUI    ( 3070): Failed to choose config with EGL_SWAP_BEHAVIOR_PRESERVED, retrying without...
+W/HWUI    ( 3070): Failed to initialize 101010-2 format, error = EGL_SUCCESS
+I/Gralloc4( 3070): mapper 4.x is not supported
+I/nofluxo_estudos( 3070): Compiler allocated 5250KB to compile void android.view.ViewRootImpl.performTraversals()
+I/Choreographer( 3070): Skipped 83 frames!  The application may be doing too much work on its main thread.
+D/FlutterJNI( 3070): Sending viewport metrics to the engine.
+VMServiceFlutterDriver: Connecting to Flutter application at http://127.0.0.1:50479/JvIgHn0ZMwI=/
+VMServiceFlutterDriver: Isolate found with number: 3966700016034327
+VMServiceFlutterDriver: Isolate 3966700016034327 is runnable.
+VMServiceFlutterDriver: Isolate is paused at start.
+VMServiceFlutterDriver: Attempting to resume isolate
+I/flutter ( 3070): 00:00 +0: real local comments, durable timed exam and device journey
+VMServiceFlutterDriver: Connected to Flutter application.
+D/FlutterSecureStorage( 3070): No data found in EncryptedSharedPreferences.
+W/FlutterSecureStorage( 3070): Algorithm changed detected.
+E/FlutterSecureStorage( 3070): Key mismatch detected during cipher initialization: Algorithm changed detected
+E/FlutterSecureStorage( 3070): This typically occurs after an algorithm change.
+E/FlutterSecureStorage( 3070): Stored key cannot be decrypted with current algorithm.
+I/FlutterSecureStorage( 3070): migrateOnAlgorithmChange is enabled. Attempting data migration...
+I/FlutterSecureStorage( 3070): Starting data migration from saved to current cipher algorithms...
+D/ProfileInstaller( 3070): Installing profile for com.crianex.nofluxo_estudos
+I/FlutterSecureStorage( 3070): Detected non-biometric migration: FROM=com.it_nomads.fluttersecurestorage.ciphers.KeyCipherImplementationRSA18@d172763, TO=AES_GCM_NoPadding
+I/FlutterSecureStorage( 3070): Starting non-biometric migration (no authentication required)...
+D/FlutterSecureStorage( 3070): Step 1/6: Initializing saved cipher...
+D/FlutterSecureStorage( 3070): Step 2/6: Decrypting all data with saved cipher...
+D/FlutterSecureStorage( 3070): Successfully decrypted 0 items with saved cipher
+D/FlutterSecureStorage( 3070): Step 3/6: Deleting old RSA key from Android KeyStore...
+D/FlutterSecureStorage( 3070): Old key deleted from KeyStore
+D/FlutterSecureStorage( 3070): Step 4/6: Updating algorithm markers to current...
+D/FlutterSecureStorage( 3070): Algorithm markers updated to current
+D/FlutterSecureStorage( 3070): Step 5/6: Initializing current cipher with fresh AES key...
+I/FlutterSecureStorage( 3070): Step 6/6: No data to migrate, continuing...
+I/FlutterSecureStorage( 3070): Non-biometric migration completed successfully! Migrated 0 items.
+I/FlutterSecureStorage( 3070): Data migration completed successfully!
+I/flutter ( 3070): supabase.supabase_flutter: INFO: ***** Supabase init completed *****
+I/flutter ( 3070): supabase.auth: INFO: Signing out user with scope: local
+D/FlutterJNI( 3070): Sending viewport metrics to the engine.
+D/EGL_emulation( 3070): app_time_stats: avg=1458.59ms min=243.24ms max=2873.84ms count=3
+W/nofluxo_estudos( 3070): ApkAssets: Deleting an ApkAssets object '<empty> and /product/app/talkback/talkback.apk' with 1 weak references
+W/nofluxo_estudos( 3070): ApkAssets: Deleting an ApkAssets object '/vendor/overlay/EmulatorTalkBackOverlay/EmulatorTalkBackOverlay.apk' with 1 weak references
+D/EGL_emulation( 3070): app_time_stats: avg=232.16ms min=108.86ms max=384.36ms count=5
+W/WindowOnBackDispatcher( 3070): OnBackInvokedCallback is not enabled for the application.
+W/WindowOnBackDispatcher( 3070): Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+D/EGL_emulation( 3070): app_time_stats: avg=135.45ms min=6.97ms max=300.30ms count=9
+D/EGL_emulation( 3070): app_time_stats: avg=661.08ms min=120.84ms max=1323.59ms count=3
+W/WindowOnBackDispatcher( 3070): OnBackInvokedCallback is not enabled for the application.
+W/WindowOnBackDispatcher( 3070): Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+D/EGL_emulation( 3070): app_time_stats: avg=192.51ms min=101.96ms max=237.28ms count=5
+W/WindowOnBackDispatcher( 3070): OnBackInvokedCallback is not enabled for the application.
+W/WindowOnBackDispatcher( 3070): Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+D/EGL_emulation( 3070): app_time_stats: avg=141.31ms min=3.62ms max=264.56ms count=7
+D/EGL_emulation( 3070): app_time_stats: avg=209.58ms min=127.36ms max=357.44ms count=5
+W/WindowOnBackDispatcher( 3070): OnBackInvokedCallback is not enabled for the application.
+W/WindowOnBackDispatcher( 3070): Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+D/EGL_emulation( 3070): app_time_stats: avg=123.67ms min=27.43ms max=210.22ms count=8
+W/WindowOnBackDispatcher( 3070): OnBackInvokedCallback is not enabled for the application.
+W/WindowOnBackDispatcher( 3070): Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+D/EGL_emulation( 3070): app_time_stats: avg=130.91ms min=5.04ms max=215.04ms count=8
+W/WindowOnBackDispatcher( 3070): OnBackInvokedCallback is not enabled for the application.
+W/WindowOnBackDispatcher( 3070): Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+D/EGL_emulation( 3070): app_time_stats: avg=112.06ms min=4.67ms max=237.48ms count=8
+W/WindowOnBackDispatcher( 3070): OnBackInvokedCallback is not enabled for the application.
+W/WindowOnBackDispatcher( 3070): Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+D/EGL_emulation( 3070): app_time_stats: avg=107.72ms min=8.38ms max=151.68ms count=10
+D/EGL_emulation( 3070): app_time_stats: avg=139.69ms min=31.87ms max=308.21ms count=9
+W/WindowOnBackDispatcher( 3070): OnBackInvokedCallback is not enabled for the application.
+W/WindowOnBackDispatcher( 3070): Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+D/EGL_emulation( 3070): app_time_stats: avg=419.74ms min=104.44ms max=676.02ms count=3
+D/EGL_emulation( 3070): app_time_stats: avg=73.88ms min=4.18ms max=203.97ms count=13
+W/nofluxo_estudos( 3070): ApkAssets: Deleting an ApkAssets object '<empty> and /product/app/talkback/talkback.apk' with 1 weak references
+W/nofluxo_estudos( 3070): ApkAssets: Deleting an ApkAssets object '/vendor/overlay/EmulatorTalkBackOverlay/EmulatorTalkBackOverlay.apk' with 1 weak references
+W/WindowOnBackDispatcher( 3070): OnBackInvokedCallback is not enabled for the application.
+W/WindowOnBackDispatcher( 3070): Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+D/EGL_emulation( 3070): app_time_stats: avg=52.32ms min=3.34ms max=403.10ms count=17
+D/EGL_emulation( 3070): app_time_stats: avg=101.76ms min=43.05ms max=129.95ms count=11
+I/ImeTracker( 3070): com.crianex.nofluxo_estudos:fe9f4caa: onRequestShow at ORIGIN_CLIENT reason SHOW_SOFT_INPUT fromUser false
+D/InputMethodManager( 3070): showSoftInput() view=io.flutter.embedding.android.FlutterView{b4827d8 VFE...... .F....ID 0,0-1440,3120 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+I/ImeTracker( 3070): com.crianex.nofluxo_estudos:54d13ece: onRequestShow at ORIGIN_CLIENT reason SHOW_SOFT_INPUT fromUser false
+D/InputMethodManager( 3070): showSoftInput() view=io.flutter.embedding.android.FlutterView{b4827d8 VFE...... .F....ID 0,0-1440,3120 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+I/AssistStructure( 3070): Flattened final assist data: 436 bytes, containing 1 windows, 3 views
+I/ImeTracker( 3070): com.crianex.nofluxo_estudos:84c827df: onRequestHide at ORIGIN_CLIENT reason HIDE_SOFT_INPUT fromUser false
+D/EGL_emulation( 3070): app_time_stats: avg=184.87ms min=70.20ms max=289.43ms count=6
+W/RemoteInputConnectionImpl( 3070): getSurroundingText on inactive InputConnection
+W/RemoteInputConnectionImpl( 3070): getSurroundingText on inactive InputConnection
+W/RemoteInputConnectionImpl( 3070): getSurroundingText on inactive InputConnection
+I/ImeTracker( 3070): com.crianex.nofluxo_estudos:9aaa005b: onRequestShow at ORIGIN_CLIENT reason SHOW_SOFT_INPUT fromUser false
+D/InputMethodManager( 3070): showSoftInput() view=io.flutter.embedding.android.FlutterView{b4827d8 VFE...... .F...... 0,0-1440,3120 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+W/RemoteInputConnectionImpl( 3070): requestCursorUpdates on inactive InputConnection
+D/InsetsController( 3070): show(ime(), fromIme=true)
+W/InteractionJankMonitor( 3070): Initializing without READ_DEVICE_CONFIG permission. enabled=true, interval=1, missedFrameThreshold=3, frameTimeThreshold=64, package=com.crianex.nofluxo_estudos
+D/FlutterJNI( 3070): Sending viewport metrics to the engine.
+D/InsetsController( 3070): show(ime(), fromIme=true)
+I/ImeTracker( 3070): com.crianex.nofluxo_estudos:54d13ece: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+D/EGL_emulation( 3070): app_time_stats: avg=11854.16ms min=1527.01ms max=22181.31ms count=2
+D/FlutterJNI( 3070): Sending viewport metrics to the engine.
+D/FlutterJNI( 3070): Sending viewport metrics to the engine.
+D/FlutterJNI( 3070): Sending viewport metrics to the engine.
+D/FlutterJNI( 3070): Sending viewport metrics to the engine.
+D/FlutterJNI( 3070): Sending viewport metrics to the engine.
+D/FlutterJNI( 3070): Sending viewport metrics to the engine.
+D/FlutterJNI( 3070): Sending viewport metrics to the engine.
+D/FlutterJNI( 3070): Sending viewport metrics to the engine.
+D/FlutterJNI( 3070): Sending viewport metrics to the engine.
+D/FlutterJNI( 3070): Sending viewport metrics to the engine.
+D/FlutterJNI( 3070): Sending viewport metrics to the engine.
+D/FlutterJNI( 3070): Sending viewport metrics to the engine.
+D/FlutterJNI( 3070): Sending viewport metrics to the engine.
+D/FlutterJNI( 3070): Sending viewport metrics to the engine.
+D/InsetsController( 3070): hide(ime(), fromIme=true)
+I/ImeTracker( 3070): com.crianex.nofluxo_estudos:fe9f4caa: onCancelled at PHASE_CLIENT_ANIMATION_CANCEL
+D/FlutterJNI( 3070): Sending viewport metrics to the engine.
+D/EGL_emulation( 3070): app_time_stats: avg=291.13ms min=98.05ms max=798.58ms count=5
+D/FlutterJNI( 3070): Sending viewport metrics to the engine.
+D/FlutterJNI( 3070): Sending viewport metrics to the engine.
+D/FlutterJNI( 3070): Sending viewport metrics to the engine.
+D/FlutterJNI( 3070): Sending viewport metrics to the engine.
+D/FlutterJNI( 3070): Sending viewport metrics to the engine.
+D/FlutterJNI( 3070): Sending viewport metrics to the engine.
+D/FlutterJNI( 3070): Sending viewport metrics to the engine.
+D/FlutterJNI( 3070): Sending viewport metrics to the engine.
+D/FlutterJNI( 3070): Sending viewport metrics to the engine.
+D/InputConnectionAdaptor( 3070): The input method toggled cursor monitoring on
+D/FlutterJNI( 3070): Sending viewport metrics to the engine.
+D/FlutterJNI( 3070): Sending viewport metrics to the engine.
+D/FlutterJNI( 3070): Sending viewport metrics to the engine.
+D/FlutterJNI( 3070): Sending viewport metrics to the engine.
+D/FlutterJNI( 3070): Sending viewport metrics to the engine.
+D/InsetsController( 3070): show(ime(), fromIme=true)
+I/ImeTracker( 3070): com.crianex.nofluxo_estudos:84c827df: onCancelled at PHASE_CLIENT_ANIMATION_CANCEL
+D/FlutterJNI( 3070): Sending viewport metrics to the engine.
+D/FlutterJNI( 3070): Sending viewport metrics to the engine.
+D/FlutterJNI( 3070): Sending viewport metrics to the engine.
+D/EGL_emulation( 3070): app_time_stats: avg=29.45ms min=1.30ms max=320.26ms count=28
+D/FlutterJNI( 3070): Sending viewport metrics to the engine.
+D/FlutterJNI( 3070): Sending viewport metrics to the engine.
+D/FlutterJNI( 3070): Sending viewport metrics to the engine.
+D/InputConnectionAdaptor( 3070): The input method toggled cursor monitoring on
+D/FlutterJNI( 3070): Sending viewport metrics to the engine.
+D/FlutterJNI( 3070): Sending viewport metrics to the engine.
+D/FlutterJNI( 3070): Sending viewport metrics to the engine.
+D/FlutterJNI( 3070): Sending viewport metrics to the engine.
+D/FlutterJNI( 3070): Sending viewport metrics to the engine.
+I/ImeTracker( 3070): com.crianex.nofluxo_estudos:9aaa005b: onShown
+D/FlutterJNI( 3070): Sending viewport metrics to the engine.
+D/FlutterJNI( 3070): Sending viewport metrics to the engine.
+D/InputConnectionAdaptor( 3070): The input method toggled cursor monitoring off
+D/InputConnectionAdaptor( 3070): The input method toggled cursor monitoring on
+D/EGL_emulation( 3070): app_time_stats: avg=2883.29ms min=2883.29ms max=2883.29ms count=1
+W/WindowOnBackDispatcher( 3070): OnBackInvokedCallback is not enabled for the application.
+W/WindowOnBackDispatcher( 3070): Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+I/ImeTracker( 3070): com.crianex.nofluxo_estudos:4ca0fe23: onRequestHide at ORIGIN_CLIENT reason HIDE_SOFT_INPUT fromUser false
+D/InputConnectionAdaptor( 3070): The input method toggled cursor monitoring off
+D/InsetsController( 3070): hide(ime(), fromIme=true)
+D/FlutterJNI( 3070): Sending viewport metrics to the engine.
+D/EGL_emulation( 3070): app_time_stats: avg=254.76ms min=5.27ms max=2599.56ms count=11
+D/FlutterJNI( 3070): Sending viewport metrics to the engine.
+D/FlutterJNI( 3070): Sending viewport metrics to the engine.
+W/FrameTracker( 3070): Missed SF frame:UNKNOWN: 66, 16712, 0, CUJ=J<IME_INSETS_SHOW_ANIMATION::0@1@com.crianex.nofluxo_estudos>
+W/FrameTracker( 3070): Missed SF frame:UNKNOWN: 66, 16735, 0, CUJ=J<IME_INSETS_SHOW_ANIMATION::0@1@com.crianex.nofluxo_estudos>
+W/FrameTracker( 3070): Missed SF frame:UNKNOWN: 80, 16793, 0, CUJ=J<IME_INSETS_SHOW_ANIMATION::0@1@com.crianex.nofluxo_estudos>
+W/FrameTracker( 3070): Missed App frame:UNKNOWN: 88, 16837, 0, CUJ=J<IME_INSETS_SHOW_ANIMATION::0@1@com.crianex.nofluxo_estudos>
+W/FrameTracker( 3070): Missed SF frame:UNKNOWN: 88, 16837, 0, CUJ=J<IME_INSETS_SHOW_ANIMATION::0@1@com.crianex.nofluxo_estudos>
+W/FrameTracker( 3070): Missed App frame:UNKNOWN: 88, 16867, 0, CUJ=J<IME_INSETS_SHOW_ANIMATION::0@1@com.crianex.nofluxo_estudos>
+W/FrameTracker( 3070): Missed SF frame:UNKNOWN: 88, 16867, 0, CUJ=J<IME_INSETS_SHOW_ANIMATION::0@1@com.crianex.nofluxo_estudos>
+W/FrameTracker( 3070): Missed SF frame:UNKNOWN: 66, 16882, 0, CUJ=J<IME_INSETS_SHOW_ANIMATION::0@1@com.crianex.nofluxo_estudos>
+W/FrameTracker( 3070): Missed SF frame:UNKNOWN: 66, 16896, 0, CUJ=J<IME_INSETS_SHOW_ANIMATION::0@1@com.crianex.nofluxo_estudos>
+W/FrameTracker( 3070): Missed SF frame:UNKNOWN: 66, 16911, 0, CUJ=J<IME_INSETS_SHOW_ANIMATION::0@1@com.crianex.nofluxo_estudos>
+W/FrameTracker( 3070): Missed SF frame:UNKNOWN: 66, 16926, 0, CUJ=J<IME_INSETS_SHOW_ANIMATION::0@1@com.crianex.nofluxo_estudos>
+W/FrameTracker( 3070): Missed App frame:UNKNOWN: 74, 16935, 0, CUJ=J<IME_INSETS_SHOW_ANIMATION::0@1@com.crianex.nofluxo_estudos>
+W/FrameTracker( 3070): Missed SF frame:UNKNOWN: 74, 16935, 0, CUJ=J<IME_INSETS_SHOW_ANIMATION::0@1@com.crianex.nofluxo_estudos>
+V/PerfettoTrigger( 3070): Not triggering com.android.telemetry.interaction-jank-monitor-80 - not enough time since last trigger
+D/FlutterJNI( 3070): Sending viewport metrics to the engine.
+D/FlutterJNI( 3070): Sending viewport metrics to the engine.
+D/FlutterJNI( 3070): Sending viewport metrics to the engine.
+D/FlutterJNI( 3070): Sending viewport metrics to the engine.
+D/FlutterJNI( 3070): Sending viewport metrics to the engine.
+D/FlutterJNI( 3070): Sending viewport metrics to the engine.
+D/FlutterJNI( 3070): Sending viewport metrics to the engine.
+D/FlutterJNI( 3070): Sending viewport metrics to the engine.
+D/FlutterJNI( 3070): Sending viewport metrics to the engine.
+D/FlutterJNI( 3070): Sending viewport metrics to the engine.
+D/FlutterJNI( 3070): Sending viewport metrics to the engine.
+I/ImeTracker( 3070): com.crianex.nofluxo_estudos:789c6053: onRequestHide at ORIGIN_CLIENT reason HIDE_SOFT_INPUT_ON_ANIMATION_STATE_CHANGED fromUser false
+I/ImeTracker( 3070): com.crianex.nofluxo_estudos:4ca0fe23: onHidden
+D/FlutterJNI( 3070): Sending viewport metrics to the engine.
+D/FlutterJNI( 3070): Sending viewport metrics to the engine.
+D/FlutterJNI( 3070): Sending viewport metrics to the engine.
+W/FrameTracker( 3070): Missed SF frame:UNKNOWN: 80, 17354, 0, CUJ=J<IME_INSETS_HIDE_ANIMATION::1@1@com.crianex.nofluxo_estudos>
+W/FrameTracker( 3070): Missed SF frame:UNKNOWN: 80, 17369, 0, CUJ=J<IME_INSETS_HIDE_ANIMATION::1@1@com.crianex.nofluxo_estudos>
+W/FrameTracker( 3070): Missed SF frame:UNKNOWN: 80, 17384, 0, CUJ=J<IME_INSETS_HIDE_ANIMATION::1@1@com.crianex.nofluxo_estudos>
+W/FrameTracker( 3070): Missed SF frame:UNKNOWN: 80, 17399, 0, CUJ=J<IME_INSETS_HIDE_ANIMATION::1@1@com.crianex.nofluxo_estudos>
+W/FrameTracker( 3070): Missed SF frame:UNKNOWN: 80, 17414, 0, CUJ=J<IME_INSETS_HIDE_ANIMATION::1@1@com.crianex.nofluxo_estudos>
+W/FrameTracker( 3070): Missed SF frame:PREDICTION_ERROR, 17430, 0, CUJ=J<IME_INSETS_HIDE_ANIMATION::1@1@com.crianex.nofluxo_estudos>
+W/FrameTracker( 3070): Missed SF frame:PREDICTION_ERROR, 17445, 0, CUJ=J<IME_INSETS_HIDE_ANIMATION::1@1@com.crianex.nofluxo_estudos>
+W/FrameTracker( 3070): Missed SF frame:PREDICTION_ERROR, 17460, 0, CUJ=J<IME_INSETS_HIDE_ANIMATION::1@1@com.crianex.nofluxo_estudos>
+W/FrameTracker( 3070): Missed SF frame:PREDICTION_ERROR, 17475, 0, CUJ=J<IME_INSETS_HIDE_ANIMATION::1@1@com.crianex.nofluxo_estudos>
+W/FrameTracker( 3070): Missed SF frame:PREDICTION_ERROR, 17490, 0, CUJ=J<IME_INSETS_HIDE_ANIMATION::1@1@com.crianex.nofluxo_estudos>
+W/FrameTracker( 3070): Missed SF frame:JANK_SURFACEFLINGER_DEADLINE_MISSED, 17505, 0, CUJ=J<IME_INSETS_HIDE_ANIMATION::1@1@com.crianex.nofluxo_estudos>
+W/FrameTracker( 3070): Missed SF frame:UNKNOWN: 80, 17520, 0, CUJ=J<IME_INSETS_HIDE_ANIMATION::1@1@com.crianex.nofluxo_estudos>
+W/FrameTracker( 3070): Missed SF frame:UNKNOWN: 66, 17528, 0, CUJ=J<IME_INSETS_HIDE_ANIMATION::1@1@com.crianex.nofluxo_estudos>
+W/FrameTracker( 3070): Missed SF frame:UNKNOWN: 80, 17543, 0, CUJ=J<IME_INSETS_HIDE_ANIMATION::1@1@com.crianex.nofluxo_estudos>
+V/PerfettoTrigger( 3070): Not triggering com.android.telemetry.interaction-jank-monitor-81 - not enough time since last trigger
+D/EGL_emulation( 3070): app_time_stats: avg=219.29ms min=112.51ms max=357.25ms count=5
+D/EGL_emulation( 3070): app_time_stats: avg=138.84ms min=27.08ms max=276.67ms count=9
+W/WindowOnBackDispatcher( 3070): OnBackInvokedCallback is not enabled for the application.
+W/WindowOnBackDispatcher( 3070): Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+W/nofluxo_estudos( 3070): ApkAssets: Deleting an ApkAssets object '<empty> and /product/app/talkback/talkback.apk' with 1 weak references
+W/nofluxo_estudos( 3070): ApkAssets: Deleting an ApkAssets object '/vendor/overlay/EmulatorTalkBackOverlay/EmulatorTalkBackOverlay.apk' with 1 weak references
+D/EGL_emulation( 3070): app_time_stats: avg=340.21ms min=176.72ms max=544.57ms count=4
+D/EGL_emulation( 3070): app_time_stats: avg=137.21ms min=12.24ms max=535.96ms count=8
+D/EGL_emulation( 3070): app_time_stats: avg=85.58ms min=13.26ms max=195.05ms count=13
+D/EGL_emulation( 3070): app_time_stats: avg=84.87ms min=23.61ms max=138.45ms count=12
+D/EGL_emulation( 3070): app_time_stats: avg=128.50ms min=53.28ms max=225.42ms count=9
+D/EGL_emulation( 3070): app_time_stats: avg=120.59ms min=35.93ms max=270.58ms count=9
+D/EGL_emulation( 3070): app_time_stats: avg=96.26ms min=45.89ms max=156.84ms count=11
+D/EGL_emulation( 3070): app_time_stats: avg=154.39ms min=11.48ms max=499.79ms count=7
+D/EGL_emulation( 3070): app_time_stats: avg=136.23ms min=34.71ms max=319.32ms count=9
+D/EGL_emulation( 3070): app_time_stats: avg=658.06ms min=651.55ms max=664.56ms count=2
+W/WindowOnBackDispatcher( 3070): OnBackInvokedCallback is not enabled for the application.
+W/WindowOnBackDispatcher( 3070): Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+D/EGL_emulation( 3070): app_time_stats: avg=375.58ms min=121.60ms max=919.03ms count=5
+I/flutter ( 3070): supabase.auth: INFO: Signing out user with scope: local
+D/EGL_emulation( 3070): app_time_stats: avg=1095.55ms min=1095.55ms max=1095.55ms count=1
+I/flutter ( 3070): supabase.auth: INFO: Signing out user with scope: local
+I/flutter ( 3070): 00:44 +1: (tearDownAll)
+I/flutter ( 3070): 00:44 +2: All tests passed!
+All tests passed.

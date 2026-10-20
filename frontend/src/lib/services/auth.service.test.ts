@@ -35,3 +35,30 @@ describe('AuthService.ensureSessionBootstrapped', () => {
 		expect(state.user?.email).toBe('a@a.com');
 	});
 });
+
+describe('AuthService.onAuthStateChange — guarda anti-deadlock do auth-js', () => {
+	it('o callback interno devolve undefined mesmo quando o callback do usuário é async', () => {
+		const service = new AuthService();
+		let interno: ((event: string, session: unknown) => unknown) | undefined;
+		const supabase = (service as unknown as { supabase: { auth: { onAuthStateChange: unknown } } })
+			.supabase;
+		supabase.auth.onAuthStateChange = vi.fn((cb: (event: string, session: unknown) => unknown) => {
+			interno = cb;
+			return { data: { subscription: { unsubscribe: vi.fn() } } };
+		});
+
+		const callbackAsync = vi.fn(async () => {
+			await new Promise((resolve) => setTimeout(resolve, 5));
+			return 'valor';
+		});
+		service.onAuthStateChange(callbackAsync);
+
+		expect(interno).toBeTypeOf('function');
+		const retorno = interno!('SIGNED_IN', null);
+
+		expect(callbackAsync).toHaveBeenCalledWith('SIGNED_IN', null);
+		// Se isto virasse uma Promise, o auth-js a aguardaria dentro do lock e travaria.
+		expect(retorno).toBeUndefined();
+		expect(retorno instanceof Promise).toBe(false);
+	});
+});
