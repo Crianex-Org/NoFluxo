@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { LoaderCircle, Scale, Check, X, Minus, AlertTriangle, 
-		BookOpen, ClipboardList, ChevronDown } from 'lucide-svelte';
+	import { LoaderCircle, Scale, Check, X, Minus, TriangleAlert, 
+		BookOpen, ClipboardList, ChevronDown, ListChecks } from 'lucide-svelte';
 	import type { DadosFluxogramaUser } from '$lib/types/user';
 	import type { IntegralizacaoResult } from '$lib/types/matriz';
 	import MudancaCursoPopup from './MudancaCursoPopup.svelte';
@@ -8,7 +8,8 @@
 		avaliarRequisitosMudancaCurso,
 		type AvaliacaoMudancaCurso
 	} from '$lib/services/mudanca-curso-requisitos.service';
-	import type { effect } from 'zod/v3';
+	// import type { effect } from 'zod/v3';
+	import Modal from '$lib/components/fluxograma/modal/RequisitosMudancaCursoModal.svelte'
 
 	type Props = {
 		dadosFluxograma: DadosFluxogramaUser;
@@ -32,6 +33,7 @@
 	
 	let avaliacao = $state<AvaliacaoMudancaCurso | null>(null);
 	let avaliacaoRodando = $state(false);
+	let modalAberto = $state(false);
 	let seq = 0;
 
 	$effect(() => {
@@ -137,6 +139,7 @@ let requisitos = $derived.by<Requisito[]>(() => {
 	let cumpridos = $derived(requisitos.filter((r) => r.status === 'ok'));
 	let naoCumpridos = $derived(requisitos.filter((r) => r.status === 'fail'));
 	let aConferir = $derived(requisitos.filter((r) => r.status === 'unknown'));
+	let doEdital = $derived(requisitos.filter((r) => r.status === 'manual'));
 	let totalVerificaveis = $derived(requisitos.filter((r) => r.status !== 'manual').length);
 
 	let veredito = $derived<'apto' | 'nao-apto' | 'incompleto'>(
@@ -207,7 +210,7 @@ let toastMensagem = $derived(
 
 <div class="rounded-xl border border-white/12 bg-black/35 p-3.5 text-sm shadow-lg backdrop-blur-md sm:p-4">
 	<!-- Cabeçalho -->
-	<div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+	<div class="flex flex-wrap items-center justify-between gap-2">
 		<h3 class="flex items-center gap-2 font-semibold">
 			<Scale class="h-4 w-4 shrink-0 text-cyan-400" />
 			Requisitos de mudança de curso
@@ -238,24 +241,41 @@ let toastMensagem = $derived(
 	{:else if !integralizacao}
 		<p class="text-xs opacity-60">Carregue a integralização para ver o indicativo de elegibilidade.</p>
 	{:else if avaliacao}
-		<!-- Resumo -->
-		<div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
-			{@render stat(totalVerificaveis, 'Total de Requisitos', 'roxo', BookOpen)}
-			{@render stat(cumpridos.length, 'Cumpridos', 'verde', Check)}
-			{@render stat(naoCumpridos.length, 'Não Cumpridos', 'vermelho', AlertTriangle)}
-			{@render stat(aConferir.length, 'A conferir', 'laranja', ClipboardList)}
-		</div>
+	<div class="mt-3 flex flex-wrap items-center justify-between gap-2">
+			<p class="text-xs text-white/60">
+				{cumpridos.length} de {totalVerificaveis} requisitos cumpridos
+			</p>
 
-		<!-- Detalhes -->
-		<div class="mt-4 space-y-2">
-			{@render acordeao('Requisitos cumpridos', cumpridos, 'verde')}
-			{@render acordeao('Requisitos não cumpridos', naoCumpridos, 'vermelho')}
-			{@render acordeao('A conferir (dados ausentes ou edital)', aConferir, 'laranja')}
+			<button
+				type="button"
+				onclick={() => (modalAberto = true)}
+				class="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-medium text-white/80 transition-colors hover:bg-white/10 hover:text-white"
+			>
+				<ListChecks class="h-3.5 w-3.5" />
+				Ver detalhes
+			</button>
 		</div>
-
-		<p class="mt-3 text-[10px] leading-relaxed opacity-50">
-			Guia rápido: a decisão oficial segue o PPC, o histórico no SIGAA e o edital vigente.
-		</p>
 	{/if}
 </div>
+
+<Modal bind:open={modalAberto} titulo="Detalhes dos requisitos">
+	<div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+		{@render stat(totalVerificaveis, 'Requisitos', 'roxo', BookOpen)}
+		{@render stat(cumpridos.length, 'Cumpridos', 'verde', Check)}
+		{@render stat(naoCumpridos.length, 'Não cumpridos', 'laranja', TriangleAlert)}
+		{@render stat(aConferir.length, 'A conferir', 'azul', ClipboardList)}
+	</div>
+
+	<div class="mt-4 space-y-2">
+		{@render acordeao('Requisitos não cumpridos', naoCumpridos, 'laranja')}
+		{@render acordeao('Requisitos cumpridos', cumpridos, 'verde')}
+		{@render acordeao('A conferir (dados ausentes)', aConferir, 'azul')}
+		{@render acordeao('Conferir no edital', doEdital, 'roxo')}
+	</div>
+
+	<p class="mt-4 text-[10px] leading-relaxed text-white/40">
+		Guia rápido: a decisão oficial segue o PPC, o histórico no SIGAA e o edital vigente.
+	</p>
+</Modal>
+
 <MudancaCursoPopup bind:open={toastAberto} mensagem={toastMensagem} />
