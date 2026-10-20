@@ -1,0 +1,484 @@
+{
+  "stage": "final-production-evidence-checkpoint",
+  "base_commit": "855a221cc19deaf76ecb5b73af2eb253da7c4549",
+  "kb_check_exit": 1,
+  "inherited_errors_unchanged": [
+    "ERROR docs/kb/_provenance/document-inventory.csv: content digest differs for backend/.env.example",
+    "ERROR docs/kb/_provenance/document-inventory.csv: content digest differs for docs/nofluxo-dos-estudos/PRODUCAO-CONTEUDO.md",
+    "ERROR docs/kb/_provenance/document-inventory.csv: content digest differs for plans/2026-10-18_estudos-comentarios-bloqueio-filtro.md",
+    "ERROR docs/kb/_provenance/document-inventory.csv: content digest differs for plans/2026-10-18_exclusao-de-conta-autoatendimento.md",
+    "ERROR docs/kb/_provenance/document-inventory.csv: missing inventory row plans/2026-10-19_contrato-funcoes-0027.md",
+    "ERROR docs/kb/_provenance/document-inventory.csv: missing inventory row plans/2026-10-19_estudos-comentarios-adendo-producao.md",
+    "ERROR docs/kb/_provenance/document-inventory.csv: missing inventory row plans/2026-10-19_exclusao-conta-adendo-producao.md",
+    "ERROR docs/kb/_provenance/document-inventory.csv: size differs for backend/.env.example",
+    "ERROR docs/kb/_provenance/document-inventory.csv: size differs for docs/nofluxo-dos-estudos/PRODUCAO-CONTEUDO.md",
+    "ERROR docs/kb/_provenance/document-inventory.csv: size differs for plans/2026-10-18_estudos-comentarios-bloqueio-filtro.md",
+    "ERROR docs/kb/_provenance/document-inventory.csv: size differs for plans/2026-10-18_exclusao-de-conta-autoatendimento.md",
+    "ERROR docs/kb/_provenance/plan-disposition.csv: content digest differs for plans/2026-10-18_estudos-comentarios-bloqueio-filtro.md",
+    "ERROR docs/kb/_provenance/plan-disposition.csv: content digest differs for plans/2026-10-18_exclusao-de-conta-autoatendimento.md",
+    "ERROR docs/kb/_provenance/plan-disposition.csv: missing inventory row plans/2026-10-19_contrato-funcoes-0027.md",
+    "ERROR docs/kb/_provenance/plan-disposition.csv: missing inventory row plans/2026-10-19_estudos-comentarios-adendo-producao.md",
+    "ERROR docs/kb/_provenance/plan-disposition.csv: missing inventory row plans/2026-10-19_exclusao-conta-adendo-producao.md",
+    "ERROR docs/kb/_provenance/plan-disposition.csv: size differs for plans/2026-10-18_estudos-comentarios-bloqueio-filtro.md",
+    "ERROR docs/kb/_provenance/plan-disposition.csv: size differs for plans/2026-10-18_exclusao-de-conta-autoatendimento.md"
+  ],
+  "new_kb_errors": 0,
+  "kb_tooling_tests_exit": 0,
+  "kb_tooling_tests_passed": 26,
+  "real_index_unchanged": true,
+  "private_index": "/private/tmp/calculo-all-steps-final-kb-baseline/private-checker.index",
+  "private_object_directory": "/private/tmp/calculo-all-steps-final-kb-baseline/private-objects",
+  "reviewed_paths": [
+    "PROJECT_WIDE_DECISIONS.md",
+    "docs/kb/INDEX.md",
+    "docs/kb/subsystems/auth-security-and-privacy.md",
+    "docs/kb/subsystems/backend-api-and-motor2.md",
+    "docs/kb/subsystems/darcy-ai-orchestration.md",
+    "docs/kb/subsystems/data-ingestion-and-schema.md",
+    "docs/kb/subsystems/deployment-ci-and-operations.md",
+    "docs/kb/subsystems/frontend-and-academic-planning.md",
+    "docs/kb/subsystems/project-and-documentation.md",
+    "docs/nofluxo-dos-estudos/CALCULO1-RESOLUCOES-ETAPAS-PRODUCAO.md",
+    "supabase/study-content/calculo1-step-solutions-20261019/README.md",
+    "supabase/study-content/calculo1-step-solutions-20261019/production/live-acceptance/bridge-deployment-readiness.json",
+    "supabase/study-content/calculo1-step-solutions-20261019/production/live-acceptance/cleanup-receipt.json",
+    "supabase/study-content/calculo1-step-solutions-20261019/production/live-acceptance/http-acceptance.json",
+    "supabase/study-content/calculo1-step-solutions-20261019/production/live-acceptance/image-build.json",
+    "supabase/study-content/calculo1-step-solutions-20261019/production/live-acceptance/image-rollout.json",
+    "supabase/study-content/calculo1-step-solutions-20261019/production/live-acceptance/image-verification.json",
+    "supabase/study-content/calculo1-step-solutions-20261019/production/live-acceptance/migration-receipt.json",
+    "supabase/study-content/calculo1-step-solutions-20261019/production/live-acceptance/operational-review.json",
+    "supabase/study-content/calculo1-step-solutions-20261019/production/live-acceptance/production-dry-run.json",
+    "supabase/study-content/calculo1-step-solutions-20261019/production/live-acceptance/production-prepare.json",
+    "supabase/study-content/calculo1-step-solutions-20261019/production/live-acceptance/production-publish.json",
+    "supabase/study-content/calculo1-step-solutions-20261019/production/live-acceptance/production-readonly-verification.json",
+    "supabase/study-content/calculo1-step-solutions-20261019/production/live-acceptance/production-replay.json",
+    "supabase/study-content/calculo1-step-solutions-20261019/production/live-acceptance/verification.json"
+  ],
+  "inventory_rows_changed": [
+    "docs/nofluxo-dos-estudos/CALCULO1-RESOLUCOES-ETAPAS-PRODUCAO.md",
+    "supabase/study-content/calculo1-step-solutions-20261019/README.md"
+  ],
+  "inventory_rows_added": [],
+  "untouched_inventory_rows": 1016,
+  "snapshot_updates": [
+    {
+      "dossier": "SUB-ai",
+      "path": "docs/nofluxo-dos-estudos/CALCULO1-RESOLUCOES-ETAPAS-PRODUCAO.md"
+    },
+    {
+      "dossier": "SUB-ai",
+      "path": "supabase/study-content/calculo1-step-solutions-20261019/README.md"
+    },
+    {
+      "dossier": "SUB-ai",
+      "path": "supabase/study-content/calculo1-step-solutions-20261019/production/live-acceptance/bridge-deployment-readiness.json"
+    },
+    {
+      "dossier": "SUB-ai",
+      "path": "supabase/study-content/calculo1-step-solutions-20261019/production/live-acceptance/cleanup-receipt.json"
+    },
+    {
+      "dossier": "SUB-ai",
+      "path": "supabase/study-content/calculo1-step-solutions-20261019/production/live-acceptance/http-acceptance.json"
+    },
+    {
+      "dossier": "SUB-ai",
+      "path": "supabase/study-content/calculo1-step-solutions-20261019/production/live-acceptance/image-build.json"
+    },
+    {
+      "dossier": "SUB-ai",
+      "path": "supabase/study-content/calculo1-step-solutions-20261019/production/live-acceptance/image-rollout.json"
+    },
+    {
+      "dossier": "SUB-ai",
+      "path": "supabase/study-content/calculo1-step-solutions-20261019/production/live-acceptance/image-verification.json"
+    },
+    {
+      "dossier": "SUB-ai",
+      "path": "supabase/study-content/calculo1-step-solutions-20261019/production/live-acceptance/migration-receipt.json"
+    },
+    {
+      "dossier": "SUB-ai",
+      "path": "supabase/study-content/calculo1-step-solutions-20261019/production/live-acceptance/operational-review.json"
+    },
+    {
+      "dossier": "SUB-ai",
+      "path": "supabase/study-content/calculo1-step-solutions-20261019/production/live-acceptance/production-dry-run.json"
+    },
+    {
+      "dossier": "SUB-ai",
+      "path": "supabase/study-content/calculo1-step-solutions-20261019/production/live-acceptance/production-prepare.json"
+    },
+    {
+      "dossier": "SUB-ai",
+      "path": "supabase/study-content/calculo1-step-solutions-20261019/production/live-acceptance/production-publish.json"
+    },
+    {
+      "dossier": "SUB-ai",
+      "path": "supabase/study-content/calculo1-step-solutions-20261019/production/live-acceptance/production-readonly-verification.json"
+    },
+    {
+      "dossier": "SUB-ai",
+      "path": "supabase/study-content/calculo1-step-solutions-20261019/production/live-acceptance/production-replay.json"
+    },
+    {
+      "dossier": "SUB-ai",
+      "path": "supabase/study-content/calculo1-step-solutions-20261019/production/live-acceptance/verification.json"
+    },
+    {
+      "dossier": "SUB-backend",
+      "path": "docs/nofluxo-dos-estudos/CALCULO1-RESOLUCOES-ETAPAS-PRODUCAO.md"
+    },
+    {
+      "dossier": "SUB-backend",
+      "path": "supabase/study-content/calculo1-step-solutions-20261019/README.md"
+    },
+    {
+      "dossier": "SUB-backend",
+      "path": "supabase/study-content/calculo1-step-solutions-20261019/production/live-acceptance/bridge-deployment-readiness.json"
+    },
+    {
+      "dossier": "SUB-backend",
+      "path": "supabase/study-content/calculo1-step-solutions-20261019/production/live-acceptance/cleanup-receipt.json"
+    },
+    {
+      "dossier": "SUB-backend",
+      "path": "supabase/study-content/calculo1-step-solutions-20261019/production/live-acceptance/http-acceptance.json"
+    },
+    {
+      "dossier": "SUB-backend",
+      "path": "supabase/study-content/calculo1-step-solutions-20261019/production/live-acceptance/image-build.json"
+    },
+    {
+      "dossier": "SUB-backend",
+      "path": "supabase/study-content/calculo1-step-solutions-20261019/production/live-acceptance/image-rollout.json"
+    },
+    {
+      "dossier": "SUB-backend",
+      "path": "supabase/study-content/calculo1-step-solutions-20261019/production/live-acceptance/image-verification.json"
+    },
+    {
+      "dossier": "SUB-backend",
+      "path": "supabase/study-content/calculo1-step-solutions-20261019/production/live-acceptance/migration-receipt.json"
+    },
+    {
+      "dossier": "SUB-backend",
+      "path": "supabase/study-content/calculo1-step-solutions-20261019/production/live-acceptance/operational-review.json"
+    },
+    {
+      "dossier": "SUB-backend",
+      "path": "supabase/study-content/calculo1-step-solutions-20261019/production/live-acceptance/production-dry-run.json"
+    },
+    {
+      "dossier": "SUB-backend",
+      "path": "supabase/study-content/calculo1-step-solutions-20261019/production/live-acceptance/production-prepare.json"
+    },
+    {
+      "dossier": "SUB-backend",
+      "path": "supabase/study-content/calculo1-step-solutions-20261019/production/live-acceptance/production-publish.json"
+    },
+    {
+      "dossier": "SUB-backend",
+      "path": "supabase/study-content/calculo1-step-solutions-20261019/production/live-acceptance/production-readonly-verification.json"
+    },
+    {
+      "dossier": "SUB-backend",
+      "path": "supabase/study-content/calculo1-step-solutions-20261019/production/live-acceptance/production-replay.json"
+    },
+    {
+      "dossier": "SUB-backend",
+      "path": "supabase/study-content/calculo1-step-solutions-20261019/production/live-acceptance/verification.json"
+    },
+    {
+      "dossier": "SUB-data",
+      "path": "docs/nofluxo-dos-estudos/CALCULO1-RESOLUCOES-ETAPAS-PRODUCAO.md"
+    },
+    {
+      "dossier": "SUB-data",
+      "path": "supabase/study-content/calculo1-step-solutions-20261019/README.md"
+    },
+    {
+      "dossier": "SUB-data",
+      "path": "supabase/study-content/calculo1-step-solutions-20261019/production/live-acceptance/bridge-deployment-readiness.json"
+    },
+    {
+      "dossier": "SUB-data",
+      "path": "supabase/study-content/calculo1-step-solutions-20261019/production/live-acceptance/cleanup-receipt.json"
+    },
+    {
+      "dossier": "SUB-data",
+      "path": "supabase/study-content/calculo1-step-solutions-20261019/production/live-acceptance/http-acceptance.json"
+    },
+    {
+      "dossier": "SUB-data",
+      "path": "supabase/study-content/calculo1-step-solutions-20261019/production/live-acceptance/image-build.json"
+    },
+    {
+      "dossier": "SUB-data",
+      "path": "supabase/study-content/calculo1-step-solutions-20261019/production/live-acceptance/image-rollout.json"
+    },
+    {
+      "dossier": "SUB-data",
+      "path": "supabase/study-content/calculo1-step-solutions-20261019/production/live-acceptance/image-verification.json"
+    },
+    {
+      "dossier": "SUB-data",
+      "path": "supabase/study-content/calculo1-step-solutions-20261019/production/live-acceptance/migration-receipt.json"
+    },
+    {
+      "dossier": "SUB-data",
+      "path": "supabase/study-content/calculo1-step-solutions-20261019/production/live-acceptance/operational-review.json"
+    },
+    {
+      "dossier": "SUB-data",
+      "path": "supabase/study-content/calculo1-step-solutions-20261019/production/live-acceptance/production-dry-run.json"
+    },
+    {
+      "dossier": "SUB-data",
+      "path": "supabase/study-content/calculo1-step-solutions-20261019/production/live-acceptance/production-prepare.json"
+    },
+    {
+      "dossier": "SUB-data",
+      "path": "supabase/study-content/calculo1-step-solutions-20261019/production/live-acceptance/production-publish.json"
+    },
+    {
+      "dossier": "SUB-data",
+      "path": "supabase/study-content/calculo1-step-solutions-20261019/production/live-acceptance/production-readonly-verification.json"
+    },
+    {
+      "dossier": "SUB-data",
+      "path": "supabase/study-content/calculo1-step-solutions-20261019/production/live-acceptance/production-replay.json"
+    },
+    {
+      "dossier": "SUB-data",
+      "path": "supabase/study-content/calculo1-step-solutions-20261019/production/live-acceptance/verification.json"
+    },
+    {
+      "dossier": "SUB-frontend",
+      "path": "docs/nofluxo-dos-estudos/CALCULO1-RESOLUCOES-ETAPAS-PRODUCAO.md"
+    },
+    {
+      "dossier": "SUB-frontend",
+      "path": "supabase/study-content/calculo1-step-solutions-20261019/README.md"
+    },
+    {
+      "dossier": "SUB-frontend",
+      "path": "supabase/study-content/calculo1-step-solutions-20261019/production/live-acceptance/bridge-deployment-readiness.json"
+    },
+    {
+      "dossier": "SUB-frontend",
+      "path": "supabase/study-content/calculo1-step-solutions-20261019/production/live-acceptance/cleanup-receipt.json"
+    },
+    {
+      "dossier": "SUB-frontend",
+      "path": "supabase/study-content/calculo1-step-solutions-20261019/production/live-acceptance/http-acceptance.json"
+    },
+    {
+      "dossier": "SUB-frontend",
+      "path": "supabase/study-content/calculo1-step-solutions-20261019/production/live-acceptance/image-build.json"
+    },
+    {
+      "dossier": "SUB-frontend",
+      "path": "supabase/study-content/calculo1-step-solutions-20261019/production/live-acceptance/image-rollout.json"
+    },
+    {
+      "dossier": "SUB-frontend",
+      "path": "supabase/study-content/calculo1-step-solutions-20261019/production/live-acceptance/image-verification.json"
+    },
+    {
+      "dossier": "SUB-frontend",
+      "path": "supabase/study-content/calculo1-step-solutions-20261019/production/live-acceptance/migration-receipt.json"
+    },
+    {
+      "dossier": "SUB-frontend",
+      "path": "supabase/study-content/calculo1-step-solutions-20261019/production/live-acceptance/operational-review.json"
+    },
+    {
+      "dossier": "SUB-frontend",
+      "path": "supabase/study-content/calculo1-step-solutions-20261019/production/live-acceptance/production-dry-run.json"
+    },
+    {
+      "dossier": "SUB-frontend",
+      "path": "supabase/study-content/calculo1-step-solutions-20261019/production/live-acceptance/production-prepare.json"
+    },
+    {
+      "dossier": "SUB-frontend",
+      "path": "supabase/study-content/calculo1-step-solutions-20261019/production/live-acceptance/production-publish.json"
+    },
+    {
+      "dossier": "SUB-frontend",
+      "path": "supabase/study-content/calculo1-step-solutions-20261019/production/live-acceptance/production-readonly-verification.json"
+    },
+    {
+      "dossier": "SUB-frontend",
+      "path": "supabase/study-content/calculo1-step-solutions-20261019/production/live-acceptance/production-replay.json"
+    },
+    {
+      "dossier": "SUB-frontend",
+      "path": "supabase/study-content/calculo1-step-solutions-20261019/production/live-acceptance/verification.json"
+    },
+    {
+      "dossier": "SUB-ops",
+      "path": "docs/nofluxo-dos-estudos/CALCULO1-RESOLUCOES-ETAPAS-PRODUCAO.md"
+    },
+    {
+      "dossier": "SUB-project",
+      "path": "docs/nofluxo-dos-estudos/CALCULO1-RESOLUCOES-ETAPAS-PRODUCAO.md"
+    },
+    {
+      "dossier": "SUB-project",
+      "path": "supabase/study-content/calculo1-step-solutions-20261019/README.md"
+    },
+    {
+      "dossier": "SUB-project",
+      "path": "supabase/study-content/calculo1-step-solutions-20261019/production/live-acceptance/bridge-deployment-readiness.json"
+    },
+    {
+      "dossier": "SUB-project",
+      "path": "supabase/study-content/calculo1-step-solutions-20261019/production/live-acceptance/cleanup-receipt.json"
+    },
+    {
+      "dossier": "SUB-project",
+      "path": "supabase/study-content/calculo1-step-solutions-20261019/production/live-acceptance/http-acceptance.json"
+    },
+    {
+      "dossier": "SUB-project",
+      "path": "supabase/study-content/calculo1-step-solutions-20261019/production/live-acceptance/image-build.json"
+    },
+    {
+      "dossier": "SUB-project",
+      "path": "supabase/study-content/calculo1-step-solutions-20261019/production/live-acceptance/image-rollout.json"
+    },
+    {
+      "dossier": "SUB-project",
+      "path": "supabase/study-content/calculo1-step-solutions-20261019/production/live-acceptance/image-verification.json"
+    },
+    {
+      "dossier": "SUB-project",
+      "path": "supabase/study-content/calculo1-step-solutions-20261019/production/live-acceptance/migration-receipt.json"
+    },
+    {
+      "dossier": "SUB-project",
+      "path": "supabase/study-content/calculo1-step-solutions-20261019/production/live-acceptance/operational-review.json"
+    },
+    {
+      "dossier": "SUB-project",
+      "path": "supabase/study-content/calculo1-step-solutions-20261019/production/live-acceptance/production-dry-run.json"
+    },
+    {
+      "dossier": "SUB-project",
+      "path": "supabase/study-content/calculo1-step-solutions-20261019/production/live-acceptance/production-prepare.json"
+    },
+    {
+      "dossier": "SUB-project",
+      "path": "supabase/study-content/calculo1-step-solutions-20261019/production/live-acceptance/production-publish.json"
+    },
+    {
+      "dossier": "SUB-project",
+      "path": "supabase/study-content/calculo1-step-solutions-20261019/production/live-acceptance/production-readonly-verification.json"
+    },
+    {
+      "dossier": "SUB-project",
+      "path": "supabase/study-content/calculo1-step-solutions-20261019/production/live-acceptance/production-replay.json"
+    },
+    {
+      "dossier": "SUB-project",
+      "path": "supabase/study-content/calculo1-step-solutions-20261019/production/live-acceptance/verification.json"
+    },
+    {
+      "dossier": "SUB-security",
+      "path": "docs/nofluxo-dos-estudos/CALCULO1-RESOLUCOES-ETAPAS-PRODUCAO.md"
+    },
+    {
+      "dossier": "SUB-security",
+      "path": "supabase/study-content/calculo1-step-solutions-20261019/README.md"
+    },
+    {
+      "dossier": "SUB-security",
+      "path": "supabase/study-content/calculo1-step-solutions-20261019/production/live-acceptance/bridge-deployment-readiness.json"
+    },
+    {
+      "dossier": "SUB-security",
+      "path": "supabase/study-content/calculo1-step-solutions-20261019/production/live-acceptance/cleanup-receipt.json"
+    },
+    {
+      "dossier": "SUB-security",
+      "path": "supabase/study-content/calculo1-step-solutions-20261019/production/live-acceptance/http-acceptance.json"
+    },
+    {
+      "dossier": "SUB-security",
+      "path": "supabase/study-content/calculo1-step-solutions-20261019/production/live-acceptance/image-build.json"
+    },
+    {
+      "dossier": "SUB-security",
+      "path": "supabase/study-content/calculo1-step-solutions-20261019/production/live-acceptance/image-rollout.json"
+    },
+    {
+      "dossier": "SUB-security",
+      "path": "supabase/study-content/calculo1-step-solutions-20261019/production/live-acceptance/image-verification.json"
+    },
+    {
+      "dossier": "SUB-security",
+      "path": "supabase/study-content/calculo1-step-solutions-20261019/production/live-acceptance/migration-receipt.json"
+    },
+    {
+      "dossier": "SUB-security",
+      "path": "supabase/study-content/calculo1-step-solutions-20261019/production/live-acceptance/operational-review.json"
+    },
+    {
+      "dossier": "SUB-security",
+      "path": "supabase/study-content/calculo1-step-solutions-20261019/production/live-acceptance/production-dry-run.json"
+    },
+    {
+      "dossier": "SUB-security",
+      "path": "supabase/study-content/calculo1-step-solutions-20261019/production/live-acceptance/production-prepare.json"
+    },
+    {
+      "dossier": "SUB-security",
+      "path": "supabase/study-content/calculo1-step-solutions-20261019/production/live-acceptance/production-publish.json"
+    },
+    {
+      "dossier": "SUB-security",
+      "path": "supabase/study-content/calculo1-step-solutions-20261019/production/live-acceptance/production-readonly-verification.json"
+    },
+    {
+      "dossier": "SUB-security",
+      "path": "supabase/study-content/calculo1-step-solutions-20261019/production/live-acceptance/production-replay.json"
+    },
+    {
+      "dossier": "SUB-security",
+      "path": "supabase/study-content/calculo1-step-solutions-20261019/production/live-acceptance/verification.json"
+    }
+  ],
+  "unreviewed_snapshot_pairs_preserved": 22041,
+  "source_sha256": {
+    "PROJECT_WIDE_DECISIONS.md": "907ba786d40efd14f882bc66a8747db97e9af8338401b0c9f3c56e0db1509945",
+    "docs/kb/INDEX.md": "0de9a23aa08686447ded2e3fcba5a9d79f51ac1a7869d84d2d77c8ea36c7b2d8",
+    "docs/kb/subsystems/auth-security-and-privacy.md": "b79b5180b2101cf11158e3c570109061da3192e8c0a13b98a692d488d9433834",
+    "docs/kb/subsystems/backend-api-and-motor2.md": "f3030d59485f6d35691e937815bbc78e2e51ea1794978b2b3a2f7d3645d5b7b9",
+    "docs/kb/subsystems/darcy-ai-orchestration.md": "804addc82194519886495e3e1d2ba10528b0404c2077ca41dc21e4c3addc1802",
+    "docs/kb/subsystems/data-ingestion-and-schema.md": "39e6c523fa57ecdbde13845cac4820d6406ae6ad40f355baa549c43234720e72",
+    "docs/kb/subsystems/deployment-ci-and-operations.md": "7fa7f5d11fe3fbc8f0da0786e66e4b627e946248a0d2dfc38c70a036dd8eee3d",
+    "docs/kb/subsystems/frontend-and-academic-planning.md": "c4595108c82befc6c7a104cdd9b070cd0d0c753a4366b9952c5f1dd3d2eb9b6f",
+    "docs/kb/subsystems/project-and-documentation.md": "ef7520abe775663631253571f8e5c500d9b78f8e23a680a7c2fba3c095cae6ce",
+    "docs/nofluxo-dos-estudos/CALCULO1-RESOLUCOES-ETAPAS-PRODUCAO.md": "8c040fbb495df85861582594ab07a6a2faeb020da843f9a0790b652820c6733c",
+    "supabase/study-content/calculo1-step-solutions-20261019/README.md": "1556701ca0dc64059c9ca1224c3ff2c1fccabc52e077a1c0af1d8b2524e0e57d",
+    "supabase/study-content/calculo1-step-solutions-20261019/production/live-acceptance/bridge-deployment-readiness.json": "77d1e8e6d30bef74106579aa18412910c153fab2729e7f63afe559428bec7f5f",
+    "supabase/study-content/calculo1-step-solutions-20261019/production/live-acceptance/cleanup-receipt.json": "cd815a28b25f3ce4aa519b8b8bc158a2911bbd50ed2edbced2309247075182e5",
+    "supabase/study-content/calculo1-step-solutions-20261019/production/live-acceptance/http-acceptance.json": "934c55ce83bfbc4f51b8f83fc9744cdc486eb3f4548baa81f19e4fb599e248b7",
+    "supabase/study-content/calculo1-step-solutions-20261019/production/live-acceptance/image-build.json": "af7ae7eea17c3a5d180b71be5885465cde9d40ae65298aa54c80c3a49451c852",
+    "supabase/study-content/calculo1-step-solutions-20261019/production/live-acceptance/image-rollout.json": "2070e8f26c1968db25e6a29a6a9e7f6d6d08429aee19f2c24c91eaa121f603f8",
+    "supabase/study-content/calculo1-step-solutions-20261019/production/live-acceptance/image-verification.json": "206ba3cb9e35d18f015b3b10fc12bbb9d08790639add350d6b0952380e538908",
+    "supabase/study-content/calculo1-step-solutions-20261019/production/live-acceptance/migration-receipt.json": "f4bdc1f766d528ea30df7b09d36dd621dd3a728e6d7fb3aa3d0397f8fc6d8759",
+    "supabase/study-content/calculo1-step-solutions-20261019/production/live-acceptance/operational-review.json": "119e730b7b3de0506fe1fc09b25a635164509e49fff5a74b3287f19f1242f7ec",
+    "supabase/study-content/calculo1-step-solutions-20261019/production/live-acceptance/production-dry-run.json": "70d84c62a266501d41c9c0ce10ef31ef9afa30b30fa684fa506749cf552bef97",
+    "supabase/study-content/calculo1-step-solutions-20261019/production/live-acceptance/production-prepare.json": "c8304aca71f3f8460c49679fd19c9fb8cc27179bd6c196889cb68e86078d9348",
+    "supabase/study-content/calculo1-step-solutions-20261019/production/live-acceptance/production-publish.json": "e8654953429456f3627dd9fefff20cd163e1ecb3652643c49aec64bfc88bdf33",
+    "supabase/study-content/calculo1-step-solutions-20261019/production/live-acceptance/production-readonly-verification.json": "9766143f9bc1502e47f3f32127f364f1358f3e732aec00ae6869cfe63570d62f",
+    "supabase/study-content/calculo1-step-solutions-20261019/production/live-acceptance/production-replay.json": "4e6f41474c4e7f5bcfcc307f12d15f054fafc660d628ee81bcd8aeb6f74db85d",
+    "supabase/study-content/calculo1-step-solutions-20261019/production/live-acceptance/verification.json": "1e89bbb497ce296dcafe80986432f69854a82f37ab55b84b342dc39c106ea3c5"
+  },
+  "deleted_paths": [],
+  "evidence_boundary": "Content/static browser evidence, independent full math/mapping reviews, PG15 rehearsal and production migration/image/publication/authenticated acceptance/cleanup receipts recorded separately; no native/store claim."
+}

@@ -453,3 +453,49 @@ Os dois guias de autoria agora documentam etapas separadas por `---` em linha pr
 ### Explicações: projeção API em produção — 19/10/2026
 
 [Recibos produtivos e limites do visualizador](../../nofluxo-dos-estudos/EXPLICACOES-VISUALIZADOR-20261019.md#implantação-e-verificação-produtiva): suporte a `---`/`:::concept` e exibição das cinco explicações passaram por revisão local e implantação da projeção pós-ACK. O material publicado não foi reescrito nem convertido automaticamente em etapas; a adoção do formato permanece instrução para nova autoria/revisão. Nenhuma chamada paga de IA foi executada nesta entrega. O smoke produtivo compara texto armazenado exato; não gera resposta em tempo real nem atribui a Claude/Darcy o feedback servido.
+
+### Cálculo 1: piloto local de soluções corretas por etapas — 19/10/2026
+
+DEC-STUDY-021 e os guias v3.3 limitam a estrutura de etapas/conceitos à resolução correta. O [Piloto local de 30 soluções corretas](../../../supabase/study-content/calculo1-step-solutions-pilot-20261019/README.md) foi escrito e revisado sem chamada paga: 30 leituras cegas, releitura final integral de snapshot único e 120 refutações preservadas. A seleção por tópicos serve à avaliação de métodos, sem provar qualidade estatística do banco todo. Nenhum provedor, embedding ou feedback em tempo real foi acionado; ampliar o curso e publicar são etapas posteriores.
+
+
+### Cálculo 1: curso completo com resoluções corretas por etapas — 19/10/2026
+
+A expansão autorizada em DEC-STUDY-022 foi escrita e revisada por oito agentes, com revisor diferente do autor para cada banco. Todas as 1.020 soluções foram lidas integralmente e tiveram resultados derivados independentemente contra as opções; não há achados finais abertos. O achado de clareza T30Q22 foi corrigido com primeiro ciclo preservado em `reviews/history/`. Os 30 textos do piloto foram reutilizados byte a byte.
+
+O formato `---`/`:::concept` pertence somente à resolução correta; `distractor_explanations` permanece idêntico. Os guias `autoria-v3.3` já têm esse contrato e não foram reescritos. Não houve chamada de Anthropic, embeddings, indexação de busca ou outro provedor: US$0 nesta rodada. Isso não altera o runtime Darcy nem transforma revisão por agente em revisão humana. O gate local de hashes vincula cada parecer ao banco final e rejeita auto-revisão ou achado pendente.
+
+[Registro, recibos e limites](../../nofluxo-dos-estudos/CALCULO1-RESOLUCOES-ETAPAS-PRODUCAO.md).
+
+
+#### Execução produtiva das resoluções corretas — 19/10/2026
+
+A atualização posterior à fonte local foi implantada pela imagem imutável
+`sha256:d9e8b3894a97c8a5278f570812b3a608f29c868627435405209514a8ddfde46d`,
+fonte `855a221cc19deaf76ecb5b73af2eb253da7c4549`, preservando configuração fora da
+imagem e comentários/moderação. Migration 0030, prepare/dry-run com rollback,
+revisão operacional, publicação da release `1bcb8345-4c45-5b65-8845-67f2f37d3e87`,
+repetição idempotente e releitura têm recibos separados. O dry-run teve lock de 42,253 s
+e a publicação 42,489 s; não há garantia de interrupção zero ou de duração máxima.
+Os dez fingerprints produtivos eram de tabelas vazias; a preservação com histórico
+não vazio foi exercitada separadamente no scratch.
+
+O smoke autenticado passou 34 tópicos/1.020 questões públicas sem spoilers e 68 respostas
+(34 corretas/34 erradas), cada uma com a resolução e quatro refutações exatas, além
+de replay, recuperação, histórico e isolamento. A consulta usou `limit=100` para 68 registros, sem
+travessia de múltiplas páginas nesta execução. Duas contas sintéticas
+foram excluídas e a limpeza foi verificada. A amostra de feedback é de dois itens
+por tópico; revisão matemática/mapeamento dos 1.020 e renderização estática integral
+continuam evidências próprias. Nenhuma publicação em loja ou nova jornada nativa
+autenticada produtiva foi realizada. DEC-STUDY-022 está `verified-production` para
+API e conteúdo; os estados pendentes na seção anterior descrevem o checkpoint
+de fonte anterior à execução.
+
+[Recibos e limites finais](../../nofluxo-dos-estudos/CALCULO1-RESOLUCOES-ETAPAS-PRODUCAO.md).
+
+
+### Cálculo 1: carregamento e hashes canônicos em lote — 20/10/2026
+
+A correção mantém os documentos canônicos de conteúdo e seus hashes, reduzindo o trabalho de consultas em lote e das projeções árvore/progresso. Não há geração, embeddings, chamada de provedor ou reescrita das resoluções. A revisão independente aprovou preservação dos campos, selos e recusas. Os recibos distinguem equivalência local PostgreSQL, aplicação/rollout e HTTP produtivo, sem promover ganho de microbenchmark a resultado de produto.
+
+[Registro focado e recibos](../../nofluxo-dos-estudos/CALCULO1-CARREGAMENTO-20261020.md).

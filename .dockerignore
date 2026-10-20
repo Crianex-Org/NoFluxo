@@ -1,3 +1,7 @@
+# Segredos nunca fazem parte do contexto de build
+.env*
+**/.env*
+
 # Git e documentação
 .git/
 .gitignore

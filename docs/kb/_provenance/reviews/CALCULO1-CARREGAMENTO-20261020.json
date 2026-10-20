@@ -1,0 +1,852 @@
+{
+  "stage": "calculo1-loading-final-scoped-checkpoint",
+  "base_commit": "c81e07f058ad51249a2441f72d96c6daa33ff2ba",
+  "source_commit": "f01c415054b56a1d51febaa108b3c50c62df6534",
+  "kb_check_exit": 1,
+  "inherited_errors_unchanged": [
+    "ERROR docs/kb/_provenance/document-inventory.csv: content digest differs for backend/.env.example",
+    "ERROR docs/kb/_provenance/document-inventory.csv: content digest differs for docs/nofluxo-dos-estudos/PRODUCAO-CONTEUDO.md",
+    "ERROR docs/kb/_provenance/document-inventory.csv: content digest differs for plans/2026-10-18_estudos-comentarios-bloqueio-filtro.md",
+    "ERROR docs/kb/_provenance/document-inventory.csv: content digest differs for plans/2026-10-18_exclusao-de-conta-autoatendimento.md",
+    "ERROR docs/kb/_provenance/document-inventory.csv: missing inventory row plans/2026-10-19_contrato-funcoes-0027.md",
+    "ERROR docs/kb/_provenance/document-inventory.csv: missing inventory row plans/2026-10-19_estudos-comentarios-adendo-producao.md",
+    "ERROR docs/kb/_provenance/document-inventory.csv: missing inventory row plans/2026-10-19_exclusao-conta-adendo-producao.md",
+    "ERROR docs/kb/_provenance/document-inventory.csv: size differs for backend/.env.example",
+    "ERROR docs/kb/_provenance/document-inventory.csv: size differs for docs/nofluxo-dos-estudos/PRODUCAO-CONTEUDO.md",
+    "ERROR docs/kb/_provenance/document-inventory.csv: size differs for plans/2026-10-18_estudos-comentarios-bloqueio-filtro.md",
+    "ERROR docs/kb/_provenance/document-inventory.csv: size differs for plans/2026-10-18_exclusao-de-conta-autoatendimento.md",
+    "ERROR docs/kb/_provenance/plan-disposition.csv: content digest differs for plans/2026-10-18_estudos-comentarios-bloqueio-filtro.md",
+    "ERROR docs/kb/_provenance/plan-disposition.csv: content digest differs for plans/2026-10-18_exclusao-de-conta-autoatendimento.md",
+    "ERROR docs/kb/_provenance/plan-disposition.csv: missing inventory row plans/2026-10-19_contrato-funcoes-0027.md",
+    "ERROR docs/kb/_provenance/plan-disposition.csv: missing inventory row plans/2026-10-19_estudos-comentarios-adendo-producao.md",
+    "ERROR docs/kb/_provenance/plan-disposition.csv: missing inventory row plans/2026-10-19_exclusao-conta-adendo-producao.md",
+    "ERROR docs/kb/_provenance/plan-disposition.csv: size differs for plans/2026-10-18_estudos-comentarios-bloqueio-filtro.md",
+    "ERROR docs/kb/_provenance/plan-disposition.csv: size differs for plans/2026-10-18_exclusao-de-conta-autoatendimento.md"
+  ],
+  "new_kb_errors": 0,
+  "kb_tooling_tests_exit": 0,
+  "kb_tooling_tests_passed": 26,
+  "real_index_unchanged": true,
+  "private_index": "/private/tmp/calculo-loading-kb-baseline/private-checker.index",
+  "private_object_directory": "/private/tmp/calculo-loading-kb-baseline/private-objects",
+  "reviewed_paths": [
+    "backend/src/services/studies/learner.ts",
+    "backend/tests-ts/studies-correct-solution-equivalence.test.ts",
+    "docs/kb/INDEX.md",
+    "docs/kb/subsystems/auth-security-and-privacy.md",
+    "docs/kb/subsystems/backend-api-and-motor2.md",
+    "docs/kb/subsystems/darcy-ai-orchestration.md",
+    "docs/kb/subsystems/data-ingestion-and-schema.md",
+    "docs/kb/subsystems/deployment-ci-and-operations.md",
+    "docs/kb/subsystems/frontend-and-academic-planning.md",
+    "docs/kb/subsystems/project-and-documentation.md",
+    "docs/nofluxo-dos-estudos/CALCULO1-CARREGAMENTO-20261020.md",
+    "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/after-http-timings.json",
+    "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/after-sql-http-timings.json",
+    "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/api-parity.json",
+    "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/batched-hash-rollback-tests.json",
+    "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/before-http-timings.json",
+    "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/builder-and-chain-verification.json",
+    "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/cleanup-receipt.json",
+    "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/fresh-bundle-rehearsal.json",
+    "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/http-acceptance.json",
+    "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/http-latency-comparison.json",
+    "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/image-build.json",
+    "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/image-rollout.json",
+    "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/image-verification.json",
+    "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/independent-review.json",
+    "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/local-api-verification.json",
+    "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/migration-receipt.json",
+    "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/rollout-readiness.json",
+    "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/serving-image-delta.json",
+    "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/verification.json",
+    "scripts/studies/build_prod_apply.py",
+    "scripts/studies/test_batched_release_hash.cjs",
+    "scripts/studies/test_build_prod_apply.py",
+    "supabase/migrations/202610120031_study_batched_release_hash.sql",
+    "supabase/prod-apply/study_chain_9f62e7b00e20.psql",
+    "supabase/prod-apply/study_chain_a7898b7ff999.psql"
+  ],
+  "inventory_rows_changed": [],
+  "inventory_rows_added": [
+    "docs/nofluxo-dos-estudos/CALCULO1-CARREGAMENTO-20261020.md",
+    "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/after-http-timings.json",
+    "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/after-sql-http-timings.json",
+    "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/api-parity.json",
+    "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/batched-hash-rollback-tests.json",
+    "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/before-http-timings.json",
+    "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/builder-and-chain-verification.json",
+    "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/cleanup-receipt.json",
+    "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/fresh-bundle-rehearsal.json",
+    "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/http-acceptance.json",
+    "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/http-latency-comparison.json",
+    "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/image-build.json",
+    "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/image-rollout.json",
+    "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/image-verification.json",
+    "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/independent-review.json",
+    "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/local-api-verification.json",
+    "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/migration-receipt.json",
+    "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/rollout-readiness.json",
+    "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/serving-image-delta.json",
+    "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/verification.json"
+  ],
+  "untouched_inventory_rows": 1018,
+  "snapshot_updates": [
+    {
+      "dossier": "SUB-ai",
+      "path": "backend/src/services/studies/learner.ts"
+    },
+    {
+      "dossier": "SUB-ai",
+      "path": "docs/nofluxo-dos-estudos/CALCULO1-CARREGAMENTO-20261020.md"
+    },
+    {
+      "dossier": "SUB-ai",
+      "path": "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/after-http-timings.json"
+    },
+    {
+      "dossier": "SUB-ai",
+      "path": "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/after-sql-http-timings.json"
+    },
+    {
+      "dossier": "SUB-ai",
+      "path": "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/api-parity.json"
+    },
+    {
+      "dossier": "SUB-ai",
+      "path": "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/batched-hash-rollback-tests.json"
+    },
+    {
+      "dossier": "SUB-ai",
+      "path": "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/before-http-timings.json"
+    },
+    {
+      "dossier": "SUB-ai",
+      "path": "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/builder-and-chain-verification.json"
+    },
+    {
+      "dossier": "SUB-ai",
+      "path": "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/cleanup-receipt.json"
+    },
+    {
+      "dossier": "SUB-ai",
+      "path": "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/fresh-bundle-rehearsal.json"
+    },
+    {
+      "dossier": "SUB-ai",
+      "path": "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/http-acceptance.json"
+    },
+    {
+      "dossier": "SUB-ai",
+      "path": "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/http-latency-comparison.json"
+    },
+    {
+      "dossier": "SUB-ai",
+      "path": "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/image-build.json"
+    },
+    {
+      "dossier": "SUB-ai",
+      "path": "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/image-rollout.json"
+    },
+    {
+      "dossier": "SUB-ai",
+      "path": "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/image-verification.json"
+    },
+    {
+      "dossier": "SUB-ai",
+      "path": "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/independent-review.json"
+    },
+    {
+      "dossier": "SUB-ai",
+      "path": "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/local-api-verification.json"
+    },
+    {
+      "dossier": "SUB-ai",
+      "path": "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/migration-receipt.json"
+    },
+    {
+      "dossier": "SUB-ai",
+      "path": "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/rollout-readiness.json"
+    },
+    {
+      "dossier": "SUB-ai",
+      "path": "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/serving-image-delta.json"
+    },
+    {
+      "dossier": "SUB-ai",
+      "path": "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/verification.json"
+    },
+    {
+      "dossier": "SUB-ai",
+      "path": "scripts/studies/build_prod_apply.py"
+    },
+    {
+      "dossier": "SUB-ai",
+      "path": "scripts/studies/test_batched_release_hash.cjs"
+    },
+    {
+      "dossier": "SUB-ai",
+      "path": "scripts/studies/test_build_prod_apply.py"
+    },
+    {
+      "dossier": "SUB-ai",
+      "path": "supabase/migrations/202610120031_study_batched_release_hash.sql"
+    },
+    {
+      "dossier": "SUB-ai",
+      "path": "supabase/prod-apply/study_chain_9f62e7b00e20.psql",
+      "removed": true
+    },
+    {
+      "dossier": "SUB-ai",
+      "path": "supabase/prod-apply/study_chain_a7898b7ff999.psql"
+    },
+    {
+      "dossier": "SUB-backend",
+      "path": "backend/src/services/studies/learner.ts"
+    },
+    {
+      "dossier": "SUB-backend",
+      "path": "backend/tests-ts/studies-correct-solution-equivalence.test.ts"
+    },
+    {
+      "dossier": "SUB-backend",
+      "path": "docs/nofluxo-dos-estudos/CALCULO1-CARREGAMENTO-20261020.md"
+    },
+    {
+      "dossier": "SUB-backend",
+      "path": "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/after-http-timings.json"
+    },
+    {
+      "dossier": "SUB-backend",
+      "path": "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/after-sql-http-timings.json"
+    },
+    {
+      "dossier": "SUB-backend",
+      "path": "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/api-parity.json"
+    },
+    {
+      "dossier": "SUB-backend",
+      "path": "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/batched-hash-rollback-tests.json"
+    },
+    {
+      "dossier": "SUB-backend",
+      "path": "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/before-http-timings.json"
+    },
+    {
+      "dossier": "SUB-backend",
+      "path": "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/builder-and-chain-verification.json"
+    },
+    {
+      "dossier": "SUB-backend",
+      "path": "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/cleanup-receipt.json"
+    },
+    {
+      "dossier": "SUB-backend",
+      "path": "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/fresh-bundle-rehearsal.json"
+    },
+    {
+      "dossier": "SUB-backend",
+      "path": "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/http-acceptance.json"
+    },
+    {
+      "dossier": "SUB-backend",
+      "path": "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/http-latency-comparison.json"
+    },
+    {
+      "dossier": "SUB-backend",
+      "path": "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/image-build.json"
+    },
+    {
+      "dossier": "SUB-backend",
+      "path": "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/image-rollout.json"
+    },
+    {
+      "dossier": "SUB-backend",
+      "path": "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/image-verification.json"
+    },
+    {
+      "dossier": "SUB-backend",
+      "path": "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/independent-review.json"
+    },
+    {
+      "dossier": "SUB-backend",
+      "path": "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/local-api-verification.json"
+    },
+    {
+      "dossier": "SUB-backend",
+      "path": "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/migration-receipt.json"
+    },
+    {
+      "dossier": "SUB-backend",
+      "path": "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/rollout-readiness.json"
+    },
+    {
+      "dossier": "SUB-backend",
+      "path": "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/serving-image-delta.json"
+    },
+    {
+      "dossier": "SUB-backend",
+      "path": "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/verification.json"
+    },
+    {
+      "dossier": "SUB-backend",
+      "path": "supabase/migrations/202610120031_study_batched_release_hash.sql"
+    },
+    {
+      "dossier": "SUB-backend",
+      "path": "supabase/prod-apply/study_chain_9f62e7b00e20.psql",
+      "removed": true
+    },
+    {
+      "dossier": "SUB-backend",
+      "path": "supabase/prod-apply/study_chain_a7898b7ff999.psql"
+    },
+    {
+      "dossier": "SUB-data",
+      "path": "docs/nofluxo-dos-estudos/CALCULO1-CARREGAMENTO-20261020.md"
+    },
+    {
+      "dossier": "SUB-data",
+      "path": "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/after-http-timings.json"
+    },
+    {
+      "dossier": "SUB-data",
+      "path": "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/after-sql-http-timings.json"
+    },
+    {
+      "dossier": "SUB-data",
+      "path": "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/api-parity.json"
+    },
+    {
+      "dossier": "SUB-data",
+      "path": "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/batched-hash-rollback-tests.json"
+    },
+    {
+      "dossier": "SUB-data",
+      "path": "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/before-http-timings.json"
+    },
+    {
+      "dossier": "SUB-data",
+      "path": "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/builder-and-chain-verification.json"
+    },
+    {
+      "dossier": "SUB-data",
+      "path": "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/cleanup-receipt.json"
+    },
+    {
+      "dossier": "SUB-data",
+      "path": "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/fresh-bundle-rehearsal.json"
+    },
+    {
+      "dossier": "SUB-data",
+      "path": "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/http-acceptance.json"
+    },
+    {
+      "dossier": "SUB-data",
+      "path": "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/http-latency-comparison.json"
+    },
+    {
+      "dossier": "SUB-data",
+      "path": "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/image-build.json"
+    },
+    {
+      "dossier": "SUB-data",
+      "path": "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/image-rollout.json"
+    },
+    {
+      "dossier": "SUB-data",
+      "path": "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/image-verification.json"
+    },
+    {
+      "dossier": "SUB-data",
+      "path": "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/independent-review.json"
+    },
+    {
+      "dossier": "SUB-data",
+      "path": "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/local-api-verification.json"
+    },
+    {
+      "dossier": "SUB-data",
+      "path": "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/migration-receipt.json"
+    },
+    {
+      "dossier": "SUB-data",
+      "path": "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/rollout-readiness.json"
+    },
+    {
+      "dossier": "SUB-data",
+      "path": "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/serving-image-delta.json"
+    },
+    {
+      "dossier": "SUB-data",
+      "path": "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/verification.json"
+    },
+    {
+      "dossier": "SUB-data",
+      "path": "scripts/studies/build_prod_apply.py"
+    },
+    {
+      "dossier": "SUB-data",
+      "path": "scripts/studies/test_batched_release_hash.cjs"
+    },
+    {
+      "dossier": "SUB-data",
+      "path": "scripts/studies/test_build_prod_apply.py"
+    },
+    {
+      "dossier": "SUB-data",
+      "path": "supabase/migrations/202610120031_study_batched_release_hash.sql"
+    },
+    {
+      "dossier": "SUB-data",
+      "path": "supabase/prod-apply/study_chain_9f62e7b00e20.psql",
+      "removed": true
+    },
+    {
+      "dossier": "SUB-data",
+      "path": "supabase/prod-apply/study_chain_a7898b7ff999.psql"
+    },
+    {
+      "dossier": "SUB-frontend",
+      "path": "docs/nofluxo-dos-estudos/CALCULO1-CARREGAMENTO-20261020.md"
+    },
+    {
+      "dossier": "SUB-frontend",
+      "path": "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/after-http-timings.json"
+    },
+    {
+      "dossier": "SUB-frontend",
+      "path": "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/after-sql-http-timings.json"
+    },
+    {
+      "dossier": "SUB-frontend",
+      "path": "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/api-parity.json"
+    },
+    {
+      "dossier": "SUB-frontend",
+      "path": "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/batched-hash-rollback-tests.json"
+    },
+    {
+      "dossier": "SUB-frontend",
+      "path": "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/before-http-timings.json"
+    },
+    {
+      "dossier": "SUB-frontend",
+      "path": "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/builder-and-chain-verification.json"
+    },
+    {
+      "dossier": "SUB-frontend",
+      "path": "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/cleanup-receipt.json"
+    },
+    {
+      "dossier": "SUB-frontend",
+      "path": "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/fresh-bundle-rehearsal.json"
+    },
+    {
+      "dossier": "SUB-frontend",
+      "path": "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/http-acceptance.json"
+    },
+    {
+      "dossier": "SUB-frontend",
+      "path": "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/http-latency-comparison.json"
+    },
+    {
+      "dossier": "SUB-frontend",
+      "path": "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/image-build.json"
+    },
+    {
+      "dossier": "SUB-frontend",
+      "path": "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/image-rollout.json"
+    },
+    {
+      "dossier": "SUB-frontend",
+      "path": "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/image-verification.json"
+    },
+    {
+      "dossier": "SUB-frontend",
+      "path": "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/independent-review.json"
+    },
+    {
+      "dossier": "SUB-frontend",
+      "path": "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/local-api-verification.json"
+    },
+    {
+      "dossier": "SUB-frontend",
+      "path": "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/migration-receipt.json"
+    },
+    {
+      "dossier": "SUB-frontend",
+      "path": "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/rollout-readiness.json"
+    },
+    {
+      "dossier": "SUB-frontend",
+      "path": "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/serving-image-delta.json"
+    },
+    {
+      "dossier": "SUB-frontend",
+      "path": "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/verification.json"
+    },
+    {
+      "dossier": "SUB-frontend",
+      "path": "supabase/migrations/202610120031_study_batched_release_hash.sql"
+    },
+    {
+      "dossier": "SUB-frontend",
+      "path": "supabase/prod-apply/study_chain_9f62e7b00e20.psql",
+      "removed": true
+    },
+    {
+      "dossier": "SUB-frontend",
+      "path": "supabase/prod-apply/study_chain_a7898b7ff999.psql"
+    },
+    {
+      "dossier": "SUB-ops",
+      "path": "docs/nofluxo-dos-estudos/CALCULO1-CARREGAMENTO-20261020.md"
+    },
+    {
+      "dossier": "SUB-ops",
+      "path": "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/after-http-timings.json"
+    },
+    {
+      "dossier": "SUB-ops",
+      "path": "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/after-sql-http-timings.json"
+    },
+    {
+      "dossier": "SUB-ops",
+      "path": "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/api-parity.json"
+    },
+    {
+      "dossier": "SUB-ops",
+      "path": "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/batched-hash-rollback-tests.json"
+    },
+    {
+      "dossier": "SUB-ops",
+      "path": "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/before-http-timings.json"
+    },
+    {
+      "dossier": "SUB-ops",
+      "path": "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/builder-and-chain-verification.json"
+    },
+    {
+      "dossier": "SUB-ops",
+      "path": "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/cleanup-receipt.json"
+    },
+    {
+      "dossier": "SUB-ops",
+      "path": "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/fresh-bundle-rehearsal.json"
+    },
+    {
+      "dossier": "SUB-ops",
+      "path": "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/http-acceptance.json"
+    },
+    {
+      "dossier": "SUB-ops",
+      "path": "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/http-latency-comparison.json"
+    },
+    {
+      "dossier": "SUB-ops",
+      "path": "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/image-build.json"
+    },
+    {
+      "dossier": "SUB-ops",
+      "path": "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/image-rollout.json"
+    },
+    {
+      "dossier": "SUB-ops",
+      "path": "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/image-verification.json"
+    },
+    {
+      "dossier": "SUB-ops",
+      "path": "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/independent-review.json"
+    },
+    {
+      "dossier": "SUB-ops",
+      "path": "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/local-api-verification.json"
+    },
+    {
+      "dossier": "SUB-ops",
+      "path": "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/migration-receipt.json"
+    },
+    {
+      "dossier": "SUB-ops",
+      "path": "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/rollout-readiness.json"
+    },
+    {
+      "dossier": "SUB-ops",
+      "path": "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/serving-image-delta.json"
+    },
+    {
+      "dossier": "SUB-ops",
+      "path": "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/verification.json"
+    },
+    {
+      "dossier": "SUB-ops",
+      "path": "scripts/studies/build_prod_apply.py"
+    },
+    {
+      "dossier": "SUB-ops",
+      "path": "scripts/studies/test_batched_release_hash.cjs"
+    },
+    {
+      "dossier": "SUB-ops",
+      "path": "scripts/studies/test_build_prod_apply.py"
+    },
+    {
+      "dossier": "SUB-project",
+      "path": "backend/src/services/studies/learner.ts"
+    },
+    {
+      "dossier": "SUB-project",
+      "path": "backend/tests-ts/studies-correct-solution-equivalence.test.ts"
+    },
+    {
+      "dossier": "SUB-project",
+      "path": "docs/nofluxo-dos-estudos/CALCULO1-CARREGAMENTO-20261020.md"
+    },
+    {
+      "dossier": "SUB-project",
+      "path": "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/after-http-timings.json"
+    },
+    {
+      "dossier": "SUB-project",
+      "path": "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/after-sql-http-timings.json"
+    },
+    {
+      "dossier": "SUB-project",
+      "path": "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/api-parity.json"
+    },
+    {
+      "dossier": "SUB-project",
+      "path": "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/batched-hash-rollback-tests.json"
+    },
+    {
+      "dossier": "SUB-project",
+      "path": "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/before-http-timings.json"
+    },
+    {
+      "dossier": "SUB-project",
+      "path": "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/builder-and-chain-verification.json"
+    },
+    {
+      "dossier": "SUB-project",
+      "path": "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/cleanup-receipt.json"
+    },
+    {
+      "dossier": "SUB-project",
+      "path": "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/fresh-bundle-rehearsal.json"
+    },
+    {
+      "dossier": "SUB-project",
+      "path": "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/http-acceptance.json"
+    },
+    {
+      "dossier": "SUB-project",
+      "path": "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/http-latency-comparison.json"
+    },
+    {
+      "dossier": "SUB-project",
+      "path": "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/image-build.json"
+    },
+    {
+      "dossier": "SUB-project",
+      "path": "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/image-rollout.json"
+    },
+    {
+      "dossier": "SUB-project",
+      "path": "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/image-verification.json"
+    },
+    {
+      "dossier": "SUB-project",
+      "path": "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/independent-review.json"
+    },
+    {
+      "dossier": "SUB-project",
+      "path": "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/local-api-verification.json"
+    },
+    {
+      "dossier": "SUB-project",
+      "path": "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/migration-receipt.json"
+    },
+    {
+      "dossier": "SUB-project",
+      "path": "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/rollout-readiness.json"
+    },
+    {
+      "dossier": "SUB-project",
+      "path": "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/serving-image-delta.json"
+    },
+    {
+      "dossier": "SUB-project",
+      "path": "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/verification.json"
+    },
+    {
+      "dossier": "SUB-project",
+      "path": "supabase/migrations/202610120031_study_batched_release_hash.sql"
+    },
+    {
+      "dossier": "SUB-project",
+      "path": "supabase/prod-apply/study_chain_9f62e7b00e20.psql",
+      "removed": true
+    },
+    {
+      "dossier": "SUB-project",
+      "path": "supabase/prod-apply/study_chain_a7898b7ff999.psql"
+    },
+    {
+      "dossier": "SUB-security",
+      "path": "backend/src/services/studies/learner.ts"
+    },
+    {
+      "dossier": "SUB-security",
+      "path": "backend/tests-ts/studies-correct-solution-equivalence.test.ts"
+    },
+    {
+      "dossier": "SUB-security",
+      "path": "docs/nofluxo-dos-estudos/CALCULO1-CARREGAMENTO-20261020.md"
+    },
+    {
+      "dossier": "SUB-security",
+      "path": "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/after-http-timings.json"
+    },
+    {
+      "dossier": "SUB-security",
+      "path": "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/after-sql-http-timings.json"
+    },
+    {
+      "dossier": "SUB-security",
+      "path": "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/api-parity.json"
+    },
+    {
+      "dossier": "SUB-security",
+      "path": "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/batched-hash-rollback-tests.json"
+    },
+    {
+      "dossier": "SUB-security",
+      "path": "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/before-http-timings.json"
+    },
+    {
+      "dossier": "SUB-security",
+      "path": "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/builder-and-chain-verification.json"
+    },
+    {
+      "dossier": "SUB-security",
+      "path": "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/cleanup-receipt.json"
+    },
+    {
+      "dossier": "SUB-security",
+      "path": "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/fresh-bundle-rehearsal.json"
+    },
+    {
+      "dossier": "SUB-security",
+      "path": "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/http-acceptance.json"
+    },
+    {
+      "dossier": "SUB-security",
+      "path": "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/http-latency-comparison.json"
+    },
+    {
+      "dossier": "SUB-security",
+      "path": "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/image-build.json"
+    },
+    {
+      "dossier": "SUB-security",
+      "path": "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/image-rollout.json"
+    },
+    {
+      "dossier": "SUB-security",
+      "path": "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/image-verification.json"
+    },
+    {
+      "dossier": "SUB-security",
+      "path": "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/independent-review.json"
+    },
+    {
+      "dossier": "SUB-security",
+      "path": "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/local-api-verification.json"
+    },
+    {
+      "dossier": "SUB-security",
+      "path": "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/migration-receipt.json"
+    },
+    {
+      "dossier": "SUB-security",
+      "path": "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/rollout-readiness.json"
+    },
+    {
+      "dossier": "SUB-security",
+      "path": "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/serving-image-delta.json"
+    },
+    {
+      "dossier": "SUB-security",
+      "path": "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/verification.json"
+    },
+    {
+      "dossier": "SUB-security",
+      "path": "scripts/studies/build_prod_apply.py"
+    },
+    {
+      "dossier": "SUB-security",
+      "path": "scripts/studies/test_batched_release_hash.cjs"
+    },
+    {
+      "dossier": "SUB-security",
+      "path": "scripts/studies/test_build_prod_apply.py"
+    },
+    {
+      "dossier": "SUB-security",
+      "path": "supabase/migrations/202610120031_study_batched_release_hash.sql"
+    },
+    {
+      "dossier": "SUB-security",
+      "path": "supabase/prod-apply/study_chain_9f62e7b00e20.psql",
+      "removed": true
+    },
+    {
+      "dossier": "SUB-security",
+      "path": "supabase/prod-apply/study_chain_a7898b7ff999.psql"
+    }
+  ],
+  "unreviewed_snapshot_pairs_preserved": 22117,
+  "source_sha256": {
+    "backend/src/services/studies/learner.ts": "e4a1805d93a6ed7df57b350c58c5da7458b92cc833ded7a7400aadc5a29cbffa",
+    "backend/tests-ts/studies-correct-solution-equivalence.test.ts": "c66b62bfb3cc09fe13bb3830bbe1f958d7c24a3838ae73ccb03532939906e695",
+    "docs/kb/INDEX.md": "c4994ba4f53511e8d22141bc05f72d8d2b28b22a251beb8af87a6ac825ad4b6c",
+    "docs/kb/subsystems/auth-security-and-privacy.md": "79b2ec1c0a570d738cc4c22b8099a0301a6ed2e066ba0bb1bc429f779218c505",
+    "docs/kb/subsystems/backend-api-and-motor2.md": "f1d25bee5274ed6b100fa86503813d31329ab2e65affdc7dd45fa3ac9c47c1d9",
+    "docs/kb/subsystems/darcy-ai-orchestration.md": "e3a280c44ff66ebcf2441be06977f244bb9960c6415905bb47f8e4d07164358f",
+    "docs/kb/subsystems/data-ingestion-and-schema.md": "b4bf0d348aec6b617e0398233670944a79230fa44d35456187133a4e8e71f053",
+    "docs/kb/subsystems/deployment-ci-and-operations.md": "2a7b961fb679c0a4e56c007c9989b82ec11acc9ccb7c999f7767eaf91afe1d8f",
+    "docs/kb/subsystems/frontend-and-academic-planning.md": "491226ecd8fa950d0857fbf9cf5bf035d3d51df29dcff8e1c81d6d50ba93ab18",
+    "docs/kb/subsystems/project-and-documentation.md": "37cf74e1e782746cc54b1b3a93e687e02152e2dc2258529c8a0d0ace429e0871",
+    "docs/nofluxo-dos-estudos/CALCULO1-CARREGAMENTO-20261020.md": "c0a61b966bba3125333639c0d258426ebb325fae719c8a74e1b1acc678ddbd45",
+    "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/after-http-timings.json": "b5d5d6159afdf7126a004dc706d96512e94ca2e3ad485795222c9096eb7f1cee",
+    "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/after-sql-http-timings.json": "e00e0f80ed676415c63a72357b8ebd85625eef5b28d1b86e0c76f0335f66c733",
+    "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/api-parity.json": "c7851fadabcd9f6df9c878ae7d1f4f6e39bd67e084b19a527401f77202f21d38",
+    "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/batched-hash-rollback-tests.json": "58790c0d98458dff9ec466ac9d613c0d36726a000e7381bb102a71cb37cddeee",
+    "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/before-http-timings.json": "029b0bff63e963f85ae3c28f1ae1ac33904b84285806ca4a945f7e1b9728df49",
+    "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/builder-and-chain-verification.json": "6fb6e6cb500ee067cc29e28943691ec1109154b7661d7187b8575e367599318c",
+    "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/cleanup-receipt.json": "0f9e7dcdfe5528e624d37769e4946f5f159f56ceda8d47781351a6e903ab5d18",
+    "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/fresh-bundle-rehearsal.json": "43756f11a2d4be4b18e66096dbd753507de1d8d0ea2de2e734d9825a748dcfe3",
+    "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/http-acceptance.json": "567abbe37ec8de6edd65689a6c39dd0eeaf1a09082fe987b787cb4d9534c32ad",
+    "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/http-latency-comparison.json": "42b703208901f1b626c3d0af71b5f75d30bf2ff0b16ba32ca7edaa271152efc3",
+    "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/image-build.json": "20b292f46f07c53480e148507349f0b0cbe700b872c3f07ee4b18422f9ca5cfc",
+    "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/image-rollout.json": "acda22c08c0c731f0e5e73ccc797de76736a7115d1307d53e01dbaa93b1feac3",
+    "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/image-verification.json": "674485bfc7974727217f274a6b7c3cc3398de0c4ad87f2e5028dd3c6fe410576",
+    "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/independent-review.json": "20f1ddade908f9389c97a7c77e65a954424b435b2a5a5472dce36df0e30be8df",
+    "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/local-api-verification.json": "b53e2b9c34cf734f56b4e3016a0200dfcfe42661a2edff3fc6b305063a5d7d74",
+    "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/migration-receipt.json": "d51eacaf8953f9c4f032a72365d38944f4893a0945ddac940c807cc3c29c097e",
+    "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/rollout-readiness.json": "d9813e378fb929a31dce6ae9844c0edc1699b4c5da311d047a48a414c26c0584",
+    "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/serving-image-delta.json": "484f57b395f7e963896264d96dce5e520f20b2656ecc16a1b008c05403d69cd9",
+    "docs/nofluxo-dos-estudos/evidence/calculo1-loading-20261020/verification.json": "777a50237a147b422e7adfefe5593a0834333e2e84b19052e06b3d60874d80fa",
+    "scripts/studies/build_prod_apply.py": "03c28d005591c564b9de0f86319140702aab707af730a0174e2f2dd583f1f537",
+    "scripts/studies/test_batched_release_hash.cjs": "0aea956871ba8391336641d8645a96f6510c38aacc1773489acfd5be83b607c9",
+    "scripts/studies/test_build_prod_apply.py": "7bbdb23102b866565312091ec325cbac9cd049a712058471491216ce303a7713",
+    "supabase/migrations/202610120031_study_batched_release_hash.sql": "35c539b8859ec28c80e474631c2280762f6903006b91e54aaaa3aecfd7ad6f66",
+    "supabase/prod-apply/study_chain_a7898b7ff999.psql": "fe8aaa95209f621feac1a67a08c33af76cb90513308f1bda9bd5d8d31d414ac1"
+  },
+  "deleted_paths": [
+    "supabase/prod-apply/study_chain_9f62e7b00e20.psql"
+  ],
+  "evidence_boundary": "Focused loading correction: local backend/SQL tests and canonical equivalence, separately observed production migration/image and same-account concurrent HTTP pair timings/parity/cleanup; no native/store or content rewrite claim."
+}

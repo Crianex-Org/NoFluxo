@@ -661,3 +661,45 @@ Implementation evidence:
 - Fonte local revisada; parser14/14 e analyzer focado limpo. As jornadas sintéticas iOS/Android passaram com fórmulas, cinco alternativas, histórico, offline e acessibilidade; seus recibos estão no registro da prévia. No fechamento da prévia, o design estava aprovado e o deploy aguardava checks e recibo operacional; a execução posterior está registrada na evidência produtiva abaixo.
 
 Evidência produtiva de 19/10/2026: após aprovação da prévia, a projeção pós-ACK foi implantada e passou smoke HTTP autenticado, com 1.020 questões sem spoilers, duas respostas e quatro refutações exatas por questão, replay/sessão/histórico, isolamento entre contas e limpeza de dois usuários sintéticos. `verified-production` nesta decisão identifica a projeção API; o visualizador Flutter tem testes/jornadas sintéticos e builds debug normais aprovados, sem publicação em loja ou nova jornada nativa autenticada produtiva. A imagem preserva a base produtiva anterior e troca apenas `learner.js` da fonte `7acfca6`; o commit do health identifica essa funcionalidade, não todos os módulos do backend. Recibos e limites estão no [registro de implantação](docs/nofluxo-dos-estudos/EXPLICACOES-VISUALIZADOR-20261019.md#implantação-e-verificação-produtiva).
+
+### DEC-STUDY-021 — Pilotar 30 resoluções corretas por etapas antes de ampliar o curso
+
+Decision status: effective
+Implementation status: verified-local
+Evidence class: owner-confirmed
+Accepted by: pedido explícito do mantenedor para começar com um piloto de 30 questões e avaliar antes de ampliar o curso; esclarecimento de que etapas e conceitos se aplicam somente à solução da resposta correta, preservando as explicações das alternativas erradas
+Accepted at: 2026-10-19
+Supersedes: none
+Amends: DEC-STUDY-020 (recorte do formato de autoria, sem retirar explicações de alternativas do visualizador)
+
+Preparar um piloto local de 30 soluções corretas de Cálculo 1 com etapas significativas e conceitos-chave, revisar e apresentar antes de ampliar o formato ao curso inteiro. Os textos das quatro alternativas erradas de cada questão continuam preservados e disponíveis no visualizador existente; não recebem reestruturação por etapas neste trabalho. Enunciados, opções, gabaritos, dificuldades e demais campos originais também permanecem intactos. A seleção entre tópicos é uma escolha de implementação para exercitar métodos variados, sem alegação de amostra estatística ou das primeiras questões em ordem linear.
+
+O piloto não altera a release publicada nem as tentativas históricas. Qualquer publicação posterior deve usar o fluxo editorial de novas revisões, preservando a revisão imutável da tentativa e passando por revisão/aceite próprios. Não há nova autorização de chamada paga, publicação produtiva, migration, push ou atualização do guia PDF nesta fatia.
+
+Implementation evidence:
+- [Escopo e navegação do piloto](supabase/study-content/calculo1-step-solutions-pilot-20261019/README.md) e [30 soluções propostas](supabase/study-content/calculo1-step-solutions-pilot-20261019/PILOTO.md).
+- [Revisão final do candidato congelado](supabase/study-content/calculo1-step-solutions-pilot-20261019/reviews/quality-review.json), precedida por solução cega independente e qualificação do primeiro ciclo histórico.
+- [Renderização local integral](supabase/study-content/calculo1-step-solutions-pilot-20261019/evidence/render-verification.json): 30 soluções, 82 etapas, 30 conceitos, 224 blocos e 766 expressões SVG, sem erros nos dois perfis verificados.
+- Guias geral e de matemática v3.3 registram o recorte correto: apenas a resolução da alternativa correta recebe a nova estrutura. O recibo consolidado do piloto registra 45 testes Dart e nove testes Python de preservação/vínculo (incluindo casos negativos), todos aprovados, com analyzer limpo e Black/Flake8 aprovados; a verificação de preservação mantém as 120 refutações intactas. Não houve leitura/escrita produtiva nem chamada paga, e não há publicação deste candidato.
+
+### DEC-STUDY-022 — Ampliar as resoluções corretas por etapas e publicar após revisão
+
+Decision status: effective
+Implementation status: verified-production
+Evidence class: owner-confirmed
+Accepted by: pedido explícito do mantenedor para aplicar ao restante de Cálculo 1 o formato aprovado no piloto, somente nas respostas corretas, realizar revisão aprofundada por subagentes, publicar em produção e enviar as mudanças para a branch nofluxo-dos-estudos do novo repositório NoFluxo
+Accepted at: 2026-10-19
+Supersedes: none
+Amends: DEC-STUDY-021 (ampliação autorizada depois do piloto); DEC-STUDY-020 (formato somente na resolução correta, preservando as refutações)
+
+Ampliar ao curso completo de Cálculo 1 as resoluções corretas com etapas significativas e conceitos-chave. Conservar as explicações das alternativas erradas, enunciados, opções, gabaritos, dificuldades e demais campos. Reutilizar os 30 textos aprovados no piloto; a decisão não pede nova redação deles. A autorização inclui revisão independente por subagentes, publicação depois dos checks e push das mudanças para `nofluxo-dos-estudos` no novo repositório NoFluxo. Não amplia o teto anterior de gasto nem autoriza geração paga recorrente, publicação em lojas ou envio de mensagens a terceiros.
+
+Novas resoluções devem ser novas revisões imutáveis, conservando os manifestos e as tentativas históricas. Preservar as evidências de aprendizado em uma mudança exclusivamente da resolução é requisito desta atualização: a equivalência deve ser específica, selada e vinculada ao conteúdo original completo, sem retirar genericamente explicações do hash nem reescrever o histórico. A migration aditiva `202610120030` e a ponte de API são escolhas técnicas para atender esse contrato; sua fonte não é prova de implantação.
+
+Implementation evidence:
+- [Pacote completo e contratos de preservação](supabase/study-content/calculo1-step-solutions-20261019/README.md): 1.020 questões, 34 tópicos, 2.063 etapas, 1.020 conceitos e 4.080 refutações preservadas; os 30 textos do piloto são idênticos.
+- [Registro de publicação e limites de evidência](docs/nofluxo-dos-estudos/CALCULO1-RESOLUCOES-ETAPAS-PRODUCAO.md): revisão cruzada integral por oito agentes, sem achados finais abertos; clareza de T30Q22 corrigida com histórico preservado; verificador completo, 14 testes Python e sete testes Node aprovados localmente. Zero chamadas pagas de IA nesta rodada.
+- Estado final desta atualização: conteúdo/revisões, renderização estática integral e ensaios locais aprovados; a ponte API, a migration 0030 e a nova release foram implantadas/publicadas, com smoke autenticado e limpeza aprovados nos recibos abaixo. Os checks locais e os limites de amostra/nativo permanecem explicitados.
+
+
+Evidência produtiva posterior em 19/10/2026: a ponte da fonte `855a221cc19deaf76ecb5b73af2eb253da7c4549` foi implantada na imagem imutável `sha256:d9e8b3894a97c8a5278f570812b3a608f29c868627435405209514a8ddfde46d`, com bytes compilados conferidos nas duas plataformas e configuração fora da imagem preservada. A migration 0030 foi aplicada; prepare/dry-run com rollback e revisão operacional precederam a publicação da release `1bcb8345-4c45-5b65-8845-67f2f37d3e87`, seguida por repetição `already_published` e releitura. O smoke autenticado conferiu os 34 tópicos/1.020 questões públicas sem spoilers e 68 respostas (uma correta e uma errada por tópico), com explicações exatas, replay, seleção/ACK recuperados, histórico e isolamento entre contas. As duas contas sintéticas foram excluídas e a limpeza foi verificada. `verified-production` identifica a API e o conteúdo; renderização estática integral, ensaio com histórico em scratch e prova produtiva autenticada são camadas distintas. Não há nova jornada nativa produtiva ou publicação em loja. Recibos no [registro de execução](docs/nofluxo-dos-estudos/CALCULO1-RESOLUCOES-ETAPAS-PRODUCAO.md) e em `supabase/study-content/calculo1-step-solutions-20261019/production/live-acceptance/`.

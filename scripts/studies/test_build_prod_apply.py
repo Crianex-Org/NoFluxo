@@ -494,7 +494,11 @@ class BundleTests(unittest.TestCase):
             "study._content_revision_sealed()",
             "study.transferir_autoria_editorial(uuid,uuid)",
         ):
-            self.assertEqual(sorted(prints[sig]), ["202610120029"], sig)
+            self.assertEqual(
+                sorted(prints[sig]),
+                [m.version for m in self.migs if m.version >= "202610120029"],
+                sig,
+            )
         # the guard and the trigger function keep the 0027 body for prefixes 0027 and 0028 and take the 0029 body (trigger only) after
         guard = prints["study._comment_update_guard()"]
         self.assertEqual(len(set(guard.values())), 1)
@@ -542,19 +546,21 @@ class BundleTests(unittest.TestCase):
             )
         trigger = bpa.fingerprints(self.migs)["study.erase_learner_on_auth_delete()"]
         case = (
-            "CASE v_last WHEN '202610120027' THEN '%s' WHEN '202610120028' THEN '%s' WHEN '202610120029' THEN '%s' END"
-            % (
-                trigger["202610120027"],
-                trigger["202610120028"],
-                trigger["202610120029"],
+            "CASE v_last "
+            + " ".join(
+                f"WHEN '{version}' THEN '{value}'" for version, value in trigger.items()
             )
+            + " END"
         )
         self.assertIn(case, adopt)
 
     def test_completeness_checks_the_required_objects_of_the_0027_after_the_last_file(
         self,
     ):
-        self.assertEqual(sorted(bpa.REQUIRED_OBJECTS), ["202610120027", "202610120029"])
+        self.assertEqual(
+            sorted(bpa.REQUIRED_OBJECTS),
+            ["202610120027", "202610120029", "202610120030"],
+        )
         body = self.migration("202610120027").body
         labels = [label for label, _ in bpa.REQUIRED_OBJECTS["202610120027"]]
         for name in re.findall(r"CREATE POLICY (production_\w+) ON study\.(\w+)", body):
@@ -799,6 +805,61 @@ class BundleTests(unittest.TestCase):
                 self.assertEqual(run_main([])[0], 1)
                 self.assertEqual(run_main(["--prune-stale"])[0], 0)
                 self.assertEqual(run_main(["--check"])[0], 0)
+
+    def test_correct_solution_completeness_binds_frozen_function_bodies_and_acls(self):
+        text = bpa.correct_solution_completeness(self.migs)
+        self.assertIn("SOLUTION_TABLE_GUARDS_MISSING", text)
+        self.assertIn("SOLUTION_TABLE_EXPOSED", text)
+        self.assertIn("SOLUTION_FUNCTION_ACL_CHANGED", text)
+        self.assertIn("SOLUTION_FUNCTION_UNSAFE", text)
+        for signature in (
+            "study.learning_payload_hash(uuid)",
+            "study.record_correct_solution_validation(uuid,uuid,uuid,text,text,text)",
+            "study.seal_correct_solution_release(uuid,uuid,text,jsonb)",
+            "study._university_release_is_reviewed_pre_steps(uuid)",
+        ):
+            self.assertIn("SOLUTION_FUNCTION_CHANGED: " + signature, text)
+        self.assertIn(
+            "role_name='study_learner' AND signature='study.learning_payload_hash(uuid)'",
+            text,
+        )
+
+    def test_correct_solution_prefix_probe_and_final_completeness_are_included(self):
+        self.assertIn("202610120030", bpa.ADOPT_PROBES)
+        self.assertIn("SOLUTION_FUNCTION_ACL_CHANGED", self.text)
+        self.assertIn(
+            "study.correct_solution_publications", bpa.ADOPT_PROBES["202610120030"]
+        )
+        old = [m for m in self.migs if m.version < "202610120030"]
+        self.assertEqual(bpa.correct_solution_completeness(old), "")
+
+    def test_batched_hash_migration_keeps_review_and_learning_gates_unchanged(self):
+        body = self.migration("202610120031").body
+        self.assertIn("202610120031", bpa.ADOPT_PROBES)
+        self.assertEqual(body.count("CREATE OR REPLACE FUNCTION"), 2)
+        for signature in (
+            "study.university_release_hash(uuid)",
+            "study.university_release_hash_with_context(uuid,jsonb)",
+        ):
+            self.assertIn(signature, bpa.FINGERPRINT_FUNCTIONS)
+            self.assertIn(signature, bpa.UNIVERSITY_COURSE_FUNCTIONS[:-1])
+            prints = bpa.fingerprints(self.migs)[signature]
+            self.assertNotEqual(prints["202610120030"], prints["202610120031"])
+            self.assertIn("STUDY_COURSE_FUNCTION_CHANGED: " + signature, self.text)
+        self.assertEqual(body.count("STABLE SECURITY DEFINER SET search_path=''"), 2)
+        self.assertIn("study.content_review_doc(", body)
+        self.assertIn("LEFT JOIN proofs h ON h.id=a.revision_id", body)
+        self.assertIn("RELEASE_HASH_BATCH_UNEXPECTED_BODY", body)
+        self.assertNotIn(
+            "CREATE OR REPLACE FUNCTION study.university_release_is_reviewed", body
+        )
+        self.assertNotIn("CREATE OR REPLACE FUNCTION study.learning_payload_hash", body)
+        self.assertNotIn("GRANT ", body)
+        old = [m for m in self.migs if m.version < "202610120031"]
+        self.assertIn(
+            "STUDY_COURSE_FUNCTION_CHANGED: study.university_release_hash(uuid)",
+            bpa.university_course_completeness(old),
+        )
 
     def test_committed_bundle_is_current(self):
         files = sorted(bpa.OUT_DIR.glob("study_chain_*.psql"))

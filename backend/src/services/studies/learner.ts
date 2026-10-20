@@ -15,6 +15,17 @@ export const sessionInput=z.object({subject_id:uuid,topic_revision_id:uuid.optio
 export const attemptInput=z.object({event_id:uuid,session_id:uuid,slot_id:uuid,answer:z.union([z.boolean(),z.string().min(1).max(1)]),client_answered_at:date}).strict();
 export const theoryReadInput=z.object({event_id:uuid,subject_id:uuid,item_id:uuid,revision_id:uuid,client_read_at:date}).strict();
 export const feedbackInput=z.object({classification:z.enum(['content_gap','misread','calculation','memory','uncertain'])}).strict();
+/** Rolling bridge: deploy the API before 0030. Once Cálculo leaves its reviewed base,
+ * absence of the equivalence helper must fail closed instead of resetting evidence. */
+export async function correctSolutionEquivalenceAvailable(c:PoolClient,subject:{id:string;release_id:string}):Promise<boolean> {
+ const state=(await c.query(`SELECT f IS NOT NULL AS present,coalesce(has_function_privilege(current_user,f,'EXECUTE'),false) AS executable
+  FROM(SELECT to_regprocedure('study.learning_payload_hash(uuid)')::oid f) probe`)).rows[0];
+ if(!state?.present){
+  requireCondition(subject.id!=='44815c19-4568-5fee-93fb-29c85b9129d7'||subject.release_id==='e2118501-0e6e-5f98-9954-4181e812170f','LEARNING_EQUIVALENCE_REQUIRED');
+  return false;
+ }
+ requireCondition(state.executable===true,'LEARNING_EQUIVALENCE_EXECUTE_REQUIRED');return true;
+}
 export type QuestionRow={item_id:string;revision_id:string;kind:string;payload:any;topic_revision_id:string;assessed_topics:string[];teaches_topics:string[];evidence_hash:string;placements:any[]};
 export function publicQuestion(q:QuestionRow):object {
  return {item_id:q.item_id,revision_id:q.revision_id,format:q.payload.format,stem:q.payload.stem,difficulty:q.payload.difficulty,
@@ -58,17 +69,19 @@ export class LearnerService {
    JOIN study.subject_heads h ON h.subject_id=s.id WHERE s.id=$1`,[subject])).rows[0];
   requireCondition(s&&(!s.context.test_fixture||this.allowSyntheticFixtures),'NOT_FOUND');return s;
  }
- private async roster(c:PoolClient,s:any):Promise<QuestionRow[]> {
+ // Outline counts need membership only; progress needs evidence, neither needs editorial payloads.
+ private async roster(c:PoolClient,s:any,projection:'full'|'evidence'|'outline'='full'):Promise<QuestionRow[]> {
   const localReview=this.allowDevelopment && s.slug.startsWith('cgu-infra-dev-') && s.context.local_development_dataset===true;
-  return (await c.query(`SELECT r.item_id,r.id AS revision_id,r.kind,r.payload,a.placements,
+  const equivalent=await correctSolutionEquivalenceAvailable(c,s);
+  return (await c.query(`SELECT r.item_id,r.id AS revision_id,r.kind,${projection==='full'?'r.payload':'NULL::jsonb AS payload'},a.placements,
     coalesce((SELECT x.topic_revision_id FROM study.content_alignments x WHERE x.content_revision_id=r.id AND x.role='primary'),
       (SELECT x.topic_revision_id FROM study.content_alignments x WHERE x.content_revision_id=r.id AND x.role='teaches' ORDER BY x.topic_revision_id LIMIT 1)) AS topic_revision_id,
     ARRAY(SELECT x.topic_revision_id FROM study.content_alignments x WHERE x.content_revision_id=r.id AND x.role='assesses' ORDER BY x.topic_revision_id) AS assessed_topics,
     ARRAY(SELECT x.topic_revision_id FROM study.content_alignments x WHERE x.content_revision_id=r.id AND x.role='teaches' ORDER BY x.topic_revision_id) AS teaches_topics,
-    study.hash_json(jsonb_build_object('payload_hash',r.payload_hash,'placements',a.placements,
+    ${projection==='outline'?'NULL::text':`study.hash_json(jsonb_build_object('payload_hash',${equivalent?'study.learning_payload_hash(r.id)':'r.payload_hash'},'placements',a.placements,
      'alignments',(SELECT jsonb_agg(jsonb_build_object('topic_revision_id',x.topic_revision_id,'contract_hash',t.contract_hash,
       'role',x.role,'objectives',x.objective_keys) ORDER BY x.topic_revision_id,x.role) FROM study.content_alignments x
-      JOIN study.topic_revisions t ON t.id=x.topic_revision_id WHERE x.content_revision_id=r.id))) AS evidence_hash
+      JOIN study.topic_revisions t ON t.id=x.topic_revision_id WHERE x.content_revision_id=r.id)))`} AS evidence_hash
    FROM study.resolve_adoptions($1::uuid) a JOIN study.content_revisions r ON r.id=a.revision_id
    JOIN study.editorial_publication_modes m ON m.revision_id=r.id
    WHERE r.status='published' AND (m.mode IN('semantic','agent_semantic')${this.target.universityReviews?" OR (m.mode='university_review' AND (SELECT study.university_release_is_reviewed($1)))":""} OR ($2::boolean AND m.mode='local_review'))
@@ -83,7 +96,7 @@ export class LearnerService {
   return {subjects};
  });}
  async tree(user:string,subject:string):Promise<object> {return this.run(user,async c=>{
-  const s=await this.context(c,subject);const roster=await this.roster(c,s);requireCondition(roster.length,'CONTENT_NOT_AVAILABLE');
+  const s=await this.context(c,subject);const roster=await this.roster(c,s,'outline');requireCondition(roster.length,'CONTENT_NOT_AVAILABLE');
   const nodes=(await c.query(`SELECT n.id,n.parent_id,n.title,n.position,n.topic_revision_id FROM study.curriculum_nodes n
    WHERE n.release_id=$1 ORDER BY n.position,n.title,n.id`,[s.release_id])).rows;
   const prerequisites=(await c.query('SELECT node_id,required_node_id,rationale FROM study.curriculum_prerequisites WHERE release_id=$1',[s.release_id])).rows;
@@ -111,7 +124,7 @@ export class LearnerService {
   const reads=(await c.query('SELECT DISTINCT item_id,evidence_hash FROM study.learner_theory_reads WHERE user_id=$1 AND subject_id=$2',[user,s.id])).rows;
   return rows.map(t=>({...t,theory_read:roster.some(q=>q.kind==='theory'&&q.teaches_topics.includes(t.topic_revision_id)&&reads.some(r=>r.item_id===q.item_id&&r.evidence_hash===q.evidence_hash))}));
  }
- async progress(user:string,subject:string):Promise<object> {return this.run(user,async c=>{const s=await this.context(c,subject);const roster=await this.roster(c,s);return {subject_id:subject,release_id:s.release_id,topics:await this.projection(c,user,s,roster)};});}
+ async progress(user:string,subject:string):Promise<object> {return this.run(user,async c=>{const s=await this.context(c,subject);const roster=await this.roster(c,s,'evidence');return {subject_id:subject,release_id:s.release_id,topics:await this.projection(c,user,s,roster)};});}
  private async dueCards(c:PoolClient,user:string,subject:string,roster:QuestionRow[]):Promise<any[]> {
   const current=new Map(roster.filter(q=>q.kind==='question').map(q=>[q.item_id,q]));
   const now=new Date();const cards=(await c.query('SELECT * FROM study.learner_cards WHERE user_id=$1 AND subject_id=$2 ORDER BY due,item_id',[user,subject])).rows;
