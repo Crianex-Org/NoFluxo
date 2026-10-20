@@ -8,7 +8,8 @@ import { AgentReviewValidator } from '../src/services/studies/agent-review';
 import { sha } from '../src/services/studies/contracts';
 import { ValidationPacket, Validator } from '../src/services/studies/validator';
 const root=path.resolve(__dirname,'../..');
-const integration=process.env.STUDY_INTEGRATION==='1'?describe:describe.skip;
+// O conteúdo de estudos (supabase/study-content) fica fora do repositório público; sem ele a suíte é pulada.
+const integration=process.env.STUDY_INTEGRATION==='1'&&fs.existsSync(root+'/supabase/study-content/cgu-infra-20261013')&&fs.existsSync(root+'/supabase/study-content/cgu-infra-development-20261013')?describe:describe.skip;
 integration('local development provenance guards on PostgreSQL',()=>{
  let pool:ReturnType<typeof localPool>,service:EditorialService,validator:AgentReviewValidator,original:any,token:string;
  const read=(p:string)=>JSON.parse(fs.readFileSync(p,'utf8'));

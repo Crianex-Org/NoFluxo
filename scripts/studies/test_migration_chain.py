@@ -45,7 +45,13 @@ def main():
             schema + "_erase_trigger",
             body,
         )
-        sql.append(re.sub(r"\bstudy\b", schema, body))
+        body = re.sub(r"\bstudy\b", schema, body)
+        # Body fingerprints (0031) hash the canonical `study` text: undo the rename
+        # before hashing so the guard still compares the exact original bodies.
+        body = body.replace(
+            "md5(prosrc)", "md5(replace(prosrc,'" + schema + "','study'))"
+        )
+        sql.append(body)
     required = [
         "adoption_versions",
         "release_adoption_epochs",
