@@ -1,5 +1,7 @@
 import fs from 'node:fs';import path from 'node:path';import dotenv from 'dotenv';import {randomUUID} from 'node:crypto';import {localPool,verifyTarget} from '../src/services/studies/database';import {EditorialService} from '../src/services/studies/editorial';import {LocalTestValidator} from '../src/services/studies/validator';import {sha,digest} from '../src/services/studies/contracts';
-const integration=process.env.STUDY_INTEGRATION==='1'?describe:describe.skip;
+// Usa o banco de desenvolvimento da CGU (.env.study-development, criado por setup_cgu_development.py a partir
+// do conteúdo local, fora do Git); sem ele, como no CI, a suíte é pulada.
+const integration=process.env.STUDY_INTEGRATION==='1'&&fs.existsSync(path.resolve(__dirname,'../../.env.study-development'))?describe:describe.skip;
 integration('navigation label versus learning remap',()=>{
  async function fixture(action:(f:any)=>Promise<void>){const env=dotenv.parse(fs.readFileSync(path.resolve(__dirname,'../../.env.study-development'))),pool=localPool(env.STUDY_DATABASE_URL),c=await pool.connect();try{await c.query('BEGIN');await verifyTarget(c);await c.query("SET LOCAL study.environment='local'");
  const nested={query:(sql:string,args?:any[])=>c.query(sql.startsWith('BEGIN')?'SAVEPOINT label_service':sql==='COMMIT'?'RELEASE SAVEPOINT label_service':sql==='ROLLBACK'?'ROLLBACK TO SAVEPOINT label_service':sql,args),release:()=>{}};const svc=new EditorialService({connect:async()=>nested} as any,'controlled-label-cursor-'.repeat(2),new LocalTestValidator(),true);const subject=randomUUID(),release=randomUUID(),root=randomUUID(),alternate=randomUUID(),leaf=randomUUID(),topic=randomUUID(),topicRevision=randomUUID(),item=randomUUID(),revision=randomUUID();

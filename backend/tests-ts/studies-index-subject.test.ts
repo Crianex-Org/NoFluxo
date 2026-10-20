@@ -1,6 +1,8 @@
 import fs from 'node:fs';import path from 'node:path';import dotenv from 'dotenv';import {randomUUID} from 'node:crypto';import type {Pool} from 'pg';
 import {StudySearch,PROFILE} from '../src/services/studies/search';import {localPool,verifyTarget} from '../src/services/studies/database';import {sha} from '../src/services/studies/contracts';
-const integration=process.env.STUDY_INTEGRATION==='1'?describe:describe.skip;
+// Usa o banco de desenvolvimento da CGU (.env.study-development, criado por setup_cgu_development.py a partir
+// do conteúdo local, fora do Git); sem ele, como no CI, a suíte é pulada.
+const integration=process.env.STUDY_INTEGRATION==='1'&&fs.existsSync(path.resolve(__dirname,'../../.env.study-development'))?describe:describe.skip;
 const vector=Array.from({length:512},(_,i)=>i===0?1:0);
 integration('subject-scoped incremental indexing',()=>{
  let pool:Pool;
