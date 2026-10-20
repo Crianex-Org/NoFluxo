@@ -233,8 +233,15 @@ class Bootstrap:
             or not ports
             or any(p.get("HostPort") != "58422" for p in ports)
         ):
+            observed = {
+                "name": info.get("name"),
+                "project": (info.get("labels") or {}).get("com.supabase.cli.project"),
+                "image": info.get("image"),
+                "host_ports": [p.get("HostPort") for p in ports],
+            }
             raise RuntimeError(
-                "DB name, project label, PostgreSQL-17 image or port differs from the owned local target."
+                "DB name, project label, PostgreSQL-17 image or port differs from the owned local target: "
+                + json.dumps(observed)
             )
         if required and not info.get("running"):
             raise RuntimeError("Expected study DB is not running.")
