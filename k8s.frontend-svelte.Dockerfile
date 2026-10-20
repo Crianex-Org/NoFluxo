@@ -16,6 +16,9 @@ RUN pnpm install --frozen-lockfile
 
 # Copy source code (adapter-static is already in svelte.config.js)
 COPY frontend/ ./
+# MathJax for the studies reader: prebuild (scripts/copy-study-math.cjs) reads it from
+# <repo>/nofluxo_estudos, which is /nofluxo_estudos here since the app lives in /app.
+COPY nofluxo_estudos/assets/mathjax/ /nofluxo_estudos/assets/mathjax/
 
 # Build-time environment variables (baked into the bundle via $env/static/public)
 ARG PUBLIC_SUPABASE_URL
