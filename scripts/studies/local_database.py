@@ -42,8 +42,9 @@ EXCLUDED = (
     "studio,imgproxy,storage-api,realtime,edge-runtime,logflare,vector,"
     "supavisor,postgres-meta,mailpit"
 )
+# The CLI pulls from public ECR and falls back to the official GHCR and Docker Hub mirrors.
 DB_IMAGE = re.compile(
-    r"^(?:public\.ecr\.aws/)?supabase/postgres:17(?:[.\-][A-Za-z0-9._\-]+)?$"
+    r"^(?:public\.ecr\.aws/|ghcr\.io/)?supabase/postgres:17(?:[.\-][A-Za-z0-9._\-]+)?$"
 )
 ADOPT_CASE_A_LAST = "202610120018"  # history of the shared local DB, no ledger yet
 ADOPT_CASE_B_LAST = "202610120021"  # shortest adoptable prefix: the CLI applied 0001-0021 (any longer source prefix too)

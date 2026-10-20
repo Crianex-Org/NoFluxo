@@ -44,6 +44,8 @@ class ReviewBootstrapTests(unittest.TestCase):
             ("labels", {"com.supabase.cli.project": "legacy-project"}),
             ("image", "supabase/postgres:16.4.0"),
             ("image", "evil/supabase/postgres:17.6.1.054"),
+            ("image", "ghcr.io/evil/postgres:17.6.1.054"),
+            ("image", "ghcr.io/supabase/postgres:16.4.0"),
             ("ports", {"5432/tcp": [{"HostPort": "54322"}]}),
             ("ports", {}),
             ("running", False),
@@ -55,6 +57,19 @@ class ReviewBootstrapTests(unittest.TestCase):
                 self.runtime, "run", return_value=(0, json.dumps(info))
             ), self.assertRaises(RuntimeError):
                 self.runtime.inspect_database(required=True)
+
+    def test_official_registry_mirrors_of_postgres_17_are_accepted(self):
+        for image in (
+            "public.ecr.aws/supabase/postgres:17.6.1.054",
+            "ghcr.io/supabase/postgres:17.6.1.054",
+            "supabase/postgres:17.6.1.054",
+        ):
+            info = copy.deepcopy(self.container)
+            info["image"] = image
+            with self.subTest(image=image), patch.object(
+                self.runtime, "run", return_value=(0, json.dumps(info))
+            ):
+                self.assertEqual(self.runtime.inspect_database(required=True), info)
 
     def test_every_port_binding_must_match_and_inspection_avoids_config_env(self):
         info = copy.deepcopy(self.container)
