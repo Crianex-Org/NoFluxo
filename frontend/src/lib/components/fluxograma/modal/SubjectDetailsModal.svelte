@@ -401,8 +401,8 @@ import { ROUTES } from '$lib/config/routes';
 						onclick={async () => {
 							removendoPlanejada = true;
 							try {
-								const ok = await store.removeOptativaPlanejada(materia.codigoMateria);
-								if (ok) onclose?.();
+								await store.removeOptativa(materia.codigoMateria);
+								onclose?.();
 							} finally {
 								removendoPlanejada = false;
 							}

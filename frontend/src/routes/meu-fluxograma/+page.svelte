@@ -8,7 +8,7 @@
 	import FluxogramContainer from '$lib/components/fluxograma/layout/FluxogramContainer.svelte';
 	import ProgressSummarySection from '$lib/components/fluxograma/dashboard/ProgressSummarySection.svelte';
 	import SubjectDetailsModal from '$lib/components/fluxograma/modal/SubjectDetailsModal.svelte';
-		import OptativasAdicionadasSection from '$lib/components/fluxograma/dashboard/OptativasAdicionadasSection.svelte';
+	import AlteracoesPendentesSection from '$lib/components/fluxograma/dashboard/AlteracoesPendentesSection.svelte';
 	import ProgressToolsSection from '$lib/components/fluxograma/dashboard/ProgressToolsSection.svelte';
 	import PrerequisiteChainDialog from '$lib/components/fluxograma/modal/PrerequisiteChainDialog.svelte';
 	import { fluxogramaStore } from '$lib/stores/fluxograma.store.svelte';
@@ -289,13 +289,13 @@
 		</div>
 	{:else if store.state.courseData}
 		<!--
-			Optativas planejadas: só aparece com itens (componente interno); no topo para destaque.
+			Alterações pendentes (edição manual de status): só aparece com algo a salvar; no topo para destaque.
 			Bloco principal: viewport — rolagem do diagrama fica dentro do fluxograma.
 		-->
 		<div class="flex flex-col gap-2 pb-6">
-			{#if !fluxogramaFocusMode && (store.precisaSalvarPerfil || store.optativasAdicionadas.length > 0)}
+			{#if !fluxogramaFocusMode && store.precisaSalvarPerfil}
 				<div class="relative z-50 shrink-0">
-					<OptativasAdicionadasSection />
+					<AlteracoesPendentesSection />
 				</div>
 			{/if}
 			<div

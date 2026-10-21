@@ -21,7 +21,6 @@ import {
 	isMateriaCurrent,
 	type DadosFluxogramaUser,
 	type DadosMateria,
-	type OptativaPlanejadaRef,
 	type OptativaManual,
 	findSubjectInFluxograma
 } from '$lib/types/user';
@@ -241,13 +240,6 @@ function createFluxogramaStore() {
 		}
 		return m;
 	});
-
-	const optativasPlanejadasRefs = $derived.by((): OptativaPlanejadaRef[] =>
-		optativasAdicionadas.map((o) => ({
-			codigoMateria: o.materia.codigoMateria.trim(),
-			semestre: o.semestre
-		}))
-	);
 
 	// Computed: subjects grouped by semester
 	const subjectsBySemester = $derived.by(() => {
@@ -584,9 +576,6 @@ function createFluxogramaStore() {
 		get optativaPlanejadaSemestrePorCodigo() {
 			return optativaPlanejadaSemestrePorCodigo;
 		},
-		get optativasPlanejadasRefs() {
-			return optativasPlanejadasRefs;
-		},
 		get historicoManualPendenteSalvar() {
 			return historicoManualPendenteSalvar;
 		},
@@ -850,24 +839,11 @@ function createFluxogramaStore() {
 			);
 		},
 
-		/**
-		 * Remove optativa do planejamento (persistência fica para ação explícita em "Salvar no perfil").
-		 */
-		async removeOptativaPlanejada(codigoMateria: string): Promise<boolean> {
-			await this.removeOptativa(codigoMateria);
-			return true;
-		},
-		/**
-		 * Compat: manter assinatura antiga para componentes legados.
-		 */
-		async removeOptativaPlanejadaESalvar(codigoMateria: string): Promise<boolean> {
-			return this.removeOptativaPlanejada(codigoMateria);
-		},
-
-		async saveOptativasPlanejadas() {
+		/** Envia ao perfil as alterações locais do histórico manual ("Salvar no perfil"). */
+		async salvarAlteracoesPerfil() {
 			const user = authStore.getUser();
 			if (state.isAnonymous || !user?.idUser || !user.dadosFluxograma) {
-				toast.error('Entre na conta para salvar o planejamento de optativas.');
+				toast.error('Entre na conta para salvar as alterações no perfil.');
 				return;
 			}
 			const next = getOptativasManuaisAtuais();

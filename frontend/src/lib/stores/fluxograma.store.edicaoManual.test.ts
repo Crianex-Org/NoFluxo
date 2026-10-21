@@ -156,7 +156,7 @@ async function limparEstadoPendenteSalvar() {
 		isAnonymous: false
 	});
 	saveOptativasManuaisMock.mockResolvedValueOnce(undefined);
-	await store.saveOptativasPlanejadas();
+	await store.salvarAlteracoesPerfil();
 }
 
 beforeEach(async () => {
