@@ -182,6 +182,75 @@ describe('gradeStore — matéria travada (já cursando, turma real escolhida)',
 		}
 	});
 
+	/**
+	 * Regressão: gerar de novo deixava uma opção da geração anterior ao lado da
+	 * nova de mesmo nome — a tela só apagava as antigas enquanto houvesse mais de
+	 * uma grade, e sem a "Grade 1" vazia a última antiga sobrevivia.
+	 */
+	it('gerar de novo substitui as opções anteriores, sem duplicar', () => {
+		gradeStore.init([materiaComTurmas('C', 4, [1, 2], 10)], { idUser: null, periodo: '2026.1' });
+		gradeStore.popularOpcoes(gradeStore.montarOpcoes());
+		const opcoes = gradeStore.montarOpcoes();
+
+		gradeStore.popularOpcoes(opcoes);
+
+		const nomes = gradeStore.grades.map((g) => g.nome);
+		expect(nomes).toEqual(opcoes.map((o) => o.estrategia));
+		expect(gradeStore.grades.some((g) => g.id === gradeStore.activeId)).toBe(true);
+	});
+
+	it('com matrícula, a primeira grade vira "Grade atual" já com as turmas reais', () => {
+		gradeStore.init([materiaComTurmas('L', 4, [0, 3], 1), materiaComTurmas('C', 4, [1], 10)], {
+			idUser: null,
+			periodo: '2026.1'
+		});
+		gradeStore.definirCursandoAtual(['L']);
+
+		gradeStore.definirTurmasReais({ L: 2 });
+
+		expect(gradeStore.grades).toHaveLength(1);
+		expect(gradeStore.grades[0].nome).toBe('Grade atual');
+		expect(gradeStore.grades[0].selecao).toEqual({ L: 2 });
+		expect(gradeStore.isTravada('L')).toBe(true);
+	});
+
+	it('"Grade atual" sobrevive a gerar opções, que entram ao lado dela', () => {
+		gradeStore.init([materiaComTurmas('L', 4, [0], 1), materiaComTurmas('C', 4, [1], 10)], {
+			idUser: null,
+			periodo: '2026.1'
+		});
+		gradeStore.definirCursandoAtual(['L']);
+		gradeStore.definirTurmasReais({ L: 1 });
+
+		const opcoes = gradeStore.montarOpcoes();
+		gradeStore.popularOpcoes(opcoes);
+		gradeStore.popularOpcoes(gradeStore.montarOpcoes());
+
+		expect(gradeStore.grades[0].nome).toBe('Grade atual');
+		expect(gradeStore.grades[0].selecao).toEqual({ L: 1 });
+		expect(gradeStore.grades).toHaveLength(1 + opcoes.length);
+	});
+
+	it('sem matrícula com turma conhecida, nada de "Grade atual"', () => {
+		gradeStore.init([materiaComTurmas('C', 4, [1], 10)], { idUser: null, periodo: '2026.1' });
+		gradeStore.definirTurmasReais({});
+		expect(gradeStore.grades[0].nome).toBe('Grade 1');
+	});
+
+	it('grade montada pelo aluno não é renomeada: a "Grade atual" entra antes dela', () => {
+		gradeStore.init([materiaComTurmas('L', 4, [0], 1), materiaComTurmas('C', 4, [1], 10)], {
+			idUser: null,
+			periodo: '2026.1'
+		});
+		gradeStore.selecionarTurma('C', 10);
+		gradeStore.definirCursandoAtual(['L']);
+
+		gradeStore.definirTurmasReais({ L: 1 });
+
+		expect(gradeStore.grades.map((g) => g.nome)).toEqual(['Grade atual', 'Grade 1']);
+		expect(gradeStore.grades[0].selecao).toEqual({ L: 1 });
+	});
+
 	it('popularOpcoes mantém a grade que o aluno montou', () => {
 		gradeStore.init([materiaComTurmas('C', 4, [1], 10)], { idUser: null, periodo: '2026.1' });
 		gradeStore.selecionarTurma('C', 10);

@@ -414,6 +414,9 @@ export function lerDispensadasSalvo(idUser: number | null, periodo: string): str
 	}
 }
 
+/** Nome da grade com a matrícula real do aluno (ver `garantirGradeAtual`). */
+const NOME_GRADE_ATUAL = 'Grade atual';
+
 function createGradeStore() {
 	let pool = $state<MateriaGrade[]>([]);
 	let grades = $state<Cenario[]>([]);
@@ -595,6 +598,35 @@ function createGradeStore() {
 	function updateAtivo(fn: (sel: Record<string, number>) => Record<string, number>): void {
 		grades = grades.map((g) => (g.id === activeId ? { ...g, selecao: fn(g.selecao) } : g));
 		ultimaMontagem = null;
+		persistCenarios();
+	}
+
+	/**
+	 * Quem tem matrícula com turma conhecida ganha a "Grade atual": a semana que ele
+	 * cursa de verdade, como ponto de partida e de comparação com as opções geradas.
+	 * Reaproveita a grade do aluno que está vazia (ou só com a matrícula) — é a
+	 * "Grade 1" do init; se ele já montou algo nela, a "Grade atual" entra antes.
+	 * Já existindo (cenário restaurado), fica como o aluno deixou.
+	 */
+	function garantirGradeAtual(): void {
+		if (grades.some((g) => g.nome === NOME_GRADE_ATUAL)) return;
+		const reais = reconciliar(
+			Object.fromEntries(Object.entries(turmasReais).filter(([c]) => cursandoAtual.has(c)))
+		);
+		if (Object.keys(reais).length === 0) return;
+		const idx = grades.findIndex(
+			(g) => g.origem === 'usuario' && Object.keys(g.selecao).every((c) => c in reais)
+		);
+		if (idx >= 0) {
+			grades = grades.map((g, i) =>
+				i === idx ? { ...g, nome: NOME_GRADE_ATUAL, selecao: { ...reais } } : g
+			);
+		} else if (grades.length < MAX_CENARIOS) {
+			grades = [{ id: novoId(), nome: NOME_GRADE_ATUAL, selecao: { ...reais }, origem: 'usuario' }, ...grades];
+		} else {
+			return;
+		}
+		travadas = new Set([...travadas, ...Object.keys(reais)]);
 		persistCenarios();
 	}
 
@@ -1083,13 +1115,15 @@ function createGradeStore() {
 				const tg = selecaoAtiva.get(codigo);
 				if (tg) selecaoTravadas[codigo] = tg.turma.id_turmas;
 			}
-			// A "Grade 1" que o init cria nasce vazia: sem montar nada nela, ficava na
-			// frente das opções como uma aba em branco. Grade do aluno vazia sai; a que
-			// tem alguma turma fica (inclusive a escolhida na mão, que também trava).
-			const vazia = (g: Cenario) => g.origem === 'usuario' && Object.keys(g.selecao).length === 0;
-			const restantes = grades.filter((g) => !vazia(g));
-			// Teto de grades por semestre (o servidor também recusa acima disso): as opções do
-			// solver anteriores já foram dispensadas pela tela; aqui só cabem as que sobram.
+			// As opções novas tomam o lugar das geradas antes (senão cada geração empilha
+			// mais abas, com nomes repetidos). A "Grade 1" que o init cria nasce vazia e
+			// ficava na frente delas como uma aba em branco: grade do aluno vazia também
+			// sai; a que tem alguma turma fica (inclusive a escolhida na mão).
+			const descartavel = (g: Cenario) =>
+				g.origem === 'opcao-solver' ||
+				(g.origem === 'usuario' && Object.keys(g.selecao).length === 0);
+			const restantes = grades.filter((g) => !descartavel(g));
+			// Teto de grades por semestre (o servidor também recusa acima disso).
 			const vagas = Math.max(0, MAX_CENARIOS - restantes.length);
 			if (vagas === 0) return;
 			grades = restantes;
@@ -1410,6 +1444,7 @@ function createGradeStore() {
 			turmasReais = Object.fromEntries(
 				Object.entries(mapa).map(([c, id]) => [c.trim().toUpperCase(), id])
 			);
+			garantirGradeAtual();
 			const corrigir: Record<string, number> = {};
 			for (const [codigo, idReal] of Object.entries(turmasReais)) {
 				if (!cursandoAtual.has(codigo)) continue;

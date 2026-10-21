@@ -276,9 +276,7 @@
 				return;
 			}
 
-			for (const g of [...gradeStore.grades]) {
-				if (g.origem === 'opcao-solver' && gradeStore.grades.length > 1) gradeStore.removerCenario(g.id);
-			}
+			// Substitui as opções geradas antes (o store cuida disso).
 			gradeStore.popularOpcoes(opcoes);
 			const preferida =
 				gradeStore.grades.find(

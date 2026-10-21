@@ -1110,6 +1110,45 @@ describe("AtuadorGrade — tool montar_grade (Fase 3)", () => {
             (resolverPeriodoOferta as jest.Mock).mockImplementation(async (_s: unknown, periodoAtual: string) => periodoAtual);
         }
     });
+
+    /**
+     * Regressão: a descrição da tool dizia "Padrão: true" e o modelo passava
+     * `incluirCursando: true` por conta própria. Com `??`, o valor do modelo vencia o
+     * da tela, a oferta voltava a ser do período atual e o Montador (no próximo
+     * semestre) recusava a grade com "turmas de outro semestre". A resposta com
+     * `opcaoGrade` não troca o modo da tela, então no Montador quem manda é a tela.
+     */
+    it("no Montador, o modo da tela vence o incluirCursando que o modelo passar", async () => {
+        db.turmas.push({ id_turmas: 57, id_materia: 1, ano_periodo: "2027.1", horario: "3M12" });
+        (resolverPeriodoOferta as jest.Mock).mockImplementation(
+            async (_s: unknown, periodoAtual: string, proximo: boolean) => (proximo ? "2027.1" : periodoAtual)
+        );
+        let resultadoTool = "";
+        mockCreate.mockImplementation(async (req: any) => {
+            const tool = req.messages.find((m: any) => m.role === "tool");
+            if (!tool) {
+                return {
+                    choices: [{ message: { role: "assistant", content: null, tool_calls: [{ id: "c1", type: "function", function: { name: "montar_grade", arguments: JSON.stringify({ diasSemAula: ["sex"], incluirCursando: true }) } }] } }],
+                };
+            }
+            resultadoTool = String(tool.content);
+            return { choices: [{ message: { role: "assistant", content: "Pronto! [MONTAR_GRADE|FGA0001:57]" } }] };
+        });
+
+        const freeMaskTotal = (1n << 96n) - 1n;
+        const agente = createGradeAgent(
+            "aluno@unb.br", "8117/-2 - 2018.2", freeMaskTotal.toString(), "2026.2",
+            [], undefined, [], [], [], false
+        );
+        try {
+            const { opcaoGrade } = await runGradeComRevisao(agente, "quero a grade sem aula na sexta");
+            expect(opcaoGrade?.selecao).toEqual([{ codigo: "FGA0001", idTurma: 57 }]);
+            // O modelo fica sabendo que o pedido dele não foi seguido, para explicar ao aluno.
+            expect(resultadoTool).toContain("avisoSemestre");
+        } finally {
+            (resolverPeriodoOferta as jest.Mock).mockImplementation(async (_s: unknown, periodoAtual: string) => periodoAtual);
+        }
+    });
 });
 
 describe("runGradeComRevisao — custo somado ao run do orquestrador", () => {

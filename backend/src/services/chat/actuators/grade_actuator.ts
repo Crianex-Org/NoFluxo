@@ -621,9 +621,9 @@ export function createGradeAgent(
     prioritarias: string[] = [],
     /**
      * Modo "matérias em curso" da tela. Decide também de qual semestre é a oferta
-     * (desligado = próximo semestre, se publicado), então é o padrão quando o modelo
-     * não passa `incluirCursando` — senão as turmas devolvidas não existem na lista
-     * do Montador e "Aplicar esta grade" não aplica nada.
+     * (desligado = próximo semestre, se publicado), então, quando vem (Montador), vence
+     * o `incluirCursando` do modelo — senão as turmas devolvidas não existem na lista
+     * do Montador e "Aplicar esta grade" é recusado. `undefined` fora do Montador.
      */
     incluirCursandoTela?: boolean
 ): Agent {
@@ -675,7 +675,7 @@ export function createGradeAgent(
             incluirCursando: z
                 .boolean()
                 .optional()
-                .describe("false = monta como se o aluno não estivesse cursando nada agora (libera horário/créditos das matrículas atuais). Padrão: true."),
+                .describe("false = monta como se o aluno não estivesse cursando nada agora (libera horário/créditos das matrículas atuais). No Montador de Grade é IGNORADO: vale o semestre escolhido na tela. Omita, a não ser que o aluno peça isso fora do Montador."),
             apenasObrigatorias: z
                 .boolean()
                 .optional()
@@ -702,6 +702,18 @@ export function createGradeAgent(
                 ? Object.entries(base.selecao).map(([codigo, idTurma]) => ({ codigo, idTurma }))
                 : gradeAberta;
 
+            // No Montador, o semestre da tela manda: a resposta com `opcaoGrade` não troca o
+            // modo da tela, então montar com outro semestre devolve turmas que a lista não tem
+            // e "Aplicar esta grade" é recusado. Fora do Montador (sem modo de tela), vale o pedido.
+            const incluirCursandoEfetivo = incluirCursandoTela ?? incluirCursando;
+            const avisoSemestre =
+                incluirCursandoTela !== undefined &&
+                incluirCursando !== undefined &&
+                incluirCursando !== incluirCursandoTela
+                    ? `Montei para o semestre que está na tela (${incluirCursandoTela ? "atual, com as matérias em curso" : "próximo, sem as matérias em curso"}), não o que foi pedido na tool. ` +
+                      `Se o aluno quiser o outro, diga para trocar em "Para qual semestre?" no Montador e pedir de novo.`
+                    : null;
+
             const params: ParametrosMontador = {
                 email,
                 curriculoCompleto,
@@ -713,7 +725,7 @@ export function createGradeAgent(
                 prioritarias: prioritarias.length > 0 ? prioritarias : undefined,
                 essencial: essencial || undefined,
                 professorPreferidoEssencial: docente || undefined,
-                incluirCursando: incluirCursando ?? incluirCursandoTela,
+                incluirCursando: incluirCursandoEfetivo,
                 apenasObrigatorias: apenasObrigatorias ?? undefined,
             };
 
@@ -745,6 +757,7 @@ export function createGradeAgent(
                 ...(resultado.impactoDias ? { impacto: resultado.impactoDias } : {}),
                 ...(resultado.prioritarias ? { prioritarias: resultado.prioritarias } : {}),
                 baseadaEm: base ? { nome: base.nome, estaSendoVista: base.ativo } : null,
+                ...(avisoSemestre ? { avisoSemestre } : {}),
             });
         },
     });
