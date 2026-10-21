@@ -1083,9 +1083,17 @@ function createGradeStore() {
 				const tg = selecaoAtiva.get(codigo);
 				if (tg) selecaoTravadas[codigo] = tg.turma.id_turmas;
 			}
+			// A "Grade 1" que o init cria nasce vazia: sem montar nada nela, ficava na
+			// frente das opções como uma aba em branco. Grade do aluno vazia sai; a que
+			// tem alguma turma fica (inclusive a escolhida na mão, que também trava).
+			const vazia = (g: Cenario) => g.origem === 'usuario' && Object.keys(g.selecao).length === 0;
+			const restantes = grades.filter((g) => !vazia(g));
 			// Teto de grades por semestre (o servidor também recusa acima disso): as opções do
 			// solver anteriores já foram dispensadas pela tela; aqui só cabem as que sobram.
-			const vagas = Math.max(0, MAX_CENARIOS - grades.length);
+			const vagas = Math.max(0, MAX_CENARIOS - restantes.length);
+			if (vagas === 0) return;
+			grades = restantes;
+			if (!grades.some((g) => g.id === activeId)) activeId = '';
 			const novos: Cenario[] = opcoes.slice(0, vagas).map((opcao) => ({
 				id: novoId(),
 				nome: opcao.estrategia,
@@ -1098,6 +1106,7 @@ function createGradeStore() {
 				origem: 'opcao-solver'
 			}));
 			grades = [...grades, ...novos];
+			if (!activeId) activeId = novos[0].id;
 			persistCenarios();
 		},
 

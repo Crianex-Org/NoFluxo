@@ -165,6 +165,33 @@ describe('gradeStore — matéria travada (já cursando, turma real escolhida)',
 		expect(gradeStore.turmaSelecionada('C')?.turma.id_turmas).toBe(10);
 	});
 
+	/**
+	 * Regressão: a "Grade 1" que o init cria vazia ficava na frente das opções
+	 * geradas — o aluno gerava as grades e a primeira aba aparecia vazia.
+	 */
+	it('popularOpcoes descarta a grade vazia que ninguém montou', () => {
+		gradeStore.init([materiaComTurmas('C', 4, [1], 10)], { idUser: null, periodo: '2026.1' });
+		expect(gradeStore.grades).toHaveLength(1);
+
+		gradeStore.popularOpcoes(gradeStore.montarOpcoes());
+
+		expect(gradeStore.grades.length).toBeGreaterThan(0);
+		for (const g of gradeStore.grades) {
+			expect(g.origem).toBe('opcao-solver');
+			expect(Object.keys(g.selecao).length).toBeGreaterThan(0);
+		}
+	});
+
+	it('popularOpcoes mantém a grade que o aluno montou', () => {
+		gradeStore.init([materiaComTurmas('C', 4, [1], 10)], { idUser: null, periodo: '2026.1' });
+		gradeStore.selecionarTurma('C', 10);
+		const minha = gradeStore.grades[0].id;
+
+		gradeStore.popularOpcoes(gradeStore.montarOpcoes());
+
+		expect(gradeStore.grades.some((g) => g.id === minha)).toBe(true);
+	});
+
 	it('aplicarSelecao preserva a matéria travada ao aplicar uma seleção sem ela (ex.: vinda do chat)', () => {
 		const materias = [
 			materiaComTurmas('L', 4, [0], 1), // travada no bit 0

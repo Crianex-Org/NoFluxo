@@ -233,7 +233,10 @@ describe('gradeStore.montarOpcoes / popularOpcoes — múltiplas opções', () =
 
 	it('popularOpcoes cria um cenário por opção, nomeado pela estratégia, origem "opcao-solver"', () => {
 		const ess = materia('ESS1', ['2M12']);
-		gradeStore.init([ess], { idUser: null, periodo: '2026.2' });
+		const minha = materia('MINHA', ['3M12']);
+		gradeStore.init([ess, minha], { idUser: null, periodo: '2026.2' });
+		// Grade com conteúdo do aluno: fica (só a vazia do init é descartada).
+		gradeStore.selecionarTurma('MINHA', minha.turmas[0].turma.id_turmas);
 		const antes = gradeStore.grades.length;
 
 		const opcoes = gradeStore.montarOpcoes({ essencial: 'ESS1' });
@@ -250,7 +253,9 @@ describe('gradeStore.montarOpcoes / popularOpcoes — múltiplas opções', () =
 
 	it('popularOpcoes não mexe no cenário ativo', () => {
 		const ess = materia('ESS1', ['2M12']);
-		gradeStore.init([ess], { idUser: null, periodo: '2026.2' });
+		const minha = materia('MINHA', ['3M12']);
+		gradeStore.init([ess, minha], { idUser: null, periodo: '2026.2' });
+		gradeStore.selecionarTurma('MINHA', minha.turmas[0].turma.id_turmas);
 		const ativoAntes = gradeStore.activeId;
 		const selecaoAntes = { ...gradeStore.cenarioAtivo?.selecao };
 
