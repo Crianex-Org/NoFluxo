@@ -11,7 +11,7 @@
 		import ProgressSummarySection from '$lib/components/fluxograma/dashboard/ProgressSummarySection.svelte';
 	import ProgressSummaryBar from '$lib/components/fluxograma/dashboard/ProgressSummaryBar.svelte';
 	import MudancaCursoLauncher from '$lib/components/fluxograma/controls/MudancaCursoLauncher.svelte';
-	import OptativasAdicionadasSection from '$lib/components/fluxograma/dashboard/OptativasAdicionadasSection.svelte';
+	import AlteracoesPendentesSection from '$lib/components/fluxograma/dashboard/AlteracoesPendentesSection.svelte';
 	import PrerequisiteChainDialog from '$lib/components/fluxograma/modal/PrerequisiteChainDialog.svelte';
 	import RequisitosMudancaCursoBanner from '$lib/components/fluxograma/controls/RequisitosMudancaCursoBanner.svelte';
 	import MateriasConcluidasModal from '$lib/components/fluxograma/modal/MateriasConcluidasModal.svelte';
@@ -388,9 +388,9 @@ let equivalenciasSimulacao = $derived.by((): EquivalenciaSimulacaoItem[] => {
 		</div>
 	{:else if store.state.courseData}
 		<div class="flex flex-col gap-2 pb-6">
-			{#if !fluxogramaFocusMode && (store.precisaSalvarPerfil || store.optativasAdicionadas.length > 0)}
+			{#if !fluxogramaFocusMode && store.precisaSalvarPerfil}
 				<div class="relative z-50 shrink-0">
-					<OptativasAdicionadasSection />
+					<AlteracoesPendentesSection />
 				</div>
 			{/if}
 			<div

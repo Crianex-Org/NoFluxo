@@ -155,10 +155,12 @@ cumprida; abaixo dela limita a 99. O serviço
 `mudanca-curso-requisitos.service.ts` suporta comparação/simulação de outro curso.
 
 Alterações de optativas e disciplinas manuais podem ficar locais no app:
-`historicoManualPendenteSalvar` sinaliza a necessidade de “Salvar no perfil”.
-`saveOptativasPlanejadas` efetiva a persistência para conta com fluxograma;
-a função de compatibilidade `removeOptativaPlanejadaESalvar` apenas chama a
-remoção local atual. Nomes históricos de métodos não garantem gravação imediata.
+`historicoManualPendenteSalvar` sinaliza a necessidade de “Salvar no perfil”,
+botão da barra `AlteracoesPendentesSection.svelte` (só aparece com alteração
+pendente). `salvarAlteracoesPerfil` efetiva a persistência para conta com
+fluxograma. A antiga seção “Disciplinas planejadas” do dashboard e a CH
+“planejada” do card de carga horária foram removidas da UI; os dados
+`PLANEJADO` em `optativas_manuais` continuam no banco e no diagrama.
 
 `saveScreenshot` captura o DOM em PNG via `utils/screenshot.ts`, escolhe captura
 sem linhas ou com todas as conexões, aguarda atualização de layout e restaura
