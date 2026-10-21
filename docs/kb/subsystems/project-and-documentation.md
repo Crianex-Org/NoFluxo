@@ -483,3 +483,51 @@ DEC-STUDY-020 registra o pedido de expor a explicação de cada alternativa depo
 ### Explicações: projeção API em produção — 19/10/2026
 
 [Recibos produtivos e limites do visualizador](../../nofluxo-dos-estudos/EXPLICACOES-VISUALIZADOR-20261019.md#implantação-e-verificação-produtiva): após aprovação do design e checks, a projeção API de DEC-STUDY-020 foi implantada e verificada. Fonte da mudança `7acfca6`, sobre imagem produtiva anterior preservada; os recibos de overlay explicam por que o health não comprova um checkout integral de todo o backend. Documento incorpora seis capturas da prévia, revisão independente e evidência produtiva separada. Curso/release permanecem os anteriores. Os builds debug Flutter passaram, com distribuição em lojas e jornada nativa produtiva fora desta evidência. Nenhuma chamada paga, migration ou nova publicação de banco nesta fatia.
+
+### Cálculo 1: piloto local de soluções corretas por etapas — 19/10/2026
+
+DEC-STUDY-021 registra o recorte aceito do [Piloto local de 30 soluções corretas](../../../supabase/study-content/calculo1-step-solutions-pilot-20261019/README.md): 30 questões para avaliar primeiro, somente soluções corretas por etapas/conceitos e nenhuma reestruturação das alternativas erradas. A revisão final releu as 30 a partir de um snapshot único; o primeiro ciclo com leitura/hash separados foi preservado e qualificado como histórico. Guias v3.3 e README distinguem seleção autoral, evidência de renderização e publicação posterior; curso inteiro, PDF e produção permanecem fora desta fatia.
+
+Fechamento local: `evidence/verification.json` e `evidence/preservation-verification.json` no pacote registram 45 testes Dart, nove testes Python de preservação/vínculo, incluindo casos negativos, analyzer limpo, Black 25.11.0/Flake8 7.3.0 aprovados e preservação de todas as 120 refutações. Candidato `f0579d33…` e parecer final `aa0145d6…` permanecem vinculados; não houve leitura/escrita produtiva, chamada paga ou atualização do PDF.
+
+
+### Cálculo 1: curso completo com resoluções corretas por etapas — 19/10/2026
+
+DEC-STUDY-022 registra a autorização posterior ao piloto: ampliar somente as resoluções corretas, revisar por subagentes, publicar após checks e fazer push para a branch no novo NoFluxo. O [pacote completo](../../../supabase/study-content/calculo1-step-solutions-20261019/README.md) e o registro abaixo distinguem conteúdo/revisão, renderização, ensaio SQL/API, implantação e produção. Os guias `autoria-v3.3` já expressam o escopo correto; o PDF de fluxos não foi alterado nesta ampliação.
+
+Fonte/conteúdo local: 1.020 questões/34 tópicos/2.063 etapas/1.020 conceitos, 4.080 refutações e 30 textos do piloto preservados; revisão cruzada integral sem achados finais abertos. Passaram 1.035 testes Dart/analyzer, 14 Python, sete Node, 28 checks SQL, 48 builder e 50 API/TypeScript, com 65 integrações antigas ignoradas explicitadas. Renderização estática integral e ensaios reais isolados passaram; não é jornada nativa nem produção. US$0 de API nesta rodada. Snapshot/inventário são renovados apenas para os caminhos revisados desta mudança, conservando drift e defeitos de metadados herdados; não equivalem a deploy.
+
+[Registro, recibos e limites](../../nofluxo-dos-estudos/CALCULO1-RESOLUCOES-ETAPAS-PRODUCAO.md).
+
+
+#### Execução produtiva das resoluções corretas — 19/10/2026
+
+A atualização posterior à fonte local foi implantada pela imagem imutável
+`sha256:d9e8b3894a97c8a5278f570812b3a608f29c868627435405209514a8ddfde46d`,
+fonte `855a221cc19deaf76ecb5b73af2eb253da7c4549`, preservando configuração fora da
+imagem e comentários/moderação. Migration 0030, prepare/dry-run com rollback,
+revisão operacional, publicação da release `1bcb8345-4c45-5b65-8845-67f2f37d3e87`,
+repetição idempotente e releitura têm recibos separados. O dry-run teve lock de 42,253 s
+e a publicação 42,489 s; não há garantia de interrupção zero ou de duração máxima.
+Os dez fingerprints produtivos eram de tabelas vazias; a preservação com histórico
+não vazio foi exercitada separadamente no scratch.
+
+O smoke autenticado passou 34 tópicos/1.020 questões públicas sem spoilers e 68 respostas
+(34 corretas/34 erradas), cada uma com a resolução e quatro refutações exatas, além
+de replay, recuperação, histórico e isolamento. A consulta usou `limit=100` para 68 registros, sem
+travessia de múltiplas páginas nesta execução. Duas contas sintéticas
+foram excluídas e a limpeza foi verificada. A amostra de feedback é de dois itens
+por tópico; revisão matemática/mapeamento dos 1.020 e renderização estática integral
+continuam evidências próprias. Nenhuma publicação em loja ou nova jornada nativa
+autenticada produtiva foi realizada. DEC-STUDY-022 está `verified-production` para
+API e conteúdo; os estados pendentes na seção anterior descrevem o checkpoint
+de fonte anterior à execução.
+
+[Recibos e limites finais](../../nofluxo-dos-estudos/CALCULO1-RESOLUCOES-ETAPAS-PRODUCAO.md).
+
+
+### Cálculo 1: carregamento e hashes canônicos em lote — 20/10/2026
+
+Registro focado da correção de lentidão, sem novo DEC para uma alteração técnica. Revisão independente, suíte backend, equivalência PostgreSQL e builder foram aprovados antes da implantação. Migration 0031 e API f01 foram verificadas em produção; comparação pareada HTTP observou mediana 6.947,738→2.085,242 ms, 69,99% menor em três amostras. Downloads integrais/duas respostas/histórico multipágina/isolamento e limpeza passaram. Dossiers/inventário/snapshot renovam somente os caminhos revisados a partir do baseline c81; defeitos herdados continuam explícitos.
+
+[Registro focado e recibos](../../nofluxo-dos-estudos/CALCULO1-CARREGAMENTO-20261020.md).

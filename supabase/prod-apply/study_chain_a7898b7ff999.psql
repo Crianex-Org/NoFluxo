@@ -4,8 +4,8 @@
 --   psql -X "$PROD_DIRECT_URL" -f supabase/prod-apply/<this file>
 -- Local databases only: add -v local_mode=adopt|ledgered (127.0.0.1:58422).
 -- Scratch rehearsal of a bare database only: add -v allow_bare=1 (refused unless the database is named study_scratch_*).
--- Chain: 202610120001=efc4fc8818be, 202610120002=e5e952890035, 202610120003=11832f9340fe, 202610120004=437783f2a960, 202610120005=9b21ab1580f5, 202610120006=905cb0ee370e, 202610120007=ec3c40adbd92, 202610120008=4c2ec89fc444, 202610120009=5b006009269b, 202610120010=7077fad65eae, 202610120011=97c22231ee5b, 202610120012=3072b8a1b3ed, 202610120013=230367ed1b0a, 202610120014=fca5c84a6403, 202610120015=aeda265a597c, 202610120016=af0a58cf2f1d, 202610120017=e8723bb134af, 202610120018=913bb7399f95, 202610120019=e5fab0d242a7, 202610120020=d719096cd652, 202610120021=75b0ab0e77b7, 202610120024=84efea63cf60, 202610120025=f34c6529af20, 202610120026=ceb9d6ceec03, 202610120027=2d8c69e1d780, 202610120028=6967ccfc68bb, 202610120029=37087fe092f6
--- bundle identity: study_chain_f41da1264b9d
+-- Chain: 202610120001=efc4fc8818be, 202610120002=e5e952890035, 202610120003=11832f9340fe, 202610120004=437783f2a960, 202610120005=9b21ab1580f5, 202610120006=905cb0ee370e, 202610120007=ec3c40adbd92, 202610120008=4c2ec89fc444, 202610120009=5b006009269b, 202610120010=7077fad65eae, 202610120011=97c22231ee5b, 202610120012=3072b8a1b3ed, 202610120013=230367ed1b0a, 202610120014=fca5c84a6403, 202610120015=aeda265a597c, 202610120016=af0a58cf2f1d, 202610120017=e8723bb134af, 202610120018=913bb7399f95, 202610120019=e5fab0d242a7, 202610120020=d719096cd652, 202610120021=75b0ab0e77b7, 202610120024=84efea63cf60, 202610120025=f34c6529af20, 202610120026=ceb9d6ceec03, 202610120027=2d8c69e1d780, 202610120028=6967ccfc68bb, 202610120029=37087fe092f6, 202610120030=6937f2e43ac3, 202610120031=35c539b8859e
+-- bundle identity: study_chain_a7898b7ff999
 
 \set local_mode_given false
 \if :{?local_mode}
@@ -53,7 +53,7 @@ BEGIN
   -- study_ops functions would silently downgrade them. Refuses before any DDL (the ledger may not exist yet).
   IF to_regclass('study_ops.migration_ledger') IS NOT NULL THEN
     SELECT string_agg(l.version, ',' ORDER BY l.version) INTO v_unknown FROM study_ops.migration_ledger l
-      WHERE l.version <> ALL (ARRAY['202610120001','202610120002','202610120003','202610120004','202610120005','202610120006','202610120007','202610120008','202610120009','202610120010','202610120011','202610120012','202610120013','202610120014','202610120015','202610120016','202610120017','202610120018','202610120019','202610120020','202610120021','202610120024','202610120025','202610120026','202610120027','202610120028','202610120029']::text[]);
+      WHERE l.version <> ALL (ARRAY['202610120001','202610120002','202610120003','202610120004','202610120005','202610120006','202610120007','202610120008','202610120009','202610120010','202610120011','202610120012','202610120013','202610120014','202610120015','202610120016','202610120017','202610120018','202610120019','202610120020','202610120021','202610120024','202610120025','202610120026','202610120027','202610120028','202610120029','202610120030','202610120031']::text[]);
     IF v_unknown IS NOT NULL THEN RAISE EXCEPTION 'STUDY_PRELUDE_LEDGER_NEWER_THAN_BUNDLE (%)', v_unknown; END IF;
   END IF;
 END
@@ -280,6 +280,8 @@ BEGIN
   ELSIF hist = ARRAY['202610120001','202610120002','202610120003','202610120004','202610120005','202610120006','202610120007','202610120008','202610120009','202610120010','202610120011','202610120012','202610120013','202610120014','202610120015','202610120016','202610120017','202610120018','202610120019','202610120020','202610120021','202610120024','202610120025','202610120026','202610120027']::text[] THEN v_case := 'B'; v_last := '202610120027';
   ELSIF hist = ARRAY['202610120001','202610120002','202610120003','202610120004','202610120005','202610120006','202610120007','202610120008','202610120009','202610120010','202610120011','202610120012','202610120013','202610120014','202610120015','202610120016','202610120017','202610120018','202610120019','202610120020','202610120021','202610120024','202610120025','202610120026','202610120027','202610120028']::text[] THEN v_case := 'B'; v_last := '202610120028';
   ELSIF hist = ARRAY['202610120001','202610120002','202610120003','202610120004','202610120005','202610120006','202610120007','202610120008','202610120009','202610120010','202610120011','202610120012','202610120013','202610120014','202610120015','202610120016','202610120017','202610120018','202610120019','202610120020','202610120021','202610120024','202610120025','202610120026','202610120027','202610120028','202610120029']::text[] THEN v_case := 'B'; v_last := '202610120029';
+  ELSIF hist = ARRAY['202610120001','202610120002','202610120003','202610120004','202610120005','202610120006','202610120007','202610120008','202610120009','202610120010','202610120011','202610120012','202610120013','202610120014','202610120015','202610120016','202610120017','202610120018','202610120019','202610120020','202610120021','202610120024','202610120025','202610120026','202610120027','202610120028','202610120029','202610120030']::text[] THEN v_case := 'B'; v_last := '202610120030';
+  ELSIF hist = ARRAY['202610120001','202610120002','202610120003','202610120004','202610120005','202610120006','202610120007','202610120008','202610120009','202610120010','202610120011','202610120012','202610120013','202610120014','202610120015','202610120016','202610120017','202610120018','202610120019','202610120020','202610120021','202610120024','202610120025','202610120026','202610120027','202610120028','202610120029','202610120030','202610120031']::text[] THEN v_case := 'B'; v_last := '202610120031';
   ELSE RAISE EXCEPTION 'STUDY_UNSUPPORTED_LOCAL_HISTORY %', array_to_string(hist, ','); END IF;
   IF NOT EXISTS (SELECT 1 FROM pg_attribute WHERE attrelid = to_regclass('study.exam_answers') AND attname = 'accepted_seq' AND NOT attisdropped)
      OR NOT EXISTS (SELECT 1 FROM pg_attribute WHERE attrelid = to_regclass('study.exam_sessions') AND attname = 'blueprint' AND NOT attisdropped)
@@ -308,35 +310,56 @@ BEGIN
   IF v_case = 'B' AND v_last >= '202610120029' AND NOT (to_regprocedure('study._erase_learner(uuid)') IS NOT NULL AND to_regprocedure('study.apagar_lote_de_estudo(uuid,integer,integer)') IS NOT NULL AND to_regprocedure('study.apagar_dados_da_conta(uuid)') IS NOT NULL AND to_regclass('study_private.authorship_transfer') IS NOT NULL) THEN
     RAISE EXCEPTION 'STUDY_ADOPT_PROBE_FAILED (0029 objects missing)';
   END IF;
-  IF v_case = 'B' AND v_last >= '202610120027' AND md5(coalesce((SELECT p.prosrc FROM pg_proc p WHERE p.oid = to_regprocedure('study._comment_update_guard()')), '')) IS DISTINCT FROM (CASE v_last WHEN '202610120027' THEN '071ed657212a68898c97f971148a1514' WHEN '202610120028' THEN '071ed657212a68898c97f971148a1514' WHEN '202610120029' THEN '071ed657212a68898c97f971148a1514' END) THEN
+  IF v_case = 'B' AND v_last >= '202610120030' AND NOT (to_regclass('study.correct_solution_publications') IS NOT NULL AND to_regclass('study.correct_solution_revisions') IS NOT NULL AND to_regprocedure('study.learning_payload_hash(uuid)') IS NOT NULL AND to_regprocedure('study.seal_correct_solution_release(uuid,uuid,text,jsonb)') IS NOT NULL) THEN
+    RAISE EXCEPTION 'STUDY_ADOPT_PROBE_FAILED (0030 objects missing)';
+  END IF;
+  IF v_case = 'B' AND v_last >= '202610120031' AND NOT (to_regprocedure('study.university_release_hash(uuid)') IS NOT NULL AND to_regprocedure('study.university_release_hash_with_context(uuid,jsonb)') IS NOT NULL) THEN
+    RAISE EXCEPTION 'STUDY_ADOPT_PROBE_FAILED (0031 objects missing)';
+  END IF;
+  IF v_case = 'B' AND v_last >= '202610120027' AND md5(coalesce((SELECT p.prosrc FROM pg_proc p WHERE p.oid = to_regprocedure('study.university_release_hash(uuid)')), '')) IS DISTINCT FROM (CASE v_last WHEN '202610120027' THEN 'b02f9d907c99740b998b334f08dad6ea' WHEN '202610120028' THEN 'b02f9d907c99740b998b334f08dad6ea' WHEN '202610120029' THEN 'b02f9d907c99740b998b334f08dad6ea' WHEN '202610120030' THEN 'b02f9d907c99740b998b334f08dad6ea' WHEN '202610120031' THEN 'a982ef9715e39cfd71fcc32d9d02a69a' END) THEN
+    RAISE EXCEPTION 'STUDY_ADOPT_FINGERPRINT_MISMATCH (recrie o banco local): study.university_release_hash(uuid)';
+  END IF;
+  IF v_case = 'B' AND v_last >= '202610120028' AND md5(coalesce((SELECT p.prosrc FROM pg_proc p WHERE p.oid = to_regprocedure('study.university_release_hash_with_context(uuid,jsonb)')), '')) IS DISTINCT FROM (CASE v_last WHEN '202610120028' THEN '1b6ce4630eac2340d3db05446da30f17' WHEN '202610120029' THEN '1b6ce4630eac2340d3db05446da30f17' WHEN '202610120030' THEN '1b6ce4630eac2340d3db05446da30f17' WHEN '202610120031' THEN '7d1fd98435e4a47255327e4270374605' END) THEN
+    RAISE EXCEPTION 'STUDY_ADOPT_FINGERPRINT_MISMATCH (recrie o banco local): study.university_release_hash_with_context(uuid,jsonb)';
+  END IF;
+  IF v_case = 'B' AND v_last >= '202610120027' AND md5(coalesce((SELECT p.prosrc FROM pg_proc p WHERE p.oid = to_regprocedure('study._comment_update_guard()')), '')) IS DISTINCT FROM (CASE v_last WHEN '202610120027' THEN '071ed657212a68898c97f971148a1514' WHEN '202610120028' THEN '071ed657212a68898c97f971148a1514' WHEN '202610120029' THEN '071ed657212a68898c97f971148a1514' WHEN '202610120030' THEN '071ed657212a68898c97f971148a1514' WHEN '202610120031' THEN '071ed657212a68898c97f971148a1514' END) THEN
     RAISE EXCEPTION 'STUDY_ADOPT_FINGERPRINT_MISMATCH (recrie o banco local): study._comment_update_guard()';
   END IF;
-  IF v_case = 'B' AND v_last >= '202610120027' AND md5(coalesce((SELECT p.prosrc FROM pg_proc p WHERE p.oid = to_regprocedure('study.erase_learner_on_auth_delete()')), '')) IS DISTINCT FROM (CASE v_last WHEN '202610120027' THEN '4ca1afadeb41c75f57bd1898116857cf' WHEN '202610120028' THEN '4ca1afadeb41c75f57bd1898116857cf' WHEN '202610120029' THEN '59a800ec376fffcb11c590d68e06cf7b' END) THEN
+  IF v_case = 'B' AND v_last >= '202610120027' AND md5(coalesce((SELECT p.prosrc FROM pg_proc p WHERE p.oid = to_regprocedure('study.erase_learner_on_auth_delete()')), '')) IS DISTINCT FROM (CASE v_last WHEN '202610120027' THEN '4ca1afadeb41c75f57bd1898116857cf' WHEN '202610120028' THEN '4ca1afadeb41c75f57bd1898116857cf' WHEN '202610120029' THEN '59a800ec376fffcb11c590d68e06cf7b' WHEN '202610120030' THEN '59a800ec376fffcb11c590d68e06cf7b' WHEN '202610120031' THEN '59a800ec376fffcb11c590d68e06cf7b' END) THEN
     RAISE EXCEPTION 'STUDY_ADOPT_FINGERPRINT_MISMATCH (recrie o banco local): study.erase_learner_on_auth_delete()';
   END IF;
-  IF v_case = 'B' AND v_last >= '202610120029' AND md5(coalesce((SELECT p.prosrc FROM pg_proc p WHERE p.oid = to_regprocedure('study._erase_refusal(uuid)')), '')) IS DISTINCT FROM (CASE v_last WHEN '202610120029' THEN 'ed9c5ad47e6d6816ba9215195e7e4774' END) THEN
+  IF v_case = 'B' AND v_last >= '202610120029' AND md5(coalesce((SELECT p.prosrc FROM pg_proc p WHERE p.oid = to_regprocedure('study._erase_refusal(uuid)')), '')) IS DISTINCT FROM (CASE v_last WHEN '202610120029' THEN 'ed9c5ad47e6d6816ba9215195e7e4774' WHEN '202610120030' THEN 'ed9c5ad47e6d6816ba9215195e7e4774' WHEN '202610120031' THEN 'ed9c5ad47e6d6816ba9215195e7e4774' END) THEN
     RAISE EXCEPTION 'STUDY_ADOPT_FINGERPRINT_MISMATCH (recrie o banco local): study._erase_refusal(uuid)';
   END IF;
-  IF v_case = 'B' AND v_last >= '202610120029' AND md5(coalesce((SELECT p.prosrc FROM pg_proc p WHERE p.oid = to_regprocedure('study._erase_learner(uuid)')), '')) IS DISTINCT FROM (CASE v_last WHEN '202610120029' THEN 'c4be4087a2f154453d24dab01abf1b62' END) THEN
+  IF v_case = 'B' AND v_last >= '202610120029' AND md5(coalesce((SELECT p.prosrc FROM pg_proc p WHERE p.oid = to_regprocedure('study._erase_learner(uuid)')), '')) IS DISTINCT FROM (CASE v_last WHEN '202610120029' THEN 'c4be4087a2f154453d24dab01abf1b62' WHEN '202610120030' THEN 'c4be4087a2f154453d24dab01abf1b62' WHEN '202610120031' THEN 'c4be4087a2f154453d24dab01abf1b62' END) THEN
     RAISE EXCEPTION 'STUDY_ADOPT_FINGERPRINT_MISMATCH (recrie o banco local): study._erase_learner(uuid)';
   END IF;
-  IF v_case = 'B' AND v_last >= '202610120029' AND md5(coalesce((SELECT p.prosrc FROM pg_proc p WHERE p.oid = to_regprocedure('study.apagar_dados_da_conta(uuid)')), '')) IS DISTINCT FROM (CASE v_last WHEN '202610120029' THEN '124fecb8b4ac7d8e670832303c98f209' END) THEN
+  IF v_case = 'B' AND v_last >= '202610120029' AND md5(coalesce((SELECT p.prosrc FROM pg_proc p WHERE p.oid = to_regprocedure('study.apagar_dados_da_conta(uuid)')), '')) IS DISTINCT FROM (CASE v_last WHEN '202610120029' THEN '124fecb8b4ac7d8e670832303c98f209' WHEN '202610120030' THEN '124fecb8b4ac7d8e670832303c98f209' WHEN '202610120031' THEN '124fecb8b4ac7d8e670832303c98f209' END) THEN
     RAISE EXCEPTION 'STUDY_ADOPT_FINGERPRINT_MISMATCH (recrie o banco local): study.apagar_dados_da_conta(uuid)';
   END IF;
-  IF v_case = 'B' AND v_last >= '202610120029' AND md5(coalesce((SELECT p.prosrc FROM pg_proc p WHERE p.oid = to_regprocedure('study.apagar_lote_de_estudo(uuid,integer,integer)')), '')) IS DISTINCT FROM (CASE v_last WHEN '202610120029' THEN '5fc96ec98d5cc41502998a6d6f1c5bf3' END) THEN
+  IF v_case = 'B' AND v_last >= '202610120029' AND md5(coalesce((SELECT p.prosrc FROM pg_proc p WHERE p.oid = to_regprocedure('study.apagar_lote_de_estudo(uuid,integer,integer)')), '')) IS DISTINCT FROM (CASE v_last WHEN '202610120029' THEN '5fc96ec98d5cc41502998a6d6f1c5bf3' WHEN '202610120030' THEN '5fc96ec98d5cc41502998a6d6f1c5bf3' WHEN '202610120031' THEN '5fc96ec98d5cc41502998a6d6f1c5bf3' END) THEN
     RAISE EXCEPTION 'STUDY_ADOPT_FINGERPRINT_MISMATCH (recrie o banco local): study.apagar_lote_de_estudo(uuid,integer,integer)';
   END IF;
-  IF v_case = 'B' AND v_last >= '202610120029' AND md5(coalesce((SELECT p.prosrc FROM pg_proc p WHERE p.oid = to_regprocedure('study._content_revision_sealed()')), '')) IS DISTINCT FROM (CASE v_last WHEN '202610120029' THEN 'ff97f548651bee9fdbec36517392759d' END) THEN
+  IF v_case = 'B' AND v_last >= '202610120029' AND md5(coalesce((SELECT p.prosrc FROM pg_proc p WHERE p.oid = to_regprocedure('study._content_revision_sealed()')), '')) IS DISTINCT FROM (CASE v_last WHEN '202610120029' THEN 'ff97f548651bee9fdbec36517392759d' WHEN '202610120030' THEN 'ff97f548651bee9fdbec36517392759d' WHEN '202610120031' THEN 'ff97f548651bee9fdbec36517392759d' END) THEN
     RAISE EXCEPTION 'STUDY_ADOPT_FINGERPRINT_MISMATCH (recrie o banco local): study._content_revision_sealed()';
   END IF;
-  IF v_case = 'B' AND v_last >= '202610120029' AND md5(coalesce((SELECT p.prosrc FROM pg_proc p WHERE p.oid = to_regprocedure('study.transferir_autoria_editorial(uuid,uuid)')), '')) IS DISTINCT FROM (CASE v_last WHEN '202610120029' THEN '0d83404004fec054b2529e3220b9a774' END) THEN
+  IF v_case = 'B' AND v_last >= '202610120029' AND md5(coalesce((SELECT p.prosrc FROM pg_proc p WHERE p.oid = to_regprocedure('study.transferir_autoria_editorial(uuid,uuid)')), '')) IS DISTINCT FROM (CASE v_last WHEN '202610120029' THEN '0d83404004fec054b2529e3220b9a774' WHEN '202610120030' THEN '0d83404004fec054b2529e3220b9a774' WHEN '202610120031' THEN '0d83404004fec054b2529e3220b9a774' END) THEN
     RAISE EXCEPTION 'STUDY_ADOPT_FINGERPRINT_MISMATCH (recrie o banco local): study.transferir_autoria_editorial(uuid,uuid)';
+  END IF;
+  IF v_case = 'B' AND v_last >= '202610120030' AND md5(coalesce((SELECT p.prosrc FROM pg_proc p WHERE p.oid = to_regprocedure('study.learning_payload_hash(uuid)')), '')) IS DISTINCT FROM (CASE v_last WHEN '202610120030' THEN 'cc2db55b88dcfc7753971f5479245dbd' WHEN '202610120031' THEN 'cc2db55b88dcfc7753971f5479245dbd' END) THEN
+    RAISE EXCEPTION 'STUDY_ADOPT_FINGERPRINT_MISMATCH (recrie o banco local): study.learning_payload_hash(uuid)';
+  END IF;
+  IF v_case = 'B' AND v_last >= '202610120030' AND md5(coalesce((SELECT p.prosrc FROM pg_proc p WHERE p.oid = to_regprocedure('study.record_correct_solution_validation(uuid,uuid,uuid,text,text,text)')), '')) IS DISTINCT FROM (CASE v_last WHEN '202610120030' THEN '2618db87e84027124842a0a41c632c63' WHEN '202610120031' THEN '2618db87e84027124842a0a41c632c63' END) THEN
+    RAISE EXCEPTION 'STUDY_ADOPT_FINGERPRINT_MISMATCH (recrie o banco local): study.record_correct_solution_validation(uuid,uuid,uuid,text,text,text)';
+  END IF;
+  IF v_case = 'B' AND v_last >= '202610120030' AND md5(coalesce((SELECT p.prosrc FROM pg_proc p WHERE p.oid = to_regprocedure('study.seal_correct_solution_release(uuid,uuid,text,jsonb)')), '')) IS DISTINCT FROM (CASE v_last WHEN '202610120030' THEN '8ba2f2f6aea0328ebff90f09bdb98c0f' WHEN '202610120031' THEN '8ba2f2f6aea0328ebff90f09bdb98c0f' END) THEN
+    RAISE EXCEPTION 'STUDY_ADOPT_FINGERPRINT_MISMATCH (recrie o banco local): study.seal_correct_solution_release(uuid,uuid,text,jsonb)';
   END IF;
   PERFORM study_ops.verify_chain(CASE WHEN v_case = 'A' THEN 'pre_hardening' ELSE 'full' END);
   IF v_case = 'A' THEN
     INSERT INTO study_ops.migration_ledger(version, source_sha256) SELECT * FROM (VALUES ('202610120001','efc4fc8818be30a5708b861a877dd8a11ddc292bf820a1069e129d9f0b673ed6'),('202610120002','e5e9528900356608eef1257198564e9fef5adafbc753c1fcbe926de0906ec257'),('202610120003','11832f9340fe991be216d4050a7feb684edac9180f10c5b2f434a3e364f82b9f'),('202610120004','437783f2a960e0a7fbdec0c68da20e0dba2cf203b130b7a1f1b9384f3c768c1c'),('202610120005','9b21ab1580f5238c4d52cd95d14bf0c21306073eae296066f364a132d532b98f'),('202610120006','905cb0ee370e1566143f74381fcfbed222d3c218136b4c8fbed3c3781e12554e'),('202610120007','ec3c40adbd9242817d559e56affd5515a3db2670bf6c6e8a137f94441424dd15'),('202610120008','4c2ec89fc444da13c3309cc6e04f517e5b25057e0b0d7b155998248833900dfc'),('202610120009','5b006009269b8108ce3e57618116a36520e6cccd0e4200b29a33749002a51f23'),('202610120010','7077fad65eae76554ce8aa1c9bc8013b477ec1afbb9cadabcc01b52999b6f50c'),('202610120011','97c22231ee5b32453c8b4fdff91a6ce48336bd296231ef66b6ccd511941c5664'),('202610120012','3072b8a1b3eda31d60f57f586c6c141199d8526da82655214648f3ec5f37e2c4'),('202610120013','230367ed1b0a9abbbd8df09691cf6f14134dfae5b47b98a82b32daad3ff12b45'),('202610120014','fca5c84a64033d8734e909dfad28a39432e62a5f5df171960dc25a387023167b'),('202610120015','aeda265a597c4afdb55997fba242e62d4de25b92bc64d72833f7df05cf2130c2'),('202610120016','af0a58cf2f1ddc9f204e95941d020750c0348649a7e293e8d232fb526ad206ff'),('202610120017','e8723bb134af4cadc9ec2f5e146d7714d88371366e861799528b69fbaae15036'),('202610120018','913bb7399f95e4aa83b0611691c84444bd0189c24ac6d7348d5293059778a845')) v(version, sha);
   ELSE
-    INSERT INTO study_ops.migration_ledger(version, source_sha256) SELECT * FROM (VALUES ('202610120001','efc4fc8818be30a5708b861a877dd8a11ddc292bf820a1069e129d9f0b673ed6'),('202610120002','e5e9528900356608eef1257198564e9fef5adafbc753c1fcbe926de0906ec257'),('202610120003','11832f9340fe991be216d4050a7feb684edac9180f10c5b2f434a3e364f82b9f'),('202610120004','437783f2a960e0a7fbdec0c68da20e0dba2cf203b130b7a1f1b9384f3c768c1c'),('202610120005','9b21ab1580f5238c4d52cd95d14bf0c21306073eae296066f364a132d532b98f'),('202610120006','905cb0ee370e1566143f74381fcfbed222d3c218136b4c8fbed3c3781e12554e'),('202610120007','ec3c40adbd9242817d559e56affd5515a3db2670bf6c6e8a137f94441424dd15'),('202610120008','4c2ec89fc444da13c3309cc6e04f517e5b25057e0b0d7b155998248833900dfc'),('202610120009','5b006009269b8108ce3e57618116a36520e6cccd0e4200b29a33749002a51f23'),('202610120010','7077fad65eae76554ce8aa1c9bc8013b477ec1afbb9cadabcc01b52999b6f50c'),('202610120011','97c22231ee5b32453c8b4fdff91a6ce48336bd296231ef66b6ccd511941c5664'),('202610120012','3072b8a1b3eda31d60f57f586c6c141199d8526da82655214648f3ec5f37e2c4'),('202610120013','230367ed1b0a9abbbd8df09691cf6f14134dfae5b47b98a82b32daad3ff12b45'),('202610120014','fca5c84a64033d8734e909dfad28a39432e62a5f5df171960dc25a387023167b'),('202610120015','aeda265a597c4afdb55997fba242e62d4de25b92bc64d72833f7df05cf2130c2'),('202610120016','af0a58cf2f1ddc9f204e95941d020750c0348649a7e293e8d232fb526ad206ff'),('202610120017','e8723bb134af4cadc9ec2f5e146d7714d88371366e861799528b69fbaae15036'),('202610120018','913bb7399f95e4aa83b0611691c84444bd0189c24ac6d7348d5293059778a845'),('202610120019','e5fab0d242a74318491e5d757baa7732facfc16801d9870e093286a53995e057'),('202610120020','d719096cd652cd2574e150fa7585562f633e31ce463c37c5ead08584e774d49d'),('202610120021','75b0ab0e77b7e19661060d5a7dd045add44805d09b68190d9dd89da217f77987'),('202610120024','84efea63cf6015567b5ee050360839ab6ba41679685b86bf93cba300afc66f17'),('202610120025','f34c6529af20e21bcac859ffee0b537fe6effaaad478e85048feccd9122d66c0'),('202610120026','ceb9d6ceec03f12a9b64d8e9d83252c8c96cb2347b65984c8bc37ebcdfbf7e8d'),('202610120027','2d8c69e1d78011a295eacb5d8610ab8910c02d3463e6c9521cbcedf2402f7fd9'),('202610120028','6967ccfc68bbc593e24bf18d15a7f0d05519ac5ab8aafafac9ba5ba39b2c29cf'),('202610120029','37087fe092f67d9756b4e0199253ad6ecc1cd336c7aa7961feaae114aa513bf2')) v(version, sha) WHERE v.version <= v_last;
+    INSERT INTO study_ops.migration_ledger(version, source_sha256) SELECT * FROM (VALUES ('202610120001','efc4fc8818be30a5708b861a877dd8a11ddc292bf820a1069e129d9f0b673ed6'),('202610120002','e5e9528900356608eef1257198564e9fef5adafbc753c1fcbe926de0906ec257'),('202610120003','11832f9340fe991be216d4050a7feb684edac9180f10c5b2f434a3e364f82b9f'),('202610120004','437783f2a960e0a7fbdec0c68da20e0dba2cf203b130b7a1f1b9384f3c768c1c'),('202610120005','9b21ab1580f5238c4d52cd95d14bf0c21306073eae296066f364a132d532b98f'),('202610120006','905cb0ee370e1566143f74381fcfbed222d3c218136b4c8fbed3c3781e12554e'),('202610120007','ec3c40adbd9242817d559e56affd5515a3db2670bf6c6e8a137f94441424dd15'),('202610120008','4c2ec89fc444da13c3309cc6e04f517e5b25057e0b0d7b155998248833900dfc'),('202610120009','5b006009269b8108ce3e57618116a36520e6cccd0e4200b29a33749002a51f23'),('202610120010','7077fad65eae76554ce8aa1c9bc8013b477ec1afbb9cadabcc01b52999b6f50c'),('202610120011','97c22231ee5b32453c8b4fdff91a6ce48336bd296231ef66b6ccd511941c5664'),('202610120012','3072b8a1b3eda31d60f57f586c6c141199d8526da82655214648f3ec5f37e2c4'),('202610120013','230367ed1b0a9abbbd8df09691cf6f14134dfae5b47b98a82b32daad3ff12b45'),('202610120014','fca5c84a64033d8734e909dfad28a39432e62a5f5df171960dc25a387023167b'),('202610120015','aeda265a597c4afdb55997fba242e62d4de25b92bc64d72833f7df05cf2130c2'),('202610120016','af0a58cf2f1ddc9f204e95941d020750c0348649a7e293e8d232fb526ad206ff'),('202610120017','e8723bb134af4cadc9ec2f5e146d7714d88371366e861799528b69fbaae15036'),('202610120018','913bb7399f95e4aa83b0611691c84444bd0189c24ac6d7348d5293059778a845'),('202610120019','e5fab0d242a74318491e5d757baa7732facfc16801d9870e093286a53995e057'),('202610120020','d719096cd652cd2574e150fa7585562f633e31ce463c37c5ead08584e774d49d'),('202610120021','75b0ab0e77b7e19661060d5a7dd045add44805d09b68190d9dd89da217f77987'),('202610120024','84efea63cf6015567b5ee050360839ab6ba41679685b86bf93cba300afc66f17'),('202610120025','f34c6529af20e21bcac859ffee0b537fe6effaaad478e85048feccd9122d66c0'),('202610120026','ceb9d6ceec03f12a9b64d8e9d83252c8c96cb2347b65984c8bc37ebcdfbf7e8d'),('202610120027','2d8c69e1d78011a295eacb5d8610ab8910c02d3463e6c9521cbcedf2402f7fd9'),('202610120028','6967ccfc68bbc593e24bf18d15a7f0d05519ac5ab8aafafac9ba5ba39b2c29cf'),('202610120029','37087fe092f67d9756b4e0199253ad6ecc1cd336c7aa7961feaae114aa513bf2'),('202610120030','6937f2e43ac30143b67a6b3be8655ed1f59a7a3f41f3a33f8f1c1e34673ae8f7'),('202610120031','35c539b8859ec28c80e474631c2280762f6903006b91e54aaaa3aecfd7ad6f66')) v(version, sha) WHERE v.version <= v_last;
   END IF;
   RAISE NOTICE 'study_chain: adopted case % through %', v_case, v_last;
 END
@@ -346,7 +369,7 @@ COMMIT;
 \if :is_ledgered
 \echo 'study_chain: ledgered mode'
 DO $ledgered$
-DECLARE have text[]; want text[] := ARRAY['202610120001','202610120002','202610120003','202610120004','202610120005','202610120006','202610120007','202610120008','202610120009','202610120010','202610120011','202610120012','202610120013','202610120014','202610120015','202610120016','202610120017','202610120018','202610120019','202610120020','202610120021','202610120024','202610120025','202610120026','202610120027','202610120028','202610120029']::text[];
+DECLARE have text[]; want text[] := ARRAY['202610120001','202610120002','202610120003','202610120004','202610120005','202610120006','202610120007','202610120008','202610120009','202610120010','202610120011','202610120012','202610120013','202610120014','202610120015','202610120016','202610120017','202610120018','202610120019','202610120020','202610120021','202610120024','202610120025','202610120026','202610120027','202610120028','202610120029','202610120030','202610120031']::text[];
 BEGIN
   SELECT coalesce(array_agg(version ORDER BY version), '{}') INTO have FROM study_ops.migration_ledger;
   IF cardinality(have) = 0 THEN RAISE EXCEPTION 'STUDY_LEDGER_EMPTY'; END IF;
@@ -3956,12 +3979,228 @@ INSERT INTO supabase_migrations.schema_migrations(version, name, statements) VAL
 \endif
 COMMIT;
 \endif
+-- ---- 202610120030_study_correct_solution_revisions (sha256 6937f2e43ac30143b67a6b3be8655ed1f59a7a3f41f3a33f8f1c1e34673ae8f7) ----
+SELECT study_ops.migration_pending('202610120030','6937f2e43ac30143b67a6b3be8655ed1f59a7a3f41f3a33f8f1c1e34673ae8f7','202610120029') AS pending \gset
+\if :pending
+\echo 'study_chain: applying 202610120030_study_correct_solution_revisions'
+BEGIN;
+SET LOCAL lock_timeout = '3s'; SET LOCAL statement_timeout = '120s'; SET LOCAL idle_in_transaction_session_timeout = '60s';
+SELECT study_ops.claim_migration('202610120030','6937f2e43ac30143b67a6b3be8655ed1f59a7a3f41f3a33f8f1c1e34673ae8f7','202610120029') AS claimed \gset
+-- Correct-answer explanations only. Immutable history and learning evidence are preserved.
+CREATE TABLE study.correct_solution_revisions(
+ revision_id uuid PRIMARY KEY REFERENCES study.content_revisions(id),
+ previous_revision_id uuid NOT NULL REFERENCES study.content_revisions(id),
+ base_release_id uuid NOT NULL REFERENCES study.curriculum_releases(id),
+ report_sha256 text NOT NULL REFERENCES study.university_review_artifacts(sha256),
+ bank_sha256 text NOT NULL REFERENCES study.university_review_artifacts(sha256),
+ quality_sha256 text NOT NULL REFERENCES study.university_review_artifacts(sha256),
+ original_payload_hash text NOT NULL CHECK(original_payload_hash ~ '^[a-f0-9]{64}$'),
+ validation_receipt_id uuid NOT NULL REFERENCES study.validation_receipts(id));
+CREATE TABLE study.correct_solution_publications(
+ release_id uuid PRIMARY KEY REFERENCES study.curriculum_releases(id),
+ base_release_id uuid NOT NULL REFERENCES study.curriculum_releases(id),
+ base_release_hash text NOT NULL,release_hash text NOT NULL,
+ bundle_sha256 text NOT NULL CHECK(bundle_sha256 ~ '^[a-f0-9]{64}$'),
+ provenance jsonb NOT NULL,created_at timestamptz NOT NULL DEFAULT now());
+ALTER TABLE study.correct_solution_revisions ENABLE ROW LEVEL SECURITY;
+ALTER TABLE study.correct_solution_publications ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON study.correct_solution_revisions,study.correct_solution_publications FROM PUBLIC,anon,authenticated,service_role,study_learner;
+CREATE TRIGGER correct_solution_revisions_immutable BEFORE UPDATE OR DELETE ON study.correct_solution_revisions FOR EACH ROW EXECUTE FUNCTION study._deny_mutation();
+CREATE TRIGGER correct_solution_publications_immutable BEFORE UPDATE OR DELETE ON study.correct_solution_publications FOR EACH ROW EXECUTE FUNCTION study._deny_mutation();
+-- Keep the existing course and unit gates exactly as implemented; extend their result.
+ALTER FUNCTION study.university_release_is_reviewed(uuid) RENAME TO _university_release_is_reviewed_pre_steps;
+REVOKE ALL ON FUNCTION study._university_release_is_reviewed_pre_steps(uuid) FROM PUBLIC,anon,authenticated,service_role,study_learner;
+CREATE FUNCTION study.university_release_is_reviewed(p_release uuid) RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path='' AS $$
+ SELECT study._university_release_is_reviewed_pre_steps(p_release) OR EXISTS(
+ SELECT 1 FROM study.correct_solution_publications p
+ WHERE p.release_id=p_release AND p.release_hash=study.university_release_hash(p.release_id)
+ AND p.base_release_hash=study.university_release_hash(p.base_release_id)
+ AND study._university_release_is_reviewed_pre_steps(p.base_release_id))
+$$;
+REVOKE ALL ON FUNCTION study.university_release_is_reviewed(uuid) FROM PUBLIC,anon,authenticated,service_role;
+GRANT EXECUTE ON FUNCTION study.university_release_is_reviewed(uuid) TO study_learner;
+-- This returns the original FULL payload hash, never a broad hash excluding feedback.
+-- Only sealed explanation-only revisions can reuse the original learning evidence.
+CREATE FUNCTION study.learning_payload_hash(p_revision uuid) RETURNS text LANGUAGE sql STABLE SECURITY DEFINER SET search_path='' AS $$
+ SELECT coalesce((SELECT e.original_payload_hash FROM study.correct_solution_revisions e
+ JOIN study.correct_solution_publications p ON p.base_release_id=e.base_release_id
+ JOIN study.editorial_publication_modes m ON m.revision_id=e.revision_id AND m.university_release_id=p.release_id
+ WHERE e.revision_id=r.id),r.payload_hash)
+ FROM study.content_revisions r WHERE r.id=p_revision AND r.status='published'
+$$;
+REVOKE ALL ON FUNCTION study.learning_payload_hash(uuid) FROM PUBLIC,anon,authenticated,service_role;
+GRANT EXECUTE ON FUNCTION study.learning_payload_hash(uuid) TO study_learner;
+
+CREATE FUNCTION study.record_correct_solution_validation(p_revision uuid,p_previous uuid,p_base uuid,p_report text,p_bank text,p_quality text) RETURNS uuid
+LANGUAGE plpgsql SECURITY DEFINER SET search_path='' AS $$
+DECLARE c study.content_revisions%ROWTYPE;o study.content_revisions%ROWTYPE;r jsonb;i jsonb;packet jsonb;entry jsonb;bank jsonb;q jsonb;quality jsonb;f jsonb;receipt uuid;
+BEGIN
+ IF session_user<>'postgres' THEN RAISE EXCEPTION 'SOLUTION_MAINTAINER_REQUIRED';END IF;
+ SELECT * INTO STRICT c FROM study.content_revisions WHERE id=p_revision FOR UPDATE;
+ SELECT * INTO STRICT o FROM study.content_revisions WHERE id=p_previous;
+ IF c.status<>'draft' OR o.status<>'published' OR c.kind<>'question' OR c.item_id<>o.item_id OR c.family_id IS DISTINCT FROM o.family_id
+ OR c.revision_no<>(SELECT max(revision_no) FROM study.content_revisions WHERE item_id=o.item_id AND id<>c.id)+1
+ OR c.payload-'explanation' IS DISTINCT FROM o.payload-'explanation' OR jsonb_typeof(c.payload->'explanation') IS DISTINCT FROM 'string'
+ OR c.payload->>'explanation'=o.payload->>'explanation'
+ OR NOT EXISTS(SELECT 1 FROM study.resolve_adoptions(p_base) a WHERE a.item_id=o.item_id AND a.revision_id=o.id)
+ OR NOT EXISTS(SELECT 1 FROM study.editorial_item_owners WHERE item_id=c.item_id AND subject_id='44815c19-4568-5fee-93fb-29c85b9129d7')
+ THEN RAISE EXCEPTION 'CORRECT_SOLUTION_ONLY_REQUIRED';END IF;
+ IF (SELECT coalesce(jsonb_agg(to_jsonb(x)-'content_revision_id' ORDER BY x.topic_revision_id,x.role),'[]'::jsonb) FROM study.content_alignments x WHERE x.content_revision_id=c.id)
+ IS DISTINCT FROM (SELECT coalesce(jsonb_agg(to_jsonb(x)-'content_revision_id' ORDER BY x.topic_revision_id,x.role),'[]'::jsonb) FROM study.content_alignments x WHERE x.content_revision_id=o.id)
+ OR (SELECT coalesce(jsonb_agg(to_jsonb(x)-'content_revision_id' ORDER BY x.source_revision_id),'[]'::jsonb) FROM study.content_sources x WHERE x.content_revision_id=c.id)
+ IS DISTINCT FROM (SELECT coalesce(jsonb_agg(to_jsonb(x)-'content_revision_id' ORDER BY x.source_revision_id),'[]'::jsonb) FROM study.content_sources x WHERE x.content_revision_id=o.id)
+ THEN RAISE EXCEPTION 'SOLUTION_DEPENDENCIES_CHANGED';END IF;
+ SELECT body::jsonb INTO STRICT r FROM study.university_review_artifacts WHERE sha256=p_report;
+ SELECT body::jsonb INTO STRICT packet FROM study.university_review_artifacts WHERE sha256=r->>'packet_sha256';
+ SELECT value INTO STRICT i FROM jsonb_array_elements(r->'items') WHERE value->>'revision_id'=c.id::text;
+ SELECT value INTO STRICT entry FROM jsonb_array_elements(packet->'content') WHERE value->>'revision_id'=c.id::text;
+ IF r->>'profile' IS DISTINCT FROM 'universidade-matematica-v1' OR r->>'stage' IS DISTINCT FROM 'correct-explanation-production-mapping-review'
+ OR r->'unresolved' IS DISTINCT FROM '[]'::jsonb OR jsonb_array_length(r->'items') IS DISTINCT FROM 30
+ OR jsonb_array_length(packet->'content') IS DISTINCT FROM 30
+ OR (SELECT count(DISTINCT x->>'revision_id') FROM jsonb_array_elements(packet->'content') x)<>30
+ OR (SELECT count(DISTINCT x->>'revision_id') FROM jsonb_array_elements(r->'items') x)<>30
+ OR i->>'decision' IS DISTINCT FROM 'pass' OR i->>'mapping_ok' IS DISTINCT FROM 'true' OR i->>'explanation_ok' IS DISTINCT FROM 'true' OR i->'issues' IS DISTINCT FROM '[]'::jsonb
+ OR i->>'review_hash' IS DISTINCT FROM study.content_review_hash(c.id) OR entry->>'review_hash' IS DISTINCT FROM study.content_review_hash(c.id)
+ OR study.hash_json(entry->'review_doc') IS DISTINCT FROM study.content_review_hash(c.id)
+ OR entry->>'previous_revision_id' IS DISTINCT FROM o.id::text
+ OR packet->>'base_release_id' IS DISTINCT FROM p_base::text
+ OR packet->'mapping'->>'subject_id' IS DISTINCT FROM '44815c19-4568-5fee-93fb-29c85b9129d7'
+ THEN RAISE EXCEPTION 'SOLUTION_MAPPING_REVIEW_MISMATCH';END IF;
+ SELECT body::jsonb INTO STRICT bank FROM study.university_review_artifacts WHERE sha256=p_bank;
+ SELECT body::jsonb INTO STRICT quality FROM study.university_review_artifacts WHERE sha256=p_quality;
+ SELECT value INTO STRICT q FROM jsonb_array_elements(bank->'questions') WHERE value->>'revision_id'=c.id::text;
+ SELECT value INTO STRICT f FROM jsonb_array_elements(quality->'questions') WHERE value->>'revision_id'=c.id::text;
+ IF quality->>'schema' IS DISTINCT FROM 'calculo-correct-steps-quality-v1' OR quality->>'bank_sha256' IS DISTINCT FROM p_bank
+ OR quality->'unresolved' IS DISTINCT FROM '[]'::jsonb OR jsonb_array_length(bank->'questions') IS DISTINCT FROM 30 OR jsonb_array_length(quality->'questions') IS DISTINCT FROM 30
+ OR coalesce(length(trim(quality->>'reviewer')),0)=0 OR quality->>'reviewer' IS NOT DISTINCT FROM bank->>'author'
+ OR (SELECT count(DISTINCT x->>'revision_id') FROM jsonb_array_elements(quality->'questions') x)<>30
+ OR (SELECT count(DISTINCT x->>'key') FROM jsonb_array_elements(quality->'questions') x)<>30
+ OR (SELECT count(DISTINCT x->>'revision_id') FROM jsonb_array_elements(bank->'questions') x)<>30
+ OR (SELECT count(DISTINCT x->>'key') FROM jsonb_array_elements(bank->'questions') x)<>30
+ OR q->'payload' IS DISTINCT FROM c.payload OR q->>'previous_revision_id' IS DISTINCT FROM o.id::text OR q->>'item_id' IS DISTINCT FROM c.item_id::text
+ OR f->>'independent_answer' IS DISTINCT FROM c.payload->>'correct_option_id'
+ OR f->'checks' IS DISTINCT FROM '{"mathematics":"pass","conditions":"pass","transitions":"pass","concept":"pass","pedagogy":"pass","tex":"pass"}'::jsonb
+ OR f->>'full_manual_review' IS DISTINCT FROM 'true' OR f->>'key' IS DISTINCT FROM q->>'key' OR f->>'decision' IS DISTINCT FROM 'pass' OR f->>'explanation_ok' IS DISTINCT FROM 'true' OR f->'issues' IS DISTINCT FROM '[]'::jsonb
+ OR f->>'explanation_sha256' IS DISTINCT FROM pg_catalog.encode(pg_catalog.sha256(pg_catalog.convert_to(c.payload->>'explanation','UTF8')),'hex')
+ THEN RAISE EXCEPTION 'SOLUTION_QUALITY_REVIEW_MISMATCH';END IF;
+ PERFORM study.validate_content(c.id);
+ INSERT INTO study.validation_receipts(content_revision_id,dependency_hash,validation_mode,structural_status,semantic_status,policy_version,results,validator)
+ VALUES(c.id,study.hash_json(study.content_manifest(c.id)),'university_review','passed','not_run','universidade-correct-steps-v1',jsonb_build_object('review_hash',study.content_review_hash(c.id),'report_sha256',p_report,'bank_sha256',p_bank,'quality_sha256',p_quality,'previous_revision_id',o.id,'note','Independent correct-solution-only review; wrong alternatives unchanged'),'independent-university-review') RETURNING id INTO receipt;
+ INSERT INTO study.university_review_items VALUES(c.id,study.content_review_hash(c.id),p_report,p_bank,p_quality,NULL,'question',receipt);
+ INSERT INTO study.correct_solution_revisions VALUES(c.id,o.id,p_base,p_report,p_bank,p_quality,o.payload_hash,receipt);
+ RETURN receipt;
+END $$;
+
+CREATE FUNCTION study.seal_correct_solution_release(p_release uuid,p_base uuid,p_bundle text,p_provenance jsonb) RETURNS text LANGUAGE plpgsql SECURITY DEFINER SET search_path='' AS $$
+DECLARE rel study.curriculum_releases%ROWTYPE;item record;packet jsonb;report jsonb;entry jsonb;h text;
+BEGIN
+ IF session_user<>'postgres' THEN RAISE EXCEPTION 'SOLUTION_MAINTAINER_REQUIRED';END IF;
+ PERFORM 1 FROM study.catalog_clock WHERE singleton FOR UPDATE;
+ SELECT * INTO STRICT rel FROM study.curriculum_releases WHERE id=p_release;
+ IF rel.subject_id<>'44815c19-4568-5fee-93fb-29c85b9129d7' OR rel.status<>'published'
+ OR p_base<>'e2118501-0e6e-5f98-9954-4181e812170f' OR NOT study._university_release_is_reviewed_pre_steps(p_base)
+ OR rel.revision_no<>(SELECT revision_no+1 FROM study.curriculum_releases WHERE id=p_base)
+ OR NOT EXISTS(SELECT 1 FROM study.subject_heads WHERE subject_id=rel.subject_id AND release_id=p_base)
+ THEN RAISE EXCEPTION 'SOLUTION_EXPECTED_HEAD_REQUIRED';END IF;
+ IF (SELECT coalesce(jsonb_agg(to_jsonb(x)-'release_id' ORDER BY x.id),'[]'::jsonb) FROM study.curriculum_nodes x WHERE release_id=p_release)
+ IS DISTINCT FROM (SELECT coalesce(jsonb_agg(to_jsonb(x)-'release_id' ORDER BY x.id),'[]'::jsonb) FROM study.curriculum_nodes x WHERE release_id=p_base)
+ OR (SELECT coalesce(jsonb_agg(to_jsonb(x)-'release_id' ORDER BY x.node_id,x.required_node_id),'[]'::jsonb) FROM study.curriculum_prerequisites x WHERE release_id=p_release)
+ IS DISTINCT FROM (SELECT coalesce(jsonb_agg(to_jsonb(x)-'release_id' ORDER BY x.node_id,x.required_node_id),'[]'::jsonb) FROM study.curriculum_prerequisites x WHERE release_id=p_base)
+ THEN RAISE EXCEPTION 'SOLUTION_CURRICULUM_CHANGED';END IF;
+ IF (SELECT count(*) FROM study.resolve_adoptions(p_release))<>1054
+ OR (SELECT count(*) FROM study.resolve_adoptions(p_base))<>1054
+ OR EXISTS(SELECT 1 FROM study.resolve_adoptions(p_release) a FULL JOIN study.resolve_adoptions(p_base) b USING(item_id)
+ WHERE a.item_id IS NULL OR b.item_id IS NULL OR a.placements IS DISTINCT FROM b.placements)
+ THEN RAISE EXCEPTION 'SOLUTION_ADOPTION_SET_CHANGED';END IF;
+ FOR item IN SELECT a.item_id,a.revision_id,a.placements,b.revision_id old_revision_id,r.kind,e.previous_revision_id,e.base_release_id,e.report_sha256,e.validation_receipt_id,m.university_release_id,m.validation_receipt_id publication_receipt
+ FROM study.resolve_adoptions(p_release) a JOIN study.resolve_adoptions(p_base) b USING(item_id)
+ JOIN study.content_revisions r ON r.id=a.revision_id LEFT JOIN study.correct_solution_revisions e ON e.revision_id=a.revision_id
+ LEFT JOIN study.editorial_publication_modes m ON m.revision_id=a.revision_id LOOP
+  IF item.kind='theory' THEN
+   IF item.revision_id<>item.old_revision_id THEN RAISE EXCEPTION 'SOLUTION_THEORY_CHANGED';END IF;
+  ELSE
+   IF item.base_release_id IS DISTINCT FROM p_base OR item.previous_revision_id IS DISTINCT FROM item.old_revision_id
+   OR item.university_release_id IS DISTINCT FROM p_release OR item.publication_receipt IS DISTINCT FROM item.validation_receipt_id
+   THEN RAISE EXCEPTION 'SOLUTION_UNREVIEWED_ADOPTION';END IF;
+   SELECT body::jsonb INTO STRICT report FROM study.university_review_artifacts WHERE sha256=item.report_sha256;
+   SELECT body::jsonb INTO STRICT packet FROM study.university_review_artifacts WHERE sha256=report->>'packet_sha256';
+   SELECT value INTO STRICT entry FROM jsonb_array_elements(packet->'content') WHERE value->>'revision_id'=item.revision_id::text;
+   IF packet->'mapping' IS DISTINCT FROM study.university_mapping_manifest(p_release)
+   OR packet->'subject_context' IS DISTINCT FROM (SELECT context FROM study.subjects WHERE id=rel.subject_id)
+   OR (SELECT jsonb_agg(p ORDER BY p->>'node_id',p->>'purpose') FROM jsonb_array_elements(entry->'placements') p) IS DISTINCT FROM item.placements
+   THEN RAISE EXCEPTION 'SOLUTION_REVIEW_MAPPING_CHANGED';END IF;
+  END IF;
+ END LOOP;
+ IF (SELECT count(*) FROM study.resolve_adoptions(p_release) a JOIN study.content_revisions r ON r.id=a.revision_id WHERE r.kind='question')<>1020
+ THEN RAISE EXCEPTION 'SOLUTION_QUESTION_COUNT';END IF;
+ PERFORM study.finalize_adoption_release(p_release);
+ h:=study.university_release_hash(p_release);
+ INSERT INTO study.correct_solution_publications VALUES(p_release,p_base,study.university_release_hash(p_base),h,p_bundle,p_provenance,now());RETURN h;
+END $$;
+REVOKE ALL ON FUNCTION study.record_correct_solution_validation(uuid,uuid,uuid,text,text,text),study.seal_correct_solution_release(uuid,uuid,text,jsonb) FROM PUBLIC,anon,authenticated,service_role,study_learner;
+\if :local_mode_given
+INSERT INTO supabase_migrations.schema_migrations(version, name, statements) VALUES ('202610120030','study_correct_solution_revisions',ARRAY['bundle']);
+\endif
+COMMIT;
+\endif
+-- ---- 202610120031_study_batched_release_hash (sha256 35c539b8859ec28c80e474631c2280762f6903006b91e54aaaa3aecfd7ad6f66) ----
+SELECT study_ops.migration_pending('202610120031','35c539b8859ec28c80e474631c2280762f6903006b91e54aaaa3aecfd7ad6f66','202610120030') AS pending \gset
+\if :pending
+\echo 'study_chain: applying 202610120031_study_batched_release_hash'
+BEGIN;
+SET LOCAL lock_timeout = '3s'; SET LOCAL statement_timeout = '120s'; SET LOCAL idle_in_transaction_session_timeout = '60s';
+SELECT study_ops.claim_migration('202610120031','35c539b8859ec28c80e474631c2280762f6903006b91e54aaaa3aecfd7ad6f66','202610120030') AS claimed \gset
+-- Preserve every canonical review document and seal hash while batching dependency reads.
+DO $guard$
+DECLARE x record;
+BEGIN
+ IF session_user<>'postgres' OR current_user<>'postgres' THEN RAISE EXCEPTION 'RELEASE_HASH_BATCH_MAINTAINER_REQUIRED'; END IF;
+ FOR x IN SELECT * FROM (VALUES
+  ('study.university_release_hash(uuid)','b02f9d907c99740b998b334f08dad6ea'),
+  ('study.university_release_hash_with_context(uuid,jsonb)','1b6ce4630eac2340d3db05446da30f17'),
+  ('study.content_review_doc(jsonb,text,uuid,text,text,text,jsonb,jsonb,jsonb)','d2bf04090cc03cf00366645d46e61baf'),
+  ('study.content_review_manifest(uuid)','33fef836b7914a36f8f7f22ba56a1cfb'),
+  ('study.content_review_hash(uuid)','5a85bc6c075239a7c8cca9c66bcd2f27'),
+  ('study.resolve_adoptions(uuid,bigint)','cb145f54d9e5114f3ebea989dc426800'),
+  ('study.university_release_is_reviewed(uuid)','55d2295091f1aa263597e4747e62fb61')
+ ) AS expected(signature,body_md5) LOOP
+  IF (SELECT md5(prosrc) FROM pg_proc WHERE oid=to_regprocedure(x.signature)) IS DISTINCT FROM x.body_md5
+  THEN RAISE EXCEPTION 'RELEASE_HASH_BATCH_UNEXPECTED_BODY: %',x.signature; END IF;
+ END LOOP;
+END $guard$;
+CREATE OR REPLACE FUNCTION study.university_release_hash_with_context(p_release uuid,p_context jsonb) RETURNS text
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path='' AS $$
+WITH adopted AS MATERIALIZED(SELECT * FROM study.resolve_adoptions(p_release)),
+ revisions AS MATERIALIZED(SELECT r.id,r.payload,r.kind,r.family_id,r.author_label,r.generation_metadata,i.origin,i.source_identity FROM study.content_revisions r JOIN study.content_items i ON i.id=r.item_id WHERE r.id IN(SELECT revision_id FROM adopted)),
+ alignment_docs AS MATERIALIZED(SELECT x.content_revision_id,jsonb_agg(jsonb_build_object('topic_revision_id',x.topic_revision_id,'contract_hash',t.contract_hash,'role',x.role,'objective_keys',to_jsonb(x.objective_keys))) doc FROM study.content_alignments x JOIN revisions r ON r.id=x.content_revision_id JOIN study.topic_revisions t ON t.id=x.topic_revision_id GROUP BY x.content_revision_id),
+ source_docs AS MATERIALIZED(SELECT x.content_revision_id,jsonb_agg(jsonb_build_object('source_revision_id',x.source_revision_id,'checksum',s.checksum,'locator',x.locator)) doc FROM study.content_sources x JOIN revisions r ON r.id=x.content_revision_id JOIN study.source_revisions s ON s.id=x.source_revision_id GROUP BY x.content_revision_id),
+ proofs AS MATERIALIZED(SELECT r.id,study.hash_json(study.content_review_doc(r.payload,r.kind,r.family_id,r.origin,r.source_identity,r.author_label,r.generation_metadata,coalesce(a.doc,'[]'::jsonb),coalesce(s.doc,'[]'::jsonb))) review_hash FROM revisions r LEFT JOIN alignment_docs a ON a.content_revision_id=r.id LEFT JOIN source_docs s ON s.content_revision_id=r.id)
+
+ SELECT study.hash_json(jsonb_build_object('subject',jsonb_build_object('id',s.id,'slug',s.slug,'title',s.title,'kind',s.kind,'context',p_context),
+ 'release',jsonb_build_object('id',r.id,'title',r.title,'subject_id',r.subject_id),
+ 'nodes',coalesce((SELECT jsonb_agg(jsonb_build_object('id',n.id,'parent_id',n.parent_id,'title',n.title,'position',n.position,'topic_revision_id',n.topic_revision_id) ORDER BY n.id) FROM study.curriculum_nodes n WHERE n.release_id=r.id),'[]'::jsonb),
+ 'prerequisites',coalesce((SELECT jsonb_agg(jsonb_build_object('node_id',p.node_id,'required_node_id',p.required_node_id,'rationale',p.rationale) ORDER BY p.node_id,p.required_node_id) FROM study.curriculum_prerequisites p WHERE p.release_id=r.id),'[]'::jsonb),
+ 'adoptions',coalesce((SELECT jsonb_agg(jsonb_build_object('item_id',a.item_id,'revision_id',a.revision_id,'placements',a.placements,'review_hash',h.review_hash) ORDER BY a.item_id) FROM adopted a LEFT JOIN proofs h ON h.id=a.revision_id),'[]'::jsonb)))
+ FROM study.curriculum_releases r JOIN study.subjects s ON s.id=r.subject_id WHERE r.id=p_release
+
+$$;
+CREATE OR REPLACE FUNCTION study.university_release_hash(p_release uuid) RETURNS text
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path='' AS $$
+ SELECT study.university_release_hash_with_context(r.id,s.context)
+ FROM study.curriculum_releases r JOIN study.subjects s ON s.id=r.subject_id WHERE r.id=p_release
+$$;
+-- CREATE OR REPLACE preserves the existing postgres owner and revoked runtime ACLs.
+\if :local_mode_given
+INSERT INTO supabase_migrations.schema_migrations(version, name, statements) VALUES ('202610120031','study_batched_release_hash',ARRAY['bundle']);
+\endif
+COMMIT;
+\endif
 DO $complete$
 BEGIN
-  IF (SELECT count(*) FROM study_ops.migration_ledger) <> 27
-     OR (SELECT count(*) FROM study_ops.migration_ledger l JOIN (VALUES ('202610120001','efc4fc8818be30a5708b861a877dd8a11ddc292bf820a1069e129d9f0b673ed6'),('202610120002','e5e9528900356608eef1257198564e9fef5adafbc753c1fcbe926de0906ec257'),('202610120003','11832f9340fe991be216d4050a7feb684edac9180f10c5b2f434a3e364f82b9f'),('202610120004','437783f2a960e0a7fbdec0c68da20e0dba2cf203b130b7a1f1b9384f3c768c1c'),('202610120005','9b21ab1580f5238c4d52cd95d14bf0c21306073eae296066f364a132d532b98f'),('202610120006','905cb0ee370e1566143f74381fcfbed222d3c218136b4c8fbed3c3781e12554e'),('202610120007','ec3c40adbd9242817d559e56affd5515a3db2670bf6c6e8a137f94441424dd15'),('202610120008','4c2ec89fc444da13c3309cc6e04f517e5b25057e0b0d7b155998248833900dfc'),('202610120009','5b006009269b8108ce3e57618116a36520e6cccd0e4200b29a33749002a51f23'),('202610120010','7077fad65eae76554ce8aa1c9bc8013b477ec1afbb9cadabcc01b52999b6f50c'),('202610120011','97c22231ee5b32453c8b4fdff91a6ce48336bd296231ef66b6ccd511941c5664'),('202610120012','3072b8a1b3eda31d60f57f586c6c141199d8526da82655214648f3ec5f37e2c4'),('202610120013','230367ed1b0a9abbbd8df09691cf6f14134dfae5b47b98a82b32daad3ff12b45'),('202610120014','fca5c84a64033d8734e909dfad28a39432e62a5f5df171960dc25a387023167b'),('202610120015','aeda265a597c4afdb55997fba242e62d4de25b92bc64d72833f7df05cf2130c2'),('202610120016','af0a58cf2f1ddc9f204e95941d020750c0348649a7e293e8d232fb526ad206ff'),('202610120017','e8723bb134af4cadc9ec2f5e146d7714d88371366e861799528b69fbaae15036'),('202610120018','913bb7399f95e4aa83b0611691c84444bd0189c24ac6d7348d5293059778a845'),('202610120019','e5fab0d242a74318491e5d757baa7732facfc16801d9870e093286a53995e057'),('202610120020','d719096cd652cd2574e150fa7585562f633e31ce463c37c5ead08584e774d49d'),('202610120021','75b0ab0e77b7e19661060d5a7dd045add44805d09b68190d9dd89da217f77987'),('202610120024','84efea63cf6015567b5ee050360839ab6ba41679685b86bf93cba300afc66f17'),('202610120025','f34c6529af20e21bcac859ffee0b537fe6effaaad478e85048feccd9122d66c0'),('202610120026','ceb9d6ceec03f12a9b64d8e9d83252c8c96cb2347b65984c8bc37ebcdfbf7e8d'),('202610120027','2d8c69e1d78011a295eacb5d8610ab8910c02d3463e6c9521cbcedf2402f7fd9'),('202610120028','6967ccfc68bbc593e24bf18d15a7f0d05519ac5ab8aafafac9ba5ba39b2c29cf'),('202610120029','37087fe092f67d9756b4e0199253ad6ecc1cd336c7aa7961feaae114aa513bf2')) v(version, sha) ON v.version = l.version
-         WHERE l.source_sha256 = v.sha) <> 27 THEN
-    RAISE EXCEPTION 'STUDY_CHAIN_INCOMPLETE (expected 27 ledger rows with the exact source shas)';
+  IF (SELECT count(*) FROM study_ops.migration_ledger) <> 29
+     OR (SELECT count(*) FROM study_ops.migration_ledger l JOIN (VALUES ('202610120001','efc4fc8818be30a5708b861a877dd8a11ddc292bf820a1069e129d9f0b673ed6'),('202610120002','e5e9528900356608eef1257198564e9fef5adafbc753c1fcbe926de0906ec257'),('202610120003','11832f9340fe991be216d4050a7feb684edac9180f10c5b2f434a3e364f82b9f'),('202610120004','437783f2a960e0a7fbdec0c68da20e0dba2cf203b130b7a1f1b9384f3c768c1c'),('202610120005','9b21ab1580f5238c4d52cd95d14bf0c21306073eae296066f364a132d532b98f'),('202610120006','905cb0ee370e1566143f74381fcfbed222d3c218136b4c8fbed3c3781e12554e'),('202610120007','ec3c40adbd9242817d559e56affd5515a3db2670bf6c6e8a137f94441424dd15'),('202610120008','4c2ec89fc444da13c3309cc6e04f517e5b25057e0b0d7b155998248833900dfc'),('202610120009','5b006009269b8108ce3e57618116a36520e6cccd0e4200b29a33749002a51f23'),('202610120010','7077fad65eae76554ce8aa1c9bc8013b477ec1afbb9cadabcc01b52999b6f50c'),('202610120011','97c22231ee5b32453c8b4fdff91a6ce48336bd296231ef66b6ccd511941c5664'),('202610120012','3072b8a1b3eda31d60f57f586c6c141199d8526da82655214648f3ec5f37e2c4'),('202610120013','230367ed1b0a9abbbd8df09691cf6f14134dfae5b47b98a82b32daad3ff12b45'),('202610120014','fca5c84a64033d8734e909dfad28a39432e62a5f5df171960dc25a387023167b'),('202610120015','aeda265a597c4afdb55997fba242e62d4de25b92bc64d72833f7df05cf2130c2'),('202610120016','af0a58cf2f1ddc9f204e95941d020750c0348649a7e293e8d232fb526ad206ff'),('202610120017','e8723bb134af4cadc9ec2f5e146d7714d88371366e861799528b69fbaae15036'),('202610120018','913bb7399f95e4aa83b0611691c84444bd0189c24ac6d7348d5293059778a845'),('202610120019','e5fab0d242a74318491e5d757baa7732facfc16801d9870e093286a53995e057'),('202610120020','d719096cd652cd2574e150fa7585562f633e31ce463c37c5ead08584e774d49d'),('202610120021','75b0ab0e77b7e19661060d5a7dd045add44805d09b68190d9dd89da217f77987'),('202610120024','84efea63cf6015567b5ee050360839ab6ba41679685b86bf93cba300afc66f17'),('202610120025','f34c6529af20e21bcac859ffee0b537fe6effaaad478e85048feccd9122d66c0'),('202610120026','ceb9d6ceec03f12a9b64d8e9d83252c8c96cb2347b65984c8bc37ebcdfbf7e8d'),('202610120027','2d8c69e1d78011a295eacb5d8610ab8910c02d3463e6c9521cbcedf2402f7fd9'),('202610120028','6967ccfc68bbc593e24bf18d15a7f0d05519ac5ab8aafafac9ba5ba39b2c29cf'),('202610120029','37087fe092f67d9756b4e0199253ad6ecc1cd336c7aa7961feaae114aa513bf2'),('202610120030','6937f2e43ac30143b67a6b3be8655ed1f59a7a3f41f3a33f8f1c1e34673ae8f7'),('202610120031','35c539b8859ec28c80e474631c2280762f6903006b91e54aaaa3aecfd7ad6f66')) v(version, sha) ON v.version = l.version
+         WHERE l.source_sha256 = v.sha) <> 29 THEN
+    RAISE EXCEPTION 'STUDY_CHAIN_INCOMPLETE (expected 29 ledger rows with the exact source shas)';
   END IF;
 END
 $complete$;
@@ -4024,6 +4263,12 @@ BEGIN
   IF NOT (to_regclass('study.study_comment_suspensions_lifted_by') IS NOT NULL) THEN missing := array_append(missing, 'index study.study_comment_suspensions_lifted_by'); END IF;
   IF NOT (to_regclass('study.study_comment_suspensions_source') IS NOT NULL) THEN missing := array_append(missing, 'index study.study_comment_suspensions_source'); END IF;
   IF NOT (to_regclass('study.study_admin_actions_actor') IS NOT NULL) THEN missing := array_append(missing, 'index study.study_admin_actions_actor'); END IF;
+  IF NOT (to_regprocedure('study.learning_payload_hash(uuid)') IS NOT NULL) THEN missing := array_append(missing, 'study.learning_payload_hash(uuid)'); END IF;
+  IF NOT (to_regprocedure('study.record_correct_solution_validation(uuid,uuid,uuid,text,text,text)') IS NOT NULL) THEN missing := array_append(missing, 'study.record_correct_solution_validation(uuid,uuid,uuid,text,text,text)'); END IF;
+  IF NOT (to_regprocedure('study.seal_correct_solution_release(uuid,uuid,text,jsonb)') IS NOT NULL) THEN missing := array_append(missing, 'study.seal_correct_solution_release(uuid,uuid,text,jsonb)'); END IF;
+  IF NOT (to_regprocedure('study._university_release_is_reviewed_pre_steps(uuid)') IS NOT NULL) THEN missing := array_append(missing, 'study._university_release_is_reviewed_pre_steps(uuid)'); END IF;
+  IF NOT (to_regclass('study.correct_solution_revisions') IS NOT NULL) THEN missing := array_append(missing, 'correct_solution_revisions'); END IF;
+  IF NOT (to_regclass('study.correct_solution_publications') IS NOT NULL) THEN missing := array_append(missing, 'correct_solution_publications'); END IF;
   IF cardinality(missing) > 0 THEN RAISE EXCEPTION 'STUDY_CHAIN_INCOMPLETE (missing %)', array_to_string(missing, ', '); END IF;
 END
 $objects$;
@@ -4039,7 +4284,7 @@ BEGIN
     AND tgname='university_course_publications_immutable' AND NOT tgisinternal) THEN
     RAISE EXCEPTION 'STUDY_COURSE_TABLE_GUARDS_MISSING';
   END IF;
-  FOREACH signature IN ARRAY ARRAY['study.university_release_hash_with_context(uuid,jsonb)','study.university_course_base_is_intact(uuid)','study.record_university_course_validation(uuid,text,text,text,text,text,text)','study.seal_university_course_release(uuid,uuid,jsonb,text,jsonb)','study.university_release_is_reviewed(uuid)']::text[] LOOP
+  FOREACH signature IN ARRAY ARRAY['study.university_release_hash(uuid)','study.university_release_hash_with_context(uuid,jsonb)','study.university_course_base_is_intact(uuid)','study.record_university_course_validation(uuid,text,text,text,text,text,text)','study.seal_university_course_release(uuid,uuid,jsonb,text,jsonb)','study.university_release_is_reviewed(uuid)']::text[] LOOP
     IF NOT EXISTS(SELECT 1 FROM pg_proc p WHERE p.oid=to_regprocedure(signature) AND p.prosecdef
       AND 'search_path=""' = ANY(coalesce(p.proconfig,'{}'::text[])) AND pg_get_userbyid(p.proowner)='postgres') THEN
       RAISE EXCEPTION 'STUDY_COURSE_FUNCTION_UNSAFE: %',signature;
@@ -4049,17 +4294,47 @@ BEGIN
     IF has_table_privilege(role_name,'study.university_course_publications','SELECT,INSERT,UPDATE,DELETE') THEN
       RAISE EXCEPTION 'STUDY_COURSE_REVIEW_TABLE_EXPOSED: %',role_name;
     END IF;
-    FOREACH signature IN ARRAY ARRAY['study.university_release_hash_with_context(uuid,jsonb)','study.university_course_base_is_intact(uuid)','study.record_university_course_validation(uuid,text,text,text,text,text,text)','study.seal_university_course_release(uuid,uuid,jsonb,text,jsonb)']::text[] LOOP
+    FOREACH signature IN ARRAY ARRAY['study.university_release_hash(uuid)','study.university_release_hash_with_context(uuid,jsonb)','study.university_course_base_is_intact(uuid)','study.record_university_course_validation(uuid,text,text,text,text,text,text)','study.seal_university_course_release(uuid,uuid,jsonb,text,jsonb)']::text[] LOOP
       IF has_function_privilege(role_name,signature,'EXECUTE') THEN
         RAISE EXCEPTION 'STUDY_COURSE_PUBLISH_FUNCTION_EXPOSED: %, %',role_name,signature;
       END IF;
     END LOOP;
   END LOOP;
-  IF (SELECT md5(p.prosrc) FROM pg_proc p WHERE p.oid=to_regprocedure('study.university_release_hash_with_context(uuid,jsonb)')) IS DISTINCT FROM '1b6ce4630eac2340d3db05446da30f17' THEN RAISE EXCEPTION 'STUDY_COURSE_FUNCTION_CHANGED: study.university_release_hash_with_context(uuid,jsonb)'; END IF;
+  IF (SELECT md5(p.prosrc) FROM pg_proc p WHERE p.oid=to_regprocedure('study.university_release_hash(uuid)')) IS DISTINCT FROM 'a982ef9715e39cfd71fcc32d9d02a69a' THEN RAISE EXCEPTION 'STUDY_COURSE_FUNCTION_CHANGED: study.university_release_hash(uuid)'; END IF;
+  IF (SELECT md5(p.prosrc) FROM pg_proc p WHERE p.oid=to_regprocedure('study.university_release_hash_with_context(uuid,jsonb)')) IS DISTINCT FROM '7d1fd98435e4a47255327e4270374605' THEN RAISE EXCEPTION 'STUDY_COURSE_FUNCTION_CHANGED: study.university_release_hash_with_context(uuid,jsonb)'; END IF;
   IF (SELECT md5(p.prosrc) FROM pg_proc p WHERE p.oid=to_regprocedure('study.university_course_base_is_intact(uuid)')) IS DISTINCT FROM '65c87cf012a69ee9143b325027a702a5' THEN RAISE EXCEPTION 'STUDY_COURSE_FUNCTION_CHANGED: study.university_course_base_is_intact(uuid)'; END IF;
   IF (SELECT md5(p.prosrc) FROM pg_proc p WHERE p.oid=to_regprocedure('study.record_university_course_validation(uuid,text,text,text,text,text,text)')) IS DISTINCT FROM '101fb066dd75a4c708986bee27c944a1' THEN RAISE EXCEPTION 'STUDY_COURSE_FUNCTION_CHANGED: study.record_university_course_validation(uuid,text,text,text,text,text,text)'; END IF;
   IF (SELECT md5(p.prosrc) FROM pg_proc p WHERE p.oid=to_regprocedure('study.seal_university_course_release(uuid,uuid,jsonb,text,jsonb)')) IS DISTINCT FROM 'e6836d501b513fd98d6115d30524ae0e' THEN RAISE EXCEPTION 'STUDY_COURSE_FUNCTION_CHANGED: study.seal_university_course_release(uuid,uuid,jsonb,text,jsonb)'; END IF;
-  IF (SELECT md5(p.prosrc) FROM pg_proc p WHERE p.oid=to_regprocedure('study.university_release_is_reviewed(uuid)')) IS DISTINCT FROM '3783868a5853fa14a7f5eba6624157c5' THEN RAISE EXCEPTION 'STUDY_COURSE_FUNCTION_CHANGED: study.university_release_is_reviewed(uuid)'; END IF;
+  IF (SELECT md5(p.prosrc) FROM pg_proc p WHERE p.oid=to_regprocedure('study.university_release_is_reviewed(uuid)')) IS DISTINCT FROM '55d2295091f1aa263597e4747e62fb61' THEN RAISE EXCEPTION 'STUDY_COURSE_FUNCTION_CHANGED: study.university_release_is_reviewed(uuid)'; END IF;
 END
 $university_course$;
+DO $solutions$
+DECLARE signature text; role_name text; table_name text;
+BEGIN
+ FOREACH table_name IN ARRAY ARRAY['correct_solution_revisions','correct_solution_publications'] LOOP
+  IF NOT EXISTS(SELECT 1 FROM pg_class WHERE oid=to_regclass('study.'||table_name) AND relrowsecurity)
+  OR NOT EXISTS(SELECT 1 FROM pg_trigger WHERE tgrelid=to_regclass('study.'||table_name)
+  AND tgname=table_name||'_immutable' AND tgfoid=to_regprocedure('study._deny_mutation()') AND NOT tgisinternal)
+  THEN RAISE EXCEPTION 'SOLUTION_TABLE_GUARDS_MISSING: %',table_name; END IF;
+  FOREACH role_name IN ARRAY ARRAY['anon','authenticated','service_role','study_learner'] LOOP
+   IF has_table_privilege(role_name,'study.'||table_name,'SELECT,INSERT,UPDATE,DELETE')
+   THEN RAISE EXCEPTION 'SOLUTION_TABLE_EXPOSED: %, %',table_name,role_name; END IF;
+  END LOOP;
+ END LOOP;
+ FOREACH signature IN ARRAY ARRAY['study.learning_payload_hash(uuid)','study.record_correct_solution_validation(uuid,uuid,uuid,text,text,text)','study.seal_correct_solution_release(uuid,uuid,text,jsonb)','study._university_release_is_reviewed_pre_steps(uuid)']::text[] LOOP
+  IF NOT EXISTS(SELECT 1 FROM pg_proc WHERE oid=to_regprocedure(signature) AND prosecdef
+  AND 'search_path=""'=ANY(coalesce(proconfig,'{}'::text[])) AND pg_get_userbyid(proowner)='postgres')
+  THEN RAISE EXCEPTION 'SOLUTION_FUNCTION_UNSAFE: %',signature; END IF;
+  FOREACH role_name IN ARRAY ARRAY['anon','authenticated','service_role','study_learner'] LOOP
+   IF has_function_privilege(role_name,signature,'EXECUTE') IS DISTINCT FROM
+   (role_name='study_learner' AND signature='study.learning_payload_hash(uuid)')
+   THEN RAISE EXCEPTION 'SOLUTION_FUNCTION_ACL_CHANGED: %, %',signature,role_name; END IF;
+  END LOOP;
+ END LOOP;
+ IF (SELECT md5(prosrc) FROM pg_proc WHERE oid=to_regprocedure('study.learning_payload_hash(uuid)')) IS DISTINCT FROM 'cc2db55b88dcfc7753971f5479245dbd' THEN RAISE EXCEPTION 'SOLUTION_FUNCTION_CHANGED: study.learning_payload_hash(uuid)'; END IF;
+ IF (SELECT md5(prosrc) FROM pg_proc WHERE oid=to_regprocedure('study.record_correct_solution_validation(uuid,uuid,uuid,text,text,text)')) IS DISTINCT FROM '2618db87e84027124842a0a41c632c63' THEN RAISE EXCEPTION 'SOLUTION_FUNCTION_CHANGED: study.record_correct_solution_validation(uuid,uuid,uuid,text,text,text)'; END IF;
+ IF (SELECT md5(prosrc) FROM pg_proc WHERE oid=to_regprocedure('study.seal_correct_solution_release(uuid,uuid,text,jsonb)')) IS DISTINCT FROM '8ba2f2f6aea0328ebff90f09bdb98c0f' THEN RAISE EXCEPTION 'SOLUTION_FUNCTION_CHANGED: study.seal_correct_solution_release(uuid,uuid,text,jsonb)'; END IF;
+ IF (SELECT md5(prosrc) FROM pg_proc WHERE oid=to_regprocedure('study._university_release_is_reviewed_pre_steps(uuid)')) IS DISTINCT FROM '3783868a5853fa14a7f5eba6624157c5' THEN RAISE EXCEPTION 'SOLUTION_FUNCTION_CHANGED: study._university_release_is_reviewed_pre_steps(uuid)'; END IF;
+END
+$solutions$;
 \echo 'study_chain: complete'

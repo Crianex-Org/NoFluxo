@@ -681,3 +681,49 @@ Planos: `plans/2026-10-18_exclusao-de-conta-autoatendimento.md` (v3.1, com nota 
 ### Explicações: projeção API em produção — 19/10/2026
 
 [Recibos produtivos e limites do visualizador](../../nofluxo-dos-estudos/EXPLICACOES-VISUALIZADOR-20261019.md#implantação-e-verificação-produtiva): a nova projeção pós-ACK está disponível na API produtiva. O visualizador em gaveta tem fonte `7acfca6`, 286 regressões Flutter, analyzer e jornadas nativas sintéticas aprovados; os builds debug normais iOS/Android passaram. O smoke HTTP produtivo verificou feedback/alternativas, sessão e histórico, mas não substitui jornada nativa autenticada produtiva. Capturas do documento permanecem sintéticas; não houve publicação em loja nem alteração dos 1.020 itens do curso.
+
+### Cálculo 1: piloto local de soluções corretas por etapas — 19/10/2026
+
+[Piloto local de 30 soluções corretas](../../../supabase/study-content/calculo1-step-solutions-pilot-20261019/README.md): o formato existente `---`/`:::concept` foi aplicado somente às 30 resoluções corretas do candidato; as 120 refutações e os demais campos permanecem intactos. O teste Dart percorre as 30 soluções com parser/sanitizador reais; a renderização em Chromium cobre claro390/1× e escuro320/2×. É evidência local de conteúdo/HTML, sem nova UI, jornada nativa produtiva ou publicação. A disponibilidade produtiva anterior do visualizador não disponibiliza o piloto.
+
+
+### Cálculo 1: curso completo com resoluções corretas por etapas — 19/10/2026
+
+A ampliação aceita em DEC-STUDY-022 é de conteúdo: as 1.020 resoluções corretas usam os marcadores já suportados pela gaveta, sem alterar o código de interface. As 4.080 refutações mantêm seus textos; a API continua entregando feedback somente depois do ACK e a revisão histórica permanece vinculada à tentativa.
+
+`nofluxo_estudos/test/calculo_steps_course_test.dart` exercita os bancos completos pelo parser real. Passaram 1.035 testes Dart, incluindo os testes existentes do parser, e o analyzer ficou limpo. `check_calculo_steps_course_render.cjs` verificou 6.166 blocos/18.966 expressões SVG/68 capturas com sanitização, `readerHtml`/CSS e MathJax reais, em claro390px/1x e escuro320px/2x, prosa/conceito. A prova é estática por bloco; não repete a animação em todos os blocos nem uma jornada nativa autenticada em produção. Não houve alteração de frontend Svelte nem publicação em loja nesta fatia.
+
+[Registro, recibos e limites](../../nofluxo-dos-estudos/CALCULO1-RESOLUCOES-ETAPAS-PRODUCAO.md).
+
+
+#### Execução produtiva das resoluções corretas — 19/10/2026
+
+A atualização posterior à fonte local foi implantada pela imagem imutável
+`sha256:d9e8b3894a97c8a5278f570812b3a608f29c868627435405209514a8ddfde46d`,
+fonte `855a221cc19deaf76ecb5b73af2eb253da7c4549`, preservando configuração fora da
+imagem e comentários/moderação. Migration 0030, prepare/dry-run com rollback,
+revisão operacional, publicação da release `1bcb8345-4c45-5b65-8845-67f2f37d3e87`,
+repetição idempotente e releitura têm recibos separados. O dry-run teve lock de 42,253 s
+e a publicação 42,489 s; não há garantia de interrupção zero ou de duração máxima.
+Os dez fingerprints produtivos eram de tabelas vazias; a preservação com histórico
+não vazio foi exercitada separadamente no scratch.
+
+O smoke autenticado passou 34 tópicos/1.020 questões públicas sem spoilers e 68 respostas
+(34 corretas/34 erradas), cada uma com a resolução e quatro refutações exatas, além
+de replay, recuperação, histórico e isolamento. A consulta usou `limit=100` para 68 registros, sem
+travessia de múltiplas páginas nesta execução. Duas contas sintéticas
+foram excluídas e a limpeza foi verificada. A amostra de feedback é de dois itens
+por tópico; revisão matemática/mapeamento dos 1.020 e renderização estática integral
+continuam evidências próprias. Nenhuma publicação em loja ou nova jornada nativa
+autenticada produtiva foi realizada. DEC-STUDY-022 está `verified-production` para
+API e conteúdo; os estados pendentes na seção anterior descrevem o checkpoint
+de fonte anterior à execução.
+
+[Recibos e limites finais](../../nofluxo-dos-estudos/CALCULO1-RESOLUCOES-ETAPAS-PRODUCAO.md).
+
+
+### Cálculo 1: carregamento e hashes canônicos em lote — 20/10/2026
+
+O app consulta árvore e progresso em paralelo para a mesma conta. A correção é interna ao backend/SQL, sem alteração de telas/Dart. O mesmo par HTTP, com lock por usuário conservado, passou de mediana 6.947,738 para 2.085,242 ms (69,99% menor), três amostras por etapa; o primeiro par posterior 4.100,055 ms está incluído. Árvore/progresso públicos foram iguais antes/depois. São observações HTTP, sem nova jornada nativa, percentil ou prova de capacidade.
+
+[Registro focado e recibos](../../nofluxo-dos-estudos/CALCULO1-CARREGAMENTO-20261020.md).

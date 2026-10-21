@@ -642,3 +642,51 @@ O `.dockerignore` exclui `/nofluxo_estudos/` do contexto dos containers; nenhum 
 ### Explicações: projeção API em produção — 19/10/2026
 
 [Recibos produtivos e limites do visualizador](../../nofluxo-dos-estudos/EXPLICACOES-VISUALIZADOR-20261019.md#implantação-e-verificação-produtiva): deploy via `deploy_local`, health observado às 11h25 e smoke concluído às 11h29 de 19/10/2026 (Brasília). A imagem `sha256:6f3482961566623141db3ac65de29d447921a9d1b56d5e865018cb65022e843f` conserva exatamente as nove camadas da base `sha256:6d1c053bebd94a0e24475061ce393db11cdc0aae64532e999e5de5591b0c8066` e adiciona só o `learner.js` compilado de `7acfca6`; configurações idênticas salvo `GIT_COMMIT`. O Dockerfile/plano e a comparação da base estão versionados. O health identifica a revisão dessa funcionalidade e não um backend integralmente reconstruído do checkout. Smoke autenticado e limpeza passaram; builds debug nativos são evidência local separada e não publicação em lojas.
+
+### Cálculo 1: piloto local de soluções corretas por etapas — 19/10/2026
+
+[Piloto local de 30 soluções corretas](../../../supabase/study-content/calculo1-step-solutions-pilot-20261019/README.md): pacote local com gate de revisão antes de ampliar o formato, sem novo deploy, conteúdo publicado ou migration. O recibo de renderização cobre 224 blocos/766 SVGs em dois perfis; testes e checks finais ficam vinculados ao candidato congelado. Não promover a disponibilidade do visualizador anterior a publicação dessas novas soluções. Logs brutos ignorados permanecem fora do versionamento; não há atualização do PDF de fluxos nesta fatia.
+
+
+### Cálculo 1: curso completo com resoluções corretas por etapas — 19/10/2026
+
+DEC-STUDY-022 autoriza publicar depois dos checks e push para `nofluxo-dos-estudos` no novo NoFluxo. O publicador `publish_calculo1_steps.cjs` distingue prepare/dry-run com rollback, publicação e repetição idempotente, guarda cabeça esperada e exige todos os recibos. A revisão dos 34 documentos SQL reais passou; a otimização em lote conservou bytes idênticos dos pacotes. Migration/publicador/builder e seu bundle final têm hashes nos recibos.
+
+A ordem operacional é implantar a ponte API com allowlist superset e esperar imagem única pronta; depois aplicar 0030, publicar conteúdo e executar smoke autenticado. Não retornar a uma imagem sem o helper/allowlist depois da migration/publicação. Ensaios locais passaram 28 checks SQL, 48 testes de builder, cadeia vazia/replay e curso real; lock local18,721s, gate antigo467ms/novo1.238ms. Esses tempos não são capacidade produtiva. O adaptador privado fez quatro testes offline e dry-run produtivo somente leitura, sem build/push de imagem nem alteração de configuração até o recibo atual. Deploy, publicação e aceitação produtiva continuam pendentes.
+
+[Registro, recibos e limites](../../nofluxo-dos-estudos/CALCULO1-RESOLUCOES-ETAPAS-PRODUCAO.md).
+
+A raiz `.dockerignore` passa a excluir `.env*` e `**/.env*` de todo contexto Docker, incluindo arquivos de produção em qualquer profundidade. A alteração não copia nem exporta credenciais.
+
+
+#### Execução produtiva das resoluções corretas — 19/10/2026
+
+A atualização posterior à fonte local foi implantada pela imagem imutável
+`sha256:d9e8b3894a97c8a5278f570812b3a608f29c868627435405209514a8ddfde46d`,
+fonte `855a221cc19deaf76ecb5b73af2eb253da7c4549`, preservando configuração fora da
+imagem e comentários/moderação. Migration 0030, prepare/dry-run com rollback,
+revisão operacional, publicação da release `1bcb8345-4c45-5b65-8845-67f2f37d3e87`,
+repetição idempotente e releitura têm recibos separados. O dry-run teve lock de 42,253 s
+e a publicação 42,489 s; não há garantia de interrupção zero ou de duração máxima.
+Os dez fingerprints produtivos eram de tabelas vazias; a preservação com histórico
+não vazio foi exercitada separadamente no scratch.
+
+O smoke autenticado passou 34 tópicos/1.020 questões públicas sem spoilers e 68 respostas
+(34 corretas/34 erradas), cada uma com a resolução e quatro refutações exatas, além
+de replay, recuperação, histórico e isolamento. A consulta usou `limit=100` para 68 registros, sem
+travessia de múltiplas páginas nesta execução. Duas contas sintéticas
+foram excluídas e a limpeza foi verificada. A amostra de feedback é de dois itens
+por tópico; revisão matemática/mapeamento dos 1.020 e renderização estática integral
+continuam evidências próprias. Nenhuma publicação em loja ou nova jornada nativa
+autenticada produtiva foi realizada. DEC-STUDY-022 está `verified-production` para
+API e conteúdo; os estados pendentes na seção anterior descrevem o checkpoint
+de fonte anterior à execução.
+
+[Recibos e limites finais](../../nofluxo-dos-estudos/CALCULO1-RESOLUCOES-ETAPAS-PRODUCAO.md).
+
+
+### Cálculo 1: carregamento e hashes canônicos em lote — 20/10/2026
+
+Fonte `f01c415054b56a1d51febaa108b3c50c62df6534`, imagem `sha256:1612fd5d4cbb2986bdffb50378f8921ad0985ec34f468b478c45fed1d0ce9434`: 90 arquivos compilados exatos em ambas as plataformas; só learner.js difere da imagem anterior. Rollout confirmou réplica atualizada/pronta, health e configuração fora da imagem preservados. Migration 0031 aplicada em 2.304 ms. Três pares HTTP concorrentes por etapa, mesma conta, mediana 6.947,738→2.085,242 ms; redução 69,99%, incluindo primeiro par posterior 4.100,055 ms. É amostra pequena sem SLA/capacidade. Smoke funcional e limpeza passaram; sondagem JIT não causou mudança de configuração.
+
+[Registro focado e recibos](../../nofluxo-dos-estudos/CALCULO1-CARREGAMENTO-20261020.md).

@@ -45,6 +45,7 @@ UNIVERSITY_COURSE_ADOPT_PROBE = (
     "AND to_regprocedure('study.record_university_course_validation(uuid,text,text,text,text,text,text)') IS NOT NULL"
 )
 UNIVERSITY_COURSE_FUNCTIONS = (
+    "study.university_release_hash(uuid)",
     "study.university_release_hash_with_context(uuid,jsonb)",
     "study.university_course_base_is_intact(uuid)",
     "study.record_university_course_validation(uuid,text,text,text,text,text,text)",
@@ -71,6 +72,16 @@ ADOPT_PROBES = {
         "AND to_regprocedure('study.comment_report(uuid,uuid,uuid,text)') IS NOT NULL"
     ),
     "202610120028": UNIVERSITY_COURSE_ADOPT_PROBE,
+    "202610120031": (
+        "to_regprocedure('study.university_release_hash(uuid)') IS NOT NULL "
+        "AND to_regprocedure('study.university_release_hash_with_context(uuid,jsonb)') IS NOT NULL"
+    ),
+    "202610120030": (
+        "to_regclass('study.correct_solution_publications') IS NOT NULL "
+        "AND to_regclass('study.correct_solution_revisions') IS NOT NULL "
+        "AND to_regprocedure('study.learning_payload_hash(uuid)') IS NOT NULL "
+        "AND to_regprocedure('study.seal_correct_solution_release(uuid,uuid,text,jsonb)') IS NOT NULL"
+    ),
     "202610120029": (
         "to_regprocedure('study._erase_learner(uuid)') IS NOT NULL "
         "AND to_regprocedure('study.apagar_lote_de_estudo(uuid,integer,integer)') IS NOT NULL "
@@ -84,6 +95,8 @@ ADOPT_PROBES = {
 # for prefixes that end at or after the first source that defines it (a function born in 0029 is not expected in a 0027
 # prefix); the expected body is the one of the highest source <= the prefix end that defines the function.
 FINGERPRINT_FUNCTIONS = (
+    "study.university_release_hash(uuid)",
+    "study.university_release_hash_with_context(uuid,jsonb)",
     "study._comment_update_guard()",
     "study.erase_learner_on_auth_delete()",
     "study._erase_refusal(uuid)",
@@ -92,6 +105,9 @@ FINGERPRINT_FUNCTIONS = (
     "study.apagar_lote_de_estudo(uuid,integer,integer)",
     "study._content_revision_sealed()",
     "study.transferir_autoria_editorial(uuid,uuid)",
+    "study.learning_payload_hash(uuid)",
+    "study.record_correct_solution_validation(uuid,uuid,uuid,text,text,text)",
+    "study.seal_correct_solution_release(uuid,uuid,text,jsonb)",
 )
 
 # Existence checks run only by completeness() (after every file block), never by verify_chain: an adopt verifies a PREFIX.
@@ -177,6 +193,21 @@ REQUIRED_OBJECTS = {
                 f"AND policyname = '{n}')",
             )
             for t, n in POLICIES_0027
+        ]
+    ),
+    "202610120030": (
+        [
+            (f, f"to_regprocedure('{f}') IS NOT NULL")
+            for f in (
+                "study.learning_payload_hash(uuid)",
+                "study.record_correct_solution_validation(uuid,uuid,uuid,text,text,text)",
+                "study.seal_correct_solution_release(uuid,uuid,text,jsonb)",
+                "study._university_release_is_reviewed_pre_steps(uuid)",
+            )
+        ]
+        + [
+            (t, f"to_regclass('study.{t}') IS NOT NULL")
+            for t in ("correct_solution_revisions", "correct_solution_publications")
         ]
     ),
     "202610120029": (
@@ -762,13 +793,18 @@ def university_course_completeness(migs: list[Migration]) -> str:
     fingerprints = []
     for signature in UNIVERSITY_COURSE_FUNCTIONS:
         name = signature.split("(", 1)[0]
-        match = re.search(
-            r"CREATE (?:OR REPLACE )?FUNCTION "
-            + re.escape(name)
-            + r"\([^;]*?\bAS\s+\$\$(.*?)\$\$;",
-            migration.body,
-            re.S | re.I,
-        )
+        matches = [
+            match
+            for source in migs
+            for match in re.finditer(
+                r"CREATE (?:OR REPLACE )?FUNCTION "
+                + re.escape(name)
+                + r"\([^;]*?\bAS\s+\$\$(.*?)\$\$;",
+                source.body,
+                re.S | re.I,
+            )
+        ]
+        match = matches[-1] if matches else None
         if not match:
             raise BuildError("COURSE_FUNCTION_FINGERPRINT_MISSING: " + signature)
         fingerprints.append(
@@ -820,6 +856,71 @@ BEGIN
     )
 
 
+def correct_solution_completeness(migs: list[Migration]) -> str:
+    version = "202610120030"
+    migration = next((m for m in migs if m.version == version), None)
+    if migration is None:
+        return ""
+    signatures = (
+        "study.learning_payload_hash(uuid)",
+        "study.record_correct_solution_validation(uuid,uuid,uuid,text,text,text)",
+        "study.seal_correct_solution_release(uuid,uuid,text,jsonb)",
+        "study._university_release_is_reviewed_pre_steps(uuid)",
+    )
+    checks = []
+    for signature in signatures:
+        source_name = signature
+        if signature == signatures[-1]:
+            source_name = "study.university_release_is_reviewed(uuid)"
+            source = next(
+                m for m in migs if m.version == UNIVERSITY_COURSE_VERSION
+            ).path.read_text()
+        else:
+            source = migration.path.read_text()
+        body = function_body(source, source_name)
+        if body is None:
+            raise BuildError("SOLUTION_FUNCTION_FINGERPRINT_MISSING: " + signature)
+        checks.append(
+            " IF (SELECT md5(prosrc) FROM pg_proc WHERE oid=to_regprocedure("
+            + sql_str(signature)
+            + ")) IS DISTINCT FROM "
+            + sql_str(hashlib.md5(body.encode()).hexdigest())
+            + " THEN RAISE EXCEPTION 'SOLUTION_FUNCTION_CHANGED: "
+            + signature
+            + "'; END IF;"
+        )
+    return (
+        """DO $solutions$
+DECLARE signature text; role_name text; table_name text;
+BEGIN
+ FOREACH table_name IN ARRAY ARRAY['correct_solution_revisions','correct_solution_publications'] LOOP
+  IF NOT EXISTS(SELECT 1 FROM pg_class WHERE oid=to_regclass('study.'||table_name) AND relrowsecurity)
+  OR NOT EXISTS(SELECT 1 FROM pg_trigger WHERE tgrelid=to_regclass('study.'||table_name)
+  AND tgname=table_name||'_immutable' AND tgfoid=to_regprocedure('study._deny_mutation()') AND NOT tgisinternal)
+  THEN RAISE EXCEPTION 'SOLUTION_TABLE_GUARDS_MISSING: %',table_name; END IF;
+  FOREACH role_name IN ARRAY ARRAY['anon','authenticated','service_role','study_learner'] LOOP
+   IF has_table_privilege(role_name,'study.'||table_name,'SELECT,INSERT,UPDATE,DELETE')
+   THEN RAISE EXCEPTION 'SOLUTION_TABLE_EXPOSED: %, %',table_name,role_name; END IF;
+  END LOOP;
+ END LOOP;
+ FOREACH signature IN ARRAY """
+        + text_array(list(signatures))
+        + """ LOOP
+  IF NOT EXISTS(SELECT 1 FROM pg_proc WHERE oid=to_regprocedure(signature) AND prosecdef
+  AND 'search_path=""'=ANY(coalesce(proconfig,'{}'::text[])) AND pg_get_userbyid(proowner)='postgres')
+  THEN RAISE EXCEPTION 'SOLUTION_FUNCTION_UNSAFE: %',signature; END IF;
+  FOREACH role_name IN ARRAY ARRAY['anon','authenticated','service_role','study_learner'] LOOP
+   IF has_function_privilege(role_name,signature,'EXECUTE') IS DISTINCT FROM
+   (role_name='study_learner' AND signature='study.learning_payload_hash(uuid)')
+   THEN RAISE EXCEPTION 'SOLUTION_FUNCTION_ACL_CHANGED: %, %',signature,role_name; END IF;
+  END LOOP;
+ END LOOP;
+"""
+        + "\n".join(checks)
+        + "\nEND\n$solutions$;\n"
+    )
+
+
 def completeness(migs: list[Migration]) -> str:
     values = ",".join(f"({sql_str(m.version)},{sql_str(m.sha256)})" for m in migs)
     n = len(migs)
@@ -853,7 +954,7 @@ BEGIN
 END
 $complete$;
 {objects}SELECT study_ops.verify_chain('full') AS verify_chain;
-{university_course_completeness(migs)}\\echo 'study_chain: complete'
+{university_course_completeness(migs)}{correct_solution_completeness(migs)}\\echo 'study_chain: complete'
 """
 
 

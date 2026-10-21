@@ -493,3 +493,49 @@ Planos: `plans/2026-10-18_exclusao-de-conta-autoatendimento.md` (v3.1, com nota 
 ### Explicações: projeção API em produção — 19/10/2026
 
 [Recibos produtivos e limites do visualizador](../../nofluxo-dos-estudos/EXPLICACOES-VISUALIZADOR-20261019.md#implantação-e-verificação-produtiva): imagem `sha256:6f3482961566623141db3ac65de29d447921a9d1b56d5e865018cb65022e843f` implantada sobre a base imutável `sha256:6d1c053bebd94a0e24475061ce393db11cdc0aae64532e999e5de5591b0c8066`, trocando somente `learner.js` da fonte `7acfca6`. Camadas/configuração anteriores preservadas, exceto `GIT_COMMIT`; health identifica a mudança do serviço do aluno, não todo o backend como checkout puro. O smoke HTTP aceitou duas respostas com quatro refutações exatas cada, replay, sessão/histórico e isolamento 404. Moderação produtiva foi preservada. Nenhuma migration ou republicação de conteúdo.
+
+### Cálculo 1: piloto local de soluções corretas por etapas — 19/10/2026
+
+[Piloto local de 30 soluções corretas](../../../supabase/study-content/calculo1-step-solutions-pilot-20261019/README.md): nenhuma rota, contrato de ACK ou serviço do aluno muda. O pacote compara as 30 soluções propostas com payloads fonte preservados, incluindo as 120 refutações. Qualquer adoção posterior deve passar pelo fluxo editorial de novas revisões; sessão e histórico continuam vinculados à revisão imutável respondida. Revisão local e testes do candidato não são recibos de publicação produtiva.
+
+
+### Cálculo 1: curso completo com resoluções corretas por etapas — 19/10/2026
+
+`learner.ts::correctSolutionEquivalenceAvailable` aceita a ausência do helper somente para a release original conhecida de Cálculo ou matérias não afetadas; com a nova release e sem helper, falha fechado. O helper presente sem EXECUTE também é recusado. O hash de evidência mantém placements/alinhamentos e usa `learning_payload_hash` apenas para a equivalência selada. Sessão/histórico/replay continuam respondendo pela revisão imutável do slot, enquanto sessões novas recebem as revisões atuais.
+
+`community.ts::commentsGate` permite que a revisão substituta selada conserve a elegibilidade de resposta anterior do mesmo usuário/item/matéria. Teorias continuam exigindo revisão exata; exames continuam exigindo resposta final não nula e término/deadline. `production.ts` acrescenta a função à allowlist esperada. Passaram 50 testes e TypeScript; 65 integrações antigas dependentes de ambiente não foram executadas. O ensaio com serviço compilado e PostgreSQL 15 preservou progresso, ledger/cartões, sessão antiga aberta/respondida, feedback histórico, replay, comentários e continuidade FSRS. A ponte deve ser implantada antes de aplicar 0030; implantação e smoke produtivo permanecem pendentes.
+
+[Registro, recibos e limites](../../nofluxo-dos-estudos/CALCULO1-RESOLUCOES-ETAPAS-PRODUCAO.md).
+
+
+#### Execução produtiva das resoluções corretas — 19/10/2026
+
+A atualização posterior à fonte local foi implantada pela imagem imutável
+`sha256:d9e8b3894a97c8a5278f570812b3a608f29c868627435405209514a8ddfde46d`,
+fonte `855a221cc19deaf76ecb5b73af2eb253da7c4549`, preservando configuração fora da
+imagem e comentários/moderação. Migration 0030, prepare/dry-run com rollback,
+revisão operacional, publicação da release `1bcb8345-4c45-5b65-8845-67f2f37d3e87`,
+repetição idempotente e releitura têm recibos separados. O dry-run teve lock de 42,253 s
+e a publicação 42,489 s; não há garantia de interrupção zero ou de duração máxima.
+Os dez fingerprints produtivos eram de tabelas vazias; a preservação com histórico
+não vazio foi exercitada separadamente no scratch.
+
+O smoke autenticado passou 34 tópicos/1.020 questões públicas sem spoilers e 68 respostas
+(34 corretas/34 erradas), cada uma com a resolução e quatro refutações exatas, além
+de replay, recuperação, histórico e isolamento. A consulta usou `limit=100` para 68 registros, sem
+travessia de múltiplas páginas nesta execução. Duas contas sintéticas
+foram excluídas e a limpeza foi verificada. A amostra de feedback é de dois itens
+por tópico; revisão matemática/mapeamento dos 1.020 e renderização estática integral
+continuam evidências próprias. Nenhuma publicação em loja ou nova jornada nativa
+autenticada produtiva foi realizada. DEC-STUDY-022 está `verified-production` para
+API e conteúdo; os estados pendentes na seção anterior descrevem o checkpoint
+de fonte anterior à execução.
+
+[Recibos e limites finais](../../nofluxo-dos-estudos/CALCULO1-RESOLUCOES-ETAPAS-PRODUCAO.md).
+
+
+### Cálculo 1: carregamento e hashes canônicos em lote — 20/10/2026
+
+`LearnerService.roster` separa `full`, `evidence` e `outline`: árvore sem payload/hash de evidência; progresso com o mesmo hash, sem payload. Outros consumidores conservam o modo completo. Os contratos públicos/visibilidade/locks permanecem iguais. Passaram 846 testes backend/177 ignorados, nove focados, TypeScript e ESLint sem erros (35 avisos nos arquivos tocados). As quatro respostas `tree`/`progress`/`reviews`/`history` foram integralmente iguais com serviço antigo/novo sobre histórico não vazio em PostgreSQL 15. Fonte f01 implantada; par HTTP concorrente mediano 6.947,738→2.085,242 ms em três amostras. O smoke verificou 1.020 questões/34 tópicos, duas respostas exatas, replay/recuperação/isolamento e histórico limit=1 em três páginas (dois itens e vazio terminal); duas contas sintéticas limpas.
+
+[Registro focado e recibos](../../nofluxo-dos-estudos/CALCULO1-CARREGAMENTO-20261020.md).

@@ -666,3 +666,49 @@ Planos: `plans/2026-10-18_exclusao-de-conta-autoatendimento.md` (v3.1, com nota 
 ### Explicações: projeção API em produção — 19/10/2026
 
 [Recibos produtivos e limites do visualizador](../../nofluxo-dos-estudos/EXPLICACOES-VISUALIZADOR-20261019.md#implantação-e-verificação-produtiva): a implantação alterou somente a projeção do serviço do aluno, sem migration nem conteúdo republicado. O smoke conferiu 1.020 questões públicas nos 34 tópicos e preservação da release `e2118501-0e6e-5f98-9954-4181e812170f`; duas respostas retornaram as quatro refutações exatas da revisão do slot. Os dois usuários sintéticos foram excluídos e uma consulta somente de leitura encontrou zero linhas relacionadas em sete tabelas de estudo/telemetria e nove referências públicas. Essa amostra HTTP não é reauditoria produtiva de todas as 4.080 refutações.
+
+### Cálculo 1: piloto local de soluções corretas por etapas — 19/10/2026
+
+[Piloto local de 30 soluções corretas](../../../supabase/study-content/calculo1-step-solutions-pilot-20261019/README.md): o pacote `calculo1-step-solutions-pilot-20261019` contém 30 soluções propostas e payloads originais preservados, sem modificar os manifests publicados. Verificação cruza hashes individuais, snapshot congelado, revisões cegas/finais e renderização. A estrutura fica apenas na resolução correta; as 120 refutações são idênticas ao acervo. Não houve SQL, migration, nova release ou alteração de tentativas; publicação futura exige novas revisões e verificação da política de evidência/progresso.
+
+
+### Cálculo 1: curso completo com resoluções corretas por etapas — 19/10/2026
+
+DEC-STUDY-022 amplia o piloto para 1.020 questões/34 tópicos, alterando somente `payload.explanation`: 2.063 etapas, 1.020 conceitos e 4.080 refutações intactas; 30 soluções do piloto idênticas. Os manifests antigos permanecem imutáveis; o pacote `supabase/study-content/calculo1-step-solutions-20261019/` recebe revisões novas e recibos cruzados de todos os itens. `verify_calculo1_steps.py` vincula fontes, cobertura, banco congelado e revisão; 14 testes Python e sete guards Node passaram. Revisão independente dos 34 documentos SQL reais conferiu payload/família/origem/fontes/contratos/alinhamentos/placements, com hashes canônicos recalculados.
+
+A migration `202610120030_study_correct_solution_revisions.sql` sela apenas mudanças de resolução correta. `learning_payload_hash` retorna o hash completo da revisão original somente para equivalências seladas, preservando a identidade de evidência; não remove globalmente explicações dos hashes. `build_prod_apply.py` acrescenta fingerprints/ACLs/RLS e gera `study_chain_9f62e7b00e20.psql`, substituindo o bundle anterior no checkout. Passaram 28 checks SQL, 48 testes do builder e aplicação/replay em banco vazio, além de publicação/idempotência do curso real em scratch com dez tabelas de aprendizado preservadas. O lock local durou 18,721 s; não é medida produtiva. O recibo de produção desta nova release ainda está pendente.
+
+[Registro, recibos e limites](../../nofluxo-dos-estudos/CALCULO1-RESOLUCOES-ETAPAS-PRODUCAO.md).
+
+
+#### Execução produtiva das resoluções corretas — 19/10/2026
+
+A atualização posterior à fonte local foi implantada pela imagem imutável
+`sha256:d9e8b3894a97c8a5278f570812b3a608f29c868627435405209514a8ddfde46d`,
+fonte `855a221cc19deaf76ecb5b73af2eb253da7c4549`, preservando configuração fora da
+imagem e comentários/moderação. Migration 0030, prepare/dry-run com rollback,
+revisão operacional, publicação da release `1bcb8345-4c45-5b65-8845-67f2f37d3e87`,
+repetição idempotente e releitura têm recibos separados. O dry-run teve lock de 42,253 s
+e a publicação 42,489 s; não há garantia de interrupção zero ou de duração máxima.
+Os dez fingerprints produtivos eram de tabelas vazias; a preservação com histórico
+não vazio foi exercitada separadamente no scratch.
+
+O smoke autenticado passou 34 tópicos/1.020 questões públicas sem spoilers e 68 respostas
+(34 corretas/34 erradas), cada uma com a resolução e quatro refutações exatas, além
+de replay, recuperação, histórico e isolamento. A consulta usou `limit=100` para 68 registros, sem
+travessia de múltiplas páginas nesta execução. Duas contas sintéticas
+foram excluídas e a limpeza foi verificada. A amostra de feedback é de dois itens
+por tópico; revisão matemática/mapeamento dos 1.020 e renderização estática integral
+continuam evidências próprias. Nenhuma publicação em loja ou nova jornada nativa
+autenticada produtiva foi realizada. DEC-STUDY-022 está `verified-production` para
+API e conteúdo; os estados pendentes na seção anterior descrevem o checkpoint
+de fonte anterior à execução.
+
+[Recibos e limites finais](../../nofluxo-dos-estudos/CALCULO1-RESOLUCOES-ETAPAS-PRODUCAO.md).
+
+
+### Cálculo 1: carregamento e hashes canônicos em lote — 20/10/2026
+
+A migration 0031 agrupa revisões/alinhamentos/fontes antes de chamar o mesmo construtor canônico e obter o mesmo hash de release. Não altera conteúdo, selos ou wrapper de elegibilidade. O ensaio real passou 17 checks TAP/16 subtestes e preservou docs/hashes das três releases, além de recusas; mediana local 1.114,55→385,94 ms (65,37% menor), distinta da medição HTTP. Builder 49 e cadeia vazia/apply/replay passaram. A aplicação produtiva durou 2.304 ms, preservando os 28 hashes de ledger anteriores, três hashes/gates, atributos/ACLs, dez fingerprints de aprendizado e cabeça do curso. O bundle corrente é `study_chain_a7898b7ff999.psql`.
+
+[Registro focado e recibos](../../nofluxo-dos-estudos/CALCULO1-CARREGAMENTO-20261020.md).

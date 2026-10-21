@@ -622,3 +622,51 @@ Planos: `plans/2026-10-18_exclusao-de-conta-autoatendimento.md` (v3.1, com nota 
 ### Explicações: projeção API em produção — 19/10/2026
 
 [Recibos produtivos e limites do visualizador](../../nofluxo-dos-estudos/EXPLICACOES-VISUALIZADOR-20261019.md#implantação-e-verificação-produtiva): em produção, 1.020 questões públicas foram conferidas sem soluções/refutações pré-resposta; duas tentativas aceitas retornaram apenas o feedback esperado da revisão do slot, com replay e recuperação exatos. A outra conta recebeu 404 para sessão/evento alheios e histórico separado. Os dois usuários de teste foram excluídos, com zero linhas nas sete tabelas e nove referências públicas verificadas. Asserções locais de cache pendente, sanitização e CSP permanecem separadas do smoke HTTP; não houve privilégio novo de banco nem alteração de schema.
+
+### Cálculo 1: piloto local de soluções corretas por etapas — 19/10/2026
+
+[Piloto local de 30 soluções corretas](../../../supabase/study-content/calculo1-step-solutions-pilot-20261019/README.md): preparação e revisão exclusivamente locais, sem Auth, dados pessoais, contas sintéticas produtivas ou chamada paga. A alteração proposta é somente a resolução correta; enunciados, chaves e 120 refutações permanecem preservados. O teste de HTML usa sanitização/CSP existentes, sem novo acesso no cliente. A publicação futura precisa preservar a revisão imutável das tentativas e o controle pós-resposta; o pacote não reescreve histórico nem publica conteúdo por si só.
+
+
+### Cálculo 1: curso completo com resoluções corretas por etapas — 19/10/2026
+
+A migration 0030 usa tabelas/recibos imutáveis com RLS, sem acesso direto de `anon`, `authenticated`, `service_role` ou `study_learner`; o helper de hash é a exceção EXECUTE mínima para o runtime. O mantenedor editorial e os hashes exatos do banco/qualidade/mapeamento são exigidos para selar revisão exclusivamente da resolução correta. O bundle verifica corpos, segurança/owner/search_path e ACLs; não amplia genericamente a equivalência de questões.
+
+A ponte conserva isolamento por usuário/matéria/item e o gate pós-resposta dos comentários; não herda leitura de teoria por aproximação. Os guards Node recusam fixtures não atribuíveis, limpeza fora do escopo, vazamento de spoilers e feedback divergente. Ensaios em PostgreSQL real preservaram ledger/cartões/progresso e histórico; são contas sintéticas locais. O preflight produtivo somente leitura e o dry-run de adaptador constam em recibos separados; ainda não há prova de escrita/publicação ou smoke produtivo desta release. Nenhum segredo foi acrescentado ao pacote.
+
+[Registro, recibos e limites](../../nofluxo-dos-estudos/CALCULO1-RESOLUCOES-ETAPAS-PRODUCAO.md).
+
+A raiz `.dockerignore` passa a excluir `.env*` e `**/.env*` de todo contexto Docker, incluindo arquivos de produção em qualquer profundidade. A alteração não copia nem exporta credenciais.
+
+
+#### Execução produtiva das resoluções corretas — 19/10/2026
+
+A atualização posterior à fonte local foi implantada pela imagem imutável
+`sha256:d9e8b3894a97c8a5278f570812b3a608f29c868627435405209514a8ddfde46d`,
+fonte `855a221cc19deaf76ecb5b73af2eb253da7c4549`, preservando configuração fora da
+imagem e comentários/moderação. Migration 0030, prepare/dry-run com rollback,
+revisão operacional, publicação da release `1bcb8345-4c45-5b65-8845-67f2f37d3e87`,
+repetição idempotente e releitura têm recibos separados. O dry-run teve lock de 42,253 s
+e a publicação 42,489 s; não há garantia de interrupção zero ou de duração máxima.
+Os dez fingerprints produtivos eram de tabelas vazias; a preservação com histórico
+não vazio foi exercitada separadamente no scratch.
+
+O smoke autenticado passou 34 tópicos/1.020 questões públicas sem spoilers e 68 respostas
+(34 corretas/34 erradas), cada uma com a resolução e quatro refutações exatas, além
+de replay, recuperação, histórico e isolamento. A consulta usou `limit=100` para 68 registros, sem
+travessia de múltiplas páginas nesta execução. Duas contas sintéticas
+foram excluídas e a limpeza foi verificada. A amostra de feedback é de dois itens
+por tópico; revisão matemática/mapeamento dos 1.020 e renderização estática integral
+continuam evidências próprias. Nenhuma publicação em loja ou nova jornada nativa
+autenticada produtiva foi realizada. DEC-STUDY-022 está `verified-production` para
+API e conteúdo; os estados pendentes na seção anterior descrevem o checkpoint
+de fonte anterior à execução.
+
+[Recibos e limites finais](../../nofluxo-dos-estudos/CALCULO1-RESOLUCOES-ETAPAS-PRODUCAO.md).
+
+
+### Cálculo 1: carregamento e hashes canônicos em lote — 20/10/2026
+
+As projeções leves conservam autorização por conta/matéria, visibilidade e lock transacional. A migration 0031 mantém SECURITY DEFINER, owner postgres, STABLE, search_path vazio e ACLs revogadas; não introduz cache de autorização. Provas locais exercitaram docs/hashes e recusas; a aplicação produtiva confirmou os mesmos atributos e estado. O smoke conferiu 1.020 questões sem spoilers, duas respostas com feedback exato e isolamento; duas contas sintéticas excluídas, zero linhas nas 16 referências verificadas.
+
+[Registro focado e recibos](../../nofluxo-dos-estudos/CALCULO1-CARREGAMENTO-20261020.md).
