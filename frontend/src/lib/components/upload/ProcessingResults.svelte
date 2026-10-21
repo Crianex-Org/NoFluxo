@@ -1,8 +1,7 @@
 <script lang="ts">
-	import { BookOpen, CheckCircle, AlertTriangle, Star } from 'lucide-svelte';
+	import { ChevronDown } from 'lucide-svelte';
 	import DisciplinaList from './DisciplinaList.svelte';
-	import IntegralizacaoSection from '$lib/components/fluxograma/dashboard/IntegralizacaoSection.svelte';
-	import { getIntegralizacao } from '$lib/services/integralizacao.service';
+	import { getIntegralizacao, pct } from '$lib/services/integralizacao.service';
 	import { formatarIraParaExibicao } from '$lib/utils/ira';
 	import type { CasarDisciplinasResponse, UploadPdfResponse } from '$lib/services/upload.service';
 	import type { IntegralizacaoResult } from '$lib/types/matriz';
@@ -70,135 +69,130 @@ type MateriaListItem = Record<string, unknown> & {
 		() => ((data.materias_optativas ?? []) as MateriaListItem[]).filter(isStatusMatr)
 	);
 
+	let totalOptativas = $derived(optativasConcluidas.length + optativasEmAndamento.length);
+
 	let stats = $derived([
 		{
-			label: 'Total de Obrigatórias',
-			value: totalObrigatorias,
-			icon: BookOpen,
-			color: 'text-primary dark:text-purple-400',
-			bg: 'bg-purple-500/10',
-			title: 'Matérias obrigatórias (nivel > 0): concluídas + pendentes'
+			label: 'Obrigatórias concluídas',
+			value: `${data.resumo.total_obrigatorias_concluidas ?? 0}/${totalObrigatorias}`,
+			title: 'Obrigatórias concluídas (APR/CUMP/DISP ou por equivalência) do total da matriz'
 		},
 		{
-			label: 'Concluídas (obrig.)',
-			value: data.resumo.total_obrigatorias_concluidas,
-			icon: CheckCircle,
-			color: 'text-emerald-700 dark:text-emerald-400',
-			bg: 'bg-emerald-500/10',
-			title: 'Obrigatórias concluídas (APR/CUMP/DISP ou por equivalência)'
-		},
-		{
-			label: 'Pendentes (obrig.)',
-			value: data.resumo.total_obrigatorias_pendentes,
-			icon: AlertTriangle,
-			color: 'text-orange-700 dark:text-orange-400',
-			bg: 'bg-orange-500/10',
+			label: 'Obrigatórias pendentes',
+			value: data.resumo.total_obrigatorias_pendentes ?? 0,
 			title: 'Obrigatórias ainda não concluídas'
 		},
 		{
 			label: 'Optativas',
-			value: optativasConcluidas.length + optativasEmAndamento.length,
-			icon: Star,
-			color: 'text-blue-700 dark:text-blue-400',
-			bg: 'bg-blue-500/10',
-			title: 'Optativas exibidas nesta tela (somente concluídas + em andamento)'
+			value: totalOptativas,
+			title: 'Optativas concluídas + em andamento'
 		}
 	]);
 
+	let curso = $derived(extractedData?.curso_extraido ?? null);
+	let matriz = $derived(data.matriz_curricular ?? extractedData?.matriz_curricular ?? null);
+	let ira = $derived(
+		data.dados_validacao?.ira != null
+			? formatarIraParaExibicao(data.dados_validacao.ira, iraTextoHistorico)
+			: null
+	);
+	let progresso = $derived(
+		integralizacao ? pct(integralizacao.exigido.chTotal, integralizacao.realizado.chTotal) : null
+	);
+	let totalListas = $derived(
+		(data.materias_concluidas?.length ?? 0) + (data.materias_pendentes?.length ?? 0) + totalOptativas
+	);
 </script>
 
-<div class="min-w-0 space-y-4 sm:space-y-6">
-	<!-- Stats Grid -->
-	<div class="grid grid-cols-2 gap-2 sm:gap-3 sm:grid-cols-4">
+<div class="min-w-0 space-y-4">
+	{#if curso || matriz || ira}
+		<dl class="text-muted-foreground flex flex-wrap justify-center gap-x-4 gap-y-1 text-center text-xs sm:text-sm">
+			{#if curso}
+				<div><dt class="sr-only">Curso</dt><dd class="text-foreground font-semibold">{curso}</dd></div>
+			{/if}
+			{#if matriz}
+				<div class="flex gap-1"><dt>Matriz</dt><dd class="text-foreground font-medium">{matriz}</dd></div>
+			{/if}
+			{#if ira}
+				<div class="flex gap-1"><dt>IRA</dt><dd class="text-foreground font-medium">{ira}</dd></div>
+			{/if}
+		</dl>
+	{/if}
+
+	<div class="grid grid-cols-3 gap-2 sm:gap-3">
 		{#each stats as stat}
-			<div class="rounded-xl border border-border p-2.5 text-center sm:p-3 dark:border-foreground/5 {stat.bg}" title={stat.title}>
-				<div class="mx-auto mb-1 flex h-7 w-7 items-center justify-center rounded-full sm:mb-1.5 sm:h-8 sm:w-8 {stat.bg}">
-					<stat.icon class="h-3.5 w-3.5 sm:h-4 sm:w-4 {stat.color}" />
-				</div>
-				<p class="text-xl font-bold text-foreground sm:text-2xl">{stat.value}</p>
-				<p class="text-[10px] text-muted-foreground sm:text-xs">{stat.label}</p>
+			<div
+				class="border-border bg-muted/40 rounded-xl border p-2.5 text-center sm:p-3 dark:border-foreground/5 dark:bg-foreground/[0.03]"
+				title={stat.title}
+			>
+				<p class="text-foreground text-lg font-bold tabular-nums sm:text-2xl">{stat.value}</p>
+				<p class="text-muted-foreground text-[11px] leading-tight sm:text-xs">{stat.label}</p>
 			</div>
 		{/each}
 	</div>
 
-	<!-- Integralização: círculo clicável (CH do PDF vs matriz) -->
-	{#if integralizacao}
-		<IntegralizacaoSection integralizacao={integralizacao} />
-	{/if}
-
-	<!-- Validation Data (IRA, MP, curso, matriz, semestre — horas vêm da integralização acima) -->
-	{#if data.dados_validacao || extractedData}
-		<div class="rounded-xl border border-border bg-muted/60 p-3 sm:p-4 dark:border-foreground/5 dark:bg-foreground/[0.03]">
-			<h4 class="mb-2 text-xs font-semibold text-foreground/85 sm:mb-3 sm:text-sm">Dados de Validação</h4>
-			<div class="grid grid-cols-2 gap-2 text-xs sm:gap-3 sm:text-sm">
-				{#if data.dados_validacao?.ira != null}
-					<div>
-						<span class="text-muted-foreground">IRA</span>
-						<p class="font-medium text-foreground">
-							{formatarIraParaExibicao(data.dados_validacao.ira, iraTextoHistorico)}
-						</p>
-					</div>
-				{/if}
-				{#if data.dados_validacao?.media_ponderada != null}
-					<div>
-						<span class="text-muted-foreground">Média Ponderada</span>
-						<p class="font-medium text-foreground">{data.dados_validacao.media_ponderada.toFixed(2)}</p>
-					</div>
-				{/if}
-				{#if extractedData?.curso_extraido}
-					<div>
-						<span class="text-muted-foreground">Curso</span>
-						<p class="font-medium text-foreground">{extractedData.curso_extraido}</p>
-					</div>
-				{/if}
-				{#if extractedData?.matriz_curricular}
-					<div>
-						<span class="text-muted-foreground">Matriz Curricular</span>
-						<p class="font-medium text-foreground">{extractedData.matriz_curricular}</p>
-					</div>
-				{/if}
-				{#if extractedData?.semestre_atual}
-					<div>
-						<span class="text-muted-foreground">Semestre Atual</span>
-						<p class="font-medium text-foreground">{extractedData.semestre_atual}</p>
-					</div>
-				{/if}
+	{#if integralizacao && progresso != null}
+		<div>
+			<div class="mb-1.5 flex items-baseline justify-between text-xs sm:text-sm">
+				<span class="text-muted-foreground">Carga horária integralizada</span>
+				<span class="text-foreground font-semibold tabular-nums">
+					{integralizacao.realizado.chTotal}/{integralizacao.exigido.chTotal} h · {progresso}%
+				</span>
+			</div>
+			<div
+				class="bg-border h-2 overflow-hidden rounded-full dark:bg-foreground/10"
+				role="progressbar"
+				aria-label="Carga horária integralizada"
+				aria-valuemin={0}
+				aria-valuemax={100}
+				aria-valuenow={progresso}
+			>
+				<div class="bg-primary h-full rounded-full" style:width="{progresso}%"></div>
 			</div>
 		</div>
 	{/if}
 
-	<!-- Discipline Lists -->
-	<div class="space-y-3">
-		{#if data.materias_concluidas?.length}
-			<DisciplinaList
-				title="Disciplinas Concluídas"
-				items={data.materias_concluidas as any[]}
-				variant="found"
-			/>
-		{/if}
+	{#if totalListas > 0}
+		<details class="group">
+			<summary
+				class="text-foreground flex cursor-pointer list-none items-center justify-center gap-1.5 rounded-lg py-2 text-sm font-medium hover:bg-foreground/5 [&::-webkit-details-marker]:hidden"
+			>
+				Conferir disciplinas
+				<ChevronDown class="size-4 transition-transform group-open:rotate-180" aria-hidden="true" />
+			</summary>
+			<div class="mt-2 space-y-3">
+				{#if data.materias_concluidas?.length}
+					<DisciplinaList
+						title="Disciplinas Concluídas"
+						items={data.materias_concluidas as any[]}
+						variant="found"
+					/>
+				{/if}
 
-		{#if data.materias_pendentes?.length}
-			<DisciplinaList
-				title="Disciplinas Pendentes"
-				items={data.materias_pendentes as any[]}
-				variant="missing"
-			/>
-		{/if}
+				{#if data.materias_pendentes?.length}
+					<DisciplinaList
+						title="Disciplinas Pendentes"
+						items={data.materias_pendentes as any[]}
+						variant="missing"
+					/>
+				{/if}
 
-		{#if optativasConcluidas.length}
-			<DisciplinaList
-				title="Disciplinas Optativas Concluídas"
-				items={optativasConcluidas as any[]}
-				variant="found"
-			/>
-		{/if}
+				{#if optativasConcluidas.length}
+					<DisciplinaList
+						title="Optativas Concluídas"
+						items={optativasConcluidas as any[]}
+						variant="found"
+					/>
+				{/if}
 
-		{#if optativasEmAndamento.length}
-			<DisciplinaList
-				title="Disciplinas Optativas em Andamento (MATR)"
-				items={optativasEmAndamento as any[]}
-				variant="elective"
-			/>
-		{/if}
-	</div>
+				{#if optativasEmAndamento.length}
+					<DisciplinaList
+						title="Optativas em Andamento (MATR)"
+						items={optativasEmAndamento as any[]}
+						variant="elective"
+					/>
+				{/if}
+			</div>
+		</details>
+	{/if}
 </div>

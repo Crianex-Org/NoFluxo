@@ -17,6 +17,7 @@ export const ROUTES = {
   MONTADOR_GRADE: '/planejamento/grade',
   BUSCAR_TURMAS: '/planejamento/turmas',
   SUPORTE: '/suporte',
+  PERFIL: '/perfil',
   ADMIN_DASHBOARD: '/admin/dashboard',
   ADMIN_TICKETS: '/admin/tickets',
   ADMIN_CONFIGURACOES: '/admin/configuracoes',
@@ -53,6 +54,7 @@ export const PROTECTED_ROUTES = [
   '/plano-formatura',
   '/planejamento',
   '/suporte',
+  '/perfil',
   '/admin',
 ] as const;
 
