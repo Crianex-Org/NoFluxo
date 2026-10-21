@@ -4,7 +4,7 @@
 	import { Button } from '$lib/components/ui/button';
 	import { authStore } from '$lib/stores/auth';
 	import { ROUTES } from '$lib/config/routes';
-	import { X, LifeBuoy, LogOut, GitBranch, BookOpen, ShieldCheck } from 'lucide-svelte';
+	import { X, LifeBuoy, LogOut, GitBranch, BookOpen, ShieldCheck, UserRound } from 'lucide-svelte';
 	import { ticketsNaoLidas } from '$lib/stores/ticketsNaoLidas';
 	import ModeToggle from './ModeToggle.svelte';
 	import A11yMenu from '$lib/components/a11y/A11yMenu.svelte';
@@ -108,6 +108,15 @@
 				<hr class="my-3 border-border" />
 
 				{#if !isAnonymous}
+					<a
+						href={ROUTES.PERFIL}
+						class="mobile-nav-item"
+						class:active={isLinkActive(ROUTES.PERFIL, pathname)}
+						onclick={onClose}
+					>
+						<UserRound class="h-5 w-5" />
+						<span>Meu perfil</span>
+					</a>
 					<a
 						href={$ticketsNaoLidas > 0 ? `${ROUTES.SUPORTE}?tab=meus` : ROUTES.SUPORTE}
 						class="mobile-nav-item"
