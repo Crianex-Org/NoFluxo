@@ -618,7 +618,14 @@ export function createGradeAgent(
     /** Todas as grades do aluno no período (a ativa inclusive). */
     cenarios: CenarioNaConversa[] = [],
     /** Matérias com estrela na tela — a montagem as prioriza (não é garantia). */
-    prioritarias: string[] = []
+    prioritarias: string[] = [],
+    /**
+     * Modo "matérias em curso" da tela. Decide também de qual semestre é a oferta
+     * (desligado = próximo semestre, se publicado), então é o padrão quando o modelo
+     * não passa `incluirCursando` — senão as turmas devolvidas não existem na lista
+     * do Montador e "Aplicar esta grade" não aplica nada.
+     */
+    incluirCursandoTela?: boolean
 ): Agent {
     let ultimosCandidatos: CandidatoGrade[] | null = null;
     let ultimasOpcoes: OpcaoGrade<TurmaOferta>[] | null = null;
@@ -706,7 +713,7 @@ export function createGradeAgent(
                 prioritarias: prioritarias.length > 0 ? prioritarias : undefined,
                 essencial: essencial || undefined,
                 professorPreferidoEssencial: docente || undefined,
-                incluirCursando: incluirCursando ?? undefined,
+                incluirCursando: incluirCursando ?? incluirCursandoTela,
                 apenasObrigatorias: apenasObrigatorias ?? undefined,
             };
 

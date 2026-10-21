@@ -632,6 +632,20 @@
 			for (const { codigo, idTurma } of opcaoGrade.selecao) {
 				selecao[codigo.trim().toUpperCase()] = idTurma;
 			}
+			// Turma que não está na lista some no `reconciliar` — se nenhuma está, a
+			// grade foi montada com a oferta de outro semestre e aplicar só abriria
+			// uma aba vazia.
+			const naLista = Object.entries(selecao).filter(([codigo, idTurma]) =>
+				gradeStore.pool
+					.find((m) => m.codigo === codigo)
+					?.turmas.some((t) => t.turma.id_turmas === idTurma)
+			);
+			if (naLista.length === 0) {
+				toast.error(
+					'Essa grade usa turmas de outro semestre, então não deu para aplicar. Peça para a Darcy montar de novo.'
+				);
+				return;
+			}
 			// Não destrói a grade que o aluno tem: a proposta vira uma aba nova. Só quando o
 			// semestre já está no limite de grades ela entra na aberta, com "Desfazer".
 			const nome = `Darcy · ${opcaoGrade.estrategia}`.slice(0, 40);

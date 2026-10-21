@@ -108,12 +108,12 @@ jest.mock("../src/controllers/PlanejamentoController", () => ({
     // (adiante neste arquivo) passa pela Facade de verdade, que chama isso.
     resolverPeriodoAtivo: async () => "2026.2",
     // Sem oferta do próximo semestre publicada: a montagem usa o período atual.
-    resolverPeriodoOferta: async (_supabase: unknown, periodoAtual: string) => periodoAtual,
+    resolverPeriodoOferta: jest.fn(async (_supabase: unknown, periodoAtual: string) => periodoAtual),
 }));
 
 import { maskLivre, slotMaskFromHorario } from "../src/utils/horario_slots";
 import { recomendarPorHorarioLivre } from "../src/services/chat/actuators/grade_actuator";
-import { montarDadosPlano } from "../src/controllers/PlanejamentoController";
+import { montarDadosPlano, resolverPeriodoOferta } from "../src/controllers/PlanejamentoController";
 import { run, OutputGuardrailTripwireTriggered, RunContext } from "@openai/agents";
 import { createGradeAgent, runGradeComRevisao, RESPOSTA_ESCALONAMENTO_GRADE } from "../src/services/chat/actuators/grade_actuator";
 
@@ -1075,6 +1075,40 @@ describe("AtuadorGrade — tool montar_grade (Fase 3)", () => {
         expect(reply).toContain("[MONTAR_GRADE|FGA0001]");
         // recomendar_por_horario_livre não passa por montar_grade — nunca tem opcaoGrade.
         expect(opcaoGrade).toBeUndefined();
+    });
+
+    /**
+     * Regressão: com "Próximo semestre" na tela (matérias em curso fora), o Montador
+     * carrega a oferta do semestre seguinte. A Darcy montava com a do período atual
+     * quando o modelo não repetia `incluirCursando` na tool — e "Aplicar esta grade"
+     * não fazia nada, porque nenhuma turma devolvida existia na lista da tela.
+     */
+    it("sem incluirCursando na chamada, usa o modo da tela — e a oferta do semestre que a tela mostra", async () => {
+        db.turmas.push({ id_turmas: 56, id_materia: 1, ano_periodo: "2027.1", horario: "3M12" });
+        (resolverPeriodoOferta as jest.Mock).mockImplementation(
+            async (_s: unknown, periodoAtual: string, proximo: boolean) => (proximo ? "2027.1" : periodoAtual)
+        );
+        mockCreate.mockImplementation(async (req: any) => {
+            const jaTemTool = req.messages.some((m: any) => m.role === "tool");
+            if (!jaTemTool) {
+                return {
+                    choices: [{ message: { role: "assistant", content: null, tool_calls: [{ id: "c1", type: "function", function: { name: "montar_grade", arguments: JSON.stringify({ diasSemAula: ["sex"] }) } }] } }],
+                };
+            }
+            return { choices: [{ message: { role: "assistant", content: "Pronto! [MONTAR_GRADE|FGA0001:56]" } }] };
+        });
+
+        const freeMaskTotal = (1n << 96n) - 1n;
+        const agente = createGradeAgent(
+            "aluno@unb.br", "8117/-2 - 2018.2", freeMaskTotal.toString(), "2026.2",
+            [], undefined, [], [], [], false
+        );
+        try {
+            const { opcaoGrade } = await runGradeComRevisao(agente, "quero a grade sem aula na sexta");
+            expect(opcaoGrade?.selecao).toEqual([{ codigo: "FGA0001", idTurma: 56 }]);
+        } finally {
+            (resolverPeriodoOferta as jest.Mock).mockImplementation(async (_s: unknown, periodoAtual: string) => periodoAtual);
+        }
     });
 });
 

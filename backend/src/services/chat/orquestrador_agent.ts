@@ -319,7 +319,8 @@ export function createOrquestradorAgent(opts: OpcoesOrquestrador | string): Agen
         perfil?.semestreAtual,
         estadoMontador?.grade ?? [],
         cenariosDaConversa(opcoes.cenariosSalvos, estadoMontador),
-        estadoMontador?.prioritarias ?? []
+        estadoMontador?.prioritarias ?? [],
+        estadoMontador?.incluirCursando
     );
     const executarGrade = async (input: string, contexto?: RunContext<unknown>) => {
         if (!curriculoCompleto) {
