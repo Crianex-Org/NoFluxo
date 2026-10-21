@@ -109,12 +109,6 @@
 		{/if}
 	</p>
 
-	<div class="divider" aria-hidden="true">
-		<span class="divider-line"></span>
-		<span class="divider-text">ou</span>
-		<span class="divider-line"></span>
-	</div>
-
 	<button
 		type="button"
 		class="select-btn"
@@ -126,7 +120,7 @@
 		Selecionar arquivo
 	</button>
 
-	<p class="dropzone-hint">Somente PDF (máx. 10MB). O documento deve ser o histórico oficial da UnB.</p>
+	<p class="dropzone-hint">Histórico oficial do SIGAA, em PDF (até 10 MB).</p>
 </div>
 
 <style>
@@ -148,7 +142,7 @@
 		flex-direction: column;
 		align-items: center;
 		justify-content: center;
-		min-height: 300px;
+		min-height: 260px;
 		padding: 2.5rem 1.5rem;
 		border-radius: 14px;
 		cursor: pointer;
@@ -224,39 +218,18 @@
 	}
 
 	.dropzone-title {
-		margin-top: 1.25rem;
+		margin: 1.25rem 0 1.15rem;
 		font-size: 1.125rem;
 		font-weight: 700;
 		color: hsl(var(--foreground));
 		text-align: center;
 	}
 
-	.divider {
-		display: flex;
-		width: 100%;
-		max-width: 220px;
-		align-items: center;
-		gap: 0.75rem;
-		margin: 1.15rem 0;
-	}
-
-	.divider-line {
-		height: 1px;
-		flex: 1;
-		background: hsl(var(--primary) / 0.3);
-	}
-
 	/*
 	 * --muted-foreground puro fica em 4,45:1 sobre o tint roxo do dropzone no tema
-	 * claro (e 4,03:1 arrastando): lá o texto usa o foreground a 72%. No escuro
+	 * claro (e 4,03:1 arrastando): lá a dica usa o foreground a 72%. No escuro
 	 * (produção) continua o --muted-foreground da main.
 	 */
-	.divider-text {
-		font-size: 0.8125rem;
-		font-weight: 500;
-		color: hsl(var(--muted-foreground));
-	}
-
 	.select-btn {
 		display: inline-flex;
 		align-items: center;
@@ -308,7 +281,6 @@
 		color: hsl(var(--muted-foreground));
 	}
 
-	:global(html:not(.dark)) .divider-text,
 	:global(html:not(.dark)) .dropzone-hint {
 		color: hsl(var(--foreground) / 0.72);
 	}
