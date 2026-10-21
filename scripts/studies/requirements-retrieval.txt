@@ -22,7 +22,7 @@ narwhals==2.27.1
 networkx==3.7
 numpy==2.5.4
 packaging==26.3
-pillow==12.3.0
+pillow==13.0.0
 pygments==2.21.0
 pyyaml==6.0.3
 regex==2026.9.29
