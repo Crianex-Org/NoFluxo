@@ -134,6 +134,28 @@ function moverMateria(args: Record<string, unknown>, ctx: AgenteContexto): ToolR
         };
     }
 
+    // ctx.materias é a matriz inteira: sem isto, "Adiar" num card do semestre em
+    // curso (ou numa concluída) era aceito e o agente anunciava ter mexido no
+    // histórico. Adiar/priorizar só vale para o que falta; remover_restricao
+    // continua livre para limpar entrada antiga gravada antes desta checagem.
+    if (acao !== "remover_restricao") {
+        const { completed, currentSemester } = parseFluxograma(ctx.fluxogramaAtual);
+        if (completed.has(codigo)) {
+            return {
+                resultado: JSON.stringify({
+                    erro: `${codigo} já foi concluída e faz parte do histórico do aluno — não pode ser adiada nem priorizada.`,
+                }),
+            };
+        }
+        if (currentSemester.some((m) => norm(m.codigo) === codigo)) {
+            return {
+                resultado: JSON.stringify({
+                    erro: `${codigo} está em curso neste semestre e faz parte do histórico do aluno — não pode ser adiada nem priorizada pelo plano.`,
+                }),
+            };
+        }
+    }
+
     // Listas mutuamente exclusivas: entrar numa remove da outra.
     ctx.restricoes.adiar = ctx.restricoes.adiar.filter((c) => c !== codigo);
     ctx.restricoes.priorizar = ctx.restricoes.priorizar.filter((c) => c !== codigo);

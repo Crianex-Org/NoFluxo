@@ -135,7 +135,9 @@
 						id: nodeId,
 						type: 'materia',
 						position: { x: xPos, y: yPos },
-						data: { materia: item, tipoSemestre: 'estimado', onChatAction, displayUnit }
+						// Em curso é histórico (vem do fluxograma_atual): sem ações rápidas,
+						// senão "Adiar" aqui parecia mexer numa matrícula já feita.
+						data: { materia: item, tipoSemestre: 'estimado', onChatAction: undefined, displayUnit }
 					});
 				}
 			});

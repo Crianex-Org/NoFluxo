@@ -197,6 +197,65 @@ describe("planejador_agente — Executores de Tools", () => {
         const parsed = JSON.parse(r.resultado);
         expect(parsed.erro).toContain("não está entre");
     });
+
+    // Regressão (#317): "Adiar" não pode tocar o histórico do aluno.
+    describe("mover_materia não altera o histórico", () => {
+        const fluxograma = JSON.stringify({
+            dados_fluxograma: [
+                [{ codigo: "AAA0001", status: "APR" }],
+                [{ codigo: "BBB0002", status: "MATR", creditos: 4 }],
+            ],
+        });
+
+        function ctxComHistorico(): AgenteContexto {
+            return { ...ctxBase(), fluxogramaAtual: fluxograma };
+        }
+
+        test.each([
+            ["concluída", "AAA0001", "concluída"],
+            ["em curso", "BBB0002", "em curso"],
+        ])("adiar matéria %s é recusado e não muda restrições", async (_rotulo, codigo, trecho) => {
+            const ctx = ctxComHistorico();
+            const r = await executarTool("mover_materia", { codigo, acao: "adiar" }, ctx);
+            expect(JSON.parse(r.resultado).erro).toContain(trecho);
+            expect(r.planoAtualizado).toBeUndefined();
+            expect(ctx.restricoes.adiar).toEqual([]);
+            expect(ctx.fluxogramaAtual).toBe(fluxograma);
+        });
+
+        test("adiar e desfazer matéria faltante preserva concluídas e em curso", async () => {
+            const ctx = ctxComHistorico();
+            const semAdiar = await executarTool("consultar_plano", {}, ctx);
+
+            const adiada = await executarTool("mover_materia", { codigo: "CCC0003", acao: "adiar" }, ctx);
+            expect(ctx.restricoes.adiar).toEqual(["CCC0003"]);
+            expect(adiada.planoAtualizado?.semestreAtual?.materias.map((m) => m.codigo)).toEqual(["BBB0002"]);
+            const alocadas = adiada.planoAtualizado!.plano.flatMap((s) =>
+                s.materias.filter((m) => "codigo" in m).map((m) => (m as { codigo: string }).codigo)
+            );
+            expect(alocadas).not.toContain("AAA0001");
+            expect(alocadas).not.toContain("BBB0002");
+
+            const desfeita = await executarTool(
+                "mover_materia",
+                { codigo: "CCC0003", acao: "remover_restricao" },
+                ctx
+            );
+            expect(ctx.restricoes.adiar).toEqual([]);
+            expect(desfeita.planoAtualizado?.semestreAtual?.materias.map((m) => m.codigo)).toEqual(["BBB0002"]);
+            expect(ctx.fluxogramaAtual).toBe(fluxograma);
+            expect(JSON.parse((await executarTool("consultar_plano", {}, ctx)).resultado)).toEqual(
+                JSON.parse(semAdiar.resultado)
+            );
+        });
+
+        test("remover_restricao ainda limpa adiamento antigo de matéria do histórico", async () => {
+            const ctx = ctxComHistorico();
+            ctx.restricoes.adiar = ["BBB0002"];
+            await executarTool("mover_materia", { codigo: "BBB0002", acao: "remover_restricao" }, ctx);
+            expect(ctx.restricoes.adiar).toEqual([]);
+        });
+    });
 });
 
 // ========== Testes do Loop (Task 4) ==========

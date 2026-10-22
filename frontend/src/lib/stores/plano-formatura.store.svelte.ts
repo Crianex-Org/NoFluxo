@@ -318,13 +318,27 @@ function createPlanoFormaturaStore() {
 		},
 
 		/**
-		 * Remove um código das restrições de adiar ou priorizar.
+		 * Remove um código das restrições de adiar ou priorizar (o "x" do chip).
+		 * Persiste e regenera: antes só mudava a memória, o plano seguia adiado e a
+		 * restrição voltava no próximo carregamento.
 		 */
-		removerRestricao(codigo: string, tipo: 'adiar' | 'priorizar'): void {
+		async removerRestricao(codigo: string, tipo: 'adiar' | 'priorizar'): Promise<void> {
 			restricoes = {
 				...restricoes,
 				[tipo]: restricoes[tipo].filter((c) => c !== codigo)
 			};
+			preferencias = { ...preferencias, restricoes };
+
+			const idUser = getIdUser();
+			if (idUser) {
+				try {
+					await planoFormaturaService.savePreferencias(idUser, preferencias);
+				} catch {
+					// Falha silenciosa — a restrição removida vale nesta sessão
+				}
+			}
+
+			await this.gerar();
 		},
 
 		/**
