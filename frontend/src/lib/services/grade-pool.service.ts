@@ -658,6 +658,11 @@ export async function montarPoolRecomendado(
 		 */
 		cursandoOcupaOrcamento?: boolean;
 		/**
+		 * Matérias em curso que não ocupam vaga nesta grade (trancamento simulado):
+		 * continuam na lista, mas o crédito delas não sai do orçamento.
+		 */
+		cursandoForaDoOrcamento?: Iterable<string>;
+		/**
 		 * `periodo-atual` (o padrão) semeia só o prefixo que cabe no limite — a
 		 * lista já é uma grade viável. `todas-pendentes` põe na lista TODA
 		 * obrigatória pendente com turma no turno aceito (e as optatórias), sem
@@ -692,10 +697,15 @@ export async function montarPoolRecomendado(
 	// E só quando elas de fato vão para a grade: com o modo "sem as cursando"
 	// ligado, cobrar o crédito de quem não vai ocupar vaga é o que deixava o aluno
 	// sem nenhuma sugestão na tela que ele abriu justamente para ver o que pegar.
+	const foraDoOrcamento = new Set(
+		[...(opts.cursandoForaDoOrcamento ?? [])].map((c) => c.trim().toUpperCase())
+	);
 	const creditosEmCurso =
 		opts.cursandoOcupaOrcamento === false
 			? 0
-			: materiasEmCurso.reduce((acc, m) => acc + m.creditos, 0);
+			: materiasEmCurso
+					.filter((m) => !foraDoOrcamento.has(m.codigo))
+					.reduce((acc, m) => acc + m.creditos, 0);
 
 	const { obrigatorias, optativas, obrigatoriasSemOferta, pendentesSemOferta } =
 		await candidatosClassificados(

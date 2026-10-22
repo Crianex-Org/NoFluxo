@@ -11,6 +11,30 @@ entra na grade** (solver). Rota: `frontend/src/routes/(protected)/planejamento/g
 | Solver | `frontend/src/lib/utils/horario-slots.ts` |
 | Equivalências | `frontend/src/lib/types/equivalencia.ts`, `frontend/src/lib/utils/oferta-equivalencia.ts` |
 
+## 0. Cenários de uso
+
+O aluno abre o Montador em momentos diferentes do semestre. **Quem escolhe o modo é
+ele** ("Para qual semestre?"); a tela não deduz pela data — o calendário
+(`calendario_academico`) só informa.
+
+| # | Momento | Modo | O que a tela faz |
+|---|---|---|---|
+| S1 | Férias / antes da matrícula, sem matrícula | "Próximo semestre" se a oferta nova já saiu | Monta do zero. Sem matrícula, a pergunta só aparece quando o semestre que vem tem oferta. |
+| S2 | Depois da matrícula/rematrícula | Este semestre | Matrícula travada na turma real; as opções completam em volta. A "Grade atual" fica ao lado, para comparar. |
+| S3 | Extraordinária (leva quem chega primeiro) | Este semestre + **Só turmas com vaga** | Turma com `vagas_sobrando = 0` sai da montagem (sem dado de vaga, fica). A matrícula não depende de vaga. |
+| S4 | Até 25% (trocar uma matéria) | Este semestre + **Simular trancar** | A matéria trancada sai só daquela grade e devolve horário e carga. Desfazer volta a turma real. |
+| S5 | Depois dos 25% | Este semestre (ver) / Próximo (planejar) | Abre na "Grade atual". "Gerar opções" sem nada a acrescentar não cria aba e oferece planejar o próximo. |
+
+- **Trancamento simulado** é só em memória e por grade (recarregar desfaz). As
+  opções geradas de uma grade com trancamento herdam a simulação. Depois da data de
+  inclusão (`limite_matricula_25pct`) a lista avisa que pegar outra no lugar
+  provavelmente não dá, mas não bloqueia.
+- **Só turmas com vaga** é preferência deste navegador (não vai para o servidor).
+- **"Grade atual"**: no modo "Este semestre" a tela sempre abre nela; no
+  "Próximo semestre" ela continua numa aba, e a tela fica onde o aluno estava.
+- **Opção igual a uma grade existente** não vira aba (`popularOpcoes` devolve
+  quantas abas criou).
+
 ---
 
 ## 1. Quem nunca é recomendado
@@ -123,9 +147,10 @@ Dentro do mesmo degrau, a matéria de semestre mais baixo vale até 50% a mais
   turno, pré-requisito ou conflito com uma matéria específica.
 - **Turma real**: matéria em curso entra na turma em que o aluno está matriculado
   (histórico do SIGAA), e fica travada.
-- **Vagas não filtram**: turma lotada entra na montagem como qualquer outra. A
-  lotação é retrato da matrícula de agora (vaga abre no ajuste, na matrícula
-  extraordinária etc.); o status de vagas aparece na turma para o aluno decidir.
+- **Vagas não filtram** (padrão): turma lotada entra na montagem como qualquer outra.
+  A lotação é retrato da matrícula de agora (vaga abre no ajuste etc.); o status de
+  vagas aparece na turma para o aluno decidir. Na extraordinária o aluno liga "Só
+  turmas com vaga" (cenário S3).
 - **Turnos**: só turmas inteiramente dentro dos turnos permitidos.
 - **Turma travada**: a escolha manual é mantida.
 - **Limite de créditos**: ao baixar o limite, as matérias saem na ordem inversa

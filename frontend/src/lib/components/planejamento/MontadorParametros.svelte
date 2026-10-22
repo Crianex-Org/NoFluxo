@@ -89,23 +89,33 @@
 	/**
 	 * "Para qual semestre?" é o `incluirCursando` do store dito na língua do aluno.
 	 * Este semestre: a matrícula já feita entra na grade e o resto se encaixa em
-	 * volta (quem monta nas férias, antes das aulas). Próximo: o que ele cursa agora
-	 * conta como concluído — destrava pré-requisito e não ocupa carga nem horário.
+	 * volta — depois da matrícula, na extraordinária ou até os 25% (trocar uma).
+	 * Próximo: o que ele cursa agora conta como concluído — destrava pré-requisito e
+	 * não ocupa carga nem horário. Quem escolhe é sempre o aluno; a tela não deduz
+	 * pela data.
 	 */
 	const SEMESTRES = [
 		{
 			valor: 'atual',
 			incluirCursando: true,
 			titulo: 'Este semestre',
-			descricao: 'Sua matrícula atual entra na grade'
+			descricao: 'Completar ou ajustar sua matrícula de agora',
+			descricaoSemMatricula: 'Montar com as turmas do semestre vigente'
 		},
 		{
 			valor: 'proximo',
 			incluirCursando: false,
 			titulo: 'Próximo semestre',
-			descricao: 'O que você cursa agora conta como feito'
+			descricao: 'Planejar o seguinte; o que você cursa agora conta como feito',
+			descricaoSemMatricula: 'Montar com as turmas do semestre que vem'
 		}
 	] as const;
+
+	/**
+	 * Sem matrícula, a pergunta só faz sentido se o semestre que vem já tem oferta:
+	 * é o aluno de férias que monta antes da matrícula, e a oferta nova é a que vale.
+	 */
+	const mostrarSemestre = $derived(gradeStore.temCursando || ofertaProximo?.temOferta === true);
 
 	// Disciplina essencial: busca nas matérias da lista. Diferente da estrela —
 	// prioritária ainda pode ficar de fora se nada couber; essencial nunca fica.
@@ -189,7 +199,7 @@
 </script>
 
 <div class="space-y-5 px-5 pb-5">
-	{#if gradeStore.temCursando}
+	{#if mostrarSemestre}
 		<!--
 			Primeira pergunta, e não um interruptor no meio: é o que mais muda o
 			resultado. Com "Este semestre" (o padrão) a matrícula ocupa quase toda a
@@ -207,7 +217,9 @@
 						class="mg-choice flex min-h-16 flex-col items-start gap-1 p-2.5 text-left"
 					>
 						<span class="text-xs font-semibold text-foreground">{s.titulo}</span>
-						<span class="text-[10px] leading-tight">{s.descricao}</span>
+						<span class="text-[10px] leading-tight"
+							>{gradeStore.temCursando ? s.descricao : s.descricaoSemMatricula}</span
+						>
 					</button>
 				{/each}
 			</div>

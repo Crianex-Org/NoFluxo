@@ -72,6 +72,7 @@
 		periodo,
 		periodoAtual = null,
 		ofertaProximo = null,
+		limiteInclusao = null,
 		limiteCreditos,
 		onAdd,
 		onSemear,
@@ -95,6 +96,8 @@
 		periodoAtual?: string | null;
 		/** O semestre seguinte e se a oferta dele já foi coletada. */
 		ofertaProximo?: { periodo: string; temOferta: boolean } | null;
+		/** Último dia para incluir disciplina no período vigente (ISO); `null` = não sei. */
+		limiteInclusao?: string | null;
 		limiteCreditos: number;
 		onAdd: (codigo: string) => void;
 		/**
@@ -276,8 +279,33 @@
 				return;
 			}
 
-			// Substitui as opções geradas antes (o store cuida disso).
-			gradeStore.popularOpcoes(opcoes);
+			// Substitui as opções geradas antes (o store cuida disso). Opção igual a uma
+			// grade que já existe não vira aba — no meio do semestre, com a matrícula
+			// fechada, o solver só devolve a própria matrícula, e a tela pulava da
+			// "Grade atual" para uma cópia dela.
+			const novas = gradeStore.popularOpcoes(opcoes);
+			if (novas === 0) {
+				painel = null;
+				if (gradeStore.grades.length >= gradeStore.limiteCenarios) {
+					toast.warning(
+						`Você já tem ${gradeStore.limiteCenarios} grades neste semestre. Exclua uma para gerar opções novas.`
+					);
+				} else if (gradeStore.temCursando && gradeStore.incluirCursando) {
+					toast.info(
+						'Nada novo para acrescentar: sua matrícula já ocupa o que cabe na carga e nos turnos escolhidos.',
+						{
+							action: {
+								label: 'Planejar o próximo semestre',
+								onClick: () => gradeStore.setIncluirCursando(false)
+							}
+						}
+					);
+				} else {
+					toast.info('As opções geradas são iguais a grades que você já tem.');
+				}
+				if (avisoEssencial) toast.warning(avisoEssencial);
+				return;
+			}
 			const preferida =
 				gradeStore.grades.find(
 					(g) => g.origem === 'opcao-solver' && g.nome === params.estrategiaPreferida
@@ -395,10 +423,10 @@
 		['N', 'Aulas à noite']
 	];
 
-	/** Turnos/em-curso ao abrir a gaveta — só remonta se algo disso mudou. */
+	/** Turnos/em-curso/vaga ao abrir a gaveta — só remonta se algo disso mudou. */
 	let preferenciasAoAbrir = '';
 	function assinaturaPreferencias(): string {
-		return `${[...gradeStore.turnosPermitidos].sort().join('')}|${gradeStore.incluirCursando}`;
+		return `${[...gradeStore.turnosPermitidos].sort().join('')}|${gradeStore.incluirCursando}|${gradeStore.soTurmasComVaga}`;
 	}
 	function abrirPreferencias(): void {
 		preferenciasAoAbrir = assinaturaPreferencias();
@@ -1020,6 +1048,7 @@
 		>
 			<div class="md:col-start-1 md:row-start-1">
 				<MateriasPanel
+					{limiteInclusao}
 					onAbrir={(c) => (materiaDialog = c)}
 					onAdicionar={abrirManual}
 					onTrazerDeVolta={onAdd}
@@ -1093,6 +1122,7 @@
 		<div class="px-5 pb-5">
 			<MateriasPanel
 				embutido
+				{limiteInclusao}
 				onTrazerDeVolta={onAdd}
 				onAbrir={(c) => (materiaDialog = c)}
 				onAdicionar={() => {
@@ -1301,6 +1331,23 @@
 				<span class="mg-switch" aria-checked={ativo}></span>
 			</button>
 		{/each}
+
+		<button
+			type="button"
+			role="switch"
+			aria-checked={gradeStore.soTurmasComVaga}
+			onclick={() => gradeStore.setSoTurmasComVaga(!gradeStore.soTurmasComVaga)}
+			class="flex min-h-[52px] w-full touch-manipulation items-center justify-between gap-3 border-b border-border text-left text-sm text-foreground/90"
+		>
+			<span>
+				Só turmas com vaga
+				<small class="block text-[11px] text-muted-foreground">
+					Para a matrícula extraordinária, em que leva quem chega primeiro: turma lotada sai da
+					montagem. Fora dela, vaga ainda pode abrir no ajuste.
+				</small>
+			</span>
+			<span class="mg-switch" aria-checked={gradeStore.soTurmasComVaga}></span>
+		</button>
 
 		{#if gradeStore.temCursando}
 			<button

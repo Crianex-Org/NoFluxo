@@ -43,6 +43,7 @@
 	import { darcyStore } from '$lib/stores/darcy.store.svelte';
 	import {
 		getPeriodoAtivo,
+		getLimiteInclusao,
 		proximoPeriodo,
 		temOfertaNoPeriodo
 	} from '$lib/services/turmas.service';
@@ -129,6 +130,8 @@
 	 * usa essa oferta quando ela existe; antes disso, a do vigente como estimativa.
 	 */
 	let proximo = $state<{ periodo: string; temOferta: boolean } | null>(null);
+	/** Último dia de inclusão de disciplina no período vigente (25%); `null` = não sei. */
+	let limiteInclusao = $state<string | null>(null);
 	/** Recarga de período em andamento — a semeadura espera por ela. */
 	let trocandoPeriodo: Promise<void> | null = null;
 	let avisoAdd = $state<string | null>(null);
@@ -277,7 +280,9 @@
 				// Com as em curso fora da montagem elas não ocupam vaga, então também não
 				// podem consumir o orçamento — senão quem já cursa perto do teto desliga
 				// o modo para ver o que mais pegar e não recebe sugestão nenhuma.
-				cursandoOcupaOrcamento: gradeStore.incluirCursando
+				cursandoOcupaOrcamento: gradeStore.incluirCursando,
+				// Trancada na simulação desta grade: não vai ocupar vaga.
+				cursandoForaDoOrcamento: gradeStore.trancamentosSimulados
 			});
 
 		const emCurso = fluxogramaStore.currentCodes ?? new Set<string>();
@@ -425,6 +430,8 @@
 			}
 
 			periodoAtual = await getPeriodoAtivo();
+			// Só informa (trancamento simulado); nunca segura a tela.
+			void getLimiteInclusao(periodoAtual).then((d) => (limiteInclusao = d));
 			const seguinte = proximoPeriodo(periodoAtual);
 			// Sem saber se há oferta, o modo "Próximo semestre" só usa a estimativa.
 			const temOferta = await temOfertaNoPeriodo(seguinte).catch(() => false);
@@ -935,6 +942,7 @@
 		{periodo}
 		{periodoAtual}
 		ofertaProximo={proximo}
+		{limiteInclusao}
 		{limiteCreditos}
 		onAdd={adicionarAoPool}
 		onSemear={semear}

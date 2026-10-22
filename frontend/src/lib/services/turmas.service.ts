@@ -33,6 +33,25 @@ export async function getPeriodoAtivo(): Promise<string> {
 }
 
 /**
+ * Último dia para incluir disciplina no período (25% do semestre, Res. CEG
+ * 0003/2021), ISO. `null` quando o calendário não cobre o período ou não pôde ser
+ * lido — quem chama trata como "não sei" e não avisa nada.
+ */
+export async function getLimiteInclusao(periodo: string): Promise<string | null> {
+	try {
+		const { data, error } = await supabase
+			.from('calendario_academico')
+			.select('limite_matricula_25pct')
+			.eq('periodo', periodo)
+			.maybeSingle();
+		if (error) return null;
+		return (data as { limite_matricula_25pct: string | null } | null)?.limite_matricula_25pct ?? null;
+	} catch {
+		return null;
+	}
+}
+
+/**
  * Busca as turmas ofertadas para um conjunto de matérias no período informado
  * (ou no período ativo, se omitido). Retorna lista achatada — o agrupamento por
  * matéria fica a cargo do chamador (via `id_materia`).

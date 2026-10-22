@@ -414,6 +414,21 @@ export function lerDispensadasSalvo(idUser: number | null, periodo: string): str
 	}
 }
 
+/** Preferência "Só turmas com vaga" — deste navegador, não vai ao servidor. */
+function vagaKey(idUser: number | null): string | null {
+	return idUser != null ? `nofluxo:grade:${idUser}:soComVaga` : null;
+}
+
+function lerSoTurmasComVaga(idUser: number | null): boolean {
+	const key = vagaKey(idUser);
+	if (!key || typeof localStorage === 'undefined') return false;
+	try {
+		return localStorage.getItem(key) === '1';
+	} catch {
+		return false;
+	}
+}
+
 /** Nome da grade com a matrícula real do aluno (ver `garantirGradeAtual`). */
 const NOME_GRADE_ATUAL = 'Grade atual';
 
@@ -492,19 +507,43 @@ function createGradeStore() {
 	let montagemSoObrigatorias = $state(false);
 
 	/**
+	 * Matrícula extraordinária (quem chega primeiro leva): ligado, turma sem vaga
+	 * sobrando sai da montagem. Desligado por padrão, porque fora da extraordinária a
+	 * lotação de agora não diz muito (vaga abre no ajuste). Preferência deste
+	 * navegador — o estado do servidor não tem o campo.
+	 */
+	let soTurmasComVaga = $state(false);
+
+	/**
+	 * Trancamento simulado, por grade: matérias em curso que o aluno quer ver fora
+	 * daquela grade ("e se eu trancar L e pegar X?"). Só em memória — é simulação,
+	 * não estado salvo; recarregar a tela volta a matrícula para todas as grades.
+	 */
+	let trancadasPorCenario = $state<Record<string, string[]>>({});
+	const trancadasAtivas = $derived(new Set(trancadasPorCenario[activeId] ?? []));
+
+	/**
 	 * Matérias em curso que valem para esta montagem. Desligado o modo, o conjunto é
 	 * vazio: elas não pontuam, não gastam crédito e não ocupam horário — mas
 	 * `cursandoAtual` continua intacto, então religar devolve tudo sem recarregar.
+	 * A trancada na simulação da grade ativa também fica de fora.
 	 */
-	const cursandoAtivo = $derived(incluirCursando ? cursandoAtual : new Set<string>());
+	const cursandoAtivo = $derived(
+		incluirCursando
+			? new Set([...cursandoAtual].filter((c) => !trancadasAtivas.has(c)))
+			: new Set<string>()
+	);
 
 	/**
 	 * Travas que valem para esta montagem. Só matéria em curso trava, então com o
 	 * modo desligado não sobra nenhuma.
 	 */
 	const travadasAtivas = $derived.by(() => {
-		if (incluirCursando) return travadas;
-		return new Set([...travadas].filter((c) => !cursandoAtual.has(c)));
+		const base = incluirCursando
+			? travadas
+			: new Set([...travadas].filter((c) => !cursandoAtual.has(c)));
+		if (trancadasAtivas.size === 0) return base;
+		return new Set([...base].filter((c) => !trancadasAtivas.has(c)));
 	});
 
 	const indicePorCodigo = $derived.by(() => {
@@ -606,27 +645,45 @@ function createGradeStore() {
 	 * cursa de verdade, como ponto de partida e de comparação com as opções geradas.
 	 * Reaproveita a grade do aluno que está vazia (ou só com a matrícula) — é a
 	 * "Grade 1" do init; se ele já montou algo nela, a "Grade atual" entra antes.
-	 * Já existindo (cenário restaurado), fica como o aluno deixou.
+	 * Já existindo (cenário restaurado), fica como o aluno deixou — só volta a ter a
+	 * matrícula se ele a esvaziou. Montando este semestre, a tela sempre abre nela;
+	 * planejando o próximo, ela fica numa aba ao lado e a tela segue onde o aluno estava.
 	 */
 	function garantirGradeAtual(): void {
-		if (grades.some((g) => g.nome === NOME_GRADE_ATUAL)) return;
 		const reais = reconciliar(
 			Object.fromEntries(Object.entries(turmasReais).filter(([c]) => cursandoAtual.has(c)))
 		);
 		if (Object.keys(reais).length === 0) return;
-		const idx = grades.findIndex(
-			(g) => g.origem === 'usuario' && Object.keys(g.selecao).every((c) => c in reais)
-		);
-		if (idx >= 0) {
-			grades = grades.map((g, i) =>
-				i === idx ? { ...g, nome: NOME_GRADE_ATUAL, selecao: { ...reais } } : g
-			);
-		} else if (grades.length < MAX_CENARIOS) {
-			grades = [{ id: novoId(), nome: NOME_GRADE_ATUAL, selecao: { ...reais }, origem: 'usuario' }, ...grades];
+		const existente = grades.find((g) => g.nome === NOME_GRADE_ATUAL);
+		if (existente) {
+			if (Object.keys(existente.selecao).length === 0) {
+				grades = grades.map((g) => (g === existente ? { ...g, selecao: { ...reais } } : g));
+			}
+			if (incluirCursando) activeId = existente.id;
 		} else {
-			return;
+			const idx = grades.findIndex(
+				(g) => g.origem === 'usuario' && Object.keys(g.selecao).every((c) => c in reais)
+			);
+			if (idx >= 0) {
+				grades = grades.map((g, i) =>
+					i === idx ? { ...g, nome: NOME_GRADE_ATUAL, selecao: { ...reais } } : g
+				);
+				if (incluirCursando) activeId = grades[idx].id;
+			} else {
+				// Sem vaga: a última opção gerada sai — ela se gera de novo com um clique,
+				// a matrícula real não.
+				if (grades.length >= MAX_CENARIOS) {
+					const ultimaOpcao = grades.findLastIndex((g) => g.origem === 'opcao-solver');
+					if (ultimaOpcao < 0) return;
+					grades = grades.filter((_, i) => i !== ultimaOpcao);
+				}
+				const id = novoId();
+				grades = [{ id, nome: NOME_GRADE_ATUAL, selecao: { ...reais }, origem: 'usuario' }, ...grades];
+				if (incluirCursando || !grades.some((g) => g.id === activeId)) activeId = id;
+			}
 		}
 		travadas = new Set([...travadas, ...Object.keys(reais)]);
+		ultimaMontagem = null;
 		persistCenarios();
 	}
 
@@ -729,6 +786,8 @@ function createGradeStore() {
 			// pré-ocupado). Num cenário novo ela não tem turma aqui, e excluí-la fazia a
 			// matéria sumir da montagem em vez de entrar na turma real.
 			.filter((m) => !(travadasAtivas.has(m.codigo) && selecaoAtiva.has(m.codigo)))
+			// Trancamento simulado: o aluno quer esta grade sem ela.
+			.filter((m) => !trancadasAtivas.has(m.codigo))
 			// A `essencial` fica de fora desta regra: o aluno a pediu explicitamente, e
 			// tirá-la aqui virava "não coube em nenhuma opção" sem motivo de verdade.
 			.filter(
@@ -765,10 +824,11 @@ function createGradeStore() {
 
 		const materiasSolver: Array<MateriaTurmas<TurmaOferta>> = candidatas.map((m) => {
 			const docenteAlvo = docentesEfetivos[m.codigo];
-			// Vaga NÃO filtra: turma lotada entra na montagem como qualquer outra. A
-			// lotação é retrato da matrícula de agora (vaga abre em ajuste, matrícula
-			// extraordinária, "seguir turma lotada"), e o aluno vê o status na turma.
-			// Antes a turma lotada saía, e a essencial virava "não tem turma com vaga".
+			// Vaga NÃO filtra por padrão: turma lotada entra na montagem como qualquer
+			// outra. A lotação é retrato da matrícula de agora (vaga abre em ajuste,
+			// "seguir turma lotada"), e o aluno vê o status na turma. Antes a turma lotada
+			// saía, e a essencial virava "não tem turma com vaga". Na extraordinária o
+			// aluno liga `soTurmasComVaga` (filtro logo abaixo).
 			turmasAntesDoFiltroDeTurno.set(m.codigo, m.turmas);
 			turnosComOferta.set(m.codigo, turnosDaOferta(m.turmas));
 
@@ -776,6 +836,14 @@ function createGradeStore() {
 			// turno escolhido). Professor não: agora é bônus por cima da turma que já
 			// passou no turno, não mais um segundo filtro que podia esvaziar a matéria.
 			let turmasNoTurno = m.turmas.filter((t) => turmaRespeitaTurnos(t.mask, turnosPermitidos));
+			// Extraordinária: turma sem vaga sobrando não serve. Sem dado de vaga, fica —
+			// melhor sugerir do que esconder por falta de informação. A matrícula real
+			// não passa por aqui (a turma dela é forçada logo abaixo).
+			if (soTurmasComVaga) {
+				turmasNoTurno = turmasNoTurno.filter(
+					(t) => t.turma.vagas_sobrando == null || t.turma.vagas_sobrando > 0
+				);
+			}
 			// `turnosEssencial` é preferência POR DISCIPLINA (só a essencial), a mais
 			// da tela — interseção com o filtro global, nunca substitui.
 			const essencialAqui = essencialCodigo !== undefined && m.codigo === essencialCodigo;
@@ -1108,8 +1176,8 @@ function createGradeStore() {
 		 * seleção completa — inclusive as travadas, pelo mesmo motivo documentado em
 		 * `aplicarSelecao`: `opcao.resultado.selecao` nunca inclui quem está travado.
 		 */
-		popularOpcoes(opcoes: OpcaoGrade<TurmaOferta>[]): void {
-			if (opcoes.length === 0) return;
+		popularOpcoes(opcoes: OpcaoGrade<TurmaOferta>[]): number {
+			if (opcoes.length === 0) return 0;
 			const selecaoTravadas: Record<string, number> = {};
 			for (const codigo of travadasAtivas) {
 				const tg = selecaoAtiva.get(codigo);
@@ -1123,25 +1191,50 @@ function createGradeStore() {
 				g.origem === 'opcao-solver' ||
 				(g.origem === 'usuario' && Object.keys(g.selecao).length === 0);
 			const restantes = grades.filter((g) => !descartavel(g));
+			// Opção igual a uma grade que o aluno já tem não vira aba. É o caso de quem
+			// está no meio do semestre com a matrícula fechada: o solver só devolve a
+			// própria matrícula, e a tela pulava da "Grade atual" para uma cópia dela.
+			const assinatura = (sel: Record<string, number>) =>
+				Object.entries(sel)
+					.map(([c, id]) => `${c}:${id}`)
+					.sort()
+					.join('|');
+			const existentes = new Set(restantes.map((g) => assinatura(g.selecao)));
+			const selecoes = opcoes
+				.map((opcao) => ({
+					nome: opcao.estrategia,
+					selecao: {
+						...selecaoTravadas,
+						...Object.fromEntries(
+							[...opcao.resultado.selecao].map(([codigo, t]) => [codigo, t.turma.id_turmas])
+						)
+					}
+				}))
+				.filter((o) => Object.keys(o.selecao).length > 0 && !existentes.has(assinatura(o.selecao)));
+			if (selecoes.length === 0) return 0;
 			// Teto de grades por semestre (o servidor também recusa acima disso).
 			const vagas = Math.max(0, MAX_CENARIOS - restantes.length);
-			if (vagas === 0) return;
+			if (vagas === 0) return 0;
+			// A trancada simulada na grade de onde se gerou vale também nas opções.
+			const trancadasOrigem = trancadasPorCenario[activeId];
 			grades = restantes;
 			if (!grades.some((g) => g.id === activeId)) activeId = '';
-			const novos: Cenario[] = opcoes.slice(0, vagas).map((opcao) => ({
+			const novos: Cenario[] = selecoes.slice(0, vagas).map((o) => ({
 				id: novoId(),
-				nome: opcao.estrategia,
-				selecao: {
-					...selecaoTravadas,
-					...Object.fromEntries(
-						[...opcao.resultado.selecao].map(([codigo, t]) => [codigo, t.turma.id_turmas])
-					)
-				},
+				nome: o.nome,
+				selecao: o.selecao,
 				origem: 'opcao-solver'
 			}));
+			if (trancadasOrigem?.length) {
+				trancadasPorCenario = {
+					...trancadasPorCenario,
+					...Object.fromEntries(novos.map((g) => [g.id, [...trancadasOrigem]]))
+				};
+			}
 			grades = [...grades, ...novos];
 			if (!activeId) activeId = novos[0].id;
 			persistCenarios();
+			return novos.length;
 		},
 
 		get turnosPermitidos() {
@@ -1216,6 +1309,67 @@ function createGradeStore() {
 			persistCenarios();
 		},
 
+		get soTurmasComVaga() {
+			return soTurmasComVaga;
+		},
+
+		/** Extraordinária: só turma com vaga sobrando entra na montagem. */
+		setSoTurmasComVaga(valor: boolean): void {
+			soTurmasComVaga = valor;
+			const key = vagaKey(idUser);
+			if (!key || typeof localStorage === 'undefined') return;
+			try {
+				localStorage.setItem(key, valor ? '1' : '0');
+			} catch {
+				/* ignora */
+			}
+		},
+
+		/** Matérias em curso trancadas na simulação da grade ativa. */
+		get trancamentosSimulados(): string[] {
+			return [...trancadasAtivas];
+		},
+
+		isTrancamentoSimulado(codigo: string): boolean {
+			return trancadasAtivas.has(codigo);
+		},
+
+		/**
+		 * "E se eu trancar?" — tira a matéria em curso só da grade ativa: sai da
+		 * seleção, destrava e deixa de ocupar horário e crédito na montagem. Continua
+		 * na lista e continua sendo matéria em curso (pré-requisito, etiqueta).
+		 */
+		simularTrancamento(codigo: string): void {
+			if (!cursandoAtual.has(codigo) || !activeId || trancadasAtivas.has(codigo)) return;
+			trancadasPorCenario = {
+				...trancadasPorCenario,
+				[activeId]: [...trancadasAtivas, codigo]
+			};
+			if (travadas.has(codigo)) {
+				const nt = new Set(travadas);
+				nt.delete(codigo);
+				travadas = nt;
+			}
+			updateAtivo((sel) => {
+				const { [codigo]: _omit, ...rest } = sel;
+				return rest;
+			});
+		},
+
+		/**
+		 * Desfaz a simulação: a matéria volta na turma real, travada. Se outra matéria
+		 * já ocupou o horário, a turma não é forçada — a próxima montagem a encaixa.
+		 */
+		desfazerTrancamento(codigo: string): void {
+			if (!trancadasAtivas.has(codigo)) return;
+			const resto = [...trancadasAtivas].filter((c) => c !== codigo);
+			const { [activeId]: _omit, ...outras } = trancadasPorCenario;
+			trancadasPorCenario = resto.length > 0 ? { ...outras, [activeId]: resto } : outras;
+			const idReal = turmasReais[codigo];
+			if (idReal !== undefined) this.selecionarTurma(codigo, idReal);
+			ultimaMontagem = null;
+		},
+
 		/** Co-requisitos da matéria que NÃO estão na grade atual (só p/ selecionadas). */
 		/**
 		 * Obrigatórias que exigem esta optativa — o "por que" da etiqueta de
@@ -1244,6 +1398,8 @@ function createGradeStore() {
 			cursandoAtual = new Set();
 			turmasReais = {};
 			travadas = new Set();
+			trancadasPorCenario = {};
+			soTurmasComVaga = lerSoTurmasComVaga(idUser);
 
 			const key = cenariosKey(idUser, periodo);
 			let restaurado: {
@@ -1613,6 +1769,8 @@ function createGradeStore() {
 		limpar(): void {
 			updateAtivo(() => ({}));
 			travadas = new Set();
+			const { [activeId]: _omit, ...outras } = trancadasPorCenario;
+			trancadasPorCenario = outras;
 		},
 
 		/**
@@ -1632,6 +1790,7 @@ function createGradeStore() {
 			pool = [];
 			prioritarias = new Set();
 			travadas = new Set();
+			trancadasPorCenario = {};
 			const id = novoId();
 			grades = [{ id, nome: 'Grade 1', selecao: {}, origem: 'usuario' }];
 			activeId = id;
@@ -1651,6 +1810,7 @@ function createGradeStore() {
 			dispensadas = new Set();
 			prioritarias = new Set();
 			travadas = new Set();
+			trancadasPorCenario = {};
 			cursandoAtual = new Set();
 			turnosPermitidos = new Set<Turno>(['M', 'T', 'N']);
 			const id = novoId();

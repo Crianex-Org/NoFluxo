@@ -3,7 +3,17 @@
 	import { unidadeCargaStore } from '$lib/stores/unidade-carga.store.svelte';
 	import { horarioLegivel } from '$lib/utils/sigaa';
 	import type { Turno } from '$lib/utils/horario-slots';
-	import { Plus, Star, X, Lock, TriangleAlert, Sparkles, ChevronRight, Undo2 } from 'lucide-svelte';
+	import {
+		Plus,
+		Star,
+		X,
+		Lock,
+		TriangleAlert,
+		Sparkles,
+		ChevronRight,
+		Undo2,
+		CircleMinus
+	} from 'lucide-svelte';
 	import { nomeDoCodigo } from '$lib/services/grade-pool.service';
 
 	/**
@@ -20,12 +30,15 @@
 		onAbrir,
 		onAdicionar,
 		onTrazerDeVolta,
+		limiteInclusao = null,
 		embutido = false
 	}: {
 		onAbrir: (codigo: string) => void;
 		onAdicionar: () => void;
 		/** Devolve uma matéria dispensada à lista (carrega as turmas dela). */
 		onTrazerDeVolta?: (codigo: string) => void | Promise<void>;
+		/** Último dia para incluir disciplina no período (ISO); `null` = não sei. */
+		limiteInclusao?: string | null;
 		/** Dentro de um sheet (celular): sem o cartão e sem o título repetido. */
 		embutido?: boolean;
 	} = $props();
@@ -60,8 +73,10 @@
 		const sugestoes: MateriaGrade[] = [];
 		const jaCursa: MateriaGrade[] = [];
 		const semTurma: MateriaGrade[] = [];
+		const trancadas: MateriaGrade[] = [];
 		for (const m of gradeStore.pool) {
 			if (gradeStore.turmaSelecionada(m.codigo)) naGrade.push(m);
+			else if (gradeStore.isTrancamentoSimulado(m.codigo)) trancadas.push(m);
 			else if (!gradeStore.incluirCursando && gradeStore.isCursandoAtual(m.codigo)) jaCursa.push(m);
 			else if (m.turmas.length === 0) semTurma.push(m);
 			else sugestoes.push(m);
@@ -70,7 +85,7 @@
 		const peso = (m: MateriaGrade) => (m.natureza === 'obrigatoria' ? 0 : m.optatoria ? 1 : 2);
 		naGrade.sort((a, b) => peso(a) - peso(b));
 		sugestoes.sort((a, b) => peso(a) - peso(b));
-		return { naGrade, sugestoes, jaCursa, semTurma };
+		return { naGrade, sugestoes, jaCursa, semTurma, trancadas };
 	});
 
 	/** Etiqueta curta da natureza no chip — sem ela, obrigatória e optativa eram iguais. */
@@ -118,6 +133,25 @@
 			trazendo = null;
 		}
 	}
+
+	/**
+	 * Simular trancamento é para o começo do semestre (até 25%, quando ainda dá para
+	 * incluir outra). Depois disso continua permitido — a escolha é do aluno —, mas a
+	 * lista avisa que a troca pode não ser aceita.
+	 */
+	const inclusaoEncerrada = $derived.by(() => {
+		if (!limiteInclusao) return false;
+		// Data local (sv-SE = AAAA-MM-DD): perto da meia-noite o UTC já seria amanhã.
+		const hoje = new Date().toLocaleDateString('sv-SE');
+		return hoje > limiteInclusao.slice(0, 10);
+	});
+	const limiteInclusaoTexto = $derived(
+		limiteInclusao ? limiteInclusao.slice(0, 10).split('-').reverse().slice(0, 2).join('/') : null
+	);
+	const podeSimularTrancar = (codigo: string) =>
+		gradeStore.incluirCursando &&
+		gradeStore.isCursandoAtual(codigo) &&
+		!!gradeStore.turmaSelecionada(codigo);
 
 	const creditosNaGrade = $derived(grupos.naGrade.reduce((acc, m) => acc + m.creditos, 0));
 </script>
@@ -173,6 +207,17 @@
 			</span>
 		</button>
 		<span class="flex items-center">
+			{#if podeSimularTrancar(m.codigo)}
+				<button
+					type="button"
+					onclick={() => gradeStore.simularTrancamento(m.codigo)}
+					aria-label="Simular trancar {m.codigo}"
+					title="Simular trancamento: tira {m.codigo} só desta grade, para ver o que caberia no lugar. A matrícula de verdade não muda."
+					class="text-muted-foreground/60 hover:bg-foreground/10 hover:text-foreground touch-manipulation rounded-md p-1.5 transition-colors"
+				>
+					<CircleMinus class="h-3.5 w-3.5" />
+				</button>
+			{/if}
 			<button
 				type="button"
 				onclick={() => gradeStore.togglePrioridade(m.codigo)}
@@ -300,6 +345,53 @@
 					</p>
 				{/if}
 			</div>
+		{/if}
+
+		{#if grupos.trancadas.length > 0}
+			<details class="group mt-3" open>
+				<summary
+					class="text-foreground flex cursor-pointer list-none items-center gap-1.5 rounded-lg py-1 text-xs font-semibold select-none [&::-webkit-details-marker]:hidden"
+				>
+					<ChevronRight
+						class="text-muted-foreground h-3.5 w-3.5 transition-transform group-open:rotate-90"
+					/>
+					Trancadas nesta simulação
+					<span class="text-muted-foreground font-normal tabular-nums">· {grupos.trancadas.length}</span>
+				</summary>
+				<p class="text-muted-foreground mt-0.5 mb-2 pl-5 text-[11px] leading-snug">
+					Você cursa estas, mas tirou desta grade para ver o que caberia no lugar. “Montar grade”
+					usa o horário e a carga delas. A matrícula de verdade não muda.
+					{#if inclusaoEncerrada}
+						<span class="mt-1 block font-medium text-amber-800 dark:text-amber-200">
+							A inclusão de disciplinas foi até {limiteInclusaoTexto}: trancar ainda pode dar, mas
+							pegar outra no lugar provavelmente não.
+						</span>
+					{:else if limiteInclusaoTexto}
+						<span class="mt-1 block">Dá para incluir disciplina até {limiteInclusaoTexto}.</span>
+					{/if}
+				</p>
+				<ul class="space-y-1.5">
+					{#each grupos.trancadas as m (m.codigo)}
+						<li
+							class="mg-sunken grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-[10px] py-1 pr-1 pl-2.5"
+						>
+							<span class="min-w-0">
+								<span class="text-foreground/80 font-mono text-xs font-semibold">{m.codigo}</span>
+								<span class="text-muted-foreground block truncate text-[11px]">{m.nome}</span>
+							</span>
+							<button
+								type="button"
+								onclick={() => gradeStore.desfazerTrancamento(m.codigo)}
+								class="text-muted-foreground hover:text-foreground hover:bg-foreground/10 inline-flex touch-manipulation items-center gap-1 rounded-md px-2 py-1.5 text-[11px] font-medium transition-colors"
+								aria-label="Desfazer o trancamento simulado de {m.codigo}"
+							>
+								<Undo2 class="h-3.5 w-3.5" />
+								Desfazer
+							</button>
+						</li>
+					{/each}
+				</ul>
+			</details>
 		{/if}
 
 		{@render grupo(

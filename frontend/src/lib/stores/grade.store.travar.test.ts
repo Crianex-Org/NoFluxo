@@ -231,6 +231,44 @@ describe('gradeStore — matéria travada (já cursando, turma real escolhida)',
 		expect(gradeStore.grades).toHaveLength(1 + opcoes.length);
 	});
 
+	it('a tela abre na "Grade atual", mesmo voltando com outra aba aberta', () => {
+		gradeStore.init([materiaComTurmas('L', 4, [0], 1), materiaComTurmas('C', 4, [1, 2], 10)], {
+			idUser: null,
+			periodo: '2026.1'
+		});
+		gradeStore.definirCursandoAtual(['L']);
+		gradeStore.definirTurmasReais({ L: 1 });
+		gradeStore.popularOpcoes(gradeStore.montarOpcoes());
+		gradeStore.selecionarCenario(gradeStore.grades[1].id);
+
+		// Recarregar a tela: a rota roda init → definirCursandoAtual → definirTurmasReais.
+		gradeStore.definirCursandoAtual(['L']);
+		gradeStore.definirTurmasReais({ L: 1 });
+
+		expect(gradeStore.cenarioAtivo?.nome).toBe('Grade atual');
+	});
+
+	it('com as 6 grades ocupadas, a "Grade atual" toma o lugar da última opção gerada', () => {
+		gradeStore.init([materiaComTurmas('L', 4, [0], 1), materiaComTurmas('C', 4, [1], 10)], {
+			idUser: null,
+			periodo: '2026.1'
+		});
+		gradeStore.selecionarTurma('C', 10);
+		for (let i = 0; i < 5; i++) gradeStore.criarCenario(`Minha ${i}`, i === 4 ? 'opcao-solver' : 'usuario');
+		for (const g of gradeStore.grades) {
+			gradeStore.selecionarCenario(g.id);
+			gradeStore.selecionarTurma('C', 10);
+		}
+		expect(gradeStore.grades).toHaveLength(6);
+		gradeStore.definirCursandoAtual(['L']);
+
+		gradeStore.definirTurmasReais({ L: 1 });
+
+		expect(gradeStore.grades).toHaveLength(6);
+		expect(gradeStore.grades[0].nome).toBe('Grade atual');
+		expect(gradeStore.grades.some((g) => g.nome === 'Minha 4')).toBe(false);
+	});
+
 	it('sem matrícula com turma conhecida, nada de "Grade atual"', () => {
 		gradeStore.init([materiaComTurmas('C', 4, [1], 10)], { idUser: null, periodo: '2026.1' });
 		gradeStore.definirTurmasReais({});
