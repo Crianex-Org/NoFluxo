@@ -211,11 +211,15 @@ void main() {
     await tester.tap(find.text('FGA0161'));
     await tester.pumpAndSettle();
 
-    // Sheet aberto com ementa, status e pré-requisitos.
+    // Sheet aberto na aba Info (ementa + status) com as abas do modelo do site.
     expect(find.text('Ementa de CÁLCULO 2.'), findsOneWidget);
     expect(find.text('Ementa'), findsOneWidget);
     expect(find.text('Pré-requisitos'), findsOneWidget);
     expect(find.text('Disponível'), findsWidgets);
+
+    // "Ver turmas" agora mora na aba Turmas do modal (detalhes em abas).
+    await tester.tap(find.widgetWithText(Tab, 'Turmas'));
+    await tester.pumpAndSettle();
     expect(find.text('Ver turmas'), findsOneWidget);
   });
 

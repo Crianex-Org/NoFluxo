@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/models/curso_model.dart';
@@ -10,7 +11,9 @@ import '../../../core/theme/app_theme.dart';
 import '../../assistente/ui/assistente_screen.dart';
 import '../data/fluxograma_repository.dart';
 import '../domain/status_resolver.dart';
+import 'materia_badges.dart';
 import 'materia_details_sheet.dart';
+import 'roadmap_materia_sheet.dart';
 
 // ── Providers da tela ────────────────────────────────────────────────────────
 
@@ -487,46 +490,138 @@ class _Header extends StatelessWidget {
   }
 }
 
-class _Legenda extends StatelessWidget {
+/// A legenda fica recolhida por padrão: aberta, ela empurrava o fluxograma
+/// para baixo com um parágrafo de texto logo no topo — caro demais numa tela
+/// de celular. O estado vive num provider para sobreviver à troca de abas.
+final legendaExpandidaProvider = StateProvider<bool>((ref) => false);
+
+class _Legenda extends ConsumerWidget {
   const _Legenda();
 
   @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final expandida = ref.watch(legendaExpandidaProvider);
+    final estiloTexto = Theme.of(
+      context,
+    ).textTheme.labelSmall?.copyWith(color: AppColors.mutedForeground);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        InkWell(
+          onTap: () =>
+              ref.read(legendaExpandidaProvider.notifier).state = !expandida,
+          borderRadius: BorderRadius.circular(6),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 4),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  expandida ? Icons.expand_more : Icons.chevron_right,
+                  size: 16,
+                  color: AppColors.mutedForeground,
+                ),
+                const SizedBox(width: 2),
+                Text('Legenda', style: estiloTexto),
+              ],
+            ),
+          ),
+        ),
+        if (expandida) ...[
+          const SizedBox(height: 2),
+          const _LegendaConteudo(),
+          const SizedBox(height: 4),
+        ],
+      ],
+    );
+  }
+}
+
+/// Cores de status + etiquetas dos cards, com a etiqueta real ao lado da
+/// explicação (o aluno reconhece o que vê no fluxograma).
+class _LegendaConteudo extends StatelessWidget {
+  const _LegendaConteudo();
+
+  @override
   Widget build(BuildContext context) {
-    const itens = [
+    const status = [
       StatusMateria.concluida,
       StatusMateria.emCurso,
       StatusMateria.disponivel,
       StatusMateria.reprovada,
       StatusMateria.bloqueada,
     ];
-    return Wrap(
-      spacing: 12,
-      runSpacing: 4,
+    final estiloTexto = Theme.of(
+      context,
+    ).textTheme.labelSmall?.copyWith(color: AppColors.mutedForeground);
+
+    Widget explicacao(Widget amostra, String texto) => Row(
+      mainAxisSize: MainAxisSize.min,
       children: [
-        for (final status in itens)
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 10,
-                height: 10,
-                decoration: BoxDecoration(
-                  color: status.cor,
-                  shape: BoxShape.circle,
-                  border: Border.all(
-                    color: Colors.white.withValues(alpha: 0.15),
+        amostra,
+        const SizedBox(width: 4),
+        Text(texto, style: estiloTexto),
+      ],
+    );
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Wrap(
+          spacing: 12,
+          runSpacing: 4,
+          children: [
+            for (final s in status)
+              explicacao(
+                Container(
+                  width: 10,
+                  height: 10,
+                  decoration: BoxDecoration(
+                    color: s.cor,
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: Colors.white.withValues(alpha: 0.15),
+                    ),
                   ),
                 ),
+                s.label,
               ),
-              const SizedBox(width: 4),
-              Text(
-                status.label,
-                style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                  color: AppColors.mutedForeground,
-                ),
-              ),
-            ],
-          ),
+          ],
+        ),
+        const SizedBox(height: 6),
+        Wrap(
+          spacing: 12,
+          runSpacing: 4,
+          children: [
+            explicacao(
+              const EtiquetaExemplo(natureza: NaturezaMateria.optativa),
+              'optativa',
+            ),
+            explicacao(
+              const EtiquetaExemplo(natureza: NaturezaMateria.optatoria),
+              'optativa exigida por obrigatória',
+            ),
+            explicacao(
+              const EtiquetaExemplo(natureza: NaturezaMateria.moduloLivre),
+              'fora da matriz',
+            ),
+            explicacao(
+              const EtiquetaExemplo(conquista: ConquistaMateria.equivalencia),
+              'por equivalência',
+            ),
+            explicacao(
+              const EtiquetaExemplo(conquista: ConquistaMateria.aproveitamento),
+              'aproveitamento',
+            ),
+          ],
+        ),
+        const SizedBox(height: 6),
+        Text(
+          '✓ pré-requisitos cumpridos · ! falta pré-requisito · '
+          'libera N = destrava N matérias',
+          style: estiloTexto,
+        ),
       ],
     );
   }
@@ -570,6 +665,7 @@ class _ColunaSemestre extends StatelessWidget {
             _MateriaCard(
               materia: materia,
               status: resultado.statusDe(materia.codigoMateria),
+              etiquetas: etiquetasDaMateria(materia, resultado),
               onTap: () => mostrarDetalhesMateria(
                 context,
                 materia: materia,
@@ -579,7 +675,22 @@ class _ColunaSemestre extends StatelessWidget {
                   dados,
                   materia.codigoMateria,
                 ),
+                // Histórico completo: as matérias abertas ao navegar pela
+                // cadeia de pré-requisitos também mostram menção/período.
+                dados: dados,
               ),
+              // Segurar abre o ROADMAP da matéria (o que ela libera, em
+              // cadeia). O toque simples segue abrindo os detalhes.
+              onLongPress: () {
+                HapticFeedback.selectionClick();
+                mostrarRoadmapMateria(
+                  context,
+                  materia: materia,
+                  curso: curso,
+                  resultado: resultado,
+                  dados: dados,
+                );
+              },
             ),
         ],
       ),
@@ -590,12 +701,21 @@ class _ColunaSemestre extends StatelessWidget {
 class _MateriaCard extends StatelessWidget {
   final MateriaModel materia;
   final StatusMateria status;
+
+  /// Etiquetas do rodapé (natureza/conquista/pré-requisitos), já decididas
+  /// pela função pura `decidirEtiquetas`.
+  final EtiquetasMateria etiquetas;
   final VoidCallback onTap;
+
+  /// Segurar o card abre o roadmap da matéria (ver `roadmap_materia_sheet`).
+  final VoidCallback? onLongPress;
 
   const _MateriaCard({
     required this.materia,
     required this.status,
+    required this.etiquetas,
     required this.onTap,
+    this.onLongPress,
   });
 
   @override
@@ -608,6 +728,7 @@ class _MateriaCard extends StatelessWidget {
         child: InkWell(
           borderRadius: BorderRadius.circular(AppTheme.radius),
           onTap: onTap,
+          onLongPress: onLongPress,
           child: Container(
             width: double.infinity,
             padding: const EdgeInsets.all(10),
@@ -665,6 +786,7 @@ class _MateriaCard extends StatelessWidget {
                       ),
                   ],
                 ),
+                MateriaEtiquetas(etiquetas: etiquetas),
               ],
             ),
           ),

@@ -53,7 +53,8 @@ extension StatusMateriaX on StatusMateria {
 }
 
 /// Resultado de [resolverStatus]: status por código (normalizado) + os
-/// conjuntos intermediários, úteis para depuração e testes.
+/// conjuntos intermediários, úteis para depuração, para as etiquetas dos
+/// cards (ver `ui/materia_badges.dart`) e para testes.
 class ResultadoStatus {
   final Map<String, StatusMateria> _porCodigo;
 
@@ -66,20 +67,94 @@ class ResultadoStatus {
   /// Códigos com reprovação registrada (sem considerar aprovação posterior).
   final Set<String> codigosReprovados;
 
+  /// Registro do histórico do aluno por código (a tentativa aprovada tem
+  /// prioridade sobre uma reprovação antiga, como [encontrarDadosDaMateria]).
+  /// É daqui que saem `tipoDado == 'equivalencia'` e `status == 'CUMP'`, que
+  /// decidem as etiquetas `equiv.` / `aprov.`.
+  final Map<String, DadosMateria> _historicoPorCodigo;
+
+  /// "Optatórias": optativa → códigos das OBRIGATÓRIAS da matriz que a exigem
+  /// como pré-requisito. Espelha o derived `optatorias` do store do site.
+  final Map<String, List<String>> optatorias;
+
+  /// Código → nome da matéria na matriz (resolve os códigos de [optatorias]
+  /// para nomes legíveis no tooltip da etiqueta).
+  final Map<String, String> _nomesPorCodigo;
+
+  /// Quantas matérias da matriz cada código libera (é pré-requisito direto).
+  final Map<String, int> _dependentesPorCodigo;
+
+  /// Códigos que têm ao menos uma linha de pré-requisito na matriz.
+  final Set<String> _comPreRequisito;
+
+  /// Códigos cujos pré-requisitos estão todos cumpridos.
+  final Set<String> _preRequisitosCumpridos;
+
+  /// Há histórico do aluno aplicado (false = visitante / visão genérica).
+  /// O site esconde o indicador de pré-requisito quando `isAnonymous`.
+  final bool temHistorico;
+
   const ResultadoStatus({
     required Map<String, StatusMateria> porCodigo,
     required this.codigosConcluidos,
     required this.codigosEmCurso,
     required this.codigosReprovados,
-  }) : _porCodigo = porCodigo;
+    Map<String, DadosMateria> historicoPorCodigo = const {},
+    this.optatorias = const {},
+    Map<String, String> nomesPorCodigo = const {},
+    Map<String, int> dependentesPorCodigo = const {},
+    Set<String> comPreRequisito = const {},
+    Set<String> preRequisitosCumpridos = const {},
+    this.temHistorico = false,
+  }) : _porCodigo = porCodigo,
+       _historicoPorCodigo = historicoPorCodigo,
+       _nomesPorCodigo = nomesPorCodigo,
+       _dependentesPorCodigo = dependentesPorCodigo,
+       _comPreRequisito = comPreRequisito,
+       _preRequisitosCumpridos = preRequisitosCumpridos;
 
   /// Status da matéria (case-insensitive). Códigos fora da matriz caem em
   /// [StatusMateria.naoIniciada].
   StatusMateria statusDe(String codigoMateria) =>
       _porCodigo[_norm(codigoMateria)] ?? StatusMateria.naoIniciada;
+
+  /// Registro do histórico do aluno para o código, ou null.
+  DadosMateria? historicoDe(String codigoMateria) =>
+      _historicoPorCodigo[_norm(codigoMateria)];
+
+  /// Códigos das obrigatórias que exigem esta optativa (vazio quando não é
+  /// uma "optatória").
+  List<String> obrigatoriasQueExigem(String codigoMateria) =>
+      optatorias[_norm(codigoMateria)] ?? const [];
+
+  /// Nome da matéria na matriz; devolve o próprio código quando desconhecido.
+  String nomeDe(String codigoMateria) =>
+      _nomesPorCodigo[_norm(codigoMateria)] ?? codigoMateria;
+
+  /// Quantas matérias da matriz esta destrava (pré-requisito direto).
+  int dependentesDe(String codigoMateria) =>
+      _dependentesPorCodigo[_norm(codigoMateria)] ?? 0;
+
+  /// A matéria tem pré-requisitos registrados na matriz?
+  bool temPreRequisitos(String codigoMateria) =>
+      _comPreRequisito.contains(_norm(codigoMateria));
+
+  /// Todos os pré-requisitos da matéria estão cumpridos?
+  bool preRequisitosCumpridos(String codigoMateria) =>
+      _preRequisitosCumpridos.contains(_norm(codigoMateria));
 }
 
 String _norm(String codigo) => codigo.trim().toUpperCase();
+
+/// Optativa da matriz: sem `tipo_natureza` no [MateriaModel] do app, vale o
+/// mesma regra do site (`isOptativa` em `types/materia.ts`): vale o
+/// `tipo_natureza == 1` da `materias_por_curso` quando existir, e só na
+/// ausência dele cai no `nivel == 0`.
+///
+/// A distinção importa: existe optativa COM nível na matriz (ex.: Qualidade
+/// de Software 2 no 7º nível). Pelo nível sozinho ela passaria por
+/// obrigatória e ficaria sem a etiqueta "opt.".
+bool ehOptativaNaMatriz(MateriaModel materia) => materia.ehOptativa;
 
 const Set<String> _statusReprovado = {'REP', 'REPF', 'REPMF'};
 
@@ -94,6 +169,29 @@ ResultadoStatus resolverStatus({
   required CursoModel curso,
   DadosFluxogramaUser? dados,
 }) {
+  // ── Estrutura da matriz (independe do histórico) ───────────────────────────
+  final nomesPorCodigo = <String, String>{
+    for (final materia in curso.materias)
+      if (_norm(materia.codigoMateria).isNotEmpty)
+        _norm(materia.codigoMateria): materia.nomeMateria,
+  };
+
+  // Pré-requisitos diretos por matéria (da lista crua do curso).
+  final prereqsPorIdMateria = <int, List<PreRequisitoModel>>{};
+  for (final preReq in curso.preRequisitos) {
+    prereqsPorIdMateria.putIfAbsent(preReq.idMateria, () => []).add(preReq);
+  }
+
+  final comPreRequisito = <String>{
+    for (final materia in curso.materias)
+      if ((prereqsPorIdMateria[materia.idMateria] ?? const []).isNotEmpty &&
+          _norm(materia.codigoMateria).isNotEmpty)
+        _norm(materia.codigoMateria),
+  };
+
+  final optatorias = _montarOptatorias(curso, prereqsPorIdMateria);
+  final dependentes = _montarDependentes(curso, prereqsPorIdMateria);
+
   if (dados == null) {
     return ResultadoStatus(
       porCodigo: {
@@ -103,6 +201,11 @@ ResultadoStatus resolverStatus({
       codigosConcluidos: const {},
       codigosEmCurso: const {},
       codigosReprovados: const {},
+      optatorias: optatorias,
+      nomesPorCodigo: nomesPorCodigo,
+      dependentesPorCodigo: dependentes,
+      comPreRequisito: comPreRequisito,
+      temHistorico: false,
     );
   }
 
@@ -110,10 +213,17 @@ ResultadoStatus resolverStatus({
   final concluidasBase = <String>{};
   final cursandoBase = <String>{};
   final reprovadas = <String>{};
+  // Registro do histórico por código: a tentativa aprovada ganha da antiga.
+  final historicoPorCodigo = <String, DadosMateria>{};
 
   for (final materia in dados.todasMaterias) {
     final codigo = _norm(materia.codigoMateria);
     if (codigo.isEmpty) continue;
+
+    final atual = historicoPorCodigo[codigo];
+    if (atual == null || (!atual.isAprovada && materia.isAprovada)) {
+      historicoPorCodigo[codigo] = materia;
+    }
 
     if (materia.isAprovada) {
       concluidasBase.add(codigo);
@@ -162,18 +272,24 @@ ResultadoStatus resolverStatus({
     }
   }
 
-  // ── Pré-requisitos diretos por matéria (da lista crua do curso) ────────────
-  final prereqsPorIdMateria = <int, List<PreRequisitoModel>>{};
-  for (final preReq in curso.preRequisitos) {
-    prereqsPorIdMateria.putIfAbsent(preReq.idMateria, () => []).add(preReq);
-  }
-
   // ── Status final por matéria da matriz ─────────────────────────────────────
   final stubsFinais = _stubsDe(concluidas);
   final porCodigo = <String, StatusMateria>{};
+  // Cumprimento dos pré-requisitos: calculado para TODA matéria (inclusive as
+  // já concluídas), porque o indicador ✓/! do card não depende do status.
+  final prereqsOk = <String>{};
   for (final materia in curso.materias) {
     final codigo = _norm(materia.codigoMateria);
     if (codigo.isEmpty) continue;
+
+    final requisitos =
+        prereqsPorIdMateria[materia.idMateria] ?? const <PreRequisitoModel>[];
+    final satisfeitos = _satisfazPreRequisitos(
+      requisitos,
+      concluidas,
+      stubsFinais,
+    );
+    if (satisfeitos) prereqsOk.add(codigo);
 
     final StatusMateria status;
     if (concluidas.contains(codigo)) {
@@ -183,11 +299,7 @@ ResultadoStatus resolverStatus({
     } else if (reprovadas.contains(codigo)) {
       status = StatusMateria.reprovada;
     } else {
-      final requisitos =
-          prereqsPorIdMateria[materia.idMateria] ?? const <PreRequisitoModel>[];
-      status = _satisfazPreRequisitos(requisitos, concluidas, stubsFinais)
-          ? StatusMateria.disponivel
-          : StatusMateria.bloqueada;
+      status = satisfeitos ? StatusMateria.disponivel : StatusMateria.bloqueada;
     }
     porCodigo[codigo] = status;
   }
@@ -197,8 +309,117 @@ ResultadoStatus resolverStatus({
     codigosConcluidos: concluidas,
     codigosEmCurso: cursando,
     codigosReprovados: reprovadas,
+    historicoPorCodigo: historicoPorCodigo,
+    optatorias: optatorias,
+    nomesPorCodigo: nomesPorCodigo,
+    dependentesPorCodigo: dependentes,
+    comPreRequisito: comPreRequisito,
+    preRequisitosCumpridos: prereqsOk,
+    temHistorico: true,
   );
 }
+
+/// Optativas exigidas como pré-requisito por alguma OBRIGATÓRIA da matriz.
+///
+/// Espelha o derived `optatorias` do store do site: só conta quando quem exige
+/// é obrigatória e quem é exigida é optativa. A diferença é que aqui os
+/// códigos do requisito também são extraídos da expressão E/OU — o formato
+/// novo do banco não preenche `codigo_materia_requisito`, e sem isso nenhuma
+/// optatória seria detectada em produção.
+Map<String, List<String>> _montarOptatorias(
+  CursoModel curso,
+  Map<int, List<PreRequisitoModel>> prereqsPorIdMateria,
+) {
+  final porCodigo = <String, MateriaModel>{
+    for (final materia in curso.materias) _norm(materia.codigoMateria): materia,
+  };
+
+  final optatorias = <String, List<String>>{};
+  for (final materia in curso.materias) {
+    // Quem EXIGE precisa ser obrigatória.
+    if (ehOptativaNaMatriz(materia)) continue;
+    final codigoAlvo = materia.codigoMateria.trim();
+    if (codigoAlvo.isEmpty) continue;
+
+    for (final preReq in prereqsPorIdMateria[materia.idMateria] ?? const []) {
+      for (final requisito in _codigosRequisitosDe(preReq)) {
+        final optativa = porCodigo[requisito];
+        if (optativa == null || !ehOptativaNaMatriz(optativa)) continue;
+        final lista = optatorias.putIfAbsent(requisito, () => <String>[]);
+        if (!lista.contains(codigoAlvo)) lista.add(codigoAlvo);
+      }
+    }
+  }
+  return optatorias;
+}
+
+/// Quantas matérias da matriz cada código destrava (é pré-requisito direto).
+/// Equivale a `getDirectDependentCodes` do site, contando códigos distintos.
+Map<String, int> _montarDependentes(
+  CursoModel curso,
+  Map<int, List<PreRequisitoModel>> prereqsPorIdMateria,
+) {
+  final codigosNaMatriz = <String>{
+    for (final materia in curso.materias) _norm(materia.codigoMateria),
+  }..remove('');
+
+  final dependentes = <String, Set<String>>{};
+  for (final materia in curso.materias) {
+    final codigoAlvo = _norm(materia.codigoMateria);
+    if (codigoAlvo.isEmpty) continue;
+    for (final preReq in prereqsPorIdMateria[materia.idMateria] ?? const []) {
+      for (final requisito in _codigosRequisitosDe(preReq)) {
+        if (requisito == codigoAlvo) continue;
+        if (!codigosNaMatriz.contains(requisito)) continue;
+        dependentes.putIfAbsent(requisito, () => <String>{}).add(codigoAlvo);
+      }
+    }
+  }
+  return {
+    for (final entrada in dependentes.entries)
+      entrada.key: entrada.value.length,
+  };
+}
+
+/// Todos os códigos de matéria citados por uma linha de pré-requisito: o
+/// código do join (formato legado) e os códigos dentro da expressão E/OU.
+///
+/// Achata o OU de propósito: para "quem libera quem" e para detectar
+/// optatórias, qualquer alternativa citada conta — é o mesmo achatamento que
+/// o site faz ao usar `materia.preRequisitos`.
+Set<String> _codigosRequisitosDe(PreRequisitoModel preReq) {
+  final codigos = <String>{};
+  final doJoin = _norm(preReq.codigoMateriaRequisito);
+  if (doJoin.isNotEmpty) codigos.add(doJoin);
+  _coletarCodigos(preReq.expressaoLogica, codigos);
+  _coletarCodigos(preReq.expressaoOriginal, codigos);
+  return codigos;
+}
+
+/// Extrai códigos (`ABC1234`) de uma expressão textual ou do jsonb E/OU.
+void _coletarCodigos(dynamic expressao, Set<String> destino) {
+  if (expressao == null) return;
+  if (expressao is String) {
+    for (final achado in _codigoNoTextoRegex.allMatches(
+      expressao.toUpperCase(),
+    )) {
+      destino.add(achado.group(0)!);
+    }
+    return;
+  }
+  if (expressao is List) {
+    for (final item in expressao) {
+      _coletarCodigos(item, destino);
+    }
+    return;
+  }
+  final map = asMapOrNull(expressao);
+  if (map == null) return;
+  _coletarCodigos(map['condicoes'], destino);
+  _coletarCodigos(map['materias'], destino);
+}
+
+final RegExp _codigoNoTextoRegex = RegExp(r'\b[A-Z]{2,}\d{3,}\b');
 
 /// Progresso do curso: fração de matérias obrigatórias da matriz (nivel > 0)
 /// concluídas. Retorna 0 quando não há obrigatórias ou não há histórico.

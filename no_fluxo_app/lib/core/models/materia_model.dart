@@ -12,6 +12,15 @@ class MateriaModel {
 
   /// Semestre sugerido na matriz (0 = optativa/fora da grade sugerida).
   int nivel;
+
+  /// Natureza em `materias_por_curso`: 0 = obrigatória, 1 = optativa.
+  ///
+  /// Null quando a linha veio da tabela `materias` sozinha (sem o vínculo com
+  /// a matriz). É o critério PRIMÁRIO de optativa — o `nivel == 0` sozinho não
+  /// basta, porque existe optativa com nível na matriz (ex.: Qualidade de
+  /// Software 2 no 7º nível), que ficaria sem a etiqueta "opt.".
+  int? tipoNatureza;
+
   int creditos;
   String? status;
   String? mencao;
@@ -30,10 +39,15 @@ class MateriaModel {
     required this.codigoMateria,
     required this.nivel,
     required this.creditos,
+    this.tipoNatureza,
     this.status,
     this.mencao,
     this.professor,
   });
+
+  /// Optativa segundo a matriz — espelha o `isOptativa` do site: vale o
+  /// `tipo_natureza == 1` quando existir; senão cai no `nivel == 0`.
+  bool get ehOptativa => tipoNatureza != null ? tipoNatureza == 1 : nivel == 0;
 
   /// Aceita tanto a linha achatada de `materias` quanto o shape aninhado de
   /// `materias_por_curso` (`{ nivel, materias: {...} }`).
@@ -48,6 +62,8 @@ class MateriaModel {
       codigoMateria: parseStringOr(dados['codigo_materia']),
       creditos: cargaHoraria ~/ 15,
       nivel: parseIntOr(json['nivel']),
+      // Só existe no shape de materias_por_curso; null quando ausente.
+      tipoNatureza: parseIntOrNull(json['tipo_natureza']),
     );
   }
 
