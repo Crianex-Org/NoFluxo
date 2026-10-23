@@ -32,8 +32,14 @@ export function carregarMathJax(): Promise<MathJaxGlobal> {
 		script.async = true;
 		script.onload = async () => {
 			const mj = w.MathJax as MathJaxGlobal;
-			await mj.startup?.promise;
-			resolve(mj);
+			try {
+				await mj.startup?.promise;
+				resolve(mj);
+			} catch (e) {
+				// Sem isso a Promise ficava pendente e o cálculo preso em "Montando…".
+				carregando = null;
+				reject(e instanceof Error ? e : new Error('Falha ao iniciar o MathJax'));
+			}
 		};
 		script.onerror = () => {
 			carregando = null;
@@ -42,4 +48,20 @@ export function carregarMathJax(): Promise<MathJaxGlobal> {
 		document.head.appendChild(script);
 	});
 	return carregando;
+}
+
+let fila: Promise<unknown> = Promise.resolve();
+
+/**
+ * Renderiza os elementos em fila: o MathJax 3 não aceita typesets simultâneos,
+ * e trocar uma menção com o passo a passo aberto dispara um novo a cada vez.
+ */
+export function renderizarEmFila(els: HTMLElement[]): Promise<void> {
+	const run = fila.then(async () => {
+		const mj = await carregarMathJax();
+		mj.typesetClear?.(els);
+		await mj.typesetPromise?.(els);
+	});
+	fila = run.catch(() => undefined);
+	return run;
 }

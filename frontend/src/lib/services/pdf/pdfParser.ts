@@ -161,7 +161,7 @@ function consolidarDisciplinasRegularesParaPersistencia(
  * por falta (REPF), que o SIGAA não soma — sem essa exclusão o IRA recalculado
  * não fecha com o impresso no histórico (#315).
  */
-function extrairHistoricoIra(disciplinas: DisciplinaExtraida[]): HistoricoIra {
+export function extrairHistoricoIra(disciplinas: DisciplinaExtraida[]): HistoricoIra {
 	const FORA = new Set(['CUMP', 'DISP', 'REPF']);
 	const periodos = disciplinas
 		.map((d) => String(d.ano_periodo ?? '').trim())

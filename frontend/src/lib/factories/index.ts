@@ -361,7 +361,8 @@ export function normalizeDadosFluxogramaFromStored(
 			dadosFluxograma,
 			optativasPlanejadas: parseOptativasPlanejadasFromJson(
 				raw.optativasPlanejadas ?? raw.optativas_planejadas
-			)
+			),
+			historicoIra: parseHistoricoIraFromJson(raw.historicoIra ?? raw.historico_ira)
 		};
 	}
 	return null;

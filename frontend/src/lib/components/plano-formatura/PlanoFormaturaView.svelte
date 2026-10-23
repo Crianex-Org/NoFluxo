@@ -21,6 +21,7 @@
 		gruposDoPlano,
 		historicoParaIra,
 		registrosSimulados,
+		temEscolhaAplicavel,
 		type EscolhasIra,
 		type GrupoSimulacao
 	} from '$lib/utils/ira-simulacao';
@@ -424,7 +425,7 @@
 	});
 
 	const iraSimuladoFinal = $derived(
-		Object.values(escolhasIra).some(Boolean)
+		temEscolhaAplicavel(gruposIra, escolhasIra)
 			? calcularIra(registrosSimulados(gruposIra, escolhasIra), opcoesIra)
 			: null
 	);

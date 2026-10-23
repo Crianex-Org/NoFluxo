@@ -41,6 +41,14 @@ export function mencaoEfetiva(linha: LinhaSimulacao, escolhas: EscolhasIra): Men
 	return linha.mencaoOriginal;
 }
 
+/**
+ * Há alguma escolha que ainda vale? Escolhas de linhas que não existem mais
+ * (disciplina que ganhou menção real num reenvio, por exemplo) não contam.
+ */
+export function temEscolhaAplicavel(grupos: GrupoSimulacao[], escolhas: EscolhasIra): boolean {
+	return grupos.some((g) => g.linhas.some((l) => l.chave in escolhas));
+}
+
 /** Registros que entram no IRA, já com as escolhas aplicadas. */
 export function registrosSimulados(grupos: GrupoSimulacao[], escolhas: EscolhasIra): RegistroIra[] {
 	const out: RegistroIra[] = [];
@@ -88,11 +96,17 @@ export function historicoParaIra(
 /** Agrupa o histórico por período, em ordem cronológica. */
 export function gruposDoHistorico(historico: HistoricoIra): GrupoSimulacao[] {
 	const porPeriodo = new Map<string, LinhaSimulacao[]>();
-	historico.registros.forEach((r, i) => {
+	// Chave = período + código + ocorrência: não depende da ordem da lista, então
+	// reenviar o histórico não troca a menção simulada de uma disciplina para outra.
+	const ocorrencias = new Map<string, number>();
+	historico.registros.forEach((r) => {
 		const periodo = r.anoPeriodo ?? '';
+		const base = `h:${periodo}:${r.codigo}`;
+		const n = ocorrencias.get(base) ?? 0;
+		ocorrencias.set(base, n + 1);
 		if (!porPeriodo.has(periodo)) porPeriodo.set(periodo, []);
 		porPeriodo.get(periodo)!.push({
-			chave: `h:${i}`,
+			chave: `${base}:${n}`,
 			codigo: r.codigo,
 			nome: r.nome ?? r.codigo,
 			creditos: r.creditos,

@@ -6,7 +6,8 @@ import {
 	gruposDoPlano,
 	grupoEmCurso,
 	historicoParaIra,
-	registrosSimulados
+	registrosSimulados,
+	temEscolhaAplicavel
 } from './ira-simulacao';
 import { calcularIra } from './ira-simulador';
 
@@ -28,7 +29,10 @@ describe('simulação do IRA', () => {
 
 	it('escolha troca a menção e "" tira a linha do IRA', () => {
 		const grupos = gruposDoHistorico(historico);
-		const regs = registrosSimulados(grupos, { 'h:0': 'SS', 'h:1': '' });
+		const regs = registrosSimulados(grupos, {
+			'h:2023.1:A:0': 'SS',
+			'h:2023.2:B:0': ''
+		});
 		expect(regs.map((r) => r.mencao)).toEqual(['SS', 'SS']);
 	});
 
@@ -77,5 +81,31 @@ describe('simulação do IRA', () => {
 		expect(h.registros).toEqual([
 			{ codigo: 'A', nome: null, mencao: 'MS', creditos: 6, anoPeriodo: '2023.1' }
 		]);
+	});
+
+	it('a chave da menção não depende da ordem do histórico (reenvio do histórico)', () => {
+		const invertido = { ...historico, registros: [...historico.registros].reverse() };
+		const chaves = (h: typeof historico) =>
+			gruposDoHistorico(h).flatMap((g) => g.linhas.map((l) => `${l.codigo}@${g.periodo}=${l.chave}`)).sort();
+		expect(chaves(invertido)).toEqual(chaves(historico));
+	});
+
+	it('mesma disciplina duas vezes no mesmo período ganha chaves distintas', () => {
+		const h = {
+			primeiroPeriodo: '2023.1',
+			registros: [
+				{ codigo: 'X', mencao: 'MI', creditos: 4, anoPeriodo: '2023.1' },
+				{ codigo: 'X', mencao: 'SS', creditos: 4, anoPeriodo: '2023.1' }
+			]
+		};
+		const chaves = gruposDoHistorico(h).flatMap((g) => g.linhas.map((l) => l.chave));
+		expect(new Set(chaves).size).toBe(2);
+	});
+
+	it('escolha de linha que não existe mais não conta como simulação', () => {
+		const grupos = gruposDoHistorico(historico);
+		expect(temEscolhaAplicavel(grupos, {})).toBe(false);
+		expect(temEscolhaAplicavel(grupos, { 'm:CIC0004': 'MS' })).toBe(false);
+		expect(temEscolhaAplicavel(grupos, { 'h:2023.1:A:0': 'SS' })).toBe(true);
 	});
 });

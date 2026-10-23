@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { Loader2 } from 'lucide-svelte';
 	import { gerarPassoAPassoTex, type ResultadoIra } from '$lib/utils/ira-simulador';
-	import { carregarMathJax } from '$lib/utils/mathjax';
+	import { renderizarEmFila } from '$lib/utils/mathjax';
 
 	interface Props {
 		resultado: ResultadoIra;
@@ -24,11 +24,8 @@
 		// textContent (não innerHTML): o TeX vem de códigos do histórico.
 		const alvos = [...el.querySelectorAll<HTMLElement>('[data-tex]')];
 		alvos.forEach((alvo, i) => (alvo.textContent = `\\[${tex[i]}\\]`));
-		carregarMathJax()
-			.then(async (mj) => {
-				if (cancelado) return;
-				mj.typesetClear?.(alvos);
-				await mj.typesetPromise?.(alvos);
+		renderizarEmFila(alvos)
+			.then(() => {
 				if (!cancelado) estado = 'pronto';
 			})
 			.catch(() => {

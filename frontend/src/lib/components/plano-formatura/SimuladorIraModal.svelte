@@ -5,6 +5,7 @@
 	import {
 		mencaoEfetiva,
 		registrosSimulados,
+		temEscolhaAplicavel,
 		type EscolhasIra,
 		type GrupoSimulacao
 	} from '$lib/utils/ira-simulacao';
@@ -38,7 +39,7 @@
 
 	const recalculado = $derived(calcularIra(registrosSimulados(grupos, {}), { primeiroPeriodo }));
 	const simulado = $derived(calcularIra(registrosSimulados(grupos, escolhas), { primeiroPeriodo }));
-	const alterou = $derived(Object.keys(escolhas).length > 0);
+	const alterou = $derived(temEscolhaAplicavel(grupos, escolhas));
 
 	const ROTULO_GRUPO: Record<GrupoSimulacao['tipo'], string> = {
 		historico: 'Cursado',
