@@ -172,7 +172,8 @@ function texTexto(s: string): string {
 export function gerarPassoAPassoTex(resultado: ResultadoIra): string[] {
 	const formula =
 		'\\mathrm{IRA} = \\dfrac{\\sum_{i=1}^{n} E_i \\, Cr_i \\, Se_i}{\\sum_{i=1}^{n} Cr_i \\, Se_i}' +
-		'\\qquad E: \\; SS=5,\\ MS=4,\\ MM=3,\\ MI=2,\\ II=1,\\ SR=0 \\qquad Se_i \\le 6';
+		'\\qquad E: \\; \\text{SS}=5,\\ \\text{MS}=4,\\ \\text{MM}=3,\\ \\text{MI}=2,\\ \\text{II}=1,\\ \\text{SR}=0' +
+		' \\qquad Se_i \\le 6';
 
 	const linhas = resultado.termos.map(
 		(t, i) =>
@@ -182,7 +183,7 @@ export function gerarPassoAPassoTex(resultado: ResultadoIra): string[] {
 	);
 	const tabela =
 		'\\begin{array}{r|l|c|c|c|c|c|r|r}' +
-		' i & \\text{Disciplina} & \\text{Período} & \\text{Menção} & E_i & Cr_i & Se_i & E_i Cr_i Se_i & Cr_i Se_i \\\\ \\hline ' +
+		' i & \\text{Disciplina} & \\text{Período} & \\text{Menção} & E_i & Cr_i & Se_i & E_i \\, Cr_i \\, Se_i & Cr_i \\, Se_i \\\\ \\hline ' +
 		linhas.join(' \\\\ ') +
 		` \\\\ \\hline & \\textbf{Total} & & & & & & ${texNumero(resultado.somaNumerador)} & ${texNumero(resultado.somaDenominador)}` +
 		' \\end{array}';

@@ -17,9 +17,19 @@
 		semestreAtual?: number;
 		onChatAction?: (msg: string) => void;
 		displayUnit?: 'creditos' | 'horas';
+		/** IRA (atual ou simulado) a exibir no cabeçalho de cada coluna. */
+		iraColunas?: { emCurso?: string; plano?: (string | undefined)[] };
 	}
 
-	let { plano, curso, materiasMATR = [], semestreAtual = 1, onChatAction, displayUnit = 'creditos' }: Props = $props();
+	let {
+		plano,
+		curso,
+		materiasMATR = [],
+		semestreAtual = 1,
+		onChatAction,
+		displayUnit = 'creditos',
+		iraColunas
+	}: Props = $props();
 
 	// Registra o custom node
 	const nodeTypes = {
@@ -107,6 +117,7 @@
 				? `~${Math.min(100, Math.round((horas / integ.horasExigidasTotal) * 100))}% integralizado`
 				: undefined;
 		let horasAcumuladas = integ?.horasIntegralizadas ?? 0;
+		const juntar = (...partes: (string | undefined)[]) => partes.filter(Boolean).join(' · ') || undefined;
 
 		// 1. Renderiza a coluna do semestre ATUAL (materias matriculadas) se houver
 		if (temMATR) {
@@ -119,7 +130,7 @@
 				position: { x: xPos, y: START_Y - 100 },
 				data: {
 					label: `Semestre ${semestreAtual} (Em Curso)`,
-					sublabel: pctIntegralizado(horasAcumuladas)
+					sublabel: juntar(pctIntegralizado(horasAcumuladas), iraColunas?.emCurso)
 				},
 				draggable: false,
 				selectable: false
@@ -168,7 +179,7 @@
 				position: { x: xPos, y: START_Y - 100 },
 				data: {
 					label: `Semestre ${numeroSemestre}${semestreStr} — ${rotuloTipo}`,
-					sublabel: pctIntegralizado(horasAcumuladas)
+					sublabel: juntar(pctIntegralizado(horasAcumuladas), iraColunas?.plano?.[index])
 				},
 				draggable: false,
 				selectable: false
