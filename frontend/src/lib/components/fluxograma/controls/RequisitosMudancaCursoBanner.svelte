@@ -10,7 +10,7 @@
 	} from '$lib/services/mudanca-curso-requisitos.service';
 	// import type { effect } from 'zod/v3';
 	import Modal from '$lib/components/fluxograma/modal/RequisitosMudancaCursoModal.svelte'
-
+	let detalhesAbertos = $state(false);
 	type Props = {
 		dadosFluxograma: DadosFluxogramaUser;
 		integralizacao: IntegralizacaoResult | null;
@@ -52,6 +52,11 @@
 			avaliacaoRodando = false;
 		})();
 	});
+
+		function pctFmt(v: number | null): string {
+		if (v === null) return '—';
+		return `${(v * 100).toLocaleString('pt-BR', { maximumFractionDigits: 1 })}%`;
+	}
 
 	const impeditivo = (v: boolean | null): Status => (v === null ? 'unknown' : v ? 'fail' : 'ok');
 
@@ -241,7 +246,7 @@ let toastMensagem = $derived(
 	{:else if !integralizacao}
 		<p class="text-xs opacity-60">Carregue a integralização para ver o indicativo de elegibilidade.</p>
 	{:else if avaliacao}
-	<div class="mt-3 flex flex-wrap items-center justify-between gap-2">
+	<!-- <div class="mt-3 flex flex-wrap items-center justify-between gap-2">
 			<p class="text-xs text-white/60">
 				{cumpridos.length} de {totalVerificaveis} requisitos cumpridos
 			</p>
@@ -255,10 +260,67 @@ let toastMensagem = $derived(
 				Ver detalhes
 			</button>
 		</div>
-	{/if}
+	{/if} -->
+
+<div class="mt-3 space-y-3">
+  <div class="flex flex-wrap items-center justify-between gap-2">
+    <p class="text-xs text-white/60">
+      {cumpridos.length} de {totalVerificaveis} requisitos cumpridos
+    </p>
+
+    <span class="text-xs text-white/50">
+      {Math.round(
+        totalVerificaveis > 0
+          ? (cumpridos.length / totalVerificaveis) * 100
+          : 0
+      )}% concluído
+    </span>
+  </div>
+
+  <div
+    class="h-1.5 overflow-hidden rounded-full bg-white/10"
+    role="progressbar"
+    aria-label="Progresso dos requisitos cumpridos"
+    aria-valuemin={0}
+    aria-valuemax={totalVerificaveis}
+    aria-valuenow={cumpridos.length}
+  >
+    <div
+      class="h-full rounded-full bg-purple-500 transition-all duration-300"
+      style:width="{totalVerificaveis > 0
+        ? (cumpridos.length / totalVerificaveis) * 100
+        : 0}%"
+    ></div>
+  </div>
+
+ <button
+  type="button"
+  aria-expanded={detalhesAbertos}
+  aria-controls="detalhes-requisitos"
+  onclick={() => (detalhesAbertos = !detalhesAbertos)}
+  class="flex min-h-11 w-full items-center justify-center gap-2
+    rounded-xl bg-purple-600 px-4 py-3 text-sm font-semibold
+    text-white shadow-lg shadow-purple-950/20
+    transition-colors hover:bg-purple-500
+    focus-visible:outline-none focus-visible:ring-2
+    focus-visible:ring-purple-400 focus-visible:ring-offset-2
+    focus-visible:ring-offset-[#0b0b0e]"
+>
+  <ListChecks class="h-4 w-4 shrink-0" />
+
+  {detalhesAbertos ? 'Ocultar detalhes' : 'Ver detalhes dos requisitos'}
+
+  <!-- <ChevronDown
+    class="h-4 w-4 shrink-0 transition-transform duration-200"
+    class:rotate-180={detalhesAbertos}
+  /> -->
+</button>
 </div>
 
-<Modal bind:open={modalAberto} titulo="Detalhes dos requisitos">
+{/if}
+</div>
+
+<!-- <Modal bind:open={modalAberto} titulo="Detalhes dos requisitos">
 	<div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
 		{@render stat(totalVerificaveis, 'Requisitos', 'roxo', BookOpen)}
 		{@render stat(cumpridos.length, 'Cumpridos', 'verde', Check)}
@@ -276,6 +338,58 @@ let toastMensagem = $derived(
 	<p class="mt-4 text-[10px] leading-relaxed text-white/40">
 		Guia rápido: a decisão oficial segue o PPC, o histórico no SIGAA e o edital vigente.
 	</p>
-</Modal>
+</Modal> -->
+
+
+{#if detalhesAbertos && avaliacao}
+  <section
+    id="detalhes-requisitos"
+    aria-label="Detalhes dos requisitos de mudança de curso"
+    class="mt-3 space-y-4 rounded-xl border border-white/10
+      bg-[#0b0b0e]/90 p-3 shadow-lg
+      sm:p-5"
+  >
+    <!-- Resumo dos requisitos -->
+    <div class="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
+      {@render stat(totalVerificaveis, 'Verificáveis', 'roxo', BookOpen)}
+      {@render stat(cumpridos.length, 'Cumpridos', 'verde', Check)}
+      {@render stat(naoCumpridos.length, 'Não cumpridos', 'laranja', TriangleAlert)}
+      {@render stat(aConferir.length, 'A conferir', 'azul', ClipboardList)}
+    </div>
+
+    <!-- Detalhes agrupados por situação -->
+    <div class="space-y-2">
+      {@render acordeao(
+        'Requisitos não cumpridos',
+        naoCumpridos,
+        'laranja'
+      )}
+
+      {@render acordeao(
+        'Requisitos cumpridos',
+        cumpridos,
+        'verde'
+      )}
+
+      {@render acordeao(
+        'A conferir (dados ausentes)',
+        aConferir,
+        'azul'
+      )}
+
+      {@render acordeao(
+        'Conferir no edital',
+        doEdital,
+        'roxo'
+      )}
+    </div>
+
+    <p class="text-xs leading-relaxed text-white/40">
+      Este resultado é indicativo. A decisão oficial depende das regras
+      institucionais, do histórico no SIGAA e do edital vigente.
+    </p>
+  </section>
+{/if}
+
 
 <MudancaCursoPopup bind:open={toastAberto} mensagem={toastMensagem} />
