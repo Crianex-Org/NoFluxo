@@ -211,3 +211,4 @@ documentacao/pitch_vendas_investidor.*
 /.env.study-activation
 # Any other private study environment at the root (e.g. past-stage QA configs).
 /.env.study-*
+frontend/package-lock.json
