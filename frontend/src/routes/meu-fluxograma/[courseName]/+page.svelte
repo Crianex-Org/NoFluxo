@@ -233,7 +233,7 @@ let equivalenciasSimulacao = $derived.by((): EquivalenciaSimulacaoItem[] => {
 
 	onMount(() => {
 		if (courseName) {
-			store.setConnectionMode(matchesFluxogramCompactTouchMode() ? 'direct' : 'all');
+			store.setConnectionMode('direct');
 			const user = authStore.getUser();
 			const anonymous = !user?.dadosFluxograma;
 			const matrizParam = $page.url.searchParams.get('matriz');
@@ -552,6 +552,7 @@ let equivalenciasSimulacao = $derived.by((): EquivalenciaSimulacaoItem[] => {
 										dadosFluxograma={userFluxograma}
 										{integralizacao}
 										integralizacaoLoading={integralizacaoLoading}
+										cargaHorariaIntegralizada={store.cargaHorariaIntegralizada}
 									/>
 								{/if}
 							{/if}
@@ -590,6 +591,7 @@ let equivalenciasSimulacao = $derived.by((): EquivalenciaSimulacaoItem[] => {
 								dadosFluxograma={userFluxograma}
 								{integralizacao}
 								integralizacaoLoading={integralizacaoLoading}
+								cargaHorariaIntegralizada={store.cargaHorariaIntegralizada}
 							/>
 						{/if}
 					{/if}

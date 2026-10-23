@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { LoaderCircle, Scale, Check, X, Minus, TriangleAlert, 
 		BookOpen, ClipboardList, ChevronDown, ListChecks } from 'lucide-svelte';
-	import type { DadosFluxogramaUser } from '$lib/types/user';
+	import type { CargaHorariaIntegralizada, DadosFluxogramaUser } from '$lib/types/user';
 	import type { IntegralizacaoResult } from '$lib/types/matriz';
 	import MudancaCursoPopup from './MudancaCursoPopup.svelte';
 	import {
@@ -15,10 +15,11 @@
 		dadosFluxograma: DadosFluxogramaUser;
 		integralizacao: IntegralizacaoResult | null;
 		integralizacaoOrigem?: IntegralizacaoResult | null;
+		cargaHorariaIntegralizada?: CargaHorariaIntegralizada | null;
 		integralizacaoLoading?: boolean;
 	};
 	let { dadosFluxograma, integralizacao, 
-		integralizacaoOrigem, integralizacaoLoading = false }: Props = $props();
+		integralizacaoOrigem, cargaHorariaIntegralizada = null, integralizacaoLoading = false }: Props = $props();
 
 	type Status = 'ok' | 'fail' | 'unknown' | 'manual';
 	type Tom = 'roxo' | 'verde' | 'laranja' | 'azul' | 'vermelho';
@@ -46,7 +47,9 @@
 			}
 			avaliacaoRodando = true;
 			avaliacao = null;
-			const r = await avaliarRequisitosMudancaCurso(dadosFluxograma, integralizacao, integralizacaoOrigem);
+			const r = await avaliarRequisitosMudancaCurso(
+				dadosFluxograma, integralizacao, integralizacaoOrigem, cargaHorariaIntegralizada
+			);
 			if (id !== seq) return;
 			avaliacao = r;
 			avaliacaoRodando = false;
@@ -82,7 +85,7 @@ let requisitos = $derived.by<Requisito[]>(() => {
 				id: 'ch75',
 				grupo: 'origem',
 				titulo: 'Carga horária concluída abaixo de 75%',
-				valor: o.percentualCargaConcluida !== null ? `${o.percentualCargaConcluida}%` : undefined,
+				valor: o.percentualCargaConcluida !== null ? `${o.percentualCargaConcluida.toLocaleString('pt-BR')}%` : undefined,
 				status: impeditivo(o.ultrapassou75PorcentoCarga),
 				detalhe:
 					o.ultrapassou75PorcentoCarga === null
@@ -95,10 +98,13 @@ let requisitos = $derived.by<Requisito[]>(() => {
 				id: 'tempo50',
 				grupo: 'origem',
 				titulo: 'Tempo de permanência abaixo de 50% do prazo',
+				valor: o.semestresCursados !== null && o.prazoMaximoSemestres !== null
+					? `${o.semestresCursados}/${o.prazoMaximoSemestres} semestres`
+					: undefined,
 				status: impeditivo(o.ultrapassou50PorcentoTempo),
 				detalhe:
 					o.ultrapassou50PorcentoTempo === null
-						? 'Prazo máximo de permanência não verificado.'
+						? 'Não foi possível obter os semestres cursados ou o prazo máximo da matriz de origem.'
 						: o.ultrapassou50PorcentoTempo
 							? 'Impeditivo: você atingiu 50% ou mais do prazo máximo.'
 							: 'Dentro do limite permitido.'
