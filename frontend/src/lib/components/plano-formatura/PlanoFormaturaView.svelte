@@ -13,15 +13,18 @@
 	import PlannerChatPanel from './PlannerChatPanel.svelte';
 	import PlannerPrerequisiteConnections from './PlannerPrerequisiteConnections.svelte';
 	import SimuladorIraModal from './SimuladorIraModal.svelte';
-	import { calcularIra, formatarNumeroIra, iraAcumuladoPorPeriodo } from '$lib/utils/ira-simulador';
+	import { calcularIra, formatarNumeroIra } from '$lib/utils/ira-simulador';
 	import { formatarIraParaExibicao } from '$lib/utils/ira';
 	import {
+		escolhasEfetivas,
 		grupoEmCurso,
 		gruposDoHistorico,
 		gruposDoPlano,
 		historicoParaIra,
 		registrosSimulados,
 		temEscolhaAplicavel,
+		trajetoriaIra,
+		type CenarioIra,
 		type EscolhasIra,
 		type GrupoSimulacao
 	} from '$lib/utils/ira-simulacao';
@@ -333,13 +336,15 @@
 			return [];
 		}
 
-		console.log(`[PlanoFormaturaView] Found ${planoV2.semestreAtual.materias.length} MATR disciplines`, planoV2.semestreAtual.materias);
 		return planoV2.semestreAtual.materias;
 	});
 
 	// ─── Simulador de IRA (#315) ─────────────────────────────────────────────
 	let simuladorAberto = $state(false);
+	/** Ajustes manuais do aluno (prevalecem sobre o cenário). */
 	let escolhasIra = $state<EscolhasIra>({});
+	let cenarioIra = $state<CenarioIra>('realista');
+	const CENARIOS_VALIDOS: CenarioIra[] = ['nenhum', 'pessimista', 'realista', 'otimista'];
 
 	const RE_PERIODO = /^\d{4}\.\d$/;
 	const dadosUser = $derived(authState.user?.dadosFluxograma ?? null);
@@ -388,32 +393,42 @@
 		try {
 			const salvo = localStorage.getItem(chave);
 			escolhasIra = salvo ? JSON.parse(salvo) : {};
+			const cenarioSalvo = localStorage.getItem(`${chave}:cenario`) as CenarioIra | null;
+			cenarioIra = cenarioSalvo && CENARIOS_VALIDOS.includes(cenarioSalvo) ? cenarioSalvo : 'realista';
 		} catch {
 			escolhasIra = {};
+			cenarioIra = 'realista';
 		}
 	});
 	$effect(() => {
 		const chave = chaveEscolhas;
 		const valor = JSON.stringify(escolhasIra);
+		const cenario = cenarioIra;
 		if (!chave || escolhasCarregadasDe !== chave) return;
 		try {
 			localStorage.setItem(chave, valor);
+			localStorage.setItem(`${chave}:cenario`, cenario);
 		} catch {
 			// navegação privada / storage cheio: a simulação só não persiste
 		}
 	});
 
-	const temEscolha = (linhas: { chave: string }[]) => linhas.some((l) => escolhasIra[l.chave]);
+	/** Cenário automático + ajustes manuais. */
+	const escolhasIraEfetivas = $derived(escolhasEfetivas(gruposIra, cenarioIra, escolhasIra));
+	const simulacaoAtiva = $derived(temEscolhaAplicavel(gruposIra, escolhasIraEfetivas));
 
 	/**
-	 * IRA no cabeçalho de cada coluna do plano: só onde o aluno escolheu alguma
-	 * menção. Sem escolha no semestre em curso, mostra o IRA atual do histórico.
+	 * IRA no cabeçalho de cada coluna do plano: o acumulado ao fim do semestre,
+	 * em todas as colunas (a trajetória não tem buracos). Sem simulação ativa,
+	 * o semestre em curso mostra o IRA atual do histórico.
 	 */
 	const iraColunas = $derived.by(() => {
-		const acumulado = iraAcumuladoPorPeriodo(registrosSimulados(gruposIra, escolhasIra), opcoesIra);
+		const porPeriodo = new Map(
+			trajetoriaIra(gruposIra, escolhasIraEfetivas, opcoesIra).map((p) => [p.periodo, p.ira])
+		);
 		const rotulo = (g: GrupoSimulacao) => {
-			if (!temEscolha(g.linhas)) return undefined;
-			const v = acumulado.get(g.periodo);
+			if (!simulacaoAtiva) return undefined;
+			const v = porPeriodo.get(g.periodo);
 			return v != null ? `IRA simulado ${formatarNumeroIra(v, 2)}` : undefined;
 		};
 		const emCurso = gruposEmCursoEPlano.find((g) => g.tipo === 'em_curso');
@@ -425,9 +440,7 @@
 	});
 
 	const iraSimuladoFinal = $derived(
-		temEscolhaAplicavel(gruposIra, escolhasIra)
-			? calcularIra(registrosSimulados(gruposIra, escolhasIra), opcoesIra)
-			: null
+		simulacaoAtiva ? calcularIra(registrosSimulados(gruposIra, escolhasIraEfetivas), opcoesIra) : null
 	);
 </script>
 
@@ -461,7 +474,12 @@
 				<Calculator class="h-3.5 w-3.5" />
 				Simular IRA
 				{#if iraSimuladoFinal}
-					<span class="rounded bg-blue-600/20 px-1 tabular-nums">{formatarNumeroIra(iraSimuladoFinal.ira, 2)}</span>
+					<span
+						class="rounded bg-blue-600/20 px-1.5 tabular-nums"
+						title="IRA estimado ao fim do plano, no cenário escolhido no simulador"
+					>
+						previsto {formatarNumeroIra(iraSimuladoFinal.ira, 2)}
+					</span>
 				{/if}
 			</button>
 			<button
@@ -720,6 +738,7 @@
 		onclose={() => (simuladorAberto = false)}
 		grupos={gruposIra}
 		bind:escolhas={escolhasIra}
+		bind:cenario={cenarioIra}
 		primeiroPeriodo={historicoIra.historico.primeiroPeriodo}
 		iraOficial={dadosUser?.ira ?? null}
 		iraTexto={dadosUser?.iraTexto ?? null}

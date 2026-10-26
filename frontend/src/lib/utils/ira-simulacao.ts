@@ -7,10 +7,15 @@ import type { DadosFluxogramaUser } from '$lib/types/user';
 import type { MateriaModel } from '$lib/types/materia';
 import type { SemestrePlano } from '$lib/types/plano-formatura';
 import {
+	calcularIra,
+	iraAcumuladoPorPeriodo,
+	MENCOES_IRA,
 	normalizarMencao,
+	PESO_MENCAO,
 	proximoPeriodo,
 	type HistoricoIra,
 	type MencaoIra,
+	type OpcoesIra,
 	type RegistroIra
 } from './ira-simulador';
 
@@ -171,4 +176,129 @@ export function gruposDoPlano(plano: SemestrePlano[], periodoAnterior: string | 
 		});
 	}
 	return out;
+}
+
+/** Cenário automático para as menções que o aluno ainda não tem. */
+export type CenarioIra = 'nenhum' | 'pessimista' | 'realista' | 'otimista';
+
+export const CENARIOS_IRA: CenarioIra[] = ['pessimista', 'realista', 'otimista'];
+
+const MENCAO_PESSIMISTA: MencaoIra = 'MM';
+const MENCAO_OTIMISTA: MencaoIra = 'SS';
+const MENCAO_REALISTA_PADRAO: MencaoIra = 'MS';
+
+/** Complementares não recebem menção na UnB: ficam fora da simulação automática. */
+function simulavel(linha: LinhaSimulacao): boolean {
+	return linha.codigo !== 'COMPLEMENTAR';
+}
+
+/**
+ * Menção "realista": a média das menções do próprio histórico, ponderada pelos
+ * créditos, arredondada para a menção mais próxima (SS..II). Sem histórico, MS.
+ */
+export function mencaoRealista(grupos: GrupoSimulacao[]): MencaoIra {
+	let soma = 0;
+	let creditos = 0;
+	for (const g of grupos) {
+		if (g.tipo !== 'historico') continue;
+		for (const l of g.linhas) {
+			if (!l.mencaoOriginal || l.creditos <= 0) continue;
+			soma += PESO_MENCAO[l.mencaoOriginal] * l.creditos;
+			creditos += l.creditos;
+		}
+	}
+	if (creditos === 0) return MENCAO_REALISTA_PADRAO;
+	const peso = Math.min(5, Math.max(1, Math.round(soma / creditos)));
+	return MENCOES_IRA.find((m) => PESO_MENCAO[m] === peso) ?? MENCAO_REALISTA_PADRAO;
+}
+
+/** Menção que o cenário aplica às disciplinas futuras; `null` em "nenhum". */
+export function mencaoDoCenario(grupos: GrupoSimulacao[], cenario: CenarioIra): MencaoIra | null {
+	if (cenario === 'pessimista') return MENCAO_PESSIMISTA;
+	if (cenario === 'otimista') return MENCAO_OTIMISTA;
+	if (cenario === 'realista') return mencaoRealista(grupos);
+	return null;
+}
+
+/** Menção `mencao` em todas as disciplinas futuras simuláveis (semestre em curso e plano). */
+function escolhasUniformes(grupos: GrupoSimulacao[], mencao: MencaoIra | null): EscolhasIra {
+	const out: EscolhasIra = {};
+	if (!mencao) return out;
+	for (const g of grupos) {
+		if (g.tipo === 'historico') continue;
+		for (const l of g.linhas) if (simulavel(l)) out[l.chave] = mencao;
+	}
+	return out;
+}
+
+/** Escolhas que o cenário gera sozinho para as disciplinas futuras. */
+export function escolhasDoCenario(grupos: GrupoSimulacao[], cenario: CenarioIra): EscolhasIra {
+	return escolhasUniformes(grupos, mencaoDoCenario(grupos, cenario));
+}
+
+/** Cenário + ajustes manuais do aluno; o manual sempre prevalece. */
+export function escolhasEfetivas(
+	grupos: GrupoSimulacao[],
+	cenario: CenarioIra,
+	manuais: EscolhasIra
+): EscolhasIra {
+	return { ...escolhasDoCenario(grupos, cenario), ...manuais };
+}
+
+export interface PontoTrajetoria {
+	periodo: string;
+	tipo: TipoGrupoSimulacao;
+	/** IRA acumulado ao fim do período. */
+	ira: number;
+	/** Variação em relação ao período anterior; `null` no primeiro ponto. */
+	delta: number | null;
+}
+
+/**
+ * IRA acumulado ao fim de cada período, sem buracos: período sem disciplina com
+ * menção (só complementares, por exemplo) repete o IRA do anterior.
+ */
+export function trajetoriaIra(
+	grupos: GrupoSimulacao[],
+	escolhas: EscolhasIra,
+	opcoes: OpcoesIra = {}
+): PontoTrajetoria[] {
+	const acumulado = iraAcumuladoPorPeriodo(registrosSimulados(grupos, escolhas), opcoes);
+	const out: PontoTrajetoria[] = [];
+	let anterior: number | null = null;
+	for (const g of grupos) {
+		const ira: number | null = acumulado.get(g.periodo) ?? anterior;
+		if (ira == null) continue;
+		out.push({ periodo: g.periodo, tipo: g.tipo, ira, delta: anterior == null ? null : ira - anterior });
+		anterior = ira;
+	}
+	return out;
+}
+
+export interface ResultadoMeta {
+	/** Menor menção que, tirada em todas as disciplinas futuras, atinge a meta. */
+	mencao: MencaoIra | null;
+	/** IRA que essa menção produz (ou, sem solução, o máximo possível com SS). */
+	ira: number | null;
+}
+
+/**
+ * Qual menção uniforme nas disciplinas futuras leva o IRA à meta? Considera o
+ * histórico real e ignora cenário e ajustes manuais das linhas futuras.
+ */
+export function mencaoParaMeta(
+	grupos: GrupoSimulacao[],
+	meta: number,
+	opcoes: OpcoesIra = {}
+): ResultadoMeta {
+	const crescentes = MENCOES_IRA.filter((m) => m !== 'SR').sort((a, b) => PESO_MENCAO[a] - PESO_MENCAO[b]);
+	let melhor: number | null = null;
+	for (const mencao of crescentes) {
+		const r = calcularIra(registrosSimulados(grupos, escolhasUniformes(grupos, mencao)), opcoes);
+		if (!r) return { mencao: null, ira: null };
+		melhor = r.ira;
+		// compara no que a UI mostra (2 casas): 4,1996 aparece como 4,2
+		if (Math.round(r.ira * 100) >= Math.round(meta * 100)) return { mencao, ira: r.ira };
+	}
+	return { mencao: null, ira: melhor };
 }
