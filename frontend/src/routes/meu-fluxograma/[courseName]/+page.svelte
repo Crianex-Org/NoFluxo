@@ -402,6 +402,27 @@ let equivalenciasSimulacao = $derived.by((): EquivalenciaSimulacaoItem[] => {
 	});
 </script>
 
+{#snippet analiseRequisitos()}
+	{#if eSimulacaoOutroCurso && userFluxograma && store.state.courseData}
+		{#if modoSimulacaoDupla}
+			<RequisitosDuplaDiplomacaoBanner
+				dadosFluxograma={userFluxograma}
+				{integralizacao}
+				{integralizacaoLoading}
+				materiasDestino={store.state.courseData.materias}
+				cargaHorariaIntegralizada={store.cargaHorariaIntegralizada}
+			/>
+		{:else}
+			<RequisitosMudancaCursoBanner
+				dadosFluxograma={userFluxograma}
+				{integralizacao}
+				{integralizacaoLoading}
+				cargaHorariaIntegralizada={store.cargaHorariaIntegralizada}
+			/>
+		{/if}
+	{/if}
+{/snippet}
+
 <PageMeta
 	title="Fluxograma - {courseName}"
 	description="Visualize o fluxograma do curso {courseName} na UnB"
@@ -452,6 +473,7 @@ let equivalenciasSimulacao = $derived.by((): EquivalenciaSimulacaoItem[] => {
 						class="shrink-0 space-y-3 sm:space-y-3.5 md:space-y-4 [@media(orientation:landscape)_and_(max-height:560px)]:space-y-1.5 [@media(orientation:landscape)_and_(max-height:560px)]:sm:space-y-2"
 					>
 						<FluxogramaHeader
+							simulationActions={eSimulacaoOutroCurso && userFluxograma ? analiseRequisitos : undefined}
 							courseName={store.state.courseData.nomeCurso}
 							matrizCurricular={store.state.courseData.matrizCurricular}
 							tipoCurso={store.state.courseData.tipoCurso}
@@ -538,24 +560,6 @@ let equivalenciasSimulacao = $derived.by((): EquivalenciaSimulacaoItem[] => {
 				<div class="relative z-40 mt-2 shrink-0 space-y-4 border-t border-white/10 pt-4" bind:this={progressSummaryRef}>
 					{#if userFluxograma && store.state.courseData}
 						<div class="space-y-2">
-							{#if eSimulacaoOutroCurso}
-								{#if modoSimulacaoDupla}
-									<RequisitosDuplaDiplomacaoBanner
-										dadosFluxograma={userFluxograma}
-										{integralizacao}
-										integralizacaoLoading={integralizacaoLoading}
-										materiasDestino={store.state.courseData.materias}
-										cargaHorariaIntegralizada={store.cargaHorariaIntegralizada}
-									/>
-								{:else}
-									<RequisitosMudancaCursoBanner
-										dadosFluxograma={userFluxograma}
-										{integralizacao}
-										integralizacaoLoading={integralizacaoLoading}
-										cargaHorariaIntegralizada={store.cargaHorariaIntegralizada}
-									/>
-								{/if}
-							{/if}
 							<p class="flex items-center gap-1.5 text-xs text-white/70 sm:text-sm">
 								<ArrowRightLeft class="h-4 w-4 shrink-0 text-cyan-400" />
 								<span
@@ -577,24 +581,6 @@ let equivalenciasSimulacao = $derived.by((): EquivalenciaSimulacaoItem[] => {
 				</div>
 			{:else if !fluxogramaFocusMode && userFluxograma && store.state.courseData}
 				<div class="relative z-40 mt-2 space-y-2 border-t border-white/10 pt-4">
-					{#if eSimulacaoOutroCurso}
-						{#if modoSimulacaoDupla}
-							<RequisitosDuplaDiplomacaoBanner
-								dadosFluxograma={userFluxograma}
-								{integralizacao}
-								integralizacaoLoading={integralizacaoLoading}
-								materiasDestino={store.state.courseData.materias}
-								cargaHorariaIntegralizada={store.cargaHorariaIntegralizada}
-							/>
-						{:else}
-							<RequisitosMudancaCursoBanner
-								dadosFluxograma={userFluxograma}
-								{integralizacao}
-								integralizacaoLoading={integralizacaoLoading}
-								cargaHorariaIntegralizada={store.cargaHorariaIntegralizada}
-							/>
-						{/if}
-					{/if}
 					<p class="flex items-center gap-1.5 text-xs text-white/70">
 						<ArrowRightLeft class="h-4 w-4 shrink-0 text-cyan-400" />
 						<span

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import type { Snippet } from 'svelte';
 	import { ArrowLeft, Camera, RefreshCw, Home, LayoutGrid, Info } from 'lucide-svelte';
 	import FluxogramViewMenu from '$lib/components/fluxograma/controls/FluxogramViewMenu.svelte';
 	import ScreenshotChoiceModal from '$lib/components/fluxograma/modal/ScreenshotChoiceModal.svelte';
@@ -11,6 +12,7 @@
 	import { parseCurriculoCompleto } from '$lib/types/matriz';
 
 	interface Props {
+		simulationActions?: Snippet;
 		courseName: string;
 		matrizCurricular?: string;
 		/** Ex.: Bacharelado, Licenciatura — vem da tabela cursos.tipo_curso */
@@ -30,6 +32,7 @@
 	}
 
 	let {
+		simulationActions,
 		courseName,
 		matrizCurricular = '',
 		tipoCurso = null,
@@ -176,6 +179,9 @@
 					</select>
 					<span class="hidden shrink-0 text-xs text-white/60 md:inline">Trocar matriz</span>
 				</div>
+			{/if}
+			{#if simulationActions}
+				<div class="flex flex-wrap items-center gap-2 md:contents">{@render simulationActions()}</div>
 			{/if}
 			{#if showBackToMyFluxogram}
 				<button
