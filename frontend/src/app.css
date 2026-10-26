@@ -1,0 +1,389 @@
+@import 'tailwindcss';
+@import './lib/styles/nofluxo-ds.css';
+@config '../tailwind.config.ts';
+
+/**
+ * Tokens NoFluxo — dark premium (preto + roxo + lilás IA).
+ * :root mantém valores para telas claras herdadas (auth legado).
+ */
+@layer base {
+	:root {
+		--background: 0 0% 100%;
+		--foreground: 222.2 84% 4.9%;
+		--card: 0 0% 100%;
+		--card-foreground: 222.2 84% 4.9%;
+		--popover: 0 0% 100%;
+		--popover-foreground: 222.2 84% 4.9%;
+		--primary: 262 83% 53%;
+		--primary-foreground: 0 0% 100%;
+		--secondary: 210 40% 96.1%;
+		--secondary-foreground: 222.2 47.4% 11.2%;
+		--muted: 210 40% 96.1%;
+		--muted-foreground: 215.4 16.3% 46.9%;
+		--accent: 210 40% 96.1%;
+		--accent-foreground: 222.2 47.4% 11.2%;
+		--destructive: 0 84.2% 60.2%;
+		--destructive-foreground: 210 40% 98%;
+		--border: 214.3 31.8% 91.4%;
+		--input: 214.3 31.8% 91.4%;
+		--ring: 262 83% 58%;
+		--radius: 0.625rem;
+		--radius-lg: 14px;
+		--spacing-section: clamp(3rem, 6vw, 4.5rem);
+		/* IA — lilás (texto/accent suave), tint de fundo */
+		--ai: 267 92% 78%;
+		--ai-soft: 268 42% 18%;
+	}
+
+	.dark {
+		--background: 240 12% 2.4%;
+		--foreground: 240 6% 97%;
+		--card: 240 11% 6.8%;
+		--card-foreground: 240 6% 97%;
+		--popover: 240 11% 6.8%;
+		--popover-foreground: 240 6% 97%;
+		--primary: 270 91% 62%;
+		--primary-foreground: 0 0% 100%;
+		--secondary: 240 8% 12%;
+		--secondary-foreground: 240 6% 96%;
+		--muted: 240 7% 14%;
+		--muted-foreground: 240 5% 56%;
+		--accent: 267 42% 16%;
+		--accent-foreground: 267 92% 88%;
+		--destructive: 0 72% 51%;
+		--destructive-foreground: 0 0% 98%;
+		--border: 240 8% 16%;
+		--input: 240 9% 15%;
+		--ring: 270 91% 62%;
+		--ai: 267 92% 78%;
+		--ai-soft: 268 45% 16%;
+	}
+}
+
+@layer base {
+	* {
+		@apply border-border;
+	}
+
+	html,
+	body {
+		@apply overflow-x-hidden antialiased;
+	}
+
+	body {
+		@apply bg-background font-sans text-foreground;
+	}
+
+	h1,
+	h2,
+	h3,
+	h4,
+	h5,
+	h6 {
+		@apply font-semibold tracking-tight text-foreground;
+	}
+}
+
+@layer utilities {
+	.scrollbar-hide {
+		-ms-overflow-style: none;
+		scrollbar-width: none;
+	}
+	.scrollbar-hide::-webkit-scrollbar {
+		display: none;
+	}
+}
+
+/* Navbar — underline sólido roxo (sem gradiente magenta) */
+.nav-link {
+	position: relative;
+	display: inline-block;
+	white-space: nowrap;
+	transition: color 160ms ease;
+}
+
+.nav-link::after {
+	content: '';
+	position: absolute;
+	bottom: -3px;
+	left: 0;
+	width: 0;
+	height: 2px;
+	background: hsl(var(--primary));
+	border-radius: 2px;
+	transition: width 200ms ease;
+}
+
+.nav-link:hover::after,
+.nav-link.active::after {
+	width: 100%;
+}
+
+/* Navbar floating — ativo discreto, sem “gritar” */
+.nav-link-premium::after {
+	bottom: -2px;
+	height: 1px;
+	background: hsl(var(--primary) / 0.5);
+	transition:
+		width 200ms ease,
+		opacity 160ms ease;
+}
+
+.nav-link-premium {
+	color: hsl(0 0% 100% / 0.86);
+}
+
+.nav-link-premium:hover {
+	color: hsl(0 0% 100% / 0.98);
+}
+
+.nav-link-premium.active {
+	color: hsl(0 0% 100%);
+	font-weight: 600;
+}
+
+/*
+ * Logo NOFLX UNB — uma única familia (Permanent Marker); só muda a cor no UNB.
+ */
+.nf-wordmark {
+	display: inline-flex;
+	align-items: baseline;
+	gap: 0.18em;
+	text-decoration: none;
+	line-height: 1;
+}
+
+.nf-wordmark-noflx,
+.nf-wordmark-unb {
+	font-family: 'Permanent Marker', cursive;
+	font-weight: 400;
+	font-size: 1.08rem;
+	letter-spacing: 0.015em;
+	line-height: 0.92;
+	transform: translateY(0.03em);
+}
+
+.nf-wordmark-noflx {
+	color: hsl(0 0% 100%);
+}
+
+.nf-wordmark-unb {
+	display: inline-block;
+	color: hsl(var(--primary));
+}
+
+@media (min-width: 768px) {
+	.nf-wordmark-noflx,
+	.nf-wordmark-unb {
+		font-size: 1.24rem;
+	}
+}
+
+@media (min-width: 1024px) {
+	.nf-wordmark-noflx,
+	.nf-wordmark-unb {
+		font-size: 1.34rem;
+	}
+}
+
+.nf-wordmark--hero .nf-wordmark-noflx,
+.nf-wordmark--hero .nf-wordmark-unb {
+	font-size: 1.38rem;
+}
+@media (min-width: 768px) {
+	.nf-wordmark--hero .nf-wordmark-noflx,
+	.nf-wordmark--hero .nf-wordmark-unb {
+		font-size: 1.62rem;
+	}
+}
+
+/* Modo foco do fluxograma: oculta navbar global */
+body[data-fluxograma-focus-mode='true'] .navbar-glass {
+	display: none !important;
+}
+
+/* Shell do modo foco alinhado ao visual dark premium do app */
+.fluxograma-focus-shell {
+	position: fixed;
+	isolation: isolate;
+	background:
+		radial-gradient(120% 86% at 14% 2%, hsl(var(--primary) / 0.12) 0%, transparent 54%),
+		radial-gradient(108% 82% at 88% 10%, rgba(109, 40, 217, 0.1) 0%, transparent 58%),
+		linear-gradient(180deg, rgba(4, 5, 12, 0.94) 0%, rgba(4, 5, 10, 0.96) 50%, rgba(3, 3, 6, 0.98) 100%);
+	backdrop-filter: saturate(112%) blur(12px);
+	-webkit-backdrop-filter: saturate(112%) blur(12px);
+	box-shadow:
+		inset 0 1px 0 rgba(255, 255, 255, 0.03),
+		inset 0 0 0 1px hsl(var(--primary) / 0.08);
+}
+
+.fluxograma-focus-shell::before {
+	content: '';
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+	background: linear-gradient(
+		180deg,
+		rgba(255, 255, 255, 0.045) 0%,
+		rgba(255, 255, 255, 0.018) 18%,
+		rgba(255, 255, 255, 0.01) 44%,
+		rgba(255, 255, 255, 0.018) 74%,
+		rgba(255, 255, 255, 0) 100%
+	);
+	mix-blend-mode: screen;
+	opacity: 0.18;
+}
+
+/* Auth form shared styles */
+.auth-card {
+	background: white;
+	border-radius: 16px;
+	box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+	padding: 24px 20px 20px;
+	max-width: 440px;
+	width: 100%;
+}
+
+@media (min-width: 640px) {
+	.auth-card {
+		padding: 40px 40px 28px;
+	}
+}
+
+.auth-input {
+	width: 100%;
+	padding: 18px;
+	border: 1px solid #d1d5db;
+	border-radius: 14px;
+	font-size: 16px;
+	font-family: inherit;
+	color: #111827;
+	background: #fff;
+	color-scheme: light;
+	transition:
+		border-color 0.2s,
+		box-shadow 0.2s;
+	box-sizing: border-box;
+}
+
+/* Evita texto acinzentado ilegível no autofill do Chrome/Edge em SO com tema escuro */
+.auth-input:-webkit-autofill,
+.auth-input:-webkit-autofill:hover,
+.auth-input:-webkit-autofill:focus {
+	-webkit-text-fill-color: #111827;
+	-webkit-box-shadow: 0 0 0 1000px #fff inset;
+	box-shadow: 0 0 0 1000px #fff inset;
+	caret-color: #111827;
+}
+
+.auth-input:focus {
+	outline: none;
+	border-color: hsl(var(--primary));
+	box-shadow: 0 0 0 3px hsl(var(--primary) / 0.18);
+}
+
+.auth-input::placeholder {
+	color: #9ca3af;
+}
+
+.auth-input:disabled {
+	opacity: 0.65;
+	cursor: not-allowed;
+}
+
+.auth-btn {
+	width: 100%;
+	height: 52px;
+	background: hsl(var(--primary));
+	color: white;
+	border: none;
+	border-radius: 14px;
+	font-size: 18px;
+	font-weight: 600;
+	font-family: inherit;
+	cursor: pointer;
+	transition: filter 0.2s;
+}
+
+.auth-btn:hover:not(:disabled) {
+	filter: brightness(1.06);
+}
+
+.auth-btn:disabled {
+	opacity: 0.65;
+	cursor: not-allowed;
+}
+
+.auth-btn-google {
+	width: 100%;
+	height: 52px;
+	background: white;
+	color: #333;
+	border: 1px solid #d1d5db;
+	border-radius: 14px;
+	font-size: 16px;
+	font-weight: 500;
+	font-family: inherit;
+	cursor: pointer;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.5rem;
+	transition: background 0.2s;
+}
+
+.auth-btn-google:hover:not(:disabled) {
+	background: #f5f5f5;
+}
+
+.auth-btn-visitor {
+	width: 100%;
+	height: 52px;
+	background: hsl(240 12% 6%);
+	color: white;
+	border: none;
+	border-radius: 14px;
+	font-size: 16px;
+	font-weight: 600;
+	font-family: inherit;
+	cursor: pointer;
+	transition: background 0.2s;
+}
+
+.auth-btn-visitor:hover:not(:disabled) {
+	filter: brightness(1.08);
+}
+
+.auth-error {
+	background: #fff4e5;
+	border: 1px solid #ffb020;
+	border-radius: 8px;
+	padding: 12px 16px;
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	margin-bottom: 1rem;
+	color: #92400e;
+	font-size: 14px;
+}
+
+.auth-success {
+	background: #e6faf0;
+	border: 1px solid #2dc063;
+	border-radius: 8px;
+	padding: 12px 16px;
+	text-align: center;
+	color: #065f46;
+	font-size: 14px;
+	margin-bottom: 1rem;
+}
+
+.auth-link {
+	color: hsl(var(--primary));
+	text-decoration: none;
+	transition: text-decoration 0.2s;
+}
+
+.auth-link:hover {
+	text-decoration: underline;
+}

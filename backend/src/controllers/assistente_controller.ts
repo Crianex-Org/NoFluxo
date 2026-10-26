@@ -1,0 +1,372 @@
+/**
+ * Assistente Controller — AI assistant endpoint.
+ * Replaces the standalone Python/Flask AI agent server.
+ *
+ * POST /assistente/analyze        — Analyze a materia using RAGFlow.
+ * POST /assistente/analyze-sabia  — Analyze a materia using Sabiá AI (Maritaca).
+ * GET  /assistente/health         — Health check for the AI service.
+ */
+
+import { EndpointController, RequestType } from '../interfaces';
+import { Pair, Utils } from '../utils';
+import { Request, Response } from 'express';
+import { RagflowService } from '../services/ragflow.service';
+import { SabiaService } from '../services/sabia.service';
+import { removeAccents } from '../utils/text.utils';
+import { formatRanking } from '../utils/ranking.formatter';
+import { createControllerLogger } from '../utils/controller_logger';
+import { logAiUsage } from '../utils/ai_usage_logger';
+import { SupabaseWrapper } from '../supabase_wrapper';
+import { PlanejadorAgenteService, type MensagemChat } from '../services/planejador_agente.service';
+import { criarContextoLeve } from '../services/agente/context';
+import { montarContextoAgente } from './PlanejamentoController';
+import { AI_SEM_CREDITOS_BODY, isMaritacaSemCreditos } from '../config/maritaca_errors';
+
+const ragflow = new RagflowService();
+const sabia = new SabiaService();
+
+export const AssistenteController: EndpointController = {
+    name: 'assistente',
+    routes: {
+        analyze: new Pair(RequestType.POST, async (req: Request, res: Response) => {
+            const logger = createControllerLogger('AssistenteController', 'analyze');
+            const startTime = Date.now();
+
+            // Validate input
+            const { materia } = req.body;
+            if (!materia || typeof materia !== 'string' || !materia.trim()) {
+                logger.error('Missing or empty "materia" field');
+                return res.status(400).json({ erro: "O campo 'materia' é obrigatório no corpo da requisição JSON." });
+            }
+
+            // Check if RAGFlow is configured
+            if (!ragflow.isAvailable()) {
+                logger.error('RAGFlow service not configured');
+                return res.status(503).json({ erro: 'Serviço de IA indisponível. Configuração do RAGFlow ausente.' });
+            }
+
+            try {
+                // Preprocess: remove accents and uppercase
+                const processed = removeAccents(materia).toUpperCase();
+                logger.info(`Processing materia: "${materia}" → "${processed}"`);
+
+                // Call RAGFlow: create session → analyze
+                const sessionId = await ragflow.startSession(processed);
+                logger.info(`Session created: ${sessionId}`);
+
+                const result = await ragflow.analyzeMateria(processed, sessionId);
+
+                if (result.code !== 0) {
+                    const errorMsg = result.message || 'Erro desconhecido na API do agente.';
+                    logger.error(`RAGFlow API error: code=${result.code}, message=${errorMsg}`);
+                    return res.status(500).json({ erro: `Erro na API do agente: ${errorMsg}` });
+                }
+
+                // Format response as Markdown ranking
+                const formatted = formatRanking(result);
+                const duration = Date.now() - startTime;
+                logger.info(`Request completed in ${duration}ms`);
+
+                return res.json({ resultado: formatted });
+            } catch (error) {
+                const duration = Date.now() - startTime;
+                const msg = error instanceof Error ? error.message : String(error);
+                logger.error(`Error after ${duration}ms: ${msg}`);
+                return res.status(500).json({ erro: `Ocorreu um erro interno no servidor: ${msg}` });
+            }
+        }),
+
+        // Chat-agente da aba Assistente. Mesmo motor (tool-calling) do Planejamento,
+        // via Tool Registry compartilhado. Contexto sob demanda: logado + planoInput
+        // => todas as tools; anônimo/sem plano => só as tools genéricas.
+        chat: new Pair(RequestType.POST, async (req: Request, res: Response) => {
+            const logger = createControllerLogger('AssistenteController', 'chat');
+            const startTime = Date.now();
+            try {
+                const svc = new PlanejadorAgenteService();
+                if (!svc.isAvailable()) {
+                    return res.status(503).json({ error: 'Serviço de agente temporariamente indisponível.' });
+                }
+
+                const body = req.body;
+                if (!body || typeof body !== 'object') {
+                    return res.status(400).json({ error: 'Body inválido.' });
+                }
+
+                const messages = Array.isArray(body.messages) ? body.messages : [];
+                if (!messages.every((m: any) => m && (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string')) {
+                    return res.status(400).json({ error: 'messages deve ser array de { role, content }.' });
+                }
+                const historico: MensagemChat[] = messages.map((m: any) => ({ role: m.role, content: m.content }));
+
+                // Contexto sob demanda.
+                let ctx = criarContextoLeve();
+                const autorizado = await Utils.checkAuthorization(req as Request);
+                const idUser = req.headers['user-id'] || req.headers['User-ID'];
+                if (autorizado && idUser && body.planoInput) {
+                    const { ctx: ctxPlano, error } = await montarContextoAgente(String(idUser), body.planoInput, body.restricoes);
+                    if (ctxPlano) {
+                        ctx = ctxPlano;
+                    } else {
+                        logger.warn(`Sem contexto de plano (modo leve): ${error}`);
+                    }
+                }
+
+                // Chat embutido no Montador de Grade: recomenda só matérias com turma
+                // ofertada no período ativo. O /assistente comum não manda esse contexto.
+                ctx.apenasComOferta = body.contexto === 'montador';
+
+                const resultado = await svc.conversar(historico, ctx);
+
+                const ultimaMsgUsuario = historico.slice().reverse().find((m) => m.role === 'user');
+                logAiUsage({
+                    endpoint: 'assistente-chat',
+                    durationMs: Date.now() - startTime,
+                    success: true,
+                    requestExcerpt: ultimaMsgUsuario?.content ?? '',
+                    usage: resultado.usage,
+                });
+
+                return res.status(200).json({
+                    reply: resultado.reply,
+                    plano: resultado.plano ?? undefined,
+                    restricoes: resultado.restricoes,
+                });
+            } catch (err: any) {
+                if (isMaritacaSemCreditos(err)) {
+                    logger.error('Chat da assistente: Maritaca sem créditos ativos');
+                    return res.status(503).json(AI_SEM_CREDITOS_BODY);
+                }
+                logger.error(`Erro no chat da assistente: ${err?.message || String(err)}`);
+                return res.status(500).json({ error: err?.message || 'Erro ao processar mensagem do chat.' });
+            }
+        }),
+
+        health: new Pair(RequestType.GET, async (_req: Request, res: Response) => {
+            // D-Sec-1: o /health era usado por monitoring externo, mas vazava quais
+            // provedores estavam configurados (ragflowConfigured / sabiaConfigured)
+            // para qualquer um sem autenticação. Resposta resumida agora:
+            // só 'healthy' | 'degraded' | 'down' — sem revelar a infra interna.
+            const anyUp = ragflow.isAvailable() || sabia.isAvailable();
+            return res.json({
+                status: anyUp ? 'healthy' : 'degraded',
+                service: 'AI Assistant',
+                timestamp: new Date().toISOString(),
+            });
+        }),
+
+        'analyze-sabia-stream': new Pair(RequestType.POST, async (req: Request, res: Response) => {
+            const logger = createControllerLogger('AssistenteController', 'analyze-sabia-stream');
+            const startTime = Date.now();
+
+            const { materia, matriz_curricular } = req.body;
+            if (!materia || typeof materia !== 'string' || !materia.trim()) {
+                logger.error('Missing or empty "materia" field');
+                return res.status(400).json({ erro: "O campo 'materia' é obrigatório no corpo da requisição JSON." });
+            }
+
+            const matrizCurricular = typeof matriz_curricular === 'string' ? matriz_curricular : '';
+
+            if (!sabia.isAvailable()) {
+                logger.error('Sabiá service not configured');
+                return res.status(503).json({ erro: 'Serviço Sabiá indisponível.' });
+            }
+
+            // Set SSE headers
+            res.setHeader('Content-Type', 'text/event-stream');
+            res.setHeader('Cache-Control', 'no-cache');
+            res.setHeader('Connection', 'keep-alive');
+            res.setHeader('X-Accel-Buffering', 'no');
+            res.flushHeaders();
+
+            try {
+                logger.info(`Streaming with Sabiá: "${materia}"`);
+                const { usage } = await sabia.analyzarInteresseStream(materia, matrizCurricular, res);
+                // Tokens reais vêm do evento SSE "usage" que o Python emite antes do
+                // "done" (ver SabiaService.analyzarInteresseStream). Fallback: se a
+                // Maritaca não mandar include_usage em algum caminho, o evento não
+                // chega e loga com tokens = 0 — a requisição ainda é contabilizada.
+                logAiUsage({
+                    endpoint: 'analyze-sabia-stream',
+                    durationMs: Date.now() - startTime,
+                    success: true,
+                    requestExcerpt: materia,
+                    usage: usage && usage.length > 0
+                        ? usage
+                        : [{ model: 'sabia-4', prompt_tokens: 0, completion_tokens: 0, total_tokens: 0 }]
+                });
+                return;
+            } catch (error) {
+                const msg = error instanceof Error ? error.message : String(error);
+                logger.error(`Stream error: ${msg}`);
+                const errorEvent = `data: ${JSON.stringify({ stage: 'error', message: msg })}\n\n`;
+                res.write(errorEvent);
+                res.end();
+                return;
+            }
+        }),
+
+        'analyze-sabia': new Pair(RequestType.POST, async (req: Request, res: Response) => {
+            const logger = createControllerLogger('AssistenteController', 'analyze-sabia');
+            const startTime = Date.now();
+
+            // Validate input
+            const { materia, matriz_curricular } = req.body;
+            if (!materia || typeof materia !== 'string' || !materia.trim()) {
+                logger.error('Missing or empty "materia" field');
+                return res.status(400).json({ erro: "O campo 'materia' é obrigatório no corpo da requisição JSON." });
+            }
+
+            const matrizCurricular = typeof matriz_curricular === 'string' ? matriz_curricular : '';
+
+            // Check if Sabiá is configured
+            if (!sabia.isAvailable()) {
+                logger.error('Sabiá service not configured');
+                return res.status(503).json({ erro: 'Serviço Sabiá indisponível. Configure MARITACA_API_KEY, SUPABASE_URL e SUPABASE_KEY.' });
+            }
+
+            try {
+                logger.info(`Processing with Sabiá: "${materia}"`);
+
+                // Call Sabiá AI service
+                const result = await sabia.analyzarInteresse(materia, matrizCurricular);
+
+                if (!result.success) {
+                    const errorMsg = result.error || 'Erro desconhecido no agente Sabiá.';
+                    logger.error(`Sabiá error: ${errorMsg}`);
+                    return res.status(500).json({ erro: `Erro no agente Sabiá: ${errorMsg}` });
+                }
+
+                // Format response as Markdown
+                const formatted = sabia.formatAsMarkdown(result);
+                const duration = Date.now() - startTime;
+                logger.info(`Sabiá request completed in ${duration}ms — ${result.disciplinas?.length || 0} disciplinas`);
+
+                logAiUsage({
+                    endpoint: 'analyze-sabia',
+                    durationMs: duration,
+                    success: true,
+                    requestExcerpt: materia,
+                    usage: result.usage
+                });
+
+                return res.json({
+                    resultado: formatted,
+                    disciplinas: result.disciplinas,
+                    agente: 'sabia'
+                });
+            } catch (error) {
+                const duration = Date.now() - startTime;
+                const msg = error instanceof Error ? error.message : String(error);
+                logger.error(`Error after ${duration}ms: ${msg}`);
+                return res.status(500).json({ erro: `Ocorreu um erro interno no servidor: ${msg}` });
+            }
+        }),
+
+        'turmas-by-codigo': new Pair(RequestType.GET, async (req: Request, res: Response) => {
+            const logger = createControllerLogger('AssistenteController', 'turmas-by-codigo');
+            const codigoRaw = String(req.query.codigo ?? '').trim().toUpperCase();
+
+            if (!codigoRaw) {
+                return res.status(400).json({ erro: "Informe o parâmetro 'codigo'." });
+            }
+
+            try {
+                const { data: materiaRows, error: materiaError } = await SupabaseWrapper.get()
+                    .from('materias')
+                    .select('id_materia')
+                    .eq('codigo_materia', codigoRaw)
+                    .limit(1);
+
+                if (materiaError) {
+                    logger.error(`Erro ao buscar matéria por código: ${materiaError.message}`);
+                    return res.status(500).json({ erro: 'Erro ao buscar matéria.' });
+                }
+
+                if (!materiaRows || materiaRows.length === 0) {
+                    return res.json({ turmas: [], ultimaAtualizacaoTurmas: null });
+                }
+
+                const idMateria = Number(materiaRows[0].id_materia);
+                const { data: turmasRows, error: turmasError } = await SupabaseWrapper.get()
+                    .from('turmas')
+                    .select('*')
+                    .eq('id_materia', idMateria)
+                    .order('ano_periodo', { ascending: false })
+                    .limit(50);
+
+                if (turmasError) {
+                    logger.error(`Erro ao buscar turmas: ${turmasError.message}`);
+                    return res.status(500).json({ erro: 'Erro ao buscar turmas.' });
+                }
+
+                const turmas = (turmasRows ?? []).map((row) => ({
+                    turma: row.turma ?? '',
+                    anoPeriodo: row.ano_periodo ?? '',
+                    docente: row.docente ?? '',
+                    horario: row.horario ?? '',
+                    local: row.local ?? '',
+                    vagasOfertadas: row.vagas_ofertadas ?? null,
+                    vagasOcupadas: row.vagas_ocupadas ?? null,
+                    vagasSobrando: row.vagas_sobrando ?? null,
+                    lastUpdatedAt: row.last_updated_at ?? row.updated_at ?? null,
+                }));
+
+                const ultimaAtualizacaoTurmas = turmas
+                    .map((t) => t.lastUpdatedAt)
+                    .filter((v) => typeof v === 'string')
+                    .sort()
+                    .reverse()[0] ?? null;
+
+                return res.json({ turmas, ultimaAtualizacaoTurmas });
+            } catch (error) {
+                const msg = error instanceof Error ? error.message : String(error);
+                logger.error(`Erro interno ao buscar turmas: ${msg}`);
+                return res.status(500).json({ erro: `Erro interno: ${msg}` });
+            }
+        }),
+
+        'prerequisitos-by-codigo': new Pair(RequestType.GET, async (req: Request, res: Response) => {
+            const logger = createControllerLogger('AssistenteController', 'prerequisitos-by-codigo');
+            const codigoRaw = String(req.query.codigo ?? '').trim().toUpperCase();
+
+            if (!codigoRaw) {
+                return res.status(400).json({ erro: "Informe o parâmetro 'codigo'." });
+            }
+
+            try {
+                const { data: materiaRows, error: materiaError } = await SupabaseWrapper.get()
+                    .from('materias')
+                    .select('id_materia')
+                    .eq('codigo_materia', codigoRaw)
+                    .limit(1);
+
+                if (materiaError) {
+                    logger.error(`Erro ao buscar matéria: ${materiaError.message}`);
+                    return res.status(500).json({ erro: 'Erro ao buscar matéria.' });
+                }
+
+                if (!materiaRows || materiaRows.length === 0) {
+                    return res.json({ prerequisitos: [] });
+                }
+
+                const idMateria = Number(materiaRows[0].id_materia);
+                const { data: prereqRows, error: prereqError } = await SupabaseWrapper.get()
+                    .from('pre_requisitos')
+                    .select('id_materia_requisito, expressao_original, expressao_logica, materias:id_materia_requisito(codigo_materia, nome_materia)')
+                    .eq('id_materia', idMateria);
+
+                if (prereqError) {
+                    logger.error(`Erro ao buscar pré-requisitos: ${prereqError.message}`);
+                    return res.status(500).json({ erro: 'Erro ao buscar pré-requisitos.' });
+                }
+
+                return res.json({ prerequisitos: prereqRows ?? [] });
+            } catch (error) {
+                const msg = error instanceof Error ? error.message : String(error);
+                logger.error(`Erro interno ao buscar pré-requisitos: ${msg}`);
+                return res.status(500).json({ erro: `Erro interno: ${msg}` });
+            }
+        }),
+    },
+};

@@ -32,7 +32,7 @@ print_warning() {
 }
 
 # Verificar se estamos no diretório raiz do projeto
-if [ ! -f "no_fluxo_backend/package.json" ]; then
+if [ ! -f "backend/package.json" ]; then
     print_error "Este script deve ser executado no diretório raiz do projeto"
     exit 1
 fi
@@ -40,7 +40,7 @@ fi
 # Testes TypeScript
 print_status "Executando testes TypeScript..."
 
-cd no_fluxo_backend
+cd backend
 
 # Verificar se node_modules existe
 if [ ! -d "node_modules" ]; then
@@ -64,14 +64,31 @@ npm test
 print_status "Executando testes com coverage..."
 npm run test:coverage
 
-print_success "✅ Testes TypeScript concluídos com sucesso!"
+print_success "✅ Testes TypeScript Backend concluídos com sucesso!"
+
+cd ..
+
+# Testes Frontend SvelteKit (Vitest)
+print_status "Executando testes Frontend SvelteKit (Vitest)..."
+
+cd frontend
+
+if [ ! -d "node_modules" ]; then
+    print_warning "Instalando dependências do Frontend..."
+    npm install
+fi
+
+print_status "Executando Vitest..."
+npm run test:unit
+
+print_success "✅ Testes Frontend concluídos com sucesso!"
 
 cd ..
 
 # Testes Python
 print_status "Executando testes Python..."
 
-cd tests-python
+cd DBA/tests
 
 # Verificar se virtualenv existe
 if [ ! -d "venv" ]; then
@@ -96,9 +113,10 @@ print_success "✅ Testes Python concluídos com sucesso!"
 # Desativar virtualenv
 deactivate
 
-cd ..
+cd ../..
 
 print_success "🎉 Todos os testes foram executados com sucesso!"
 print_status "Relatórios de coverage disponíveis em:"
-print_status "- TypeScript: no_fluxo_backend/coverage/"
-print_status "- Python: tests-python/htmlcov/" 
+print_status "- Backend TypeScript: backend/coverage/"
+print_status "- Frontend SvelteKit: frontend/coverage/"
+print_status "- Python: DBA/tests/htmlcov/" 

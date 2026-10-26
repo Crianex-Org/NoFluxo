@@ -1,0 +1,23 @@
+# Web Frameworks and UI
+Flask
+Flask-Cors
+streamlit
+
+# PDF and Image Processing
+pypdf
+Pillow
+pdf2image
+pytesseract
+
+# Data Scraping and HTTP Requests
+beautifulsoup4
+lxml>=5.0.0
+requests
+tqdm
+
+# Data Handling
+pandas
+
+# API Clients and Helpers
+supabase
+tenacity
