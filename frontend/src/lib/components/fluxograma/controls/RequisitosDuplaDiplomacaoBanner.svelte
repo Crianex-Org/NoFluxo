@@ -27,8 +27,10 @@
 
 	let avaliacao = $state<AvaliacaoDuplaDiplomacao | null>(null);
 	let avaliacaoRodando = $state(false);
+	let erro = $state<string | null>(null);
 	$effect(() => {
 		avaliacao = null;
+		erro = null;
 		avaliacaoRodando = !!integralizacao && !integralizacaoLoading;
 		if (!integralizacao || integralizacaoLoading) return;
 
@@ -38,11 +40,19 @@
 			integralizacao,
 			materiasDestino,
 			cargaHorariaIntegralizada
-		).then((resultado) => {
-			if (cancelada) return;
-			avaliacao = resultado;
-			avaliacaoRodando = false;
-		});
+		)
+			.then((resultado) => {
+				if (cancelada) return;
+				avaliacao = resultado;
+				if (!resultado)
+					erro = 'Não foi possível concluir a análise. Tente novamente ou escolha outra matriz.';
+				avaliacaoRodando = false;
+			})
+			.catch(() => {
+				if (cancelada) return;
+				erro = 'Não foi possível concluir a análise. Tente novamente ou escolha outra matriz.';
+				avaliacaoRodando = false;
+			});
 
 		return () => {
 			cancelada = true;
@@ -129,6 +139,7 @@
 <RequisitosBanner
 	tipo="dupla"
 	{requisitos}
+	{erro}
 	avaliacaoPronta={!!avaliacao && !avaliacaoRodando}
 	carregando={avaliacaoRodando || integralizacaoLoading}
 	temIntegralizacao={!!integralizacao}

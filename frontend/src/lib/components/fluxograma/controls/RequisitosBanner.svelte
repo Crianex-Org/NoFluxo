@@ -1,6 +1,9 @@
 <script lang="ts">
 	import { LoaderCircle, GraduationCap, Scale, Check, X, Minus, ChevronDown } from 'lucide-svelte';
 	import * as Dialog from '$lib/components/ui/dialog';
+	import { untrack, onDestroy, onMount, tick } from 'svelte';
+	import { toast } from 'svelte-sonner';
+	import AnaliseRequisitosDica from './AnaliseRequisitosDica.svelte';
 	import type { Requisito, StatusRequisito } from './requisitos-banner';
 
 	type Tom = 'roxo' | 'verde' | 'laranja' | 'azul' | 'vermelho';
@@ -10,9 +13,107 @@
 		avaliacaoPronta: boolean;
 		carregando: boolean;
 		temIntegralizacao: boolean;
+		erro?: string | null;
 	};
-	let { tipo, requisitos, avaliacaoPronta, carregando, temIntegralizacao }: Props = $props();
+	let {
+		tipo,
+		requisitos,
+		avaliacaoPronta,
+		carregando,
+		temIntegralizacao,
+		erro = null
+	}: Props = $props();
 	let aberto = $state(false);
+	let botaoAnalise = $state<HTMLButtonElement | null>(null);
+	let dicaAberta = $state(false);
+	const instanciaId = $props.id();
+	const avisoId = `analise-${instanciaId}`;
+	let notificado = false;
+	let iniciouProcessamento = false;
+	let notificacoesProntas = $state(false);
+
+	// O Toaster global precisa estar inscrito antes do primeiro aviso da página.
+	onMount(() => {
+		let ativo = true;
+		void tick().then(() => {
+			if (ativo) notificacoesProntas = true;
+		});
+		return () => {
+			ativo = false;
+		};
+	});
+
+	function fecharDica() {
+		dicaAberta = false;
+		try {
+			localStorage.setItem(`nofluxo:analise:dica:${tipo}`, 'vista');
+		} catch {
+			/* Storage opcional. */
+		}
+	}
+
+	function abrirAnalise() {
+		fecharDica();
+		toast.dismiss(avisoId);
+		aberto = true;
+	}
+
+	$effect(() => {
+		if (!notificacoesProntas) return;
+		const carregandoAgora = carregando;
+		const pronta = avaliacaoPronta;
+		const falha = erro;
+		const temDados = temIntegralizacao;
+		const modo = tipo;
+		if (carregandoAgora) {
+			iniciouProcessamento = true;
+			notificado = false;
+			dicaAberta = false;
+			untrack(() =>
+				toast.loading(`Processando ${variantes[modo].titulo.toLowerCase()}…`, { id: avisoId })
+			);
+			return;
+		}
+		if (notificado) return;
+		if (falha || (iniciouProcessamento && !temDados && !pronta)) {
+			notificado = true;
+			untrack(() =>
+				toast.error(`Não foi possível processar a ${variantes[modo].titulo.toLowerCase()}`, {
+					id: avisoId,
+					description:
+						falha ||
+						'Não foi possível carregar a integralização. Tente novamente ou escolha outra matriz.',
+					duration: 8000,
+					closeButton: true
+				})
+			);
+			return;
+		}
+		if (!pronta) return;
+		notificado = true;
+		untrack(() => {
+			const titulo = `Simulação de ${variantes[modo].titulo.toLowerCase()} processada`;
+			const options = {
+				id: avisoId,
+				description:
+					aConferir.length > 0
+						? 'Alguns dados não puderam ser verificados. Confira os detalhes em “Ver análise”.'
+						: 'O resultado está em “Ver análise”, junto às informações do curso.',
+				duration: 7000,
+				closeButton: true,
+				action: { label: 'Ver análise', onClick: abrirAnalise }
+			};
+			if (aConferir.length) toast.warning(titulo, options);
+			else toast.success(titulo, options);
+			try {
+				dicaAberta = localStorage.getItem(`nofluxo:analise:dica:${modo}`) !== 'vista';
+			} catch {
+				dicaAberta = true;
+			}
+		});
+	});
+
+	onDestroy(() => toast.dismiss(avisoId));
 
 	const variantes = {
 		dupla: {
@@ -104,10 +205,21 @@
 	{/if}
 {/snippet}
 
-<Dialog.Root bind:open={aberto}>
+<Dialog.Root
+	bind:open={aberto}
+	onOpenChange={(open) => {
+		if (open) {
+			fecharDica();
+			toast.dismiss(avisoId);
+		}
+	}}
+>
 	<Dialog.Trigger
+		bind:ref={botaoAnalise}
 		aria-label="Ver análise de {config.titulo.toLowerCase()}"
-		class="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-lg border border-purple-400/40 bg-purple-600 px-3 py-2 text-xs font-semibold text-white transition-colors hover:bg-purple-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-300 md:min-h-10"
+		class="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-lg border border-purple-400/40 bg-purple-600 px-3 py-2 text-xs font-semibold text-white transition-colors hover:bg-purple-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-300 md:min-h-10 {dicaAberta
+			? 'ring-2 ring-purple-300 ring-offset-2 ring-offset-zinc-950'
+			: ''}"
 	>
 		<config.Icone class="h-4 w-4 shrink-0" aria-hidden="true" />
 		<span>Ver análise</span>
@@ -157,6 +269,13 @@
 				<p class="flex items-center gap-2 py-6 text-sm text-white/70" role="status">
 					<LoaderCircle class="h-5 w-5 animate-spin" /> Analisando seu histórico…
 				</p>
+			{:else if erro}
+				<p
+					class="rounded-xl border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-200"
+					role="alert"
+				>
+					{erro}
+				</p>
 			{:else if !temIntegralizacao}
 				<p class="py-4 text-sm text-white/70">
 					Carregue a integralização para ver o indicativo de elegibilidade.
@@ -205,3 +324,11 @@
 		</div>
 	</Dialog.Content>
 </Dialog.Root>
+
+<AnaliseRequisitosDica
+	alvo={botaoAnalise}
+	open={dicaAberta && !aberto}
+	tipo={config.titulo.toLowerCase()}
+	onDismiss={fecharDica}
+	onOpen={abrirAnalise}
+/>

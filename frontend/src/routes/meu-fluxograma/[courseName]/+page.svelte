@@ -219,6 +219,9 @@ let equivalenciasSimulacao = $derived.by((): EquivalenciaSimulacaoItem[] => {
 		}).then((r) => {
 			integralizacao = r;
 			integralizacaoLoading = false;
+		}).catch(() => {
+			integralizacao = null;
+			integralizacaoLoading = false;
 		});
 		if (course?.idCurso) {
 			supabaseDataService.getMatrizesByCurso(course.idCurso).then((m) => {
@@ -284,6 +287,8 @@ let equivalenciasSimulacao = $derived.by((): EquivalenciaSimulacaoItem[] => {
 					recalcularPorDisciplinas: recalc
 				});
 				integralizacao = r;
+			} catch {
+				integralizacao = null;
 			} finally {
 				integralizacaoLoading = false;
 			}
