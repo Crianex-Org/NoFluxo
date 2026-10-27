@@ -1,5 +1,5 @@
 // frontend/src/lib/components/layout/navbar/nav-config.ts
-import { LayoutDashboard, Bot, Upload, GitBranch, BookOpen, GraduationCap, CalendarDays } from 'lucide-svelte';
+import { LayoutDashboard, Bot, Upload, GitBranch, GraduationCap, CalendarDays } from 'lucide-svelte';
 import { ROUTES } from '$lib/config/routes';
 
 /** Tipo de um ícone lucide-svelte (componente Svelte). */
@@ -19,7 +19,8 @@ export type NavEntry =
 
 /**
  * Monta a lista de navegação para usuário autenticado.
- * Anônimo: só Fluxogramas + Disciplinas (não pode planejar).
+ * Anônimo: só Fluxogramas (não pode planejar).
+ * Disciplinas (/disciplinas) está fora da navegação por enquanto (#368); a rota continua no ar.
  * Suporte fica fora (FAB). Admin não entra aqui (vai no menu da conta).
  */
 export function buildNavEntries(args: {
@@ -31,8 +32,7 @@ export function buildNavEntries(args: {
 
 	if (isAnonymous) {
 		return [
-			{ kind: 'link', href: ROUTES.FLUXOGRAMAS, label: 'Fluxogramas', icon: GitBranch },
-			{ kind: 'link', href: ROUTES.DISCIPLINAS, label: 'Disciplinas', icon: BookOpen }
+			{ kind: 'link', href: ROUTES.FLUXOGRAMAS, label: 'Fluxogramas', icon: GitBranch }
 		];
 	}
 
@@ -53,8 +53,7 @@ export function buildNavEntries(args: {
 				},
 				{ href: ROUTES.ASSISTENTE, label: 'Assistente IA', icon: Bot }
 			]
-		},
-		{ kind: 'link', href: ROUTES.DISCIPLINAS, label: 'Disciplinas', icon: BookOpen }
+		}
 	];
 }
 

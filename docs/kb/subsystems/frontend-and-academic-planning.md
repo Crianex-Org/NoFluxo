@@ -70,7 +70,7 @@ qualidade visual atual ou o domínio/revisão servida em produção.
 | --- | --- | --- |
 | Apresentação e políticas | `/`, `/home`, `/conheca`, `/termos`, `/privacidade`, `/acessibilidade` | Públicas no guard; `/home` faz navegação cliente. |
 | Conta | `/login`, `/signup`, `/login-anonimo`, `/password-recovery`, `/auth/callback`, `/auth/reset-password` | Supabase Auth; callback OAuth troca o código no cliente. |
-| Consulta acadêmica | `/fluxogramas`, `/disciplinas`, `/meu-fluxograma/[courseName]` | Prefixos públicos em `authGuard.ts`; permitem explorar cursos. |
+| Consulta acadêmica | `/fluxogramas`, `/disciplinas`, `/meu-fluxograma/[courseName]` | Prefixos públicos em `authGuard.ts`; permitem explorar cursos. Desde 27/10/2026 (#368), `/disciplinas` está fora da navbar, do drawer mobile, do `nav-config.ts` e do `sitemap.xml`; a rota continua acessível por URL. |
 | Fluxograma pessoal | `/meu-fluxograma` | O `load` espera bootstrap e redireciona a `/upload-historico` quando não há `user.dadosFluxograma`. |
 | Histórico e planejamento | `/upload-historico`, `/planejamento/grade`, `/planejamento/turmas`, `/assistente` | Grupo `(protected)` admite conta ou modo anônimo; serviços e páginas podem exigir conta para ações específicas. |
 | Formatura e suporte | `/plano-formatura`, `/suporte` | Grupo protegido exige conta real, não apenas modo anônimo. |

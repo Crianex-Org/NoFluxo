@@ -73,4 +73,9 @@ describe.each(['floating', 'bar'] as const)('Navbar visitante (%s)', (variant) =
 		expect(entrar.className).not.toMatch(/\buppercase\b/);
 		expect(entrar.getAttribute('href')).toBe('/login');
 	});
+
+	it('não mostra o link Disciplinas (#368)', () => {
+		const { container } = montar();
+		expect(container.querySelector('a[href="/disciplinas"]')).toBeNull();
+	});
 });
