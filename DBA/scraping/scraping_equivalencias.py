@@ -53,6 +53,10 @@ DEBUG = True  # Ativar para ver logs detalhados
 
 _BS_PARSER = "lxml"
 
+SIGAA_HOME_URL = "https://sigaa.unb.br/sigaa/public/home.jsf"
+# Mensagem do SIGAA quando a unidade não tem componentes no nível/tipo buscado
+SIGAA_BUSCA_VAZIA = "Não foram encontrados resultados"
+
 _BROWSER_HEADERS = {
     "User-Agent": (
         "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
@@ -128,6 +132,93 @@ def extrair_equivalencias(cells):
     return ", ".join(equivalencias) if equivalencias else "Nenhuma"
 
 
+def extrair_detalhes(soup):
+    """Lê a tabela ``visualizacao`` (rótulo -> valor) e a ementa.
+
+    Considera só as linhas e células da própria tabela: as subtabelas aninhadas
+    (históricos, equivalências específicas, currículos) não viram pares
+    rótulo/valor.
+    """
+    details = {}
+    ementa = ""
+    for table in soup.find_all("table", class_="visualizacao"):
+        for row in table.find_all("tr"):
+            if row.find_parent("table") is not table:
+                continue
+            cells = row.find_all(["th", "td"], recursive=False)
+            if len(cells) < 2:
+                continue
+            label = cells[0].text.strip().rstrip(":")
+            value = cells[1].text.strip()
+            details[label] = value
+            if "Ementa" in label or "Descrição" in label:
+                ementa = value
+    return details, ementa
+
+
+def extrair_equivalencias_especificas(soup):
+    """Equivalências específicas (por matriz/currículo) vigentes do componente.
+
+    No SIGAA a tabela "Equivalência(s) Específica(s)" fica aninhada dentro da
+    tabela ``visualizacao``; cada linha tem ``td.colMatriz`` com a expressão
+    (``acronym``), ``td.colMatriz`` com a matriz, ``td.colCurriculo`` e duas
+    ``td.colData`` (início/fim da vigência). Percorre cada ``tr`` do documento
+    uma única vez: iterar as linhas de cada tabela visitava a mesma linha uma
+    vez por nível de aninhamento e duplicava as entradas (#108).
+    """
+
+    def _texto(cell):
+        return _remover_acentos(cell.get_text(strip=True))
+
+    especificas = []
+    for row in soup.find_all("tr"):
+        trigger_cell = row.find("td", class_="colMatriz", recursive=False)
+        if not trigger_cell or not trigger_cell.find("acronym"):
+            continue
+
+        expressao = _remover_acentos(trigger_cell.get_text(separator=" ", strip=True))
+        matriz_cell = trigger_cell.find_next_sibling("td", class_="colMatriz")
+        curriculo_cell = row.find("td", class_="colCurriculo", recursive=False)
+        data_cells = row.find_all("td", class_="colData", recursive=False)
+        data_fim = _texto(data_cells[1]) if len(data_cells) > 1 else ""
+        # Apenas equivalências vigentes (sem fim de vigência)
+        if data_fim:
+            continue
+        especificas.append(
+            {
+                "expressao": expressao,
+                "matriz_curricular": (
+                    _texto(matriz_cell) if matriz_cell else "Nao encontrado"
+                ),
+                "curriculo": (
+                    _texto(curriculo_cell) if curriculo_cell else "Nao encontrado"
+                ),
+                "data_vigencia": (
+                    _texto(data_cells[0]) if data_cells else "Nao encontrado"
+                ),
+                "fim_vigencia": data_fim,
+            }
+        )
+    return especificas
+
+
+def parse_detalhes_componente(html):
+    """Converte o HTML de detalhes de um componente no dicionário salvo em JSON."""
+    soup = BeautifulSoup(html, _BS_PARSER)
+    details, ementa = extrair_detalhes(soup)
+    return {
+        "nome": details.get("Nome", "Não informado"),
+        "unidade_responsavel": details.get(
+            "Unidade Responsável", "Não informado"
+        ).split("-")[0],
+        "pre_requisitos": details.get("Pré-Requisitos", "Não informado"),
+        "co_requisitos": details.get("Co-Requisitos", "Não informado"),
+        "equivalencias": details.get("Equivalências", "Não informado"),
+        "equivalencias_especificas": extrair_equivalencias_especificas(soup),
+        "ementa": ementa or details.get("Ementa/Descrição", "Não informado"),
+    }
+
+
 def coleta_dados(session, component_id, viewstate, post_url, params):
     try:
         form_data = {
@@ -158,118 +249,7 @@ def coleta_dados(session, component_id, viewstate, post_url, params):
             ) as f:
                 f.write(response.text)
 
-        details_soup = BeautifulSoup(response.text, _BS_PARSER)
-
-        details = {}
-        ementa = ""
-        tables = details_soup.find_all("table")
-
-        for table in tables:
-            if "visualizacao" in table.get("class", []):
-                rows = table.find_all("tr")
-                for row in rows:
-                    cells = row.find_all(["th", "td"])
-                    if len(cells) >= 2:
-                        label = cells[0].text.strip().rstrip(":")
-                        value = cells[1].text.strip()
-                        details[label] = value
-
-                        if (
-                            "Equivalências" in label
-                            and "Histórico de Equivalências" not in label
-                        ):
-
-                            equivalencias = []
-                            for ac in cells[1].find_all("acronym"):
-                                codigo = ac.get_text(strip=True)
-                                # print(f'variavel código = {codigo}')
-                                descricao = ac.get("title", "").split(" - ")[-1]
-                                # print(f'variavel descricao = {descricao}')
-                                equivalencias.append(f"{codigo} ({descricao})")
-                            details["equivalencias"] = (
-                                ", ".join(equivalencias) if equivalencias else "Nenhuma"
-                            )
-                            # print(f'lista equivalencias = {equivalencias}')
-                            # print(details["Equivalências"])
-
-                        if "Ementa" in label or "Descrição" in label:
-                            ementa = value
-
-        lista_de_equivalencias_especificas = []
-        for table in tables:
-            # A busca é feita em todas as linhas de todas as tabelas
-            for row in table.find_all("tr"):
-                # O gatilho para identificar uma linha de equivalência é uma célula
-                # com a classe "colMatriz" que contém uma tag "acronym".
-                trigger_cell = row.find("td", class_="colMatriz")
-                if trigger_cell and trigger_cell.find("acronym"):
-
-                    # Extrai a expressão da equivalência
-                    expressao = _remover_acentos(
-                        trigger_cell.get_text(separator=" ", strip=True)
-                    )
-
-                    # Extrai a matriz curricular da célula seguinte
-                    matriz_cell = trigger_cell.find_next_sibling(
-                        "td", class_="colMatriz"
-                    )
-                    matriz_curricular = (
-                        _remover_acentos(matriz_cell.get_text(strip=True))
-                        if matriz_cell
-                        else "Nao encontrado"
-                    )
-
-                    # Extrai o currículo
-                    curriculo_cell = row.find("td", class_="colCurriculo")
-                    curriculo = (
-                        _remover_acentos(curriculo_cell.get_text(strip=True))
-                        if curriculo_cell
-                        else "Nao encontrado"
-                    )
-
-                    # Extrai as datas de vigência
-                    data_cells = row.find_all("td", class_="colData")
-                    data_inicio = "Nao encontrado"
-                    data_fim = "Nao encontrado"
-                    if len(data_cells) > 0:
-                        data_inicio = _remover_acentos(
-                            data_cells[0].get_text(strip=True)
-                        )
-                    if len(data_cells) > 1:
-                        data_fim = _remover_acentos(data_cells[1].get_text(strip=True))
-
-                    # Apenas adiciona à lista se a equivalência estiver vigente (data_fim vazia)
-                    if data_fim == "":
-                        dados_equivalencia = {
-                            "expressao": expressao,
-                            "matriz_curricular": matriz_curricular,
-                            "curriculo": curriculo,
-                            "data_vigencia": data_inicio,
-                            "fim_vigencia": data_fim,  # Será uma string vazia
-                        }
-                        lista_de_equivalencias_especificas.append(dados_equivalencia)
-        # print(details)
-        # print("\n\n")
-        return {
-            # "tipo_componente": details.get("Tipo do Componente Curricular", "Não informado"),
-            # "modalidade_educacao": details.get("Modalidade de Educação", "Não informado"),
-            "nome": details.get("Nome", "Não informado"),
-            "unidade_responsavel": details.get(
-                "Unidade Responsável", "Não informado"
-            ).split("-")[0],
-            # "codigo_componente": details.get("Código", "Não informado"),
-            "pre_requisitos": details.get("Pré-Requisitos", "Não informado"),
-            "co_requisitos": details.get("Co-Requisitos", "Não informado"),
-            "equivalencias": details.get("Equivalências", "Não informado"),
-            "equivalencias_especificas": lista_de_equivalencias_especificas,
-            # "excluir_avaliacao": details.get("Excluir da Avaliação Institucional", "Não informado"),
-            # "matriculavel_online": details.get("Matriculável On-Line", "Não informado"),
-            # "horario_flexivel": details.get("Horário Flexível da Turma", "Não informado"),
-            # "permite_multiplas_aprovacoes": details.get("Permite Múltiplas Aprovações", "Não informado"),
-            # "quantidade_avaliacoes": details.get("Quantidade de Avaliações", "Não informado"),
-            "ementa": ementa or details.get("Ementa/Descrição", "Não informado"),
-            # "carga_horaria_total": details.get("Total de Carga Horária do Componente", "Não informado")
-        }
+        return parse_detalhes_componente(response.text)
 
     except Exception as e:
         if DEBUG:
@@ -289,6 +269,9 @@ def processar_departamento(id_atual):
 
             time.sleep(random.uniform(*REQUEST_DELAY))
 
+            # Sem passar antes pela home pública, o SIGAA responde ao POST da
+            # busca com 302 para /sigaa/public/ e a listagem vem vazia (#108).
+            session.get(SIGAA_HOME_URL, timeout=30)
             base_url = (
                 "https://sigaa.unb.br/sigaa/public/componentes/busca_componentes.jsf"
             )
@@ -368,15 +351,23 @@ def processar_departamento(id_atual):
                 session, search_raw, page_referer=response.url
             )
 
-            if "Nenhuma turma encontrada" in search_response.text:
+            results_soup = BeautifulSoup(search_response.text, _BS_PARSER)
+            # O aviso pode vir com entidades HTML: compara no texto já decodificado
+            if SIGAA_BUSCA_VAZIA in results_soup.get_text():
                 if DEBUG:
                     print(
                         f"\n[INFO] Departamento {id_atual} sem componentes na listagem"
                     )
                 return {"departamento_id": id_atual, "turmas": []}
 
-            results_soup = BeautifulSoup(search_response.text, _BS_PARSER)
             tables = results_soup.select("table.listagem")
+            if not tables:
+                # Página sem listagem nem aviso de busca vazia (ex.: redirecionada
+                # para o portal público): falha para entrar no retry em vez de
+                # gravar o departamento como vazio em silêncio.
+                raise ValueError(
+                    f"Busca sem listagem (URL final {search_response.url})."
+                )
             viewstate_resultados = _viewstate_listagem(results_soup)
             if not viewstate_resultados:
                 raise ValueError(
