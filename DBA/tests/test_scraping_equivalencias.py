@@ -100,8 +100,11 @@ class TestCIC0097:
         assert cic0097["nome"] == "BANCOS DE DADOS"
         assert cic0097["unidade_responsavel"].strip() == "DEPTO CIÊNCIAS DA COMPUTAÇÃO"
         assert cic0097["co_requisitos"] == "-"
-        assert "CIC0090" in cic0097["pre_requisitos"]
-        assert cic0097["ementa"].startswith("Modelagem de dados")
+        assert cic0097["pre_requisitos"] == (
+            "( ( CIC0090 ) ) OU ( ( CIC0007 ) E "
+            "( EST0092 OU EST0091 OU EST0090 OU EST0003 ) )"
+        )
+        assert cic0097["ementa"].startswith("NIVEIS DE ABSTRACAO")
         # Linhas que embrulham subtabelas não viram pares rótulo/valor
         assert "Outros componentes que têm esse componente como equivalente" not in (
             cic0097["ementa"]
