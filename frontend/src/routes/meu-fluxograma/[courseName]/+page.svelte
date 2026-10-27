@@ -272,7 +272,7 @@ let equivalenciasSimulacao = $derived.by((): EquivalenciaSimulacaoItem[] => {
 
 	onMount(() => {
 		if (courseName) {
-			store.setConnectionMode(matchesFluxogramCompactTouchMode() ? 'direct' : 'all');
+			store.setConnectionMode('direct');
 		}
 		carregar();
 

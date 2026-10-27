@@ -82,7 +82,7 @@
 		use:portal
 		bind:this={card}
 		aria-label="Onde ver a análise"
-		class="fixed z-[150] rounded-xl border border-purple-400/50 bg-zinc-950 p-4 text-white shadow-2xl"
+		class="bg-card text-card-foreground fixed z-[150] rounded-xl border border-violet-300 p-4 shadow-2xl dark:border-purple-400/50 dark:bg-zinc-950"
 		style:left="{posicao.left}px"
 		style:top="{posicao.top}px"
 		style:width="{posicao.width}px"
@@ -90,37 +90,39 @@
 	>
 		<span
 			aria-hidden="true"
-			class="absolute h-3 w-3 rotate-45 border-purple-400/50 bg-zinc-950 {posicao.acima
+			class="bg-card absolute h-3 w-3 rotate-45 border-violet-300 dark:border-purple-400/50 dark:bg-zinc-950 {posicao.acima
 				? '-bottom-1.5 border-r border-b'
 				: '-top-1.5 border-t border-l'}"
 			style:left="{posicao.seta - 6}px"
 		></span>
 		<div class="flex items-start justify-between gap-2">
-			<p class="pt-1 text-sm font-semibold text-purple-200">A análise fica aqui</p>
+			<p class="pt-1 text-sm font-semibold text-violet-900 dark:text-purple-200">
+				A análise fica aqui
+			</p>
 			<button
 				type="button"
 				onclick={onDismiss}
 				aria-label="Fechar dica da análise"
-				class="-mt-2 -mr-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-white/60 hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-purple-400"
+				class="text-muted-foreground hover:bg-muted hover:text-foreground -mt-2 -mr-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-lg focus-visible:outline-2 focus-visible:outline-purple-400"
 			>
 				<X class="h-4 w-4" />
 			</button>
 		</div>
-		<p class="text-sm leading-relaxed text-white/70" role="status">
-			Toque em <strong class="font-semibold text-white">Ver análise</strong> para conferir os
+		<p class="text-muted-foreground text-sm leading-relaxed" role="status">
+			Toque em <strong class="text-foreground font-semibold">Ver análise</strong> para conferir os
 			requisitos de {tipo} e o que falta atender.
 		</p>
 		<div class="mt-3 flex items-center justify-between gap-2">
 			<button
 				type="button"
 				onclick={onDismiss}
-				class="min-h-11 rounded-lg px-2 text-xs font-medium text-white/60 hover:bg-white/5 hover:text-white focus-visible:outline-2 focus-visible:outline-purple-400"
+				class="text-muted-foreground hover:bg-muted hover:text-foreground min-h-11 rounded-lg px-2 text-xs font-medium focus-visible:outline-2 focus-visible:outline-purple-400"
 				>Entendi</button
 			>
 			<button
 				type="button"
 				onclick={onOpen}
-				class="inline-flex min-h-11 items-center gap-2 rounded-lg bg-purple-600 px-3 text-xs font-semibold hover:bg-purple-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-400"
+				class="inline-flex min-h-11 items-center gap-2 rounded-lg bg-purple-600 px-3 text-xs font-semibold text-white hover:bg-purple-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-400"
 				>Abrir análise <ArrowRight class="h-4 w-4" /></button
 			>
 		</div>

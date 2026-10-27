@@ -119,12 +119,12 @@
 		dupla: {
 			titulo: 'Dupla diplomação',
 			Icone: GraduationCap,
-			cor: 'text-emerald-400'
+			cor: 'text-emerald-700 dark:text-emerald-400'
 		},
 		mudanca: {
 			titulo: 'Mudança de curso',
 			Icone: Scale,
-			cor: 'text-cyan-400'
+			cor: 'text-cyan-700 dark:text-cyan-400'
 		}
 	};
 	let config = $derived(variantes[tipo]);
@@ -156,41 +156,41 @@
 	let veredito = $derived(vereditos[status]);
 	const tons: Record<Tom, { card: string; texto: string }> = {
 		roxo: {
-			card: 'border-[#2a2142] bg-[#1d1630]',
-			texto: 'text-[#c9a6ff]'
+			card: 'border-violet-200 bg-violet-50 dark:border-[#2a2142] dark:bg-[#1d1630]',
+			texto: 'text-violet-900 dark:text-[#c9a6ff]'
 		},
 		verde: {
-			card: 'border-[#1a3a2b] bg-[#0f2319]',
-			texto: 'text-emerald-400'
+			card: 'border-emerald-200 bg-emerald-50 dark:border-[#1a3a2b] dark:bg-[#0f2319]',
+			texto: 'text-emerald-800 dark:text-emerald-400'
 		},
 		laranja: {
-			card: 'border-[#3b2518] bg-[#2a1a12]',
-			texto: 'text-orange-400'
+			card: 'border-orange-200 bg-orange-50 dark:border-[#3b2518] dark:bg-[#2a1a12]',
+			texto: 'text-orange-800 dark:text-orange-400'
 		},
 		azul: {
-			card: 'border-[#1c2c48] bg-[#111c30]',
-			texto: 'text-[#6aa5ff]'
+			card: 'border-blue-200 bg-blue-50 dark:border-[#1c2c48] dark:bg-[#111c30]',
+			texto: 'text-blue-800 dark:text-[#6aa5ff]'
 		},
 		vermelho: {
-			card: 'border-[#3d1a20] bg-[#2a1216]',
-			texto: 'text-[#ff6b7a]'
+			card: 'border-rose-200 bg-rose-50 dark:border-[#3d1a20] dark:bg-[#2a1216]',
+			texto: 'text-rose-800 dark:text-[#ff6b7a]'
 		}
 	};
 </script>
 
 {#snippet lista(itens: Requisito[])}
-	<ul class="divide-y divide-white/10">
+	<ul class="divide-border divide-y">
 		{#each itens as requisito (requisito.id)}
 			<li class="py-3 first:pt-0 last:pb-0">
 				<div class="flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
-					<p class="min-w-0 flex-1 text-sm font-medium text-white/90">{requisito.titulo}</p>
+					<p class="text-foreground/90 min-w-0 flex-1 text-sm font-medium">{requisito.titulo}</p>
 					{#if requisito.valor}
-						<span class="rounded-md bg-white/5 px-2 py-0.5 text-xs font-semibold text-white/80"
+						<span class="bg-muted text-foreground/80 rounded-md px-2 py-0.5 text-xs font-semibold"
 							>{requisito.valor}</span
 						>
 					{/if}
 				</div>
-				<p class="mt-1 text-sm leading-relaxed text-white/60">{requisito.detalhe}</p>
+				<p class="text-muted-foreground mt-1 text-sm leading-relaxed">{requisito.detalhe}</p>
 			</li>
 		{/each}
 	</ul>
@@ -218,7 +218,7 @@
 		bind:ref={botaoAnalise}
 		aria-label="Ver análise de {config.titulo.toLowerCase()}"
 		class="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-lg border border-purple-400/40 bg-purple-600 px-3 py-2 text-xs font-semibold text-white transition-colors hover:bg-purple-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-300 md:min-h-10 {dicaAberta
-			? 'ring-2 ring-purple-300 ring-offset-2 ring-offset-zinc-950'
+			? 'ring-offset-background ring-2 ring-purple-300 ring-offset-2'
 			: ''}"
 	>
 		<config.Icone class="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -236,26 +236,24 @@
 
 	<Dialog.Content
 		showCloseButton={false}
-		class="top-auto bottom-0 left-0 flex max-h-[90dvh] w-full max-w-full translate-x-0 translate-y-0 flex-col gap-0 overflow-hidden rounded-t-2xl rounded-b-none border-white/15 bg-zinc-950 p-0 text-white sm:top-1/2 sm:bottom-auto sm:left-1/2 sm:max-h-[85dvh] sm:max-w-xl sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-2xl"
+		class="border-border bg-card text-card-foreground top-auto bottom-0 left-0 flex max-h-[90dvh] w-full max-w-full translate-x-0 translate-y-0 flex-col gap-0 overflow-hidden rounded-t-2xl rounded-b-none p-0 sm:top-1/2 sm:bottom-auto sm:left-1/2 sm:max-h-[85dvh] sm:max-w-xl sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-2xl dark:bg-zinc-950"
 	>
 		<div
-			class="mx-auto mt-2 h-1 w-10 shrink-0 rounded-full bg-white/20 sm:hidden"
+			class="bg-foreground/20 mx-auto mt-2 h-1 w-10 shrink-0 rounded-full sm:hidden"
 			aria-hidden="true"
 		></div>
-		<div
-			class="flex shrink-0 items-start justify-between gap-3 border-b border-white/10 p-4 sm:p-5"
-		>
+		<div class="border-border flex shrink-0 items-start justify-between gap-3 border-b p-4 sm:p-5">
 			<div class="min-w-0">
 				<Dialog.Title class="flex items-center gap-2 text-base font-semibold">
 					<config.Icone class="h-5 w-5 shrink-0 {config.cor}" aria-hidden="true" />
 					Análise de {config.titulo.toLowerCase()}
 				</Dialog.Title>
-				<Dialog.Description class="mt-1 text-sm text-white/60">
+				<Dialog.Description class="text-muted-foreground mt-1 text-sm">
 					Simulação com base no seu histórico acadêmico.
 				</Dialog.Description>
 			</div>
 			<Dialog.Close
-				class="flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-lg text-white/70 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-purple-400"
+				class="text-foreground/70 hover:bg-muted hover:text-foreground flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-lg transition-colors focus-visible:outline-2 focus-visible:outline-purple-400"
 				aria-label="Fechar análise"
 			>
 				<X class="h-5 w-5" />
@@ -266,18 +264,18 @@
 			class="min-h-0 space-y-4 overflow-y-auto overscroll-contain p-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:p-5"
 		>
 			{#if carregando}
-				<p class="flex items-center gap-2 py-6 text-sm text-white/70" role="status">
+				<p class="text-foreground/70 flex items-center gap-2 py-6 text-sm" role="status">
 					<LoaderCircle class="h-5 w-5 animate-spin" /> Analisando seu histórico…
 				</p>
 			{:else if erro}
 				<p
-					class="rounded-xl border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-200"
+					class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-200"
 					role="alert"
 				>
 					{erro}
 				</p>
 			{:else if !temIntegralizacao}
-				<p class="py-4 text-sm text-white/70">
+				<p class="text-foreground/70 py-4 text-sm">
 					Carregue a integralização para ver o indicativo de elegibilidade.
 				</p>
 			{:else if avaliacaoPronta}
@@ -286,7 +284,7 @@
 						<veredito.Icone class="h-4 w-4 shrink-0" />
 						{veredito.texto}
 					</p>
-					<p class="mt-2 text-sm font-medium text-white/90">
+					<p class="text-foreground/90 mt-2 text-sm font-medium">
 						{#if status === 'nao-apto'}
 							Você ainda não atende a todos os requisitos verificados.
 						{:else if status === 'incompleto'}
@@ -295,7 +293,7 @@
 							Você atende a todos os requisitos verificados.
 						{/if}
 					</p>
-					<p class="mt-1 text-xs text-white/60">
+					<p class="text-muted-foreground mt-1 text-xs">
 						{cumpridos.length} de {totalVerificaveis} requisitos verificados atendidos.
 					</p>
 				</div>
@@ -306,20 +304,20 @@
 				{#if cumpridos.length}
 					<details class="group rounded-xl border {tons.verde.card}">
 						<summary
-							class="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 p-4 text-sm font-semibold text-emerald-400 [&::-webkit-details-marker]:hidden"
+							class="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 p-4 text-sm font-semibold text-emerald-800 dark:text-emerald-400 [&::-webkit-details-marker]:hidden"
 						>
 							Requisitos atendidos ({cumpridos.length})
 							<ChevronDown class="h-4 w-4 shrink-0 transition-transform group-open:rotate-180" />
 						</summary>
-						<div class="border-t border-white/10 p-4">{@render lista(cumpridos)}</div>
+						<div class="border-border border-t p-4">{@render lista(cumpridos)}</div>
 					</details>
 				{/if}
-				<p class="text-xs leading-relaxed text-white/50">
+				<p class="text-muted-foreground text-xs leading-relaxed">
 					Este resultado é indicativo. A decisão oficial depende das regras institucionais, do
 					histórico no SIGAA e do edital vigente.
 				</p>
 			{:else}
-				<p class="py-4 text-sm text-white/70" role="status">Preparando a análise…</p>
+				<p class="text-foreground/70 py-4 text-sm" role="status">Preparando a análise…</p>
 			{/if}
 		</div>
 	</Dialog.Content>
