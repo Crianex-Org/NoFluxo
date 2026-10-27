@@ -164,6 +164,13 @@ function createFluxogramaStore() {
 		isCapturingScreenshot: false
 	});
 
+	/**
+	 * Geração do carregamento de curso/matriz. Só a chamada mais recente (e não
+	 * invalidada por reset) escreve courseData/error/loading: trocar de matriz
+	 * rápido fazia a resposta lenta da anterior sobrescrever a nova.
+	 */
+	let loadSeq = 0;
+
 	let optativasAdicionadas = $state<OptativaAdicionada[]>([]);
 	/** Alterações locais de optativas manuais ainda não enviadas ao Supabase. */
 	let historicoManualPendenteSalvar = $state(false);
@@ -875,12 +882,14 @@ function createFluxogramaStore() {
 		},
 
 		async loadCourseData(courseName: string, anonymous = false) {
+			const seq = ++loadSeq;
 			state.loading = true;
 			state.error = null;
 			state.isAnonymous = anonymous;
 
 			try {
 				const data = await fluxogramaService.getCourseData(courseName);
+				if (seq !== loadSeq) return;
 				state.courseData = data;
 				optativasAdicionadas = hydrateOptativasFromManuais(
 					authStore.getUser()?.optativasManuais,
@@ -888,21 +897,24 @@ function createFluxogramaStore() {
 					data
 				);
 			} catch (err) {
+				if (seq !== loadSeq) return;
 				const message =
 					err instanceof Error ? err.message : 'Erro ao carregar dados do curso';
 				state.error = message;
 				toast.error(message);
 			} finally {
-				state.loading = false;
+				if (seq === loadSeq) state.loading = false;
 			}
 		},
 
 		async loadCourseDataByCurriculoCompleto(curriculoCompleto: string, anonymous = false) {
+			const seq = ++loadSeq;
 			state.loading = true;
 			state.error = null;
 			state.isAnonymous = anonymous;
 			try {
 				const data = await fluxogramaService.getCourseDataByCurriculoCompleto(curriculoCompleto);
+				if (seq !== loadSeq) return;
 				state.courseData = data;
 				optativasAdicionadas = hydrateOptativasFromManuais(
 					authStore.getUser()?.optativasManuais,
@@ -910,12 +922,13 @@ function createFluxogramaStore() {
 					data
 				);
 			} catch (err) {
+				if (seq !== loadSeq) return;
 				const message =
 					err instanceof Error ? err.message : 'Erro ao carregar dados da matriz';
 				state.error = message;
 				toast.error(message);
 			} finally {
-				state.loading = false;
+				if (seq === loadSeq) state.loading = false;
 			}
 		},
 
@@ -995,15 +1008,27 @@ function createFluxogramaStore() {
 			const prevHover = state.hoveredSubjectCode;
 			const prevPreview = state.hoverPreviewSubjectCode;
 			const shouldRestore = !!captureOptions?.connectionMode;
+			// "Todas as conexões": a imagem usa o desenho próprio da exportação (setas só
+			// entre vizinhos + "também requer"), então a tela fica sem setas durante a captura.
+			const comConexoes = captureOptions?.connectionMode === 'all';
+			const conexoes = comConexoes
+				? (state.courseData?.materias ?? []).flatMap((m) =>
+						(m.preRequisitos ?? []).map((pr) => ({ de: pr.codigoMateria, para: m.codigoMateria }))
+					)
+				: undefined;
+			const nomes = comConexoes
+				? Object.fromEntries(
+						(state.courseData?.materias ?? []).map((m) => [m.codigoMateria.trim().toUpperCase(), m.nomeMateria])
+					)
+				: undefined;
 			try {
 				state.isCapturingScreenshot = true;
 				if (captureOptions?.connectionMode) {
-					state.connectionMode = captureOptions.connectionMode;
+					state.connectionMode = comConexoes ? 'off' : captureOptions.connectionMode;
 					state.hoveredSubjectCode = null;
 					state.hoverPreviewSubjectCode = null;
 				}
-				// Modo "todas" altera gaps entre colunas — precisa de mais tempo para o layout/SVG
-				const delayMs = captureOptions?.connectionMode === 'all' ? 450 : captureOptions?.connectionMode === 'off' ? 180 : 100;
+				const delayMs = captureOptions?.connectionMode ? 180 : 100;
 				await new Promise((resolve) => setTimeout(resolve, delayMs));
 				const courseName = state.courseData?.nomeCurso ?? 'fluxograma';
 				const base = courseName.replace(/\s+/g, '_');
@@ -1014,7 +1039,7 @@ function createFluxogramaStore() {
 							? '_normal'
 							: '';
 				const filename = `${base}${suffix}.png`;
-				await captureScreenshot(container, filename);
+				await captureScreenshot(container, filename, { conexoes, nomes });
 				toast.success('Screenshot salvo com sucesso!');
 			} catch {
 				toast.error('Não foi possível capturar a imagem.');
@@ -1029,6 +1054,8 @@ function createFluxogramaStore() {
 		},
 
 		reset() {
+			// Invalida carregamentos em voo: a resposta deles não pode repopular o store.
+			loadSeq++;
 			state.courseData = null;
 			state.loading = false;
 			state.error = null;

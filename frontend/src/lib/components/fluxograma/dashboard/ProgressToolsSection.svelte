@@ -26,7 +26,7 @@
 		onclick={handleMudancaClick}
 		disabled={store.state.isAnonymous}
 		title="Simule integralização em outro curso"
-		class="inline-flex min-h-11 items-center gap-2 rounded-lg border border-amber-500/35 bg-amber-500/10 px-3 py-2 text-xs font-semibold text-amber-200 transition-colors hover:border-amber-400/60 hover:bg-amber-500/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300 disabled:cursor-not-allowed disabled:opacity-50 md:min-h-10"
+		class="inline-flex min-h-11 items-center gap-2 rounded-lg border border-amber-500/35 bg-amber-500/10 px-3 py-2 text-xs font-semibold text-amber-800 dark:text-amber-200 transition-colors hover:border-amber-400/60 hover:bg-amber-500/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300 disabled:cursor-not-allowed disabled:opacity-50 md:min-h-10"
 	>
 		<ArrowRightLeft class="h-4 w-4 shrink-0" aria-hidden="true" />
 		Mudança de curso
@@ -36,7 +36,7 @@
 		onclick={handleDuplaClick}
 		disabled={store.state.isAnonymous}
 		title="Simule elegibilidade em outro curso"
-		class="inline-flex min-h-11 items-center gap-2 rounded-lg border border-emerald-500/35 bg-emerald-500/10 px-3 py-2 text-xs font-semibold text-emerald-200 transition-colors hover:border-emerald-400/60 hover:bg-emerald-500/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-300 disabled:cursor-not-allowed disabled:opacity-50 md:min-h-10"
+		class="inline-flex min-h-11 items-center gap-2 rounded-lg border border-emerald-500/35 bg-emerald-500/10 px-3 py-2 text-xs font-semibold text-emerald-800 dark:text-emerald-200 transition-colors hover:border-emerald-400/60 hover:bg-emerald-500/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-300 disabled:cursor-not-allowed disabled:opacity-50 md:min-h-10"
 	>
 		<GraduationCap class="h-4 w-4 shrink-0" aria-hidden="true" />
 		Dupla diplomação

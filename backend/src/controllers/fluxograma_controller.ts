@@ -302,6 +302,22 @@ function checkEquivalencies(
 }
 
 /**
+ * Escapa um termo vindo do cliente para ser usado DENTRO de um padrão LIKE.
+ * Sem isso `nome_curso=%` virava `%%%` e casava todos os cursos
+ * (pré-mortem 27/09/2026, R21). `%`, `_` e `\` ganham escape (o `\` é o
+ * escape padrão do LIKE no Postgres); `*` é removido porque o PostgREST o
+ * trata como alias de `%` em filtros like.
+ */
+function escaparTermoLike(termo: string): string {
+    return termo.replace(/\*/g, "").replace(/[\\%_]/g, (c) => "\\" + c);
+}
+
+/** Busca por nome de curso: tamanho mínimo/máximo do termo e teto de resultados. */
+const BUSCA_CURSO_MIN = 3;
+const BUSCA_CURSO_MAX = 120;
+const BUSCA_CURSO_LIMIT = 10;
+
+/**
  * Funções auxiliares internas expostas apenas para testes de unidade
  * (caixa-branca). Não devem ser usadas pelo código de produção.
  */
@@ -316,6 +332,7 @@ export const __testing__ = {
     processMatchedDiscipline,
     checkEquivalencies,
     mapEquivalenciasFromDb,
+    escaparTermoLike,
 };
 
 export const FluxogramaController: EndpointController = {
@@ -324,23 +341,34 @@ export const FluxogramaController: EndpointController = {
         "fluxograma": new Pair(RequestType.GET, async (req: Request, res: Response) => {
             const logger = createControllerLogger("FluxogramaController", "fluxograma");
             logger.info(`Buscando fluxograma para curso`);
-            const nome_curso = req.query.nome_curso as string;
+            // Rota pública (sem token) e cada curso retornado dispara mais 3
+            // queries abaixo: o termo precisa de tamanho mínimo, curingas
+            // escapados e teto de resultados.
+            const nome_curso = typeof req.query.nome_curso === "string" ? req.query.nome_curso.trim() : "";
 
             logger.info(`Nome do curso: ${nome_curso}`);
             if (!nome_curso) {
                 logger.error("Nome do curso não informado");
                 return res.status(400).json({ error: "Nome do curso não informado" });
             }
+            if (nome_curso.length < BUSCA_CURSO_MIN || nome_curso.length > BUSCA_CURSO_MAX) {
+                logger.error(`Nome do curso com tamanho inválido: ${nome_curso.length}`);
+                return res.status(400).json({ error: `Nome do curso deve ter entre ${BUSCA_CURSO_MIN} e ${BUSCA_CURSO_MAX} caracteres` });
+            }
 
-            const { data, error } = await SupabaseWrapper.get().from("cursos").select("*,materias_por_curso(nivel,tipo_natureza,materias(*))").like("nome_curso", "%" + req.query.nome_curso + "%");
+            const { data, error } = await SupabaseWrapper.get()
+                .from("cursos")
+                .select("*,materias_por_curso(nivel,tipo_natureza,materias(*))")
+                .like("nome_curso", "%" + escaparTermoLike(nome_curso) + "%")
+                .limit(BUSCA_CURSO_LIMIT);
 
             if (error) {
                 logger.error(`Erro ao buscar fluxograma: ${error.message}`);
-                return res.status(500).json({ error: error.message });
+                return res.status(500).json({ error: "Erro ao buscar fluxograma" });
             }
 
             for (const curso of data) {
-                // get equivalencias
+                // get equivalencias
                 const { data: equivalenciasRaw, error: errorEquivalencias } = await SupabaseWrapper.get()
                     .from("equivalencias")
                     .select("id_equivalencia,id_curso,expressao_original,expressao_logica,curriculo,data_vigencia,materias!equivalencias_id_materia_fkey(codigo_materia,nome_materia)")
@@ -348,12 +376,12 @@ export const FluxogramaController: EndpointController = {
 
                 if (errorEquivalencias) {
                     logger.error(`Erro ao buscar equivalencias: ${errorEquivalencias.message}`);
-                    return res.status(500).json({ error: errorEquivalencias.message });
+                    return res.status(500).json({ error: "Erro ao buscar fluxograma" });
                 }
 
                 const equivalencias = mapEquivalenciasFromDb(equivalenciasRaw ?? []);
 
-                var materias_id = [];
+                const materias_id = [];
 
                 for (const materia of curso.materias_por_curso) {
                     materias_id.push(materia.materias.id_materia);
@@ -367,7 +395,7 @@ export const FluxogramaController: EndpointController = {
 
                 if (errorPreRequisitos) {
                     logger.error(`Erro ao buscar pre-requisitos: ${errorPreRequisitos.message}`);
-                    return res.status(500).json({ error: errorPreRequisitos.message });
+                    return res.status(500).json({ error: "Erro ao buscar fluxograma" });
                 }
 
                 const preRequisitosCodigosComId = await mapPreRequisitosFromDb(
@@ -385,10 +413,10 @@ export const FluxogramaController: EndpointController = {
 
                 if (errorCoRequisitos) {
                     logger.error(`Erro ao buscar co-requisitos: ${errorCoRequisitos.message}`);
-                    return res.status(500).json({ error: errorCoRequisitos.message });
+                    return res.status(500).json({ error: "Erro ao buscar fluxograma" });
                 }
 
-                var coRequisitosCodigosComId = [];
+                const coRequisitosCodigosComId = [];
                 for (const coRequisito_ of coRequisitos) {
                     const coRequisito: any = coRequisito_;
                     if (coRequisito.id_materia_corequisito) {
@@ -511,7 +539,7 @@ export const FluxogramaController: EndpointController = {
                     let query = SupabaseWrapper.get()
                         .from("cursos")
                         .select("*,materias_por_curso(id_materia,nivel,tipo_natureza,materias(*))")
-                        .like("nome_curso", "%" + curso_extraido + "%");
+                        .like("nome_curso", "%" + escaparTermoLike(String(curso_extraido)) + "%");
 
 
                     if (matriz_curricular) {
@@ -975,14 +1003,14 @@ export const FluxogramaController: EndpointController = {
         }),
 
         "upload-dados-fluxograma": new Pair(RequestType.POST, async (req: Request, res: Response) => {
-            var log = createControllerLogger("FluxogramaController", "upload-dados-fluxograma");
+            const log = createControllerLogger("FluxogramaController", "upload-dados-fluxograma");
             log.info("Upload fluxograma chamado");
             try {
                 if (!await Utils.checkAuthorization(req as Request)) {
                     return res.status(401).json({ error: "Usuário não autorizado" });
                 }
 
-                var userId = req.headers["user-id"] || req.headers["User-ID"];
+                const userId = req.headers["user-id"] || req.headers["User-ID"];
 
                 const { fluxograma, periodo_letivo } = req.body;
 
@@ -1011,7 +1039,7 @@ export const FluxogramaController: EndpointController = {
                 if (!await Utils.checkAuthorization(req as Request)) {
                     return res.status(401).json({ error: "Usuário não autorizado" });
                 }
-                var userId = req.headers["user-id"] || req.headers["User-ID"];
+                const userId = req.headers["user-id"] || req.headers["User-ID"];
                 if (!userId) {
                     return res.status(400).json({ error: "User ID não informado" });
                 }

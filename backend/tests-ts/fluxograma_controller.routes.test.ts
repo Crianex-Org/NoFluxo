@@ -50,6 +50,7 @@ function createMockQueryBuilder(resolvedValue: { data: any; error: any }) {
     const builder: any = {
         select: jest.fn().mockReturnThis(),
         like: jest.fn().mockReturnThis(),
+        limit: jest.fn().mockReturnThis(),
         eq: jest.fn().mockReturnThis(),
         or: jest.fn().mockReturnThis(),
         in: jest.fn().mockReturnThis(),
@@ -59,7 +60,7 @@ function createMockQueryBuilder(resolvedValue: { data: any; error: any }) {
     };
     // The final call in the chain resolves to the data
     // We make all methods return the builder, and add a then() so it resolves as a Promise
-    builder.then = (resolve: Function) => resolve(resolvedValue);
+    builder.then = (resolve: (value: unknown) => unknown) => resolve(resolvedValue);
     return builder;
 }
 
@@ -111,7 +112,7 @@ describe('ROTA fluxograma (GET)', () => {
     });
 
     it('CAIXA-PRETA P2: nome_curso vazio -> 400', async () => {
-        const { req, res, status, json } = mockReqRes({ query: { nome_curso: '' } });
+        const { req, res, status } = mockReqRes({ query: { nome_curso: '' } });
         await handler(req, res);
         expect(status).toHaveBeenCalledWith(400);
     });
@@ -124,7 +125,35 @@ describe('ROTA fluxograma (GET)', () => {
         }));
         await handler(req, res);
         expect(status).toHaveBeenCalledWith(500);
-        expect(json).toHaveBeenCalledWith(expect.objectContaining({ error: 'DB connection failed' }));
+        // Mensagem crua do banco fica só no log (pré-mortem 27/09/2026, R21).
+        expect(json).toHaveBeenCalledWith({ error: 'Erro ao buscar fluxograma' });
+    });
+
+    // Pré-mortem 27/09/2026, R21: rota pública concatenava a query direto no
+    // LIKE, então `nome_curso=%` casava todos os cursos (e cada um dispara
+    // mais 3 queries).
+    it('CAIXA-PRETA P4: nome_curso "%" (curto demais) -> 400 sem tocar no banco', async () => {
+        const { req, res, status } = mockReqRes({ query: { nome_curso: '%' } });
+        await handler(req, res);
+        expect(status).toHaveBeenCalledWith(400);
+        expect(mockFromFn).not.toHaveBeenCalled();
+    });
+
+    it('CAIXA-PRETA P5: nome_curso com mais de 120 caracteres -> 400', async () => {
+        const { req, res, status } = mockReqRes({ query: { nome_curso: 'A'.repeat(121) } });
+        await handler(req, res);
+        expect(status).toHaveBeenCalledWith(400);
+        expect(mockFromFn).not.toHaveBeenCalled();
+    });
+
+    it('CAIXA-BRANCA: curingas do termo sao escapados e a busca tem limit', async () => {
+        const builder = createMockQueryBuilder({ data: [], error: null });
+        mockFromFn.mockReturnValue(builder);
+        const { req, res, status } = mockReqRes({ query: { nome_curso: 'ENG%_X*\\' } });
+        await handler(req, res);
+        expect(status).toHaveBeenCalledWith(200);
+        expect(builder.like).toHaveBeenCalledWith('nome_curso', '%ENG\\%\\_X\\\\%');
+        expect(builder.limit).toHaveBeenCalledWith(10);
     });
 
     it('CAIXA-PRETA P3: curso valido sem sub-materias -> 200 com data vazia', async () => {
@@ -155,13 +184,13 @@ describe('ROTA integralizacao (POST)', () => {
     });
 
     it('CAIXA-PRETA P2: curriculoCompleto vazio -> 400', async () => {
-        const { req, res, status, json } = mockReqRes({ body: { curriculoCompleto: '' } });
+        const { req, res, status } = mockReqRes({ body: { curriculoCompleto: '' } });
         await handler(req, res);
         expect(status).toHaveBeenCalledWith(400);
     });
 
     it('CAIXA-PRETA P3: curriculoCompleto apenas espacos -> 400', async () => {
-        const { req, res, status, json } = mockReqRes({ body: { curriculoCompleto: '   ' } });
+        const { req, res, status } = mockReqRes({ body: { curriculoCompleto: '   ' } });
         await handler(req, res);
         expect(status).toHaveBeenCalledWith(400);
     });
@@ -182,7 +211,7 @@ describe('ROTA integralizacao (POST)', () => {
 
     it('CAIXA-PRETA P5: curriculoCompleto valido mas matriz nao encontrada -> 404', async () => {
         mockCalcularIntegralizacao.mockResolvedValue(null);
-        const { req, res, status, json } = mockReqRes({
+        const { req, res, status } = mockReqRes({
             body: { curriculoCompleto: 'CURSO_INEXISTENTE' },
         });
         await handler(req, res);
@@ -215,7 +244,7 @@ describe('ROTA upload-dados-fluxograma (POST)', () => {
 
     it('CAIXA-PRETA P1: usuario nao autorizado -> 401', async () => {
         mockCheckAuthorization.mockResolvedValue(false);
-        const { req, res, status, json } = mockReqRes({
+        const { req, res, status } = mockReqRes({
             body: { fluxograma: {}, periodo_letivo: '2025.1' },
         });
         await handler(req, res);
@@ -228,7 +257,7 @@ describe('ROTA upload-dados-fluxograma (POST)', () => {
             data: [{ id: 1 }],
             error: null,
         }));
-        const { req, res, status, json } = mockReqRes({
+        const { req, res, status } = mockReqRes({
             body: { fluxograma: { materias: [] }, periodo_letivo: '2025.1' },
             headers: { 'user-id': 'user-123' },
         });
@@ -242,7 +271,7 @@ describe('ROTA upload-dados-fluxograma (POST)', () => {
             data: null,
             error: { message: 'Insert failed' },
         }));
-        const { req, res, status, json } = mockReqRes({
+        const { req, res, status } = mockReqRes({
             body: { fluxograma: {}, periodo_letivo: '2025.1' },
             headers: { 'user-id': 'user-123' },
         });
@@ -292,7 +321,7 @@ describe('ROTA delete-fluxograma (DELETE)', () => {
             data: null,
             error: { message: 'Delete failed' },
         }));
-        const { req, res, status, json } = mockReqRes({ headers: { 'user-id': 'user-123' } });
+        const { req, res, status } = mockReqRes({ headers: { 'user-id': 'user-123' } });
         await handler(req, res);
         expect(status).toHaveBeenCalledWith(500);
     });
@@ -338,7 +367,7 @@ describe('ROTA casar_disciplinas (POST)', () => {
             data: null,
             error: { message: 'Query error' },
         }));
-        const { req, res, status, json } = mockReqRes({
+        const { req, res, status } = mockReqRes({
             body: {
                 dados_extraidos: {
                     curso_extraido: 'ENGENHARIA',
@@ -348,6 +377,16 @@ describe('ROTA casar_disciplinas (POST)', () => {
         });
         await handler(req, res);
         expect(status).toHaveBeenCalledWith(500);
+    });
+
+    it('CAIXA-BRANCA: curso_extraido do PDF tem curingas escapados no LIKE', async () => {
+        const builder = createMockQueryBuilder({ data: null, error: { message: 'x' } });
+        mockFromFn.mockReturnValue(builder);
+        const { req, res } = mockReqRes({
+            body: { dados_extraidos: { curso_extraido: '%', extracted_data: [] } },
+        });
+        await handler(req, res);
+        expect(builder.like).toHaveBeenCalledWith('nome_curso', '%\\%%');
     });
 
     it('CAIXA-PRETA P3: curso nao encontrado no banco -> 404', async () => {
@@ -361,7 +400,7 @@ describe('ROTA casar_disciplinas (POST)', () => {
                 error: null,
             });
         });
-        const { req, res, status, json } = mockReqRes({
+        const { req, res, status } = mockReqRes({
             body: {
                 dados_extraidos: {
                     curso_extraido: 'CURSO_QUE_NAO_EXISTE',
