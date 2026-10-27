@@ -85,6 +85,17 @@ describe('montarSemestresImpressao', () => {
 		expect(saida[0]).toMatchObject({ horas: 100, integralizado: '~60% integralizado' });
 		expect(saida[1]).toMatchObject({ horas: 60, integralizado: '~66% integralizado' });
 	});
+
+	it('com MATR, soma as horas em curso antes dos semestres planejados', () => {
+		const p = plano([semestre(0, [materia('A')])], {
+			integralizacao: { horasIntegralizadas: 500, horasEmCurso: 120, horasExigidasTotal: 1000 }
+		});
+
+		const saida = montarSemestresImpressao(p, [{ codigo: 'MATR1' }], 2);
+
+		expect(saida[0]).toMatchObject({ horas: 60, integralizado: '~62% integralizado' });
+		expect(saida[1]).toMatchObject({ integralizado: '~68% integralizado' });
+	});
 });
 
 describe('rotuloSemestrePlano', () => {
