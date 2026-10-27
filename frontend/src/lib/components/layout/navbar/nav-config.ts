@@ -30,14 +30,16 @@ export function buildNavEntries(args: {
 }): NavEntry[] {
 	const { isAnonymous, hasHistorico, isAdmin = false } = args;
 
-	if (isAnonymous) {
-		return [
-			{ kind: 'link', href: ROUTES.FLUXOGRAMAS, label: 'Fluxogramas', icon: GitBranch }
-		];
-	}
+	const fluxogramas: NavEntry = {
+		kind: 'link',
+		href: ROUTES.FLUXOGRAMAS,
+		label: 'Fluxogramas',
+		icon: GitBranch
+	};
+	if (isAnonymous) return [fluxogramas];
 
 	return [
-		{ kind: 'link', href: ROUTES.FLUXOGRAMAS, label: 'Fluxogramas', icon: GitBranch },
+		fluxogramas,
 		hasHistorico
 			? { kind: 'link', href: ROUTES.MEU_FLUXOGRAMA, label: 'Meu Fluxograma', icon: LayoutDashboard }
 			: { kind: 'link', href: ROUTES.UPLOAD_HISTORICO, label: 'Importar Histórico', icon: Upload },

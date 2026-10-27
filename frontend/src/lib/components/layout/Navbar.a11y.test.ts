@@ -37,6 +37,7 @@ vi.mock('$lib/supabase/client', () => ({
 }));
 
 import Navbar from './Navbar.svelte';
+import { ROUTES } from '$lib/config/routes';
 
 afterEach(cleanup);
 
@@ -59,6 +60,8 @@ describe.each(['floating', 'bar'] as const)('Navbar visitante (%s)', (variant) =
 		expect(entrar).toHaveLength(1);
 		const centro = container.querySelector('[aria-label="Navegação principal"]');
 		if (centro) expect(centro.contains(entrar[0])).toBe(false);
+		// Disciplinas fora da navegação por enquanto (#368).
+		expect(container.querySelector(`a[href="${ROUTES.DISCIPLINAS}"]`)).toBeNull();
 	});
 
 	it('Entrar vem logo antes de Criar conta, mesma altura e raio, sem caixa alta', () => {
@@ -72,10 +75,5 @@ describe.each(['floating', 'bar'] as const)('Navbar visitante (%s)', (variant) =
 		}
 		expect(entrar.className).not.toMatch(/\buppercase\b/);
 		expect(entrar.getAttribute('href')).toBe('/login');
-	});
-
-	it('não mostra o link Disciplinas (#368)', () => {
-		const { container } = montar();
-		expect(container.querySelector('a[href="/disciplinas"]')).toBeNull();
 	});
 });
