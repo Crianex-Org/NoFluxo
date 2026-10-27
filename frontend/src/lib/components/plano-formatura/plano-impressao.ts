@@ -18,8 +18,18 @@ export interface MateriaEmCurso {
 export function horasDoSemestre(s: SemestrePlano): number {
 	return (
 		s._horasInternas ??
-		s.materias.reduce((acc, m) => acc + ('codigo' in m ? (m.creditos ?? 4) * 15 : m.ch), 0)
+		s.materias.reduce((acc, m) => acc + ('codigo' in m ? horasDaMateria(m) : m.ch), 0)
 	);
+}
+
+/** Horas de uma disciplina (1 crédito = 15h; sem créditos, assume 4). */
+function horasDaMateria(m: { creditos?: number }): number {
+	return (m.creditos ?? 4) * 15;
+}
+
+/** Dados de integralização do plano (só existem no PlanoFormaturav2). */
+export function integralizacaoDo(plano: PlanoFormatura) {
+	return 'integralizacao' in plano ? plano.integralizacao : undefined;
 }
 
 /**
@@ -52,7 +62,7 @@ export function rotuloSemestreEmCurso(semestreAtual: number): string {
 export function criarPctIntegralizado(
 	plano: PlanoFormatura
 ): (horas: number) => string | undefined {
-	const integ = 'integralizacao' in plano ? plano.integralizacao : undefined;
+	const integ = integralizacaoDo(plano);
 	return (horas) =>
 		integ && integ.horasExigidasTotal > 0
 			? `~${Math.min(100, Math.round((horas / integ.horasExigidasTotal) * 100))}% integralizado`
@@ -84,7 +94,7 @@ export function montarSemestresImpressao(
 	semestreAtual: number
 ): SemestreImpressao[] {
 	const pct = criarPctIntegralizado(plano);
-	const integ = 'integralizacao' in plano ? plano.integralizacao : undefined;
+	const integ = integralizacaoDo(plano);
 	let acumuladas = integ?.horasIntegralizadas ?? 0;
 	const temMATR = materiasMATR.length > 0;
 	const saida: SemestreImpressao[] = [];
@@ -94,7 +104,7 @@ export function montarSemestresImpressao(
 		const linhas = materiasMATR.map((m) => ({
 			codigo: m.codigo,
 			nome: m.nome ?? m.codigo,
-			horas: (m.creditos ?? 4) * 15,
+			horas: horasDaMateria(m),
 			critica: false,
 			optativa: false
 		}));
@@ -118,7 +128,7 @@ export function montarSemestresImpressao(
 					? {
 							codigo: m.codigo,
 							nome: m.nome,
-							horas: (m.creditos ?? 4) * 15,
+							horas: horasDaMateria(m),
 							critica: m.critica,
 							optativa: Boolean(m.optativa)
 						}

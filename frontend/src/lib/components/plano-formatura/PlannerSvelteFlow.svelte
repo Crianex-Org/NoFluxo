@@ -12,6 +12,7 @@
 	import {
 		criarPctIntegralizado,
 		horasDoSemestre,
+		integralizacaoDo,
 		rotuloSemestreEmCurso,
 		rotuloSemestrePlano
 	} from './plano-impressao';
@@ -96,11 +97,11 @@
 		 * incondicionalmente e "queimava" um semestre que nem começou.
 		 */
 		const temMATR = Boolean(materiasMATR && materiasMATR.length > 0);
-		
+
 		// Projeção de integralização: acumula as horas da matriz já vencidas e as de
 		// cada coluna, mostrando no cabeçalho quantos % o aluno terá integralizado ao
 		// fim daquele semestre. Slots genéricos (optativa/complementar) contam pelo ch.
-		const integ = 'integralizacao' in plano ? plano.integralizacao : undefined;
+		const integ = integralizacaoDo(plano);
 		const pctIntegralizado = criarPctIntegralizado(plano);
 		let horasAcumuladas = integ?.horasIntegralizadas ?? 0;
 
