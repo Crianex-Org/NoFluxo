@@ -268,7 +268,9 @@ primitivas em `components/ui`. `theme.ts` suporta claro/escuro/sistema, com escu
 padrão e persistência local. `app.html` antecipa tema/acessibilidade antes do paint.
 `a11y.ts` mantém alto contraste, texto grande, Lexend, movimento reduzido e foco
 mais forte. O layout possui skip link e foco no conteúdo após navegação SPA.
-Isso documenta a implementação; conformidade WCAG integral requer auditoria.
+`components/a11y/OuvirButton.svelte` (menu de acessibilidade e `/acessibilidade`) é
+só um marcador: leitura em voz alta não existe; o botão fica `aria-disabled` com o
+selo "Em implementação". Isso documenta a implementação; conformidade WCAG integral requer auditoria.
 
 ## Source evidence
 
