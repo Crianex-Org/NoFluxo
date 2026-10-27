@@ -18,6 +18,8 @@ on:
 
 permissions:
   contents: read
+  # dorny/paths-filter lista os arquivos do PR pela API; em repo privado precisa disso.
+  pull-requests: read
 
 concurrency:
   group: ci-${{ github.ref }}
