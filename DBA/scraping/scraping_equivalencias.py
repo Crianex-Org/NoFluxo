@@ -167,8 +167,8 @@ def extrair_equivalencias_especificas(soup):
     vez por nível de aninhamento e duplicava as entradas (#108).
     """
 
-    def _texto(cell):
-        return _remover_acentos(cell.get_text(strip=True))
+    def _texto(cell, padrao="Nao encontrado"):
+        return _remover_acentos(cell.get_text(strip=True)) if cell else padrao
 
     especificas = []
     for row in soup.find_all("tr"):
@@ -180,22 +180,16 @@ def extrair_equivalencias_especificas(soup):
         matriz_cell = trigger_cell.find_next_sibling("td", class_="colMatriz")
         curriculo_cell = row.find("td", class_="colCurriculo", recursive=False)
         data_cells = row.find_all("td", class_="colData", recursive=False)
-        data_fim = _texto(data_cells[1]) if len(data_cells) > 1 else ""
+        data_fim = _texto(data_cells[1] if len(data_cells) > 1 else None, "")
         # Apenas equivalências vigentes (sem fim de vigência)
         if data_fim:
             continue
         especificas.append(
             {
                 "expressao": expressao,
-                "matriz_curricular": (
-                    _texto(matriz_cell) if matriz_cell else "Nao encontrado"
-                ),
-                "curriculo": (
-                    _texto(curriculo_cell) if curriculo_cell else "Nao encontrado"
-                ),
-                "data_vigencia": (
-                    _texto(data_cells[0]) if data_cells else "Nao encontrado"
-                ),
+                "matriz_curricular": _texto(matriz_cell),
+                "curriculo": _texto(curriculo_cell),
+                "data_vigencia": _texto(data_cells[0] if data_cells else None),
                 "fim_vigencia": data_fim,
             }
         )
