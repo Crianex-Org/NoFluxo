@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { Github } from 'lucide-svelte';
+	import CrianexWordmark from '$lib/components/brand/CrianexWordmark.svelte';
 
 	const currentYear = new Date().getFullYear();
 
@@ -7,6 +8,11 @@
 		{ label: 'Home', href: '/' },
 		{ label: 'Fluxogramas', href: '/fluxogramas' },
 		{ label: 'Sobre', href: '/#sobre-nos' }
+	];
+
+	const legalLinks = [
+		{ label: 'Termos de uso', href: '/termos' },
+		{ label: 'Política de privacidade', href: '/privacidade' }
 	];
 
 	const socialLinks = [
@@ -18,13 +24,15 @@
 	];
 </script>
 
-<footer class="home-footer border-t border-white/[0.07]">
+<footer class="home-footer">
 	<div class="footer-content">
 		<div class="footer-brand">
 			<p class="footer-logo">
 				<span class="text-foreground">NOFLX</span><span class="text-primary"> UNB</span>
 			</p>
-			<p class="footer-copyright">© {currentYear} NoFluxo UNB — todos os direitos reservados</p>
+			<a class="footer-crianex" href="https://crianex.com" target="_blank" rel="noopener noreferrer">
+				Um produto <CrianexWordmark />
+			</a>
 		</div>
 
 		<nav class="footer-links">
@@ -52,11 +60,35 @@
 			{/each}
 		</div>
 	</div>
+
+	<div class="footer-bottom">
+		<p class="footer-copyright">© {currentYear} NoFluxo UNB — todos os direitos reservados</p>
+		<nav class="footer-legal" aria-label="Documentos legais">
+			{#each legalLinks as link}
+				<a href={link.href} class="footer-link footer-link--legal">{link.label}</a>
+			{/each}
+		</nav>
+	</div>
 </footer>
 
 <style>
+	.footer-crianex {
+		display: inline-block;
+		margin-top: 0.375rem;
+		font-size: 0.8125rem;
+		color: hsl(var(--muted-foreground));
+		text-decoration: none;
+	}
+
+	.footer-crianex:hover,
+	.footer-crianex:focus-visible {
+		color: hsl(var(--foreground));
+	}
+
 	.home-footer {
 		background: hsl(var(--background));
+		/* divisória: foreground ≈ branco no dark → mesmo valor visual de antes */
+		border-top: 1px solid hsl(var(--foreground) / 0.07);
 	}
 
 	.footer-content {
@@ -94,8 +126,40 @@
 		margin-bottom: 0.25rem;
 	}
 
+	.footer-bottom {
+		max-width: 1200px;
+		margin: 0 auto;
+		padding: 1rem 1rem 1.5rem;
+		border-top: 1px solid hsl(var(--border));
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 0.75rem;
+		text-align: center;
+	}
+
+	@media (min-width: 768px) {
+		.footer-bottom {
+			flex-direction: row;
+			justify-content: space-between;
+			padding: 1rem 2rem 1.5rem;
+			text-align: left;
+		}
+	}
+
 	.footer-copyright {
 		color: hsl(var(--muted-foreground));
+		font-size: 0.8125rem;
+	}
+
+	.footer-legal {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 0.5rem 1.25rem;
+	}
+
+	.footer-link--legal {
 		font-size: 0.8125rem;
 	}
 
