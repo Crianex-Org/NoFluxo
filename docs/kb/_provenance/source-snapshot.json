@@ -1354,7 +1354,7 @@
     {
       "id": "SUB-frontend",
       "sourceFile": "docs/kb/subsystems/frontend-and-academic-planning.md",
-      "dossier_sha256": "ba554c6c5e105494c05cdd6eb3377bc2c9b35c1dc8cce757cc28465b7491e6b6",
+      "dossier_sha256": "5f4cf19aaef106877c219406f4198e0499df4d3d893a504cf6629ec91f5689ce",
       "files": [
         {
           "path": ".claude/skills/motor2-e2e-test/SKILL.md",
@@ -1734,7 +1734,7 @@
         },
         {
           "path": "frontend/src/lib/components/fluxograma/modal/DuplaDiplomacaoModal.svelte",
-          "content_sha256": "707ccda86460f5c0e58b22bf8a8a92bd5fe20f194d08d775fbcb6f25a7a73944"
+          "content_sha256": "fee028a1515d099655d074050f74063db10c127daef7d5c38e0bfeb1d12027a9"
         },
         {
           "path": "frontend/src/lib/components/fluxograma/modal/ManualStatusEditor.svelte",

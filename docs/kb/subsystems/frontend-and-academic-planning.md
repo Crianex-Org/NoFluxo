@@ -271,6 +271,11 @@ ações depende dos RPCs e políticas no banco, além do bloqueio de tela.
 
 ### Tema, acessibilidade e navegação
 
+`DuplaDiplomacaoModal.svelte` acompanha os tokens de tema de texto, borda e fundo,
+com cores de destaque adaptadas ao claro/escuro e superfícies escuras sob `.dark`,
+seguindo o padrão de `MudancaCursoModal.svelte`.
+
+
 Tokens ficam em `src/app.css`, utilitários em `lib/styles/nofluxo-ds.css`,
 primitivas em `components/ui`. `theme.ts` suporta claro/escuro/sistema, com escuro
 padrão e persistência local. `app.html` antecipa tema/acessibilidade antes do paint.
