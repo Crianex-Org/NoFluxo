@@ -271,6 +271,12 @@ ações depende dos RPCs e políticas no banco, além do bloqueio de tela.
 
 ### Tema, acessibilidade e navegação
 
+No cabeçalho recolhido do fluxograma, a legenda compacta fica abaixo das
+informações do curso, alinhada ao título, em uma linha no desktop (`md+`). Sua
+faixa ocupa a largura do cabeçalho sem comprimir ou deslocar as ações à direita.
+O mobile mantém seu layout.
+
+
 `DuplaDiplomacaoModal.svelte` acompanha os tokens de tema de texto, borda e fundo,
 com cores de destaque adaptadas ao claro/escuro e superfícies escuras sob `.dark`,
 seguindo o padrão de `MudancaCursoModal.svelte`.

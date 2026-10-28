@@ -1354,7 +1354,7 @@
     {
       "id": "SUB-frontend",
       "sourceFile": "docs/kb/subsystems/frontend-and-academic-planning.md",
-      "dossier_sha256": "5f4cf19aaef106877c219406f4198e0499df4d3d893a504cf6629ec91f5689ce",
+      "dossier_sha256": "002a3aa476f02e0a9d4fa11a48c949334bf59bf55addc9ed43bb0aa509b0af29",
       "files": [
         {
           "path": ".claude/skills/motor2-e2e-test/SKILL.md",
@@ -1650,7 +1650,7 @@
         },
         {
           "path": "frontend/src/lib/components/fluxograma/controls/FluxogramaHeader.svelte",
-          "content_sha256": "c29aa61002c9e08a52c82f4d3a974a04dde248e01a0b4ed72096adc5d02faad4"
+          "content_sha256": "f7d7139a6e113e3ae7aff129168ef8c3a08c7f308dc8dc00f69d13d93f81c6bf"
         },
         {
           "path": "frontend/src/lib/components/fluxograma/controls/FluxogramaLegendControls.svelte",
@@ -5740,7 +5740,7 @@
         },
         {
           "path": "frontend/src/lib/components/fluxograma/controls/FluxogramaHeader.svelte",
-          "content_sha256": "5e0fd29a6eefed5092e73781abcf95afdae8243870567c900dc7afda1aa1052a"
+          "content_sha256": "f7d7139a6e113e3ae7aff129168ef8c3a08c7f308dc8dc00f69d13d93f81c6bf"
         },
         {
           "path": "frontend/src/lib/components/fluxograma/controls/FluxogramaLegendControls.svelte",
@@ -8439,7 +8439,7 @@
         },
         {
           "path": "frontend/src/lib/components/fluxograma/controls/FluxogramaHeader.svelte",
-          "content_sha256": "5e0fd29a6eefed5092e73781abcf95afdae8243870567c900dc7afda1aa1052a"
+          "content_sha256": "f7d7139a6e113e3ae7aff129168ef8c3a08c7f308dc8dc00f69d13d93f81c6bf"
         },
         {
           "path": "frontend/src/lib/components/fluxograma/controls/FluxogramaLegendControls.svelte",
