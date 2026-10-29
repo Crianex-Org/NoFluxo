@@ -203,3 +203,51 @@ describe("decisões simples", () => {
         expect(prefs({ incluirCursando: "false" })?.incluirCursando).toBe(true);
     });
 });
+
+// ---------------------------------------------------------------------------
+// Complemento caixa-preta: classes de equivalência e valores-limite do contrato.
+// Lacunas que a caixa-branca deixou: origens válidas, limites do tamanho do
+// código, status/mensagem dos erros e limites dos períodos.
+// ---------------------------------------------------------------------------
+describe("complemento caixa-preta", () => {
+    // V10
+    it("aceita as três origens válidas", () => {
+        for (const origem of ["usuario", "opcao-solver", "darcy"]) {
+            const r = validarEstadoGrade({ grades: [cenario("a", { origem })] });
+            expect(r.ok && r.estado.grades[0].origem).toBe(origem);
+        }
+    });
+
+    // V8, I9, I10, I11
+    it("código aceita de 3 a 12 caracteres (limites 2, 3, 12 e 13)", () => {
+        const pool = (c: string) => validarEstadoGrade({ grades: [], pool: [c] }).ok;
+        expect(pool("AB")).toBe(false);
+        expect(pool("ABC")).toBe(true);
+        expect(pool("A".repeat(12))).toBe(true);
+        expect(pool("A".repeat(13))).toBe(false);
+        expect(pool("FGA-0060")).toBe(false);
+    });
+
+    // I3, I4, S2
+    it("erros de grades têm status 400 e mensagem", () => {
+        const ausente = validarEstadoGrade({});
+        expect(!ausente.ok && ausente.status).toBe(400);
+        expect(erro(ausente)).toBe("grades inválido");
+        const muitas = validarEstadoGrade({
+            grades: Array.from({ length: MAX_CENARIOS + 1 }, (_, i) => cenario(String(i))),
+        });
+        expect(!muitas.ok && muitas.status).toBe(400);
+        expect(erro(muitas)).toContain(`${MAX_CENARIOS}`);
+    });
+
+    // V19, I20; D7 (L113) caso 2: período numérico
+    it("períodos .1 a .4 são válidos e o verão recua no mesmo ano; .0, .5, sobras e tipos errados não", () => {
+        for (const p of ["2026.1", "2026.2", "2026.3", "2026.4"]) expect(periodoValido(p)).toBe(true);
+        expect(periodoAnterior("2026.3")).toBe("2026.2");
+        expect(periodoAnterior("2026.4")).toBe("2026.3");
+        for (const p of ["2026.0", "2026.5", "202.1", "20261.1", "2026.1 ", " 2026.1", "2026.10", "abcd.1"]) {
+            expect(periodoValido(p)).toBe(false);
+        }
+        for (const p of [undefined, 2026.1, {}, []]) expect(periodoValido(p)).toBe(false);
+    });
+});
