@@ -2,7 +2,7 @@
 	import PageMeta from '$lib/components/seo/PageMeta.svelte';
 
 	const contato = 'contato@crianex.com';
-	const versao = '19 de outubro de 2026';
+	const versao = '30 de outubro de 2026';
 </script>
 
 <PageMeta
@@ -40,12 +40,22 @@
 				<h2>2. Dados que tratamos</h2>
 				<h3>Conta e acessos</h3>
 				<p>
-					O app usa a mesma conta do NoFluxo, criada no site. Para entrar, você informa email e
-					senha. A senha é enviada apenas ao serviço de autenticação e não é guardada pelo app.
-					Guardamos seu
-					<strong>email</strong> e um <strong>identificador da conta</strong>. Ao entrar e usar o
-					app, o serviço de autenticação e nossos servidores registram endereço IP, data e hora dos
-					acessos. O app não pede nome, telefone, data de nascimento nem documentos.
+					Você pode criar uma conta no app com email e senha, sem ter usado o site antes. A partir
+					da versão 1.0.2, também pode entrar ou se cadastrar com Google e, no iPhone, com Apple.
+					A mesma conta vale no app e no site NoFluxo. Guardamos seu <strong>email</strong>, um
+					<strong>identificador da conta</strong> e, quando fornecido pelo provedor, seu
+					<strong>nome</strong> para compor o perfil. Se escolher ocultar seu email na Apple,
+					usamos o endereço de retransmissão fornecido por ela. Contas com emails diferentes não
+					são unidas automaticamente.
+				</p>
+				<p>
+					A senha NoFluxo é enviada apenas ao serviço de autenticação e não é guardada pelo app.
+					Ao escolher Google ou Apple, você se autentica com o próprio provedor; não recebemos sua
+					senha dele. Recebemos a identificação necessária para validar o acesso. Para o login Apple,
+					guardamos no servidor, de forma cifrada e com acesso restrito, a credencial necessária
+					para revogar o acesso ao excluir a conta. Ao entrar e usar o app, a autenticação e nossos
+					servidores registram IP, data e hora dos acessos. Não pedimos telefone, data de nascimento
+					nem documentos.
 				</p>
 
 				<h3>Atividade de estudo</h3>
@@ -172,6 +182,12 @@
 					obrigação legal ou ordem judicial.
 				</p>
 				<p>
+					Se você escolher entrar com Google ou Apple, o provedor escolhido participa da
+					autenticação e trata os dados desse acesso segundo sua própria política de privacidade.
+					Essa opção é voluntária: email e senha continuam disponíveis. Não enviamos sua atividade
+					de estudo nem seus comentários a esses provedores para autenticar você.
+				</p>
+				<p>
 					A Darcy, assistente de inteligência artificial, é um recurso do site NoFluxo, e não do app.
 					O que você pergunta a ela no site segue a
 					<a href="/privacidade">política do site</a>, que lista os provedores de IA. O app não envia
@@ -182,6 +198,7 @@
 			<section>
 				<h2>5. Por quanto tempo guardamos</h2>
 				<ul>
+					<li>Credenciais Apple para revogação: enquanto a conta existir; são revogadas e removidas durante a exclusão da conta.</li>
 					<li>Registros de falhas nas métricas: até 30 dias.</li>
 					<li>Bloqueios de autores: até você desbloquear ou excluir a conta.</li>
 					<li>Contador diário de bloqueios (usado no limite de 20 por dia): até 2 dias.</li>
@@ -249,7 +266,9 @@
 					interesse.
 				</p>
 				<p>
-					Para <strong>excluir sua conta</strong>, use a página
+					Para <strong>excluir sua conta</strong>, acesse Conta → Excluir conta no app. Na versão
+					1.0.2, quem entrou com Apple conclui a reautenticação e a exclusão dentro do app, com
+					revogação do acesso Apple. Para os demais métodos, o app abre a página
 					<a href="https://no-fluxo.crianex.com/excluir-conta">no-fluxo.crianex.com/excluir-conta</a>:
 					entre com a conta, confirme sua identidade e confirme a exclusão. Ela vale para o site e
 					para o app, que usam a mesma conta. Para exercer outros direitos, para excluir só os dados

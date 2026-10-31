@@ -727,3 +727,7 @@ de fonte anterior à execução.
 O app consulta árvore e progresso em paralelo para a mesma conta. A correção é interna ao backend/SQL, sem alteração de telas/Dart. O mesmo par HTTP, com lock por usuário conservado, passou de mediana 6.947,738 para 2.085,242 ms (69,99% menor), três amostras por etapa; o primeiro par posterior 4.100,055 ms está incluído. Árvore/progresso públicos foram iguais antes/depois. São observações HTTP, sem nova jornada nativa, percentil ou prova de capacidade.
 
 [Registro focado e recibos](../../nofluxo-dos-estudos/CALCULO1-CARREGAMENTO-20261020.md).
+
+## Privacidade e suporte Estudos — revisão de 30/10/2026
+
+As páginas públicas `frontend/src/routes/estudos/privacidade/+page.svelte` e `frontend/src/routes/estudos/suporte/+page.svelte` passam a explicar o cadastro nativo com email/senha e, a partir da versão 1.0.2 do app, Google e Apple (iOS). O texto informa email, identificador e nome quando fornecido pelo provedor, endereço de retransmissão Apple e ausência de união automática de emails diferentes. Suporte diferencia exclusão nativa de sessão Apple da página web usada por email/Google. É mudança de texto; não introduz Auth, Functions, Realtime, rotas nem permissões no cliente. Build/testes, publicação de labels e deploy do website são evidências separadas; a versão do texto não comprova distribuição 1.0.2.
