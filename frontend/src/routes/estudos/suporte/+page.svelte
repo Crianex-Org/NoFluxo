@@ -12,7 +12,7 @@
 		{
 			id: 'entrar',
 			q: 'Como entro no app?',
-			a: 'Use o email e a senha da sua conta NoFluxo. Se você entra no site com o Google, crie antes uma senha em “Redefinir senha” com o mesmo email. Se ainda não tem conta, crie uma no site; o app usa a mesma conta.',
+			a: 'Você pode criar sua conta diretamente no app com email e senha, mesmo sem ter usado o NoFluxo antes. Na versão 1.0.2, também pode usar Google e, no iPhone, Apple. Se já tem conta, entre pelo mesmo método e email. A mesma conta vale no app e no site; emails diferentes não são unidos automaticamente. Atualize o app se essas opções ainda não aparecerem.',
 			link: { href: '/signup', label: 'Criar conta no site' }
 		},
 		{
@@ -120,8 +120,9 @@
 					Para excluir sua conta NoFluxo, use a página
 					<a href="https://no-fluxo.crianex.com/excluir-conta">no-fluxo.crianex.com/excluir-conta</a
 					>: entre com a sua conta, confirme sua identidade e digite EXCLUIR. A exclusão vale para o
-					site e para o app, que usam a mesma conta. No app, Conta → Excluir conta abre a mesma
-					página.
+					site e para o app, que usam a mesma conta. No app, Conta → Excluir conta abre essa
+					página para email e Google. Na versão 1.0.2, quem entrou com Apple conclui a exclusão no
+					próprio app, após reautenticar com a mesma identidade; o acesso Apple é revogado.
 				</p>
 				<p>
 					São apagados: email e acesso à conta; atividade de estudo (respostas, teorias lidas,

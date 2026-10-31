@@ -670,3 +670,9 @@ de fonte anterior à execução.
 As projeções leves conservam autorização por conta/matéria, visibilidade e lock transacional. A migration 0031 mantém SECURITY DEFINER, owner postgres, STABLE, search_path vazio e ACLs revogadas; não introduz cache de autorização. Provas locais exercitaram docs/hashes e recusas; a aplicação produtiva confirmou os mesmos atributos e estado. O smoke conferiu 1.020 questões sem spoilers, duas respostas com feedback exato e isolamento; duas contas sintéticas excluídas, zero linhas nas 16 referências verificadas.
 
 [Registro focado e recibos](../../nofluxo-dos-estudos/CALCULO1-CARREGAMENTO-20261020.md).
+
+## Texto público de conta dos Estudos — 30/10/2026
+
+A política específica do app em `frontend/src/routes/estudos/privacidade/+page.svelte` descreve o nome que o provedor pode fornecer ao perfil, email/ID, email oculto Apple e guarda cifrada no servidor da credencial para revogação. Email/senha permanece disponível; os dados de estudo/comentários não são enviados aos provedores para autenticar. O texto de direitos e `frontend/src/routes/estudos/suporte/+page.svelte` descrevem a exclusão no próprio app para sessão Apple 1.0.2 e a página web para os demais métodos. Esta revisão de fonte não altera autenticação, armazenamento, SQL ou retenção global de auditoria; também não comprova os fluxos de provedor em produção.
+
+A revisão também atualiza somente duas resoluções transitivas do lock npm do backend para remover os advisories GHSA-rmxm-3fg6-px4f e GHSA-mrwp-f3q8-3g9p que bloqueavam o CI. `pull-requests: read` fica restrito ao job `changes`; nenhuma permissão de escrita foi adicionada ao token do workflow. O deploy desta entrega permanece somente frontend e não comprova correção dessas dependências no backend produtivo.

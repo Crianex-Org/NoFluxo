@@ -531,3 +531,8 @@ de fonte anterior à execução.
 Registro focado da correção de lentidão, sem novo DEC para uma alteração técnica. Revisão independente, suíte backend, equivalência PostgreSQL e builder foram aprovados antes da implantação. Migration 0031 e API f01 foram verificadas em produção; comparação pareada HTTP observou mediana 6.947,738→2.085,242 ms, 69,99% menor em três amostras. Downloads integrais/duas respostas/histórico multipágina/isolamento e limpeza passaram. Dossiers/inventário/snapshot renovam somente os caminhos revisados a partir do baseline c81; defeitos herdados continuam explícitos.
 
 [Registro focado e recibos](../../nofluxo-dos-estudos/CALCULO1-CARREGAMENTO-20261020.md).
+
+
+## CI do repositório privado — 30/10/2026
+
+O repositório original agora responde como `Crianex-Org/NoFluxo`, privado. O job `changes` de `.github/workflows/pipelineCI.yml` recebe somente as leituras `contents` e `pull-requests` para listar os arquivos do PR via `dorny/paths-filter`; o restante do workflow mantém `contents: read`. A suíte `backend/tests-ts/ci-workflows.test.ts` cobre o escopo. A revisão acompanha o dono de CI/operações e não altera o gate de deploy nem constitui resultado de execução.
