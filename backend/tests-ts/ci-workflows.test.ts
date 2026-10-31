@@ -99,3 +99,19 @@ describe('security-and-quality.yml audita o frontend (pré-mortem 27/09/2026, R5
         expect(backend['continue-on-error']).toBeUndefined();
     });
 });
+
+
+describe('pipelineCI.yml detecta mudanças de PR em repositório privado', () => {
+    const ci = carregar('pipelineCI.yml');
+
+    it('limita leitura de PR ao job de detecção, sem conceder escrita', () => {
+        expect(ci.permissions).toEqual({ contents: 'read' });
+        expect(ci.jobs.changes.permissions).toEqual({
+            contents: 'read',
+            'pull-requests': 'read',
+        });
+        expect(ci.jobs.changes.steps.some((step: any) =>
+            String(step.uses).startsWith('dorny/paths-filter@'),
+        )).toBe(true);
+    });
+});

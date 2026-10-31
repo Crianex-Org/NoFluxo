@@ -539,3 +539,8 @@ de fonte anterior à execução.
 `LearnerService.roster` separa `full`, `evidence` e `outline`: árvore sem payload/hash de evidência; progresso com o mesmo hash, sem payload. Outros consumidores conservam o modo completo. Os contratos públicos/visibilidade/locks permanecem iguais. Passaram 846 testes backend/177 ignorados, nove focados, TypeScript e ESLint sem erros (35 avisos nos arquivos tocados). As quatro respostas `tree`/`progress`/`reviews`/`history` foram integralmente iguais com serviço antigo/novo sobre histórico não vazio em PostgreSQL 15. Fonte f01 implantada; par HTTP concorrente mediano 6.947,738→2.085,242 ms em três amostras. O smoke verificou 1.020 questões/34 tópicos, duas respostas exatas, replay/recuperação/isolamento e histórico limit=1 em três páginas (dois itens e vazio terminal); duas contas sintéticas limpas.
 
 [Registro focado e recibos](../../nofluxo-dos-estudos/CALCULO1-CARREGAMENTO-20261020.md).
+
+
+## Dependências bloqueadas no CI — 30/10/2026
+
+O `npm audit --omit=dev` do PR de privacidade encontrou advisories em `@hono/node-server` 1.19.17 e `follow-redirects` 1.16.1. O lock npm do backend passa a resolver 2.1.5 e 1.16.2, respectivamente, dentro das faixas já permitidas pelos pais; não houve mudança de código da API ou dependência direta. CI e Docker do backend usam `npm ci`. A entrega do texto público continua sendo somente frontend: esta revisão não atualiza o backend em produção.
