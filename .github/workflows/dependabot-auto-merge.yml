@@ -1,0 +1,150 @@
+name: Dependabot Auto-merge
+
+# Mergeia sozinho os PRs do Dependabot que só sobem patch/minor, depois que
+# todos os checks do PR passaram.
+#
+# Por que workflow_run e não `gh pr merge --auto`: o repo é privado no plano
+# free, sem proteção de branch nem checks obrigatórios; o --auto não existe e
+# um merge direto no pull_request não esperaria o CI. Aqui o gatilho é o fim
+# de cada workflow que roda em PR; o job confere TODOS os checks do commit e
+# só mergeia quando o último terminar verde.
+#
+# Regras (qualquer falha = não mergeia e deixa o PR para revisão humana):
+# - PR aberto, do dependabot[bot], com todos os commits dele (push humano na
+#   branch tira o PR do automático);
+# - só toca backend/ e scripts/studies/;
+# - o SHA testado é o HEAD atual do PR (--match-head-commit no merge);
+# - nenhum check do commit falhou ou está pendente, e o CI e o Security Scan
+#   rodaram de fato;
+# - nenhuma dependência sobe de major. Em 0.x o minor conta como major (o SDK
+#   @openai/agents 0.13 -> 0.18 quebrou a API, #208).
+#
+# Segurança: nada do PR é baixado nem executado; o job só lê metadados pela
+# API. O workflow_run roda com o código da main e token de escrita.
+#
+# Limitação: merge feito pelo GITHUB_TOKEN não dispara o CI de push na main,
+# então o deploy dessas atualizações sai junto com o próximo push humano.
+
+on:
+  workflow_run:
+    workflows: ["CI", "Security and Code Quality", "Acessibilidade (axe)"]
+    types: [completed]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: dependabot-automerge-${{ github.event.workflow_run.head_branch }}
+  cancel-in-progress: false
+
+jobs:
+  merge:
+    name: Auto-merge Dependabot
+    if: >-
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.actor.login == 'dependabot[bot]' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      startsWith(github.event.workflow_run.head_branch, 'dependabot/')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Confere regras e mergeia
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+          BRANCH: ${{ github.event.workflow_run.head_branch }}
+        shell: python3 {0}
+        run: |
+          import json, os, re, subprocess, sys
+
+          REPO, SHA, BRANCH = os.environ["REPO"], os.environ["SHA"], os.environ["BRANCH"]
+
+          def gh(*args):
+              return subprocess.run(["gh", *args], check=True, capture_output=True, text=True).stdout
+
+          def api(path):
+              return json.loads(gh("api", "--paginate", "--slurp", path))
+
+          def pular(motivo):
+              print(f"::notice::Sem auto-merge: {motivo}")
+              sys.exit(0)
+
+          prs = json.loads(gh("pr", "list", "--repo", REPO, "--head", BRANCH, "--state", "open",
+                              "--json", "number,headRefOid,author,isDraft,body"))
+          if len(prs) != 1:
+              pular(f"esperava 1 PR aberto para {BRANCH}, achei {len(prs)}")
+          pr = prs[0]
+          num = pr["number"]
+          print(f"PR #{num}")
+          if pr["author"]["login"] not in ("app/dependabot", "dependabot[bot]"):
+              pular(f"autor é {pr['author']['login']}")
+          if pr["isDraft"]:
+              pular("PR em rascunho")
+          if pr["headRefOid"] != SHA:
+              pular("o PR andou depois deste run; o run do novo commit decide")
+
+          autores = {c["author"]["login"] if c.get("author") else None
+                     for pagina in api(f"repos/{REPO}/pulls/{num}/commits?per_page=100") for c in pagina}
+          if autores != {"dependabot[bot]"}:
+              pular(f"commits de outros autores: {sorted(map(str, autores))}")
+
+          # pnpm-lock.yaml/frontend ficam de fora: dois lockfiles, o Dependabot
+          # só atualiza um e quebra o build da imagem (#203, #356). Workflows
+          # também: o GITHUB_TOKEN não tem permissão de mergear mudança neles.
+          arquivos = [f["filename"] for pagina in api(f"repos/{REPO}/pulls/{num}/files?per_page=100")
+                      for f in pagina]
+          fora = [f for f in arquivos if not re.match(r"(backend|scripts/studies)/", f)]
+          if fora:
+              pular(f"arquivos fora de backend/ e scripts/studies/: {fora}")
+
+          checks = [c for pagina in api(f"repos/{REPO}/commits/{SHA}/check-runs?per_page=100")
+                    for c in pagina["check_runs"]]
+          pendentes = [c["name"] for c in checks if c["status"] != "completed"]
+          if pendentes:
+              pular(f"checks ainda rodando: {pendentes} (o fim deles dispara de novo)")
+          ruins = [f"{c['name']}={c['conclusion']}" for c in checks
+                   if c["conclusion"] not in ("success", "skipped", "neutral")]
+          if ruins:
+              pular(f"checks sem sucesso: {ruins}")
+          nomes = {c["name"]: c["conclusion"] for c in checks}
+          for obrigatorio in ("Detectar mudanças", "Security Scan"):
+              if nomes.get(obrigatorio) != "success":
+                  pular(f"check obrigatório '{obrigatorio}' = {nomes.get(obrigatorio)}")
+
+          # "Bumps [x](url) from A to B." / "Updates `x` from A to B" — só as
+          # linhas de topo; as notas de versão aninhadas começam com <li>.
+          pares = []
+          for linha in (pr["body"] or "").splitlines():
+              if not re.match(r"(Bumps|Updates) ", linha):
+                  continue
+              m = re.search(r"\bfrom v?(\d[\w.+-]*?) to v?(\d[\w.+-]*?)\.?\s*$", linha)
+              if m:
+                  pares.append((linha[:120], m.group(1), m.group(2)))
+          if not pares:
+              pular("não achei as versões no corpo do PR")
+
+          def numeros(v):
+              return [int(p) if p.isdigit() else -1 for p in re.split(r"[.+-]", v)[:3]] + [0, 0, 0]
+
+          def quebra(de, para):
+              a, b = numeros(de), numeros(para)
+              # Compara até o primeiro componente não-zero da versão antiga:
+              # 2.x -> 3.x, 0.13 -> 0.18 e 0.0.9 -> 0.0.12 contam como major.
+              for i in range(3):
+                  if a[i] != b[i]:
+                      return True
+                  if a[i] != 0:
+                      return False
+              return False
+
+          majors = [f"{l} ({de} -> {para})" for l, de, para in pares if quebra(de, para)]
+          if majors:
+              pular(f"atualização major: {majors}")
+
+          for l, de, para in pares:
+              print(f"ok: {de} -> {para} | {l}")
+          gh("pr", "merge", str(num), "--repo", REPO, "--squash", "--match-head-commit", SHA)
+          print(f"PR #{num} mergeado")
