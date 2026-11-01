@@ -99,3 +99,42 @@ describe('security-and-quality.yml audita o frontend (pré-mortem 27/09/2026, R5
         expect(backend['continue-on-error']).toBeUndefined();
     });
 });
+
+describe('pipelineCI.yml roda nos PRs do Dependabot', () => {
+    it('o job changes pede pull-requests: read (paths-filter lista os arquivos pela API)', () => {
+        const changes = carregar('pipelineCI.yml').jobs.changes;
+        expect(changes.permissions).toEqual({ contents: 'read', 'pull-requests': 'read' });
+    });
+});
+
+describe('dependabot-auto-merge.yml só mergeia o que passou no CI', () => {
+    const wf = carregar('dependabot-auto-merge.yml');
+    const job = wf.jobs.merge;
+    const script = String(job.steps.map((s: any) => s.run ?? '').join('\n'));
+
+    it('dispara ao fim de todos os workflows que rodam em PR', () => {
+        const nomesEmPr = fs.readdirSync(WORKFLOWS)
+            .filter(f => /\.ya?ml$/.test(f))
+            .map(f => carregar(f))
+            .filter(w => gatilhos(w)?.pull_request !== undefined)
+            .map(w => w.name)
+            .sort();
+        expect([...gatilhos(wf).workflow_run.workflows].sort()).toEqual(nomesEmPr);
+    });
+
+    it('só age em run de PR do próprio repo, verde, disparado pelo Dependabot', () => {
+        const cond = String(job.if).replace(/\s+/g, ' ');
+        expect(cond).toContain("github.event.workflow_run.event == 'pull_request'");
+        expect(cond).toContain("github.event.workflow_run.conclusion == 'success'");
+        expect(cond).toContain("github.event.workflow_run.actor.login == 'dependabot[bot]'");
+        expect(cond).toContain('github.event.workflow_run.head_repository.full_name == github.repository');
+    });
+
+    it('não faz checkout do código do PR (roda com token de escrita)', () => {
+        expect(job.steps.some((s: any) => String(s.uses ?? '').startsWith('actions/checkout'))).toBe(false);
+    });
+
+    it('mergeia só o SHA testado', () => {
+        expect(script).toContain('--match-head-commit');
+    });
+});

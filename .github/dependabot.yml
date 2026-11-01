@@ -16,6 +16,11 @@ updates:
       time: "08:00"
       timezone: America/Sao_Paulo
     open-pull-requests-limit: 5
+    ignore:
+      # Os tipos acompanham o Node do runtime (22, ver k8s.backend.Dockerfile);
+      # subir de major junto com a imagem, à mão (#360 propôs o 25).
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
     commit-message:
       prefix: "fix(deps)"
       prefix-development: "chore(deps)"
