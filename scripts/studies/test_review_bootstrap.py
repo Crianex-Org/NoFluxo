@@ -91,6 +91,10 @@ class ReviewBootstrapTests(unittest.TestCase):
             with self.assertRaises(RuntimeError):
                 self.runtime.inspect_database(required=True)
         with patch.object(
+            self.runtime, "run", return_value=(1, "error: no such object: fixture")
+        ):
+            self.assertIsNone(self.runtime.inspect_database(required=False))
+        with patch.object(
             self.runtime, "run", return_value=(1, "permission denied private-detail")
         ), self.assertRaises(RuntimeError) as error:
             self.runtime.inspect_database(required=False)
