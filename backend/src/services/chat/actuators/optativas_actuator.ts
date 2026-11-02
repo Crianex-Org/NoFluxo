@@ -44,7 +44,7 @@ export function sanitizarTermosBusca(termos: string[]): string[] {
         }
     }
 
-    return unicos;
+    return unicos.slice(0, 4);
 }
 
 
