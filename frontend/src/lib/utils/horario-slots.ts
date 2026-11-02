@@ -292,7 +292,8 @@ export function autoMontarGrade<T>(
 	turnosPermitidos: Set<Turno> = new Set(['M', 'T', 'N'])
 ): AutoMontarResult<T> {
 	// Matérias essenciais ganham um peso massivo (+10000) para vencerem qualquer conflito de horário
-	const pesoDe = (m: MateriaTurmas<T>) => (m.peso ?? 1) + (m.essencial ? 10000 : 0);
+	const PESO_MAXIMO_ESSENCIAL = 10000;
+	const pesoDe = (m: MateriaTurmas<T>) => (m.peso ?? 1) + (m.essencial ? PESO_MAXIMO_ESSENCIAL : 0);
 	const creditosDe = (m: MateriaTurmas<T>) => m.creditos ?? 0;
 	const bonusDe = (t: TurmaCandidata<T>) => t.bonus ?? 0;
 	/**
