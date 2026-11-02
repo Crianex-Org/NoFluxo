@@ -121,3 +121,7 @@ ONBOARDING_EVIDENCE_DIR=/private/tmp/nofluxo-setup-captures flutter drive --no-p
 ```
 
 Verificação da KB: baseline de 605 erros legados, 601 após conciliar quatro entradas já inventariadas, nenhum erro novo. `kb:snapshot` foi tentado e recusado pelos links legados ausentes; o snapshot global foi preservado. A revisão desta entrega está registrada separadamente em `docs/kb/_provenance/FIRST_LOGIN_CGU_20261102.md`. `frontend check:boundaries` está ausente nesta main; o comando foi tentado e nenhuma superfície Svelte foi modificada. Black passou em 115 arquivos; Flake8 passou nos Python rastreados (os únicos avisos da busca ampla eram do helper iOS gerado/ignorado).
+
+## Catálogo após a publicação CGU — 02/11/2026
+
+A API produtiva agora retorna Cálculo 1 (`university`) e CGU · Infraestrutura de TI — Prévia (`concurso`) para a conta autenticada de verificação. A prévia mantém validação pendente e aviso na árvore; o catálogo é aberto a todas as contas autenticadas. Os estados vazios e Álgebra nas capturas anteriores continuam evidência local/sintética, não o catálogo atual. A nova UI de primeiro acesso continua aguardando um binário de loja. [Recibo de publicação](evidence/cgu-production-20261102.json).

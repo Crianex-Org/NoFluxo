@@ -10,6 +10,7 @@ Dossiers revisados: SUB-frontend, SUB-security, SUB-backend, SUB-data e SUB-ops.
 
 | Caminho revisado | SHA-256 |
 | --- | --- |
+| `docs/nofluxo-dos-estudos/evidence/cgu-production-20261102.json` | `cfbcfe0817dd81a794aa5753db94339a214c1cb488446c9dabc1e4cf604ffd18` |
 | `scripts/studies/test_cgu_preview_taxonomy.cjs` | `6744f731daae785256e121e5d249735ef419ba47c074cca90bac58e38b9b5e3d` |
 | `scripts/studies/cgu_preview_taxonomy.cjs` | `b8c9497597383e329a8ba50e9013a5dfcf91837636a5a4b1708c1d5d623de09e` |
 | `scripts/studies/test_review_bootstrap.py` | `7af404490f1830ad542f8e397d9f706032468d1778d78afcc4b855de4259a2b3` |
@@ -17,20 +18,20 @@ Dossiers revisados: SUB-frontend, SUB-security, SUB-backend, SUB-data e SUB-ops.
 | `scripts/studies/local_database.py` | `c889a00b744d56853ae2e13bf208b3b8e082d791206baba3901e527d9ab75607` |
 | `.github/workflows/pipelineCI.yml` | `9fe14df28223547d27d7fda7626e18a8dfe31017c4ae2e175103d49d08eeae4c` |
 | `backend/package-lock.json` | `ddaaa913a8d35bd00f42e82490649c50ad98cc6b41f4cfbc42c9db19b72bffd6` |
-| `PROJECT_WIDE_DECISIONS.md` | `f58189b5f03b72a008587ad33e78198dbc5d801539699ba20bf57d86fc6d2642` |
+| `PROJECT_WIDE_DECISIONS.md` | `5e04dc7beb5ee22e4364b95bdf79e6454873c1a9d18f25d0eda4d8f75ce42425` |
 | `backend/src/services/studies/community.ts` | `2a12187e6b5aeab858a47ca0242e7bbbcfda8371618214bb41a9aad2999a664c` |
 | `backend/src/services/studies/learner.ts` | `d876dde3ef7bf4b89f2c2c4e64d627a1800ab4553d67e012d3e3dd9e5c506d2d` |
 | `backend/src/services/studies/production.ts` | `3b5fcc09d5300288eb2b68d16ef3d7fc6b0e79ed64d8d5cafac5327679862d7c` |
 | `backend/src/services/studies/runtime-target.ts` | `97a6c4273994e0fa7ecd8ab94c3362681df09e00452cb842245fb309b459257e` |
 | `backend/src/studies-production-http.ts` | `c4e8e1d5b6889ce7fc9bb0445395ddc86e2a3ea15a56eb7050b5b5d98cced7c9` |
-| `docs/kb/_provenance/document-inventory.csv` | `d070edf4c985ec23eeba55e4cedd0632799945ba63224ce9e6db241a4eeaf8b9` |
-| `docs/kb/subsystems/auth-security-and-privacy.md` | `3aa6777fddec610c88396e418f29f1d8c72950d6d869477e1f207dbbd3ff0047` |
-| `docs/kb/subsystems/backend-api-and-motor2.md` | `49fd291d1d80ad29eb0395f2472fd3197a312ebb56689a9f5b291ebc7bc2615d` |
-| `docs/kb/subsystems/data-ingestion-and-schema.md` | `d83d5ea87c1cc611f0c0579e447edab8dee68d95c538f7965226584e7a3c2c26` |
-| `docs/kb/subsystems/deployment-ci-and-operations.md` | `072bd3043e49aa4a37ddddc84a6d0c2df37212e834a47d7330278c66afc8b018` |
-| `docs/kb/subsystems/frontend-and-academic-planning.md` | `317383a63e85d170a786f76b6502f9c9e06c7d3ba0226c9baafa4986708ce6c6` |
-| `docs/nofluxo-dos-estudos/CGU-PREVIA-PRODUCAO.md` | `f453d66e6fa6df78293847d09bf1b8b7ca9b4af2b4173fd342ba9c3ad56c67b4` |
-| `docs/nofluxo-dos-estudos/PRIMEIRO-ACESSO.md` | `6599c8ebfaf65ba9d7571e83ad577ad57de9348cd60ebe02de680902fba7b47b` |
+| `docs/kb/_provenance/document-inventory.csv` | `ed23f88c83fafc3c53c50c3f0035a5f734bc8b77508c9c38c3c23a3f6cdf2a53` |
+| `docs/kb/subsystems/auth-security-and-privacy.md` | `52c32ec0f71adbbc0e5ad7779dc7b635a3bd97a2c7bef248d183405fa5183d3c` |
+| `docs/kb/subsystems/backend-api-and-motor2.md` | `a87d87768d1654e98e444671b8c270c1409b87a1d6247f9274106858eac040c7` |
+| `docs/kb/subsystems/data-ingestion-and-schema.md` | `6c323f8d87681841cd1bce7a7ae599fd99bed444a0dd21c2fd5f1a1b69fb8f9b` |
+| `docs/kb/subsystems/deployment-ci-and-operations.md` | `d6768d97863810f2b0eafab2b9ffa789784bc00e28673eb642af8a92aa2758d9` |
+| `docs/kb/subsystems/frontend-and-academic-planning.md` | `94820d78bd971d9211cc88f91b433ab096ed6e3ba23f9807163d7af70e09aa1d` |
+| `docs/nofluxo-dos-estudos/CGU-PREVIA-PRODUCAO.md` | `eae38a1873ff9eaebf39f4616ef58669bdc7223f8af4b63fe886a787c7626960` |
+| `docs/nofluxo-dos-estudos/PRIMEIRO-ACESSO.md` | `aca57c498ae913eec367f35bd1bd93f8d3af2c65d61dc88c015c7e7218a66054` |
 | `docs/nofluxo-dos-estudos/evidence/first-login-20261101/android-cgu-current-empty.png` | `c9b61de1a94eeec27178fe3b17b886359b74d62b5859a1ff90b7221d19e57d80` |
 | `docs/nofluxo-dos-estudos/evidence/first-login-20261101/android-goal.png` | `65dc9dab95f367edcf49f9be332609666362d15fb6bbf7adf8f615c26cbead2e` |
 | `docs/nofluxo-dos-estudos/evidence/first-login-20261101/ios-cgu-fixture.png` | `f936627645dac4972f29aba1ee881fb6ca0d60b5da6eb1a137f838fc323226d1` |
@@ -108,3 +109,5 @@ Hashes acima provêm exclusivamente dos blobs Git do commit congelado, não de e
 Correções CI: bootstrap com inventário Docker e 79 testes de guard aprovados; paridade Unicode fixada em Python 3.12; audit de produção sem vulnerabilidades após atualizar somente dois transitivos do lockfile. Sem migração ou deploy produtivo nesta etapa.
 
 Colisão de taxonomia detectada com recusa antes da publicação: CGU passa a usar namespace próprio para UUIDs/revisões da taxonomia, com duas regressões Node no CI. Enunciados/gabaritos/contratos não são alterados; novo ensaio e CI exigidos antes de retomar o import.
+
+Publicação verificada em 02/11/2026 04:17 UTC, fonte `8a239f76917946b7132971e4c2e7d4051047adc7`: selo CGU igual aos ensaios; API/44 arquivos conferidos; catálogo/aviso autenticados; Cálculo/head/taxonomia preservados. Os 17 registros de sessão e 17 de tentativa anteriores continuam presentes; outra conta criou uma prática/tentativa de Cálculo durante a janela. UI de primeiro acesso ainda aguarda binário de loja. Recibo sanitizado no caminho inventariado acima; PR sem merge.

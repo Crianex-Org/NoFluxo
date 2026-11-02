@@ -118,11 +118,26 @@ o schema porque a allowlist de EXECUTE do learner não mudou.
 
 ## Estado da execução
 
-A migration aditiva 0032 foi aplicada após o CI do commit `cd737ca84` passar.
-O primeiro import recusou a colisão da taxonomia e desfez sua transação, sem
-publicar o conteúdo. O mapeamento isolado da taxonomia está sendo ensaiado e
-a publicação ainda depende dos recibos do import, rollout e pós-voo. A nova
-jornada de primeiro acesso também é código local; precisa de nova versão nas
-lojas para chegar aos aparelhos. Nenhum binário foi submetido nesta entrega.
+Publicação produtiva confirmada em 2026-11-02T04:17:47.216Z, fonte `8a239f76917946b7132971e4c2e7d4051047adc7`, após os checks do PR #383
+passarem. Migration 0032 e os 4.096 itens foram importados com o mesmo selo dos
+ensaios. O catálogo autenticado retorna Cálculo 1 e **CGU · Infraestrutura de TI —
+Prévia**; a árvore CGU retorna o aviso e `validation_status=pending`.
 
-CI do PR: a paridade Unicode do Flutter passa a usar Python 3.12, como o job PostgreSQL; o bootstrap confirma ausência do container por inventário exato, sem depender do texto de erro do Docker. Falhas do daemon continuam bloqueando o bootstrap. O audit de dependências de produção está limpo após duas atualizações transitivas compatíveis com os ranges existentes.
+O rollout alterou somente a imagem do Studies API, com guard de resourceVersion,
+dry-run de servidor e conferência dos arquivos do runtime. Head/hash de Cálculo
+1 e metadados/nós da taxonomia anterior foram preservados. As contagens passaram
+de 17 sessões/17 tentativas/7 leituras para 18/18/7: outra conta produtiva criou
+uma prática de Cálculo 1 e uma tentativa durante a janela; o importador não
+escreve em dados de aprendizado. O primeiro import havia recusado a colisão da taxonomia e
+revertido sua transação; o namespace separado passou pelo novo ensaio e CI antes
+da retomada. Nenhuma revisão semântica foi executada.
+
+[Recibo sanitizado de produção](evidence/cgu-production-20261102.json).
+Recibos privados e snapshot permanecem na pasta ignorada `.deploy/cgu-preview-20261101`.
+A nova jornada de primeiro acesso ainda precisa de um novo binário nas lojas.
+Nenhum binário foi submetido nesta entrega; o PR permanece aberto e sem merge.
+
+CI: Unicode fixado em Python 3.12; ausência de container confirmada por inventário
+Docker exato; duas dependências transitivas corrigidas. O backend teve 1.798 testes
+aprovados/193 skips existentes e audit de produção sem vulnerabilidades. Os erros
+legados da KB continuam explícitos e o snapshot global não foi regravado.
