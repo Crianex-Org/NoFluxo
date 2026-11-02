@@ -8,9 +8,15 @@
 
 jest.mock("../src/supabase_wrapper", () => {
     type Row = Record<string, any>;
-    const state: { sessions: Row[]; items: Row[] } = { sessions: [], items: [] };
+    // `falhas` (PTOSS-2): simula o banco devolvendo erro, data nula ou lançando, por tabela.
+    const state: { sessions: Row[]; items: Row[]; falhas: Record<string, "erro" | "nulo" | "lanca" | undefined> } = {
+        sessions: [],
+        items: [],
+        falhas: {},
+    };
 
     function from(table: "chat_sessions" | "chat_items") {
+        if (state.falhas[table] === "lanca") throw new Error("rede fora");
         const rows = () => (table === "chat_sessions" ? state.sessions : state.items);
         return {
             select() {
@@ -25,6 +31,8 @@ jest.mock("../src/supabase_wrapper", () => {
                     limit(n: number) { limite = n; return b; },
                     maybeSingle() { single = true; return b; },
                     then(resolve: (v: any) => any) {
+                        if (state.falhas[table] === "erro") return Promise.resolve({ data: null, error: { message: "falha" } }).then(resolve);
+                        if (state.falhas[table] === "nulo") return Promise.resolve({ data: null, error: null }).then(resolve);
                         let out = rows().filter((r) => filtros.every((f) => f(r)));
                         if (ordem) {
                             const { col, asc } = ordem;
@@ -39,6 +47,7 @@ jest.mock("../src/supabase_wrapper", () => {
             update(valores: Row) {
                 return {
                     eq(c: string, v: any) {
+                        if (state.falhas.update === "erro") return Promise.resolve({ error: { message: "falha" } });
                         rows().filter((r) => r[c] === v).forEach((r) => Object.assign(r, valores));
                         return Promise.resolve({ error: null });
                     },
@@ -590,5 +599,268 @@ describe("caixa-preta — lerMemoria", () => {
         process.env.CHAT_ENCRYPTION_KEY = require("crypto").randomBytes(32).toString("base64");
 
         await expect(lerMemoria(SID)).resolves.toBeNull();
+    });
+});
+
+// ---------------------------------------------------------------------------
+// PTOSS-2 (Heitor): complemento caixa-branca. Cada `it` cobre linhas das tabelas
+// de decisão/MC/DC que a caixa-preta não alcançou (comentário acima do `it`).
+// ---------------------------------------------------------------------------
+
+import { MARITACA_MODELS, MARITACA_URL } from "../src/config/maritaca";
+
+const falhas = (jest.requireMock("../src/supabase_wrapper") as { __state: { falhas: Record<string, string | undefined> } })
+    .__state.falhas;
+const { logAiUsage } = jest.requireMock("../src/utils/ai_usage_logger") as { logAiUsage: jest.Mock };
+
+/** Resposta mínima de `fetch` para a Maritaca. */
+function respostaMaritaca(ok: boolean, corpo: unknown, status = 200) {
+    return { ok, status, json: async () => corpo, text: async () => JSON.stringify(corpo) } as unknown as Response;
+}
+
+describe("caixa-branca — complemento", () => {
+    afterEach(() => {
+        for (const k of Object.keys(falhas)) delete falhas[k];
+        jest.restoreAllMocks();
+        logAiUsage.mockClear();
+        delete process.env.CHAT_ENCRYPTION_KEY;
+        delete process.env.MARITACA_API_KEY;
+    });
+
+    // lerMemoria D2 (error) V e catch: com erro ou exceção no banco, devolve o último valor do cache (mesmo vencido) ou null
+    it("erro ou exceção do banco na leitura: devolve o que havia no cache, mesmo vencido, ou null", async () => {
+        const agora = Date.now();
+        jest.spyOn(Date, "now").mockReturnValue(agora);
+        db.sessions[0].memoria = "- antiga";
+        expect(await lerMemoria(SID)).toBe("- antiga");
+        jest.spyOn(Date, "now").mockReturnValue(agora + 10 * 60 * 1000); // cache vencido
+
+        falhas.chat_sessions = "erro";
+        expect(await lerMemoria(SID)).toBe("- antiga");
+        falhas.chat_sessions = "lanca";
+        expect(await lerMemoria(SID)).toBe("- antiga");
+
+        limparCacheMemoria();
+        expect(await lerMemoria(SID)).toBeNull();
+        falhas.chat_sessions = "erro";
+        expect(await lerMemoria(SID)).toBeNull();
+    });
+
+    // lerMemoriaSalva: texto cifrado que decifra só em espaços vira null (`|| null` da linha 38)
+    it("memória cifrada que decifra em branco vira sem memória", async () => {
+        const { cifrarTexto } = require("../src/utils/cripto_chat");
+        process.env.CHAT_ENCRYPTION_KEY = require("crypto").randomBytes(32).toString("base64");
+        db.sessions[0].memoria = cifrarTexto("   ");
+
+        expect(await lerMemoria(SID)).toBeNull();
+    });
+
+    // consolidarAgora D2 (error ao ler chat_items) V e `data ?? []` com data nula: não chama o modelo nem mexe na sessão
+    it("erro ou data nula ao ler a conversa: não chama o modelo nem mexe na sessão", async () => {
+        conversar(5);
+        conversar(TURNOS_NA_JANELA);
+        const chamar = jest.fn(async () => "- algo");
+
+        falhas.chat_items = "erro";
+        await consolidarMemoria(SID, { chamar });
+        falhas.chat_items = "nulo";
+        await consolidarMemoria(SID, { chamar });
+
+        expect(chamar).not.toHaveBeenCalled();
+        expect(db.sessions[0].memoria_ate).toBeNull();
+        expect(db.sessions[0].memoria_atualizada_em).toBeUndefined();
+    });
+
+    // `legiveis.get(id) ?? null`: item que não decifra sai do resumo, mas o cursor passa por ele (não trava)
+    it("item ilegível sai do resumo, mas o cursor passa por ele", async () => {
+        db.items.push({ id: ++seq, session_id: SID, item: { enc: "enc:v1:adulterado" } });
+        conversar(5);
+        conversar(TURNOS_NA_JANELA);
+        const chamar = jest.fn(async (_p: string) => "- algo");
+
+        await consolidarMemoria(SID, { chamar });
+
+        expect(chamar).toHaveBeenCalledTimes(1);
+        expect(chamar.mock.calls[0][0]).not.toContain("adulterado");
+        expect(db.sessions[0].memoria_ate).toBe(11);
+    });
+
+    // D8 (mensagens.length > 0) F: bloco só com chamada de tool não vai ao modelo, mas o cursor passa por ele
+    it("bloco sem mensagem visível não chama o modelo, mas o cursor passa por ele", async () => {
+        db.items.push({ id: ++seq, session_id: SID, item: { type: "function_call", name: "buscar", arguments: "{}" } });
+        mensagem("user", "P " + "p".repeat(TETO_TRECHO_CARACTERES));
+        mensagem("assistant", "R curta");
+        const chamar = jest.fn(async (_p: string) => "- algo");
+
+        await consolidarMemoria(SID, { tudo: true, chamar });
+
+        expect(chamar).toHaveBeenCalledTimes(1);
+        expect(db.sessions[0].memoria_ate).toBe(3);
+    });
+
+    // D10 (novaMemoria ? cifrar : null) F: sem memória anterior e sem nada novo, grava null em vez de cifrar.
+    // Com a chave ligada: sem chave, cifrarTexto(null) devolveria o próprio null e a decisão ficaria invisível.
+    it("sem memória anterior e sem nada a guardar, grava memória nula e avança o cursor", async () => {
+        process.env.CHAT_ENCRYPTION_KEY = require("crypto").randomBytes(32).toString("base64");
+        mensagem("user", "oi");
+
+        await consolidarMemoria(SID, { tudo: true, chamar: async () => "(vazio)" });
+
+        expect(db.sessions[0].memoria).toBeNull();
+        expect(db.sessions[0].memoria_ate).toBe(1);
+    });
+
+    // finally de consolidarMemoria (emAndamento.get === proxima) F: com duas consolidações na fila, a primeira
+    // não tira a segunda do mapa — "esquecer" espera a ÚLTIMA terminar e a memória não volta
+    it("com duas consolidações enfileiradas, esquecer espera a última", async () => {
+        const agora = Date.now();
+        jest.spyOn(Date, "now").mockReturnValue(agora);
+        conversar(5);
+        conversar(TURNOS_NA_JANELA);
+        const pendentes: Array<(r: string) => void> = [];
+        const chamar = () => new Promise<string>((r) => pendentes.push(r));
+
+        const primeira = consolidarMemoria(SID, { chamar });
+        await esperar(() => pendentes.length === 1);
+        const segunda = consolidarMemoria(SID, { tudo: true, chamar });
+        // a primeira grava com o relógio real; a segunda roda depois do freio
+        jest.spyOn(Date, "now").mockReturnValue(agora + INTERVALO_MIN_CONSOLIDACAO_MS + 1000);
+        pendentes[0]("- primeira");
+        await esperar(() => pendentes.length === 2);
+        const esquecendo = apagarMemoria(SID);
+        pendentes[1]("- segunda");
+        await Promise.all([primeira, segunda, esquecendo]);
+
+        expect(db.sessions[0].memoria).toBeNull();
+        expect(await lerMemoria(SID)).toBeNull();
+    });
+
+    // D11 (!erroUpdate) F: se a gravação falha, o cache não passa a ter uma memória que o banco não tem
+    it("falha ao gravar a consolidação não atualiza o cache", async () => {
+        db.sessions[0].memoria = "- velha";
+        expect(await lerMemoria(SID)).toBe("- velha");
+        conversar(5);
+        conversar(TURNOS_NA_JANELA);
+        falhas.update = "erro";
+
+        await consolidarMemoria(SID, { chamar: async () => "- nova" });
+
+        expect(db.sessions[0].memoria).toBe("- velha");
+        expect(await lerMemoria(SID)).toBe("- velha");
+    });
+
+    // apagarMemoria: erro do banco lança com mensagem e o cache segue com a memória
+    it("esquecer com erro no banco lança e não limpa o cache", async () => {
+        db.sessions[0].memoria = "- algo";
+        expect(await lerMemoria(SID)).toBe("- algo");
+        falhas.update = "erro";
+
+        await expect(apagarMemoria(SID)).rejects.toThrow(`Falha ao apagar a memória da sessão ${SID}: falha`);
+        expect(await lerMemoria(SID)).toBe("- algo");
+    });
+
+    // opts padrão (linha 249) + `opts.chamar ?? chamarModelo` + chamarModelo !apiKey V: sem chave não chama a API e não lança
+    it("sem modelo injetado e sem MARITACA_API_KEY: não chama a API, não lança e não mexe na memória", async () => {
+        db.sessions[0].memoria = "- prefere noite";
+        conversar(5);
+        conversar(TURNOS_NA_JANELA);
+        const fetchSpy = jest.spyOn(global, "fetch");
+
+        await expect(consolidarMemoria(SID)).resolves.toBeUndefined();
+
+        expect(fetchSpy).not.toHaveBeenCalled();
+        expect(logAiUsage).not.toHaveBeenCalled();
+        expect(db.sessions[0].memoria).toBe("- prefere noite");
+        expect(db.sessions[0].memoria_ate).toBeNull();
+    });
+
+    // chamarModelo: response.ok V, usage sem total_tokens (soma prompt + completion)
+    it("com a Maritaca: manda o prompt ao modelo pequeno, grava a resposta e registra o uso somando os tokens", async () => {
+        process.env.MARITACA_API_KEY = "chave-de-teste";
+        conversar(5);
+        conversar(TURNOS_NA_JANELA);
+        const fetchSpy = jest.spyOn(global, "fetch").mockResolvedValue(
+            respostaMaritaca(true, { choices: [{ message: { content: "- gosta de IA" } }], usage: { prompt_tokens: 10, completion_tokens: 5 } })
+        );
+
+        await consolidarMemoria(SID);
+
+        const [url, init] = fetchSpy.mock.calls[0] as [string, RequestInit];
+        expect(url).toBe(MARITACA_URL);
+        expect((init.headers as Record<string, string>).Authorization).toBe("Key chave-de-teste");
+        const corpo = JSON.parse(String(init.body));
+        expect(corpo.model).toBe(MARITACA_MODELS.CLASSIFICACAO);
+        expect(corpo.messages[0].content).toContain("msg pergunta 0");
+        expect(db.sessions[0].memoria).toBe("- gosta de IA");
+        expect(logAiUsage).toHaveBeenCalledWith(
+            expect.objectContaining({
+                endpoint: "chat-memoria",
+                success: true,
+                userId: SID,
+                usage: [expect.objectContaining({ prompt_tokens: 10, completion_tokens: 5, total_tokens: 15 })],
+            })
+        );
+    });
+
+    // chamarModelo: usage com total_tokens (usa o informado) e sem prompt/completion (vira 0)
+    it("com a Maritaca: total_tokens informado prevalece e tokens ausentes contam 0", async () => {
+        process.env.MARITACA_API_KEY = "chave-de-teste";
+        conversar(5);
+        conversar(TURNOS_NA_JANELA);
+        jest.spyOn(global, "fetch").mockResolvedValue(
+            respostaMaritaca(true, { choices: [{ message: { content: "- algo" } }], usage: { total_tokens: 42 } })
+        );
+
+        await consolidarMemoria(SID);
+
+        expect(logAiUsage.mock.calls[0][0].usage).toEqual([
+            expect.objectContaining({ prompt_tokens: 0, completion_tokens: 0, total_tokens: 42 }),
+        ]);
+    });
+
+    // chamarModelo: usage vazio — sem total e sem as parcelas, a soma usa 0 dos dois lados (linha 228)
+    it("com a Maritaca: usage sem nenhum contador soma zero", async () => {
+        process.env.MARITACA_API_KEY = "chave-de-teste";
+        conversar(5);
+        conversar(TURNOS_NA_JANELA);
+        jest.spyOn(global, "fetch").mockResolvedValue(respostaMaritaca(true, { choices: [{ message: { content: "- algo" } }], usage: {} }));
+
+        await consolidarMemoria(SID);
+
+        expect(logAiUsage.mock.calls[0][0].usage).toEqual([
+            expect.objectContaining({ prompt_tokens: 0, completion_tokens: 0, total_tokens: 0 }),
+        ]);
+    });
+
+    // chamarModelo: response.ok F — erro HTTP não lança, não mexe na memória e registra a falha sem uso
+    it("com a Maritaca: erro HTTP não lança, não mexe na memória e registra a falha", async () => {
+        process.env.MARITACA_API_KEY = "chave-de-teste";
+        db.sessions[0].memoria = "- prefere noite";
+        conversar(5);
+        conversar(TURNOS_NA_JANELA);
+        jest.spyOn(global, "fetch").mockResolvedValue(respostaMaritaca(false, { erro: "fora do ar" }, 503));
+
+        await expect(consolidarMemoria(SID)).resolves.toBeUndefined();
+
+        expect(db.sessions[0].memoria).toBe("- prefere noite");
+        expect(db.sessions[0].memoria_ate).toBeNull();
+        const registro = logAiUsage.mock.calls[0][0];
+        expect(registro.success).toBe(false);
+        expect(registro.usage).toBeUndefined();
+        expect(String(registro.erro)).toContain("503");
+    });
+
+    // chamarModelo: resposta sem choices (`?? ""`) — tratada como resposta vazia, a memória fica
+    it("com a Maritaca: resposta sem conteúdo é tratada como vazia e a memória fica", async () => {
+        process.env.MARITACA_API_KEY = "chave-de-teste";
+        db.sessions[0].memoria = "- prefere noite";
+        conversar(5);
+        conversar(TURNOS_NA_JANELA);
+        jest.spyOn(global, "fetch").mockResolvedValue(respostaMaritaca(true, {}));
+
+        await consolidarMemoria(SID);
+
+        expect(db.sessions[0].memoria).toBe("- prefere noite");
+        expect(db.sessions[0].memoria_ate).toBe(10);
     });
 });
