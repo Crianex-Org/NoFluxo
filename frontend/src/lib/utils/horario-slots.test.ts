@@ -107,4 +107,25 @@ describe('autoMontarGrade', () => {
 		expect(r.selecao.get('OUTRA')?.turma.id_turmas).toBe(3);
 		expect(r.preferenciasNaoAtendidas).toEqual(['OUTRA']);
 	});
+
+	it('filtra turmas que não respeitam os turnos permitidos (excluir noturno)', () => {
+		const slotDiurno = 1n << 0n; // Segunda, M1 (Diurno)
+		const slotNoturno = 1n << 12n; // Segunda, N1 (Noturno)
+		
+		const r = autoMontarGrade([
+			{ 
+				chave: 'MAT1', 
+				turmas: [
+					{ mask: slotDiurno, turma: { id_turmas: 1 }, bonus: 0 },
+					// Demos um bônus de 10 para a noturna! Sem o filtro, o algoritmo VAI escolher ela.
+					{ mask: slotNoturno, turma: { id_turmas: 2 }, bonus: 10 } 
+				], 
+				peso: 100 
+			}
+		], 0n, undefined, new Set(['M', 'T']));
+
+		expect(r.naoAlocadas).toEqual([]);
+		// O montador DEVE escolher a turma 1 (diurna) e NUNCA a 2 (noturna), apesar do bônus maior
+		expect(r.selecao.get('MAT1')?.turma.id_turmas).toBe(1);
+	});
 });

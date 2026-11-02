@@ -281,7 +281,8 @@ export interface AutoMontarResult<T> {
 export function autoMontarGrade<T>(
 	materias: Array<MateriaTurmas<T>>,
 	mascaraInicial: bigint = 0n,
-	orcamentoCreditos?: number
+	orcamentoCreditos?: number,
+	turnosPermitidos: Set<Turno> = new Set(['M', 'T', 'N']) // Novo parâmetro
 ): AutoMontarResult<T> {
 	const pesoDe = (m: MateriaTurmas<T>) => m.peso ?? 1;
 	const creditosDe = (m: MateriaTurmas<T>) => m.creditos ?? 0;
@@ -308,7 +309,9 @@ export function autoMontarGrade<T>(
 		.sort((a, b) => pesoDe(b) - pesoDe(a))
 		.map((m) => {
 			const porMask = new Map<bigint, TurmaCandidata<T>>();
-			for (const t of [...m.turmas].sort((x, y) => bonusDe(y) - bonusDe(x))) {
+			//Adiciona Filter para respeitar os turnos permitidos
+			const turmasValidas = m.turmas.filter(t => turmaRespeitaTurnos(t.mask, turnosPermitidos));			
+			for (const t of turmasValidas.sort((x, y) => bonusDe(y) - bonusDe(x))) {
 				if (!porMask.has(t.mask)) porMask.set(t.mask, t);
 			}
 			return { ...m, turmas: [...porMask.values()] };
