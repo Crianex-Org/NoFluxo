@@ -1,7 +1,7 @@
 name: nofluxo_estudos
 description: Jornada local do Nofluxo dos Estudos.
 publish_to: none
-version: 1.0.0+1
+version: 1.0.2+23
 environment:
   sdk: '>=3.11.0 <4.0.0'
 dependencies:
@@ -21,8 +21,9 @@ dependencies:
   webview_flutter: 4.13.1
   url_launcher: 6.3.3
   flutter_dotenv: 5.2.1
-dev_dependencies:
+  sign_in_with_apple: 8.1.0
   crypto: 3.0.7
+dev_dependencies:
   flutter_test:
     sdk: flutter
   integration_test:
@@ -35,6 +36,7 @@ flutter:
   uses-material-design: true
   assets:
     - .env
+    - assets/auth/
     - assets/mathjax/
     - assets/brand/LICENSE.txt
   fonts:

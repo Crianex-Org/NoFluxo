@@ -51,6 +51,12 @@ class DelayedSessionsStore extends StudyStore {
 
 class RouterMemoryStore extends StudyStore {
   RouterMemoryStore(super.db);
+  @override
+  Future<void> removeAccount(String owner) async {
+    prefsByOwner.remove(owner);
+    values.removeWhere((key, value) => key.startsWith('$owner/'));
+  }
+
   // Preferences stay in memory like the rest of this fake.
   final prefsByOwner = <String, Json>{};
   @override
@@ -312,12 +318,23 @@ void main() {
     // control the bridge protocol and avoid decoding a large asset in fake time.
     rootBundle.evict('assets/mathjax/tex-svg-full.js');
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMessageHandler(
-          'flutter/assets',
-          (message) async => ByteData.sublistView(
-            Uint8List.fromList(utf8.encode('// trusted protocol fixture')),
-          ),
-        );
+        .setMockMessageHandler('flutter/assets', (message) async {
+          final asset = utf8.decode(
+            message!.buffer.asUint8List(
+              message.offsetInBytes,
+              message.lengthInBytes,
+            ),
+          );
+          if (asset.startsWith('assets/mathjax/')) {
+            return ByteData.sublistView(
+              Uint8List.fromList(utf8.encode('// trusted protocol fixture')),
+            );
+          }
+          final file = File('build/unit_test_assets/$asset');
+          return file.existsSync()
+              ? ByteData.sublistView(file.readAsBytesSync())
+              : null;
+        });
     directory = await Directory.systemTemp.createTemp('nofluxo-review-');
     store = await StudyStore.open(
       factory: databaseFactoryFfi,

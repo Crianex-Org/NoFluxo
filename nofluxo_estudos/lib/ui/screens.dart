@@ -22,6 +22,7 @@ import 'rewards_ui.dart';
 import '../data/rewards.dart';
 import 'session_ui.dart';
 import 'trail_ui.dart';
+import 'social_sign_in.dart';
 import 'theme.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -133,11 +134,18 @@ class _LoginScreenState extends State<LoginScreen> {
                   Text('Entrar', style: t.titleLarge),
                   const SizedBox(height: 4),
                   Text(
-                    'Use o email e a senha da sua conta NoFluxo.',
+                    'Entre com sua conta ou crie uma no primeiro acesso.',
                     style: t.bodyMedium?.copyWith(
                       color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
                   ),
+                  const SizedBox(height: 20),
+                  if (widget.c.auth.deletionProtocol != null)
+                    TextButton(
+                      onPressed: () => context.go('/deletion-status'),
+                      child: const Text('Acompanhar exclusão solicitada'),
+                    ),
+                  SocialSignIn(auth: widget.c.auth, disabled: busy),
                   const SizedBox(height: 20),
                   AutofillGroup(
                     child: Form(
@@ -213,7 +221,33 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                     ),
                   ),
-                  const SizedBox(height: 40),
+                  const SizedBox(height: 12),
+                  TextButton(
+                    key: const Key('login-register'),
+                    onPressed: busy
+                        ? null
+                        : () => context.push('/login/register'),
+                    child: const Text('Ainda não tem conta? Criar conta'),
+                  ),
+                  TextButton(
+                    key: const Key('login-recovery'),
+                    onPressed: busy
+                        ? null
+                        : () async {
+                            if (!await openExternal(StudyLinks.recovery) &&
+                                context.mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text(
+                                    'Abra no-fluxo.crianex.com/password-recovery no navegador.',
+                                  ),
+                                ),
+                              );
+                            }
+                          },
+                    child: const Text('Esqueci minha senha'),
+                  ),
+                  const SizedBox(height: 24),
                   Center(
                     child: Text.rich(
                       TextSpan(
@@ -2624,13 +2658,22 @@ class _AccountScreenState extends State<AccountScreen> {
           icon: symbol(context, CupertinoIcons.lock, Icons.lock_outline),
           uri: StudyLinks.privacy,
         ),
-        _LinkTile(
-          key: const Key('open-deletion'),
-          title: 'Excluir conta',
-          subtitle: 'Abre a página de exclusão no site',
-          icon: symbol(context, CupertinoIcons.trash, Icons.delete_outline),
-          uri: StudyLinks.deletion,
-        ),
+        if (widget.c.auth.usesApple && ios(context))
+          StudyTile(
+            key: const Key('open-deletion'),
+            title: 'Excluir conta',
+            subtitle: 'Excluir sua conta e os dados dela, no site e no app.',
+            icon: symbol(context, CupertinoIcons.trash, Icons.delete_outline),
+            onTap: () => context.push('/account/delete'),
+          )
+        else
+          _LinkTile(
+            key: const Key('open-deletion'),
+            title: 'Excluir conta',
+            subtitle: 'Abre a página de exclusão no site',
+            icon: symbol(context, CupertinoIcons.trash, Icons.delete_outline),
+            uri: StudyLinks.deletion,
+          ),
         const SizedBox(height: 18),
         const SizedBox(height: 14),
         _LogoutRow(onTap: widget.c.auth.logout),

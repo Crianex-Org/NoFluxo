@@ -9,10 +9,13 @@ import 'package:go_router/go_router.dart';
 import 'package:http/http.dart' as http;
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'data/auth.dart';
+import 'data/apple_api.dart';
 import 'data/api.dart';
 import 'data/store.dart';
 import 'data/controller.dart';
 import 'ui/screens.dart';
+import 'ui/register.dart';
+import 'ui/account_deletion.dart';
 import 'ui/community.dart';
 import 'ui/theme.dart';
 import 'ui/reader.dart';
@@ -89,13 +92,31 @@ Future<StudyController> bootstrap({http.Client? client}) async {
     httpClient: client,
     authOptions: const FlutterAuthClientOptions(
       localStorage: SecureAuthStorage(),
+      pkceAsyncStorage: SecurePkceStorage(),
     ),
   );
-  final auth = SupabaseAuthGateway(Supabase.instance.client);
+  final sharedClient = client ?? http.Client();
+  final apple = AppleAccountApi(config.apiUrl, sharedClient);
+  final restoredUser = Supabase.instance.client.auth.currentUser;
+  final auth = SupabaseAuthGateway(
+    Supabase.instance.client,
+    completeApple: apple.complete,
+    verifyApple: apple.verify,
+    pendingDeletion: await SecureAuthStorage.pendingDeletion(),
+    restoredMethod: restoredUser == null
+        ? null
+        : await SecureAuthStorage.authMethod(restoredUser.id),
+    pendingProvider: await SecureAuthStorage.pendingProvider(),
+    restoredProfileReady:
+        restoredUser != null &&
+        await SecureAuthStorage.socialReady(restoredUser.id),
+  );
+  auth.observeAppleRevocations();
+  unawaited(auth.checkProviderCredential());
   final store = await StudyStore.open();
   return StudyController(
     auth,
-    StudyApi(config.apiUrl, auth, client: client),
+    StudyApi(config.apiUrl, auth, client: sharedClient),
     store,
     platform: defaultTargetPlatform == TargetPlatform.iOS ? 'ios' : 'android',
   );
@@ -159,18 +180,42 @@ class _StudyAppState extends State<StudyApp> with WidgetsBindingObserver {
     final root = GlobalKey<NavigatorState>();
     return GoRouter(
       navigatorKey: root,
-      initialLocation: c.owner == null ? '/login' : '/study',
+      initialLocation: c.auth.deletionProtocol != null
+          ? '/deletion-status'
+          : c.owner == null
+          ? '/login'
+          : '/study',
       redirect: (context, state) {
         if (c.owner == null) {
-          return state.matchedLocation == '/login' ? null : '/login';
+          return {
+                '/login',
+                '/login/register',
+                '/deletion-status',
+              }.contains(state.matchedLocation)
+              ? null
+              : '/login';
         }
-        if (state.matchedLocation == '/login') return '/study';
+        if (state.matchedLocation.startsWith('/login')) return '/study';
         return null;
       },
       routes: [
         GoRoute(
+          path: '/deletion-status',
+          builder: (context, state) => DeletionStatusScreen(c: c),
+        ),
+        GoRoute(
+          path: '/account/delete',
+          builder: (context, state) => AppleAccountDeletionScreen(c: c),
+        ),
+        GoRoute(
           path: '/login',
           builder: (context, state) => LoginScreen(c: c),
+          routes: [
+            GoRoute(
+              path: 'register',
+              builder: (context, state) => RegisterScreen(auth: c.auth),
+            ),
+          ],
         ),
         StatefulShellRoute.indexedStack(
           builder: (context, state, shell) => StudyShell(shell: shell),
@@ -291,7 +336,10 @@ class _StudyAppState extends State<StudyApp> with WidgetsBindingObserver {
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) unawaited(widget.controller.sync());
+    if (state == AppLifecycleState.resumed) {
+      unawaited(widget.controller.auth.checkProviderCredential());
+      unawaited(widget.controller.sync());
+    }
   }
 
   @override

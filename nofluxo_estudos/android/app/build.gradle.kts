@@ -8,8 +8,8 @@ plugins {
 }
 
 // Release signing comes from android/key.properties (never committed):
-// storeFile, storePassword, keyAlias, keyPassword. Without it, release builds
-// fall back to the debug key and must not be uploaded to Google Play.
+// storeFile, storePassword, keyAlias, keyPassword. Release never uses the debug key.
+// Debug builds remain available without production signing material.
 val keyProperties = Properties().apply {
     val file = rootProject.file("key.properties")
     if (file.exists()) file.inputStream().use { load(it) }
@@ -30,9 +30,8 @@ android {
     }
 
     defaultConfig {
-        // Google Play package (com.crianex.nofluxo_estudos was already taken).
-        // The Kotlin namespace above stays as is.
-        applicationId = "com.crianex.nofluxoestudos"
+        // Existing Google Play app confirmed by the maintainer on 2026-10-20.
+        applicationId = "com.crianex.nofluxo_estudos"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
@@ -42,8 +41,8 @@ android {
     }
 
     signingConfigs {
-        if (keyProperties.isNotEmpty()) {
-            create("release") {
+        create("release") {
+            if (keyProperties.isNotEmpty()) {
                 storeFile = file(keyProperties.getProperty("storeFile"))
                 storePassword = keyProperties.getProperty("storePassword")
                 keyAlias = keyProperties.getProperty("keyAlias")
@@ -54,16 +53,27 @@ android {
 
     buildTypes {
         release {
-            signingConfig = if (keyProperties.isNotEmpty()) {
-                signingConfigs.getByName("release")
-            } else {
-                logger.warn("android/key.properties missing: release signed with the debug key (not uploadable).")
-                signingConfigs.getByName("debug")
-            }
+            signingConfig = signingConfigs.getByName("release")
         }
     }
 }
 
 flutter {
     source = "../.."
+}
+
+// Validate at task execution so developers can still run ordinary debug builds.
+tasks.configureEach {
+    if ((name.startsWith("pre") && name.endsWith("ReleaseBuild")) ||
+        (name.startsWith("validateSigning") && name.endsWith("Release"))) {
+        doFirst {
+            val required = listOf("storeFile", "storePassword", "keyAlias", "keyPassword")
+            check(required.all { !keyProperties.getProperty(it).isNullOrBlank() }) {
+                "Release requires complete android/key.properties; debug signing is forbidden."
+            }
+            check(!keyProperties.getProperty("keyAlias").equals("androiddebugkey", ignoreCase = true)) {
+                "The Android debug key cannot sign a store release."
+            }
+        }
+    }
 }

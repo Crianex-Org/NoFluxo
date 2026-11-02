@@ -4,6 +4,13 @@ import 'package:url_launcher/url_launcher.dart';
 /// requirement: privacy policy, support and account deletion in the app).
 abstract final class StudyLinks {
   static const _site = 'https://no-fluxo.crianex.com/estudos';
+  static final terms = Uri.parse('https://no-fluxo.crianex.com/termos');
+  static final accountPrivacy = Uri.parse(
+    'https://no-fluxo.crianex.com/privacidade',
+  );
+  static final recovery = Uri.parse(
+    'https://no-fluxo.crianex.com/password-recovery',
+  );
   static final privacy = Uri.parse('$_site/privacidade');
   static final support = Uri.parse('$_site/suporte');
 
