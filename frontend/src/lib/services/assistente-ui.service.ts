@@ -168,7 +168,7 @@ class AssistenteUIService {
 
 		const materiaCursoRows = (materiaCursoResult.data ?? []) as MateriaCursoRow[];
 		const preferencial = matrizId
-			? materiaCursoRows.find((row) => Number(row.id_matriz) === matrizId) ?? materiaCursoRows[0]
+			? (materiaCursoRows.find((row) => Number(row.id_matriz) === matrizId) ?? materiaCursoRows[0])
 			: materiaCursoRows[0];
 
 		return {
@@ -179,8 +179,7 @@ class AssistenteUIService {
 					? Number(materia.carga_horaria) / 15
 					: 0,
 			nivel: preferencial?.nivel != null ? Number(preferencial.nivel) : null,
-			tipoNatureza:
-				preferencial?.tipo_natureza != null ? Number(preferencial.tipo_natureza) : null
+			tipoNatureza: preferencial?.tipo_natureza != null ? Number(preferencial.tipo_natureza) : null
 		};
 	}
 
@@ -228,7 +227,7 @@ class AssistenteUIService {
 
 		const materiaCursoRows = (materiaCursoResult.data ?? []) as MateriaCursoRow[];
 		const preferencial = matrizId
-			? materiaCursoRows.find((row) => Number(row.id_matriz) === matrizId) ?? materiaCursoRows[0]
+			? (materiaCursoRows.find((row) => Number(row.id_matriz) === matrizId) ?? materiaCursoRows[0])
 			: materiaCursoRows[0];
 
 		let prereqRows = (prereqResult.data ?? []) as PrereqRow[];
@@ -271,9 +270,9 @@ class AssistenteUIService {
 				(row.expressao_logica as never) ?? null,
 				row.expressao_original ?? null
 			)
-				.map((group) =>
-					[...new Set(group.map((c) => String(c).trim().toUpperCase()).filter(Boolean))]
-				)
+				.map((group) => [
+					...new Set(group.map((c) => String(c).trim().toUpperCase()).filter(Boolean))
+				])
 				.filter((group) => group.length > 0);
 
 			if (grupos.length > 0) {
@@ -325,11 +324,9 @@ class AssistenteUIService {
 
 		const turmaRows = (turmasResult.data ?? []) as TurmaRow[];
 		let turmas: TurmaInfo[] = turmaRows.map((row) => {
-			const vagasOfertadas =
-				row.vagas_ofertadas != null ? Number(row.vagas_ofertadas) : null;
+			const vagasOfertadas = row.vagas_ofertadas != null ? Number(row.vagas_ofertadas) : null;
 			const vagasOcupadas = row.vagas_ocupadas != null ? Number(row.vagas_ocupadas) : null;
-			const vagasSobrandoInformada =
-				row.vagas_sobrando != null ? Number(row.vagas_sobrando) : null;
+			const vagasSobrandoInformada = row.vagas_sobrando != null ? Number(row.vagas_sobrando) : null;
 			const vagasSobrando =
 				vagasSobrandoInformada != null
 					? vagasSobrandoInformada
@@ -355,9 +352,7 @@ class AssistenteUIService {
 			};
 		});
 
-		let ultimaAtualizacaoTurmas = obterDataMaisRecente(
-  			turmas.map((turma) => turma.lastUpdatedAt)
-		);
+		let ultimaAtualizacaoTurmas = obterDataMaisRecente(turmas.map((turma) => turma.lastUpdatedAt));
 
 		// Fallback: quando o frontend não consegue ler "turmas" (RLS/policies),
 		// tenta via backend Node (service role).
@@ -384,8 +379,7 @@ class AssistenteUIService {
 					? Number(materia.carga_horaria) / 15
 					: 0,
 			nivel: preferencial?.nivel != null ? Number(preferencial.nivel) : null,
-			tipoNatureza:
-				preferencial?.tipo_natureza != null ? Number(preferencial.tipo_natureza) : null,
+			tipoNatureza: preferencial?.tipo_natureza != null ? Number(preferencial.tipo_natureza) : null,
 			prerequisitos,
 			prerequisitosExpressoes,
 			turmas,
