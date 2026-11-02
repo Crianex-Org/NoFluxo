@@ -627,7 +627,7 @@ describe("caixa-branca — complemento", () => {
         delete process.env.MARITACA_API_KEY;
     });
 
-    // lerMemoria D2 (error) V e catch: com erro ou exceção no banco, devolve o último valor do cache (mesmo vencido) ou null
+    // L2 (lerMemoria: error V e catch): com erro ou exceção no banco, devolve o último valor do cache (mesmo vencido) ou null
     it("erro ou exceção do banco na leitura: devolve o que havia no cache, mesmo vencido, ou null", async () => {
         const agora = Date.now();
         jest.spyOn(Date, "now").mockReturnValue(agora);
@@ -646,7 +646,7 @@ describe("caixa-branca — complemento", () => {
         expect(await lerMemoria(SID)).toBeNull();
     });
 
-    // lerMemoriaSalva: texto cifrado que decifra só em espaços vira null (`|| null` da linha 38)
+    // M2 (lerMemoriaSalva): texto cifrado que decifra só em espaços vira null (`|| null` da linha 38)
     it("memória cifrada que decifra em branco vira sem memória", async () => {
         const { cifrarTexto } = require("../src/utils/cripto_chat");
         process.env.CHAT_ENCRYPTION_KEY = require("crypto").randomBytes(32).toString("base64");
@@ -685,7 +685,7 @@ describe("caixa-branca — complemento", () => {
         expect(db.sessions[0].memoria_ate).toBe(11);
     });
 
-    // D8 (mensagens.length > 0) F: bloco só com chamada de tool não vai ao modelo, mas o cursor passa por ele
+    // D10 (mensagens.length > 0) F: bloco só com chamada de tool não vai ao modelo, mas o cursor passa por ele
     it("bloco sem mensagem visível não chama o modelo, mas o cursor passa por ele", async () => {
         db.items.push({ id: ++seq, session_id: SID, item: { type: "function_call", name: "buscar", arguments: "{}" } });
         mensagem("user", "P " + "p".repeat(TETO_TRECHO_CARACTERES));
@@ -698,7 +698,7 @@ describe("caixa-branca — complemento", () => {
         expect(db.sessions[0].memoria_ate).toBe(3);
     });
 
-    // D10 (novaMemoria ? cifrar : null) F: sem memória anterior e sem nada novo, grava null em vez de cifrar.
+    // D11 (novaMemoria ? cifrar : null) F: sem memória anterior e sem nada novo, grava null em vez de cifrar.
     // Com a chave ligada: sem chave, cifrarTexto(null) devolveria o próprio null e a decisão ficaria invisível.
     it("sem memória anterior e sem nada a guardar, grava memória nula e avança o cursor", async () => {
         process.env.CHAT_ENCRYPTION_KEY = require("crypto").randomBytes(32).toString("base64");
@@ -710,7 +710,7 @@ describe("caixa-branca — complemento", () => {
         expect(db.sessions[0].memoria_ate).toBe(1);
     });
 
-    // finally de consolidarMemoria (emAndamento.get === proxima) F: com duas consolidações na fila, a primeira
+    // F1 (finally de consolidarMemoria: emAndamento.get === proxima) F: com duas consolidações na fila, a primeira
     // não tira a segunda do mapa — "esquecer" espera a ÚLTIMA terminar e a memória não volta
     it("com duas consolidações enfileiradas, esquecer espera a última", async () => {
         const agora = Date.now();
@@ -735,7 +735,7 @@ describe("caixa-branca — complemento", () => {
         expect(await lerMemoria(SID)).toBeNull();
     });
 
-    // D11 (!erroUpdate) F: se a gravação falha, o cache não passa a ter uma memória que o banco não tem
+    // D12 (!erroUpdate) F: se a gravação falha, o cache não passa a ter uma memória que o banco não tem
     it("falha ao gravar a consolidação não atualiza o cache", async () => {
         db.sessions[0].memoria = "- velha";
         expect(await lerMemoria(SID)).toBe("- velha");
@@ -749,7 +749,7 @@ describe("caixa-branca — complemento", () => {
         expect(await lerMemoria(SID)).toBe("- velha");
     });
 
-    // apagarMemoria: erro do banco lança com mensagem e o cache segue com a memória
+    // A1 (apagarMemoria: error) V: erro do banco lança com mensagem e o cache segue com a memória
     it("esquecer com erro no banco lança e não limpa o cache", async () => {
         db.sessions[0].memoria = "- algo";
         expect(await lerMemoria(SID)).toBe("- algo");
@@ -759,7 +759,7 @@ describe("caixa-branca — complemento", () => {
         expect(await lerMemoria(SID)).toBe("- algo");
     });
 
-    // opts padrão (linha 249) + `opts.chamar ?? chamarModelo` + chamarModelo !apiKey V: sem chave não chama a API e não lança
+    // CM1 (!apiKey) V, opts padrão (linha 249) e `opts.chamar ?? chamarModelo`: sem chave não chama a API e não lança
     it("sem modelo injetado e sem MARITACA_API_KEY: não chama a API, não lança e não mexe na memória", async () => {
         db.sessions[0].memoria = "- prefere noite";
         conversar(5);
@@ -774,7 +774,7 @@ describe("caixa-branca — complemento", () => {
         expect(db.sessions[0].memoria_ate).toBeNull();
     });
 
-    // chamarModelo: response.ok V, usage sem total_tokens (soma prompt + completion)
+    // CM2 (!response.ok) F e CM3 (usage) V, sem total_tokens (soma prompt + completion)
     it("com a Maritaca: manda o prompt ao modelo pequeno, grava a resposta e registra o uso somando os tokens", async () => {
         process.env.MARITACA_API_KEY = "chave-de-teste";
         conversar(5);
@@ -802,7 +802,7 @@ describe("caixa-branca — complemento", () => {
         );
     });
 
-    // chamarModelo: usage com total_tokens (usa o informado) e sem prompt/completion (vira 0)
+    // CM3 (usage) V com total_tokens (usa o informado) e sem prompt/completion (vira 0)
     it("com a Maritaca: total_tokens informado prevalece e tokens ausentes contam 0", async () => {
         process.env.MARITACA_API_KEY = "chave-de-teste";
         conversar(5);
@@ -818,7 +818,7 @@ describe("caixa-branca — complemento", () => {
         ]);
     });
 
-    // chamarModelo: usage vazio — sem total e sem as parcelas, a soma usa 0 dos dois lados (linha 228)
+    // CM3 (usage) V vazio — sem total e sem as parcelas, a soma usa 0 dos dois lados (linha 228)
     it("com a Maritaca: usage sem nenhum contador soma zero", async () => {
         process.env.MARITACA_API_KEY = "chave-de-teste";
         conversar(5);
@@ -832,7 +832,7 @@ describe("caixa-branca — complemento", () => {
         ]);
     });
 
-    // chamarModelo: response.ok F — erro HTTP não lança, não mexe na memória e registra a falha sem uso
+    // CM2 (!response.ok) V e CM3 (usage) F — erro HTTP não lança, não mexe na memória e registra a falha sem uso
     it("com a Maritaca: erro HTTP não lança, não mexe na memória e registra a falha", async () => {
         process.env.MARITACA_API_KEY = "chave-de-teste";
         db.sessions[0].memoria = "- prefere noite";
