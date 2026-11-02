@@ -228,6 +228,14 @@ export const MATERIA_CORES: ReadonlyArray<{ cell: string; dot: string; text: str
 	}
 ];
 
+/** Cópia do conjunto com `item` invertido — Set novo, pra disparar a reatividade. */
+function alternar<T>(conjunto: Set<T>, item: T): Set<T> {
+	const next = new Set(conjunto);
+	if (next.has(item)) next.delete(item);
+	else next.add(item);
+	return next;
+}
+
 function novoId(): string {
 	if (typeof crypto !== 'undefined' && 'randomUUID' in crypto) return crypto.randomUUID();
 	return `g-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
@@ -288,6 +296,12 @@ function createGradeStore() {
 	 * o store só guarda e usa como filtro rígido.
 	 */
 	let docentesPersistidos = $state<Record<string, string>>({});
+	/**
+	 * Docentes que o aluno prefere, valendo pra qualquer matéria (nomes já passados
+	 * por `normDocente`). Diferente de `docentesPersistidos`, não filtra turma
+	 * nenhuma: só desempata a montagem automática a favor das turmas deles.
+	 */
+	let docentesPreferidos = $state<Set<string>>(new Set());
 	/**
 	 * O que ainda falta ao aluno, por natureza. Quem carrega é a rota
 	 * (`definirSituacao`), em segundo plano — o store só guarda e usa para pesar.
@@ -404,6 +418,7 @@ function createGradeStore() {
 				grades,
 				activeId,
 				prioritarias: [...prioritarias],
+				docentesPreferidos: [...docentesPreferidos],
 				turnos: [...turnosPermitidos],
 				removidas: [...removidas],
 				incluirCursando
@@ -487,10 +502,7 @@ function createGradeStore() {
 
 		/** Marca/desmarca a matéria como prioritária na montagem automática. */
 		togglePrioridade(codigo: string): void {
-			const next = new Set(prioritarias);
-			if (next.has(codigo)) next.delete(codigo);
-			else next.add(codigo);
-			prioritarias = next;
+			prioritarias = alternar(prioritarias, codigo);
 			persistCenarios();
 		},
 
@@ -533,6 +545,20 @@ function createGradeStore() {
 
 		definirDocentesPersistidos(mapa: Record<string, string>): void {
 			docentesPersistidos = mapa;
+		},
+
+		get docentesPreferidos() {
+			return docentesPreferidos;
+		},
+
+		isDocentePreferido(nome: string): boolean {
+			return docentesPreferidos.has(normDocente(nome));
+		},
+
+		/** Marca/desmarca o docente como preferido na montagem automática. */
+		toggleDocentePreferido(nome: string): void {
+			docentesPreferidos = alternar(docentesPreferidos, normDocente(nome));
+			persistCenarios();
 		},
 
 		/** Foto da seleção atual — pra poder voltar se o aluno recusar um rearranjo. */
@@ -642,6 +668,7 @@ function createGradeStore() {
 				grades: Cenario[];
 				activeId: string;
 				prioritarias?: string[];
+				docentesPreferidos?: string[];
 				turnos?: Turno[];
 				removidas?: string[];
 				incluirCursando?: boolean;
@@ -657,6 +684,9 @@ function createGradeStore() {
 
 			prioritarias = new Set(
 				Array.isArray(restaurado?.prioritarias) ? restaurado!.prioritarias : []
+			);
+			docentesPreferidos = new Set(
+				Array.isArray(restaurado?.docentesPreferidos) ? restaurado!.docentesPreferidos : []
 			);
 			turnosPermitidos = new Set<Turno>(
 				Array.isArray(restaurado?.turnos) && restaurado!.turnos.length > 0
@@ -954,13 +984,14 @@ function createGradeStore() {
 		/**
 		 * Volta o montador ao estado de início: pool recém-semeado, um único cenário
 		 * "Grade 1" com a seleção dada (turmas reais das matérias em curso), sem
-		 * removidas/prioridades/travas/filtro de turno de sessões passadas. Quem
-		 * calcula pool e seleção é a rota — o store só aplica e persiste.
+		 * removidas/prioridades/travas/filtro de turno/docentes preferidos de sessões
+		 * passadas. Quem calcula pool e seleção é a rota — o store só aplica e persiste.
 		 */
 		resetarParaInicio(poolInicial: MateriaGrade[], selecao: Record<string, number> = {}): void {
 			pool = poolInicial;
 			removidas = new Set();
 			prioritarias = new Set();
+			docentesPreferidos = new Set();
 			travadas = new Set();
 			cursandoAtual = new Set();
 			turnosPermitidos = new Set<Turno>(['M', 'T', 'N']);
