@@ -84,14 +84,14 @@ export class LearnerService {
       JOIN study.topic_revisions t ON t.id=x.topic_revision_id WHERE x.content_revision_id=r.id)))`} AS evidence_hash
    FROM study.resolve_adoptions($1::uuid) a JOIN study.content_revisions r ON r.id=a.revision_id
    JOIN study.editorial_publication_modes m ON m.revision_id=r.id
-   WHERE r.status='published' AND (m.mode IN('semantic','agent_semantic')${this.target.universityReviews?" OR (m.mode='university_review' AND (SELECT study.university_release_is_reviewed($1)))":""} OR ($2::boolean AND m.mode='local_review'))
+   WHERE r.status='published' AND (m.mode IN('semantic','agent_semantic')${this.target.universityReviews?" OR (m.mode='university_review' AND (SELECT study.university_release_is_reviewed($1)))":""}${this.target.maintainerPreviews?" OR (m.mode='maintainer_preview' AND m.preview_release_id=$1 AND (SELECT EXISTS(SELECT 1 FROM study.maintainer_preview_access WHERE release_id=$1)))":""} OR ($2::boolean AND m.mode='local_review'))
    ORDER BY r.item_id`,[s.release_id,localReview])).rows;
  }
  async subjects(user:string):Promise<object> {return this.run(user,async c=>{
   const subjects=(await c.query(`SELECT s.id,s.slug,coalesce(s.context->>'display_title',s.title) AS title,s.kind FROM study.subjects s JOIN study.subject_heads h ON h.subject_id=s.id
    WHERE ($2::boolean OR NOT (s.context @> '{"test_fixture":true}'::jsonb)) AND EXISTS(
     SELECT 1 FROM study.resolve_adoptions(h.release_id) a JOIN study.editorial_publication_modes m ON m.revision_id=a.revision_id
-    WHERE m.mode IN('semantic','agent_semantic')${this.target.universityReviews?" OR (m.mode='university_review' AND study.university_release_is_reviewed(h.release_id))":""} OR ($1::boolean AND s.slug LIKE 'cgu-infra-dev-%' AND s.context @> '{"local_development_dataset":true}'::jsonb AND m.mode='local_review'))
+    WHERE m.mode IN('semantic','agent_semantic')${this.target.universityReviews?" OR (m.mode='university_review' AND study.university_release_is_reviewed(h.release_id))":""}${this.target.maintainerPreviews?" OR (m.mode='maintainer_preview' AND m.preview_release_id=h.release_id AND EXISTS(SELECT 1 FROM study.maintainer_preview_access WHERE release_id=h.release_id))":""} OR ($1::boolean AND s.slug LIKE 'cgu-infra-dev-%' AND s.context @> '{"local_development_dataset":true}'::jsonb AND m.mode='local_review'))
    ORDER BY title,s.id`,[this.allowDevelopment,this.allowSyntheticFixtures])).rows;
   return {subjects};
  });}
@@ -100,7 +100,9 @@ export class LearnerService {
   const nodes=(await c.query(`SELECT n.id,n.parent_id,n.title,n.position,n.topic_revision_id FROM study.curriculum_nodes n
    WHERE n.release_id=$1 ORDER BY n.position,n.title,n.id`,[s.release_id])).rows;
   const prerequisites=(await c.query('SELECT node_id,required_node_id,rationale FROM study.curriculum_prerequisites WHERE release_id=$1',[s.release_id])).rows;
-  return {subject:{id:s.id,title:s.title,slug:s.slug,kind:s.kind},release_id:s.release_id,optional_preparation:optionalPreparation(s.context,nodes),nodes:nodes.map(n=>{const questions=roster.filter(q=>q.kind==='question'&&q.assessed_topics.includes(n.topic_revision_id)).length;const theories=roster.filter(q=>q.kind==='theory'&&q.teaches_topics.includes(n.topic_revision_id)).length;return {...n,questions,theories,needs_more_questions:n.topic_revision_id!==null&&questions<20};}),prerequisites};
+  return {subject:{id:s.id,title:s.title,slug:s.slug,kind:s.kind},release_id:s.release_id,
+   ...(s.context.publication_status==='maintainer_preview'?{content_notice:s.context.preview_notice,validation_status:'pending'}:{}),
+   optional_preparation:optionalPreparation(s.context,nodes),nodes:nodes.map(n=>{const questions=roster.filter(q=>q.kind==='question'&&q.assessed_topics.includes(n.topic_revision_id)).length;const theories=roster.filter(q=>q.kind==='theory'&&q.teaches_topics.includes(n.topic_revision_id)).length;return {...n,questions,theories,needs_more_questions:n.topic_revision_id!==null&&questions<20};}),prerequisites};
  });}
  async download(user:string,subject:string,topic:string):Promise<object> {return this.run(user,async c=>{
   const s=await this.context(c,subject);requireCondition(uuid.safeParse(topic).success,'INVALID_REQUEST');
@@ -241,7 +243,7 @@ export class LearnerService {
   const r=(await c.query(`WITH vis AS(SELECT s.id FROM study.subjects s JOIN study.subject_heads h ON h.subject_id=s.id
     WHERE ($2::boolean OR NOT (s.context @> '{"test_fixture":true}'::jsonb)) AND EXISTS(
      SELECT 1 FROM study.resolve_adoptions(h.release_id) a JOIN study.editorial_publication_modes m ON m.revision_id=a.revision_id
-     WHERE m.mode IN('semantic','agent_semantic')${this.target.universityReviews?" OR (m.mode='university_review' AND study.university_release_is_reviewed(h.release_id))":""} OR ($1::boolean AND s.slug LIKE 'cgu-infra-dev-%' AND s.context @> '{"local_development_dataset":true}'::jsonb AND m.mode='local_review'))),
+     WHERE m.mode IN('semantic','agent_semantic')${this.target.universityReviews?" OR (m.mode='university_review' AND study.university_release_is_reviewed(h.release_id))":""}${this.target.maintainerPreviews?" OR (m.mode='maintainer_preview' AND m.preview_release_id=h.release_id AND EXISTS(SELECT 1 FROM study.maintainer_preview_access WHERE release_id=h.release_id))":""} OR ($1::boolean AND s.slug LIKE 'cgu-infra-dev-%' AND s.context @> '{"local_development_dataset":true}'::jsonb AND m.mode='local_review'))),
    att AS(SELECT a.session_id,a.correct,ss.question_count,
      (LEAST(a.accepted_at,GREATEST(a.client_answered_at,ss.created_at,a.accepted_at-interval '36 hours')) AT TIME ZONE 'America/Sao_Paulo')::date AS day
     FROM study.learner_attempts a JOIN study.learner_sessions ss ON ss.id=a.session_id WHERE a.user_id=$3 AND ss.user_id=$3 AND ss.subject_id IN(SELECT id FROM vis)),

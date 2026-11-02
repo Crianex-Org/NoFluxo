@@ -670,3 +670,10 @@ de fonte anterior à execução.
 As projeções leves conservam autorização por conta/matéria, visibilidade e lock transacional. A migration 0031 mantém SECURITY DEFINER, owner postgres, STABLE, search_path vazio e ACLs revogadas; não introduz cache de autorização. Provas locais exercitaram docs/hashes e recusas; a aplicação produtiva confirmou os mesmos atributos e estado. O smoke conferiu 1.020 questões sem spoilers, duas respostas com feedback exato e isolamento; duas contas sintéticas excluídas, zero linhas nas 16 referências verificadas.
 
 [Registro focado e recibos](../../nofluxo-dos-estudos/CALCULO1-CARREGAMENTO-20261020.md).
+
+
+## Revisão de primeiro acesso e prévia CGU — 2026-11-01
+
+`study_setup_v1` é personalização em user_metadata, nunca autorização. `updateUser` modifica somente essa chave e exige acknowledgement igual ao pedido, preservando nome e consentimentos; épocas de conta e geração de identidade recusam retorno tardio. Barreiras de perfil social/Apple e exclusão permanecem. A migration 0032 vincula a dispensa do mantenedor a um único snapshot CGU; recibos são estruturais, `semantic_status=not_run`. A role learner recebe somente SELECT na projeção de catálogo habilitada; não lê a aprovação nem escreve/valida/sela. A allowlist de 14 EXECUTEs permanece igual. Sem retenção global, credenciais novas ou revisão paga.
+
+Detalhes e limites: [primeiro acesso](../../nofluxo-dos-estudos/PRIMEIRO-ACESSO.md) e [prévia CGU](../../nofluxo-dos-estudos/CGU-PREVIA-PRODUCAO.md). Esta nota revisa apenas os caminhos desta entrega; não renova evidência de áreas alheias.

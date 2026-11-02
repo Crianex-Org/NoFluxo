@@ -703,3 +703,28 @@ Implementation evidence:
 
 
 Evidência produtiva posterior em 19/10/2026: a ponte da fonte `855a221cc19deaf76ecb5b73af2eb253da7c4549` foi implantada na imagem imutável `sha256:d9e8b3894a97c8a5278f570812b3a608f29c868627435405209514a8ddfde46d`, com bytes compilados conferidos nas duas plataformas e configuração fora da imagem preservada. A migration 0030 foi aplicada; prepare/dry-run com rollback e revisão operacional precederam a publicação da release `1bcb8345-4c45-5b65-8845-67f2f37d3e87`, seguida por repetição `already_published` e releitura. O smoke autenticado conferiu os 34 tópicos/1.020 questões públicas sem spoilers e 68 respostas (uma correta e uma errada por tópico), com explicações exatas, replay, seleção/ACK recuperados, histórico e isolamento entre contas. As duas contas sintéticas foram excluídas e a limpeza foi verificada. `verified-production` identifica a API e o conteúdo; renderização estática integral, ensaio com histórico em scratch e prova produtiva autenticada são camadas distintas. Não há nova jornada nativa produtiva ou publicação em loja. Recibos no [registro de execução](docs/nofluxo-dos-estudos/CALCULO1-RESOLUCOES-ETAPAS-PRODUCAO.md) e em `supabase/study-content/calculo1-step-solutions-20261019/production/live-acceptance/`.
+
+
+### DEC-STUDY-025 — Primeiro acesso por objetivo e percursos disponíveis
+
+Decision status: effective
+Implementation status: verified-local
+Evidence class: owner-confirmed
+Accepted by: pedido explícito do mantenedor para desenhar com Appllama o primeiro login, escolher Concursos ou Faculdade e selecionar os concursos/matérias disponíveis
+Accepted at: 2026-11-01
+Supersedes: none
+Amends: DEC-STUDY-015 (personalização inicial do agrupamento de percursos)
+
+Oferecer uma configuração inicial por conta depois do login/cadastro, preservando email/senha, Google e Apple. Perguntar Concursos ou Faculdade; em seguida, selecionar os percursos disponíveis no catálogo publicado. A intenção inclui abrir CGU para todas as contas. A persistência de preferências na conta, a edição posterior em Conta, a seleção múltipla, o retorno e a opção de escolher depois são escolhas de implementação. Personalização não cria direito de acesso nem comprova proficiência. Fonte, pesquisa, testes e limites em [PRIMEIRO-ACESSO.md](docs/nofluxo-dos-estudos/PRIMEIRO-ACESSO.md). Distribuir o novo binário pelas lojas é uma etapa distinta.
+
+### DEC-STUDY-026 — Publicar o CGU local como prévia com validação pendente
+
+Decision status: effective
+Implementation status: verified-local
+Evidence class: owner-confirmed
+Accepted by: confirmação do mantenedor “Its the local one, deploy it to prod”, seguida de “No need for the validation for now, publish it as is” após apresentação da pendência de validação
+Accepted at: 2026-11-01
+Supersedes: none
+Amends: DEC-STUDY-014 (exceção explícita apenas para esta prévia CGU)
+
+Publicar o snapshot local CGU Infraestrutura de TI como prévia aberta a todas as contas autenticadas, sem executar a campanha paga de revisão. A exceção cobre somente o sujeito `0794dbc3-08d1-54f7-9c0c-3bd18a56a519`, release `98c43134-66fc-5b0c-bcaf-d913dfea0201` e snapshot SHA-256 `55355b05600835b0615d78b04788802780611325899fe30f5362adf92aa5ea86`: 3.900 questões e 196 teorias. Não representa aprovação de gabaritos, validação semântica ou revisão humana. Preservar os textos e respostas do snapshot, manter `validation_status=pending` e mostrar a condição de prévia. Checagens estruturais, autenticação, isolamento e proteção de Cálculo 1 continuam necessárias. Não autoriza cobrança, revisão paga, liberação global de conteúdo de desenvolvimento, retenção global, merge ou publicação de binários nas lojas. Rehearsal, execução e recibos em [CGU-PREVIA-PRODUCAO.md](docs/nofluxo-dos-estudos/CGU-PREVIA-PRODUCAO.md).

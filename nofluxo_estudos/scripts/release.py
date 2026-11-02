@@ -418,7 +418,9 @@ def validate_archive(archive):
     )
     run(["codesign", "--verify", "--deep", "--strict", app], capture=True)
     signed = plistlib.loads(
-        run(["codesign", "-d", "--entitlements", "-", "--xml", app], capture=True).encode()
+        run(
+            ["codesign", "-d", "--entitlements", "-", "--xml", app], capture=True
+        ).encode()
     )
     require_apple_sign_in(signed)
     profile = plistlib.loads(
@@ -524,8 +526,18 @@ def main(argv=None):
         help="Upload artifact only; Play draft internal release",
     )
     parser.add_argument("--upload-only", type=Path)
+    parser.add_argument(
+        "--bundle-library-only",
+        action="store_true",
+        help="Android upload only: keep all release tracks unchanged",
+    )
     args = parser.parse_args(argv)
     values, store = configuration(), store_configuration()
+    require(
+        not args.bundle_library_only
+        or (args.platform == "android" and (args.upload_only or args.upload)),
+        "--bundle-library-only requires an Android upload",
+    )
     name, number = version(build_number=args.build_number)
     name = args.build_name or name
     require(re.fullmatch(r"\d+\.\d+\.\d+", name), "Build name must be X.Y.Z")
@@ -539,7 +551,12 @@ def main(argv=None):
         else:
             from play_upload import upload
 
-            upload(args.upload_only.resolve(), store, dry_run=args.dry_run)
+            upload(
+                args.upload_only.resolve(),
+                store,
+                dry_run=args.dry_run,
+                library_only=args.bundle_library_only,
+            )
         return 0
     command = [
         "flutter",
@@ -560,7 +577,11 @@ def main(argv=None):
                 "origins": ORIGINS,
                 "command": command,
                 "upload": args.upload,
-                "play_release_status": "draft",
+                "play_release_status": (
+                    ("bundle_library_only" if args.bundle_library_only else "draft")
+                    if args.platform == "android"
+                    else None
+                ),
             }
         )
     )
@@ -632,7 +653,7 @@ def main(argv=None):
         else:
             from play_upload import upload
 
-            upload(destination, store)
+            upload(destination, store, library_only=args.bundle_library_only)
     return 0
 
 

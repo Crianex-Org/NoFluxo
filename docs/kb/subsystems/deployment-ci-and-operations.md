@@ -690,3 +690,10 @@ de fonte anterior à execução.
 Fonte `f01c415054b56a1d51febaa108b3c50c62df6534`, imagem `sha256:1612fd5d4cbb2986bdffb50378f8921ad0985ec34f468b478c45fed1d0ce9434`: 90 arquivos compilados exatos em ambas as plataformas; só learner.js difere da imagem anterior. Rollout confirmou réplica atualizada/pronta, health e configuração fora da imagem preservados. Migration 0031 aplicada em 2.304 ms. Três pares HTTP concorrentes por etapa, mesma conta, mediana 6.947,738→2.085,242 ms; redução 69,99%, incluindo primeiro par posterior 4.100,055 ms. É amostra pequena sem SLA/capacidade. Smoke funcional e limpeza passaram; sondagem JIT não causou mudança de configuração.
 
 [Registro focado e recibos](../../nofluxo-dos-estudos/CALCULO1-CARREGAMENTO-20261020.md).
+
+
+## Revisão de primeiro acesso e prévia CGU — 2026-11-01
+
+Trabalho isolado em `codex/estudos-first-login`, base `c05b0ea20`, repo ativo `Crianex-Org/NoFluxo`. Commit `ca682a27a` recupera fonte móvel distribuída 1.0.2 antes do novo onboarding; não reconcilia automaticamente todo o backend social com main. Prévia CGU tem aplicação aditiva de 0032, staging/lotes, selo igual ao ensaio e rollback por desabilitação, preservando progresso. Nenhum novo EXECUTE learner, portanto a migração é compatível com a imagem anterior. Deploy previsto somente do Studies API, após PR/checks, sem merge; nenhuma mudança do frontend, backend geral, lojas ou retenção global. Antes produtivo: 29 migrations com hashes iguais, Cálculo 1/head/hash congelados no recibo.
+
+Detalhes e limites: [primeiro acesso](../../nofluxo-dos-estudos/PRIMEIRO-ACESSO.md) e [prévia CGU](../../nofluxo-dos-estudos/CGU-PREVIA-PRODUCAO.md). Esta nota revisa apenas os caminhos desta entrega; não renova evidência de áreas alheias.

@@ -539,3 +539,10 @@ de fonte anterior à execução.
 `LearnerService.roster` separa `full`, `evidence` e `outline`: árvore sem payload/hash de evidência; progresso com o mesmo hash, sem payload. Outros consumidores conservam o modo completo. Os contratos públicos/visibilidade/locks permanecem iguais. Passaram 846 testes backend/177 ignorados, nove focados, TypeScript e ESLint sem erros (35 avisos nos arquivos tocados). As quatro respostas `tree`/`progress`/`reviews`/`history` foram integralmente iguais com serviço antigo/novo sobre histórico não vazio em PostgreSQL 15. Fonte f01 implantada; par HTTP concorrente mediano 6.947,738→2.085,242 ms em três amostras. O smoke verificou 1.020 questões/34 tópicos, duas respostas exatas, replay/recuperação/isolamento e histórico limit=1 em três páginas (dois itens e vazio terminal); duas contas sintéticas limpas.
 
 [Registro focado e recibos](../../nofluxo-dos-estudos/CALCULO1-CARREGAMENTO-20261020.md).
+
+
+## Revisão de primeiro acesso e prévia CGU — 2026-11-01
+
+A API de Estudos detecta a projeção opcional `maintainer_preview_access` no boot. Learner (catálogo, roster e atividade) e comentários aceitam `maintainer_preview` somente quando vinculado ao release habilitado da projeção. `local_review` continua inelegível em produção. A árvore informa aviso e validação pendente; usuário/JWT e RLS continuam obrigatórios. Baseline dos quatro módulos alterados foi confrontado byte a byte com a imagem produtiva, antes do overlay. Suíte backend completa: 1.798 aprovados/193 skips; ensaio real HTTP+RLS em PG15 passou 19 checks, incluindo prática, resposta e isolamento.
+
+Detalhes e limites: [primeiro acesso](../../nofluxo-dos-estudos/PRIMEIRO-ACESSO.md) e [prévia CGU](../../nofluxo-dos-estudos/CGU-PREVIA-PRODUCAO.md). Esta nota revisa apenas os caminhos desta entrega; não renova evidência de áreas alheias.

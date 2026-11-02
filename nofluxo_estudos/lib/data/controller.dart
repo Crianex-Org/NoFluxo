@@ -5,6 +5,7 @@ import 'auth.dart';
 import 'rewards.dart';
 import 'api.dart';
 import 'store.dart';
+import 'study_setup.dart';
 
 class StudyController extends ChangeNotifier {
   StudyController(
@@ -36,6 +37,36 @@ class StudyController extends ChangeNotifier {
   String? metricsError;
   String currentSection = 'subjects';
   StudyPrefs prefs = const StudyPrefs();
+  bool _savingSetup = false;
+  bool _finishingInitialSetup = false;
+  int _prefsRevision = 0;
+  bool get needsStudySetup =>
+      owner != null &&
+      auth.supportsStudySetup &&
+      (auth.studySetup == null || _finishingInitialSetup);
+
+  Future<void> completeStudySetup(StudySetup value) async {
+    final account = owner, e = epoch;
+    if (account == null) throw AccountChanged();
+    if (_savingSetup) throw StateError('Setup already saving');
+    final requiredAtStart = needsStudySetup;
+    var succeeded = false;
+    _savingSetup = true;
+    _finishingInitialSetup = requiredAtStart;
+    _notify();
+    try {
+      await auth.saveStudySetup(value);
+      if (e != epoch || owner != account) throw AccountChanged();
+      await updatePrefs((p) => p.copyWith(courseGroup: value.group));
+      succeeded = true;
+    } finally {
+      if (e == epoch && owner == account) {
+        _savingSetup = false;
+        _finishingInitialSetup = requiredAtStart && !succeeded;
+        _notify();
+      }
+    }
+  }
 
   /// Bumped when the server accepts XP-bearing events, so reward surfaces
   /// kept alive in other tabs refetch instead of showing stale numbers.
@@ -49,6 +80,9 @@ class StudyController extends ChangeNotifier {
       syncError = null;
       metricsError = null;
       prefs = const StudyPrefs();
+      _savingSetup = false;
+      _finishingInitialSetup = false;
+      _prefsRevision++;
       unawaited(_loadPrefs());
     }
     _notify();
@@ -468,13 +502,23 @@ class StudyController extends ChangeNotifier {
     final account = owner;
     if (account == null) return;
     final e = epoch;
+    final revision = _prefsRevision;
     StudyPrefs value;
     try {
-      value = StudyPrefs.fromJson(await store.prefs(account));
+      final saved = await store.prefs(account);
+      value = StudyPrefs.fromJson(saved);
+      if (saved == null && auth.studySetup != null) {
+        value = value.copyWith(courseGroup: auth.studySetup!.group);
+      }
     } catch (_) {
       value = const StudyPrefs();
     }
-    if (e != epoch || owner != account || _disposed) return;
+    if (e != epoch ||
+        owner != account ||
+        _disposed ||
+        revision != _prefsRevision) {
+      return;
+    }
     prefs = value;
     _notify();
   }
@@ -484,6 +528,7 @@ class StudyController extends ChangeNotifier {
     final account = owner;
     if (account == null) return;
     final e = epoch;
+    _prefsRevision++;
     prefs = change(prefs);
     _notify();
     try {

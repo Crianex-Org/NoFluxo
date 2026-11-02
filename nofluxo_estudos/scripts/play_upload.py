@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""NoFluxo AAB upload to an INTERNAL DRAFT only. Never publishes a release."""
+"""NoFluxo AAB upload to the bundle library or an internal draft; no production track writes."""
 from __future__ import annotations
 
 import argparse
@@ -78,7 +78,9 @@ def draft_track(track, version_code, name, existing):
     }
 
 
-def upload(aab, store, dry_run=False, *, call=request, get_token=token):
+def upload(
+    aab, store, dry_run=False, *, library_only=False, call=request, get_token=token
+):
     identity = validate_aab(aab, store)
     key = Path(store["GOOGLE_PLAY_SERVICE_ACCOUNT_JSON"]).expanduser()
     require(
@@ -91,13 +93,20 @@ def upload(aab, store, dry_run=False, *, call=request, get_token=token):
                 {
                     **identity,
                     "package": PACKAGE,
-                    "track": "internal",
-                    "status": "draft",
+                    "track": None if library_only else "internal",
+                    "status": "bundle_library_only" if library_only else "draft",
                     "network_calls": 0,
                 }
             )
         )
         return
+    receipt_path = aab.with_suffix(aab.suffix + ".upload.json")
+    prior = json.loads(receipt_path.read_text()) if receipt_path.exists() else {}
+    require(
+        prior.get("status")
+        not in {"commit_started", "commit_outcome_requires_console_check"},
+        "Prior commit outcome is uncertain; inspect Play before retrying",
+    )
     access_token = get_token(key)
     base = f"{API}/androidpublisher/v3/applications/{PACKAGE}"
     code, edit = call("POST", base + "/edits", access_token, {})
@@ -111,23 +120,45 @@ def upload(aab, store, dry_run=False, *, call=request, get_token=token):
     receipt = {
         **identity,
         "package": PACKAGE,
-        "track": "internal",
+        "track": None if library_only else "internal",
         "status": "started",
         "edit_id": edit_id,
     }
-    receipt_path = aab.with_suffix(aab.suffix + ".upload.json")
     save_receipt(receipt_path, receipt)
     try:
-        code, state = call(
-            "GET", base + f"/edits/{edit_id}/tracks/internal", access_token
-        )
-        require(code == 200, f"Play tracks.get HTTP {code}")
-        payload = draft_track(
-            "internal",
-            identity["version_code"],
-            f"NoFluxo build {identity['version_code']}",
-            state.get("releases", []),
-        )
+        if library_only:
+            code, state = call("GET", base + f"/edits/{edit_id}/bundles", access_token)
+            require(code == 200, f"Play bundles.list HTTP {code}")
+            existing = next(
+                (
+                    b
+                    for b in state.get("bundles", [])
+                    if int(b["versionCode"]) == identity["version_code"]
+                ),
+                None,
+            )
+            if existing:
+                require(
+                    existing.get("sha256", "").lower() == identity["artifact_sha256"],
+                    "Existing Play bundle digest differs; refusing reuse",
+                )
+                receipt["status"] = "already_uploaded_bundle_library"
+                save_receipt(receipt_path, receipt)
+                print(
+                    f"Build {identity['version_code']} already exists with the same digest; tracks unchanged."
+                )
+                return
+        else:
+            code, state = call(
+                "GET", base + f"/edits/{edit_id}/tracks/internal", access_token
+            )
+            require(code == 200, f"Play tracks.get HTTP {code}")
+            payload = draft_track(
+                "internal",
+                identity["version_code"],
+                f"NoFluxo build {identity['version_code']}",
+                state.get("releases", []),
+            )
         url = f"{API}/upload/androidpublisher/v3/applications/{PACKAGE}/edits/{edit_id}/bundles?uploadType=media"
         code, bundle = call(
             "POST", url, access_token, aab.read_bytes(), "application/octet-stream"
@@ -145,10 +176,11 @@ def upload(aab, store, dry_run=False, *, call=request, get_token=token):
                 bundle["sha256"].lower() == identity["artifact_sha256"],
                 "Play artifact digest differs",
             )
-        code, _ = call(
-            "PUT", base + f"/edits/{edit_id}/tracks/internal", access_token, payload
-        )
-        require(code == 200, f"Play tracks.update HTTP {code}")
+        if not library_only:
+            code, _ = call(
+                "PUT", base + f"/edits/{edit_id}/tracks/internal", access_token, payload
+            )
+            require(code == 200, f"Play tracks.update HTTP {code}")
         code, _ = call("POST", base + f"/edits/{edit_id}:validate", access_token)
         require(code == 200, f"Play edits.validate HTTP {code}")
         receipt["status"] = "commit_started"
@@ -156,7 +188,8 @@ def upload(aab, store, dry_run=False, *, call=request, get_token=token):
         committing = True
         code, _ = call(
             "POST",
-            base + f"/edits/{edit_id}:commit?changesNotSentForReview=true",
+            base
+            + f"/edits/{edit_id}:commit?changesInReviewBehavior=ERROR_IF_IN_REVIEW",
             access_token,
         )
         require(
@@ -164,10 +197,14 @@ def upload(aab, store, dry_run=False, *, call=request, get_token=token):
             f"Play edits.commit HTTP {code}; inspect Console before retrying",
         )
         committed = True
-        receipt["status"] = "committed_internal_draft"
+        receipt["status"] = (
+            "committed_bundle_library" if library_only else "committed_internal_draft"
+        )
         save_receipt(receipt_path, receipt)
         print(
-            f"Uploaded build {identity['version_code']} as an internal DRAFT. Not sent for review or released."
+            f"Uploaded build {identity['version_code']} to the bundle library; tracks unchanged."
+            if library_only
+            else f"Uploaded build {identity['version_code']} as an internal DRAFT. Not sent for review or released."
         )
     finally:
         if not committed and not committing:
@@ -186,8 +223,18 @@ def main():
         action="store_true",
         help="Local artifact validation only; zero network calls",
     )
+    parser.add_argument(
+        "--bundle-library-only",
+        action="store_true",
+        help="Upload the bundle without changing any release track",
+    )
     args = parser.parse_args()
-    upload(args.aab.resolve(), store_configuration(), args.dry_run)
+    upload(
+        args.aab.resolve(),
+        store_configuration(),
+        args.dry_run,
+        library_only=args.bundle_library_only,
+    )
 
 
 if __name__ == "__main__":

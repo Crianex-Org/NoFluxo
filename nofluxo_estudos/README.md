@@ -246,3 +246,8 @@ OAUTH_EVIDENCE_DIR=/private/tmp/nofluxo-social-evidence flutter drive --no-pub \
 ```
 
 Não usar esse target como app normal nem como binário de loja. O fixture valida interface/cancelamento/navegação, não autenticação real com Google/Apple. Builds normais continuam usando `lib/main.dart` pelos scripts existentes.
+
+
+## Primeiro acesso por objetivo
+
+Contas sem `user_metadata.study_setup_v1` escolhem Concursos ou Faculdade e os percursos retornados pela API publicada. A configuração acompanha a conta entre aparelhos e pode ser editada em Conta → Meu caminho de estudo. Escolher depois e sair continuam disponíveis; falha de rede não fabrica conclusão. Os escolhidos aparecem primeiro, preservando acesso ao restante do catálogo. Consulte [primeiro acesso](../docs/nofluxo-dos-estudos/PRIMEIRO-ACESSO.md) para pesquisa Appllama, contratos, testes e imagens. A [prévia CGU](../docs/nofluxo-dos-estudos/CGU-PREVIA-PRODUCAO.md) tem validação pendente por autorização explícita; não equivale aos modos de conteúdo revisado. Esta fonte ainda precisa de uma nova versão nas lojas para distribuir o onboarding.

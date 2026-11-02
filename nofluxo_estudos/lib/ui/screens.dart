@@ -345,7 +345,19 @@ class _SubjectsScreenState extends State<SubjectsScreen> {
     builder: (data) => ListenableBuilder(
       listenable: widget.c,
       builder: (context, _) {
-        final subjects = (data['subjects'] as List).cast<Json>();
+        final subjects = [...(data['subjects'] as List).cast<Json>()];
+        final selected =
+            widget.c.auth.studySetup?.subjectIds ?? const <String>{};
+        // Keep the entire published catalog discoverable, with chosen subjects
+        // first. This preference never grants or removes content access.
+        subjects.sort((a, b) {
+          final priority = (selected.contains(a['id']) ? 0 : 1).compareTo(
+            selected.contains(b['id']) ? 0 : 1,
+          );
+          return priority != 0
+              ? priority
+              : (a['title'] as String).compareTo(b['title'] as String);
+        });
         final prefs = widget.c.prefs;
         final gamified = prefs.gamification ? activity : null;
         final group = prefs.courseGroup;
@@ -873,6 +885,11 @@ class _TreeScreenState extends State<TreeScreen> {
         compact: true,
         children: [
           StudyIntro(title: current?['title'] ?? data['subject']['title']),
+          if (data['content_notice'] is String)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 16),
+              child: Notice(data['content_notice'] as String),
+            ),
           if (showPreparation)
             PreparationCard(
               preparation: preparation,
@@ -2437,6 +2454,17 @@ class _AccountScreenState extends State<AccountScreen> {
       children: [
         ProfileHero(email: widget.c.auth.email, activity: a),
         const SectionLabel('Estudo'),
+        if (widget.c.auth.supportsStudySetup)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 16),
+            child: ListTile(
+              contentPadding: EdgeInsets.zero,
+              title: const Text('Meu caminho de estudo'),
+              subtitle: const Text('Alterar objetivo, concursos e matérias'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => context.push('/study-preferences'),
+            ),
+          ),
         StudyPanel(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,

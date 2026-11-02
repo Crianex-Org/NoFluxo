@@ -85,6 +85,19 @@ void main() {
         );
         await tap('login-submit');
       }
+      // This opt-in fixture may predate account-bound personalization. Never
+      // skip it implicitly: select the real published Cálculo catalog entry.
+      for (var i = 0; i < 120 &&
+          find.text('Seus percursos').evaluate().isEmpty &&
+          find.byKey(const Key('goal-university')).evaluate().isEmpty; i++) {
+        await tester.pump(const Duration(milliseconds: 250));
+      }
+      if (find.byKey(const Key('goal-university')).evaluate().isNotEmpty) {
+        await tap('goal-university');
+        await tap('setup-continue');
+        await tap('subject-44815c19-4568-5fee-93fb-29c85b9129d7');
+        await tap('setup-continue');
+      }
       await wait(find.text('Seus percursos'));
       expect(find.byKey(const Key('register-email')), findsNothing);
       final subjects = await c.get('subjects');

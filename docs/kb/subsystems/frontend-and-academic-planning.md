@@ -727,3 +727,10 @@ de fonte anterior à execução.
 O app consulta árvore e progresso em paralelo para a mesma conta. A correção é interna ao backend/SQL, sem alteração de telas/Dart. O mesmo par HTTP, com lock por usuário conservado, passou de mediana 6.947,738 para 2.085,242 ms (69,99% menor), três amostras por etapa; o primeiro par posterior 4.100,055 ms está incluído. Árvore/progresso públicos foram iguais antes/depois. São observações HTTP, sem nova jornada nativa, percentil ou prova de capacidade.
 
 [Registro focado e recibos](../../nofluxo-dos-estudos/CALCULO1-CARREGAMENTO-20261020.md).
+
+
+## Revisão de primeiro acesso e prévia CGU — 2026-11-01
+
+Onboarding Flutter em `StudySetupScreen`, guard após disponibilidade real do perfil, duas perguntas Concursos/Faculdade e multisseleção do catálogo autorizado. Preferência portável em metadados da conta, edição em Conta, escolhidos primeiro e catálogo restante explorável. Pesquisa Appllama 26 imagens/2 vídeos; 364 testes Flutter aprovados, quatro skips, analyzer limpo e jornadas nativas iOS/Android aprovadas. O novo binário ainda não foi distribuído. A árvore mostra `content_notice` quando a API identifica prévia CGU.
+
+Detalhes e limites: [primeiro acesso](../../nofluxo-dos-estudos/PRIMEIRO-ACESSO.md) e [prévia CGU](../../nofluxo-dos-estudos/CGU-PREVIA-PRODUCAO.md). Esta nota revisa apenas os caminhos desta entrega; não renova evidência de áreas alheias.

@@ -21,6 +21,7 @@ import 'ui/theme.dart';
 import 'ui/reader.dart';
 import 'ui/rewards_ui.dart';
 import 'ui/stats_ui.dart';
+import 'ui/study_setup.dart';
 
 class AppConfig {
   const AppConfig(this.supabaseUrl, this.anonKey, this.apiUrl);
@@ -155,16 +156,21 @@ class StudyApp extends StatefulWidget {
 class _StudyAppState extends State<StudyApp> with WidgetsBindingObserver {
   late GoRouter router;
   int epoch = 0;
+  bool needsSetup = false;
+  final routingRefresh = ValueNotifier(0);
   @override
   void initState() {
     super.initState();
     epoch = widget.controller.epoch;
+    needsSetup = widget.controller.needsStudySetup;
     router = buildRouter();
     widget.controller.addListener(changed);
     WidgetsBinding.instance.addObserver(this);
   }
 
   void changed() {
+    final gateChanged = needsSetup != widget.controller.needsStudySetup;
+    needsSetup = widget.controller.needsStudySetup;
     if (epoch != widget.controller.epoch) {
       epoch = widget.controller.epoch;
       final old = router;
@@ -172,6 +178,10 @@ class _StudyAppState extends State<StudyApp> with WidgetsBindingObserver {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         old.dispose();
       });
+    } else if (gateChanged) {
+      // Sync/XP/preferences notifications must not refresh the router while
+      // an imperative detail route is being popped.
+      routingRefresh.value++;
     }
   }
 
@@ -180,6 +190,7 @@ class _StudyAppState extends State<StudyApp> with WidgetsBindingObserver {
     final root = GlobalKey<NavigatorState>();
     return GoRouter(
       navigatorKey: root,
+      refreshListenable: routingRefresh,
       initialLocation: c.auth.deletionProtocol != null
           ? '/deletion-status'
           : c.owner == null
@@ -195,10 +206,28 @@ class _StudyAppState extends State<StudyApp> with WidgetsBindingObserver {
               ? null
               : '/login';
         }
-        if (state.matchedLocation.startsWith('/login')) return '/study';
+        final location = state.matchedLocation;
+        // Auth/profile readiness remains owned by AuthGateway. Personalization
+        // cannot bypass it, and finishing setup replaces this one-way entry.
+        if (c.needsStudySetup &&
+            location != '/study-setup' &&
+            location != '/account/delete' &&
+            location != '/deletion-status') {
+          return '/study-setup';
+        }
+        if (!c.needsStudySetup && location == '/study-setup') return '/study';
+        if (location.startsWith('/login')) return '/study';
         return null;
       },
       routes: [
+        GoRoute(
+          path: '/study-setup',
+          builder: (context, state) => StudySetupScreen(c: c),
+        ),
+        GoRoute(
+          path: '/study-preferences',
+          builder: (context, state) => StudySetupScreen(c: c, editing: true),
+        ),
         GoRoute(
           path: '/deletion-status',
           builder: (context, state) => DeletionStatusScreen(c: c),
@@ -347,6 +376,7 @@ class _StudyAppState extends State<StudyApp> with WidgetsBindingObserver {
     WidgetsBinding.instance.removeObserver(this);
     widget.controller.removeListener(changed);
     router.dispose();
+    routingRefresh.dispose();
     super.dispose();
   }
 

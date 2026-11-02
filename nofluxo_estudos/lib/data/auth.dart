@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'social_identity.dart';
+import 'study_setup.dart';
 
 enum RegistrationResult { signedIn, confirmationRequired }
 
@@ -12,6 +13,10 @@ abstract class AuthGateway extends ChangeNotifier {
   String? get account;
   String? get token;
   String? get email;
+  bool get supportsStudySetup => false;
+  StudySetup? get studySetup => null;
+  Future<void> saveStudySetup(StudySetup value) =>
+      throw UnsupportedError('Study setup unavailable');
   Future<void> login(String email, String password);
   Future<RegistrationResult> register(String email, String password) =>
       throw UnsupportedError('Registration unavailable');
@@ -155,6 +160,7 @@ class SupabaseAuthGateway extends AuthGateway {
       },
     );
     final user = client.auth.currentUser;
+    _observedAuthOwner = user?.id;
     _pendingProvider = {'google', 'apple'}.contains(pendingProvider)
         ? pendingProvider
         : (pendingGoogle ? 'google' : null);
@@ -192,6 +198,8 @@ class SupabaseAuthGateway extends AuthGateway {
   }
 
   String? _readySocialUser;
+  String? _observedAuthOwner;
+  int _identityGeneration = 0;
   String? _deletionProtocol;
   String? _deletionAccount;
   @override
@@ -260,6 +268,11 @@ class SupabaseAuthGateway extends AuthGateway {
   }
 
   void _onAuthState(AuthState state) {
+    if (_observedAuthOwner != state.session?.user.id ||
+        state.event == AuthChangeEvent.signedOut) {
+      _observedAuthOwner = state.session?.user.id;
+      _identityGeneration++;
+    }
     if (_registering) return;
     final user = state.session?.user;
     if (user != null &&
@@ -405,6 +418,40 @@ class SupabaseAuthGateway extends AuthGateway {
       account == null ? null : client.auth.currentSession?.accessToken;
   @override
   String? get email => client.auth.currentUser?.email;
+  @override
+  bool get supportsStudySetup => true;
+  @override
+  StudySetup? get studySetup => account == null
+      ? null
+      : StudySetup.tryParse(
+          client.auth.currentUser?.userMetadata?[StudySetup.metadataKey],
+        );
+  @override
+  Future<void> saveStudySetup(StudySetup value) async {
+    final expected = account;
+    final generation = _identityGeneration;
+    if (expected == null) throw const AuthException('Account required');
+    // Supabase merges this metadata key; name, provider and consent survive.
+    final response = await client.auth.updateUser(
+      UserAttributes(data: {StudySetup.metadataKey: value.toJson()}),
+    );
+    if (account != expected ||
+        response.user?.id != expected ||
+        generation != _identityGeneration) {
+      throw const AuthException('Account changed');
+    }
+    final saved = StudySetup.tryParse(
+      response.user?.userMetadata?[StudySetup.metadataKey],
+    );
+    if (saved == null ||
+        saved.group != value.group ||
+        saved.subjectIds.length != value.subjectIds.length ||
+        !saved.subjectIds.containsAll(value.subjectIds)) {
+      throw const AuthException('Study setup not saved');
+    }
+    _notify();
+  }
+
   @override
   Future<void> login(String email, String password) async {
     if (socialBusy) throw const AuthException('Sign-in already in progress');

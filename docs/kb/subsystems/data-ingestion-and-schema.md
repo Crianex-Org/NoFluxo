@@ -712,3 +712,10 @@ de fonte anterior à execução.
 A migration 0031 agrupa revisões/alinhamentos/fontes antes de chamar o mesmo construtor canônico e obter o mesmo hash de release. Não altera conteúdo, selos ou wrapper de elegibilidade. O ensaio real passou 17 checks TAP/16 subtestes e preservou docs/hashes das três releases, além de recusas; mediana local 1.114,55→385,94 ms (65,37% menor), distinta da medição HTTP. Builder 49 e cadeia vazia/apply/replay passaram. A aplicação produtiva durou 2.304 ms, preservando os 28 hashes de ledger anteriores, três hashes/gates, atributos/ACLs, dez fingerprints de aprendizado e cabeça do curso. O bundle corrente é `study_chain_a7898b7ff999.psql`.
 
 [Registro focado e recibos](../../nofluxo-dos-estudos/CALCULO1-CARREGAMENTO-20261020.md).
+
+
+## Revisão de primeiro acesso e prévia CGU — 2026-11-01
+
+DEC-STUDY-026 dispensa a campanha semântica/humana apenas para o snapshot CGU de 4.096 itens identificado no runbook da prévia. Exportação local READ ONLY congela fonte/hashes. Migration 0032 adiciona autorização restrita, recibos estruturais not_run, selo imutável, proteção das adoções e projeção para learner. Importador recusa sobrescrita de dependência divergente, confere payload/contratos e publica em lotes de 32, deixando o curso invisível até o selo final. PG17 (dois ensaios) e PG15.8 produziram o mesmo selo; maior transação do ensaio PG15 ~3,1s. Nenhum gabarito foi revalidado semanticamente. Estado produtivo depende do recibo final.
+
+Detalhes e limites: [primeiro acesso](../../nofluxo-dos-estudos/PRIMEIRO-ACESSO.md) e [prévia CGU](../../nofluxo-dos-estudos/CGU-PREVIA-PRODUCAO.md). Esta nota revisa apenas os caminhos desta entrega; não renova evidência de áreas alheias.
