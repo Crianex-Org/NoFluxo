@@ -691,3 +691,5 @@ A nova memória de estudo é delimitada pela época/geração da conta, não inc
 A correção visual dos leitores conserva sanitização, CSP sem rede e MathJax local. Sinais `resize` não concluem readiness antes do sinal `ready`, não repetem ACK de leitura e só afetam a geração atual. Não há nova superfície de autorização, credencial, dados ou publicação.
 
 [Revisão delimitada e evidência](../_provenance/READER_SURFACES_20261102.md).
+
+Pós-voo da prévia CGU, 02/11/2026: publicação e rollout verificados após CI, com o mesmo selo do snapshot. Catálogo autenticado retorna CGU (validação pendente) e Cálculo 1; o curso anterior, sua taxonomia e os dados de estudo foram preservados. Namespace separado para as taxonomias locais evita sobrescrever dependências publicadas. Somente o Studies API recebeu nova imagem; UI de primeiro acesso ainda é fonte local e não houve submissão de loja ou merge. [Recibo delimitado](../../nofluxo-dos-estudos/evidence/cgu-production-20261102.json).

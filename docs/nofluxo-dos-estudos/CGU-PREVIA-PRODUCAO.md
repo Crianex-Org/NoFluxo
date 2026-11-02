@@ -45,6 +45,14 @@ scratch loopback, exige confirmação de produção, o projeto
 existentes precisam coincidir em todos os campos importados. Não existe UPDATE
 de payload ou sobrescrita de conflito.
 
+As taxonomias do snapshot recebem IDs UUID v5 e números de revisão estáveis
+no namespace desta prévia. Isso separa a taxonomia local expandida da
+“Universidade — Matemática” já publicada em Cálculo, que reutilizava um ID
+local com metadados distintos. Títulos, hierarquia e classificações são
+preservados; enunciados, gabaritos, revisões de tópico, contratos e o selo
+de conteúdo continuam iguais. Colisões restantes são recusadas, sem UPDATE
+de dependências existentes.
+
 O staging de rascunhos e as publicações/adoções são feitos em lotes de 32. O curso
 permanece oculto até a transação final de modos e selo. Falha intermediária pode
 ser retomada sem duplicar itens ou alterar um curso existente; replay após selo
@@ -96,7 +104,8 @@ backend/node_modules/.bin/tsx scripts/studies/import_cgu_preview.ts \
 ```
 
 O rollout deve atualizar somente `nofluxo-studies-api`, preservando a imagem base
-e alterando os quatro módulos compilados da entrega. O baseline desses módulos
+e alterando os quatro módulos compilados da entrega, além dos dois pacotes
+transitivos corrigidos no lockfile (`@hono/node-server` e `follow-redirects`). O baseline desses módulos
 conferiu byte a byte com o runtime antes do overlay. A detecção da projeção ocorre
 no boot; as instâncias anteriores continuam servindo Cálculo 1 durante o import.
 Confirmar rollout, health do commit, catálogo autenticado, árvore/aviso CGU e hash
@@ -109,7 +118,30 @@ o schema porque a allowlist de EXECUTE do learner não mudou.
 
 ## Estado da execução
 
-Os ensaios e o preflight estão concluídos. A publicação produtiva ainda deve ser
-registrada pelo recibo do import, rollout e verificação independente. A nova
-jornada de primeiro acesso também é código local; precisa de nova versão nas
-lojas para chegar aos aparelhos. Nenhum binário foi submetido nesta entrega.
+Publicação produtiva confirmada em 2026-11-02T04:17:47.216Z, fonte `8a239f76917946b7132971e4c2e7d4051047adc7`, após os checks do PR #383
+passarem. Migration 0032 e os 4.096 itens foram importados com o mesmo selo dos
+ensaios. O catálogo autenticado retorna Cálculo 1 e **CGU · Infraestrutura de TI —
+Prévia**; a árvore CGU retorna o aviso e `validation_status=pending`.
+
+O rollout alterou somente a imagem do Studies API, com guard de resourceVersion,
+dry-run de servidor e conferência dos arquivos do runtime. Head/hash de Cálculo
+1 e metadados/nós da taxonomia anterior foram preservados. As contagens passaram
+de 17 sessões/17 tentativas/7 leituras para 18/18/7: outra conta produtiva criou
+uma prática de Cálculo 1 e uma tentativa durante a janela; o importador não
+escreve em dados de aprendizado. O primeiro import havia recusado a colisão da taxonomia e
+revertido sua transação; o namespace separado passou pelo novo ensaio e CI antes
+da retomada. Nenhuma revisão semântica foi executada.
+
+[Recibo sanitizado de produção](evidence/cgu-production-20261102.json).
+Recibos privados e snapshot permanecem na pasta ignorada `.deploy/cgu-preview-20261101`.
+A nova jornada de primeiro acesso ainda precisa de um novo binário nas lojas.
+Nenhum binário foi submetido nesta entrega; o PR permanece aberto e sem merge.
+
+CI: Unicode fixado em Python 3.12; ausência de container confirmada por inventário
+Docker exato; duas dependências transitivas corrigidas. O backend teve 1.798 testes
+aprovados/193 skips existentes e audit de produção sem vulnerabilidades. Os erros
+legados da KB continuam explícitos e o snapshot global não foi regravado.
+
+Pós-revisão do CI: a main introduziu `testes-acompanham-codigo` durante a entrega. Dois testes Jest foram ampliados com nove regressões novas, executando o SQL real de catálogo/roster/comunidade em PostgreSQL WASM para prévias habilitadas, desabilitadas, não seladas, fora de release e fallback sem a projeção; também cobrem a detecção estrita do capability e o health. As duas suítes passaram 48 testes e o novo guard passou. Somente testes/documentação mudaram depois do deploy.
+
+A sincronização dos cinco arquivos de política/metadados da main revelou uma lista de gatilhos Dependabot desatualizada. A lista agora inclui o novo workflow de testes e preserva os controles existentes de autor/commit/checks. O teste de workflows e as duas suítes de prévia passaram: 64 testes em três suítes. Nenhum módulo de produção foi alterado após o commit implantado.

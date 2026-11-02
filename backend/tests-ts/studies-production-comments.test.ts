@@ -3,7 +3,7 @@ import type {Server} from 'node:http';
 
 import {Pool} from 'pg';
 import {createProductionStudyApp,resolveCommentsMode} from '../src/studies-production-http';
-import {PRODUCTION_STUDY_TARGET,PRODUCTION_EXECUTABLE_FUNCTIONS,PRODUCTION_COMMENT_FUNCTIONS,PRODUCTION_PROJECT,PRODUCTION_DATABASE_ROLE,COMMENT_OBJECTS_SQL,commentObjectsPresent} from '../src/services/studies/production';
+import {PRODUCTION_STUDY_TARGET,PRODUCTION_EXECUTABLE_FUNCTIONS,PRODUCTION_COMMENT_FUNCTIONS,PRODUCTION_PROJECT,PRODUCTION_DATABASE_ROLE,COMMENT_OBJECTS_SQL,commentObjectsPresent,previewObjectsPresent} from '../src/services/studies/production';
 import {StudyCommunity,COMMUNITY_TERMS_VERSION} from '../src/services/studies/community';
 import {StudyRuntimeTarget} from '../src/services/studies/runtime-target';
 
@@ -40,6 +40,17 @@ describe('production EXECUTE allowlist (v2.1 N1)',()=>{
  });
 });
 
+describe('preview capability detection before mounting the production learner',()=>{
+ test.each([true,false,undefined,'true'])('only a verified SQL boolean enables the capability: %s',async present=>{
+  const pool={query:async()=>({rows:[{present}]})} as unknown as Pool;
+  expect(await previewObjectsPresent(pool)).toBe(present===true);
+ });
+ test('an unavailable database fails startup instead of assuming preview access',async()=>{
+  const pool={query:async()=>{throw new Error('fixture database unavailable');}} as unknown as Pool;
+  await expect(previewObjectsPresent(pool)).rejects.toThrow('fixture database unavailable');
+ });
+});
+
 describe('comments mode resolution (v2.1 N3)',()=>{
  test.each([
   [{},true,{enabled:false,alerts:false}],
@@ -56,9 +67,9 @@ describe('comments mode resolution (v2.1 N3)',()=>{
 
 describe('production app wiring',()=>{
  let server:Server|undefined;let base='';let authCalls=0;const logs:string[]=[];
- async function start(env:NodeJS.ProcessEnv,commentObjects:boolean){
+ async function start(env:NodeJS.ProcessEnv,commentObjects:boolean,previewObjects?:boolean){
   const {pool}=fakePool();authCalls=0;logs.length=0;
-  const {app}=createProductionStudyApp(pool,env,{commentObjects,log:m=>logs.push(m),baseAuth:(_q,res,next)=>{authCalls++;res.locals.studyUserId=USER;next();}});
+  const {app}=createProductionStudyApp(pool,env,{commentObjects,previewObjects,log:m=>logs.push(m),baseAuth:(_q,res,next)=>{authCalls++;res.locals.studyUserId=USER;next();}});
   await new Promise<void>(r=>{server=app.listen(0,'127.0.0.1',r);});const a=server!.address();if(!a||typeof a==='string')throw Error('TCP listener required');base=`http://127.0.0.1:${a.port}`;
  }
  const USER='11111111-1111-4111-8111-111111111111';
@@ -66,6 +77,13 @@ describe('production app wiring',()=>{
  const post=(p:string,body:unknown={})=>fetch(base+p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
  const remaining=(r:Response)=>Number(/r=(\d+)/.exec(r.headers.get('ratelimit')??'')?.[1]);
 
+ test.each([undefined,false,true])('health exposes previews only after the startup object probe: %s',async previewObjects=>{
+  await start(PROD_ENV({STUDY_MAINTAINER_PREVIEWS:'true'}),false,previewObjects);
+  const health=await fetch(base+'/health');expect(health.status).toBe(200);
+  const body=await health.json() as {features:string[]};
+  expect(body.features.includes('maintainer_preview')).toBe(previewObjects===true);
+  expect(body.features).toContain('study');expect(body.features).toContain('telemetry');
+ });
  test('flag off: status says false, comment routes answer 404 COMMENTS_DISABLED, study routes unaffected',async()=>{
   await start(PROD_ENV(),true);
   const status=await fetch(base+'/studies/community/status');expect(status.status).toBe(200);expect(await status.json()).toEqual({comments:false,rules_version:COMMUNITY_TERMS_VERSION});expect(status.headers.get('cache-control')).toBe('private, no-store');

@@ -709,3 +709,5 @@ A mudança de sessão e reutilização de leituras está no cliente `nofluxo_est
 Verificação local de superfícies MathJax e fim da explicação usa builds debug e fixtures sem conta/rede produtivas. As capturas verificam claro/escuro e escala 2×; não medem FPS de release em aparelho físico. A entrega é commit local, sem push, merge, implantação ou envio às lojas.
 
 [Revisão delimitada e evidência](../_provenance/READER_SURFACES_20261102.md).
+
+Pós-voo da prévia CGU, 02/11/2026: publicação e rollout verificados após CI, com o mesmo selo do snapshot. Catálogo autenticado retorna CGU (validação pendente) e Cálculo 1; o curso anterior, sua taxonomia e os dados de estudo foram preservados. Namespace separado para as taxonomias locais evita sobrescrever dependências publicadas. Somente o Studies API recebeu nova imagem; UI de primeiro acesso ainda é fonte local e não houve submissão de loja ou merge. [Recibo delimitado](../../nofluxo-dos-estudos/evidence/cgu-production-20261102.json).

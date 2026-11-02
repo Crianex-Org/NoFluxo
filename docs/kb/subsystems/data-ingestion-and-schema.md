@@ -731,3 +731,5 @@ A otimização em `StudyController.get` adiciona somente memória temporária pa
 A correção dos leitores de alternativas e explicação não altera conteúdo, migrations, SQLite, fila de respostas nem persistência. O enunciado fracionário reproduzido no teste é uma fixture local; não foi editado banco de questões produtivo.
 
 [Revisão delimitada e evidência](../_provenance/READER_SURFACES_20261102.md).
+
+Pós-voo da prévia CGU, 02/11/2026: publicação e rollout verificados após CI, com o mesmo selo do snapshot. Catálogo autenticado retorna CGU (validação pendente) e Cálculo 1; o curso anterior, sua taxonomia e os dados de estudo foram preservados. Namespace separado para as taxonomias locais evita sobrescrever dependências publicadas. Somente o Studies API recebeu nova imagem; UI de primeiro acesso ainda é fonte local e não houve submissão de loja ou merge. [Recibo delimitado](../../nofluxo-dos-estudos/evidence/cgu-production-20261102.json).

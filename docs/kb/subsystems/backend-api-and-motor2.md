@@ -558,3 +558,5 @@ Revisado o consumidor `StudyApi.request`: o único reenvio automático novo é a
 As correções de fundo de alternativas e rolagem da explicação são locais ao Flutter/HTML incorporado. O contrato de feedback continua posterior ao ACK; payloads de sessão, tentativa e resolução não mudam. A fixture nativa é sintética e verifica que abrir/rolar/fechar a explicação não envia uma segunda resposta.
 
 [Revisão delimitada e evidência](../_provenance/READER_SURFACES_20261102.md).
+
+Pós-voo da prévia CGU, 02/11/2026: publicação e rollout verificados após CI, com o mesmo selo do snapshot. Catálogo autenticado retorna CGU (validação pendente) e Cálculo 1; o curso anterior, sua taxonomia e os dados de estudo foram preservados. Namespace separado para as taxonomias locais evita sobrescrever dependências publicadas. Somente o Studies API recebeu nova imagem; UI de primeiro acesso ainda é fonte local e não houve submissão de loja ou merge. [Recibo delimitado](../../nofluxo-dos-estudos/evidence/cgu-production-20261102.json).

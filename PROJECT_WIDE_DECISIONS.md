@@ -720,7 +720,7 @@ Oferecer uma configuração inicial por conta depois do login/cadastro, preserva
 ### DEC-STUDY-026 — Publicar o CGU local como prévia com validação pendente
 
 Decision status: effective
-Implementation status: verified-local
+Implementation status: verified-production
 Evidence class: owner-confirmed
 Accepted by: confirmação do mantenedor “Its the local one, deploy it to prod”, seguida de “No need for the validation for now, publish it as is” após apresentação da pendência de validação
 Accepted at: 2026-11-01

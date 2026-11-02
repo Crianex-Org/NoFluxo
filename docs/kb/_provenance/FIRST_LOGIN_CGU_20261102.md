@@ -1,6 +1,6 @@
 # Revisão delimitada: primeiro acesso e prévia CGU
 
-Verificação em 02/11/2026 no worktree isolado `codex/estudos-first-login`. A revisão cobre apenas os caminhos abaixo e os cinco dossiers consumidores. Não é revisão semântica dos conteúdos CGU.
+Verificação em 02/11/2026 no worktree isolado `codex/estudos-first-login-release`. A revisão cobre apenas os caminhos abaixo e os cinco dossiers consumidores. Não é revisão semântica dos conteúdos CGU.
 
 A KB começou com 605 erros legados e ficou com 601 após conciliar quatro documentos já inventariados. Nenhum erro novo foi introduzido. `npm run kb:snapshot` foi executado e bloqueado por links históricos ausentes; o snapshot global permanece intacto, com seu drift visível. Não foram restaurados artefatos históricos alheios para contornar a checagem.
 
@@ -10,20 +10,33 @@ Dossiers revisados: SUB-frontend, SUB-security, SUB-backend, SUB-data e SUB-ops.
 
 | Caminho revisado | SHA-256 |
 | --- | --- |
-| `PROJECT_WIDE_DECISIONS.md` | `f58189b5f03b72a008587ad33e78198dbc5d801539699ba20bf57d86fc6d2642` |
+| `.claude/skills/testes-acompanham-codigo/check.sh` | `f0361fda4160e8e687b649463e7524b942188b450f508cdb0da90a422b42a562` |
+| `.claude/skills/testes-acompanham-codigo/SKILL.md` | `030fc84e22ad181278f350f0b4e11328f5df2c78bcafe0929864d3da56cd2e7c` |
+| `.github/workflows/dependabot-auto-merge.yml` | `ea44eb1f413c7cb0019b772e10c9f9939b7df295d8fc0b72e0c6870aad95cf59` |
+| `backend/tests-ts/studies-production-comments.test.ts` | `c979c207708a74c23931320ad738f4466651cd3fc17eeaf48947e41341b897e9` |
+| `backend/tests-ts/studies-correct-solution-equivalence.test.ts` | `56072a0f918c6919c49b65ca31319e9046de0d5b71164deaa340a2553e0dab7c` |
+| `docs/nofluxo-dos-estudos/evidence/cgu-production-20261102.json` | `cfbcfe0817dd81a794aa5753db94339a214c1cb488446c9dabc1e4cf604ffd18` |
+| `scripts/studies/test_cgu_preview_taxonomy.cjs` | `6744f731daae785256e121e5d249735ef419ba47c074cca90bac58e38b9b5e3d` |
+| `scripts/studies/cgu_preview_taxonomy.cjs` | `b8c9497597383e329a8ba50e9013a5dfcf91837636a5a4b1708c1d5d623de09e` |
+| `scripts/studies/test_review_bootstrap.py` | `7af404490f1830ad542f8e397d9f706032468d1778d78afcc4b855de4259a2b3` |
+| `scripts/studies/test_local_bootstrap.py` | `967ceaddc6883e030444d340588f69ad1a2e02ef32bb955f8e2d8f0be180181a` |
+| `scripts/studies/local_database.py` | `c889a00b744d56853ae2e13bf208b3b8e082d791206baba3901e527d9ab75607` |
+| `.github/workflows/pipelineCI.yml` | `9fe14df28223547d27d7fda7626e18a8dfe31017c4ae2e175103d49d08eeae4c` |
+| `backend/package-lock.json` | `ddaaa913a8d35bd00f42e82490649c50ad98cc6b41f4cfbc42c9db19b72bffd6` |
+| `PROJECT_WIDE_DECISIONS.md` | `5e04dc7beb5ee22e4364b95bdf79e6454873c1a9d18f25d0eda4d8f75ce42425` |
 | `backend/src/services/studies/community.ts` | `2a12187e6b5aeab858a47ca0242e7bbbcfda8371618214bb41a9aad2999a664c` |
 | `backend/src/services/studies/learner.ts` | `d876dde3ef7bf4b89f2c2c4e64d627a1800ab4553d67e012d3e3dd9e5c506d2d` |
 | `backend/src/services/studies/production.ts` | `3b5fcc09d5300288eb2b68d16ef3d7fc6b0e79ed64d8d5cafac5327679862d7c` |
 | `backend/src/services/studies/runtime-target.ts` | `97a6c4273994e0fa7ecd8ab94c3362681df09e00452cb842245fb309b459257e` |
 | `backend/src/studies-production-http.ts` | `c4e8e1d5b6889ce7fc9bb0445395ddc86e2a3ea15a56eb7050b5b5d98cced7c9` |
-| `docs/kb/_provenance/document-inventory.csv` | `7cf17f9f5f5b5ef9329bb23645f2652c9c0c6bdf3754342bb5fa0eccda5c73bf` |
-| `docs/kb/subsystems/auth-security-and-privacy.md` | `3aa6777fddec610c88396e418f29f1d8c72950d6d869477e1f207dbbd3ff0047` |
-| `docs/kb/subsystems/backend-api-and-motor2.md` | `49fd291d1d80ad29eb0395f2472fd3197a312ebb56689a9f5b291ebc7bc2615d` |
-| `docs/kb/subsystems/data-ingestion-and-schema.md` | `d83d5ea87c1cc611f0c0579e447edab8dee68d95c538f7965226584e7a3c2c26` |
-| `docs/kb/subsystems/deployment-ci-and-operations.md` | `072bd3043e49aa4a37ddddc84a6d0c2df37212e834a47d7330278c66afc8b018` |
-| `docs/kb/subsystems/frontend-and-academic-planning.md` | `317383a63e85d170a786f76b6502f9c9e06c7d3ba0226c9baafa4986708ce6c6` |
-| `docs/nofluxo-dos-estudos/CGU-PREVIA-PRODUCAO.md` | `318e12d4189e2d4f26d0bbbc48c7b3b3f6ad688ad05955d483a121877d31c303` |
-| `docs/nofluxo-dos-estudos/PRIMEIRO-ACESSO.md` | `6599c8ebfaf65ba9d7571e83ad577ad57de9348cd60ebe02de680902fba7b47b` |
+| `docs/kb/_provenance/document-inventory.csv` | `71a2385af9c7e317a7d6fab5e122ecfa272543bc30dc1b18100e162bb287b463` |
+| `docs/kb/subsystems/auth-security-and-privacy.md` | `52c32ec0f71adbbc0e5ad7779dc7b635a3bd97a2c7bef248d183405fa5183d3c` |
+| `docs/kb/subsystems/backend-api-and-motor2.md` | `a87d87768d1654e98e444671b8c270c1409b87a1d6247f9274106858eac040c7` |
+| `docs/kb/subsystems/data-ingestion-and-schema.md` | `6c323f8d87681841cd1bce7a7ae599fd99bed444a0dd21c2fd5f1a1b69fb8f9b` |
+| `docs/kb/subsystems/deployment-ci-and-operations.md` | `d6768d97863810f2b0eafab2b9ffa789784bc00e28673eb642af8a92aa2758d9` |
+| `docs/kb/subsystems/frontend-and-academic-planning.md` | `94820d78bd971d9211cc88f91b433ab096ed6e3ba23f9807163d7af70e09aa1d` |
+| `docs/nofluxo-dos-estudos/CGU-PREVIA-PRODUCAO.md` | `518c39d64d4e61561bfabeb5e2702e7fe2c3541865a8a318b3b09c4018ca31d0` |
+| `docs/nofluxo-dos-estudos/PRIMEIRO-ACESSO.md` | `aca57c498ae913eec367f35bd1bd93f8d3af2c65d61dc88c015c7e7218a66054` |
 | `docs/nofluxo-dos-estudos/evidence/first-login-20261101/android-cgu-current-empty.png` | `c9b61de1a94eeec27178fe3b17b886359b74d62b5859a1ff90b7221d19e57d80` |
 | `docs/nofluxo-dos-estudos/evidence/first-login-20261101/android-goal.png` | `65dc9dab95f367edcf49f9be332609666362d15fb6bbf7adf8f615c26cbead2e` |
 | `docs/nofluxo-dos-estudos/evidence/first-login-20261101/ios-cgu-fixture.png` | `f936627645dac4972f29aba1ee881fb6ca0d60b5da6eb1a137f838fc323226d1` |
@@ -46,10 +59,9 @@ Dossiers revisados: SUB-frontend, SUB-security, SUB-backend, SUB-data e SUB-ops.
 | `nofluxo_estudos/ios/Runner/Info.plist` | `90ea6a3df33ac29408b5b7dab0f4e1d0ccab295e9415742632648deae7f2450a` |
 | `nofluxo_estudos/ios/Runner/Runner.entitlements` | `6053c58f57ac44fdbf91e077f37285b6268f5bafe79266a774c009ec8252bf11` |
 | `nofluxo_estudos/lib/data/account_deletion.dart` | `f3833e3bd102612f15d0480e32cc10a54d6eb640061049b072ea5b662f6a2909` |
-| `nofluxo_estudos/lib/data/api.dart` | `561ab2309f0688fdd61fbe62db63eaee8ef20e9f009b18db3af1bb33e8ff5f30` |
 | `nofluxo_estudos/lib/data/app_version.dart` | `ead6e8d8a761d88cc1175f94219be3f8392db33ce2cb3a78951d74ff79e442ec` |
 | `nofluxo_estudos/lib/data/apple_api.dart` | `18989904915d58306309a4b4e4e78018954864e39213f47604ce5474ebdd442d` |
-| `nofluxo_estudos/lib/data/auth.dart` | `e4dce4a5fba35adabf989de3152783f5aae26d006f1e2de05970d29f5256fbe1` |
+| `nofluxo_estudos/lib/data/auth.dart` | `ecaf416799f03036f3bce2cede7caaf223f1e58c75f4f0d4327fa99676578caa` |
 | `nofluxo_estudos/lib/data/controller.dart` | `00d7142f009ede07f50e8a8dfd6f33bb85383cdd13b9b653705c667f9c85c039` |
 | `nofluxo_estudos/lib/data/links.dart` | `bf2bed06c36aed47737fae908934f908a1239a8689cd9fb1978fb269f66dc5a7` |
 | `nofluxo_estudos/lib/data/social_identity.dart` | `7f6d5e45940acae6daffbe0f87a8738185d6752a6a9e73d16b7fa11e59d2e9ef` |
@@ -92,7 +104,19 @@ Dossiers revisados: SUB-frontend, SUB-security, SUB-backend, SUB-data e SUB-ops.
 | `scripts/studies/build_prod_apply.py` | `0a9de6a5e068f4653ec9ba9abca3daa5cb8fa05cc1afc4f5330335a2a082a876` |
 | `scripts/studies/check_cgu_preview.cjs` | `7cff82e5253bb8356dd793d608eb1fd769e8f2b73476d38a3688f2690ec383c8` |
 | `scripts/studies/export_cgu_preview.ts` | `46c6429cc23d6ddbaf17abad4c09e96b6481f92d38dce1a4c30567216f7f358c` |
-| `scripts/studies/import_cgu_preview.ts` | `1e71fdd24cfd956b04b7575a222b5c04910ca6aa3621ee392d9a43c3ed804467` |
+| `scripts/studies/import_cgu_preview.ts` | `2bd12c434144fb0c14f496d1f0df7bb99903976047fa477e4eb5a84dbac20abf` |
 | `scripts/studies/test_build_prod_apply.py` | `c9b819ae0bbb2ec8a68c6e555b6f9f193f56ab980be3e7b186f16302493e0525` |
 | `supabase/migrations/202610120032_study_cgu_maintainer_preview.sql` | `bd055a11ef1ff83c2d70978b897fcda68b78f4befa0e91d21c383c72b4655aa7` |
 | `supabase/prod-apply/study_chain_bfbc18d88009.psql` | `f024ab15d58039c09f68be2ad4dfd8603a604658427ff5c44f8b4169f7bf8a15` |
+
+Hashes acima provêm exclusivamente dos blobs Git do commit congelado, não de edições concorrentes do worktree original.
+
+Correções CI: bootstrap com inventário Docker e 79 testes de guard aprovados; paridade Unicode fixada em Python 3.12; audit de produção sem vulnerabilidades após atualizar somente dois transitivos do lockfile. Sem migração ou deploy produtivo nesta etapa.
+
+Colisão de taxonomia detectada com recusa antes da publicação: CGU passa a usar namespace próprio para UUIDs/revisões da taxonomia, com duas regressões Node no CI. Enunciados/gabaritos/contratos não são alterados; novo ensaio e CI exigidos antes de retomar o import.
+
+Publicação verificada em 02/11/2026 04:17 UTC, fonte `8a239f76917946b7132971e4c2e7d4051047adc7`: selo CGU igual aos ensaios; API/44 arquivos conferidos; catálogo/aviso autenticados; Cálculo/head/taxonomia preservados. Os 17 registros de sessão e 17 de tentativa anteriores continuam presentes; outra conta criou uma prática/tentativa de Cálculo durante a janela. UI de primeiro acesso ainda aguarda binário de loja. Recibo sanitizado no caminho inventariado acima; PR sem merge.
+
+Guard novo da main `a105f5ecb`: nove regressões acrescentadas em dois arquivos Jest para os cinco módulos backend alterados. SQL real de elegibilidade em PostgreSQL WASM, probe estrito e health com capability ausente/presente; 48 testes das duas suítes aprovados, guard `Resultado: tudo certo`. Apenas testes/docs após o deploy; nenhuma nova imagem ou alteração produtiva.
+
+Main sincronizada apenas nos cinco metadados de a105f5ecb, sem merge do PR nem mudança de runtime. O gatilho Dependabot passou a incluir o novo workflow, preservando seus controles; regressão de workflows existente + duas suítes de prévia: 64 testes aprovados. Inventariados os dois arquivos da skill vindos da main, sem alterar a baseline legada da KB.
