@@ -24,6 +24,17 @@ import {
 
 type MateriaBusca = { codigo: string; nome: string; similaridade: number };
 
+/**
+ * Sanitiza a lista de termos de busca fornecidos pelo usuário ou extraídos pelo chat:
+ * limpa espaços nas bordas e descarta termos vazios ou com menos de 2 caracteres.
+ */
+export function sanitizarTermosBusca(termos: string[]): string[] {
+    return termos
+        .map((t) => (t || "").trim())
+        .filter((t) => t.length >= 2);
+}
+
+
 const sabia = new SabiaService();
 
 /** Mantém só as matérias com turma ofertada no período letivo ativo. */
