@@ -550,3 +550,7 @@ carregamento/sessão e leitor/explicações com a base de primeiro acesso. Push 
 submissão às lojas autorizados pelo mantenedor. Evidência de fonte/testes,
 artefatos assinados e estados de loja são distintos; ver
 [recibo delimitado](../_provenance/STORE_RELEASE_1_0_3_20261102.md).
+
+Pós-voo 1.0.3/build24: Apple `WAITING_FOR_REVIEW` com liberação automática após
+aprovação e Google production24/commit aceito, hash do bundle conferido.
+Disponibilidade pública depende das lojas; [recibo](../../nofluxo-dos-estudos/store/release-receipt-20261102-1.0.3.json).

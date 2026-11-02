@@ -57,3 +57,18 @@ uma segunda incompatibilidade antes do commit: `package` era duplicado entre
 os kwargs do recibo e a identidade validada. A edição foi descartada sem commit.
 A fixture agora inclui a identidade real completa, reproduziu a falha e passou
 após remover o kwarg redundante; o hash do AAB permanece o mesmo.
+
+
+## Pós-voo das lojas
+
+As duas submissões foram aceitas. Releitura independente confirmou Apple 1.0.3,
+build24 `VALID`, versão `WAITING_FOR_REVIEW` e `AFTER_APPROVAL`; Google production
+24 (1.0.3), status de rollout configurado `completed`, com SHA256 idêntico ao AAB
+local. O commit Google foi aceito com `changesNotSentForReview=false` e
+`ERROR_IF_IN_REVIEW`. Isso não comprova aprovação Google ou disponibilidade pública.
+Apple também depende da revisão antes da liberação automática.
+
+[Recibo sanitizado com hashes, fonte e estados](../../nofluxo-dos-estudos/store/release-receipt-20261102-1.0.3.json).
+Nenhuma alteração de biblioteca Flutter ocorreu entre a fonte do AAB e do IPA;
+os commits posteriores ao build Android alteraram somente ferramentas de release
+e evidência documental. Ambas as árvores de fonte do aplicativo estavam limpas.
