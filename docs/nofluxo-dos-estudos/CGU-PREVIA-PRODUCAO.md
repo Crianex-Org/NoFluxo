@@ -143,3 +143,5 @@ aprovados/193 skips existentes e audit de produção sem vulnerabilidades. Os er
 legados da KB continuam explícitos e o snapshot global não foi regravado.
 
 Pós-revisão do CI: a main introduziu `testes-acompanham-codigo` durante a entrega. Dois testes Jest foram ampliados com nove regressões novas, executando o SQL real de catálogo/roster/comunidade em PostgreSQL WASM para prévias habilitadas, desabilitadas, não seladas, fora de release e fallback sem a projeção; também cobrem a detecção estrita do capability e o health. As duas suítes passaram 48 testes e o novo guard passou. Somente testes/documentação mudaram depois do deploy.
+
+A sincronização dos cinco arquivos de política/metadados da main revelou uma lista de gatilhos Dependabot desatualizada. A lista agora inclui o novo workflow de testes e preserva os controles existentes de autor/commit/checks. O teste de workflows e as duas suítes de prévia passaram: 64 testes em três suítes. Nenhum módulo de produção foi alterado após o commit implantado.
