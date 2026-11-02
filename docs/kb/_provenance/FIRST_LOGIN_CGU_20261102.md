@@ -16,7 +16,7 @@ Dossiers revisados: SUB-frontend, SUB-security, SUB-backend, SUB-data e SUB-ops.
 | `backend/src/services/studies/production.ts` | `3b5fcc09d5300288eb2b68d16ef3d7fc6b0e79ed64d8d5cafac5327679862d7c` |
 | `backend/src/services/studies/runtime-target.ts` | `97a6c4273994e0fa7ecd8ab94c3362681df09e00452cb842245fb309b459257e` |
 | `backend/src/studies-production-http.ts` | `c4e8e1d5b6889ce7fc9bb0445395ddc86e2a3ea15a56eb7050b5b5d98cced7c9` |
-| `docs/kb/_provenance/document-inventory.csv` | `7cf17f9f5f5b5ef9329bb23645f2652c9c0c6bdf3754342bb5fa0eccda5c73bf` |
+| `docs/kb/_provenance/document-inventory.csv` | `d32de31e35795fed5bf0f09d456e1ad857bd8cf0624c9c19638d2f31ef4784b5` |
 | `docs/kb/subsystems/auth-security-and-privacy.md` | `3aa6777fddec610c88396e418f29f1d8c72950d6d869477e1f207dbbd3ff0047` |
 | `docs/kb/subsystems/backend-api-and-motor2.md` | `49fd291d1d80ad29eb0395f2472fd3197a312ebb56689a9f5b291ebc7bc2615d` |
 | `docs/kb/subsystems/data-ingestion-and-schema.md` | `d83d5ea87c1cc611f0c0579e447edab8dee68d95c538f7965226584e7a3c2c26` |
@@ -46,10 +46,9 @@ Dossiers revisados: SUB-frontend, SUB-security, SUB-backend, SUB-data e SUB-ops.
 | `nofluxo_estudos/ios/Runner/Info.plist` | `90ea6a3df33ac29408b5b7dab0f4e1d0ccab295e9415742632648deae7f2450a` |
 | `nofluxo_estudos/ios/Runner/Runner.entitlements` | `6053c58f57ac44fdbf91e077f37285b6268f5bafe79266a774c009ec8252bf11` |
 | `nofluxo_estudos/lib/data/account_deletion.dart` | `f3833e3bd102612f15d0480e32cc10a54d6eb640061049b072ea5b662f6a2909` |
-| `nofluxo_estudos/lib/data/api.dart` | `561ab2309f0688fdd61fbe62db63eaee8ef20e9f009b18db3af1bb33e8ff5f30` |
 | `nofluxo_estudos/lib/data/app_version.dart` | `ead6e8d8a761d88cc1175f94219be3f8392db33ce2cb3a78951d74ff79e442ec` |
 | `nofluxo_estudos/lib/data/apple_api.dart` | `18989904915d58306309a4b4e4e78018954864e39213f47604ce5474ebdd442d` |
-| `nofluxo_estudos/lib/data/auth.dart` | `e4dce4a5fba35adabf989de3152783f5aae26d006f1e2de05970d29f5256fbe1` |
+| `nofluxo_estudos/lib/data/auth.dart` | `ecaf416799f03036f3bce2cede7caaf223f1e58c75f4f0d4327fa99676578caa` |
 | `nofluxo_estudos/lib/data/controller.dart` | `00d7142f009ede07f50e8a8dfd6f33bb85383cdd13b9b653705c667f9c85c039` |
 | `nofluxo_estudos/lib/data/links.dart` | `bf2bed06c36aed47737fae908934f908a1239a8689cd9fb1978fb269f66dc5a7` |
 | `nofluxo_estudos/lib/data/social_identity.dart` | `7f6d5e45940acae6daffbe0f87a8738185d6752a6a9e73d16b7fa11e59d2e9ef` |
@@ -96,3 +95,5 @@ Dossiers revisados: SUB-frontend, SUB-security, SUB-backend, SUB-data e SUB-ops.
 | `scripts/studies/test_build_prod_apply.py` | `c9b819ae0bbb2ec8a68c6e555b6f9f193f56ab980be3e7b186f16302493e0525` |
 | `supabase/migrations/202610120032_study_cgu_maintainer_preview.sql` | `bd055a11ef1ff83c2d70978b897fcda68b78f4befa0e91d21c383c72b4655aa7` |
 | `supabase/prod-apply/study_chain_bfbc18d88009.psql` | `f024ab15d58039c09f68be2ad4dfd8603a604658427ff5c44f8b4169f7bf8a15` |
+
+Hashes acima provêm exclusivamente dos blobs Git do commit congelado, não de edições concorrentes do worktree original.
