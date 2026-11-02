@@ -45,6 +45,14 @@ scratch loopback, exige confirmação de produção, o projeto
 existentes precisam coincidir em todos os campos importados. Não existe UPDATE
 de payload ou sobrescrita de conflito.
 
+As taxonomias do snapshot recebem IDs UUID v5 e números de revisão estáveis
+no namespace desta prévia. Isso separa a taxonomia local expandida da
+“Universidade — Matemática” já publicada em Cálculo, que reutilizava um ID
+local com metadados distintos. Títulos, hierarquia e classificações são
+preservados; enunciados, gabaritos, revisões de tópico, contratos e o selo
+de conteúdo continuam iguais. Colisões restantes são recusadas, sem UPDATE
+de dependências existentes.
+
 O staging de rascunhos e as publicações/adoções são feitos em lotes de 32. O curso
 permanece oculto até a transação final de modos e selo. Falha intermediária pode
 ser retomada sem duplicar itens ou alterar um curso existente; replay após selo
@@ -110,8 +118,10 @@ o schema porque a allowlist de EXECUTE do learner não mudou.
 
 ## Estado da execução
 
-Os ensaios e o preflight estão concluídos. A publicação produtiva ainda deve ser
-registrada pelo recibo do import, rollout e verificação independente. A nova
+A migration aditiva 0032 foi aplicada após o CI do commit `cd737ca84` passar.
+O primeiro import recusou a colisão da taxonomia e desfez sua transação, sem
+publicar o conteúdo. O mapeamento isolado da taxonomia está sendo ensaiado e
+a publicação ainda depende dos recibos do import, rollout e pós-voo. A nova
 jornada de primeiro acesso também é código local; precisa de nova versão nas
 lojas para chegar aos aparelhos. Nenhum binário foi submetido nesta entrega.
 

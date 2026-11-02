@@ -9,6 +9,8 @@ import dotenv from '../../backend/node_modules/dotenv';
 import {Pool} from '../../backend/node_modules/pg';
 import {CGU_PREVIEW_SUBJECT,PREVIEW_NOTICE} from './export_cgu_preview';
 
+const {scopeCguTaxonomy}=require('./cgu_preview_taxonomy.cjs');
+
 const RELEASE='98c43134-66fc-5b0c-bcaf-d913dfea0201';
 const SNAPSHOT='55355b05600835b0615d78b04788802780611325899fe30f5362adf92aa5ea86';
 type Row=Record<string,any>;
@@ -16,7 +18,7 @@ const arg=(name:string,optional=false)=>{const i=process.argv.indexOf(name);if(i
 const assert=(value:unknown,message:string)=>{if(!value)throw Error(message);};
 
 export async function importPreview(pool:Pool,document:Row,expectedSeal?:string){
- const s=document.snapshot;const release=RELEASE;const timings:Row[]=[];
+ const s=scopeCguTaxonomy(document.snapshot);const release=RELEASE;const timings:Row[]=[];
  assert(document.format==='nofluxo-maintainer-preview-v1'&&document.validation_status==='pending'&&s.subject.id===CGU_PREVIEW_SUBJECT&&s.release.id===release,'SOURCE_TARGET_MISMATCH');
  assert(document.counts.questions===3900&&document.counts.theories===196&&s.revisions.length===4096&&s.adoptions.length===4096,'SOURCE_COUNTS_MISMATCH');
  const c=await pool.connect();

@@ -206,7 +206,9 @@ jobs:
       - run: npm ci
         working-directory: backend
       - name: Bootstrap guard unit tests
-        run: python -m unittest discover -s scripts/studies -p 'test_*bootstrap.py'
+        run: |
+          python -m unittest discover -s scripts/studies -p 'test_*bootstrap.py'
+          node --test scripts/studies/test_cgu_preview_taxonomy.cjs
       # O bundle psql gerado é a única forma suportada de aplicar a cadeia em banco com outros schemas (prod).
       - name: Bundle de aplicação da cadeia (testes e drift)
         run: |
