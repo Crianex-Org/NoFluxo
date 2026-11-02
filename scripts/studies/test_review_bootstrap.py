@@ -85,9 +85,12 @@ class ReviewBootstrapTests(unittest.TestCase):
         self,
     ):
         with patch.object(
-            self.runtime, "run", return_value=(1, "No such object: fixture")
+            self.runtime, "run", side_effect=[(1, "No such object: fixture"), (0, "")]
         ):
             self.assertIsNone(self.runtime.inspect_database(required=False))
+        with patch.object(
+            self.runtime, "run", return_value=(1, "No such object: fixture")
+        ):
             with self.assertRaises(RuntimeError):
                 self.runtime.inspect_database(required=True)
         with patch.object(

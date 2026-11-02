@@ -245,6 +245,11 @@ jobs:
         working-directory: nofluxo_estudos
     steps:
       - uses: actions/checkout@v7
+      # Generated Unicode moderation tables use Python 3.12 / Unicode 15.0,
+      # matching the PostgreSQL/Auth parity job and the checked-in artifact.
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: '3.41.4'

@@ -96,7 +96,8 @@ backend/node_modules/.bin/tsx scripts/studies/import_cgu_preview.ts \
 ```
 
 O rollout deve atualizar somente `nofluxo-studies-api`, preservando a imagem base
-e alterando os quatro módulos compilados da entrega. O baseline desses módulos
+e alterando os quatro módulos compilados da entrega, além dos dois pacotes
+transitivos corrigidos no lockfile (`@hono/node-server` e `follow-redirects`). O baseline desses módulos
 conferiu byte a byte com o runtime antes do overlay. A detecção da projeção ocorre
 no boot; as instâncias anteriores continuam servindo Cálculo 1 durante o import.
 Confirmar rollout, health do commit, catálogo autenticado, árvore/aviso CGU e hash
@@ -113,3 +114,5 @@ Os ensaios e o preflight estão concluídos. A publicação produtiva ainda deve
 registrada pelo recibo do import, rollout e verificação independente. A nova
 jornada de primeiro acesso também é código local; precisa de nova versão nas
 lojas para chegar aos aparelhos. Nenhum binário foi submetido nesta entrega.
+
+CI do PR: a paridade Unicode do Flutter passa a usar Python 3.12, como o job PostgreSQL; o bootstrap confirma ausência do container por inventário exato, sem depender do texto de erro do Docker. Falhas do daemon continuam bloqueando o bootstrap. O audit de dependências de produção está limpo após duas atualizações transitivas compatíveis com os ranges existentes.

@@ -1,6 +1,6 @@
 # Revisão delimitada: primeiro acesso e prévia CGU
 
-Verificação em 02/11/2026 no worktree isolado `codex/estudos-first-login`. A revisão cobre apenas os caminhos abaixo e os cinco dossiers consumidores. Não é revisão semântica dos conteúdos CGU.
+Verificação em 02/11/2026 no worktree isolado `codex/estudos-first-login-release`. A revisão cobre apenas os caminhos abaixo e os cinco dossiers consumidores. Não é revisão semântica dos conteúdos CGU.
 
 A KB começou com 605 erros legados e ficou com 601 após conciliar quatro documentos já inventariados. Nenhum erro novo foi introduzido. `npm run kb:snapshot` foi executado e bloqueado por links históricos ausentes; o snapshot global permanece intacto, com seu drift visível. Não foram restaurados artefatos históricos alheios para contornar a checagem.
 
@@ -10,19 +10,24 @@ Dossiers revisados: SUB-frontend, SUB-security, SUB-backend, SUB-data e SUB-ops.
 
 | Caminho revisado | SHA-256 |
 | --- | --- |
+| `scripts/studies/test_review_bootstrap.py` | `7af404490f1830ad542f8e397d9f706032468d1778d78afcc4b855de4259a2b3` |
+| `scripts/studies/test_local_bootstrap.py` | `967ceaddc6883e030444d340588f69ad1a2e02ef32bb955f8e2d8f0be180181a` |
+| `scripts/studies/local_database.py` | `c889a00b744d56853ae2e13bf208b3b8e082d791206baba3901e527d9ab75607` |
+| `.github/workflows/pipelineCI.yml` | `e9cd71db3c43f7918943378ee92f8297d95dd5521a2b0d8782050a98e3d82a0e` |
+| `backend/package-lock.json` | `ddaaa913a8d35bd00f42e82490649c50ad98cc6b41f4cfbc42c9db19b72bffd6` |
 | `PROJECT_WIDE_DECISIONS.md` | `f58189b5f03b72a008587ad33e78198dbc5d801539699ba20bf57d86fc6d2642` |
 | `backend/src/services/studies/community.ts` | `2a12187e6b5aeab858a47ca0242e7bbbcfda8371618214bb41a9aad2999a664c` |
 | `backend/src/services/studies/learner.ts` | `d876dde3ef7bf4b89f2c2c4e64d627a1800ab4553d67e012d3e3dd9e5c506d2d` |
 | `backend/src/services/studies/production.ts` | `3b5fcc09d5300288eb2b68d16ef3d7fc6b0e79ed64d8d5cafac5327679862d7c` |
 | `backend/src/services/studies/runtime-target.ts` | `97a6c4273994e0fa7ecd8ab94c3362681df09e00452cb842245fb309b459257e` |
 | `backend/src/studies-production-http.ts` | `c4e8e1d5b6889ce7fc9bb0445395ddc86e2a3ea15a56eb7050b5b5d98cced7c9` |
-| `docs/kb/_provenance/document-inventory.csv` | `d32de31e35795fed5bf0f09d456e1ad857bd8cf0624c9c19638d2f31ef4784b5` |
+| `docs/kb/_provenance/document-inventory.csv` | `a28c0accaf800ea6132ddc6ad4881685a1f10c3dacf75e1531b252251c71abdd` |
 | `docs/kb/subsystems/auth-security-and-privacy.md` | `3aa6777fddec610c88396e418f29f1d8c72950d6d869477e1f207dbbd3ff0047` |
 | `docs/kb/subsystems/backend-api-and-motor2.md` | `49fd291d1d80ad29eb0395f2472fd3197a312ebb56689a9f5b291ebc7bc2615d` |
 | `docs/kb/subsystems/data-ingestion-and-schema.md` | `d83d5ea87c1cc611f0c0579e447edab8dee68d95c538f7965226584e7a3c2c26` |
 | `docs/kb/subsystems/deployment-ci-and-operations.md` | `072bd3043e49aa4a37ddddc84a6d0c2df37212e834a47d7330278c66afc8b018` |
 | `docs/kb/subsystems/frontend-and-academic-planning.md` | `317383a63e85d170a786f76b6502f9c9e06c7d3ba0226c9baafa4986708ce6c6` |
-| `docs/nofluxo-dos-estudos/CGU-PREVIA-PRODUCAO.md` | `318e12d4189e2d4f26d0bbbc48c7b3b3f6ad688ad05955d483a121877d31c303` |
+| `docs/nofluxo-dos-estudos/CGU-PREVIA-PRODUCAO.md` | `7ca21f8b6a633f8ddb62096a1043ce950d96a84b22a804bf958bd15b93d0e4c0` |
 | `docs/nofluxo-dos-estudos/PRIMEIRO-ACESSO.md` | `6599c8ebfaf65ba9d7571e83ad577ad57de9348cd60ebe02de680902fba7b47b` |
 | `docs/nofluxo-dos-estudos/evidence/first-login-20261101/android-cgu-current-empty.png` | `c9b61de1a94eeec27178fe3b17b886359b74d62b5859a1ff90b7221d19e57d80` |
 | `docs/nofluxo-dos-estudos/evidence/first-login-20261101/android-goal.png` | `65dc9dab95f367edcf49f9be332609666362d15fb6bbf7adf8f615c26cbead2e` |
@@ -97,3 +102,5 @@ Dossiers revisados: SUB-frontend, SUB-security, SUB-backend, SUB-data e SUB-ops.
 | `supabase/prod-apply/study_chain_bfbc18d88009.psql` | `f024ab15d58039c09f68be2ad4dfd8603a604658427ff5c44f8b4169f7bf8a15` |
 
 Hashes acima provêm exclusivamente dos blobs Git do commit congelado, não de edições concorrentes do worktree original.
+
+Correções CI: bootstrap com inventário Docker e 79 testes de guard aprovados; paridade Unicode fixada em Python 3.12; audit de produção sem vulnerabilidades após atualizar somente dois transitivos do lockfile. Sem migração ou deploy produtivo nesta etapa.
