@@ -128,4 +128,24 @@ describe('autoMontarGrade', () => {
 		// O montador DEVE escolher a turma 1 (diurna) e NUNCA a 2 (noturna), apesar do bônus maior
 		expect(r.selecao.get('MAT1')?.turma.id_turmas).toBe(1);
 	});
+
+	it('prioriza matérias marcadas como essenciais em caso de conflito', () => {
+		const mesmoHorario = 1n << 5n; // Máscara de conflito idêntica para ambas
+		
+		const r = autoMontarGrade([
+			{ 
+				chave: 'COMUM', 
+				turmas: [{ mask: mesmoHorario, turma: { id_turmas: 1 }, bonus: 0 }] 
+			},
+			{ 
+				chave: 'ESSENCIAL', 
+				turmas: [{ mask: mesmoHorario, turma: { id_turmas: 2 }, bonus: 0 }],
+				essencial: true // <-- Nossa nova flag!
+			}
+		]);
+
+		// Como competem pelo mesmo horário, a ESSENCIAL deve ganhar a vaga
+		expect(r.selecao.has('ESSENCIAL')).toBe(true);
+		expect(r.naoAlocadas).toEqual(['COMUM']);
+	});
 });

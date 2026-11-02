@@ -225,6 +225,13 @@ export interface MateriaTurmas<T> {
 	 * esconde a matéria da grade.
 	 */
 	obrigatoria?: boolean;
+	/**
+	 * Marca se a disciplina foi definida como essencial pelo usuário.
+	 * Disciplinas essenciais recebem um peso matemático muito maior durante 
+	 * a busca do solver, garantindo que vençam disputas de horário contra 
+	 * matérias comuns.
+	 */
+	essencial?: boolean;
 }
 
 /**
@@ -282,9 +289,10 @@ export function autoMontarGrade<T>(
 	materias: Array<MateriaTurmas<T>>,
 	mascaraInicial: bigint = 0n,
 	orcamentoCreditos?: number,
-	turnosPermitidos: Set<Turno> = new Set(['M', 'T', 'N']) // Novo parâmetro
+	turnosPermitidos: Set<Turno> = new Set(['M', 'T', 'N'])
 ): AutoMontarResult<T> {
-	const pesoDe = (m: MateriaTurmas<T>) => m.peso ?? 1;
+	// Matérias essenciais ganham um peso massivo (+10000) para vencerem qualquer conflito de horário
+	const pesoDe = (m: MateriaTurmas<T>) => (m.peso ?? 1) + (m.essencial ? 10000 : 0);
 	const creditosDe = (m: MateriaTurmas<T>) => m.creditos ?? 0;
 	const bonusDe = (t: TurmaCandidata<T>) => t.bonus ?? 0;
 	/**
