@@ -20,10 +20,19 @@ import { darcyCotaStore } from '$lib/stores/darcy-cota.store.svelte';
 import type { PlannerChatMessage } from '$lib/types/plano-formatura';
 import type { AuthState } from '$lib/types/auth';
 
-function createAssistenteChatStore() {
+const NOVA_CONVERSA_ERRO_MSG =
+	'Não consegui reiniciar a conversa agora. Tente de novo em instantes.';
+
+function createAssistenteChatStore(config: { sessaoNoServidor?: boolean } = {}) {
 	let chatMessages = $state<PlannerChatMessage[]>([]);
 	let chatLoading = $state(false);
 	let error = $state<string | null>(null);
+
+	/**
+	 * Conta quantas vezes a conversa foi reiniciada. Uma resposta que ficou pendente
+	 * enquanto o aluno apertava "Nova conversa" chega com a geração antiga e é descartada.
+	 */
+	let geracao = 0;
 
 	/**
 	 * Pedido de abertura do chat com um texto pré-preenchido — usado por controles
@@ -78,6 +87,14 @@ function createAssistenteChatStore() {
 		};
 	}
 
+	/** Zera o estado da conversa e invalida qualquer resposta que ainda esteja a caminho. */
+	function limparConversaLocal(): void {
+		geracao += 1;
+		chatMessages = [];
+		chatLoading = false;
+		error = null;
+	}
+
 	return {
 		get chatMessages() { return chatMessages; },
 		get chatLoading() { return chatLoading; },
@@ -105,6 +122,7 @@ function createAssistenteChatStore() {
 			}
 		): Promise<void> {
 			if (!mensagem.trim() || chatLoading) return;
+			const minhaGeracao = geracao;
 			chatMessages = [...chatMessages, { role: 'user', content: mensagem }];
 			chatLoading = true;
 			error = null;
@@ -128,8 +146,10 @@ function createAssistenteChatStore() {
 					reply = resposta.reply;
 					darcyCotaStore.atualizar(resposta.cota);
 				}
+				if (minhaGeracao !== geracao) return;
 				chatMessages = [...chatMessages, { role: 'assistant', content: reply }];
 			} catch (err) {
+				if (minhaGeracao !== geracao) return;
 				// Login (401), cota (429) e teto global (503) viram modal/card, não
 				// bolha de erro — a pergunta volta pro aluno reenviar depois.
 				const tipo = darcyCotaStore.tratarErro(err);
@@ -144,13 +164,31 @@ function createAssistenteChatStore() {
 				error = bolha;
 				chatMessages = [...chatMessages, { role: 'assistant', content: bolha }];
 			} finally {
-				chatLoading = false;
+				if (minhaGeracao === geracao) chatLoading = false;
 			}
 		},
 
+		/**
+		 * Começa uma conversa do zero: limpa o histórico e descarta qualquer resposta em andamento.
+		 * Quando a sessão fica guardada no servidor (Montador), ele também é avisado; se falhar,
+		 * o histórico local é mantido pra não ficar diferente do que o servidor lembra.
+		 * Devolve se o reinício aconteceu.
+		 */
+		async novaConversa(): Promise<boolean> {
+			if (config.sessaoNoServidor) {
+				try {
+					await chatService.limparSessao();
+				} catch {
+					error = NOVA_CONVERSA_ERRO_MSG;
+					return false;
+				}
+			}
+			limparConversaLocal();
+			return true;
+		},
+
 		reset(): void {
-			chatMessages = [];
-			error = null;
+			limparConversaLocal();
 		}
 	};
 }
@@ -166,4 +204,4 @@ function createAssistenteChatStore() {
 export const assistenteChatStore = createAssistenteChatStore();
 
 /** Chat do Montador de Grade (FAB flutuante). */
-export const montadorChatStore = createAssistenteChatStore();
+export const montadorChatStore = createAssistenteChatStore({ sessaoNoServidor: true });

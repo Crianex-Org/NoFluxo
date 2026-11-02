@@ -55,3 +55,29 @@ describe('ChatService.enviarMensagem', () => {
 		await expect(service.enviarMensagem('oi')).rejects.toThrow(/401/);
 	});
 });
+
+describe('ChatService.limparSessao', () => {
+	beforeEach(() => {
+		vi.mocked(apiRequest).mockReset();
+	});
+
+	it('chama POST /chat/limparSessao sem corpo', async () => {
+		vi.mocked(apiRequest).mockResolvedValue({
+			data: { message: 'Sessão reiniciada com sucesso' },
+			error: null,
+			status: 200
+		});
+
+		const service = new ChatService();
+		await service.limparSessao();
+
+		expect(apiRequest).toHaveBeenCalledWith('/chat/limparSessao', { method: 'POST' });
+	});
+
+	it('lança erro legível quando o servidor recusa o pedido', async () => {
+		vi.mocked(apiRequest).mockResolvedValue({ data: null, error: 'Token inválido.', status: 401 });
+
+		const service = new ChatService();
+		await expect(service.limparSessao()).rejects.toThrow(/401/);
+	});
+});

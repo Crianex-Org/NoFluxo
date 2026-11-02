@@ -44,6 +44,17 @@ export class ChatService {
 		}
 		return data;
 	}
+
+	/** Apaga o histórico da sessão do aluno no servidor (a próxima pergunta começa do zero). */
+	async limparSessao(): Promise<void> {
+		const { error, status } = await apiRequest<{ message: string }>('/chat/limparSessao', {
+			method: 'POST'
+		});
+
+		if (error) {
+			throw new ErroIA(status, error, '/chat/limparSessao');
+		}
+	}
 }
 
 export const chatService = new ChatService();
