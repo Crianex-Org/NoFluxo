@@ -12,6 +12,15 @@ enum RegistrationResult { signedIn, confirmationRequired }
 abstract class AuthGateway extends ChangeNotifier {
   String? get account;
   String? get token;
+
+  /// API callers must await readiness instead of reading a possibly expired JWT.
+  /// [rejectedToken] requests recovery after a 401; a newer token is reused.
+  Future<String> accessToken({String? rejectedToken}) async {
+    final value = token;
+    if (value == null) throw AuthSessionMissingException();
+    return value;
+  }
+
   String? get email;
   bool get supportsStudySetup => false;
   StudySetup? get studySetup => null;
@@ -416,6 +425,31 @@ class SupabaseAuthGateway extends AuthGateway {
   @override
   String? get token =>
       account == null ? null : client.auth.currentSession?.accessToken;
+  @override
+  Future<String> accessToken({String? rejectedToken}) async {
+    final expected = account;
+    final generation = _identityGeneration;
+    final session = client.auth.currentSession;
+    if (expected == null || session == null) {
+      throw AuthSessionMissingException();
+    }
+    final expiresAt = session.expiresAt;
+    final expiring =
+        expiresAt == null ||
+        expiresAt <= DateTime.now().millisecondsSinceEpoch ~/ 1000 + 60;
+    if (expiring || rejectedToken == session.accessToken) {
+      // The SDK coalesces refreshes for the same refresh token, including its
+      // lifecycle timer. Never rotate independently or clear storage offline.
+      await client.auth.refreshSession().timeout(const Duration(seconds: 12));
+    }
+    if (_disposed || expected != account || generation != _identityGeneration) {
+      throw AuthSessionMissingException();
+    }
+    final value = token;
+    if (value == null) throw AuthSessionMissingException();
+    return value;
+  }
+
   @override
   String? get email => client.auth.currentUser?.email;
   @override

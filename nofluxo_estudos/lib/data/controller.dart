@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:uuid/uuid.dart';
 import 'auth.dart';
@@ -71,11 +72,54 @@ class StudyController extends ChangeNotifier {
   /// Bumped when the server accepts XP-bearing events, so reward surfaces
   /// kept alive in other tabs refetch instead of showing stale numbers.
   int rewardsVersion = 0;
+  final resumeSignal = ValueNotifier<int>(0);
+  Future<void>? _resumeFlight;
+  int _readGeneration = 0;
+  final _reads = <String, ({DateTime at, Json value})>{};
+  final _readFlights = <String, Future<Json>>{};
+
+  void _invalidateReads() {
+    _readGeneration++;
+    _reads.clear();
+    _readFlights.clear();
+    _activityLast = null;
+    _activityFlight = null;
+  }
+
+  /// Only reusable study projections. Exams, sessions, moderation, consent and
+  /// device controls must always consult their authoritative source.
+  bool _reusable(String path) =>
+      path == 'subjects' ||
+      RegExp(
+        r'^subjects/[^/?]+/(tree|progress|reviews|history)$',
+      ).hasMatch(path) ||
+      RegExp(r'^subjects/[^/?]+/topics/[^/?]+/download$').hasMatch(path);
+
+  Json _copy(Json value) => jsonDecode(jsonEncode(value)) as Json;
+
+  /// Native resume preserves the navigator and pending answer IDs. Requests
+  /// themselves await auth readiness; failed page loaders can then recover.
+  Future<void> resume() {
+    return _resumeFlight ??= _resume().whenComplete(() => _resumeFlight = null);
+  }
+
+  Future<void> _resume() async {
+    final account = owner, e = epoch;
+    if (_disposed || account == null) return;
+    _invalidateReads();
+    await auth.checkProviderCredential();
+    if (_disposed || owner != account || e != epoch) return;
+    // Recover the visible page while a potentially long answer backlog syncs.
+    resumeSignal.value++;
+    await sync();
+  }
+
   String? get owner => auth.account;
   void _authChanged() {
     if (_owner != owner) {
       _owner = owner;
       epoch++;
+      _invalidateReads();
       cachedOffline = false;
       syncError = null;
       metricsError = null;
@@ -91,10 +135,47 @@ class StudyController extends ChangeNotifier {
 
   /// [persist] false keeps the answer off the device and never serves an older
   /// copy on a failure (the blocked-authors list may carry offensive excerpts).
-  Future<Json> get(
+  Future<Json> get(String path, {bool refresh = false, bool persist = true}) {
+    final account = owner;
+    if (account == null) return Future.error(AccountChanged());
+    final reusable = persist && _reusable(path);
+    final key = '$epoch/$_readGeneration/$path';
+    if (reusable) {
+      if (refresh) _reads.remove(path);
+      final saved = _reads[path];
+      if (!refresh &&
+          saved != null &&
+          DateTime.now().difference(saved.at) < const Duration(seconds: 30)) {
+        return SynchronousFuture(_copy(saved.value));
+      }
+      final flight = _readFlights[key];
+      if (flight != null) return flight.then(_copy);
+    }
+    final e = epoch, generation = _readGeneration;
+    final request = _get(path, persist: persist).then((result) {
+      final value = result.value;
+      if (reusable &&
+          e == epoch &&
+          generation == _readGeneration &&
+          result.fresh) {
+        _reads.remove(path);
+        _reads[path] = (at: DateTime.now(), value: _copy(value));
+        // Large downloads are bounded rather than growing for an entire login.
+        if (_reads.length > 24) _reads.remove(_reads.keys.first);
+      }
+      return value;
+    });
+    if (!reusable) return request;
+    final tracked = request.whenComplete(() {
+      _readFlights.remove(key);
+    });
+    _readFlights[key] = tracked;
+    return tracked.then(_copy);
+  }
+
+  Future<({Json value, bool fresh})> _get(
     String path, {
-    bool refresh = false,
-    bool persist = true,
+    required bool persist,
   }) async {
     final account = owner;
     if (account == null) throw AccountChanged();
@@ -104,8 +185,9 @@ class StudyController extends ChangeNotifier {
       final value = await api.request(account, path);
       if (e != epoch) throw AccountChanged();
       if (persist) await store.cache(account, path, value);
+      if (e != epoch) throw AccountChanged();
       cachedOffline = false;
-      return value;
+      return (value: value, fresh: true);
     } on ApiFailure catch (error) {
       if (e != epoch) throw AccountChanged();
       await store.record(
@@ -114,18 +196,16 @@ class StudyController extends ChangeNotifier {
         error.code == 'TIMEOUT' ? 'timeout' : 'network',
       );
       final value = persist ? await store.cached(account, path) : null;
+      if (e != epoch) throw AccountChanged();
       if (error.transient && value != null) {
         cachedOffline = true;
-        return value;
+        return (value: value, fresh: false);
       }
       rethrow;
     } finally {
       if (e == epoch) {
-        await store.record(
-          account,
-          _section(path),
-          'load',
-          durationMs: watch.elapsedMilliseconds,
+        unawaited(
+          report(_section(path), 'load', durationMs: watch.elapsedMilliseconds),
         );
       }
     }
@@ -365,6 +445,7 @@ class StudyController extends ChangeNotifier {
     try {
       final result = await api.request(account, path, body: body);
       if (e != epoch || owner != account) throw AccountChanged();
+      _invalidateReads();
       await store.record(
         account,
         _section(path),
@@ -664,6 +745,7 @@ class StudyController extends ChangeNotifier {
           }
           if (const {'attempt', 'theory', 'exam'}.contains(op['kind'])) {
             rewardsVersion++;
+            _invalidateReads();
           }
           await store.acknowledge(
             account,
@@ -736,11 +818,11 @@ class StudyController extends ChangeNotifier {
     }
   }
 
-  Future<Json> history(String subject) async {
+  Future<Json> history(String subject, {bool refresh = false}) async {
     final account = owner;
     if (account == null) throw AccountChanged();
     try {
-      return await get('subjects/$subject/history');
+      return await get('subjects/$subject/history', refresh: refresh);
     } on ApiFailure catch (error) {
       if (!error.transient) rethrow;
       final sessions = await store.sessions(account);
@@ -797,6 +879,9 @@ class StudyController extends ChangeNotifier {
     _disposed = true;
     epoch++;
     _timer?.cancel();
+    _reads.clear();
+    _readFlights.clear();
+    resumeSignal.dispose();
     auth.removeListener(_authChanged);
     super.dispose();
   }

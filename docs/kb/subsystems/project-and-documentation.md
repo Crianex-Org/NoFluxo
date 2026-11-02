@@ -531,3 +531,8 @@ de fonte anterior à execução.
 Registro focado da correção de lentidão, sem novo DEC para uma alteração técnica. Revisão independente, suíte backend, equivalência PostgreSQL e builder foram aprovados antes da implantação. Migration 0031 e API f01 foram verificadas em produção; comparação pareada HTTP observou mediana 6.947,738→2.085,242 ms, 69,99% menor em três amostras. Downloads integrais/duas respostas/histórico multipágina/isolamento e limpeza passaram. Dossiers/inventário/snapshot renovam somente os caminhos revisados a partir do baseline c81; defeitos herdados continuam explícitos.
 
 [Registro focado e recibos](../../nofluxo-dos-estudos/CALCULO1-CARREGAMENTO-20261020.md).
+
+
+## Revisão delimitada de carregamento dos Estudos — 02/11/2026
+
+A [revisão de carregamento e retomada](../_provenance/LOADING_RECOVERY_20261102.md) cobre o cliente Flutter e seus consumidores SUB-security/SUB-backend/SUB-data/SUB-ops. É correção técnica, sem nova decisão de produto. Os bloqueios históricos do checker e do snapshot são registrados separadamente; não há promoção de teste local a deploy/publicação.

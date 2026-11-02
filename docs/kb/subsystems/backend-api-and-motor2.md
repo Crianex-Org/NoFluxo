@@ -546,3 +546,8 @@ de fonte anterior à execução.
 A API de Estudos detecta a projeção opcional `maintainer_preview_access` no boot. Learner (catálogo, roster e atividade) e comentários aceitam `maintainer_preview` somente quando vinculado ao release habilitado da projeção. `local_review` continua inelegível em produção. A árvore informa aviso e validação pendente; usuário/JWT e RLS continuam obrigatórios. Baseline dos quatro módulos alterados foi confrontado byte a byte com a imagem produtiva, antes do overlay. Suíte backend completa: 1.798 aprovados/193 skips; ensaio real HTTP+RLS em PG15 passou 19 checks, incluindo prática, resposta e isolamento.
 
 Detalhes e limites: [primeiro acesso](../../nofluxo-dos-estudos/PRIMEIRO-ACESSO.md) e [prévia CGU](../../nofluxo-dos-estudos/CGU-PREVIA-PRODUCAO.md). Esta nota revisa apenas os caminhos desta entrega; não renova evidência de áreas alheias.
+
+
+## Consumidor Flutter: retomada e leituras repetidas — 02/11/2026
+
+Revisado o consumidor `StudyApi.request`: o único reenvio automático novo é após 401, mantendo corpo e event ID. Em `studies-production-http.ts`, autenticação precede os routers `/studies`; uma recusa de autenticação não executa a operação de estudo. Não há mudança de endpoint, autorização, rate limit, payload ou serviço nesta fatia. Leituras acadêmicas repetidas podem ser atendidas pelo cache Flutter de 30 segundos; POSTs e ACKs invalidam essa reutilização. [Revisão delimitada](../_provenance/LOADING_RECOVERY_20261102.md).

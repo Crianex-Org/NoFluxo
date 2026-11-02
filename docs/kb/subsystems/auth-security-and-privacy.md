@@ -677,3 +677,10 @@ As projeções leves conservam autorização por conta/matéria, visibilidade e 
 `study_setup_v1` é personalização em user_metadata, nunca autorização. `updateUser` modifica somente essa chave e exige acknowledgement igual ao pedido, preservando nome e consentimentos; épocas de conta e geração de identidade recusam retorno tardio. Barreiras de perfil social/Apple e exclusão permanecem. A migration 0032 vincula a dispensa do mantenedor a um único snapshot CGU; recibos são estruturais, `semantic_status=not_run`. A role learner recebe somente SELECT na projeção de catálogo habilitada; não lê a aprovação nem escreve/valida/sela. A allowlist de 14 EXECUTEs permanece igual. Sem retenção global, credenciais novas ou revisão paga.
 
 Detalhes e limites: [primeiro acesso](../../nofluxo-dos-estudos/PRIMEIRO-ACESSO.md) e [prévia CGU](../../nofluxo-dos-estudos/CGU-PREVIA-PRODUCAO.md). Esta nota revisa apenas os caminhos desta entrega; não renova evidência de áreas alheias.
+
+
+## Barreira de sessão dos Estudos — 02/11/2026
+
+`SupabaseAuthGateway.accessToken` usa a renovação concorrente do SDK fixado, com espera máxima de 12 segundos por chamada e margem de expiração de 60 segundos. Falha transitória preserva a sessão; revogação segue o encerramento do SDK. `StudyApi.request` verifica o dono antes do envio, depois de obter a credencial e depois da resposta; 401 admite uma repetição com o mesmo payload, 403/5xx/timeout não são repetidos automaticamente. Guardas de perfil social, Apple, onboarding e exclusão permanecem.
+
+A nova memória de estudo é delimitada pela época/geração da conta, não inclui controles de moderação, consentimento, aparelhos, sessões ou exames e não promove fallback offline a resposta recém-verificada. Nenhum token novo é persistido fora do armazenamento seguro existente. [Recibos e limites](../_provenance/LOADING_RECOVERY_20261102.md).

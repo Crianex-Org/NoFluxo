@@ -697,3 +697,8 @@ Fonte `f01c415054b56a1d51febaa108b3c50c62df6534`, imagem `sha256:1612fd5d4cbb298
 Trabalho isolado em `codex/estudos-first-login`, base `c05b0ea20`, repo ativo `Crianex-Org/NoFluxo`. Commit `ca682a27a` recupera fonte móvel distribuída 1.0.2 antes do novo onboarding; não reconcilia automaticamente todo o backend social com main. Prévia CGU tem aplicação aditiva de 0032, staging/lotes, selo igual ao ensaio e rollback por desabilitação, preservando progresso. Nenhum novo EXECUTE learner, portanto a migração é compatível com a imagem anterior. Deploy previsto somente do Studies API, após PR/checks, sem merge; nenhuma mudança do frontend, backend geral, lojas ou retenção global. Antes produtivo: 29 migrations com hashes iguais, Cálculo 1/head/hash congelados no recibo.
 
 Detalhes e limites: [primeiro acesso](../../nofluxo-dos-estudos/PRIMEIRO-ACESSO.md) e [prévia CGU](../../nofluxo-dos-estudos/CGU-PREVIA-PRODUCAO.md). Esta nota revisa apenas os caminhos desta entrega; não renova evidência de áreas alheias.
+
+
+## Verificação local de carregamento/retomada Flutter — 02/11/2026
+
+A mudança de sessão e reutilização de leituras está no cliente `nofluxo_estudos`; não exige endpoint ou migration novo. Os testes nativos usam somente contas, transporte HTTP e banco sintéticos, com transições de lifecycle pelo binding. Build debug/simulador, testes e capturas não comprovam latência ou FPS de release, publicação em loja nem funcionamento da versão instalada pelo usuário. Nenhum push, merge ou envio de binário faz parte desta fatia. [Recibos e limitações](../_provenance/LOADING_RECOVERY_20261102.md).

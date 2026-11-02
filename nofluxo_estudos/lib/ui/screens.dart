@@ -303,8 +303,8 @@ class _SubjectsScreenState extends State<SubjectsScreen> {
     super.dispose();
   }
 
-  void load() {
-    future = widget.c.get('subjects');
+  void load({bool refresh = false}) {
+    future = widget.c.get('subjects', refresh: refresh);
     unawaited(loadActivity());
   }
 
@@ -341,7 +341,7 @@ class _SubjectsScreenState extends State<SubjectsScreen> {
     title: 'Estudar',
     compact: false,
     future: future,
-    retry: () => setState(load),
+    retry: () => setState(() => load(refresh: true)),
     builder: (data) => ListenableBuilder(
       listenable: widget.c,
       builder: (context, _) {
@@ -373,7 +373,7 @@ class _SubjectsScreenState extends State<SubjectsScreen> {
           actions: [
             IconButton(
               tooltip: 'Atualizar',
-              onPressed: () => setState(load),
+              onPressed: () => setState(() => load(refresh: true)),
               icon: Icon(
                 symbol(context, CupertinoIcons.refresh, Icons.refresh),
               ),
@@ -579,8 +579,8 @@ class _TreeScreenState extends State<TreeScreen> {
     super.dispose();
   }
 
-  void load() {
-    future = widget.c.get('subjects/${widget.subject}/tree');
+  void load({bool refresh = false}) {
+    future = widget.c.get('subjects/${widget.subject}/tree', refresh: refresh);
     unawaited(loadProgress());
   }
 
@@ -828,7 +828,7 @@ class _TreeScreenState extends State<TreeScreen> {
     title: 'Percurso',
     compact: true,
     future: future,
-    retry: () => setState(load),
+    retry: () => setState(() => load(refresh: true)),
     builder: (data) {
       final nodes = (data['nodes'] as List).cast<Json>();
       final current = widget.node == null
@@ -1122,9 +1122,10 @@ class _TopicScreenState extends State<TopicScreen> {
     }
   }
 
-  void load() {
+  void load({bool refresh = false}) {
     future = widget.c.get(
       'subjects/${widget.subject}/topics/${widget.topic}/download',
+      refresh: refresh,
     );
   }
 
@@ -1160,7 +1161,7 @@ class _TopicScreenState extends State<TopicScreen> {
     title: 'Aprender',
     compact: true,
     future: future,
-    retry: () => setState(load),
+    retry: () => setState(() => load(refresh: true)),
     builder: (data) => StudyPage(
       title: 'Aprender',
       compact: true,
@@ -1269,27 +1270,25 @@ class _TheoryScreenState extends State<TheoryScreen> {
   @override
   void initState() {
     super.initState();
-    future = widget.c.get(
-      'subjects/${widget.subject}/topics/${widget.topic}/download',
-    );
+    load();
     unawaited(widget.c.entered('theory'));
   }
 
+  void load({bool refresh = false}) {
+    future = widget.c.get(
+      'subjects/${widget.subject}/topics/${widget.topic}/download',
+      refresh: refresh,
+    );
+  }
+
   @override
-  Widget build(BuildContext context) => FutureBuilder<Json>(
+  Widget build(BuildContext context) => LoadView(
     future: future,
-    builder: (context, snapshot) {
-      if (!snapshot.hasData) {
-        return Scaffold(
-          appBar: AppBar(title: const Text('Teoria')),
-          body: Center(
-            child: snapshot.hasError
-                ? Text(friendlyError(snapshot.error))
-                : const CircularProgressIndicator.adaptive(),
-          ),
-        );
-      }
-      final theory = (snapshot.data!['theories'] as List)
+    title: 'Teoria',
+    compact: true,
+    retry: () => setState(() => load(refresh: true)),
+    builder: (data) {
+      final theory = (data['theories'] as List)
           .cast<Json>()
           .where((t) => t['item_id'] == widget.item)
           .firstOrNull;
@@ -2068,10 +2067,13 @@ class _ProgressScreenState extends State<ProgressScreen> {
   late Future<Json> future;
   String? filter;
   int visible = 20;
-  Future<Json> readProgress() async {
+  Future<Json> readProgress({bool refresh = false}) async {
     final owner = widget.c.owner;
     final epoch = widget.c.epoch;
-    final progress = await widget.c.get('subjects/${widget.subject}/progress');
+    final progress = await widget.c.get(
+      'subjects/${widget.subject}/progress',
+      refresh: refresh,
+    );
     final tree = owner == null
         ? null
         : await widget.c.store.cached(owner, 'subjects/${widget.subject}/tree');
@@ -2090,8 +2092,8 @@ class _ProgressScreenState extends State<ProgressScreen> {
     };
   }
 
-  void load() {
-    future = readProgress();
+  void load({bool refresh = false}) {
+    future = readProgress(refresh: refresh);
   }
 
   @override
@@ -2105,7 +2107,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
   Widget build(BuildContext context) => LoadView(
     title: 'Meu progresso',
     future: future,
-    retry: () => setState(load),
+    retry: () => setState(() => load(refresh: true)),
     builder: (data) {
       final topics = (data['topics'] as List).cast<Json>();
       final selected =
@@ -2145,7 +2147,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
             ),
           IconButton(
             tooltip: 'Atualizar progresso',
-            onPressed: () => setState(load),
+            onPressed: () => setState(() => load(refresh: true)),
             icon: Icon(symbol(context, CupertinoIcons.refresh, Icons.refresh)),
           ),
         ],
@@ -2320,17 +2322,50 @@ class ReviewTileState extends State<ReviewTile> {
   late Future<Json> future;
   bool busy = false;
   String? error;
+  bool failed = false;
+  int? seenResume;
+  int seenRewards = 0;
   @override
   void initState() {
     super.initState();
+    seenRewards = widget.c.rewardsVersion;
+    widget.c.addListener(rewardsChanged);
     fetch();
   }
 
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final signal = context
+        .dependOnInheritedWidgetOfExactType<StudyRecovery>()
+        ?.notifier
+        ?.value;
+    if (seenResume != null && signal != seenResume && failed) fetch();
+    seenResume = signal;
+  }
+
+  void rewardsChanged() {
+    if (seenRewards != widget.c.rewardsVersion) {
+      seenRewards = widget.c.rewardsVersion;
+      if (mounted) setState(fetch);
+    }
+  }
+
+  @override
+  void dispose() {
+    widget.c.removeListener(rewardsChanged);
+    super.dispose();
+  }
+
   void fetch() {
+    failed = false;
     future = widget.c.get('subjects/${widget.subject['id']}/reviews');
     future.then(
       (v) => widget.onCount?.call((v['items'] as List?)?.length ?? 0),
-      onError: (_) => widget.onCount?.call(-1),
+      onError: (_) {
+        failed = true;
+        widget.onCount?.call(-1);
+      },
     );
   }
 
@@ -2976,7 +3011,9 @@ class _HistoryScreenState extends State<HistoryScreen> {
     title: 'Histórico',
     compact: false,
     future: future,
-    retry: () => setState(() => future = widget.c.history(widget.subject)),
+    retry: () => setState(
+      () => future = widget.c.history(widget.subject, refresh: true),
+    ),
     builder: (data) => StudyPage(
       title: 'Histórico',
       children: [

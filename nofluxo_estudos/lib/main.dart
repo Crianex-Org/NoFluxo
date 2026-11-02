@@ -22,6 +22,7 @@ import 'ui/reader.dart';
 import 'ui/rewards_ui.dart';
 import 'ui/stats_ui.dart';
 import 'ui/study_setup.dart';
+import 'ui/common.dart';
 
 class AppConfig {
   const AppConfig(this.supabaseUrl, this.anonKey, this.apiUrl);
@@ -158,6 +159,7 @@ class _StudyAppState extends State<StudyApp> with WidgetsBindingObserver {
   int epoch = 0;
   bool needsSetup = false;
   final routingRefresh = ValueNotifier(0);
+  bool backgrounded = false;
   @override
   void initState() {
     super.initState();
@@ -365,9 +367,12 @@ class _StudyAppState extends State<StudyApp> with WidgetsBindingObserver {
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) {
-      unawaited(widget.controller.auth.checkProviderCredential());
-      unawaited(widget.controller.sync());
+    if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.hidden) {
+      backgrounded = true;
+    } else if (state == AppLifecycleState.resumed && backgrounded) {
+      backgrounded = false;
+      unawaited(widget.controller.resume());
     }
   }
 
@@ -383,8 +388,10 @@ class _StudyAppState extends State<StudyApp> with WidgetsBindingObserver {
   @override
   Widget build(BuildContext context) => MaterialApp.router(
     title: 'Nofluxo dos Estudos',
-    builder: (context, child) =>
-        StudyTelemetry(controller: widget.controller, child: child!),
+    builder: (context, child) => StudyRecovery(
+      notifier: widget.controller.resumeSignal,
+      child: StudyTelemetry(controller: widget.controller, child: child!),
+    ),
     debugShowCheckedModeBanner: false,
     theme: studyTheme(Brightness.light),
     darkTheme: studyTheme(Brightness.dark),

@@ -719,3 +719,8 @@ A migration 0031 agrupa revisões/alinhamentos/fontes antes de chamar o mesmo co
 DEC-STUDY-026 dispensa a campanha semântica/humana apenas para o snapshot CGU de 4.096 itens identificado no runbook da prévia. Exportação local READ ONLY congela fonte/hashes. Migration 0032 adiciona autorização restrita, recibos estruturais not_run, selo imutável, proteção das adoções e projeção para learner. Importador recusa sobrescrita de dependência divergente, confere payload/contratos e publica em lotes de 32, deixando o curso invisível até o selo final. PG17 (dois ensaios) e PG15.8 produziram o mesmo selo; maior transação do ensaio PG15 ~3,1s. Nenhum gabarito foi revalidado semanticamente. Estado produtivo depende do recibo final.
 
 Detalhes e limites: [primeiro acesso](../../nofluxo-dos-estudos/PRIMEIRO-ACESSO.md) e [prévia CGU](../../nofluxo-dos-estudos/CGU-PREVIA-PRODUCAO.md). Esta nota revisa apenas os caminhos desta entrega; não renova evidência de áreas alheias.
+
+
+## Persistência local durante retomada dos Estudos — 02/11/2026
+
+A otimização em `StudyController.get` adiciona somente memória temporária para projeções acadêmicas já autorizadas; preserva o SQLite por dono e a fila durável existente. Troca de conta, retomada, POST e ACK invalidam a memória; cada consumidor recebe sua cópia, e dados obtidos como fallback offline não ganham novo prazo de frescor. Não houve alteração de schema, migration, ingestão, conteúdo publicado nem aplicação de SQL. [Revisão e testes](../_provenance/LOADING_RECOVERY_20261102.md).
