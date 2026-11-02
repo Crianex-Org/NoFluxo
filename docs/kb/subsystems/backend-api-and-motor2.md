@@ -551,3 +551,10 @@ Detalhes e limites: [primeiro acesso](../../nofluxo-dos-estudos/PRIMEIRO-ACESSO.
 ## Consumidor Flutter: retomada e leituras repetidas — 02/11/2026
 
 Revisado o consumidor `StudyApi.request`: o único reenvio automático novo é após 401, mantendo corpo e event ID. Em `studies-production-http.ts`, autenticação precede os routers `/studies`; uma recusa de autenticação não executa a operação de estudo. Não há mudança de endpoint, autorização, rate limit, payload ou serviço nesta fatia. Leituras acadêmicas repetidas podem ser atendidas pelo cache Flutter de 30 segundos; POSTs e ACKs invalidam essa reutilização. [Revisão delimitada](../_provenance/LOADING_RECOVERY_20261102.md).
+
+
+## Superfícies das respostas e rolagem da explicação — 02/11/2026
+
+As correções de fundo de alternativas e rolagem da explicação são locais ao Flutter/HTML incorporado. O contrato de feedback continua posterior ao ACK; payloads de sessão, tentativa e resolução não mudam. A fixture nativa é sintética e verifica que abrir/rolar/fechar a explicação não envia uma segunda resposta.
+
+[Revisão delimitada e evidência](../_provenance/READER_SURFACES_20261102.md).

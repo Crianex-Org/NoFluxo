@@ -112,7 +112,13 @@ class ExplanationFixture {
   Json? lastAck;
   Object? lastAnswer;
 
-  static Future<ExplanationFixture> create(StudyStore store) async {
+  static Future<ExplanationFixture> create(
+    StudyStore store, {
+    Json question = explanationQuestion,
+    String solution = explanationSolution,
+    Map<String, String> distractors = explanationDistractors,
+    String correctAnswer = 'B',
+  }) async {
     final auth = ExplanationPreviewAuth();
     late ExplanationFixture fixture;
     final client = MockClient((request) async {
@@ -127,10 +133,10 @@ class ExplanationFixture {
           'event_id': body['event_id'],
           'accepted': true,
           'accepted_at': '2026-10-19T08:00:00.000Z',
-          'correct': body['answer'] == 'B',
-          'correct_answer': 'B',
-          'explanation': explanationSolution,
-          'distractor_explanations': explanationDistractors,
+          'correct': body['answer'] == correctAnswer,
+          'correct_answer': correctAnswer,
+          'explanation': solution,
+          'distractor_explanations': distractors,
         };
         value = fixture.lastAck!;
       } else if (path.endsWith('/sessions/explanation-preview')) {
@@ -144,7 +150,7 @@ class ExplanationFixture {
             if (fixture.lastAck != null)
               {
                 ...fixture.lastAck!,
-                'question': explanationQuestion,
+                'question': question,
                 'answer': fixture.lastAnswer,
                 'slot_id': 'preview-slot-1',
               },
@@ -184,7 +190,7 @@ class ExplanationFixture {
           {
             'id': 'preview-slot-$i',
             'item_id': 'preview-question',
-            'question': explanationQuestion,
+            'question': question,
           },
       ],
     });

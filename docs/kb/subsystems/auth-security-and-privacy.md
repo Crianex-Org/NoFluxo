@@ -684,3 +684,10 @@ Detalhes e limites: [primeiro acesso](../../nofluxo-dos-estudos/PRIMEIRO-ACESSO.
 `SupabaseAuthGateway.accessToken` usa a renovação concorrente do SDK fixado, com espera máxima de 12 segundos por chamada e margem de expiração de 60 segundos. Falha transitória preserva a sessão; revogação segue o encerramento do SDK. `StudyApi.request` verifica o dono antes do envio, depois de obter a credencial e depois da resposta; 401 admite uma repetição com o mesmo payload, 403/5xx/timeout não são repetidos automaticamente. Guardas de perfil social, Apple, onboarding e exclusão permanecem.
 
 A nova memória de estudo é delimitada pela época/geração da conta, não inclui controles de moderação, consentimento, aparelhos, sessões ou exames e não promove fallback offline a resposta recém-verificada. Nenhum token novo é persistido fora do armazenamento seguro existente. [Recibos e limites](../_provenance/LOADING_RECOVERY_20261102.md).
+
+
+## Superfícies das respostas e rolagem da explicação — 02/11/2026
+
+A correção visual dos leitores conserva sanitização, CSP sem rede e MathJax local. Sinais `resize` não concluem readiness antes do sinal `ready`, não repetem ACK de leitura e só afetam a geração atual. Não há nova superfície de autorização, credencial, dados ou publicação.
+
+[Revisão delimitada e evidência](../_provenance/READER_SURFACES_20261102.md).

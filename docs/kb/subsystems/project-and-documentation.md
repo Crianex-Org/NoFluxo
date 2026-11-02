@@ -536,3 +536,10 @@ Registro focado da correção de lentidão, sem novo DEC para uma alteração t�
 ## Revisão delimitada de carregamento dos Estudos — 02/11/2026
 
 A [revisão de carregamento e retomada](../_provenance/LOADING_RECOVERY_20261102.md) cobre o cliente Flutter e seus consumidores SUB-security/SUB-backend/SUB-data/SUB-ops. É correção técnica, sem nova decisão de produto. Os bloqueios históricos do checker e do snapshot são registrados separadamente; não há promoção de teste local a deploy/publicação.
+
+
+## Superfícies das respostas e rolagem da explicação — 02/11/2026
+
+A correção de superfícies/rolagem dos Estudos é uma alteração técnica na branch local `codex/estudos-answer-reader`, construída sobre `9ead96282`. Preserva a entrega anterior de sessão/carregamento e não registra nova decisão de produto.
+
+[Revisão delimitada e evidência](../_provenance/READER_SURFACES_20261102.md).

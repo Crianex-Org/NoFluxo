@@ -702,3 +702,10 @@ Detalhes e limites: [primeiro acesso](../../nofluxo-dos-estudos/PRIMEIRO-ACESSO.
 ## Verificação local de carregamento/retomada Flutter — 02/11/2026
 
 A mudança de sessão e reutilização de leituras está no cliente `nofluxo_estudos`; não exige endpoint ou migration novo. Os testes nativos usam somente contas, transporte HTTP e banco sintéticos, com transições de lifecycle pelo binding. Build debug/simulador, testes e capturas não comprovam latência ou FPS de release, publicação em loja nem funcionamento da versão instalada pelo usuário. Nenhum push, merge ou envio de binário faz parte desta fatia. [Recibos e limitações](../_provenance/LOADING_RECOVERY_20261102.md).
+
+
+## Superfícies das respostas e rolagem da explicação — 02/11/2026
+
+Verificação local de superfícies MathJax e fim da explicação usa builds debug e fixtures sem conta/rede produtivas. As capturas verificam claro/escuro e escala 2×; não medem FPS de release em aparelho físico. A entrega é commit local, sem push, merge, implantação ou envio às lojas.
+
+[Revisão delimitada e evidência](../_provenance/READER_SURFACES_20261102.md).

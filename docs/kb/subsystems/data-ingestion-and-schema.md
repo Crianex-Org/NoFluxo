@@ -724,3 +724,10 @@ Detalhes e limites: [primeiro acesso](../../nofluxo-dos-estudos/PRIMEIRO-ACESSO.
 ## Persistência local durante retomada dos Estudos — 02/11/2026
 
 A otimização em `StudyController.get` adiciona somente memória temporária para projeções acadêmicas já autorizadas; preserva o SQLite por dono e a fila durável existente. Troca de conta, retomada, POST e ACK invalidam a memória; cada consumidor recebe sua cópia, e dados obtidos como fallback offline não ganham novo prazo de frescor. Não houve alteração de schema, migration, ingestão, conteúdo publicado nem aplicação de SQL. [Revisão e testes](../_provenance/LOADING_RECOVERY_20261102.md).
+
+
+## Superfícies das respostas e rolagem da explicação — 02/11/2026
+
+A correção dos leitores de alternativas e explicação não altera conteúdo, migrations, SQLite, fila de respostas nem persistência. O enunciado fracionário reproduzido no teste é uma fixture local; não foi editado banco de questões produtivo.
+
+[Revisão delimitada e evidência](../_provenance/READER_SURFACES_20261102.md).

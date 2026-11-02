@@ -223,6 +223,8 @@ class ReaderTestController extends PlatformWebViewController {
   ReaderTestNavigation? navigation;
   JavaScriptChannelParams? renderChannel;
   int documentGeneration = 0;
+  Color? background;
+  WebViewOverScrollMode? overScroll;
   @override
   Future<void> setJavaScriptMode(JavaScriptMode mode) async {}
   @override
@@ -238,7 +240,15 @@ class ReaderTestController extends PlatformWebViewController {
   }
 
   @override
-  Future<void> setBackgroundColor(Color color) async {}
+  Future<void> setBackgroundColor(Color color) async {
+    background = color;
+  }
+
+  @override
+  Future<void> setOverScrollMode(WebViewOverScrollMode mode) async {
+    overScroll = mode;
+  }
+
   @override
   Future<void> loadHtmlString(String html, {String? baseUrl}) async {
     documentGeneration++;
@@ -359,6 +369,40 @@ void main() {
     'answer': 'A',
     'client_answered_at': '2026-10-13T00:00:00Z',
   };
+
+  testWidgets(
+    'embedded math is transparent and resizes without acknowledging a new read',
+    (tester) async {
+      final platform = ControlledReaderPlatform();
+      WebViewPlatform.instance = platform;
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: studyTheme(Brightness.dark),
+          home: const Scaffold(body: RichStudyText(r'$\frac{1}{x}$')),
+        ),
+      );
+      await tester.pump();
+      expect(platform.reader.background, Colors.transparent);
+      expect(platform.reader.overScroll, WebViewOverScrollMode.never);
+      expect(
+        platform.reader.documents.single,
+        contains('background:transparent'),
+      );
+      platform.reader.signal(1, 'resize', height: 999);
+      await tester.pump();
+      expect(tester.getSize(find.byType(RichStudyText)).height, 64);
+      platform.reader.signal(1, 'ready', height: 80);
+      await tester.pump();
+      expect(tester.getSize(find.byType(RichStudyText)).height, 80);
+      platform.reader.signal(1, 'resize', height: 144);
+      await tester.pump();
+      expect(tester.getSize(find.byType(RichStudyText)).height, 144);
+      platform.reader.signal(0, 'resize', height: 400);
+      await tester.pump();
+      expect(tester.getSize(find.byType(RichStudyText)).height, 144);
+      await tester.pumpWidget(const SizedBox.shrink());
+    },
+  );
 
   test(
     'feedback ACK identifies its attempt and cannot block later answers',

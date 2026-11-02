@@ -741,3 +741,10 @@ Detalhes e limites: [primeiro acesso](../../nofluxo-dos-estudos/PRIMEIRO-ACESSO.
 `AuthGateway.accessToken` é a barreira usada por `StudyApi.request`; o gateway Supabase renova JWTs expirados ou a até 60 segundos de expirar antes do envio. Uma resposta 401 pode renovar e repetir o pedido uma vez. `StudyController.get` compartilha leituras concorrentes do catálogo, árvore, progresso, revisões, histórico e download por tópico, com cópias independentes e reutilização em memória por até 30 segundos (24 entradas). Refresh explícito ignora a cópia; ACKs de estudo, POSTs, troca de conta e retomada invalidam a reutilização.
 
 `StudyApp` distingue background real de `inactive` transitório e preserva o router na retomada. `StudyRecovery` permite que `LoadView`, teorias, revisões e estatísticas com falha tentem carregar novamente sem toque. Estatísticas revelam cada fonte assim que termina. A fila de respostas e os IDs não são reconstruídos. Evidência e limites: [revisão delimitada](../_provenance/LOADING_RECOVERY_20261102.md).
+
+
+## Superfícies das respostas e rolagem da explicação — 02/11/2026
+
+O leitor MathJax embutido usa fundo nativo/HTML transparente, permitindo que a própria alternativa mostre sua cor de seleção/resultado. `ExplanationDrawer` mantém uma única rolagem Flutter (`SingleChildScrollView` com o controller da gaveta) e o rodapé separado. `ResizeObserver` atualiza a altura do conteúdo após mudança real de layout, com arredondamento/margem de 2 px, geração verificada e sem novo typesetting. O leitor independente de teoria conserva sua rolagem e fundo da página.
+
+[Revisão delimitada e evidência](../_provenance/READER_SURFACES_20261102.md).
