@@ -722,3 +722,8 @@ artefatos assinados e estados de loja são distintos; ver
 Pós-voo 1.0.3/build24: Apple `WAITING_FOR_REVIEW` com liberação automática após
 aprovação e Google production24/commit aceito, hash do bundle conferido.
 Disponibilidade pública depende das lojas; [recibo](../../nofluxo-dos-estudos/store/release-receipt-20261102-1.0.3.json).
+
+
+## Transcrição de provas — revisão delimitada de 02/11/2026
+
+Piloto local de transcrição: 30 testes offline, Black e Flake8 nos dois arquivos novos; oito chamadas reais dentro do teto US$20. Sem deploy, migration ou publicação de conteúdo. O ledger SQLite é local; integração com limite mensal editorial, cancelamento/distribuição e operação hospedada não foram aceitos por este ensaio. Ver [desenho e limites](../../nofluxo-dos-estudos/TRANSCRICAO-PROVAS.md) e [recibos do piloto](../../nofluxo-dos-estudos/TRANSCRICAO-PILOTO-20261102.json). A data desta nota não renova a revisão integral do dossier.

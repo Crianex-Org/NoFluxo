@@ -761,3 +761,8 @@ artefatos assinados e estados de loja são distintos; ver
 Pós-voo 1.0.3/build24: Apple `WAITING_FOR_REVIEW` com liberação automática após
 aprovação e Google production24/commit aceito, hash do bundle conferido.
 Disponibilidade pública depende das lojas; [recibo](../../nofluxo-dos-estudos/store/release-receipt-20261102-1.0.3.json).
+
+
+## Transcrição de provas — revisão delimitada de 02/11/2026
+
+Nenhuma tela mudou no piloto de transcrição. A leitura de `nofluxo_estudos/lib/ui/reader.dart` identificou a barreira atual para imagens/SVG; fidelidade de arquivo não prova compatibilidade do aluno. Proposta exige hold `blocked_unsupported_media` até implementação/renderização verificada. Fórmulas de um caso do piloto foram inspecionadas com KaTeX, sem aceite geral do app. Ver [desenho e limites](../../nofluxo-dos-estudos/TRANSCRICAO-PROVAS.md) e [recibos do piloto](../../nofluxo-dos-estudos/TRANSCRICAO-PILOTO-20261102.json). A data desta nota não renova a revisão integral do dossier.

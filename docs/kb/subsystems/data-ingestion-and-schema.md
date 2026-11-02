@@ -733,3 +733,8 @@ A correção dos leitores de alternativas e explicação não altera conteúdo, 
 [Revisão delimitada e evidência](../_provenance/READER_SURFACES_20261102.md).
 
 Pós-voo da prévia CGU, 02/11/2026: publicação e rollout verificados após CI, com o mesmo selo do snapshot. Catálogo autenticado retorna CGU (validação pendente) e Cálculo 1; o curso anterior, sua taxonomia e os dados de estudo foram preservados. Namespace separado para as taxonomias locais evita sobrescrever dependências publicadas. Somente o Studies API recebeu nova imagem; UI de primeiro acesso ainda é fonte local e não houve submissão de loja ou merge. [Recibo delimitado](../../nofluxo-dos-estudos/evidence/cgu-production-20261102.json).
+
+
+## Transcrição de provas — revisão delimitada de 02/11/2026
+
+`scripts/studies/transcription_pilot.py` e seus testes implementam apenas um piloto local de extração/registro. Pacotes e resultados selados, cobertura A–E e regiões visuais são verificados; inventário completo, AST produtivo, reconciliação de gabarito e importação continuam propostos. Nenhum SQL ou dado publicado foi modificado. Ver [desenho e limites](../../nofluxo-dos-estudos/TRANSCRICAO-PROVAS.md) e [recibos do piloto](../../nofluxo-dos-estudos/TRANSCRICAO-PILOTO-20261102.json). A data desta nota não renova a revisão integral do dossier.

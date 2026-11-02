@@ -499,3 +499,8 @@ de fonte anterior à execução.
 A correção mantém os documentos canônicos de conteúdo e seus hashes, reduzindo o trabalho de consultas em lote e das projeções árvore/progresso. Não há geração, embeddings, chamada de provedor ou reescrita das resoluções. A revisão independente aprovou preservação dos campos, selos e recusas. Os recibos distinguem equivalência local PostgreSQL, aplicação/rollout e HTTP produtivo, sem promover ganho de microbenchmark a resultado de produto.
 
 [Registro focado e recibos](../../nofluxo-dos-estudos/CALCULO1-CARREGAMENTO-20261020.md).
+
+
+## Transcrição de provas — revisão delimitada de 02/11/2026
+
+Piloto separado da Darcy executou Claude API e recolheu resultados de agente direto no mesmo contrato. Oito chamadas custaram US$0,119656 pelo uso informado, sem conciliação de fatura; custo da plataforma dos agentes diretos é desconhecido. Crítica de fidelidade cega não é solver, classificadora de tópicos nem publicador. Ver [desenho e limites](../../nofluxo-dos-estudos/TRANSCRICAO-PROVAS.md) e [recibos do piloto](../../nofluxo-dos-estudos/TRANSCRICAO-PILOTO-20261102.json). A data desta nota não renova a revisão integral do dossier.

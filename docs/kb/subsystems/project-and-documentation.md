@@ -554,3 +554,8 @@ artefatos assinados e estados de loja são distintos; ver
 Pós-voo 1.0.3/build24: Apple `WAITING_FOR_REVIEW` com liberação automática após
 aprovação e Google production24/commit aceito, hash do bundle conferido.
 Disponibilidade pública depende das lojas; [recibo](../../nofluxo-dos-estudos/store/release-receipt-20261102-1.0.3.json).
+
+
+## Transcrição de provas — revisão delimitada de 02/11/2026
+
+Novo desenho de transcrição adapta conceitos do Avali v1/v2 e os submete a críticos independentes. Fonte implementada é um piloto local; não registrar como ingestão produtiva ou nova decisão de publicação. Evidências incluem falhas reais de página física, binding do revisor e recorte de legenda, com limites de generalização explícitos. Ver [desenho e limites](../../nofluxo-dos-estudos/TRANSCRICAO-PROVAS.md) e [recibos do piloto](../../nofluxo-dos-estudos/TRANSCRICAO-PILOTO-20261102.json). A data desta nota não renova a revisão integral do dossier.

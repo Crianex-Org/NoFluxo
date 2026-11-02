@@ -126,3 +126,6 @@ resultados de produção anteriores permanecem históricos, sem novo deploy.
 [Resoluções corretas: publicação e aceitação produtivas](../nofluxo-dos-estudos/CALCULO1-RESOLUCOES-ETAPAS-PRODUCAO.md): DEC-STUDY-022, fonte 855a e imagem imutável, migration 0030/release 1bcb publicadas após revisão. HTTP autenticado conferiu 1.020 questões públicas/34 tópicos sem spoilers e 68 respostas com feedback/replay/recuperação/histórico/isolamento exatos (histórico com limite 100 e 68 registros, uma página); duas contas sintéticas excluídas e limpeza verificada. Evidência nativa/loja permanece fora desta rodada.
 
 [Carregamento de Cálculo 1](../nofluxo-dos-estudos/CALCULO1-CARREGAMENTO-20261020.md): migration 0031 e projeções leves implantadas; par HTTP concorrente mediano 6.947,738→2.085,242 ms (69,99% menor em três amostras). Hashes/contratos/conteúdo preservados, revisão/testes e smoke autenticado/limpeza aprovados; sem alegação de percentil ou capacidade.
+
+
+[Transcrição de provas por Claude API ou agentes diretos](../nofluxo-dos-estudos/TRANSCRICAO-PROVAS.md): desenho baseado no Avali v1/v2 e piloto local com crítica cega, 30 testes e oito chamadas (US$0,119656). Fonte fiel, gabarito, mídia, árvore e publicação têm gates separados; sem ingestão produtiva. [Recibos](../nofluxo-dos-estudos/TRANSCRICAO-PILOTO-20261102.json).
