@@ -138,10 +138,13 @@ class ReleaseSafety(unittest.TestCase):
             self.assertEqual((app / "pubspec.yaml").read_text(), "version: 1.0.0+1\n")
 
     def test_aab_rejects_wrong_identity_low_target_and_debuggable(self):
-        xml = '<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.crianex.nofluxo_estudos" android:versionCode="2"><uses-sdk android:targetSdkVersion="36"/><application android:debuggable="false"/></manifest>'
+        xml = '<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.crianex.nofluxo_estudos" android:versionCode="2" android:versionName="1.0.3"><uses-sdk android:targetSdkVersion="36"/><application android:debuggable="false"/></manifest>'
         self.assertEqual(release.manifest_identity(xml)["version_code"], 2)
+        self.assertEqual(release.manifest_identity(xml)["version_name"], "1.0.3")
         for wrong in [
             xml.replace(release.PACKAGE, "com.paycheck.runter"),
+            xml.replace(' android:versionName="1.0.3"', ""),
+            xml.replace('android:versionName="1.0.3"', 'android:versionName=""'),
             xml.replace('"36"', '"35"'),
             xml.replace('"false"', '"true"'),
         ]:

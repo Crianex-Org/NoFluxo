@@ -232,6 +232,8 @@ def manifest_identity(xml):
         sdk is not None and int(sdk.get(ns + "targetSdkVersion", "0")) >= 36,
         "AAB targetSdk must be at least 36",
     )
+    name = root.get(ns + "versionName", "")
+    require(bool(name.strip()), "AAB marketing version is missing")
     application = root.find("application")
     require(
         application is not None
@@ -241,6 +243,7 @@ def manifest_identity(xml):
     return {
         "package": PACKAGE,
         "version_code": int(root.get(ns + "versionCode")),
+        "version_name": name,
         "target_sdk": int(sdk.get(ns + "targetSdkVersion")),
     }
 

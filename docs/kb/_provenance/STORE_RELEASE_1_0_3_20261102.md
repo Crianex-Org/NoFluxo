@@ -44,3 +44,10 @@ registra SHA de fonte, hashes dos artefatos, resultado de upload e releitura das
 Apple requer revisão antes da disponibilidade pública; esta entrega solicita
 liberação automática após aprovação. Google solicita production/100%, respeitando
 `ERROR_IF_IN_REVIEW` e sem cancelar revisão anterior.
+
+
+Durante a submissão Android, o CLI parou antes de acessar a API Play porque
+`manifest_identity` não projetava `version_name`, exigido pelo fluxo de produção.
+O parser agora lê esse valor do manifesto assinado e rejeita ausência/valor vazio;
+a regressão demonstrou `KeyError` antes da correção e passou depois.
+O AAB já validado é reutilizado; nenhuma fonte Flutter foi alterada por essa correção.
