@@ -74,3 +74,31 @@ export function maskLivre(ocupada: bigint, turnosPermitidos: Iterable<Turno>): b
     const universo = maskDosTurnos(turnosPermitidos);
     return universo & ~ocupada;
 }
+
+/** Dígitos dos módulos ocupados em (dia, turno), ex.: "12". Vazio se nenhum. */
+function modulosOcupados(mask: bigint, diaIndex: number, turno: Turno): string {
+    let modulos = "";
+    for (let m = 0; m < TURNO_MAX_MODULO[turno]; m++) {
+        if (mask & (1n << BigInt(diaIndex * 16 + TURNO_OFFSET[turno] + m))) modulos += m + 1;
+    }
+    return modulos;
+}
+
+/**
+ * Inverso de slotMaskFromHorario: máscara de slots -> horário SIGAA canônico
+ * (ex.: "246M12 35T34"). Dias com os mesmos módulos viram um bloco só; blocos
+ * saem ordenados por turno (M, T, N). Bits acima do slot 95 são ignorados.
+ */
+export function descreverMask(mask: bigint): string {
+    if (mask < 0n) throw new RangeError("descreverMask: máscara não pode ser negativa");
+    const blocos: string[] = [];
+    for (const turno of TODOS_TURNOS) {
+        const diasPorModulos = new Map<string, string>();
+        for (let diaIndex = 0; diaIndex < 6; diaIndex++) {
+            const modulos = modulosOcupados(mask, diaIndex, turno);
+            if (modulos) diasPorModulos.set(modulos, (diasPorModulos.get(modulos) ?? "") + (diaIndex + 2));
+        }
+        for (const [modulos, dias] of diasPorModulos) blocos.push(`${dias}${turno}${modulos}`);
+    }
+    return blocos.join(" ");
+}
