@@ -10,6 +10,8 @@ Dossiers revisados: SUB-frontend, SUB-security, SUB-backend, SUB-data e SUB-ops.
 
 | Caminho revisado | SHA-256 |
 | --- | --- |
+| `backend/tests-ts/studies-production-comments.test.ts` | `c979c207708a74c23931320ad738f4466651cd3fc17eeaf48947e41341b897e9` |
+| `backend/tests-ts/studies-correct-solution-equivalence.test.ts` | `56072a0f918c6919c49b65ca31319e9046de0d5b71164deaa340a2553e0dab7c` |
 | `docs/nofluxo-dos-estudos/evidence/cgu-production-20261102.json` | `cfbcfe0817dd81a794aa5753db94339a214c1cb488446c9dabc1e4cf604ffd18` |
 | `scripts/studies/test_cgu_preview_taxonomy.cjs` | `6744f731daae785256e121e5d249735ef419ba47c074cca90bac58e38b9b5e3d` |
 | `scripts/studies/cgu_preview_taxonomy.cjs` | `b8c9497597383e329a8ba50e9013a5dfcf91837636a5a4b1708c1d5d623de09e` |
@@ -24,13 +26,13 @@ Dossiers revisados: SUB-frontend, SUB-security, SUB-backend, SUB-data e SUB-ops.
 | `backend/src/services/studies/production.ts` | `3b5fcc09d5300288eb2b68d16ef3d7fc6b0e79ed64d8d5cafac5327679862d7c` |
 | `backend/src/services/studies/runtime-target.ts` | `97a6c4273994e0fa7ecd8ab94c3362681df09e00452cb842245fb309b459257e` |
 | `backend/src/studies-production-http.ts` | `c4e8e1d5b6889ce7fc9bb0445395ddc86e2a3ea15a56eb7050b5b5d98cced7c9` |
-| `docs/kb/_provenance/document-inventory.csv` | `ed23f88c83fafc3c53c50c3f0035a5f734bc8b77508c9c38c3c23a3f6cdf2a53` |
+| `docs/kb/_provenance/document-inventory.csv` | `023048d49d9d3a87a5292d6ab741f9cbbec15ea2e3ee33b439813d1843234f03` |
 | `docs/kb/subsystems/auth-security-and-privacy.md` | `52c32ec0f71adbbc0e5ad7779dc7b635a3bd97a2c7bef248d183405fa5183d3c` |
 | `docs/kb/subsystems/backend-api-and-motor2.md` | `a87d87768d1654e98e444671b8c270c1409b87a1d6247f9274106858eac040c7` |
 | `docs/kb/subsystems/data-ingestion-and-schema.md` | `6c323f8d87681841cd1bce7a7ae599fd99bed444a0dd21c2fd5f1a1b69fb8f9b` |
 | `docs/kb/subsystems/deployment-ci-and-operations.md` | `d6768d97863810f2b0eafab2b9ffa789784bc00e28673eb642af8a92aa2758d9` |
 | `docs/kb/subsystems/frontend-and-academic-planning.md` | `94820d78bd971d9211cc88f91b433ab096ed6e3ba23f9807163d7af70e09aa1d` |
-| `docs/nofluxo-dos-estudos/CGU-PREVIA-PRODUCAO.md` | `eae38a1873ff9eaebf39f4616ef58669bdc7223f8af4b63fe886a787c7626960` |
+| `docs/nofluxo-dos-estudos/CGU-PREVIA-PRODUCAO.md` | `8dc754126e088fdcf83f5a1412785b792a3637dfc2c382b54dad64205a175380` |
 | `docs/nofluxo-dos-estudos/PRIMEIRO-ACESSO.md` | `aca57c498ae913eec367f35bd1bd93f8d3af2c65d61dc88c015c7e7218a66054` |
 | `docs/nofluxo-dos-estudos/evidence/first-login-20261101/android-cgu-current-empty.png` | `c9b61de1a94eeec27178fe3b17b886359b74d62b5859a1ff90b7221d19e57d80` |
 | `docs/nofluxo-dos-estudos/evidence/first-login-20261101/android-goal.png` | `65dc9dab95f367edcf49f9be332609666362d15fb6bbf7adf8f615c26cbead2e` |
@@ -111,3 +113,5 @@ Correções CI: bootstrap com inventário Docker e 79 testes de guard aprovados;
 Colisão de taxonomia detectada com recusa antes da publicação: CGU passa a usar namespace próprio para UUIDs/revisões da taxonomia, com duas regressões Node no CI. Enunciados/gabaritos/contratos não são alterados; novo ensaio e CI exigidos antes de retomar o import.
 
 Publicação verificada em 02/11/2026 04:17 UTC, fonte `8a239f76917946b7132971e4c2e7d4051047adc7`: selo CGU igual aos ensaios; API/44 arquivos conferidos; catálogo/aviso autenticados; Cálculo/head/taxonomia preservados. Os 17 registros de sessão e 17 de tentativa anteriores continuam presentes; outra conta criou uma prática/tentativa de Cálculo durante a janela. UI de primeiro acesso ainda aguarda binário de loja. Recibo sanitizado no caminho inventariado acima; PR sem merge.
+
+Guard novo da main `a105f5ecb`: nove regressões acrescentadas em dois arquivos Jest para os cinco módulos backend alterados. SQL real de elegibilidade em PostgreSQL WASM, probe estrito e health com capability ausente/presente; 48 testes das duas suítes aprovados, guard `Resultado: tudo certo`. Apenas testes/docs após o deploy; nenhuma nova imagem ou alteração produtiva.

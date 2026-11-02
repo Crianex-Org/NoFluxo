@@ -141,3 +141,5 @@ CI: Unicode fixado em Python 3.12; ausência de container confirmada por invent�
 Docker exato; duas dependências transitivas corrigidas. O backend teve 1.798 testes
 aprovados/193 skips existentes e audit de produção sem vulnerabilidades. Os erros
 legados da KB continuam explícitos e o snapshot global não foi regravado.
+
+Pós-revisão do CI: a main introduziu `testes-acompanham-codigo` durante a entrega. Dois testes Jest foram ampliados com nove regressões novas, executando o SQL real de catálogo/roster/comunidade em PostgreSQL WASM para prévias habilitadas, desabilitadas, não seladas, fora de release e fallback sem a projeção; também cobrem a detecção estrita do capability e o health. As duas suítes passaram 48 testes e o novo guard passou. Somente testes/documentação mudaram depois do deploy.
