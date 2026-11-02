@@ -29,9 +29,22 @@ type MateriaBusca = { codigo: string; nome: string; similaridade: number };
  * limpa espaços nas bordas e descarta termos vazios ou com menos de 2 caracteres.
  */
 export function sanitizarTermosBusca(termos: string[]): string[] {
-    return termos
+    const limpos = termos
         .map((t) => (t || "").trim())
         .filter((t) => t.length >= 2);
+
+    const vistos = new Set<string>();
+    const unicos: string[] = [];
+
+    for (const termo of limpos) {
+        const chave = termo.toLowerCase();
+        if (!vistos.has(chave)) {
+            vistos.add(chave);
+            unicos.push(termo);
+        }
+    }
+
+    return unicos;
 }
 
 
