@@ -543,3 +543,10 @@ A [revisão de carregamento e retomada](../_provenance/LOADING_RECOVERY_20261102
 A correção de superfícies/rolagem dos Estudos é uma alteração técnica na branch local `codex/estudos-answer-reader`, construída sobre `9ead96282`. Preserva a entrega anterior de sessão/carregamento e não registra nova decisão de produto.
 
 [Revisão delimitada e evidência](../_provenance/READER_SURFACES_20261102.md).
+
+
+Preparação da entrega Estudos 1.0.3/build24 (02/11/2026): integra as correções de
+carregamento/sessão e leitor/explicações com a base de primeiro acesso. Push e
+submissão às lojas autorizados pelo mantenedor. Evidência de fonte/testes,
+artefatos assinados e estados de loja são distintos; ver
+[recibo delimitado](../_provenance/STORE_RELEASE_1_0_3_20261102.md).

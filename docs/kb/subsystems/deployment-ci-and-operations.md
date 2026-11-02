@@ -711,3 +711,10 @@ Verificação local de superfícies MathJax e fim da explicação usa builds deb
 [Revisão delimitada e evidência](../_provenance/READER_SURFACES_20261102.md).
 
 Pós-voo da prévia CGU, 02/11/2026: publicação e rollout verificados após CI, com o mesmo selo do snapshot. Catálogo autenticado retorna CGU (validação pendente) e Cálculo 1; o curso anterior, sua taxonomia e os dados de estudo foram preservados. Namespace separado para as taxonomias locais evita sobrescrever dependências publicadas. Somente o Studies API recebeu nova imagem; UI de primeiro acesso ainda é fonte local e não houve submissão de loja ou merge. [Recibo delimitado](../../nofluxo-dos-estudos/evidence/cgu-production-20261102.json).
+
+
+Preparação da entrega Estudos 1.0.3/build24 (02/11/2026): integra as correções de
+carregamento/sessão e leitor/explicações com a base de primeiro acesso. Push e
+submissão às lojas autorizados pelo mantenedor. Evidência de fonte/testes,
+artefatos assinados e estados de loja são distintos; ver
+[recibo delimitado](../_provenance/STORE_RELEASE_1_0_3_20261102.md).
