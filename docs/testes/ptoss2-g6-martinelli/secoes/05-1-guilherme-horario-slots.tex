@@ -1,0 +1,88 @@
+% 05-1-guilherme-horario-slots.tex — gerado a partir do relatório no SharePoint (02/11/2026)
+
+\subsection{Função 1: hasConflict e slotMaskFromHorario (Guilherme)}
+
+\textbf{Propósito:} Converte uma string de horário no formato padrão do SIGAA (ex.: "246M12 35T34") em uma máscara de bits (BigInt) de 96 bits. O comportamento consiste em varrer a string, identificar dias, turnos e módulos, e ligar os bits correspondentes na máscara. Se a string for nula ou não contiver padrões válidos, retorna a máscara 0n.\textbf{Funcionalidade que o utiliza:} O Montador de Grade utiliza essa função para transformar a representação legível das turmas recebidas em máscaras, permitindo que a detecção de conflitos de horário seja feita em tempo real de forma ultra-rápida (operações bit-a-bit O(1)).
+
+\figura{figuras/guilherme/fig01.png}
+
+\subsubsection{Testes Existentes}
+% Template: Apresentar o código dos métodos de testes existentes para a função. Pode ser uma captura de tela\textgreater{} \textless{}Indicar o link para a classe no seu repositório Github (fork do projeto)
+apresenta os seguintes métodos de teste para as funções:
+
+\figura{figuras/guilherme/fig02.png}
+
+\subsubsection{Projeto dos Casos de Testes}
+% Template: Para as funções em que o projeto dos testes foi realizado a partir do caixa-preta, apresentar a tabela de condições de entrada e de saída, com respectivas classes válidas e inválidas numeradas
+% Template: Para as funções em que o projeto dos testes foi realizado a partir de caixa-branca, apresentar a tabela de decisões e condições
+% Template: Apresentar a tabela verdade para cada decisão com mais de uma condição e a identificação dos pares de independência
+% Template: Apresentar os casos de teste projetados, indicando as classes de equivalência associadas (quando caixa-preta) ou as decisões e combinações do MC/DC (quando caixa-branca)
+\textless{}Apresentar os testes complementares a partir da perspectiva oposta (caixa-branca/caixa-preta)\textgreater{} Com base no código-fonte, mapeamos as decisões:
+
+\begin{longtable}{|P{0.06\linewidth}|P{0.29\linewidth}|P{0.32\linewidth}|P{0.29\linewidth}|}
+\hline
+\textbf{ID} & \textbf{Decisão} & \textbf{Condições} & \textbf{Saídas} \\ \hline
+D1 & !raw & C1: !raw (após String(), trim) & Retorna 0n ou segue fluxo \\ \hline
+D2 & while (match) & C1: match !== null & Entra no laço ou retorna mask \\ \hline
+D3 & if (diaIndex === undefined) & C1: diaIndex === undefined & Pula iteração (continue) ou segue \\ \hline
+D4 & if (modulo \textless{} 1 || modulo \textgreater{} maxModulo) & C1: modulo \textless{} 1; C2: modulo \textgreater{} maxModulo & Pula iteração (continue) ou registra bit \\ \hline
+\end{longtable}
+
+\textbf{Tabela Verdade e MC/DC para D4 (}\textbf{C1 || C2}\textbf{):}
+
+\begin{longtable}{|P{0.06\linewidth}|P{0.11\linewidth}|P{0.23\linewidth}|P{0.16\linewidth}|P{0.38\linewidth}|}
+\hline
+\textbf{\#} & \textbf{C1 (\textless{} 1)} & \textbf{C2 (\textgreater{} maxModulo)} & \textbf{D4 (C1 || C2)} & \textbf{Teste} \\ \hline
+1 & V & F & V (continue) & T4: Módulo 0 (ex: "2M01") \\ \hline
+2 & F & V & V (continue) & T5: Módulo excedente (ex: "2M6") \\ \hline
+3 & F & F & F (registra) & Teste Existente ("246M12") \\ \hline
+\end{longtable}
+
+\textit{Par de C1:} (1, 3). \textit{Par de C2:} (2, 3). O caso onde ambas são verdadeiras é logicamente impossível.
+
+CAIXA PRETA
+
+\textbf{Tabela de Condições de Entrada e Saída:}
+
+\begin{longtable}{|P{0.20\linewidth}|P{0.38\linewidth}|P{0.34\linewidth}|}
+\hline
+\textbf{Entrada} & \textbf{Classes Válidas} & \textbf{Classes Inválidas} \\ \hline
+Presença / Tipo & V1: String contendo formatação; V2: String vazia ou nula & n/a (TypeScript barra outros tipos) \\ \hline
+Lixo na string & V3: Apenas padrão limpo; V4: Padrão no meio de lixo & n/a \\ \hline
+Dias & V5: 2 a 7 & I1: 1, 8 ou 9 \\ \hline
+Módulos (limites) & V6: 1 a maxModulo & I2: Menor que 1; I3: Maior que maxModulo \\ \hline
+\end{longtable}
+
+\textbf{Casos de Teste Projetados (Complementares):}
+
+\begin{longtable}{|P{0.06\linewidth}|P{0.45\linewidth}|P{0.24\linewidth}|P{0.22\linewidth}|}
+\hline
+\textbf{ID} & \textbf{Título} & \textbf{Decisão / Classe Associada} & \textbf{Saída} \\ \hline
+T3 & Ignora entradas em branco, null ou undefined & D1 (V); V2 & 0n \\ \hline
+T4 & Módulo menor que 1 aciona o continue sem registrar bit & D4 (1); I2 & mask (sem o módulo 0) \\ \hline
+T5 & Módulos excedentes ao limite do turno são ignorados & D4 (2); I3 & mask (sem os excedentes) \\ \hline
+T6 & Dia da semana inválido aciona o continue e é ignorado & D3 (V); I1, V4 & mask (só com dias válidos) \\ \hline
+\end{longtable}
+
+\subsubsection{Implementação dos Testes}
+% Template: Apresentar o código dos casos de teste implementados. Pode ser uma captura de tela
+% Template: Indicar o link para a classe no seu repositório Github (fork do projeto)
+Implementação dos Testes Os testes originais já cobrem a maioria dos cenários base
+
+\figura{figuras/guilherme/fig03.png}
+
+\subsubsection{Resultado da Execução}
+% Template: Apresentar o resultado da execução dos casos de teste
+% Template: Apresentar capturas de telas da execução dos testes
+% Template: Apresentar eventuais falhas encontradas com os testes realizados
+\textbf{Execução:}
+
+\begin{longtable}{|P{0.27\linewidth}|P{0.30\linewidth}|P{0.35\linewidth}|}
+\hline
+\textbf{Total} & \textbf{Passaram} & \textbf{Falharam} \\ \hline
+Arquivo Original & 6 & 0 \\ \hline
+Com Novos Testes & 10 & 0 \\ \hline
+\end{longtable}
+
+\subsubsection{Cobertura}
+Antes dos testes de Caixa-Branca, a cobertura de fluxos (branches) do arquivo estava incompleta porque as validações internas dos laços for (linhas com continue para diaIndex nulo e modulo fora do limite) não eram exercitadas. Após a inserção de T3 a T6, garantimos que todos os branches lógicos do algoritmo foram acionados ao menos uma vez (MC/DC completo).

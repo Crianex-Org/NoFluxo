@@ -1,0 +1,94 @@
+\documentclass[11pt,a4paper]{article}
+
+% ---------------------------------------------------------------------------
+% Relatório PTOSS-2 — Testes Unitários — Grupo 6: Martinelli
+% FGA0314 Testes de Software (2026.2)
+%
+% Cada integrante edita só o próprio arquivo em secoes/ (e as figuras em
+% figuras/<nome>/), na sua branch. Compilar: latexmk -pdf relatorio.tex
+% ---------------------------------------------------------------------------
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+% Português quando o pacote existir (Overleaf/TeX Live completo); senão, o padrão.
+\IfFileExists{portuges.ldf}{\usepackage[brazil]{babel}}{\usepackage[english]{babel}}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm,headheight=28pt]{geometry}
+\usepackage{graphicx}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{parskip}
+\usepackage{fancyhdr}
+\usepackage{newunicodechar}
+\usepackage[hyphens]{url}
+\usepackage{hyperref}
+
+\hypersetup{colorlinks=true, linkcolor=black, urlcolor=blue!60!black}
+\setcounter{secnumdepth}{3}
+\setlength{\LTpre}{6pt}
+\setlength{\LTpost}{6pt}
+\renewcommand{\arraystretch}{1.15}
+
+% Caracteres que vieram do Word e o pdflatex não conhece.
+\newunicodechar{→}{\ensuremath{\rightarrow}}
+\newunicodechar{≤}{\ensuremath{\leq}}
+\newunicodechar{≥}{\ensuremath{\geq}}
+\newunicodechar{−}{\ensuremath{-}}
+\newunicodechar{•}{\textbullet}
+
+% Cabeçalho com os logos, como no modelo da disciplina.
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\includegraphics[height=16pt]{figuras/capa/logo-unb.png}}
+\fancyhead[R]{\includegraphics[height=20pt]{figuras/capa/logo-fga.png}}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.8pt}
+
+% Trecho de código no texto.
+% Coluna de largura fixa alinhada à esquerda (sem os buracos da justificação).
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcommand{\code}[1]{\texttt{#1}}
+% Figura na largura da página (sem estourar a altura).
+\newcommand{\figura}[1]{%
+  \par\begin{center}\includegraphics[width=\linewidth,height=0.85\textheight,keepaspectratio]{#1}\end{center}\par}
+\newcommand{\figuralegenda}[2]{%
+  \par\begin{center}\includegraphics[width=\linewidth,height=0.85\textheight,keepaspectratio]{#1}\\[2pt]
+  {\small #2}\end{center}\par}
+% Parte ainda não preenchida.
+\newcommand{\pendente}{\textit{\textcolor{gray}{[a preencher]}}}
+% Tabela-verdade MC/DC: #1 = título da decisão, #2 = cabeçalho das condições e da decisão (3 colunas).
+\newenvironment{tabelaverdade}[2]{%
+  \par\noindent\textbf{#1}\par
+  \begin{longtable}{|P{0.04\linewidth}|P{0.15\linewidth}|P{0.17\linewidth}|P{0.1\linewidth}|P{0.3\linewidth}|P{0.11\linewidth}|}
+  \hline
+  \textbf{\#} & #2 & \textbf{Entrada} & \textbf{Teste} \\ \hline
+}{\end{longtable}}
+
+\begin{document}
+% Aspas retas aparecem em código e em exemplos ("2M6"); o babel em português
+% transforma " em atalho, então ele fica desligado.
+\makeatletter\@ifpackagewith{babel}{brazil}{\shorthandoff{"}}{}\makeatother
+
+\input{secoes/00-capa}
+
+\input{secoes/01-introducao}
+\input{secoes/02-descricao-projeto}
+\input{secoes/03-planejamento}
+\input{secoes/04-tecnicas}
+
+\section{Testes de Unidade Desenvolvidos}
+\input{secoes/05-1-guilherme-horario-slots}
+\input{secoes/05-2-marcos-montador-prioritarias}
+\input{secoes/05-3-leonardo-optativas}
+\input{secoes/05-4-pedro-grade-estado}
+\input{secoes/05-5-heitor-chat-memoria}
+\input{secoes/05-6-felipe-grade-acao}
+
+\input{secoes/06-tdd-leonardo-sanitizar-termos}
+\input{secoes/07-analise-critica}
+\input{secoes/08-conclusao}
+\input{secoes/09-uso-de-ia}
+
+\end{document}

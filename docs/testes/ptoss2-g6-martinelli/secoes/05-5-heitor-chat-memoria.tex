@@ -1,0 +1,384 @@
+% 05-5-heitor-chat-memoria.tex — Função 5 (Heitor)
+
+\subsection{Função 5: consolidarMemoria, normalizarMemoria, renderizarMemoria, dividirEmBlocos e lerMemoria (Heitor)}
+
+A Darcy, assistente de IA do NoFluxo, envia ao modelo só os últimos 12 turnos da conversa
+(\code{TURNOS\_NA\_JANELA}). Reenviar a conversa inteira a cada pergunta faria o prompt, e o custo,
+crescerem sem limite. Para a Darcy não ``esquecer'' o aluno, o serviço \code{memoria\_aluno.ts} resume
+num texto curto (\code{chat\_sessions.memoria}) o que saiu dessa janela. Esse resumo entra no prompt de
+toda mensagem. As funções testadas são:
+
+\begin{enumerate}
+\item \code{consolidarMemoria(sessionId, \{ tudo, chamar \})} resume na memória o que ainda não foi
+  resumido. Com \code{tudo: false} (depois de cada resposta), resume só o que já saiu da janela. Com
+  \code{tudo: true} (``Nova conversa''), resume a conversa inteira. Ela avança um cursor
+  (\code{memoria\_ate}) para não resumir o mesmo trecho duas vezes. Também aplica um freio de custo (no
+  máximo uma consolidação por minuto) e um mínimo de 6 mensagens (ou 2 em ``Nova conversa''). Manda no
+  máximo 3 blocos de 12.000 caracteres por vez, e as chamadas do mesmo aluno entram numa fila. Nunca
+  lança: a memória é um extra e não pode derrubar o chat.
+\item \code{normalizarMemoria(texto)} limpa a resposta do modelo. Ficam só tópicos ``- '', sem as tags
+  do delimitador, com no máximo 200 caracteres por linha e 1.500 no total, cortando em linha inteira.
+  Se não sobra nada, devolve \code{null}.
+\item \code{renderizarMemoria(memoria)} monta o bloco do prompt. A memória vai como dado delimitado por
+  \code{<memoria>}, com o aviso de que não são instruções (proteção contra \textit{prompt injection}).
+\item \code{dividirEmBlocos(linhas, teto)} parte o trecho em blocos de turnos inteiros (pergunta e
+  respostas juntas) de até \code{teto} caracteres.
+\item \code{lerMemoria(sessionId)} lê a memória com cache de 10 minutos. Em caso de erro do banco
+  devolve o último valor conhecido, e memória ilegível (cifrada com outra chave) vira ``sem memória''.
+\end{enumerate}
+
+Ficaram fora do escopo \code{montarInstrucoes} (do orquestrador) e as funções de
+\code{supabase\_session.ts}, que são usadas mas não são o alvo. O banco (Supabase) e a API da Maritaca
+são substituídos por \textit{mocks}.
+
+\subsubsection{Testes Existentes}
+
+O arquivo original \code{backend/tests-ts/chat-memoria.test.ts} tem dois \code{describe} com 12 casos.
+Ele usa um \textit{mock} em memória do Supabase (tabelas \code{chat\_sessions} e \code{chat\_items}), e
+o modelo é injetado pelo parâmetro \code{chamar}. As decisões estão definidas na
+Seção~\ref{sec:heitor-projeto}.
+
+\begin{longtable}{|P{0.07\linewidth}|P{0.85\linewidth}|}
+\hline
+\textbf{ID} & \textbf{Teste existente} \\ \hline
+\endhead
+T1 & não chama o modelo enquanto tudo ainda cabe na janela do prompt \\ \hline
+T2 & resume só o que saiu da janela, avança o cursor e não resume o mesmo trecho de novo \\ \hline
+T3 & conversa arquivada já saiu do prompt: entra no resumo mesmo sendo recente \\ \hline
+T4 & a memória anterior vai junto para o modelo atualizar, não para recomeçar \\ \hline
+T5 & ``Nova conversa'' (tudo) resume a conversa inteira, mesmo a que está na janela \\ \hline
+T6 & falha do modelo não lança e não mexe na memória \\ \hline
+T7 & a memória entra no prompt da Darcy; sem memória, o prompt fica como antes \\ \hline
+T8 & esquecer apaga a memória e o cache \\ \hline
+T9 & memória é dado delimitado: texto solto e tag de fechamento forjada não escapam do bloco \\ \hline
+T10 & freio de custo: não chama o modelo de novo antes do intervalo mínimo \\ \hline
+T11 & com a chave ligada, memória e conversa ficam cifradas no banco e são lidas normalmente \\ \hline
+T12 & normaliza a saída do modelo: (vazio) vira nada e o teto corta em linha inteira \\ \hline
+\end{longtable}
+
+\subsubsection{Projeto dos Casos de Teste}\label{sec:heitor-projeto}
+
+\paragraph{Perspectiva caixa-preta (primeiro)}
+
+Contrato: dada a conversa do aluno, a memória guarda um resumo curto do que saiu da janela, nunca
+resume o mesmo trecho duas vezes, respeita os limites de custo e tamanho e nunca derruba o chat. O
+projeto partiu só dos comentários e das constantes exportadas de \code{memoria\_aluno.ts}, sem olhar os
+\code{if}.
+
+\begin{longtable}{|P{0.24\linewidth}|P{0.36\linewidth}|P{0.32\linewidth}|}
+\hline
+\textbf{Entrada} & \textbf{Classes válidas} & \textbf{Classes inválidas} \\ \hline
+\endhead
+formato da linha (normalizarMemoria) & V1: tópico ``- texto''; V2: tópico com espaços nas pontas ou CRLF & I1: texto solto, ``*'', ``-'' sem espaço, lista numerada; I2: tópico vazio (``- '', ``-'') \\ \hline
+delimitador & V3: sem tag & I3: \code{<memoria>} ou \code{</memoria>} em qualquer caixa ou com espaços (é removida) \\ \hline
+tamanho da linha & V4: até 200 caracteres & I4: mais de 200 (cortada em 200, sem espaço no fim) \\ \hline
+tamanho total & V5: até 1.500 caracteres & I5: mais de 1.500 (sai o tópico que estoura, inteiro) \\ \hline
+memória a renderizar & V6: com pelo menos um tópico & I6: null, vazio, ``(vazio)'' ou sem tópico \\ \hline
+linhas (dividirEmBlocos) & V7: um ou mais turnos; V8: começa por uma resposta (sem a pergunta) & I7: vazio \\ \hline
+tamanho do turno & V9: até o teto; V10: maior que o teto (vira bloco sozinho) & n/a \\ \hline
+teto & V11: informado; V12: omitido (12.000) & n/a \\ \hline
+sessão do aluno & V13: existe & I8: não existe \\ \hline
+mensagens fora da janela (depois de cada resposta) & V14: 6 ou mais & I9: 0 a 5 (espera crescer) \\ \hline
+mensagens em ``Nova conversa'' & V15: 2 ou mais & I10: 0 ou 1 (só avança o cursor) \\ \hline
+tempo desde a última consolidação & V16: 60 s ou mais, ou nunca & I11: menos de 60 s (freio de custo) \\ \hline
+resposta do modelo & V17: com tópicos & I12: sem tópico (``(vazio)'', texto solto); I13: falha (exceção) \\ \hline
+tamanho do trecho & V18: até 3 blocos; V19: mais de 3 blocos (3 agora, o resto depois); V20: turno maior que 12.000 (vai o fim) & n/a \\ \hline
+concorrência & V21: duas consolidações ao mesmo tempo; V22: ``esquecer'' durante uma consolidação & n/a \\ \hline
+leitura (lerMemoria) & V23: em cache (menos de 10 min); V24: cache vencido (relê do banco) & I14: sem sessão ou memória em branco; I15: cifrada com outra chave \\ \hline
+\end{longtable}
+
+\begin{longtable}{|P{0.72\linewidth}|P{0.2\linewidth}|}
+\hline
+\textbf{Saída} & \textbf{Classe} \\ \hline
+\endhead
+memória atualizada e cursor avançado & S1 \\ \hline
+nada muda (modelo não é chamado, cursor parado) & S2 \\ \hline
+só o cursor avança (memória mantida) & S3 \\ \hline
+texto normalizado ou null & S4 \\ \hline
+bloco do prompt ou texto vazio & S5 \\ \hline
+lista de blocos & S6 \\ \hline
+memória lida ou null & S7 \\ \hline
+\end{longtable}
+
+\textbf{Valores-limite:} linha com 200 e 201 caracteres; total com 1.500 e 1.501; soma dos turnos igual
+ao teto e um a mais (48 e 47); 5 e 6 mensagens fora da janela; 1 e 2 mensagens em ``Nova conversa'';
+freio a 1 ms do intervalo e no intervalo exato; cache a 1 ms do vencimento e no vencimento; conversa
+com 6 blocos (3 + 3); turno maior que 12.000 caracteres.
+
+\paragraph{Perspectiva caixa-branca (complemento): decisões e condições}
+
+\begin{longtable}{|P{0.06\linewidth}|P{0.36\linewidth}|P{0.27\linewidth}|P{0.21\linewidth}|}
+\hline
+\textbf{ID} & \textbf{Decisão} & \textbf{Condições} & \textbf{Saídas} \\ \hline
+\endhead
+M1 & \code{typeof valor !== "string" || !valor.trim()} (lerMemoriaSalva, linha 36) & C1: não é texto; C2: em branco & null ou decifra \\ \hline
+M2 & \code{decifrarTexto(valor).trim() || null} e \code{catch} (linhas 38 e 39) & decifra em branco; não decifra & null ou texto \\ \hline
+L1 & \code{emCache \&\& emCache.expiraEm > Date.now()} (lerMemoria, linha 82) & C1: há cache; C2: não venceu & usa o cache ou lê do banco \\ \hline
+L2 & \code{if (error)} e \code{catch} (linhas 89 e 93) & erro ou exceção do banco & último valor do cache ou null \\ \hline
+T1 & \code{total > TETO\_TRECHO\_CARACTERES} (trechoParaResumo, linha 131) & trecho passou do teto & descarta o começo ou segue \\ \hline
+N1 & \code{l.startsWith("- ") \&\& l.length > 2} (linha 174) & C1: começa com ``- ''; C2: mais de 2 caracteres & mantém ou descarta a linha \\ \hline
+N2 & \code{l.length > TETO\_LINHA\_CARACTERES} (linha 175) & linha com mais de 200 & corta ou mantém \\ \hline
+N3 & \code{escolhidas.length > 0 ? 1 : 0} (linha 179) & já há tópico escolhido & conta a quebra de linha ou não \\ \hline
+N4 & \code{total > TETO\_MEMORIA\_CARACTERES} (linha 180) & passou de 1.500 & para ou segue \\ \hline
+N5 & \code{escolhidas.length > 0} (linha 183) & sobrou tópico & texto ou null \\ \hline
+CM1 & \code{!apiKey} (chamarModelo, linha 188) & sem MARITACA\_API\_KEY & lança ou chama a API \\ \hline
+CM2 & \code{!response.ok} (linha 204) & erro HTTP & lança ou lê a resposta \\ \hline
+CM3 & \code{usage ? [...] : undefined} (linha 221) & API devolveu uso & registra tokens ou não \\ \hline
+F1 & \code{emAndamento.get(sessionId) === proxima} (linha 256) & é a última da fila & tira da fila ou mantém \\ \hline
+D1 & \code{!sessao} (linha 272) & sessão não existe & retorna ou segue \\ \hline
+D2 & \code{if (error)} ao ler a conversa (linha 283) & erro do banco & retorna ou segue \\ \hline
+D3 & \code{opts.tudo || corte === -1} (linha 298) & C1: ``Nova conversa''; C2: nada da conversa ativa na janela & tudo ou só o que está antes da janela \\ \hline
+D4 & \code{foraDaJanela.length === 0} (linha 299) & nada fora da janela & retorna ou segue \\ \hline
+D5 & \code{opts.tudo ? 2 : MIN\_MENSAGENS\_PARA\_CONSOLIDAR} (linha 302) & ``Nova conversa'' & mínimo 2 ou 6 \\ \hline
+D6 & \code{!temConteudo \&\& !opts.tudo} (linha 306) & C1: abaixo do mínimo; C2: não é ``Nova conversa'' & espera ou segue \\ \hline
+D7 & \code{if (temConteudo)} (linha 310) & atingiu o mínimo & chama o modelo ou só avança o cursor \\ \hline
+D8 & \code{sessao.memoria\_atualizada\_em ? Date.parse(...) : 0} (linha 314) & já consolidou antes & usa a data ou 0 \\ \hline
+D9 & \code{Date.now() - ultima < INTERVALO\_MIN\_CONSOLIDACAO\_MS} (linha 315) & menos de 60 s & freia ou segue \\ \hline
+D10 & \code{mensagens.length > 0} (linha 320) & bloco tem mensagem visível & chama o modelo ou só avança \\ \hline
+D11 & \code{novaMemoria ? cifrarTexto(novaMemoria) : null} (linha 333) & há memória & grava cifrada ou null \\ \hline
+D12 & \code{!erroUpdate} (linha 338) & gravação deu certo & atualiza o cache ou não \\ \hline
+B1 & \code{turnos.length === 0 || ehMensagemDoUsuario(l.item)} (linha 349) & C1: primeira linha; C2: é pergunta do aluno & abre turno ou junta ao turno atual \\ \hline
+B2 & \code{atual.length > 0 \&\& tamanho + t > teto} (linha 357) & C1: bloco atual não está vazio; C2: o turno não cabe & fecha o bloco ou acumula \\ \hline
+B3 & \code{atual.length > 0} (linha 365) & sobrou bloco aberto & empurra o último bloco ou não \\ \hline
+A1 & \code{if (error)} (apagarMemoria, linha 376) & erro do banco & lança ou atualiza o cache \\ \hline
+\end{longtable}
+
+As decisões de uma só condição foram cobertas nos dois sentidos pelos casos de teste abaixo. Seguem as
+tabelas-verdade das decisões compostas.
+
+\begin{tabelaverdade}{M1: C1 || C2}{C1 (não é texto) & C2 (em branco) & M1}
+1 & F & F & F & memória ``- \ldots'' cifrada & T11, T38 \\ \hline
+2 & V & n/a & V & sem sessão (undefined) & T36 \\ \hline
+3 & F & V & V & \code{"   "} & T36 \\ \hline
+\end{tabelaverdade}
+Par de C1: (1,2). Par de C2: (1,3). A C2 é \textbf{redundante}: sem ela, o texto em branco vai para
+\code{decifrarTexto}, volta igual e o \code{.trim() || null} da linha 38 o transforma em null. A saída
+não muda para nenhuma entrada.
+
+\begin{tabelaverdade}{L1: C1 \&\& C2}{C1 (há cache) & C2 (não venceu) & L1}
+1 & V & V & V & 10 min $-$ 1 ms depois da leitura & T37 \\ \hline
+2 & F & n/a & F & primeira leitura & T37 \\ \hline
+3 & V & F & F & exatamente 10 min depois & T37 \\ \hline
+\end{tabelaverdade}
+Par de C1: (1,2). Par de C2: (1,3).
+
+\begin{tabelaverdade}{N1: C1 \&\& C2}{C1 (começa com ``- '') & C2 (mais de 2 caracteres) & N1}
+1 & V & V & V & \code{"- prefere manhã"} & T13 \\ \hline
+2 & F & n/a & F & \code{"Texto solto"}, \code{"-sem espaço"}, \code{"-"} & T13 \\ \hline
+3 & V & F & F & inalcançável & --- \\ \hline
+\end{tabelaverdade}
+Par de C1: (1,2). O par de C2 é \textbf{impossível}: a linha passa por \code{trim()} antes do filtro,
+então uma linha que começa com ``- '' tem pelo menos um caractere visível depois do espaço, ou seja, 3
+ou mais caracteres. A entrada ``- '' vira ``-'' e é recusada pela C1. A C2 é defensiva e não pode ser
+exercitada sem alterar o código.
+
+\begin{tabelaverdade}{D3: C1 || C2}{C1 (tudo) & C2 (corte === $-$1) & D3}
+1 & F & F & F & conversa ativa maior que a janela & T2 \\ \hline
+2 & V & n/a & V & ``Nova conversa'' & T5 \\ \hline
+3 & F & V & V & só conversa arquivada, nenhuma ativa & T32 \\ \hline
+\end{tabelaverdade}
+Par de C1: (1,2). Par de C2: (1,3). A linha 3 não existia nos testes originais: o T3 tem conversa
+arquivada, mas também tem conversa ativa.
+
+\begin{tabelaverdade}{D6: C1 \&\& C2}{C1 (abaixo do mínimo) & C2 (não é ``Nova conversa'') & D6}
+1 & V & V & V (espera) & 5 mensagens fora da janela & T25 \\ \hline
+2 & F & n/a & F & 6 mensagens fora da janela & T26 \\ \hline
+3 & V & F & F & ``Nova conversa'' com 1 mensagem & T27 \\ \hline
+\end{tabelaverdade}
+Par de C1: (1,2). Par de C2: (1,3).
+
+\begin{tabelaverdade}{B1: C1 || C2}{C1 (primeira linha) & C2 (é pergunta) & B1}
+1 & V & F & V & trecho que começa por uma resposta & T23, T43 \\ \hline
+2 & F & V & V & segunda pergunta & T21 \\ \hline
+3 & F & F & F & resposta depois da pergunta & T21 \\ \hline
+\end{tabelaverdade}
+Par de C1: (1,3). Par de C2: (2,3).
+
+\begin{tabelaverdade}{B2: C1 \&\& C2}{C1 (bloco não vazio) & C2 (turno não cabe) & B2}
+1 & V & V & V & dois turnos de 24, teto 47 & T21 \\ \hline
+2 & V & F & F & dois turnos de 24, teto 48 & T21 \\ \hline
+3 & F & V & F & primeiro turno maior que o teto & T22 \\ \hline
+\end{tabelaverdade}
+Par de C1: (1,3). Par de C2: (1,2). Sem a C1, o primeiro turno grande geraria um bloco vazio antes
+dele.
+
+Como neste arquivo a caixa-preta veio primeiro, os valores-limite já fecharam todas as linhas das
+tabelas-verdade alcançáveis. A caixa-branca complementou o que o contrato não deixa ver: os caminhos de
+erro do banco (L2, D2, D12, A1), o caminho real da API (CM1 a CM3), item ilegível, bloco sem mensagem
+visível (D10), gravação de memória nula com a chave ligada (D11) e a fila de consolidações (F1).
+
+\paragraph{Casos de teste}
+
+T1 a T12 são os testes existentes; T13 a T38, os novos de caixa-preta; T39 a T53, o complemento
+caixa-branca.
+
+\begin{longtable}{|P{0.06\linewidth}|P{0.36\linewidth}|P{0.22\linewidth}|P{0.26\linewidth}|}
+\hline
+\textbf{ID} & \textbf{Título} & \textbf{Decisão / Classe} & \textbf{Saída} \\ \hline
+\endhead
+T1 & não chama o modelo enquanto tudo ainda cabe na janela do prompt & D4 (V) & S2: modelo não chamado; memória null \\ \hline
+T2 & resume só o que saiu da janela, avança o cursor e não resume o mesmo trecho de novo & D3 (1), D6 (2); V14 & S1: 1 chamada; cursor 10; 2ª consolidação não chama \\ \hline
+T3 & conversa arquivada já saiu do prompt: entra no resumo mesmo sendo recente & D3 (1); V13 & S1: prompt só com a arquivada; cursor 10 \\ \hline
+T4 & a memória anterior vai junto para o modelo atualizar, não para recomeçar & V17 & S1: prompt com a memória anterior \\ \hline
+T5 & ``Nova conversa'' (tudo) resume a conversa inteira & D3 (2); V15 & S1: ``- evita sexta'' \\ \hline
+T6 & falha do modelo não lança e não mexe na memória & I13 & S2: memória e cursor intactos \\ \hline
+T7 & a memória entra no prompt; sem memória, o prompt fica como antes & V6; I6 & S5: bloco anexado; vazio sem memória \\ \hline
+T8 & esquecer apaga a memória e o cache & A1 (F) & S7: null \\ \hline
+T9 & texto solto e tag de fechamento forjada não escapam do bloco & I1; I3 & S5: um só \code{</memoria>}, no fim \\ \hline
+T10 & freio de custo: não chama o modelo antes do intervalo mínimo & D9 (V); I11 & S2 \\ \hline
+T11 & com a chave ligada, memória e conversa ficam cifradas e são lidas normalmente & M1 (1) & S1: ``enc:v1:'' no banco; leitura em claro \\ \hline
+T12 & normaliza: (vazio) vira nada e o teto corta em linha inteira & N4, N5; I5 & S4: null; até 1.500 \\ \hline
+T13 & só tópicos ``- '' entram; espaços e CRLF não atrapalham & N1 (1), N1 (2); V1, V2, I1, I2 & S4: 2 tópicos \\ \hline
+T14 & tags do delimitador somem em qualquer grafia & I3 & S4: ``- a\ \ b / - c / - d'' \\ \hline
+T15 & limite da linha: 200 fica, 201 é cortada e o corte não deixa espaço no fim & N2; V4, I4 & S4: 200 e 199 caracteres \\ \hline
+T16 & limite total: 1.500 ficam inteiros; com 1.501 sai o último tópico & N4; V5, I5 & S4: 8 e 7 tópicos \\ \hline
+T17 & sem nenhum tópico aproveitável devolve null & N5 (F); I1 & S4: null \\ \hline
+T18 & renderizarMemoria: sem memória aproveitável não gera bloco & I6 & S5: vazio \\ \hline
+T19 & o bloco traz a memória normalizada entre um único par de delimitadores, depois do aviso & V6; I3 & S5: miolo = normalizarMemoria \\ \hline
+T20 & dividirEmBlocos: trecho vazio não gera bloco & B3 (F); I7 & S6: [] \\ \hline
+T21 & soma igual ao teto fica num bloco; um a mais separa, sem partir turno & B1 (2), B1 (3), B2 (1), B2 (2); V9 & S6: 1 e 2 blocos \\ \hline
+T22 & turno maior que o teto vira um bloco sozinho & B2 (3); V10 & S6: 2 blocos, nenhum vazio \\ \hline
+T23 & trecho que começa por uma resposta forma um turno próprio & B1 (1); V8 & S6: [resposta], [pergunta, resposta] \\ \hline
+T24 & sem teto informado usa TETO\_TRECHO\_CARACTERES & V12 & S6: blocos de 4 e 2 linhas \\ \hline
+T25 & com 5 mensagens fora da janela ainda espera & D6 (1); I9 & S2 \\ \hline
+T26 & com 6 mensagens fora da janela resume & D6 (2); V14 & S1: cursor 6 \\ \hline
+T27 & ``Nova conversa'' com uma mensagem só avança o cursor & D6 (3), D7 (F); I10 & S3: cursor 1, memória mantida \\ \hline
+T28 & ``Nova conversa'' com duas mensagens chama o modelo & D5; V15 & S1: cursor 2 \\ \hline
+T29 & freio: 1 ms antes do intervalo não chama; no intervalo exato chama & D8, D9; I11, V16 & S2, depois S1 \\ \hline
+T30 & resposta do modelo sem tópico não apaga a memória, mas o trecho conta como resumido & I12 & S3: memória mantida; cursor 10 \\ \hline
+T31 & aluno sem sessão: não chama o modelo e não lança & D1 (V); I8 & S2 \\ \hline
+T32 & conversa longa: no máximo 3 blocos por consolidação; o resto na próxima & D3 (3); V19 & S1: 3 chamadas, cursor 6; depois 6 chamadas, cursor 12 \\ \hline
+T33 & turno gigante: vai ao modelo o fim do trecho & T1 (V); V20 & prompt com a resposta, sem o começo da pergunta \\ \hline
+T34 & duas consolidações simultâneas resumem o trecho uma vez só & F1 (V); V21 & S1: 1 chamada \\ \hline
+T35 & esquecer durante uma consolidação espera ela acabar e a memória não volta & V22 & memória null \\ \hline
+T36 & lerMemoria: sem sessão ou com memória em branco devolve null & M1 (2), M1 (3); I14 & S7: null \\ \hline
+T37 & o cache vale por 10 minutos: 1 ms antes devolve o antigo; no limite relê & L1 (1 a 3); V23, V24 & S7: ``- antiga'', depois ``- nova'' \\ \hline
+T38 & memória cifrada com outra chave vira sem memória, sem lançar & M2 (catch); I15 & S7: null \\ \hline
+T39 & erro ou exceção do banco na leitura: devolve o cache, mesmo vencido, ou null & L2 & S7: ``- antiga'' ou null \\ \hline
+T40 & memória cifrada que decifra em branco vira sem memória & M2 (\code{|| null}) & S7: null \\ \hline
+T41 & erro ou data nula ao ler a conversa: não chama o modelo nem mexe na sessão & D2 (V); \code{data ?? []} & S2 \\ \hline
+T42 & item ilegível sai do resumo, mas o cursor passa por ele & \code{legiveis.get(id) ?? null} & S1: cursor 11 \\ \hline
+T43 & bloco sem mensagem visível não chama o modelo, mas o cursor passa por ele & D10 (F); B1 (1) & 1 chamada (só o 2º bloco); cursor 3 \\ \hline
+T44 & sem memória anterior e sem nada a guardar, grava memória nula (com a chave ligada) & D11 (F) & S3: memória null; cursor 1 \\ \hline
+T45 & com duas consolidações enfileiradas, esquecer espera a última & F1 (F) & memória null \\ \hline
+T46 & falha ao gravar a consolidação não atualiza o cache & D12 (F) & S7: ``- velha'' \\ \hline
+T47 & esquecer com erro no banco lança e não limpa o cache & A1 (V) & exceção com mensagem; cache mantido \\ \hline
+T48 & sem modelo injetado e sem MARITACA\_API\_KEY: não chama a API e não lança & CM1 (V); opções padrão & S2: fetch não chamado \\ \hline
+T49 & com a Maritaca: manda o prompt ao modelo pequeno e registra o uso somando os tokens & CM1 (F), CM2 (F), CM3 (V) & S1; total\_tokens 15 \\ \hline
+T50 & total\_tokens informado prevalece e tokens ausentes contam 0 & CM3 (V) & total 42; parcelas 0 \\ \hline
+T51 & usage sem nenhum contador soma zero & linha 228 & total 0 \\ \hline
+T52 & erro HTTP não lança, não mexe na memória e registra a falha & CM2 (V), CM3 (F) & S2; success false, sem usage \\ \hline
+T53 & resposta sem conteúdo é tratada como vazia e a memória fica & \code{content ?? ""} & S3: memória mantida; cursor 10 \\ \hline
+\end{longtable}
+
+\subsubsection{Implementação dos Testes}
+
+Os 12 testes originais foram mantidos sem alteração. Os novos foram acrescentados ao mesmo arquivo, com
+a mesma fixture (\code{conversar}) e o mesmo \textit{mock} do Supabase, em seis \code{describe}:
+
+\begin{itemize}
+\item caixa-preta, um por função (T13 a T38): ``caixa-preta --- normalizarMemoria'', ``---
+  renderizarMemoria'', ``--- dividirEmBlocos'', ``--- consolidarMemoria'' e ``--- lerMemoria'';
+\item ``caixa-branca --- complemento'' (T39 a T53).
+\end{itemize}
+
+Para os caminhos de erro, o \textit{mock} do Supabase ganhou o campo \code{falhas}, que por tabela
+simula erro, data nula ou exceção. A mudança é só aditiva e os testes existentes não mudaram. A API da
+Maritaca é simulada com \code{jest.spyOn(global, "fetch")}, e o relógio com
+\code{jest.spyOn(Date, "now")}.
+
+Só entrou um caso novo quando ele cobria uma classe, um valor-limite, uma linha de tabela-verdade ou um
+ramo que nenhum outro teste cobria. Os títulos descrevem o comportamento esperado, e a classe ou decisão
+que cada teste exercita fica num comentário acima do \code{it}. As duas etapas estão em commits
+separados (primeiro caixa-preta, depois caixa-branca; um terceiro commit só alinha os IDs de decisão dos
+comentários com este relatório) na branch \code{test/ptoss2-heitor-chat-memoria}, criada a partir de
+\code{feat/upgrade-montador-grade} (PR \#392).
+
+\textbf{Link do teste:}
+\url{https://github.com/Crianex-Org/NoFluxo/blob/test/ptoss2-heitor-chat-memoria/backend/tests-ts/chat-memoria.test.ts}
+
+\textbf{Commits da branch:}
+\url{https://github.com/Crianex-Org/NoFluxo/compare/feat/upgrade-montador-grade...test/ptoss2-heitor-chat-memoria}
+
+\textbf{Pull request:} \url{https://github.com/Crianex-Org/NoFluxo/pull/392}
+
+Código dos testes:
+
+\figuralegenda{figuras/heitor/1-codigo-0-mock-falhas.png}{\textit{Mock} do Supabase com o campo \code{falhas} (linhas 9 a 56)}
+\figuralegenda{figuras/heitor/1-codigo-1-caixa-preta-1.png}{Testes caixa-preta, parte 1: auxiliares e normalizarMemoria}
+\figuralegenda{figuras/heitor/1-codigo-1-caixa-preta-2.png}{Testes caixa-preta, parte 2: renderizarMemoria e dividirEmBlocos}
+\figuralegenda{figuras/heitor/1-codigo-1-caixa-preta-3.png}{Testes caixa-preta, parte 3: consolidarMemoria}
+\figuralegenda{figuras/heitor/1-codigo-1-caixa-preta-4.png}{Testes caixa-preta, parte 4: consolidarMemoria}
+\figuralegenda{figuras/heitor/1-codigo-1-caixa-preta-5.png}{Testes caixa-preta, parte 5: consolidarMemoria e lerMemoria}
+\figuralegenda{figuras/heitor/1-codigo-2-caixa-branca-1.png}{Testes caixa-branca, parte 1}
+\figuralegenda{figuras/heitor/1-codigo-2-caixa-branca-2.png}{Testes caixa-branca, parte 2}
+\figuralegenda{figuras/heitor/1-codigo-2-caixa-branca-3.png}{Testes caixa-branca, parte 3}
+\figuralegenda{figuras/heitor/1-codigo-2-caixa-branca-4.png}{Testes caixa-branca, parte 4}
+
+\subsubsection{Resultado da Execução}
+
+Comando:
+\begin{verbatim}
+pnpm --filter backend exec jest tests-ts/chat-memoria.test.ts --coverage \
+  --collectCoverageFrom='src/services/chat/memoria_aluno.ts'
+\end{verbatim}
+
+\begin{longtable}{|P{0.5\linewidth}|P{0.11\linewidth}|P{0.13\linewidth}|P{0.13\linewidth}|}
+\hline
+\textbf{Execução} & \textbf{Total} & \textbf{Passaram} & \textbf{Falharam} \\ \hline
+Arquivo original & 12 & 12 & 0 \\ \hline
+Após caixa-preta & 38 & 38 & 0 \\ \hline
+Arquivo atualizado (com complemento caixa-branca) & 53 & 53 & 0 \\ \hline
+\end{longtable}
+
+\begin{longtable}{|P{0.3\linewidth}|P{0.18\linewidth}|P{0.2\linewidth}|P{0.19\linewidth}|}
+\hline
+\textbf{Métrica (memoria\_aluno.ts)} & \textbf{Antes (12 testes)} & \textbf{Após caixa-preta (38 testes)} & \textbf{Depois (53 testes)} \\ \hline
+\endhead
+Decisões compostas com MC/DC completo (alcançável) & 1 de 7 & 7 de 7 & 7 de 7 \\ \hline
+Cobertura de Instruções (\% Stmts) & 83,33\% (140 de 168) & 87,50\% (147 de 168) & 100\% (168 de 168) \\ \hline
+Cobertura de Branches (\% Branch) & 60,00\% (54 de 90) & 67,77\% (61 de 90) & 100\% (90 de 90) \\ \hline
+Cobertura de Funções (\% Funcs) & 93,33\% (28 de 30) & 93,33\% (28 de 30) & 100\% (30 de 30) \\ \hline
+Cobertura de Linhas (\% Lines) & 85,50\% (118 de 138) & 88,40\% (122 de 138) & 100\% (138 de 138) \\ \hline
+Condições cuja remoção é detectada (mutação) & 12 de 36 & 22 de 36 & 31 de 36 \\ \hline
+\end{longtable}
+
+\figuralegenda{figuras/heitor/2-execucao-antes.png}{Execução dos testes --- antes (12 testes)}
+\figuralegenda{figuras/heitor/2-execucao-depois.png}{Execução dos testes --- depois (53 testes)}
+\figuralegenda{figuras/heitor/3-cobertura-antes.png}{Relatório de cobertura --- antes}
+\figuralegenda{figuras/heitor/3-cobertura-depois.png}{Relatório de cobertura --- depois}
+
+Como a ferramenta de cobertura não mede MC/DC, a efetividade dos testes foi conferida por mutação.
+Cada uma das 36 condições de \code{memoria\_aluno.ts} foi neutralizada, uma por vez, numa cópia do
+código: condição de \code{\&\&} trocada por true, condição de OU trocada por false, e guarda simples
+desligada. Os mutantes rodaram sem checagem de tipos, para que só contasse o comportamento. As três
+versões do arquivo de teste foram executadas contra cada mutante:
+
+\begin{itemize}
+\item os testes originais detectaram 12 condições;
+\item a caixa-preta elevou para 22, principalmente pelos valores-limite de \code{dividirEmBlocos}, do
+  freio e do mínimo de mensagens;
+\item o complemento caixa-branca chegou a 31. Dois desses mutantes só foram detectados depois da
+  primeira rodada de mutação: o T44, que precisou da chave de criptografia ligada, e o T45, com a fila
+  de consolidações. Antes eles sobreviviam.
+\end{itemize}
+
+As 5 condições restantes são equivalentes: a remoção delas não muda nenhuma saída observável.
+
+\begin{itemize}
+\item M1 C2 e N1 C2 são redundantes, como explicado nas tabelas-verdade.
+\item D1 (\code{!sessao}), D2 (\code{if (error)} ao ler a conversa) e D4
+  (\code{foraDaJanela.length === 0}) são guardas defensivas. Sem elas, o fluxo chega a uma lista vazia
+  ou a uma exceção que o próprio \code{consolidarMemoria} captura (``nunca lança''), com o mesmo efeito:
+  nada é gravado.
+\end{itemize}
+
+\textbf{Achados.}
+\begin{itemize}
+\item Nenhum teste falhou contra o código original e nenhum defeito foi encontrado no código testado.
+\item A caixa-preta revelou um comportamento que não estava nos testes: quando uma conversa arquivada
+  longa é resumida em blocos (3 por vez), uma sobra com menos de 6 mensagens não é resumida na
+  consolidação seguinte. Ela espera a conversa crescer. O trecho não se perde, pois continua no banco
+  atrás do cursor, e o código documenta que ``pouca coisa agora: espera crescer''. Mesmo assim, é um
+  ponto a considerar se a intenção for resumir a conversa arquivada inteira de uma vez.
+\end{itemize}

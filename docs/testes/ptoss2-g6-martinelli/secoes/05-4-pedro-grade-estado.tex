@@ -1,0 +1,275 @@
+% 05-4-pedro-grade-estado.tex — gerado a partir do relatório no SharePoint (02/11/2026)
+
+\subsection{Função 4: validarEstadoGrade, periodoValido, periodoAnterior e periodosParaApagar (Pedro)}
+
+O Montador de Grade salva, por aluno e por período, o estado da tela: as abas (cenários) de grade, o pool de matérias, as prioritárias, os turnos e as preferências. O serviço grade\_estado.service.ts impõe as regras desse estado no servidor, porque o banco é gratuito e finito: no máximo 6 cenários e 8 KB por estado.
+
+1. validarEstadoGrade(bruto) valida e normaliza o que o cliente enviou, sem confiar no formato do localStorage. Retorna \{ ok: true, estado \} ou \{ ok: false, status: 400 ou 413, erro \};
+
+2. periodoValido(p) aceita apenas períodos no formato AAAA.1 a AAAA.4;
+
+3. periodoAnterior(p) devolve o semestre anterior ("2026.1" → "2025.2"; "2026.2" → "2026.1");
+
+4. periodosParaApagar(existentes, atual) sinaliza os períodos mais antigos que "atual + anterior". Nada é apagado automaticamente: o aluno decide.
+
+validarEstadoGrade usa dois auxiliares internos, ehObjeto e codigos, exercitados por meio dela. As funções de persistência do mesmo arquivo (lerEstadoGrade, salvarEstadoGrade, listarPeriodosGrade e apagarPeriodoGrade) dependem do Supabase e ficaram fora do escopo deste teste unitário.
+
+\subsubsection{Testes Existentes}
+
+O arquivo original backend/tests-ts/grade-estado.test.ts tem três describe com 11 casos, usando a fixture cenario (sem banco e sem mocks externos). As decisões D1 a D8 estão definidas em 5.1.2.
+
+\begin{longtable}{|P{0.11\linewidth}|P{0.81\linewidth}|}
+\hline
+\textbf{ ID} & \textbf{                                                    Teste Existente} \\ \hline
+T1 & normaliza códigos, aplica padrões e escolhe o ativo existente \\ \hline
+T2 & recusa mais de 6 cenários \\ \hline
+T3 & aceita exatamente o limite \\ \hline
+T4 & recusa id duplicado, turma inválida e origem desconhecida vira 'usuario' (4 cenários em um só it) \\ \hline
+T5 & limita o tamanho do estado (413) \\ \hline
+T6 & recusa lixo no topo \\ \hline
+T7 & valida o formato \\ \hline
+T8 & calcula o anterior \\ \hline
+T9 & só marca como vencido o que passou de atual + anterior \\ \hline
+T10 & aceita o nome antigo (removidas) e devolve o novo (dispensadas) \\ \hline
+T11 & o nome novo vale quando os dois vêm juntos \\ \hline
+\end{longtable}
+
+\subsubsection{Projeto dos Casos de Teste}
+
+\textit{\textbf{Perspectiva caixa-branca: decisões e condições}}
+
+\begin{longtable}{|P{0.06\linewidth}|P{0.32\linewidth}|P{0.32\linewidth}|P{0.23\linewidth}|}
+\hline
+\textbf{ID} & \textbf{Decisão} & \textbf{Condições} & \textbf{Saídas} \\ \hline
+D1 & typeof v === "object" \&\& v !== null \&\& !Array.isArray(v) (ehObjeto, linha 41) & C1: typeof v === "object"; C2: v !== null; C3: !Array.isArray(v) & segue a validação ou "estado inválido" \\ \hline
+D2 & !Array.isArray(v) OU v.length \textgreater{} max (codigos, linha 45) & C1: !Array.isArray(v); C2: v.length \textgreater{} max & lista recusada ou segue \\ \hline
+D3 & !ehObjeto(g) OU typeof g.id !== "string" OU !g.id OU g.id.length \textgreater{} 64 (linha 68) & C1: !ehObjeto(g); C2: id não é string; C3: id vazio; C4: id com mais de 64 caracteres & "cenário inválido" ou segue \\ \hline
+D4 & !RE\_CODIGO.test(c) OU typeof idTurma !== "number" OU !Number.isInteger(idTurma) OU idTurma \textless{}= 0 (linha 76) & C1: código fora do formato; C2: idTurma não é número; C3: idTurma não é inteiro; C4: idTurma \textless{}= 0 & "seleção inválida" ou aceita o item \\ \hline
+D5 & !pool OU !prioritarias OU !dispensadas (linha 89) & C1: pool inválido; C2: prioritarias inválida; C3: dispensadas inválida & "lista de matérias inválida" ou segue \\ \hline
+D6 & typeof activeId === "string" \&\& ids.has(activeId) (linha 95) & C1: activeId é string; C2: activeId existe entre os ids & mantém o activeId ou usa o primeiro cenário \\ \hline
+D7 & typeof p === "string" \&\& RE\_PERIODO.test(p) (periodoValido, linha 113) & C1: p é string; C2: p casa com o formato & true ou false \\ \hline
+D8 & periodoValido(p) \&\& !manter.has(p) \&\& p \textless{} atual (linha 128) & C1: período válido; C2: não é o atual nem o anterior; C3: é mais antigo que o atual & entra ou não na lista a apagar \\ \hline
+\end{longtable}
+
+As decisões de uma só condição (linhas 44, 48, 50, 51, 61, 62, 69, 71, 72, 81, 82, 88, 91, 102, 106 e 119) foram cobertas nos dois sentidos pelos casos de teste abaixo.
+
+\textbf{D1: C1 \&\& C2 \&\& C3}
+
+\begin{longtable}{|P{0.09\linewidth}|P{0.09\linewidth}|P{0.09\linewidth}|P{0.09\linewidth}|P{0.09\linewidth}|P{0.30\linewidth}|P{0.15\linewidth}|}
+\hline
+\textbf{\#} & \textbf{C1} & \textbf{C2} & \textbf{C3} & \textbf{D1} & \textbf{Entrada} & \textbf{Teste} \\ \hline
+1 & V & V & V & V & \{ grades: [] \} & T12 \\ \hline
+2 & F & n/a & n/a & F & "x" & T12 \\ \hline
+3 & V & F & n/a & F & null & T12, T6 \\ \hline
+4 & V & V & F & F & [] & T12 \\ \hline
+\end{longtable}
+
+Par de C1: (1,2). Par de C2: (1,3). Par de C3: (1,4).
+
+\textbf{D2: C1 OU C2}
+
+\begin{longtable}{|P{0.10\linewidth}|P{0.10\linewidth}|P{0.10\linewidth}|P{0.10\linewidth}|P{0.42\linewidth}|P{0.12\linewidth}|}
+\hline
+\textbf{\#} & \textbf{C1} & \textbf{C2} & \textbf{D2} & \textbf{Entrada} & \textbf{Teste} \\ \hline
+1 & F & F & F & lista com 200 itens & T13 \\ \hline
+2 & V & n/a & V & pool: \{\} (objeto) & T13 \\ \hline
+3 & F & V & V & lista com 201 itens & T13 \\ \hline
+\end{longtable}
+
+Par de C1: (1,2). Par de C2: (1,3). Para o caso 2 foi escolhido um objeto, e não uma string: com pool: "x", a string seria percorrida caractere a caractere e recusada depois pelo regex, de modo que a remoção da C1 não mudaria a saída.
+
+\textbf{D3: C1 OU C2 OU C3 OU C4}
+
+\begin{longtable}{|P{0.08\linewidth}|P{0.08\linewidth}|P{0.08\linewidth}|P{0.08\linewidth}|P{0.08\linewidth}|P{0.08\linewidth}|P{0.35\linewidth}|P{0.10\linewidth}|}
+\hline
+\textbf{\#} & \textbf{1} & \textbf{2} & \textbf{3} & \textbf{4} & \textbf{3} & \textbf{Entrada} & \textbf{Teste} \\ \hline
+1 & F & F & F & F & F & id com 64 caracteres & T14 \\ \hline
+2 & V & n/a & n/a & n/a & V & cenário null & T14 \\ \hline
+3 & F & V & n/a & n/a & V & id: 1 & T14 \\ \hline
+4 & F & F & V & n/a & V & id: "" & T14 \\ \hline
+5 & F & F & F & V & V & id com 65 caracteres & T14 \\ \hline
+\end{longtable}
+
+Par de C1: (1,2). Par de C2: (1,3). Par de C3: (1,4). Par de C4: (1,5).
+
+\textbf{D4: C1 OU C2 OU C3 OU C4}
+
+\begin{longtable}{|P{0.07\linewidth}|P{0.07\linewidth}|P{0.07\linewidth}|P{0.07\linewidth}|P{0.07\linewidth}|P{0.07\linewidth}|P{0.29\linewidth}|P{0.19\linewidth}|}
+\hline
+\textbf{\#} & \textbf{C1} & \textbf{C2} & \textbf{C3} & \textbf{C4} & \textbf{D4} & \textbf{Entrada} & \textbf{Teste} \\ \hline
+1 & F & F & F & F & F & \{ FGA0060: 1 \} & T15 \\ \hline
+2 & V & n/a & n/a & n/a & V & chave "DROP TABLE" & T15, T4 \\ \hline
+3 & F & V & n/a & n/a & V & idTurma "10" & T15 \\ \hline
+4 & F & F & V & n/a & V & idTurma 1.5 & T15 \\ \hline
+5 & F & F & F & V & V & idTurma 0 & T15, T4 (-1) \\ \hline
+\end{longtable}
+
+Par de C1: (1,2). Par de C2: (1,3). Par de C3: (1,4). Par de C4: (1,5). A C2 é \textbf{redundante}: sempre que typeof idTurma !== "number" é verdadeira, !Number.isInteger(idTurma) também é, pois Number.isInteger devolve false para qualquer valor que não seja número. O par (1,3) existe porque a avaliação para na C2, mas a remoção da C2 não muda o resultado da decisão para nenhuma entrada. Ela existe para o TypeScript, que precisa estreitar o tipo de idTurma para number antes da comparação idTurma \textless{}= 0.
+
+\textbf{D5: C1 OU C2 OU C3}
+
+\begin{longtable}{|P{0.09\linewidth}|P{0.09\linewidth}|P{0.09\linewidth}|P{0.09\linewidth}|P{0.09\linewidth}|P{0.35\linewidth}|P{0.11\linewidth}|}
+\hline
+\textbf{\#} & \textbf{C1} & \textbf{C2} & \textbf{C3} & \textbf{D5} & \textbf{Entrada} & \textbf{Teste} \\ \hline
+1 & F & F & F & F & listas ausentes & T16 \\ \hline
+2 & V & n/a & n/a & V & pool: "x" & T16 \\ \hline
+3 & F & V & n/a & V & prioritarias: "x" & T16 \\ \hline
+4 & F & F & V & V & dispensadas: "x" & T16 \\ \hline
+\end{longtable}
+
+Par de C1: (1,2). Par de C2: (1,3). Par de C3: (1,4).
+
+\textbf{D6: C1 \&\& C2}
+
+\begin{longtable}{|P{0.09\linewidth}|P{0.09\linewidth}|P{0.09\linewidth}|P{0.09\linewidth}|P{0.44\linewidth}|P{0.14\linewidth}|}
+\hline
+\textbf{\#} & \textbf{C1} & \textbf{C2} & \textbf{D6} & \textbf{Entrada} & \textbf{Teste} \\ \hline
+1 & V & V & V & activeId: "b" (existe) & T17 \\ \hline
+2 & F & n/a & F & activeId: 7 & T17 \\ \hline
+3 & V & F & F & activeId: "inexistente" & T17, T1 \\ \hline
+\end{longtable}
+
+Par de C1: (1,2). Par de C2: (1,3). A C1 também é \textbf{redundante}: ids é um conjunto de strings, então ids.has de um valor que não é string é sempre false. Assim como na D4, a condição serve ao estreitamento de tipo do TypeScript e sua remoção não muda o resultado.
+
+\textbf{D7: C1 \&\& C2}
+
+\begin{longtable}{|P{0.09\linewidth}|P{0.09\linewidth}|P{0.09\linewidth}|P{0.09\linewidth}|P{0.43\linewidth}|P{0.14\linewidth}|}
+\hline
+\textbf{\#} & \textbf{C1} & \textbf{C2} & \textbf{D7} & \textbf{Entrada} & \textbf{Teste} \\ \hline
+1 & V & V & V & "2026.1" & T7 \\ \hline
+2 & F & n/a & F & 2026.1 (número) e null & T24, T7 \\ \hline
+3 & V & F & F & "2026-1" & T7 \\ \hline
+\end{longtable}
+
+Par de C1: (1,2). Par de C2: (1,3). Os testes originais já tinham as três linhas, mas o caso 2 usava null, que o regex também recusa (RE\_PERIODO.test(null) testa o texto "null"). Só o número 2026.1, vindo do complemento caixa-preta (T24), mostra o efeito da C1: sem ela, o regex aceitaria o número.
+
+\textbf{D8: C1 \&\& C2 \&\& C3} (atual = "2026.2")
+
+\begin{longtable}{|P{0.08\linewidth}|P{0.08\linewidth}|P{0.08\linewidth}|P{0.08\linewidth}|P{0.08\linewidth}|P{0.41\linewidth}|P{0.10\linewidth}|}
+\hline
+\textbf{\#} & \textbf{C1} & \textbf{C2} & \textbf{C3} & \textbf{D8} & \textbf{Período avaliado} & \textbf{Teste} \\ \hline
+1 & V & V & V & V & "2025.1" & T9 \\ \hline
+2 & F & n/a & n/a & F & "2025-1" (mal formado) & T18 \\ \hline
+3 & V & F & V & F & "2026.1" (anterior) & T9 \\ \hline
+4 & V & V & F & F & "2027.1" (futuro) & T9 \\ \hline
+\end{longtable}
+
+Par de C1: (1,2). Par de C2: (1,3). Par de C3: (1,4). O caso 2 usa um período que vem antes do atual na ordem das strings: sem a C1, ele seria marcado para apagar.
+
+Nenhuma condição é inalcançável: todas as linhas das tabelas acima foram exercitadas. As duas condições redundantes (D4 C2 e D6 C1) são alcançáveis, mas o efeito delas fica mascarado por outra condição.
+
+\textit{\textbf{Perspectiva caixa-preta (complemento)}}
+
+Contrato: dado o estado enviado pelo cliente, o servidor devolve o estado normalizado, ou um erro 400 (formato) ou 413 (tamanho). Dado um período, as funções o validam, recuam um semestre e sinalizam o que passou de "atual + anterior".
+
+\begin{longtable}{|P{0.23\linewidth}|P{0.34\linewidth}|P{0.34\linewidth}|}
+\hline
+\textbf{Entrada} & \textbf{Classes válidas} & \textbf{Classes inválidas} \\ \hline
+estado (topo) & V1: objeto & I1: não objeto (null, string, número); I2: array \\ \hline
+grades (quantidade) & V2: 0 cenários; V3: 1 a 6 cenários & I3: 7 ou mais; I4: ausente ou não array \\ \hline
+id do cenário & V4: string de 1 a 64 caracteres & I5: vazio; I6: mais de 64; I7: não string; I8: repetido \\ \hline
+nome & V5: 1 a 40 caracteres; V6: mais de 40 (cortado em 40); V7: vazio, em branco ou não string (vira "Grade") & n/a \\ \hline
+código de matéria & V8: 3 a 12 letras/dígitos (normalizado para maiúsculas, sem espaços nas pontas) & I9: menos de 3; I10: mais de 12; I11: símbolo ou espaço interno; I12: não string \\ \hline
+seleção e idTurma & V9: seleção vazia ou idTurma inteiro ≥ 1 & I13: seleção não objeto; I14: idTurma ≤ 0, não inteiro ou não número \\ \hline
+origem & V10: "usuario", "opcao-solver" ou "darcy"; V11: outro valor (vira "usuario") & n/a \\ \hline
+listas (pool, prioritarias, dispensadas) & V12: 0 a 200 itens & I15: mais de 200; I16: não array; I17: item não string \\ \hline
+turnos & V13: subconjunto de M, T e N (saída sem repetição, na ordem M, T, N); V14: vazio ou sem turno válido (vira o padrão) & n/a \\ \hline
+activeId & V15: id existente & I18: inexistente ou não string (vira o primeiro cenário, ou null sem cenários) \\ \hline
+incluirCursando & V16: false (desliga); V17: qualquer outro valor (fica true) & n/a \\ \hline
+tamanho do estado & V18: até 8 KB & I19: mais de 8 KB \\ \hline
+período & V19: AAAA.1 a AAAA.4 & I20: .0, .5, ano sem 4 dígitos, caracteres sobrando ou tipo não string \\ \hline
+\end{longtable}
+
+\begin{longtable}{|P{0.77\linewidth}|P{0.15\linewidth}|}
+\hline
+\textbf{Saída} & \textbf{Classe} \\ \hline
+\{ ok: true, estado \} normalizado & S1 \\ \hline
+\{ ok: false, status: 400, erro \} & S2 \\ \hline
+\{ ok: false, status: 413, erro \} & S3 \\ \hline
+lista de períodos a apagar & S4 \\ \hline
+\end{longtable}
+
+\textbf{Valores-limite:} cenários 6 e 7; id com 64 e 65 caracteres; nome com 40 e 41 caracteres; código com 2, 3, 12 e 13 caracteres; lista com 200 e 201 itens; idTurma 0 e 1; estado abaixo e acima de 8 KB; semestres .0, .1, .4 e .5.
+
+O complemento caixa-preta revelou lacunas que a caixa-branca, já com 100\% dos ramos cobertos, não enxergava: só a origem "usuario" era testada; o tamanho do código tinha só um caso inválido; periodoAnterior não era testado nos semestres de verão (.3 e .4); os erros só eram checados por ok === false, sem status nem mensagem; e periodoValido nunca recebia um número, que é a única entrada capaz de mostrar o efeito da C1 da D7.
+
+\textit{\textbf{Casos de teste}}
+
+T1 a T11 são os testes existentes; T12 a T20 são os novos de caixa-branca; T21 a T24 são o complemento caixa-preta.
+
+\begin{longtable}{|P{0.06\linewidth}|P{0.29\linewidth}|P{0.28\linewidth}|P{0.29\linewidth}|}
+\hline
+\textbf{ID} & \textbf{Título} & \textbf{Decisão / Classe} & \textbf{Saída} \\ \hline
+T1 & normaliza códigos, aplica padrões e escolhe o ativo existente & D6 (3); V8 & ok: true; seleção \{ FGA0060: 10, IFD0171: 20 \}; activeId "a"; pool ["FGA0060"]; turnos M, T, N; incluirCursando true \\ \hline
+T2 & recusa mais de 6 cenários & I3 & ok: false \\ \hline
+T3 & aceita exatamente o limite & V3 & ok: true \\ \hline
+T4 & recusa id duplicado, turma inválida e origem desconhecida vira 'usuario' & I8; D4 (2), D4 (5); V11 & ok: false nos três primeiros; origem "usuario" \\ \hline
+T5 & limita o tamanho do estado (413) & I19; S3 & ok: false, status 413 \\ \hline
+T6 & recusa lixo no topo & D1 (3); I1; I4 & ok: false para null e para grades: "x" \\ \hline
+T7 & valida o formato & D7 (1), D7 (2), D7 (3); V19; I20 & true para "2026.1"; false para "2026-1" e null \\ \hline
+T8 & calcula o anterior & linha 119 & "2026.1" e "2025.2" \\ \hline
+T9 & só marca como vencido o que passou de atual + anterior & D8 (1), D8 (3), D8 (4); S4 & ["2025.1", "2025.2"]; [] para ["2026.2", "2027.1"] \\ \hline
+T10 & aceita o nome antigo e devolve o novo & linha 88 & dispensadas ["FGA0060"], sem removidas \\ \hline
+T11 & o nome novo vale quando os dois vêm juntos & linha 88 & dispensadas ["MAT0025"] \\ \hline
+T12 & recusa estado que não é objeto: texto, null e array & D1 (1 a 4); V1; I1; I2 & "estado inválido" para "x", null e []; ok: true para \{ grades: [] \} \\ \hline
+T13 & lista de matérias: recusa objeto, mais de 200 itens e item inválido; remove duplicados & D2 (1 a 3); linhas 48, 50 e 51; V8; V12; I11; I12; I15; I16 & "lista de matérias inválida" para \{\}; ok: false com 201 itens, [1] e ["FGA 0060"]; 200 itens aceitos; pool ["FGA0060", "MAT0025"] sem duplicados \\ \hline
+T14 & recusa cenário nulo ou com id que não é texto, vazio ou com mais de 64 caracteres & D3 (1 a 5); V4; I5; I6; I7 & "cenário inválido" para null, id 1, id "" e id com 65 caracteres; ok: true com 64 \\ \hline
+T15 & recusa seleção que não é objeto, com código inválido ou com turma que não é inteiro positivo & D4 (1 a 5); linha 72; V9; I13; I14 & "seleção inválida" para "DROP TABLE", para idTurma "10", 1.5 e 0 e para seleção "x" e []; sem erro para idTurma 1 e seleção \{\} \\ \hline
+T16 & recusa pool, prioritárias ou dispensadas que não sejam lista & D5 (1 a 4); I16 & sem erro com listas ausentes; "lista de matérias inválida" para pool, prioritarias e dispensadas inválidos \\ \hline
+T17 & mantém o activeId existente; senão usa o primeiro cenário (ou null sem cenários) & D6 (1 a 3); V15; I18 & "b" mantido; "a" para 7 e para "inexistente"; null sem cenários \\ \hline
+T18 & ignora período mal formado ao sinalizar o que apagar & D8 (2); I20 & ["2025.1"] \\ \hline
+T19 & nome que não é texto ou em branco vira 'Grade'; nome longo é cortado em 40 & linhas 71 e 82; V6; V7 & "Grade" para 5 e para "   "; 40 caracteres para um nome de 41 \\ \hline
+T20 & turnos filtrados, na ordem M, T, N e sem repetição; só false desliga incluirCursando & linhas 91, 102 e 104; V13; V14; V16; V17 & ["M", "N"]; ["M", "T"]; ["M", "T", "N"] para [] e para ["X"]; incluirCursando false para false e true para "false" \\ \hline
+T21 & aceita as três origens válidas & V10 & origens "usuario", "opcao-solver" e "darcy" mantidas \\ \hline
+T22 & código aceita de 3 a 12 caracteres (limites 2, 3, 12 e 13) & V8; I9; I10; I11 & false para 2 e 13 caracteres e para "FGA-0060"; true para 3 e 12 \\ \hline
+T23 & erros de grades têm status 400 e mensagem & I3; I4; S2 & status 400 e "grades inválido"; status 400 com mensagem que cita o 6 \\ \hline
+T24 & períodos .1 a .4 são válidos e o verão recua no mesmo ano; .0, .5, sobras e tipos errados não & V19; I20; D7 (2); linha 119 & true para .1 a .4; false para .0, .5, "202.1", "20261.1", "2026.1 ", " 2026.1", "2026.10", "abcd.1", undefined, 2026.1, \{\} e []; periodoAnterior "2026.2" para "2026.3" e "2026.3" para "2026.4" \\ \hline
+\end{longtable}
+
+\subsubsection{Implementação dos Testes}
+
+Os 11 testes originais foram mantidos sem alteração e os 13 novos foram acrescentados ao mesmo arquivo, com a mesma fixture cenario, em três describe: "MC/DC — decisões compostas" (T12 a T18, um it por decisão, reunindo todas as linhas da tabela-verdade), "decisões simples" (T19 e T20) e "complemento caixa-preta" (T21 a T24). Só entrou um caso novo quando ele cobria uma linha de tabela-verdade, um ramo ou uma classe que nenhum outro teste cobria; decisões simples do mesmo trecho de código ficaram no mesmo it (por exemplo, os itens da lista no teste da D2 e a seleção que não é objeto no teste da D4). Os títulos dos testes descrevem o comportamento esperado; a decisão ou classe que cada um exercita fica num comentário acima do it. As duas etapas estão em commits separados na branch test/ptoss2-pedro-grade-estado, criada a partir de feat/upgrade-montador-grade.
+
+Código dos testes:
+
+\figura{figuras/pedro/fig09.jpg}
+
+\subsubsection{Resultado da Execução}
+
+Comando: pnpm --filter backend exec jest tests-ts/grade-estado.test.ts --coverage --collectCoverageFrom='src/services/grade/grade\_estado.service.ts'
+
+\begin{longtable}{|P{0.59\linewidth}|P{0.08\linewidth}|P{0.12\linewidth}|P{0.13\linewidth}|}
+\hline
+\textbf{Execução} & \textbf{Total} & \textbf{Passaram} & \textbf{Falharam} \\ \hline
+Arquivo original & 11 & 11 & 0 \\ \hline
+Após caixa-branca & 20 & 20 & 0 \\ \hline
+Arquivo atualizado (com complemento caixa-preta) & 24 & 24 & 0 \\ \hline
+\end{longtable}
+
+\begin{longtable}{|P{0.39\linewidth}|P{0.14\linewidth}|P{0.23\linewidth}|P{0.15\linewidth}|}
+\hline
+\textbf{Métrica da função} & \textbf{Antes (11 testes)} & \textbf{Após caixa-branca (20 testes)} & \textbf{Depois (24 testes)} \\ \hline
+Decisões compostas com MC/DC completo (alcançável) & 1 de 8 & 8 de 8 & 8 de 8 \\ \hline
+Branches das funções-alvo (linhas 41 a 129) & 44 de 56 & 56 de 56 & 56 de 56 \\ \hline
+Statements das funções-alvo (linhas 41 a 129) & 60 de 66 & 66 de 66 & 66 de 66 \\ \hline
+Condições cuja remoção é detectada (mutação) & 7 de 23 & 20 de 23 & 21 de 23 \\ \hline
+Cobertura de Instruções do arquivo (\% Stmts) & 61.86\% & 66.94\% & 66.94\% \\ \hline
+Cobertura de Branches do arquivo (\% Branch) & 57.89\% & 73.68\% & 73.68\% \\ \hline
+Cobertura de Funções do arquivo (\% Funcs) & 60\% & 60\% & 60\% \\ \hline
+Cobertura de Linhas do arquivo (\% Lines) & 67.36\% & 67.36\% & 67.36\% \\ \hline
+\end{longtable}
+
+As coberturas do arquivo inteiro não chegam a 100\% porque as 20 branches restantes (de 76) estão todas nas funções de persistência, fora do escopo. Os valores das funções-alvo foram calculados a partir do coverage-final.json da mesma execução.
+
+A cobertura não muda entre 20 e 24 testes, porque o complemento caixa-preta não procura ramos novos: ele confere o comportamento esperado (limites, status, mensagens). Como a ferramenta de cobertura não mede MC/DC, a efetividade dos pares foi conferida por mutação: cada uma das 23 condições foi neutralizada, uma por vez, numa cópia do código (condição de \&\& trocada por true, condição de OU trocada por false), e os testes foram executados contra cada versão. Os testes originais detectaram a remoção de 7 condições; a caixa-branca elevou para 20; o complemento caixa-preta detectou mais uma (C1 da D7, pela entrada numérica de T24). As duas restantes são as condições redundantes D4 C2 e D6 C1, cuja remoção nenhum teste consegue detectar. Nenhum teste falhou contra o código original, e nenhum defeito foi encontrado no código testado.
+
+Capturas de tela do relatório de cobertura:
+
+\begin{itemize}
+\item Antes (arquivo original, 11 testes):
+\figura{figuras/pedro/fig10.jpg}
+\end{itemize}
+\begin{itemize}
+\item Depois (arquivo atualizado, 24 testes):
+\figura{figuras/pedro/fig11.jpg}
+\end{itemize}

@@ -1,0 +1,74 @@
+% 06-tdd-leonardo-sanitizar-termos.tex — gerado a partir do relatório no SharePoint (02/11/2026)
+
+\section{TDD}
+
+\subsection{Descrição do Item Desenvolvido}
+Funcionalidade de sanitizar-termos (Leo)
+
+Desenvolvimento da função utilitária pura sanitizarTermosBusca no atuador de optativas do chatbot Darcy (backend/src/services/chat/actuators/optativas\_actuator.ts). A função atua como uma camada de higienização e validação prévia dos termos de busca fornecidos pelo usuário ou extraídos pelo chat antes que eles sejam encaminhados para a busca vetorial semântica (Sabiá / Google Gemini embeddings) e para o banco de dados.
+
+A melhoria previne desperdício de processamento e tokens com termos vazios ou de apenas um caractere, impede consultas duplicadas com variações de maiúsculas/minúsculas e aplica a restrição de Análise de Valor Limite (AVL) de no máximo 4 termos simultâneos exigida pelo schema da ferramenta.
+
+\subsection{Ciclos}
+Primeiro Ciclo: Limpeza de espaços em branco nas extremidades (trim) e descarte de termos curtos/vazios (menos de 2 caracteres).
+
+Segundo Ciclo: Deduplicação semântica insensível a maiúsculas e minúsculas (case-insensitive), preservando a primeira ocorrência.
+
+Terceiro Ciclo (N-ésimo): Aplicação de limite superior (Análise de Valor Limite - AVL) garantindo no máximo 4 termos válidos (.slice(0, 4)).
+
+\subsection{Execução}
+
+\subsubsection{Primeiro Ciclo}
+Identificação: remove espaços nas bordas e descarta termos com menos de 2 caracteres\newline Descrição: Valida se a função remove espaços em branco no início e fim das palavras e descarta termos vazios ou de 1 caractere (como "", "   ", "a").
+
+Código do teste:
+\figura{figuras/leonardo-tdd/fig14.png}
+
+Execução do teste (RED):
+\figura{figuras/leonardo-tdd/fig15.png}
+
+Código funcionalidade (GREEN):
+\figura{figuras/leonardo-tdd/fig16.png}
+
+Resultado do teste:
+\figura{figuras/leonardo-tdd/fig17.png}
+
+\subsubsection{Segundo Ciclo}
+Identificação: remove termos duplicados ignorando diferenças de maiúsculas e minúsculas\newline Descrição: Valida se palavras repetidas com caixas diferentes (ex.: "Cálculo" e "cálculo") são unificadas, evitando chamadas repetidas à busca semântica.
+Código do teste:
+\figura{figuras/leonardo-tdd/fig18.png}
+
+Execução do teste (RED):
+\figura{figuras/leonardo-tdd/fig19.png}
+Código funcionalidade (GREEN):
+\figura{figuras/leonardo-tdd/fig20.png}
+
+Resultado do teste:
+\figura{figuras/leonardo-tdd/fig21.png}
+
+\subsubsection{Terceiro Ciclo}
+Identificação: limita a lista aos 4 primeiros termos válidos quando houver excedente\newline Descrição: Aplica a Análise de Valor Limite (AVL) para garantir que, caso o usuário envie mais de 4 termos válidos (ex.: 6 termos), a lista seja fatiada mantendo apenas os 4 primeiros termos mais relevantes.
+
+Código do teste:
+\figura{figuras/leonardo-tdd/fig22.png}
+
+Resultado da execucao do teste(RED):
+\figura{figuras/leonardo-tdd/fig23.png}
+Código da funcionalidade(GREEN):
+\figura{figuras/leonardo-tdd/fig24.png}
+Resultado da execucao do teste:
+\figura{figuras/leonardo-tdd/fig25.png}
+
+\subsection{Código Fonte Testes}
+\figura{figuras/leonardo-tdd/fig26.png}
+
+Link da branch utilizada (O nofluxo nao permite forks): \url{https://github.com/Crianex-Org/NoFluxo/blob/feat/sanitizar-termos-busca_G6TestesTDD/backend/tests-ts/sanitizar-termos.test.ts}
+
+\subsection{Resultado Final Execução Testes}
+\figura{figuras/leonardo-tdd/fig27.png}
+
+\subsection{Código Fonte da Funcionalidade Implementada}
+\figura{figuras/leonardo-tdd/fig28.png}
+
+\subsection{Pull Request}
+% Template: Caso faça um pull request, apresente aqui uma captura de tela do pull request e o link para o mesmo

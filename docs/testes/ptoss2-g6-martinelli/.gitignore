@@ -1,0 +1,9 @@
+# Artefatos do LaTeX (o PDF é gerado localmente por quem compila)
+*.aux
+*.log
+*.out
+*.toc
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+relatorio.pdf
