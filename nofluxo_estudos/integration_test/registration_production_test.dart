@@ -87,9 +87,13 @@ void main() {
       }
       // This opt-in fixture may predate account-bound personalization. Never
       // skip it implicitly: select the real published Cálculo catalog entry.
-      for (var i = 0; i < 120 &&
-          find.text('Seus percursos').evaluate().isEmpty &&
-          find.byKey(const Key('goal-university')).evaluate().isEmpty; i++) {
+      for (
+        var i = 0;
+        i < 120 &&
+            find.text('Seus percursos').evaluate().isEmpty &&
+            find.byKey(const Key('goal-university')).evaluate().isEmpty;
+        i++
+      ) {
         await tester.pump(const Duration(milliseconds: 250));
       }
       if (find.byKey(const Key('goal-university')).evaluate().isNotEmpty) {
