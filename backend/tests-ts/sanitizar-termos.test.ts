@@ -9,5 +9,12 @@ describe("TDD - sanitizarTermosBusca", () => {
             expect(resultado).toEqual(["cálculo", "álgebra linear"]);
         });
     });
-});
 
+    describe("Ciclo 2: Deduplicação de termos (case-insensitive)", () => {
+        it("remove termos duplicados ignorando diferenças de maiúsculas e minúsculas", () => {
+            const entrada = ["Cálculo", "cálculo", "ÁLGEBRA", "álgebra", "Física"];
+            const resultado = sanitizarTermosBusca(entrada);
+            expect(resultado).toEqual(["Cálculo", "ÁLGEBRA", "Física"]);
+        });
+    });
+});
