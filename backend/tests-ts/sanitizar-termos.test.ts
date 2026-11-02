@@ -17,4 +17,12 @@ describe("TDD - sanitizarTermosBusca", () => {
             expect(resultado).toEqual(["Cálculo", "ÁLGEBRA", "Física"]);
         });
     });
+
+    describe("Ciclo 3: Limite máximo de termos (AVL - 4 termos)", () => {
+        it("limita a lista aos 4 primeiros termos válidos quando houver excedente", () => {
+            const entrada = ["termo1", "termo2", "termo3", "termo4", "termo5", "termo6"];
+            const resultado = sanitizarTermosBusca(entrada);
+            expect(resultado).toEqual(["termo1", "termo2", "termo3", "termo4"]);
+        });
+    });
 });
