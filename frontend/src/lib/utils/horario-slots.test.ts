@@ -3,6 +3,7 @@ import {
 	slotMaskFromHorario,
 	hasConflict,
 	autoMontarGrade,
+	atribuirBonusProfessores,
 	type MateriaTurmas
 } from './horario-slots';
 
@@ -147,5 +148,27 @@ describe('autoMontarGrade', () => {
 		// Como competem pelo mesmo horário, a ESSENCIAL deve ganhar a vaga
 		expect(r.selecao.has('ESSENCIAL')).toBe(true);
 		expect(r.naoAlocadas).toEqual(['COMUM']);
+	});
+});
+
+describe('atribuirBonusProfessores', () => {
+	it('atribui bônus matemático extra para a turma que tiver o professor preferido', () => {
+		const materias = [{
+			chave: 'MAT1',
+			turmas: [
+				{ mask: 1n, turma: { id: 1, prof: 'João' }, bonus: 0 },
+				{ mask: 2n, turma: { id: 2, prof: 'Maria' }, bonus: 0 }
+			]
+		}];
+		
+		const preferidos = new Set(['Maria']);
+		
+		// Injetamos a lógica via callback para manter a função genérica <T>
+		const resultado = atribuirBonusProfessores(materias, preferidos, (t) => [t.prof]);
+		
+		// João não é preferido, o bônus dele deve continuar 0
+		expect(resultado[0].turmas[0].bonus).toBe(0); 
+		// Maria É preferida, a turma dela deve receber 10 pontos de bônus!
+		expect(resultado[0].turmas[1].bonus).toBe(10); 
 	});
 });

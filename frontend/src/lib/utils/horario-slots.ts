@@ -423,3 +423,33 @@ export function autoMontarGrade<T>(
 
 	return { selecao: melhorSelecao, naoAlocadas, preferenciasNaoAtendidas, truncado };
 }
+
+/**
+ * Injeta um bônus matemático nas turmas que forem ministradas por professores
+ * marcados como preferidos pelo aluno.
+ */
+export function atribuirBonusProfessores<T>(
+	materias: Array<MateriaTurmas<T>>,
+	professoresPreferidos: Set<string>,
+	extrairProfessores: (turma: T) => string[]
+): Array<MateriaTurmas<T>> {
+	// Se o aluno não marcou nenhum professor como preferido, não gastamos processamento
+	if (professoresPreferidos.size === 0) return materias;
+
+	return materias.map((materia) => {
+		const turmasComBonus = materia.turmas.map((t) => {
+			// Usamos a função de callback para descobrir os professores dessa turma
+			const professores = extrairProfessores(t.turma);
+			
+			// Checamos se algum dos professores da turma está na lista de preferidos
+			const temPreferido = professores.some((prof) => professoresPreferidos.has(prof));
+			
+			if (temPreferido) {
+				return { ...t, bonus: (t.bonus ?? 0) + 10 };
+			}
+			return t;
+		});
+		
+		return { ...materia, turmas: turmasComBonus };
+	});
+}
