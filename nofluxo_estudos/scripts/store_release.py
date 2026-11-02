@@ -266,7 +266,6 @@ def android_flow(api, artifact, identity, notes, path):
         api.call("POST", f"/edits/{eid}:validate")
         receipt(
             path,
-            package=release.PACKAGE,
             **identity,
             edit_id=eid,
             phase="commit_started",

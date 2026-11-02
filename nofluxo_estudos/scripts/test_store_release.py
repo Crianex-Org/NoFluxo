@@ -41,6 +41,7 @@ class StoreWorkflowSafety(unittest.TestCase):
     def identity(self):
         return {
             "platform": "android",
+            "package": stores.release.PACKAGE,
             "version_name": "1.0.1",
             "version_code": 21,
             "artifact_sha256": "abc",

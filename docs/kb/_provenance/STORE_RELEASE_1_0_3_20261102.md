@@ -51,3 +51,9 @@ Durante a submissão Android, o CLI parou antes de acessar a API Play porque
 O parser agora lê esse valor do manifesto assinado e rejeita ausência/valor vazio;
 a regressão demonstrou `KeyError` antes da correção e passou depois.
 O AAB já validado é reutilizado; nenhuma fonte Flutter foi alterada por essa correção.
+
+O primeiro upload Android foi aceito na edição temporária, mas o CLI encontrou
+uma segunda incompatibilidade antes do commit: `package` era duplicado entre
+os kwargs do recibo e a identidade validada. A edição foi descartada sem commit.
+A fixture agora inclui a identidade real completa, reproduziu a falha e passou
+após remover o kwarg redundante; o hash do AAB permanece o mesmo.
