@@ -4,7 +4,7 @@
 	import { darcyCotaStore } from '$lib/stores/darcy-cota.store.svelte';
 	import DarcyUsoRing from '$lib/components/chat/DarcyUsoRing.svelte';
 	import DarcyLimiteCard from '$lib/components/chat/DarcyLimiteCard.svelte';
-	import { Sparkles, SendHorizontal, Bot, CalendarPlus } from 'lucide-svelte';
+	import { Sparkles, SendHorizontal, Bot, CalendarPlus, MessageSquarePlus } from 'lucide-svelte';
 	import { formatHorarioSigaa, compactarFaixasHorarias, formatLocalSigaa } from '$lib/utils/sigaa';
 	import ChatWrapper from '$lib/components/chat/ChatWrapper.svelte';
 	import ChatBubble from '$lib/components/chat/ChatBubble.svelte';
@@ -42,6 +42,7 @@
 		onSend,
 		onAddToGrade,
 		onMontarGrade,
+		onNovaConversa,
 		nomesMaterias,
 		emptyState,
 		prefillText,
@@ -67,6 +68,8 @@
 			docentes?: Record<string, string>,
 			incluirCursando?: boolean
 		) => void;
+		/** Quando definido (e há mensagens), o cabeçalho ganha o botão "Nova conversa", com confirmação no segundo clique. */
+		onNovaConversa?: () => void;
 		/** Mapa código→nome: chips de matéria exibem o nome (código vira tooltip). */
 		nomesMaterias?: Map<string, string>;
 		emptyState?: Snippet;
@@ -109,6 +112,18 @@
 	/** "INTRODUÇÃO A COMPUTAÇÃO GRÁFICA" → "Introdução A Computação Gráfica". */
 	function nomeBonito(nome: string): string {
 		return nome.toLowerCase().replace(/(^|[\s(])\p{L}/gu, (c) => c.toUpperCase());
+	}
+
+	// "Nova conversa": o primeiro clique só pede confirmação, o segundo reinicia.
+	let confirmandoNovaConversa = $state(false);
+
+	function aoClicarNovaConversa() {
+		if (!confirmandoNovaConversa) {
+			confirmandoNovaConversa = true;
+			return;
+		}
+		confirmandoNovaConversa = false;
+		onNovaConversa?.();
 	}
 
 	let messageInput = $state('');
@@ -332,6 +347,20 @@
 				>Powered by Maritaca AI</span
 			>
 		</div>
+
+		{#if onNovaConversa && messages.length > 0}
+			<button
+				type="button"
+				class="ml-auto inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-foreground/10 px-3 py-1 text-[11px] font-medium text-muted-foreground transition-colors hover:bg-foreground/5 hover:text-foreground focus-visible:ring-2 focus-visible:ring-pink-500 focus-visible:outline-none {confirmandoNovaConversa
+					? 'bg-pink-500/10 text-foreground'
+					: ''}"
+				onclick={aoClicarNovaConversa}
+				onblur={() => (confirmandoNovaConversa = false)}
+			>
+				<MessageSquarePlus class="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+				{confirmandoNovaConversa ? 'Confirmar nova conversa?' : 'Nova conversa'}
+			</button>
+		{/if}
 	</div>
 
 	<div class="relative z-10 flex flex-1 flex-col overflow-hidden p-0">

@@ -231,6 +231,7 @@
 			{onSend}
 			{onAddToGrade}
 			{onMontarGrade}
+			onNovaConversa={() => void montadorChatStore.novaConversa()}
 			{prefillText}
 			{prefillNonce}
 		>
