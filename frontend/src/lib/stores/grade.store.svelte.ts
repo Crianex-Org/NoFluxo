@@ -10,7 +10,6 @@ import {
 	hasConflict,
 	autoMontarGrade,
 	slotMaskFromHorario,
-	turmaRespeitaTurnos,
 	maskDosTurnos,
 	type TurmaComMask,
 	type Turno
@@ -870,9 +869,10 @@ function createGradeStore() {
 				candidatas
 					.map((m) => {
 						const docenteAlvo = docentesEfetivos[m.codigo];
-						// Só considera turmas dentro dos turnos permitidos e, se houver
-						// professor obrigatório pra essa matéria, só as turmas dele.
-						let turmas = m.turmas.filter((t) => turmaRespeitaTurnos(t.mask, turnosPermitidos));
+						// Se houver professor obrigatório pra essa matéria, só as turmas dele.
+						// O turno bloqueado não é filtrado aqui: quem descarta as turmas fora
+						// dele é o solver, que recebe `turnosPermitidos` logo abaixo.
+						let turmas = m.turmas;
 						if (docenteAlvo) {
 							const alvoNorm = normDocente(docenteAlvo);
 							turmas = turmas.filter((t) => normDocente(t.turma.docente).includes(alvoNorm));
@@ -895,7 +895,8 @@ function createGradeStore() {
 						};
 					}),
 				mascaraTravada,
-				orcamento
+				orcamento,
+				turnosPermitidos
 			);
 			const novaSel: Record<string, number> = {};
 			for (const codigo of travadasAtivas) {
