@@ -222,7 +222,11 @@ class Bootstrap:
             timeout=30,
         )
         if code:
-            if not required and ("No such object" in raw or "No such container" in raw):
+            # Docker 29 escreve "error: no such object"; versões antigas, "No such".
+            missing = raw.lower()
+            if not required and (
+                "no such object" in missing or "no such container" in missing
+            ):
                 return None
             raise RuntimeError("Expected study DB container could not be inspected.")
         info = json.loads(raw)
