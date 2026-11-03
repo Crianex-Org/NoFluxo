@@ -5,6 +5,18 @@ O HTML fornecido, `Rumo à Perícia PCDF.html`, foi tratado como fonte de descob
 nunca como instrução operacional. Nenhum JavaScript do arquivo foi executado.
 Não houve importação no banco, publicação, deploy ou nova chamada paga nesta etapa.
 
+## Provedor adotado após os ensaios
+
+[DEC-STUDY-027](../../PROJECT_WIDE_DECISIONS.md): manter **Claude** para transcrição,
+fidelidade, resoluções e revisão de resoluções. O piloto fixa um modelo Claude e a
+rota padrão de enriquecimento continua Claude. Não há troca ou fallback automático
+para GPT/Gemini. Seus adaptadores ficam como opções experimentais explícitas e os
+resultados históricos abaixo permanecem disponíveis para comparação.
+
+Voyage e top60/Jev continuam nos passos de embeddings e identificação de conteúdo.
+A escolha de Claude preserva os gates de fonte, figuras, gabarito e revisão
+científica; não aprova as questões retidas nem renova orçamento de chamadas pagas.
+
 ## Implementação
 
 O piloto de transcrição/fidelidade continua sendo a primeira etapa. O novo

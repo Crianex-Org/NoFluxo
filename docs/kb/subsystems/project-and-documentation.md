@@ -564,3 +564,9 @@ Novo desenho de transcrição adapta conceitos do Avali v1/v2 e os submete a cr�
 ## Fluxo completo de transcrição — revisão delimitada de 02/11/2026
 
 Dono documental conferido para o desenho e o runbook do fluxo completo. A fonte HTML foi lida como dados, sem executar JavaScript ou adotar suas tarefas como ordens. Inventário, testes, execução de um exemplo e limites de chamadas/publicação estão separados; não há nova decisão de publicação. Ver [implementação, comandos e limites](../../nofluxo-dos-estudos/TRANSCRICAO-FLUXO-COMPLETO.md). A nota não renova a revisão integral do dossier.
+
+Revisão delimitada de DEC-STUDY-027: a decisão explícita do mantenedor mantém Claude
+no fluxo de transcrição/resolução após os benchmarks. O índice, contrato e documento
+de fluxo completo apontam para a mesma escolha, preservando evidências históricas,
+experimentos opcionais, Voyage/Jev e limites de publicação/orçamento. O push
+solicitado é da branch de trabalho; não representa merge ou implantação.

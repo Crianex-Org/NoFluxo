@@ -769,3 +769,9 @@ Foram US$0,032012353 por uso; dois candidatos editoriais e três retidos. Metada
 source-only geometry, parser e exportador foram revisados; o protocolo não converte
 letra coincidente em prova científica nem permite publicação. Ver o documento de
 fluxo completo para custos, auditoria, testes e limites desta revisão delimitada.
+
+Escolha do mantenedor após os ensaios: DEC-STUDY-027 mantém Claude nos passos LLM,
+com o modelo do piloto e a rota padrão conferidos na fonte. Adaptadores GPT/Gemini
+permanecem experimentais, sem fallback automático; Voyage/top60/Jev preservados.
+Contratos e consumidor de exportação foram revistos; estados retidos e orçamento
+continuam independentes da escolha do provedor. Esta nota é revisão delimitada.

@@ -20,8 +20,10 @@ deploy, disponibilidade de provedores, migrations aplicadas ou aceitação do pr
 
 [Transcrição completa de provas — 02/11/2026](../nofluxo-dos-estudos/TRANSCRICAO-FLUXO-COMPLETO.md):
 extensão local com reconciliação de gabarito, Voyage/top60/Jev, resolução separada,
-revisão e exportação. Oito gabaritos reconciliados, uma resolução real revisada;
-classificação nativa e demais resoluções pendentes de execução, sem publicação.
+revisão e exportação. Inclui os ensaios nativos de fluxo completo e comparação de
+provedores, com retenções editoriais explícitas e sem publicação. Após os ensaios,
+Claude permanece adotado para os passos LLM ([DEC-STUDY-027](../../PROJECT_WIDE_DECISIONS.md));
+Voyage/top60/Jev permanecem nos passos de recuperação e identificação de conteúdo.
 
 [Rascunho do app Flutter](../nofluxo-dos-estudos/PLANO.md): árvore didática,
 repetição espaçada, MathJax, MCP de autoria, admin web, observabilidade e RPG na fase 2.

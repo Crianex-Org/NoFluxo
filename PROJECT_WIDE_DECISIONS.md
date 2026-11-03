@@ -728,3 +728,27 @@ Supersedes: none
 Amends: DEC-STUDY-014 (exceção explícita apenas para esta prévia CGU)
 
 Publicar o snapshot local CGU Infraestrutura de TI como prévia aberta a todas as contas autenticadas, sem executar a campanha paga de revisão. A exceção cobre somente o sujeito `0794dbc3-08d1-54f7-9c0c-3bd18a56a519`, release `98c43134-66fc-5b0c-bcaf-d913dfea0201` e snapshot SHA-256 `55355b05600835b0615d78b04788802780611325899fe30f5362adf92aa5ea86`: 3.900 questões e 196 teorias. Não representa aprovação de gabaritos, validação semântica ou revisão humana. Preservar os textos e respostas do snapshot, manter `validation_status=pending` e mostrar a condição de prévia. Checagens estruturais, autenticação, isolamento e proteção de Cálculo 1 continuam necessárias. Não autoriza cobrança, revisão paga, liberação global de conteúdo de desenvolvimento, retenção global, merge ou publicação de binários nas lojas. Rehearsal, execução e recibos em [CGU-PREVIA-PRODUCAO.md](docs/nofluxo-dos-estudos/CGU-PREVIA-PRODUCAO.md).
+
+### DEC-STUDY-027 — Manter Claude no fluxo de transcrição e resolução
+
+Decision status: effective
+Implementation status: verified-local
+Evidence class: owner-confirmed
+Accepted by: pedido explícito do mantenedor “let’s keep Claude for now and commit and push” após os ensaios Claude, Gemini e GPT
+Accepted at: 2026-11-03
+Supersedes: none
+Amends: none
+
+Manter Claude como provedor adotado para transcrição, fidelidade, geração de
+resoluções e revisão de resoluções. O piloto continua com modelo Claude fixado;
+o construtor de pedidos de enriquecimento preserva a rota Claude quando não há
+seleção explícita de outro provedor. Voyage e top60/Jev permanecem responsáveis
+pelos embeddings e pela identificação de conteúdo.
+
+Os adaptadores GPT/Gemini e seus ensaios ficam preservados como opções experimentais
+explícitas, sem troca automática nem fallback para esses provedores. Resultados de
+custo não substituem fidelidade de fonte, revisão científica, reconciliação de
+gabarito ou os gates editoriais. A decisão não renova orçamento, autoriza outra
+chamada paga, modifica conteúdo publicado ou implica deploy/merge. O pedido de push
+cobre a branch de trabalho de transcrição. Contratos e evidências em
+[TRANSCRICAO-FLUXO-COMPLETO.md](docs/nofluxo-dos-estudos/TRANSCRICAO-FLUXO-COMPLETO.md).

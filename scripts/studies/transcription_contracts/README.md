@@ -4,6 +4,13 @@ Read [the design and evidence boundaries](../../../docs/nofluxo-dos-estudos/TRAN
 before reusing this experiment. Python 3 standard library only; offline tests do not
 need credentials or the original PCDF files.
 
+The adopted LLM provider remains **Claude** under
+[DEC-STUDY-027](../../../PROJECT_WIDE_DECISIONS.md). The pilot model and the default
+enrichment request route remain Claude. OpenAI/Gemini adapters require an explicit
+experimental provider policy; they are never selected as an automatic fallback.
+Voyage embeddings and top-60/Jev classification retain their existing roles.
+This choice does not renew a paid campaign or approve held questions.
+
 `transcribe.prompt.txt` and `fidelity.prompt.txt` preserve the prompt bytes used in
 the pilot. The adapter now supplies explicit image→physical-page metadata and
 separate author/review bindings; those fixes are not hidden prompt edits.
