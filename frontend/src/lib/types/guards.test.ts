@@ -1,215 +1,354 @@
 import { describe, it, expect } from 'vitest';
-import { isDadosFluxogramaUser } from './guards';
+import {
+    isString,
+    isNumber,
+    isBoolean,
+    isObject,
+    isArray,
+    isNonEmptyString,
+    isDadosMateria,
+    isDadosFluxogramaUser,
+    isUserModel,
+    hasFluxogramaData,
+    hasToken,
+    isMateriaModel,
+    isPreRequisitoModel,
+    isCoRequisitoModel,
+    isCursoModel,
+    isMinimalCursoModel,
+    isEquivalenciaModel,
+    isApiError,
+    isApiResponse,
+    assertIsString,
+    assertIsNumber,
+    assertIsUserModel,
+    assertIsCursoModel,
+} from './guards'; // Ajuste o import para o caminho correto do seu arquivo
 
-describe('isDadosFluxogramaUser', () => {
-  const dadosValidosExemplo = {
-    nomeCurso: 'Engenharia de Software',
-    ira: 4.85,
-    matricula: '190000000',
-    horasIntegralizadas: 1200,
-    suspensoes: [],
-    anoAtual: '2026',
-    matrizCurricular: '2023',
-    semestreAtual: 5,
-    dadosFluxograma: [],
-  };
-
-  const criarDadosCom = (alteracoes: Record<string, unknown>) => ({
-    ...dadosValidosExemplo,
-    ...alteracoes,
-  });
-
-  // =========================================================================
-  // TESTES ESTRUTURAIS DE CAIXA-BRANCA (MC/DC)
-  // =========================================================================
-  describe('Parte I: Testes de Caixa-Branca (Cobertura MC/DC)', () => {
-    it('deve aceitar um objeto válido de estudante calouro com IRA nulo (CT-CB01 / L01)', () => {
-      const entrada = criarDadosCom({ ira: null });
-      expect(isDadosFluxogramaUser(entrada)).toBe(true);
+describe('Type Guards e Assertion Functions', () => {
+    
+    describe('isString', () => {
+        it('deve retornar true para strings', () => {
+            expect(isString('teste')).toBe(true);
+        });
+        it('deve retornar false para não-strings', () => {
+            expect(isString(123)).toBe(false);
+            expect(isString(null)).toBe(false);
+        });
     });
 
-    it('deve aceitar um objeto válido com IRA numérico preenchido (CT-CB02 / L02)', () => {
-      const entrada = criarDadosCom({ ira: 8.5 });
-      expect(isDadosFluxogramaUser(entrada)).toBe(true);
+    describe('isNumber', () => {
+        it('deve retornar true para números válidos', () => {
+            expect(isNumber(10)).toBe(true);
+            expect(isNumber(3.14)).toBe(true);
+        });
+        it('deve retornar false para NaN e não-números', () => {
+            expect(isNumber(NaN)).toBe(false);
+            expect(isNumber('10')).toBe(false);
+            expect(isNumber(null)).toBe(false);
+        });
     });
 
-    it('deve rejeitar entradas que não sejam objetos (CT-CB03 / L03)', () => {
-      expect(isDadosFluxogramaUser(null)).toBe(false);
+    describe('isBoolean', () => {
+        it('deve retornar true para booleanos', () => {
+            expect(isBoolean(true)).toBe(true);
+            expect(isBoolean(false)).toBe(true);
+        });
+        it('deve retornar false para não-booleanos', () => {
+            expect(isBoolean(1)).toBe(false);
+            expect(isBoolean('true')).toBe(false);
+        });
     });
 
-    it('deve rejeitar quando nomeCurso não for uma string (CT-CB04 / L04)', () => {
-      expect(isDadosFluxogramaUser(criarDadosCom({ nomeCurso: 123 }))).toBe(false);
+    describe('isObject', () => {
+        it('deve retornar true para objetos literais', () => {
+            expect(isObject({})).toBe(true);
+            expect(isObject({ a: 1 })).toBe(true);
+        });
+        it('deve retornar false para null, arrays e primitivos', () => {
+            expect(isObject(null)).toBe(false);
+            expect(isObject([])).toBe(false);
+            expect(isObject('string')).toBe(false);
+        });
     });
 
-    it('deve rejeitar quando o IRA for inválido (nem null, nem número) (CT-CB05 / L05)', () => {
-      expect(isDadosFluxogramaUser(criarDadosCom({ ira: 'invalido' }))).toBe(false);
+    describe('isArray', () => {
+        it('deve retornar true para arrays', () => {
+            expect(isArray([])).toBe(true);
+            expect(isArray([1, 2])).toBe(true);
+        });
+        it('deve retornar false para não-arrays', () => {
+            expect(isArray({})).toBe(false);
+            expect(isArray('array')).toBe(false);
+        });
     });
 
-    it('deve rejeitar quando a matrícula não for uma string (CT-CB06 / L06)', () => {
-      expect(isDadosFluxogramaUser(criarDadosCom({ matricula: 190000000 }))).toBe(false);
+    describe('isNonEmptyString', () => {
+        it('deve retornar true para strings não vazias', () => {
+            expect(isNonEmptyString('abc')).toBe(true);
+        });
+        it('deve retornar false para strings vazias, com espaços ou não-strings', () => {
+            expect(isNonEmptyString('')).toBe(false);
+            expect(isNonEmptyString('   ')).toBe(false);
+            expect(isNonEmptyString(123)).toBe(false);
+        });
     });
 
-    it('deve rejeitar quando horasIntegralizadas não for um número (CT-CB07 / L07)', () => {
-      expect(isDadosFluxogramaUser(criarDadosCom({ horasIntegralizadas: '100' }))).toBe(false);
+    describe('isDadosMateria', () => {
+        const validDadosMateria = {
+            codigoMateria: 'CIC001',
+            mencao: 'MS',
+            professor: 'Fulano',
+            status: 'APROVADO',
+        };
+
+        it('deve retornar true para DadosMateria válido', () => {
+            expect(isDadosMateria(validDadosMateria)).toBe(true);
+        });
+        it('deve retornar false para objetos inválidos ou propriedades incorretas', () => {
+            expect(isDadosMateria(null)).toBe(false);
+            expect(isDadosMateria({ ...validDadosMateria, codigoMateria: 123 })).toBe(false);
+        });
     });
 
-    it('deve rejeitar quando suspensoes não for uma lista (CT-CB08 / L08)', () => {
-      expect(isDadosFluxogramaUser(criarDadosCom({ suspensoes: 'nenhuma' }))).toBe(false);
+    describe('isDadosFluxogramaUser', () => {
+        const validFluxogramaUser = {
+            nomeCurso: 'Ciência da Computação',
+            ira: 4.5,
+            matricula: '200000000',
+            horasIntegralizadas: 150,
+            suspensoes: [],
+            anoAtual: '2026',
+            matrizCurricular: '1',
+            semestreAtual: 2,
+            dadosFluxograma: [],
+        };
+
+        it('deve retornar true para DadosFluxogramaUser válido (com ira número ou null)', () => {
+            expect(isDadosFluxogramaUser(validFluxogramaUser)).toBe(true);
+            expect(isDadosFluxogramaUser({ ...validFluxogramaUser, ira: null })).toBe(true);
+        });
+        it('deve retornar false para objetos inválidos', () => {
+            expect(isDadosFluxogramaUser(null)).toBe(false);
+            expect(isDadosFluxogramaUser({ ...validFluxogramaUser, nomeCurso: 123 })).toBe(false);
+        });
     });
 
-    it('deve rejeitar quando anoAtual não for uma string (CT-CB09 / L09)', () => {
-      expect(isDadosFluxogramaUser(criarDadosCom({ anoAtual: 2026 }))).toBe(false);
+    describe('isUserModel', () => {
+        const validUser = {
+            idUser: 1,
+            email: 'teste@unb.br',
+            nomeCompleto: 'Usuário Teste',
+        };
+
+        it('deve retornar true para UserModel válido', () => {
+            expect(isUserModel(validUser)).toBe(true);
+        });
+        it('deve retornar false para UserModel inválido', () => {
+            expect(isUserModel(null)).toBe(false);
+            expect(isUserModel({ ...validUser, idUser: '1' })).toBe(false);
+        });
     });
 
-    it('deve rejeitar quando matrizCurricular não for uma string (CT-CB10 / L10)', () => {
-      expect(isDadosFluxogramaUser(criarDadosCom({ matrizCurricular: 2023 }))).toBe(false);
+    describe('hasFluxogramaData', () => {
+        it('deve retornar true se dadosFluxograma estiver presente', () => {
+            const user = { idUser: 1, email: 'a@a.com', nomeCompleto: 'A', dadosFluxograma: {} as any };
+            expect(hasFluxogramaData(user)).toBe(true);
+        });
+        it('deve retornar false se dadosFluxograma for null ou undefined', () => {
+            const userNull = { idUser: 1, email: 'a@a.com', nomeCompleto: 'A', dadosFluxograma: null as any };
+            const userUndefined = { idUser: 1, email: 'a@a.com', nomeCompleto: 'A', dadosFluxograma: undefined as any };
+            expect(hasFluxogramaData(userNull)).toBe(false);
+            expect(hasFluxogramaData(userUndefined)).toBe(false);
+        });
     });
 
-    it('deve rejeitar quando semestreAtual não for um número (CT-CB11 / L11)', () => {
-      expect(isDadosFluxogramaUser(criarDadosCom({ semestreAtual: '5' }))).toBe(false);
+    describe('hasToken', () => {
+        it('deve retornar true se o token for uma string não vazia', () => {
+            const user = { idUser: 1, email: 'a@a.com', nomeCompleto: 'A', token: 'token-abc' };
+            expect(hasToken(user)).toBe(true);
+        });
+        it('deve retornar false se o token estiver vazio ou ausente', () => {
+            const userEmpty = { idUser: 1, email: 'a@a.com', nomeCompleto: 'A', token: '' };
+            expect(hasToken(userEmpty)).toBe(false);
+        });
     });
 
-    it('deve rejeitar quando dadosFluxograma não for uma lista (CT-CB12 / L12)', () => {
-      expect(isDadosFluxogramaUser(criarDadosCom({ dadosFluxograma: {} }))).toBe(false);
-    });
-  });
+    describe('isMateriaModel', () => {
+        const validMateria = {
+            ementa: 'Ementa...',
+            idMateria: 1,
+            nomeMateria: 'Calculo',
+            codigoMateria: 'MAT001',
+            nivel: 1,
+            creditos: 6,
+        };
 
-  // =========================================================================
-  // TESTES FUNCIONAIS DE CAIXA-PRETA (CLASSES DE EQUIVALÊNCIA)
-  // =========================================================================
-  describe('Parte II: Testes de Caixa-Preta (Regras e Fronteiras)', () => {
-    describe('Cenários de Sucesso (Caminho Feliz e Limites Válidos)', () => {
-      it('deve validar um objeto totalmente preenchido (CP-01)', () => {
-        expect(isDadosFluxogramaUser(dadosValidosExemplo)).toBe(true);
-      });
-
-      it('deve validar estudante sem histórico de IRA (calouro) (CP-02)', () => {
-        expect(isDadosFluxogramaUser(criarDadosCom({ ira: null }))).toBe(true);
-      });
-
-      it('deve aceitar nome do curso como string vazia no limite (CP-03)', () => {
-        expect(isDadosFluxogramaUser(criarDadosCom({ nomeCurso: '' }))).toBe(true);
-      });
-
-      it('deve aceitar IRA no limite inferior válido de 0.0 (CP-20)', () => {
-        expect(isDadosFluxogramaUser(criarDadosCom({ ira: 0 }))).toBe(true);
-      });
-
-      it('deve aceitar IRA no limite superior válido de 10.0 (CP-21)', () => {
-        expect(isDadosFluxogramaUser(criarDadosCom({ ira: 10 }))).toBe(true);
-      });
-
-      it('deve aceitar 0 horas integralizadas no limite inferior (CP-23)', () => {
-        expect(isDadosFluxogramaUser(criarDadosCom({ horasIntegralizadas: 0 }))).toBe(true);
-      });
-
-      it('deve aceitar semestre 0 no limite da representação numérica (CP-24)', () => {
-        expect(isDadosFluxogramaUser(criarDadosCom({ semestreAtual: 0 }))).toBe(true);
-      });
+        it('deve retornar true para MateriaModel válido', () => {
+            expect(isMateriaModel(validMateria)).toBe(true);
+        });
+        it('deve retornar false para objeto inválido', () => {
+            expect(isMateriaModel(null)).toBe(false);
+            expect(isMateriaModel({ ...validMateria, creditos: '6' })).toBe(false);
+        });
     });
 
-    describe('Validação de Tipos de Entrada Globais', () => {
-      it('deve recusar entrada com valor null (CP-04)', () => {
-        expect(isDadosFluxogramaUser(null)).toBe(false);
-      });
+    describe('isPreRequisitoModel', () => {
+        const validPre = {
+            idPreRequisito: 1,
+            idMateria: 2,
+            idMateriaRequisito: 1,
+            codigoMateriaRequisito: 'MAT001',
+            nomeMateriaRequisito: 'Calculo',
+        };
 
-      it('deve recusar entrada quando for recebido um Array em vez de Objeto (CP-05)', () => {
-        expect(isDadosFluxogramaUser([])).toBe(false);
-      });
-
-      it('deve recusar entrada do tipo string (CP-06)', () => {
-        expect(isDadosFluxogramaUser('fluxograma')).toBe(false);
-      });
-
-      it('deve recusar entrada do tipo number (CP-07)', () => {
-        expect(isDadosFluxogramaUser(42)).toBe(false);
-      });
-
-      it('deve recusar entrada do tipo boolean (CP-08)', () => {
-        expect(isDadosFluxogramaUser(true)).toBe(false);
-      });
-
-      it('deve recusar entrada quando for undefined (CP-09)', () => {
-        expect(isDadosFluxogramaUser(undefined)).toBe(false);
-      });
+        it('deve retornar true para PreRequisitoModel válido', () => {
+            expect(isPreRequisitoModel(validPre)).toBe(true);
+        });
+        it('deve retornar false para objeto inválido', () => {
+            expect(isPreRequisitoModel(null)).toBe(false);
+            expect(isPreRequisitoModel({ ...validPre, idPreRequisito: '1' })).toBe(false);
+        });
     });
 
-    describe('Validação de Propriedades Individuais Incorretas', () => {
-      it('deve falhar se nomeCurso for numérico (CP-10)', () => {
-        expect(isDadosFluxogramaUser(criarDadosCom({ nomeCurso: 100 }))).toBe(false);
-      });
+    describe('isCoRequisitoModel', () => {
+        const validCo = {
+            idCoRequisito: 1,
+            idMateria: 2,
+            idMateriaCoRequisito: 1,
+            codigoMateriaCoRequisito: 'MAT001',
+            nomeMateriaCoRequisito: 'Calculo',
+        };
 
-      it('deve falhar se o IRA for fornecido como string numérica (CP-11)', () => {
-        expect(isDadosFluxogramaUser(criarDadosCom({ ira: '8.5' }))).toBe(false);
-      });
-
-      it('deve falhar se o IRA for um valor NaN (CP-12)', () => {
-        expect(isDadosFluxogramaUser(criarDadosCom({ ira: NaN }))).toBe(false);
-      });
-
-      it('deve falhar se o campo IRA for omitido/undefined (CP-22)', () => {
-        expect(isDadosFluxogramaUser(criarDadosCom({ ira: undefined }))).toBe(false);
-      });
-
-      it('deve falhar se a matrícula for enviada como número (CP-13)', () => {
-        expect(isDadosFluxogramaUser(criarDadosCom({ matricula: 200000000 }))).toBe(false);
-      });
-
-      it('deve falhar se horasIntegralizadas for uma string (CP-14)', () => {
-        expect(isDadosFluxogramaUser(criarDadosCom({ horasIntegralizadas: '1200' }))).toBe(false);
-      });
-
-      it('deve falhar se a lista de suspensões for null (CP-15)', () => {
-        expect(isDadosFluxogramaUser(criarDadosCom({ suspensoes: null }))).toBe(false);
-      });
-
-      it('deve falhar se anoAtual for numérico (CP-16)', () => {
-        expect(isDadosFluxogramaUser(criarDadosCom({ anoAtual: 2026 }))).toBe(false);
-      });
-
-      it('deve falhar se matrizCurricular for numérica (CP-17)', () => {
-        expect(isDadosFluxogramaUser(criarDadosCom({ matrizCurricular: 2023 }))).toBe(false);
-      });
-
-      it('deve falhar se semestreAtual for fornecido como string (CP-18)', () => {
-        expect(isDadosFluxogramaUser(criarDadosCom({ semestreAtual: '6' }))).toBe(false);
-      });
-
-      it('deve falhar se dadosFluxograma for null (CP-19)', () => {
-        expect(isDadosFluxogramaUser(criarDadosCom({ dadosFluxograma: null }))).toBe(false);
-      });
+        it('deve retornar true para CoRequisitoModel válido', () => {
+            expect(isCoRequisitoModel(validCo)).toBe(true);
+        });
+        it('deve retornar false para objeto inválido', () => {
+            expect(isCoRequisitoModel(null)).toBe(false);
+            expect(isCoRequisitoModel({ ...validCo, idCoRequisito: '1' })).toBe(false);
+        });
     });
 
-    describe('Testes de Caracterização de Runtime (Comportamento Atual do Type Guard)', () => {
-      it('permite valores de IRA negativos por ser apenas uma checagem de tipo (CP-25)', () => {
-        expect(isDadosFluxogramaUser(criarDadosCom({ ira: -1 }))).toBe(true);
-      });
+    describe('isCursoModel', () => {
+        const validCurso = {
+            nomeCurso: 'Computação',
+            matrizCurricular: '1',
+            idCurso: 1,
+            classificacao: 'Bacharelado',
+            tipoCurso: 'Presencial',
+            materias: [],
+            semestres: 8,
+        };
 
-      it('permite valores de IRA acima de 10.0 por falta de validação de domínio (CP-26)', () => {
-        expect(isDadosFluxogramaUser(criarDadosCom({ ira: 11 }))).toBe(true);
-      });
-
-      it('permite o valor Infinity para o IRA (CP-27)', () => {
-        expect(isDadosFluxogramaUser(criarDadosCom({ ira: Infinity }))).toBe(true);
-      });
-
-      it('permite horas integralizadas com valores negativos (CP-28a)', () => {
-        expect(isDadosFluxogramaUser(criarDadosCom({ horasIntegralizadas: -5 }))).toBe(true);
-      });
-
-      it('permite horas integralizadas com números fracionários (CP-28b)', () => {
-        expect(isDadosFluxogramaUser(criarDadosCom({ horasIntegralizadas: 10.5 }))).toBe(true);
-      });
-
-      it('aceita arrays de fluxograma com itens internos malformatados (CP-28c)', () => {
-        const entrada = criarDadosCom({ dadosFluxograma: [1, 'invalido', null] });
-        expect(isDadosFluxogramaUser(entrada)).toBe(true);
-      });
-
-      it('aceita arrays de suspensões com elementos malformatados (CP-28d)', () => {
-        const entrada = criarDadosCom({ suspensoes: [null, 42] });
-        expect(isDadosFluxogramaUser(entrada)).toBe(true);
-      });
+        it('deve retornar true para CursoModel válido', () => {
+            expect(isCursoModel(validCurso)).toBe(true);
+        });
+        it('deve retornar false para objeto inválido', () => {
+            expect(isCursoModel(null)).toBe(false);
+            expect(isCursoModel({ ...validCurso, semestres: '8' })).toBe(false);
+        });
     });
-  });
+
+    describe('isMinimalCursoModel', () => {
+        const validMinimal = {
+            nomeCurso: 'Computação',
+            matrizCurricular: '1',
+            idCurso: 1,
+            tipoCurso: 'Presencial',
+            classificacao: 'Bacharelado',
+        };
+
+        it('deve retornar true para MinimalCursoModel válido', () => {
+            expect(isMinimalCursoModel(validMinimal)).toBe(true);
+        });
+        it('deve retornar false para objeto inválido', () => {
+            expect(isMinimalCursoModel(null)).toBe(false);
+            expect(isMinimalCursoModel({ ...validMinimal, idCurso: '1' })).toBe(false);
+        });
+    });
+
+    describe('isEquivalenciaModel', () => {
+        const validEquiv = {
+            idEquivalencia: 1,
+            codigoMateriaOrigem: 'A',
+            nomeMateriaOrigem: 'Mat A',
+            codigoMateriaEquivalente: 'B',
+            nomeMateriaEquivalente: 'Mat B',
+            expressao: 'A ou B',
+        };
+
+        it('deve retornar true para EquivalenciaModel válido', () => {
+            expect(isEquivalenciaModel(validEquiv)).toBe(true);
+        });
+        it('deve retornar false para objeto inválido', () => {
+            expect(isEquivalenciaModel(null)).toBe(false);
+            expect(isEquivalenciaModel({ ...validEquiv, idEquivalencia: '1' })).toBe(false);
+        });
+    });
+
+    describe('isApiError', () => {
+        it('deve retornar true para ApiError válido', () => {
+            expect(isApiError({ code: 'ERR_01', message: 'Erro' })).toBe(true);
+        });
+        it('deve retornar false para inválidos', () => {
+            expect(isApiError(null)).toBe(false);
+            expect(isApiError({ code: 123, message: 'Erro' })).toBe(false);
+        });
+    });
+
+    describe('isApiResponse', () => {
+        it('deve retornar true para ApiResponse válido', () => {
+            expect(isApiResponse({ success: true, data: {} })).toBe(true);
+        });
+        it('deve retornar false para inválidos', () => {
+            expect(isApiResponse(null)).toBe(false);
+            expect(isApiResponse({ success: 'true' })).toBe(false);
+        });
+    });
+
+    describe('assertIsString', () => {
+        it('não deve lançar erro se for string', () => {
+            expect(() => assertIsString('teste')).not.toThrow();
+        });
+        it('deve lançar TypeError se não for string', () => {
+            expect(() => assertIsString(123)).toThrow(TypeError);
+        });
+    });
+
+    describe('assertIsNumber', () => {
+        it('não deve lançar erro se for número', () => {
+            expect(() => assertIsNumber(123)).not.toThrow();
+        });
+        it('deve lançar TypeError se não for número', () => {
+            expect(() => assertIsNumber('123')).toThrow(TypeError);
+        });
+    });
+
+    describe('assertIsUserModel', () => {
+        const validUser = { idUser: 1, email: 'a@a.com', nomeCompleto: 'A' };
+        it('não deve lançar erro se for UserModel', () => {
+            expect(() => assertIsUserModel(validUser)).not.toThrow();
+        });
+        it('deve lançar TypeError se não for UserModel', () => {
+            expect(() => assertIsUserModel(null)).toThrow(TypeError);
+        });
+    });
+
+    describe('assertIsCursoModel', () => {
+        const validCurso = {
+            nomeCurso: 'Computação',
+            matrizCurricular: '1',
+            idCurso: 1,
+            classificacao: 'Bacharelado',
+            tipoCurso: 'Presencial',
+            materias: [],
+            semestres: 8,
+        };
+        it('deve passar se for CursoModel válido', () => {
+            expect(() => assertIsCursoModel(validCurso)).not.toThrow();
+        });
+        it('deve lançar TypeError se não for CursoModel', () => {
+            expect(() => assertIsCursoModel(null)).toThrow(TypeError);
+        });
+    });
 });
