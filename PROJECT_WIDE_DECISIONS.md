@@ -756,7 +756,7 @@ cobre a branch de trabalho de transcrição. Contratos e evidências em
 ### DEC-STUDY-028 — Disponibilizar as 182 questões de perícia revisadas
 
 Decision status: effective
-Implementation status: verified-local
+Implementation status: verified-production
 Evidence class: owner-confirmed
 Accepted by: pedido explícito “push these changes and make the 182 ready questions available in the app”
 Accepted at: 2026-11-03

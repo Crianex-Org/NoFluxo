@@ -1,3 +1,4 @@
+import 'dart:io';
 import '../test/fixtures/perito_figure_fixture.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -12,6 +13,7 @@ void main() {
     t,
   ) async {
     await t.runAsync(() async {
+      var converted = false;
       final source = peritoFigureMarkdown;
       for (final brightness in [Brightness.light, Brightness.dark]) {
         await t.pumpWidget(
@@ -49,6 +51,11 @@ void main() {
         expect(loaded, isTrue);
         expect(state.failed, isFalse);
         await t.pump(const Duration(milliseconds: 300));
+        if (Platform.isAndroid && !converted) {
+          await binding.convertFlutterSurfaceToImage();
+          converted = true;
+          await t.pump();
+        }
         await binding.takeScreenshot('perito-figure-${brightness.name}');
         await t.drag(find.byType(TheoryReader), const Offset(0, -250));
         await t.pump(const Duration(milliseconds: 500));

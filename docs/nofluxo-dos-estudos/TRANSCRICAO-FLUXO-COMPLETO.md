@@ -692,3 +692,17 @@ contra mudanças nos drafts/revisões e alternativas gráficas. iOS WebView
 verificou figura original em claro/escuro com rolagem. Recibos operacionais ficam
 em `output/perito-publication-20261103/`; estado produtivo/lojas deve ser lido dos
 recibos finais, não inferido desses ensaios.
+
+Pós-voo produtivo:182/182revisões, gabaritos, explicações e vínculos de fonte/draft
+conferidos; API autenticada baixou182questões distintas em60tópicos e verificou
+prática/ACK/replay nas três provas. Fingerprints dos percursos anteriores e
+histórico preservados; conta sintética e dados de estudo excluídos.47figuras
+originais distintas,59ocorrências em questões, verificadas por bytes. Journal
+financeiro integral igual ao backup selado:zero chamadas/gasto novo de provedores.
+
+Fonte do binário:`b91ff944b65de09faf570d6814bb5c1161dd1b43`, árvore de app limpa
+nos recibos de build. iOS e Android verificaram figura original em claro/escuro,
+offline e com rolagem.1.0.4/build25 enviado a ambas as lojas; Apple
+`WAITING_FOR_REVIEW`, liberação `AFTER_APPROVAL`; Googleproduction25/commit
+aceito, disponibilidade pública não exposta pela API de tracks. Publicação de
+conteúdo não implica aprovação de loja. [Recibo delimitado](evidence/perito-publication-20261103.json).
