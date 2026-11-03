@@ -17,6 +17,7 @@ Cada integrante edita **só o próprio arquivo** em `secoes/` e põe as imagens 
 | `secoes/05-5-heitor-chat-memoria.tex` | Heitor |
 | `secoes/05-6-felipe-grade-acao.tex` | Felipe |
 | `secoes/06-tdd-leonardo-sanitizar-termos.tex` | Leonardo (TDD) |
+| `secoes/10-apendice-felipe-horario-slots.tex` | Felipe (relatório individual de `horario_slots.ts`, apêndice) |
 | `secoes/00-capa.tex`, `01` a `04`, `07` a `09` | partes comuns — combinar no grupo antes de editar |
 
 `relatorio.tex` só monta o documento (`\input` de cada seção) e define os comandos abaixo;

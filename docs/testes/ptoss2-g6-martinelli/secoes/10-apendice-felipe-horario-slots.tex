@@ -1,0 +1,1174 @@
+% 10-apendice-felipe-horario-slots.tex — relatório individual do Felipe (horario_slots.ts)
+% Convertido de Relatorio_PTOSS-2_NoFluxoUNB_v3.pdf (PRs #384, #385 e #386).
+% Os blocos de código usam o ambiente `codigo` (definido em relatorio.tex).
+
+\appendix
+\section{Relatório individual:\code{horario\_slots.ts} (Felipe)}
+
+Este apêndice reúne, em LaTeX, o relatório individual de Felipe Lopes Pedroza (matrícula 231026330),
+originalmente entregue em PDF. Ele cobre o módulo \code{backend/src/utils/horario\_slots.ts} com as
+funções \code{slotMaskFromHorario}, \code{maskDosTurnos} e \code{descreverMask} (esta última
+desenvolvida com TDD).
+
+\subsection{Introdução}
+
+Este relatório documenta o trabalho PTOSS-2 da disciplina FGA0314 --- Testes de Software, cujo objetivo é
+aplicar, em um projeto real de código aberto, testes de unidade com técnicas de caixa-preta
+(particionamento de equivalência e análise de valor limite) e de caixa-branca (cobertura de
+decisões/\textit{branches} e MC/DC), integrando as duas abordagens, além de desenvolver uma funcionalidade
+nova com TDD (Red--Green--Refactor) e analisar criticamente a qualidade dos testes produzidos.
+
+O projeto escolhido foi o NoFluxoUNB. O foco do trabalho é o módulo
+\code{backend/src/utils/horario\_slots.ts}, responsável por converter o horário textual do SIGAA (por
+exemplo, \code{246M12 35T34}) em uma máscara de bits, base do detector de conflitos de horário do Montador
+de Grade. Foram testadas duas funções existentes (\code{slotMaskFromHorario} e \code{maskDosTurnos}) e
+desenvolvida com TDD uma função nova (\code{descreverMask}).
+
+\subsection{Descrição do Projeto}
+
+O NoFluxoUNB é um fluxograma acadêmico interativo da UnB com um assistente de IA (Darcy). O repositório é
+um monorepo com: \code{frontend/} (SvelteKit 2 + Svelte 5 + Tailwind 4), \code{backend/} (API
+Node/TypeScript com Express e testes em Jest), \code{mcp\_agent/} (serviço de IA em FastAPI) e
+\code{DBA/} (\textit{scraping} do SIGAA e ingestão no Supabase em Python).
+
+Dentro do planejamento de semestre existe o Montador de Grade. Cada turma do SIGAA tem um código de horário
+(dias 2--7 = segunda a sábado; turno M, T ou N; módulos). Os horários possíveis são 16 módulos por dia
+(M1--M5, T1--T7, N1--N4) em 6 dias, totalizando 96 \textit{slots}. Cada horário vira um número
+\code{bigint} de 96 bits, de modo que o conflito entre duas turmas é uma única operação bit a bit
+(\code{(a \& b) !== 0n}). No backend, essa máscara é usada pelo atuador de grade do assistente
+(\code{grade\_actuator.ts}, linha 309); o frontend mantém uma cópia espelhada
+(\code{frontend/src/lib/utils/horario-slots.ts}).
+
+Stack de testes do backend: Jest 30 + ts-jest, com cobertura via Istanbul (\code{npx jest --coverage}).
+
+\subsection{Planejamento dos Testes}
+
+Critérios usados para escolher o módulo e as funções:
+
+\begin{itemize}
+\item funções puras (sem banco, rede ou autenticação), o que permite testes de unidade de verdade, sem
+  \textit{mocks};
+\item regra de negócio central: um erro aqui gera conflito de horário não detectado (ou falso conflito) na
+  grade do aluno;
+\item fronteiras numéricas explícitas (M 1--5, T 1--7, N 1--4; dias 2--7), ideais para análise de valor
+  limite;
+\item decisão composta (\code{modulo < 1 || modulo > maxModulo}), necessária para demonstrar MC/DC;
+\item linha de base com lacunas: os 6 testes existentes davam 100\% de linhas, porém só 70\% de
+  \textit{branches};
+\item o módulo ainda não tinha uma suíte PTOSS-2 (o \code{fluxograma\_controller} já possui testes
+  caixa-preta/branca de outro trabalho e foi descartado para não duplicar).
+\end{itemize}
+
+\begin{longtable}{|P{0.22\linewidth}|P{0.2\linewidth}|P{0.32\linewidth}|P{0.18\linewidth}|}
+\hline
+\textbf{Função} & \textbf{Abordagem} & \textbf{Por quê} & \textbf{Funcionalidade} \\ \hline
+\endhead
+\code{slotMaskFromHorario} & Caixa-preta $\rightarrow$ complemento caixa-branca &
+  Entrada textual com partições e fronteiras claras; contém a decisão composta para MC/DC &
+  RF-1: traduzir o horário SIGAA em \textit{slots} ocupados \\ \hline
+\code{maskDosTurnos} & Caixa-branca $\rightarrow$ complemento caixa-preta &
+  Estrutura simples de decisões e laços; a especificação adiciona propriedades (ordem, duplicatas,
+  \code{Iterable}) &
+  RF-2: restringir a grade aos turnos permitidos \\ \hline
+\code{descreverMask} (nova, TDD) & TDD &
+  Inverso de \code{slotMaskFromHorario}; permite mostrar ao aluno o horário em conflito &
+  RF-3: descrever uma máscara em formato SIGAA \\ \hline
+\end{longtable}
+
+\textbf{Observação:} os requisitos RF-1 a RF-3 foram derivados do código e dos comentários do módulo (o
+projeto não tem especificação formal desse trecho); eles são usados abaixo para a rastreabilidade entre
+funcionalidades e testes. A especificação exige no mínimo um método testado por integrante; foram cobertas
+duas funções existentes mais uma nova.
+
+\subsection{Descrição das Técnicas Utilizadas}
+
+\paragraph{Caixa-preta (baseada na especificação).}
+\begin{itemize}
+\item Particionamento de equivalência: para cada condição de entrada (texto do horário, dia, turno,
+  módulo, número de blocos) foram definidas classes válidas e inválidas numeradas, e ao menos um teste por
+  classe.
+\item Análise de valor limite: para cada intervalo, testados o mínimo e o máximo válidos e os valores
+  imediatamente fora (M: 1, 5 | 0, 6; T: 1, 7 | 0, 8; N: 1, 4 | 0, 5; dia: 2, 7 | 1, 8).
+\end{itemize}
+
+\paragraph{Caixa-branca (baseada na estrutura).}
+\begin{itemize}
+\item Cobertura de decisões/\textit{branches}: para cada \code{if}, \code{while} e \code{for} foi
+  construída a tabela de decisões e escolhida ao menos uma entrada que a torna verdadeira e uma que a
+  torna falsa.
+\item Cobertura de laços: 0, 1 e N iterações do \code{while}; laços aninhados dia $\times$ módulo.
+\item MC/DC: aplicado à única decisão com duas condições (\code{modulo < 1 || modulo > maxModulo}), com
+  tabela-verdade e pares de independência.
+\end{itemize}
+
+\paragraph{Como as duas se combinam.}
+Na Função 1 o projeto começou pela caixa-preta; a cobertura medida depois dela apontou os ramos que a
+especificação não alcançava, e a caixa-branca foi usada para analisá-los. Na Função 2 o caminho foi o
+inverso: a tabela de decisões foi derivada do código e, em seguida, a especificação (propriedades da
+máscara) gerou os testes complementares.
+
+Cada teste está identificado pela técnica no nome do \code{describe}/\code{it} (por exemplo,
+\code{E4 - módulo por turno (valor limite)}, \code{D4 - par de independência de B},
+\code{W2 (D1=F ...)}), o que dá a rastreabilidade entre decisão/classe e teste. A evidência de cobertura
+foi obtida com \code{npx jest --coverage --collectCoverageFrom=src/utils/horario\_slots.ts}.
+
+% ===========================================================================
+\subsection{Função 1: \code{slotMaskFromHorario(rawHorario)}}
+
+Recebe o horário SIGAA (\code{string}, \code{null} ou \code{undefined}) e devolve um \code{bigint} com um
+bit ligado para cada \textit{slot} ocupado. O bit de um \textit{slot} é
+\code{dia * 16 + offset(turno) + (modulo - 1)}, com dia 0 = segunda (código 2) e \textit{offsets}
+M = 0, T = 5, N = 12. Entrada vazia ou sem padrão SIGAA devolve \code{0n}; módulos acima do máximo do
+turno (M > 5, N > 4) são descartados em silêncio. É usada em \code{grade\_actuator.ts} (o Darcy montando a
+grade do aluno) e tem cópia espelhada no frontend (Montador de Grade).
+
+\begin{codigo}
+const DIA_INDEX: Record<string, number> = { "2": 0, "3": 1, "4": 2, "5": 3, "6": 4, "7": 5 };
+
+export type Turno = "M" | "T" | "N";
+const TURNO_OFFSET: Record<Turno, number> = { M: 0, T: 5, N: 12 };
+const TURNO_MAX_MODULO: Record<Turno, number> = { M: 5, T: 7, N: 4 };
+const TODOS_TURNOS: readonly Turno[] = ["M", "T", "N"];
+
+const HORARIO_REGEX = /([2-7]+)\s*([MTN])\s*([1-7]+)/g;
+
+export function slotMaskFromHorario(rawHorario: string | null | undefined): bigint {
+    const raw = String(rawHorario ?? "").trim().toUpperCase();
+    if (!raw) return 0n;
+
+    let mask = 0n;
+    const regex = new RegExp(HORARIO_REGEX.source, "g");
+    let match: RegExpExecArray | null = regex.exec(raw);
+
+    while (match) {
+        const diasCod = match[1] ?? "";
+        const turno = (match[2] ?? "M") as Turno;
+        const modulosCod = match[3] ?? "";
+        const maxModulo = TURNO_MAX_MODULO[turno];
+
+        for (const d of diasCod) {
+            const diaIndex = DIA_INDEX[d];
+            if (diaIndex === undefined) continue;
+            for (const m of modulosCod) {
+                const modulo = Number(m);
+                if (modulo < 1 || modulo > maxModulo) continue;
+                const bitIndex = diaIndex * 16 + TURNO_OFFSET[turno] + (modulo - 1);
+                mask |= 1n << BigInt(bitIndex);
+            }
+        }
+        match = regex.exec(raw);
+    }
+
+    return mask;
+}
+\end{codigo}
+
+Link: \url{https://github.com/Crianex-Org/NoFluxo/blob/feat/ptoss2-descrever-mask/backend/src/utils/horario_slots.ts}
+
+\subsubsection{Testes Existentes}
+
+Antes deste trabalho existiam 6 testes em \code{backend/tests-ts/horario-slots-backend.test.ts}. Dois
+testam \code{slotMaskFromHorario} diretamente (determinismo e horário vazio/EAD); os outros quatro cobrem
+\code{hasConflict} e \code{maskLivre} e usam a função apenas para gerar entradas:
+
+\begin{codigo}
+import { slotMaskFromHorario, hasConflict, maskDosTurnos, maskLivre } from "../src/utils/horario_slots";
+
+describe("horario_slots (backend) - porto de horario-slots.ts do frontend", () => {
+    it("slotMaskFromHorario: mesmo horário SIGAA gera a mesma máscara duas vezes (determinístico)", () => {
+        const a = slotMaskFromHorario("246M12 35T34");
+        const b = slotMaskFromHorario("246M12 35T34");
+        expect(a).toBe(b);
+        expect(a).not.toBe(0n);
+    });
+
+    it("slotMaskFromHorario: horário vazio/EAD retorna máscara 0n", () => {
+        expect(slotMaskFromHorario(null)).toBe(0n);
+        expect(slotMaskFromHorario("")).toBe(0n);
+        expect(slotMaskFromHorario("A DEFINIR")).toBe(0n);
+    });
+
+    it("hasConflict: duas turmas no mesmo dia/módulo conflitam", () => {
+        const a = slotMaskFromHorario("2M12");
+        const b = slotMaskFromHorario("2M23");
+        expect(hasConflict(a, b)).toBe(true);
+    });
+
+    it("hasConflict: turmas em módulos totalmente distintos não conflitam", () => {
+        const a = slotMaskFromHorario("2M12");
+        const b = slotMaskFromHorario("3T12");
+        expect(hasConflict(a, b)).toBe(false);
+    });
+
+    it("maskLivre: universo menos ocupado dá exatamente o complemento", () => {
+        const ocupada = slotMaskFromHorario("2M12");
+        const livre = maskLivre(ocupada, ["M", "T", "N"]);
+        expect(hasConflict(livre, ocupada)).toBe(false);
+        expect(livre | ocupada).toBe(maskDosTurnos(["M", "T", "N"]));
+    });
+
+    it("maskLivre: restrito a um turno não inclui slots de outro turno", () => {
+        const livreSoManha = maskLivre(0n, ["M"]);
+        const tardeQualquer = slotMaskFromHorario("2T1");
+        expect(hasConflict(livreSoManha, tardeQualquer)).toBe(false);
+    });
+});
+\end{codigo}
+
+Link: \url{https://github.com/Crianex-Org/NoFluxo/blob/main/backend/tests-ts/horario-slots-backend.test.ts}
+
+\textbf{Diagnóstico:} os testes diretos só verificam que a máscara é determinística, não nula, ou nula
+para texto sem padrão. Nenhum confere quais bits foram ligados, nem as fronteiras de módulo, os dias ou os
+turnos. Mesmo assim a linha de base é de 100\% de linhas, o que mostra a limitação da cobertura de linhas
+como métrica de qualidade.
+
+\subsubsection{Projeto dos Casos de Testes}
+
+\paragraph{Caixa-preta (técnica inicial): partições de equivalência}
+
+\begin{longtable}{|P{0.16\linewidth}|P{0.34\linewidth}|P{0.34\linewidth}|}
+\hline
+\textbf{Condição de entrada} & \textbf{Classes válidas} & \textbf{Classes inválidas} \\ \hline
+\endhead
+E1 --- texto do horário &
+  (1) não vazio com padrão SIGAA; (2) nulo, \code{undefined}, vazio ou só espaços (saída \code{0n}) &
+  (3) não vazio e sem padrão (ex.: \code{A DEFINIR}) \\ \hline
+E2 --- dia & (4) dígito de 2 a 7 & (5) dígito 0 ou 1; (6) dígito 8 ou 9 \\ \hline
+E3 --- turno & (7) M; (8) T; (9) N; (10) minúscula (normalizada) & (11) outra letra (X, P) \\ \hline
+E4 --- módulo &
+  (12) M entre 1 e 5; (13) T entre 1 e 7; (14) N entre 1 e 4 &
+  (15) M = 6 ou 7; (16) N = 5, 6 ou 7; (17) módulo 0 ou 8 \\ \hline
+E5 --- blocos & (18) um bloco; (19) vários blocos separados por espaço & --- \\ \hline
+Saída & S1: máscara com exatamente os bits dos \textit{slots}; S2: \code{0n} & --- \\ \hline
+\end{longtable}
+
+\paragraph{Análise de valor limite}
+
+\begin{longtable}{|P{0.2\linewidth}|P{0.25\linewidth}|P{0.2\linewidth}|P{0.25\linewidth}|}
+\hline
+\textbf{Variável} & \textbf{Limites válidos} & \textbf{Limites inválidos} & \textbf{Resultado esperado} \\ \hline
+\endhead
+Dia & 2 (bit 0), 7 (bit 80) & 1, 8 & máscara / \code{0n} \\ \hline
+Módulo em M & 1 (bit 0), 5 (bit 4) & 0, 6 & máscara / \code{0n} \\ \hline
+Módulo em T & 1 (bit 5), 7 (bit 11) & 0, 8 & máscara / \code{0n} \\ \hline
+Módulo em N & 1 (bit 12), 4 (bit 15) & 0, 5 & máscara / \code{0n} \\ \hline
+Último \textit{slot} & 7N4 = bit 95 & --- & \code{1n << 95n} \\ \hline
+\end{longtable}
+
+\paragraph{Casos de teste projetados e classes cobertas}
+
+\begin{longtable}{|P{0.09\linewidth}|P{0.33\linewidth}|P{0.17\linewidth}|P{0.33\linewidth}|}
+\hline
+\textbf{Caso} & \textbf{Entrada} & \textbf{Classes} & \textbf{Saída esperada} \\ \hline
+\endhead
+CP-1 & \code{null} / \code{undefined} / \code{''} / \code{' '} & 2 & \code{0n} \\ \hline
+CP-2 & \code{'A DEFINIR'} & 3 & \code{0n} \\ \hline
+CP-3 & \code{'2M1'}, \code{'4M1'}, \code{'7M1'} & 1, 4, 7, 12, 18 & bits 0, 32, 80 \\ \hline
+CP-4 & \code{'1M1'}, \code{'8M1'}, \code{'0M1'} & 6, 5 & \code{0n} \\ \hline
+CP-5 & \code{'2M1'}, \code{'2T1'}, \code{'2N1'}, \code{'2t1'} & 7, 8, 9, 10 & bits 0, 5, 12, 5 \\ \hline
+CP-6 & \code{'2X1'}, \code{'2P1'} & 11 & \code{0n} \\ \hline
+CP-7 & \code{'2M5'}, \code{'2T7'}, \code{'2N4'} (limites superiores) & 12, 13, 14 & bits 4, 11, 15 \\ \hline
+CP-8 & \code{'2M6'}, \code{'2M7'}, \code{'2T8'}, \code{'2N5'}, \code{'2M0'} & 15, 16, 17 & \code{0n} \\ \hline
+CP-9 & \code{'2M56'}, \code{'2N345'} & 12/15, 14/16 & só os módulos válidos (bit 4; bits 14--15) \\ \hline
+CP-10 & \code{'24M12'}, \code{'246M12 35T34'}, \code{'2 M 12'}, \code{'7N4'}, \code{'2M1 2M1'} &
+  19 e combinações & união dos bits; \code{2 M 12} = \code{2M12}; idempotente \\ \hline
+\end{longtable}
+
+\paragraph{Complemento caixa-branca: o que a caixa-preta deixou de fora}
+
+Executados os testes caixa-preta (34 testes), a cobertura mostrou 100\% das linhas de
+\code{slotMaskFromHorario}, mas ramos não exercitados:
+
+\begin{longtable}{|P{0.08\linewidth}|P{0.28\linewidth}|P{0.22\linewidth}|P{0.34\linewidth}|}
+\hline
+\textbf{Linha} & \textbf{Decisão / condição} & \textbf{Situação após caixa-preta} & \textbf{Análise estrutural} \\ \hline
+\endhead
+25 & D1: \code{if (!raw)} & T e F cobertos & --- \\ \hline
+31 & D2: \code{while (match)} & 0, 1 e N iterações cobertas & --- \\ \hline
+32--34 & \code{match[i] ?? ""} / \code{?? "M"} & lado direito do \code{??} nunca executado &
+  Inalcançável: os três grupos da regex são obrigatórios, nunca \code{undefined} \\ \hline
+39 & D3: \code{if (diaIndex === undefined)} & só o ramo falso &
+  Inalcançável: a regex \code{[2-7]} e \code{DIA\_INDEX} cobrem os mesmos seis dígitos (código morto
+  defensivo) \\ \hline
+42 & D4: \code{modulo < 1 || modulo > maxModulo} & A (\code{modulo < 1}) nunca verdadeira &
+  A é inviável: a regex exige \code{[1-7]}. Só B é independente \\ \hline
+\end{longtable}
+
+\paragraph{Decisões, condições e MC/DC (D4)}
+
+\begin{longtable}{|P{0.36\linewidth}|P{0.14\linewidth}|P{0.38\linewidth}|}
+\hline
+\textbf{Decisão} & \textbf{Condições} & \textbf{Tipo de cobertura aplicada} \\ \hline
+\endhead
+D1 \code{!raw} & 1 & Decisão (T/F) \\ \hline
+D2 \code{while(match)} & 1 & Laço: 0, 1, N iterações \\ \hline
+D3 \code{diaIndex === undefined} & 1 & Decisão: apenas F é alcançável \\ \hline
+D4 \code{modulo < 1 || modulo > maxModulo} & 2 (A, B) & MC/DC \\ \hline
+\end{longtable}
+
+Tabela-verdade de D4 (A = \code{modulo < 1}, B = \code{modulo > maxModulo}):
+
+\begin{longtable}{|P{0.1\linewidth}|P{0.08\linewidth}|P{0.08\linewidth}|P{0.08\linewidth}|P{0.12\linewidth}|P{0.34\linewidth}|}
+\hline
+\textbf{Caso} & \textbf{A} & \textbf{B} & \textbf{D4} & \textbf{Exemplo} & \textbf{Viável?} \\ \hline
+\endhead
+T1 & F & F & F & \code{2M5} & sim \\ \hline
+T2 & F & T & T & \code{2M6} & sim \\ \hline
+T3 & T & F & T & --- & não (regex só admite 1--7) \\ \hline
+T4 & T & T & T & --- & não \\ \hline
+\end{longtable}
+
+\textbf{Pares de independência:} para B o par é (T1, T2), que muda só B e inverte D4; os testes
+\code{D4 - par de independência de B} o executam em M (e a variante em N). Para A o par seria (T1, T3),
+inviável. Conclusão: MC/DC 100\% é inatingível por construção; o máximo viável é 1 par (B). Além disso, no
+turno T o valor \code{modulo > 7} não ocorre, então B também não é falsificável nesse turno.
+
+Outros testes projetados a partir da estrutura (CB-1 a CB-6): entrada vazia (D1), texto sem padrão
+(0 iterações), 1 iteração, N iterações, laços aninhados 3 dias $\times$ 3 módulos = 9 bits, e a regex
+global recriada a cada chamada (chamadas alternadas não vazam \code{lastIndex}).
+
+\paragraph{Integração entre as abordagens (Função 1)}
+\begin{itemize}
+\item \textbf{Funcionais não atingiram cobertura estrutural:} os ramos da linha 39 e dos \code{??} das
+  linhas 32--34 e a condição A da linha 42 nunca foram exercitados, pois nenhuma entrada válida ou
+  inválida do domínio chega lá. O que parecia lacuna de teste é código inalcançável.
+\item \textbf{Coberto estruturalmente sem validação funcional suficiente:} os testes existentes davam
+  100\% de linhas da função, mas só afirmavam ``não é zero'' e ``é determinístico''. Qualquer erro de
+  \textit{offset} (por exemplo, T começando em 4) passaria.
+\item \textbf{Como a análise estrutural revelou lacunas:} apontou o risco do estado da regex global
+  (\code{lastIndex}) e os laços aninhados, que motivaram os testes CB-5/CB-6.
+\item \textbf{Como o comportamento esperado moldou os cenários estruturais:} a regra de 96 \textit{slots}
+  e as faixas por turno definiram os valores usados para ativar B de D4 (M6, N5).
+\end{itemize}
+
+\subsubsection{Implementação dos Testes}
+
+Parte caixa-preta (E1--E4 e combinações):
+
+\begin{codigo}
+describe("slotMaskFromHorario - CAIXA-PRETA (particionamento de equivalencia + valor limite)", () => {
+    // Condicoes de entrada: E1 horario (vazio / sem padrao / valido), E2 dia, E3 turno, E4 modulo
+    // Classes validas: V1 vazio/nulo, V2 dia 2..7, V3 turno M|T|N (qualquer caixa), V4 modulo dentro do turno
+    // Classes invalidas: I1 texto sem padrao, I2 dia 1/8/0, I3 turno fora de MTN, I4 modulo 0/8, I5 modulo > max do turno
+
+    describe("E1 - horario ausente (V1) e sem padrao (I1) -> 0n", () => {
+        it.each([
+            ["null", null],
+            ["undefined", undefined],
+            ["string vazia", ""],
+            ["so espacos", "   "],
+            ["texto sem padrao SIGAA (I1)", "A DEFINIR"],
+        ])("%s", (_nome, entrada) => {
+            expect(slotMaskFromHorario(entrada as string | null | undefined)).toBe(0n);
+        });
+    });
+
+    describe("E2 - dia da semana (V2 = 2..7; I2 = fora do intervalo)", () => {
+        it.each([
+            ["limite inferior valido: 2 (segunda)", "2M1", bit(0)],
+            ["interior: 4 (quarta)", "4M1", bit(32)],
+            ["limite superior valido: 7 (sabado)", "7M1", bit(80)],
+        ])("%s", (_nome, entrada, esperado) => {
+            expect(slotMaskFromHorario(entrada)).toBe(esperado);
+        });
+
+        it.each([
+            ["limite abaixo: dia 1 (I2)", "1M1"],
+            ["limite acima: dia 8 (I2)", "8M1"],
+            ["dia 0 (I2)", "0M1"],
+        ])("%s -> 0n", (_nome, entrada) => {
+            expect(slotMaskFromHorario(entrada)).toBe(0n);
+        });
+    });
+
+    describe("E3 - turno (V3 = M|T|N; I3 = outras letras)", () => {
+        it.each([
+            ["manha", "2M1", bit(0)],
+            ["tarde", "2T1", bit(5)],
+            ["noite", "2N1", bit(12)],
+            ["minusculo e normalizado", "2t1", bit(5)],
+        ])("%s", (_nome, entrada, esperado) => {
+            expect(slotMaskFromHorario(entrada)).toBe(esperado);
+        });
+
+        it.each([
+            ["turno X (I3)", "2X1"],
+            ["turno P (I3)", "2P1"],
+        ])("%s -> 0n", (_nome, entrada) => {
+            expect(slotMaskFromHorario(entrada)).toBe(0n);
+        });
+    });
+
+    describe("E4 - modulo por turno (valor limite: M 1..5, T 1..7, N 1..4)", () => {
+        it.each([
+            ["M: minimo 1", "2M1", bit(0)],
+            ["M: maximo 5", "2M5", bit(4)],
+            ["T: minimo 1", "2T1", bit(5)],
+            ["T: maximo 7", "2T7", bit(11)],
+            ["N: minimo 1", "2N1", bit(12)],
+            ["N: maximo 4", "2N4", bit(15)],
+        ])("limite valido - %s", (_nome, entrada, esperado) => {
+            expect(slotMaskFromHorario(entrada)).toBe(esperado);
+        });
+
+        it.each([
+            ["M: 6 esta acima do maximo (I5)", "2M6"],
+            ["M: 7 esta acima do maximo (I5)", "2M7"],
+            ["T: nao existe T8, nao casa o padrao (I4)", "2T8"],
+            ["N: 5 esta acima do maximo (I5)", "2N5"],
+            ["modulo 0 nao casa o padrao (I4)", "2M0"],
+        ])("limite invalido - %s -> 0n", (_nome, entrada) => {
+            expect(slotMaskFromHorario(entrada)).toBe(0n);
+        });
+
+        it("mistura de modulos validos e invalidos preserva so os validos", () => {
+            // M56: 5 valido, 6 ignorado
+            expect(slotMaskFromHorario("2M56")).toBe(bit(4));
+            // N345: 3 e 4 validos, 5 ignorado
+            expect(slotMaskFromHorario("2N345")).toBe(bit(14) | bit(15));
+        });
+    });
+
+    describe("combinacoes e formato SIGAA real", () => {
+        it("varios dias e modulos no mesmo bloco: 24M12 = (seg,qua) x (M1,M2)", () => {
+            expect(slotMaskFromHorario("24M12")).toBe(bit(0) | bit(1) | bit(32) | bit(33));
+        });
+
+        it("dois blocos separados por espaco: 246M12 35T34", () => {
+            const esperado =
+                bit(0) | bit(1) | bit(32) | bit(33) | bit(64) | bit(65) | // 2,4,6 x M1,M2
+                bit(16 + 5 + 2) | bit(16 + 5 + 3) | bit(48 + 5 + 2) | bit(48 + 5 + 3); // 3,5 x T3,T4
+            expect(slotMaskFromHorario("246M12 35T34")).toBe(esperado);
+        });
+
+        it("tolera espacos dentro do bloco: '2 M 12' == '2M12'", () => {
+            expect(slotMaskFromHorario("2 M 12")).toBe(slotMaskFromHorario("2M12"));
+        });
+
+        it("ultimo slot possivel: 7N4 = bit 95", () => {
+            expect(slotMaskFromHorario("7N4")).toBe(bit(95));
+        });
+
+        it("e idempotente para o mesmo slot repetido: 2M1 2M1 == 2M1", () => {
+            expect(slotMaskFromHorario("2M1 2M1")).toBe(bit(0));
+        });
+    });
+});
+\end{codigo}
+
+Parte caixa-branca da Função 1 (tabela de decisões, MC/DC e testes D1--D4):
+
+\begin{codigo}
+describe("slotMaskFromHorario - complemento CAIXA-BRANCA (decisoes, lacos e MC/DC)", () => {
+    // Decisoes do codigo (linhas de src/utils/horario_slots.ts):
+    //   D1 L25  if (!raw)                                  1 condicao
+    //   D2 L31  while (match)                              1 condicao (0, 1 e N iteracoes)
+    //   D3 L39  if (diaIndex === undefined)                1 condicao (defensiva)
+    //   D4 L42  if (modulo < 1 || modulo > maxModulo)      2 condicoes -> MC/DC
+    //
+    // Tabela verdade de D4 (A = modulo < 1, B = modulo > maxModulo):
+    //   caso | A | B | D4 | exemplo viavel?
+    //   T1   | F | F | F  | sim  -> 2M5  (modulo 5 no turno M)
+    //   T2   | F | T | T  | sim  -> 2M6  (modulo 6 no turno M)
+    //   T3   | T | F | T  | NAO  -> a regex so aceita [1-7], logo modulo >= 1 sempre
+    //   T4   | T | T | T  | NAO  -> idem
+    // Par de independencia de B: (T1, T2). Par de independencia de A: (T1, T3) - inviavel.
+    // Conclusao: MC/DC 100% e inatingivel para A; o teste documenta o par viavel de B.
+
+    it("D1 verdadeira: entrada vazia nao entra no laco (0n)", () => {
+        expect(slotMaskFromHorario("")).toBe(0n);
+    });
+
+    it("D2 com 0 iteracoes: texto nao vazio sem padrao SIGAA", () => {
+        expect(slotMaskFromHorario("ENSINO A DISTANCIA")).toBe(0n);
+    });
+
+    it("D2 com 1 iteracao: um unico bloco", () => {
+        expect(slotMaskFromHorario("5T7")).toBe(bit(48 + 5 + 6));
+    });
+
+    it("D2 com N iteracoes: tres blocos em turnos diferentes", () => {
+        expect(slotMaskFromHorario("2M1 3T1 4N1")).toBe(bit(0) | bit(16 + 5) | bit(32 + 12));
+    });
+
+    it("D4 - par de independencia de B, caso T1 (A=F, B=F): slot e incluido", () => {
+        expect(slotMaskFromHorario("2M5")).toBe(bit(4));
+    });
+
+    it("D4 - par de independencia de B, caso T2 (A=F, B=T): slot e descartado", () => {
+        expect(slotMaskFromHorario("2M6")).toBe(0n);
+    });
+
+    it("D4 - B tambem independente no turno N (N4 incluido, N5 descartado)", () => {
+        expect(slotMaskFromHorario("2N4")).toBe(bit(15));
+        expect(slotMaskFromHorario("2N5")).toBe(0n);
+    });
+
+    it("D4 - no turno T o maximo (7) coincide com o limite da regex: B nunca e verdadeira", () => {
+        // Achado estrutural: para T, "modulo > 7" nao e alcancavel via regex [1-7].
+        expect(slotMaskFromHorario("2T1234567")).toBe(maskDosTurnos(["T"]) & (bit(5) | bit(6) | bit(7) | bit(8) | bit(9) | bit(10) | bit(11)));
+    });
+
+    it("lacos aninhados: produto cartesiano dias x modulos (3 dias x 3 modulos = 9 bits)", () => {
+        const m = slotMaskFromHorario("246M123");
+        let n = 0;
+        for (let i = 0; i < 96; i++) if ((m >> BigInt(i)) & 1n) n++;
+        expect(n).toBe(9);
+    });
+
+    it("regex global e recriada a cada chamada: chamadas alternadas nao vazam estado (lastIndex)", () => {
+        const a = slotMaskFromHorario("246M12 35T34");
+        slotMaskFromHorario("2M1");
+        const b = slotMaskFromHorario("246M12 35T34");
+        expect(b).toBe(a);
+    });
+});
+\end{codigo}
+
+Link: \url{https://github.com/Crianex-Org/NoFluxo/blob/test/ptoss2-slotmask-from-horario/backend/tests-ts/horario-slots-slotmask.ptoss2.test.ts}
+
+\subsubsection{Resultado da Execução}
+
+Comando: \code{cd backend \&\& npx jest tests-ts/horario-slots-slotmask.ptoss2.test.ts}. Resultado da
+suíte da Função 1: todos os testes passaram.
+
+\begin{codigo}
+Test Suites: 1 passed, 1 total
+Tests:       passed (34 caixa-preta + 10 caixa-branca da Função 1)
+\end{codigo}
+
+\pendente{} (captura de tela do terminal com a execução)
+
+\textbf{Falhas encontradas:} nenhum teste falhou contra o código atual (não foram achados defeitos
+funcionais). Foram encontrados achados de qualidade: (i) código morto defensivo nas linhas 32--34 e 39;
+(ii) horários inválidos como \code{2M6} ou \code{2T8} são ignorados em silêncio, sem erro nem aviso, o que
+pode esconder conflitos reais caso o SIGAA mude o formato; (iii) a lógica está duplicada no frontend e no
+backend sem teste que garanta paridade.
+
+\subsubsection{Cobertura}
+
+\begin{longtable}{|P{0.43\linewidth}|P{0.12\linewidth}|P{0.13\linewidth}|P{0.12\linewidth}|P{0.12\linewidth}|}
+\hline
+\textbf{Cenário (\code{horario\_slots.ts})} & \textbf{Stmts} & \textbf{Branches} & \textbf{Funções} & \textbf{Linhas} \\ \hline
+\endhead
+Antes: 6 testes existentes & 93,75\% & 70,00\% & 100\% & 100\% \\ \hline
+Só caixa-preta da Função 1 (arquivo novo isolado) & 64,58\% & 60,00\% & 25\% & 70,73\% \\ \hline
+Existentes + PTOSS-2 (Funções 1 e 2, antes do TDD) & 97,91\% & 80,00\% & 100\% & 100\% \\ \hline
+\end{longtable}
+
+% ===========================================================================
+\subsection{Função 2: \code{maskDosTurnos(turnos)}}
+
+Recebe um \code{Iterable<Turno>} e devolve a máscara de todos os \textit{slots} dos turnos informados nos
+6 dias. Conjunto vazio devolve \code{0n}. É a base de \code{maskLivre(ocupada, turnosPermitidos)}, que
+calcula os \textit{slots} livres que o aluno aceita usar (ex.: ``só estudo de manhã''), e portanto da
+restrição de turnos do Montador de Grade (RF-2).
+
+\begin{codigo}
+export function maskDosTurnos(turnos: Iterable<Turno>): bigint {
+    const set = new Set(turnos);
+    if (set.size === 0) return 0n;
+    let mask = 0n;
+    for (let dia = 0; dia < 6; dia++) {
+        for (const turno of TODOS_TURNOS) {
+            if (!set.has(turno)) continue;
+            for (let m = 0; m < TURNO_MAX_MODULO[turno]; m++) {
+                mask |= 1n << BigInt(dia * 16 + TURNO_OFFSET[turno] + m);
+            }
+        }
+    }
+    return mask;
+}
+\end{codigo}
+
+Link: \url{https://github.com/Crianex-Org/NoFluxo/blob/feat/ptoss2-descrever-mask/backend/src/utils/horario_slots.ts}
+
+\subsubsection{Testes Existentes}
+
+Só indiretamente, por \code{maskLivre}: um teste usa \code{["M", "T", "N"]} (universo completo) e outro
+\code{["M"]}. Nenhum testa \code{maskDosTurnos} diretamente, nem conjunto vazio, turnos T ou N isolados,
+nem a contagem de bits.
+
+Link: \url{https://github.com/Crianex-Org/NoFluxo/blob/main/backend/tests-ts/horario-slots-backend.test.ts}
+
+\subsubsection{Projeto dos Casos de Testes}
+
+\paragraph{Caixa-branca (técnica inicial): decisões e condições}
+
+\begin{longtable}{|P{0.36\linewidth}|P{0.1\linewidth}|P{0.28\linewidth}|P{0.16\linewidth}|}
+\hline
+\textbf{Decisão} & \textbf{Linha} & \textbf{Condições} & \textbf{Cobertura} \\ \hline
+\endhead
+D1 \code{set.size === 0} & 59 & 1 & T e F \\ \hline
+D2 \code{!set.has(turno)} & 63 & 1 (avaliada 6 dias $\times$ 3 turnos) & T e F \\ \hline
+laço \code{dia < 6} & 61 & --- & 6 iterações \\ \hline
+laço \code{m < TURNO\_MAX\_MODULO[turno]} & 64 & --- & 5, 7 e 4 iterações \\ \hline
+\end{longtable}
+
+Nenhuma decisão tem duas ou mais condições; por isso não há tabela-verdade nem pares de MC/DC nesta função
+(MC/DC reduz-se à cobertura de decisão).
+
+\paragraph{Casos de teste projetados (estrutura)}
+
+\begin{longtable}{|P{0.08\linewidth}|P{0.22\linewidth}|P{0.07\linewidth}|P{0.17\linewidth}|P{0.36\linewidth}|}
+\hline
+\textbf{Caso} & \textbf{Entrada} & \textbf{D1} & \textbf{D2 (M, T, N)} & \textbf{Esperado} \\ \hline
+\endhead
+W1 & \code{[]} & T & --- & \code{0n} \\ \hline
+W2 & \code{["M"]} & F & F, T, T & 30 bits (5 $\times$ 6), 5 bits baixos de cada dia \\ \hline
+W3 & \code{["T"]} & F & T, F, T & 42 bits (7 $\times$ 6), \textit{offsets} 5--11 \\ \hline
+W4 & \code{["N"]} & F & T, T, F & 24 bits (4 $\times$ 6), \textit{offsets} 12--15 \\ \hline
+W5 & \code{["M","T","N"]} & F & F, F, F & \code{(1n << 96n) - 1n} \\ \hline
+\end{longtable}
+
+\paragraph{Complemento caixa-preta (da especificação, não da estrutura)}
+
+\begin{longtable}{|P{0.24\linewidth}|P{0.3\linewidth}|P{0.38\linewidth}|}
+\hline
+\textbf{Condição de entrada} & \textbf{Classes} & \textbf{Teste} \\ \hline
+\endhead
+Conjunto de turnos & vazio; 1 turno; 2 turnos; 3 turnos & W1--W5 + união M|T \\ \hline
+Repetição & com duplicatas & \code{[M,M,M] = [M]} \\ \hline
+Ordem & qualquer permutação & \code{[N,M,T] = [T,N,M]} \\ \hline
+Tipo do iterável & \textit{array}; \code{Set}; \textit{generator} & três formas dão a mesma máscara \\ \hline
+Turnos distintos & disjuntos & \code{M \& T = 0}, \code{T \& N = 0}, \code{M \& N = 0} \\ \hline
+Valor limite superior & total de 96 bits & nenhum bit acima do 95 \\ \hline
+Consistência & equivale ao \textit{parse} do horário de todos os módulos &
+  \code{maskDosTurnos(["M"]) = slotMaskFromHorario("234567M12345")} \\ \hline
+Valor inválido (\textit{runtime}) & turno fora de M|T|N & ignorado, sem lançar \\ \hline
+\end{longtable}
+
+\paragraph{Integração entre as abordagens (Função 2)}
+\begin{itemize}
+\item A estrutura sozinha (W1--W5) já dá 100\% de decisões, mas não verifica propriedades exigidas pela
+  especificação: ordem, duplicatas, tipos de \code{Iterable} e disjunção. Por isso entrou o complemento
+  caixa-preta.
+\item Os testes caixa-preta que consultam a consistência com \code{slotMaskFromHorario} fecham a lacuna
+  oposta: validam que as duas funções usam o mesmo mapeamento de bits.
+\end{itemize}
+
+\subsubsection{Implementação dos Testes}
+
+\begin{codigo}
+describe("maskDosTurnos - projeto CAIXA-BRANCA primeiro", () => {
+    // Tabela de decisoes e condicoes (nenhuma decisao composta -> cobertura de decisao/branch; sem MC/DC):
+    //   D1 L59  if (set.size === 0)        T / F
+    //   D2 L63  if (!set.has(turno))       T / F, avaliada 6 dias x 3 turnos
+    //   L61     for dia 0..5               6 iteracoes
+    //   L64     for m < TURNO_MAX_MODULO   5 (M), 7 (T), 4 (N) iteracoes
+    //
+    // Caso | entrada     | D1 | D2 (M,T,N)  | resultado esperado
+    //  W1  | []          | T  | -           | 0n
+    //  W2  | ["M"]       | F  | F, T, T     | 30 bits (5 modulos x 6 dias)
+    //  W3  | ["T"]       | F  | T, F, T     | 42 bits (7 x 6)
+    //  W4  | ["N"]       | F  | T, T, F     | 24 bits (4 x 6)
+    //  W5  | ["M","T","N"]| F | F, F, F     | 96 bits = (1n << 96n) - 1n
+    const popcount = (m: bigint): number => {
+        let n = 0;
+        for (; m > 0n; m >>= 1n) if (m & 1n) n++;
+        return n;
+    };
+
+    it("W1 (D1=T): conjunto vazio retorna 0n", () => {
+        expect(maskDosTurnos([])).toBe(0n);
+    });
+
+    it("W2 (D1=F, D2=F so em M): manha ocupa 5 bits em cada um dos 6 dias", () => {
+        const m = maskDosTurnos(["M"]);
+        expect(popcount(m)).toBe(30);
+        for (let dia = 0; dia < 6; dia++) expect(m & (0b11111n << BigInt(dia * 16))).toBe(0b11111n << BigInt(dia * 16));
+    });
+
+    it("W3 (D2=F so em T): tarde ocupa 7 bits (offsets 5..11) por dia", () => {
+        const m = maskDosTurnos(["T"]);
+        expect(popcount(m)).toBe(42);
+        expect(m & 0xffffn).toBe(0b111_1111n << 5n);
+    });
+
+    it("W4 (D2=F so em N): noite ocupa 4 bits (offsets 12..15) por dia", () => {
+        const m = maskDosTurnos(["N"]);
+        expect(popcount(m)).toBe(24);
+        expect(m & 0xffffn).toBe(0b1111n << 12n);
+    });
+
+    it("W5 (D2=F nos tres): todos os turnos geram 96 bits setados", () => {
+        expect(maskDosTurnos(["M", "T", "N"])).toBe((1n << 96n) - 1n);
+    });
+
+    // Complemento CAIXA-PRETA: a especificacao ("mascara dos turnos informados") exige
+    // propriedades que a analise estrutural, sozinha, nao verifica.
+    describe("complemento caixa-preta (classes de equivalencia da entrada)", () => {
+        it("duplicatas nao alteram o resultado", () => {
+            expect(maskDosTurnos(["M", "M", "M"])).toBe(maskDosTurnos(["M"]));
+        });
+
+        it("a ordem dos turnos nao importa", () => {
+            expect(maskDosTurnos(["N", "M", "T"])).toBe(maskDosTurnos(["T", "N", "M"]));
+        });
+
+        it("aceita qualquer Iterable (Set e generator), nao so array", () => {
+            function* gen(): Generator<Turno> {
+                yield "M";
+                yield "N";
+            }
+            expect(maskDosTurnos(new Set<Turno>(["M", "N"]))).toBe(maskDosTurnos(["M", "N"]));
+            expect(maskDosTurnos(gen())).toBe(maskDosTurnos(["M", "N"]));
+        });
+
+        it("turnos distintos geram mascaras disjuntas e a uniao e a soma", () => {
+            const m = maskDosTurnos(["M"]);
+            const t = maskDosTurnos(["T"]);
+            const n = maskDosTurnos(["N"]);
+            expect(m & t).toBe(0n);
+            expect(t & n).toBe(0n);
+            expect(m & n).toBe(0n);
+            expect(maskDosTurnos(["M", "T"])).toBe(m | t);
+        });
+
+        it("valor limite: nunca seta bit acima de 95 (96 slots no total)", () => {
+            expect(maskDosTurnos(["M", "T", "N"]) >> 96n).toBe(0n);
+        });
+
+        it("consistente com slotMaskFromHorario: todos os dias, todos os modulos da manha", () => {
+            expect(maskDosTurnos(["M"])).toBe(slotMaskFromHorario("234567M12345"));
+        });
+
+        it("valor invalido em runtime (turno fora de M|T|N) e ignorado, sem lancar", () => {
+            expect(maskDosTurnos(["X" as Turno])).toBe(0n);
+            expect(maskDosTurnos(["X" as Turno, "N"])).toBe(maskDosTurnos(["N"]));
+        });
+    });
+});
+\end{codigo}
+
+Link: \url{https://github.com/Crianex-Org/NoFluxo/blob/test/ptoss2-mask-dos-turnos/backend/tests-ts/horario-slots-maskdosturnos.ptoss2.test.ts}
+
+\subsubsection{Resultado da Execução}
+
+\begin{codigo}
+Test Suites: 1 passed
+Tests: todos os testes maskDosTurnos passaram (5 estruturais + 7 caixa-preta)
+\end{codigo}
+
+\pendente{} (captura de tela do terminal com a execução)
+
+\textbf{Falhas encontradas:} nenhuma. Observação: um valor inválido em \textit{runtime} (\code{"X"}) é
+aceito pelo \code{Set} mas ignorado pelo laço, porque o laço percorre \code{TODOS\_TURNOS}; o
+comportamento é seguro, mas implícito.
+
+\subsubsection{Cobertura}
+
+Com os testes da Função 2 a cobertura do arquivo subiu de 64,58\%/60\% (só Função 1 caixa-preta) para
+97,91\% de \textit{statements} e 80\% de \textit{branches}, em conjunto com os testes existentes e a parte
+caixa-branca da Função 1. Os \textit{branches} restantes são os inalcançáveis descritos na Função 1.
+
+% ===========================================================================
+\subsection{TDD: \code{descreverMask}}
+
+\subsubsection{Descrição do Item Desenvolvido}
+
+Nova funcionalidade \code{descreverMask(mask: bigint): string}, o inverso de
+\code{slotMaskFromHorario}: transforma uma máscara de \textit{slots} no horário SIGAA em forma canônica
+(ex.: \code{246M12 35T34}). Motivação: hoje o módulo só trabalha com \code{bigint}; quando se detecta um
+conflito (\code{hasConflict}) não há como dizer ao aluno, de forma legível, quais horários colidem. Com
+\code{descreverMask(a \& b)} o assistente ou a tela de grade poderá mostrar, por exemplo, ``conflito em
+24M12''.
+
+Regras: dias com os mesmos módulos são fundidos num bloco; blocos saem ordenados por turno (M, T, N);
+máscara vazia gera \textit{string} vazia; máscara negativa é inválida (\code{RangeError}); bits acima do
+\textit{slot} 95 são ignorados.
+
+Issue associada: nenhuma. O trabalho foi entregue por meio dos \textit{pull requests} \#384, \#385 e \#386,
+todos com a \textit{label} ``grupo 6 - martinelli''.
+
+\subsubsection{Ciclos}
+
+\begin{longtable}{|P{0.05\linewidth}|P{0.23\linewidth}|P{0.19\linewidth}|P{0.28\linewidth}|P{0.15\linewidth}|}
+\hline
+\textbf{Ciclo} & \textbf{Teste} & \textbf{Red} & \textbf{Green (mínimo)} & \textbf{Refactor} \\ \hline
+\endhead
+1 & máscara vazia $\rightarrow$ \code{""} & \code{TS2305}: função não existe & retorna \code{""} & --- \\ \hline
+2 & um \textit{slot} $\rightarrow$ \code{"2M1"} / \code{"7N4"} & esperado \code{"2M1"}, recebido \code{""} &
+  varre os 96 bits e devolve o primeiro & --- \\ \hline
+3 & módulos contíguos $\rightarrow$ \code{"2M12"} & esperado \code{"2M12"}, recebido \code{"2M1"} &
+  acumula os dígitos dos módulos por (dia, turno) & --- \\ \hline
+4 & vários dias e blocos $\rightarrow$ \code{"24M12"}, \code{"246M12 35T34"} &
+  esperado \code{"24M12"}, recebido \code{"2M12"} & agrupa dias por módulos com \code{Map}, por turno & --- \\ \hline
+5 & máscara negativa $\rightarrow$ \code{RangeError} & não lançou & guarda \code{mask < 0n} & --- \\ \hline
+6 & ida e volta dos 96 \textit{slots}; bits > 95 ignorados & passou direto (rede de segurança) & --- &
+  extração de \code{modulosOcupados} e documentação \\ \hline
+\end{longtable}
+
+\subsubsection{Execução}
+
+\paragraph{Primeiro ciclo}
+Teste: máscara vazia descreve como \textit{string} vazia.
+
+\begin{codigo}
+it("ciclo 1: mascara vazia descreve como string vazia", () => {
+    expect(descreverMask(0n)).toBe("");
+});
+\end{codigo}
+
+Resultado (Red):
+
+\begin{codigo}
+FAIL tests-ts/horario-slots-descrever.ptoss2.test.ts
+  error TS2305: Module '"../src/utils/horario_slots"' has no exported member 'descreverMask'.
+Tests: 0 total
+\end{codigo}
+
+Implementação mínima:
+
+\begin{codigo}
+export function descreverMask(mask: bigint): string {
+    return "";
+}
+\end{codigo}
+
+Resultado (Green): \code{Tests: 1 passed}. Sem refatoração necessária.
+
+\paragraph{Segundo ciclo}
+Teste: um único \textit{slot} vira dia + turno + módulo.
+
+\begin{codigo}
+it("ciclo 2: um unico slot vira dia + turno + modulo", () => {
+    expect(descreverMask(slotMaskFromHorario("2M1"))).toBe("2M1");
+    expect(descreverMask(slotMaskFromHorario("7N4"))).toBe("7N4");
+});
+\end{codigo}
+
+Resultado (Red): \code{Expected: "2M1" Received: ""} (1 failed).
+
+Implementação mínima (devolve o primeiro \textit{slot} encontrado):
+
+\begin{codigo}
+export function descreverMask(mask: bigint): string {
+    if (mask === 0n) return "";
+    for (let dia = 0; dia < 6; dia++) {
+        for (const turno of TODOS_TURNOS) {
+            for (let m = 0; m < TURNO_MAX_MODULO[turno]; m++) {
+                if (mask & (1n << BigInt(dia * 16 + TURNO_OFFSET[turno] + m))) {
+                    return `${dia + 2}${turno}${m + 1}`;
+                }
+            }
+        }
+    }
+    return "";
+}
+\end{codigo}
+
+Resultado (Green): ciclos 1 e 2 --- 2 passed.
+
+\paragraph{Terceiro ciclo}
+Teste: módulos contíguos do mesmo dia e turno são agrupados.
+
+\begin{codigo}
+it("ciclo 3: modulos contiguos do mesmo dia e turno sao agrupados (2M12)", () => {
+    expect(descreverMask(slotMaskFromHorario("2M12"))).toBe("2M12");
+    expect(descreverMask(slotMaskFromHorario("5T34"))).toBe("5T34");
+});
+\end{codigo}
+
+Resultado (Red): \code{Expected: "2M12" Received: "2M1"}.
+
+Implementação (acumula os módulos de cada dia/turno):
+
+\begin{codigo}
+for (let dia = 0; dia < 6; dia++) {
+    for (const turno of TODOS_TURNOS) {
+        let modulos = "";
+        for (let m = 0; m < TURNO_MAX_MODULO[turno]; m++) {
+            if (mask & (1n << BigInt(dia * 16 + TURNO_OFFSET[turno] + m))) modulos += m + 1;
+        }
+        if (modulos) return `${dia + 2}${turno}${modulos}`;
+    }
+}
+\end{codigo}
+
+Resultado (Green): ciclos 1--3 --- 3 passed.
+
+\paragraph{Quarto ciclo}
+Teste: dias com os mesmos módulos fundidos e blocos separados por espaço.
+
+\begin{codigo}
+it("ciclo 4: dias com os mesmos modulos sao fundidos e blocos distintos separados por espaco", () => {
+    expect(descreverMask(slotMaskFromHorario("24M12"))).toBe("24M12");
+    expect(descreverMask(slotMaskFromHorario("246M12 35T34"))).toBe("246M12 35T34");
+});
+\end{codigo}
+
+Resultado (Red): \code{Expected: "24M12" Received: "2M12"}.
+
+Implementação: inverte a ordem dos laços (turno por fora) e agrupa dias por conjunto de módulos num
+\code{Map}:
+
+\begin{codigo}
+const blocos: string[] = [];
+for (const turno of TODOS_TURNOS) {
+    const diasPorModulos = new Map<string, string>();
+    for (let dia = 0; dia < 6; dia++) {
+        let modulos = "";
+        // ... acumula modulos do dia/turno ...
+        if (modulos) diasPorModulos.set(modulos, (diasPorModulos.get(modulos) ?? "") + (dia + 2));
+    }
+    for (const [modulos, dias] of diasPorModulos) blocos.push(`${dias}${turno}${modulos}`);
+}
+return blocos.join(" ");
+\end{codigo}
+
+Resultado (Green): ciclos 1--4 --- 4 passed.
+
+\paragraph{Quinto ciclo}
+Teste: máscara negativa é inválida (um \code{bigint} negativo tem infinitos bits 1 em complemento de dois,
+então a descrição seria sem sentido).
+
+\begin{codigo}
+it("ciclo 5: mascara negativa e invalida e lanca RangeError", () => {
+    expect(() => descreverMask(-1n)).toThrow(RangeError);
+});
+\end{codigo}
+
+Resultado (Red): \code{Expected constructor: RangeError Received function did not throw}.
+
+\begin{codigo}
+if (mask < 0n) throw new RangeError("descreverMask: máscara não pode ser negativa");
+\end{codigo}
+
+Resultado (Green): ciclos 1--5 --- 5 passed.
+
+\paragraph{Sexto ciclo (Refactor com rede de segurança)}
+Teste de ida e volta: cada um dos 96 \textit{slots}, o universo completo e \code{246M12 35T34 7N1234}
+sobrevivem a \code{descreverMask} $\rightarrow$ \code{slotMaskFromHorario}; e bits acima do 95 são
+ignorados. Este teste passou na primeira execução (não houve Red): ele é um teste de caracterização que
+protege a refatoração.
+
+\begin{codigo}
+it("ciclo 6: ida e volta - cada um dos 96 slots e qualquer mascara sobrevivem a descrever -> parse", () => {
+    for (let i = 0; i < 96; i++) {
+        expect(slotMaskFromHorario(descreverMask(bit(i)))).toBe(bit(i));
+    }
+    const todas = maskDosTurnos(["M", "T", "N"]);
+    expect(slotMaskFromHorario(descreverMask(todas))).toBe(todas);
+    const mista = slotMaskFromHorario("246M12 35T34 7N1234");
+    expect(slotMaskFromHorario(descreverMask(mista))).toBe(mista);
+});
+\end{codigo}
+
+Refatoração: extraído o \textit{helper} \code{modulosOcupados} (leitura dos módulos de um dia/turno),
+nomes de variáveis mais claros e documentação da função. Resultado: 101 testes passaram, \code{tsc --noEmit}
+sem erros.
+
+\subsubsection{Código Fonte dos Testes}
+
+\begin{codigo}
+// ---------------------------------------------------------------------------
+// TDD - descreverMask(mask): bigint -> string no formato SIGAA (inverso de slotMaskFromHorario)
+// ---------------------------------------------------------------------------
+describe("descreverMask (TDD)", () => {
+    it("ciclo 1: mascara vazia descreve como string vazia", () => {
+        expect(descreverMask(0n)).toBe("");
+    });
+
+    it("ciclo 2: um unico slot vira dia + turno + modulo", () => {
+        expect(descreverMask(slotMaskFromHorario("2M1"))).toBe("2M1");
+        expect(descreverMask(slotMaskFromHorario("7N4"))).toBe("7N4");
+    });
+
+    it("ciclo 3: modulos contiguos do mesmo dia e turno sao agrupados (2M12)", () => {
+        expect(descreverMask(slotMaskFromHorario("2M12"))).toBe("2M12");
+        expect(descreverMask(slotMaskFromHorario("5T34"))).toBe("5T34");
+    });
+
+    it("ciclo 4: dias com os mesmos modulos sao fundidos e blocos distintos separados por espaco", () => {
+        expect(descreverMask(slotMaskFromHorario("24M12"))).toBe("24M12");
+        expect(descreverMask(slotMaskFromHorario("246M12 35T34"))).toBe("246M12 35T34");
+    });
+
+    it("ciclo 5: mascara negativa e invalida e lanca RangeError", () => {
+        expect(() => descreverMask(-1n)).toThrow(RangeError);
+    });
+
+    it("ciclo 6: ida e volta - cada um dos 96 slots e qualquer mascara sobrevivem a descrever -> parse", () => {
+        for (let i = 0; i < 96; i++) {
+            expect(slotMaskFromHorario(descreverMask(bit(i)))).toBe(bit(i));
+        }
+        const todas = maskDosTurnos(["M", "T", "N"]);
+        expect(slotMaskFromHorario(descreverMask(todas))).toBe(todas);
+        const mista = slotMaskFromHorario("246M12 35T34 7N1234");
+        expect(slotMaskFromHorario(descreverMask(mista))).toBe(mista);
+    });
+
+    it("bits acima do slot 95 sao ignorados (fora do universo de horarios)", () => {
+        expect(descreverMask(bit(96) | bit(0))).toBe("2M1");
+    });
+});
+\end{codigo}
+
+Link: \url{https://github.com/Crianex-Org/NoFluxo/blob/feat/ptoss2-descrever-mask/backend/tests-ts/horario-slots-descrever.ptoss2.test.ts}
+
+\subsubsection{Resultado Final da Execução dos Testes}
+
+\begin{codigo}
+$ npx jest tests-ts/horario-slots-slotmask.ptoss2.test.ts tests-ts/horario-slots-maskdosturnos.ptoss2.test.ts tests-ts/horario-slots-descrever.ptoss2.test.ts tests-ts/horario-slots-backend.test.ts tests-ts/grade-actuator.test.ts \
+      --coverage --collectCoverageFrom=src/utils/horario_slots.ts
+
+------------------|---------|----------|---------|---------|-------------------
+File              | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s
+------------------|---------|----------|---------|---------|-------------------
+ horario_slots.ts |   98.52 |    85.71 |     100 |     100 | 32-39
+------------------|---------|----------|---------|---------|-------------------
+Test Suites: 3 passed, 3 total
+Tests:       101 passed, 101 total
+\end{codigo}
+
+\begin{longtable}{|P{0.43\linewidth}|P{0.12\linewidth}|P{0.13\linewidth}|P{0.12\linewidth}|P{0.12\linewidth}|}
+\hline
+\textbf{Cenário} & \textbf{Stmts} & \textbf{Branches} & \textbf{Funções} & \textbf{Linhas} \\ \hline
+\endhead
+Antes (6 testes existentes) & 93,75\% & 70,00\% & 100\% & 100\% \\ \hline
+Depois (existentes + PTOSS-2 + TDD) & 98,52\% & 85,71\% & 100\% & 100\% \\ \hline
+\end{longtable}
+
+\pendente{} (captura de tela do terminal e do relatório de cobertura)
+
+\subsubsection{Código Fonte da Funcionalidade Implementada}
+
+\begin{codigo}
+/** Dígitos dos módulos ocupados em (dia, turno), ex.: "12". Vazio se nenhum. */
+function modulosOcupados(mask: bigint, diaIndex: number, turno: Turno): string {
+    let modulos = "";
+    for (let m = 0; m < TURNO_MAX_MODULO[turno]; m++) {
+        if (mask & (1n << BigInt(diaIndex * 16 + TURNO_OFFSET[turno] + m))) modulos += m + 1;
+    }
+    return modulos;
+}
+
+/**
+ * Inverso de slotMaskFromHorario: máscara de slots -> horário SIGAA canônico
+ * (ex.: "246M12 35T34"). Dias com os mesmos módulos viram um bloco só; blocos
+ * saem ordenados por turno (M, T, N). Bits acima do slot 95 são ignorados.
+ */
+export function descreverMask(mask: bigint): string {
+    if (mask < 0n) throw new RangeError("descreverMask: máscara não pode ser negativa");
+    const blocos: string[] = [];
+    for (const turno of TODOS_TURNOS) {
+        const diasPorModulos = new Map<string, string>();
+        for (let diaIndex = 0; diaIndex < 6; diaIndex++) {
+            const modulos = modulosOcupados(mask, diaIndex, turno);
+            if (modulos) diasPorModulos.set(modulos, (diasPorModulos.get(modulos) ?? "") + (diaIndex + 2));
+        }
+        for (const [modulos, dias] of diasPorModulos) blocos.push(`${dias}${turno}${modulos}`);
+    }
+    return blocos.join(" ");
+}
+\end{codigo}
+
+Link: \url{https://github.com/Crianex-Org/NoFluxo/blob/feat/ptoss2-descrever-mask/backend/src/utils/horario_slots.ts}
+
+% ===========================================================================
+\subsection{Pull Requests}
+
+Foram abertos três \textit{pull requests}, um para cada parte do trabalho, todos para a branch \code{main}
+do repositório \code{Crianex-Org/NoFluxo} e com a \textit{label} ``grupo 6 - martinelli'':
+
+\begin{itemize}
+\item \#384 --- testes caixa-preta e caixa-branca de \code{slotMaskFromHorario}:
+  \url{https://github.com/Crianex-Org/NoFluxo/pull/384}
+\item \#385 --- testes caixa-branca e caixa-preta de \code{maskDosTurnos}:
+  \url{https://github.com/Crianex-Org/NoFluxo/pull/385}
+\item \#386 --- funcionalidade \code{descreverMask} desenvolvida com TDD:
+  \url{https://github.com/Crianex-Org/NoFluxo/pull/386}
+\end{itemize}
+
+\figuralegenda{figuras/felipe/pr-lista.png}{Lista dos três \textit{pull requests} abertos.}
+
+\figuralegenda{figuras/felipe/pr-386.png}{\textit{Pull request} \#386 (\code{descreverMask} via TDD).}
+
+% ===========================================================================
+\subsection{Análise Crítica}
+
+\paragraph{Complementaridade entre caixa-preta e caixa-branca.}
+As duas técnicas encontraram coisas diferentes. A caixa-preta garantiu o comportamento prometido
+(fronteiras M5/M6, T7, N4/N5, dias 2 e 7) e a caixa-branca mostrou o que a especificação não enxerga: ramos
+inalcançáveis e o estado da regex global. Em \code{maskDosTurnos}, a estrutura dava 100\% de decisões mas
+não dizia nada sobre ordem, duplicatas ou tipos de iterável. A cobertura de linha (100\% antes e depois)
+não distingue testes bons de ruins: foi preciso olhar \textit{branches} e a qualidade das asserções.
+
+\paragraph{Testabilidade do projeto.}
+Boa neste módulo: funções puras, sem estado, entradas e saídas simples e exportadas. A principal limitação
+é a duplicação entre backend e frontend: não há um único lugar para testar, e a garantia de paridade
+depende de disciplina (um comentário no código). Já \code{fluxograma\_controller} precisou de um objeto
+\code{\_\_testing\_\_} para expor funções internas, sinal de acoplamento a Express/Supabase.
+
+\paragraph{Dificuldades de testar sistemas reais.}
+Escolher uma função pura foi uma decisão consciente; a maior parte do backend depende de autenticação,
+banco e serviços de IA e exigiria \textit{mocks}. Ainda no módulo escolhido, a execução com ts-jest leva
+cerca de 30 s na primeira vez e é preciso saber o que cobrir (o backend tem 96 arquivos de teste). Também
+não existe especificação formal do formato de horário, então os requisitos tiveram de ser inferidos de
+comentários e do código.
+
+\paragraph{Limitações das técnicas aplicadas.}
+\begin{itemize}
+\item MC/DC completo foi impossível em D4: a condição \code{modulo < 1} é inviável pela regex, e a técnica
+  só diz isso depois de uma análise manual.
+\item Particionamento e valores-limite dependem de quem define as classes; classes mal definidas dão
+  sensação falsa de completude.
+\item Cobertura de \textit{branches} conta ramos defensivos inalcançáveis (\code{??},
+  \code{=== undefined}), que penalizam a métrica sem indicar falta de teste.
+\item Os testes são de unidade; não provam a integração com \code{grade\_actuator.ts} nem a paridade com o
+  frontend.
+\end{itemize}
+
+\paragraph{Impacto do TDD no design e na manutenção.}
+O TDD levou a decisões de design cedo: a necessidade de uma saída canônica (blocos ordenados por turno,
+dias fundidos) e de rejeitar máscaras negativas surgiu ao escrever o teste, não ao codificar. A rede de
+testes do ciclo 6 (ida e volta) permitiu refatorar com segurança. A desvantagem é o custo: foram seis
+ciclos para uma função de 20 linhas, e os primeiros ciclos (retornar \textit{string} vazia) parecem
+artificiais.
+
+\paragraph{Lições aprendidas.}
+\begin{itemize}
+\item Medir cobertura de \textit{branches}, não só de linhas, antes de concluir que ``está tudo testado''.
+\item Um teste que só afirma ``não é nulo'' mantém a cobertura, mas não protege contra regressões.
+\item Ao achar um ramo não coberto, perguntar primeiro se ele é alcançável; neste caso era código morto,
+  não teste faltando.
+\item Uma propriedade de ida e volta (função + inversa) é um bom oráculo para refatorar.
+\end{itemize}
+
+\subsection{Conclusão}
+
+Foram projetados e implementados 63 testes novos para \code{horario\_slots.ts}, combinando partições de
+equivalência, valores-limite, cobertura de decisões e laços, e MC/DC. A cobertura do arquivo subiu de
+93,75\% para 98,52\% de \textit{statements} e de 70\% para 85,71\% de \textit{branches}; os ramos
+restantes são inalcançáveis e foram documentados como tais. A função nova \code{descreverMask} foi
+construída com TDD em seis ciclos e agora oferece a descrição legível de conflitos de horário. Os achados
+mais relevantes foram: o código morto defensivo, a tolerância silenciosa a horários inválidos e a
+duplicação do módulo entre backend e frontend sem teste de paridade. Como próximos passos, sugere-se
+remover ou testar a guarda de \code{diaIndex}, unificar o módulo ou criar um teste de paridade com o
+frontend, e usar \code{descreverMask} na mensagem de conflito da grade.
+
+\subsection{Declaração do Uso de IA}
+
+A IA generativa foi utilizada apenas como ferramenta de apoio ao trabalho da equipe; o trabalho não foi
+feito inteiramente com IA. A equipe é responsável pelo conteúdo deste relatório e do código entregue:
+definiu o escopo, revisou e executou os testes, conferiu os resultados e os números de cobertura, e abriu
+os \textit{pull requests}. A equipe conduziu a análise dos resultados e submeteu o trabalho por meio dos
+\textit{pull requests} \#384, \#385 e \#386.
+
+\paragraph{Ferramenta.}
+Claude Code (modelo Claude Sonnet 5.5, da Anthropic), executado localmente no repositório do projeto.
+
+\paragraph{Finalidades de uso.}
+\begin{itemize}
+\item leitura da especificação e do template do trabalho;
+\item sugestão de funções candidatas e levantamento da cobertura de linha de base;
+\item apoio na elaboração das tabelas de classes de equivalência, valores-limite e decisões/MC/DC;
+\item geração de rascunhos dos casos de teste e dos ciclos de TDD, que foram executados e revisados pela
+  equipe;
+\item apoio na redação e formatação do relatório.
+\end{itemize}
+
+Todos os resultados apresentados (testes aprovados e cobertura) vêm de execuções reais de
+\code{npx jest --coverage}. A equipe revisou as saídas da ferramenta antes da entrega e assume a
+responsabilidade por elas.

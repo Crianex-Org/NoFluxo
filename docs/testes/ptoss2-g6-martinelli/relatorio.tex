@@ -23,6 +23,7 @@
 \usepackage{fancyhdr}
 \usepackage{newunicodechar}
 \usepackage[hyphens]{url}
+\usepackage{fvextra}
 \usepackage{hyperref}
 
 \hypersetup{colorlinks=true, linkcolor=black, urlcolor=blue!60!black}
@@ -56,6 +57,8 @@
 \newcommand{\figuralegenda}[2]{%
   \par\begin{center}\includegraphics[width=\linewidth,height=0.85\textheight,keepaspectratio]{#1}\\[2pt]
   {\small #2}\end{center}\par}
+% Bloco de código com quebra de linha automática.
+\DefineVerbatimEnvironment{codigo}{Verbatim}{fontsize=\footnotesize,breaklines=true,breakanywhere=true,frame=single,framesep=2mm}
 % Parte ainda não preenchida.
 \newcommand{\pendente}{\textit{\textcolor{gray}{[a preencher]}}}
 % Tabela-verdade MC/DC: #1 = título da decisão, #2 = cabeçalho das condições e da decisão (3 colunas).
@@ -90,5 +93,7 @@
 \input{secoes/07-analise-critica}
 \input{secoes/08-conclusao}
 \input{secoes/09-uso-de-ia}
+
+\input{secoes/10-apendice-felipe-horario-slots}
 
 \end{document}
