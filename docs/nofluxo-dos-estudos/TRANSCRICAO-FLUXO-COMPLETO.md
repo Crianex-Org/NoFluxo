@@ -659,3 +659,36 @@ independentes de contrato e integração; parser Dart real para 201 explicaçõe
 sem erro de macro, imagem quebrada ou transbordamento da página. Observações
 linguísticas não materiais da transcrição legada ficam explícitas, sem reescrever
 silenciosamente os enunciados ou alegar uma nova execução cega.
+
+## Publicação das 182 questões revisadas — 03/11/2026
+
+DEC-STUDY-028 autoriza disponibilizar 63 questões PCPE Física, 54 PCPE Química e
+65 PF Física. `prepare_transcription_publication.py` constrói uma projeção do
+aluno preservando texto, passagens, gabarito, resolução e refutações efetivos;
+figuras PNG verificadas são embutidas no enunciado ou na alternativa indicada
+pelo recorte. Não há nova geração, retranscrição nem chamada paga.
+
+`build_transcription_publication_sql.py` gera uma transação com hashes dos drafts,
+contagem exata, lock do catálogo, alvo produtivo e sequência esperada. Adiciona um
+percurso concurso com três grupos de provas e 60 contratos de tópicos. Os drafts
+e toda a proveniência ficam preservados. Nova revisão de aluno e fonte original
+continuam ligadas por `content_sources`; a revisão também aponta o draft exato.
+
+A migration 0033 acrescenta recibos privados `transcription_review` e congela os
+drafts que fundamentam a publicação. O catálogo usa o modo `semantic` existente
+com provedor explícito `sealed-transcription-review-replay`; esse rótulo descreve
+revisões semânticas anteriores, não nova validação remota. Recibos de universidade,
+campanha CGU, preview ou testes locais não são utilizados. Learner, anon,
+authenticated e service_role não ganham autoridade sobre os novos recibos.
+O runtime atual já reconhece esse modo de catálogo; não exige deploy da API.
+
+O leitor Flutter passa a aceitar somente PNG data URI limitado por bytes e
+resolução, sem rede, SVG, estilos ou eventos autorais. Conteúdo de prova aparece
+no grupo Concursos. Apps anteriores ao build25 removem imagens; a atualização
+1.0.4/build25 é necessária para a leitura integral de gráficos/diagramas.
+
+Ensaios locais: 182 publicações e adoções, 182 verificações estruturais, proteção
+contra mudanças nos drafts/revisões e alternativas gráficas. iOS WebView
+verificou figura original em claro/escuro com rolagem. Recibos operacionais ficam
+em `output/perito-publication-20261103/`; estado produtivo/lojas deve ser lido dos
+recibos finais, não inferido desses ensaios.

@@ -732,3 +732,10 @@ Piloto local de transcrição: 30 testes offline, Black e Flake8 nos dois arquiv
 ## Fluxo completo de transcrição — revisão delimitada de 02/11/2026
 
 Consumidor conferido para a distinção entre ferramenta local, testes e runtime publicado. A extensão gera arquivos revisáveis e mantém o orçamento cumulativo anterior; não modifica workflow/container, não faz push/deploy, não importa banco nem submete lojas. Verificações de KB têm falhas de inventário/links já existentes neste checkout, registradas separadamente. Ver [implementação, comandos e limites](../../nofluxo-dos-estudos/TRANSCRICAO-FLUXO-COMPLETO.md). A nota não renova a revisão integral do dossier.
+
+
+## Questões de perícia — revisão delimitada de 03/11/2026
+
+Publicação das 182 questões usa cadeia SQL com ledger (0033), preflight de hashes/clock/alvo, ensaio isolado e pós-voo separado. Flutter 1.0.4/build25 incorpora o leitor de figuras; envio às lojas e disponibilidade pública exigem recibos distintos.
+
+[Contrato, fontes e limites](../../nofluxo-dos-estudos/TRANSCRICAO-FLUXO-COMPLETO.md). Esta nota não renova a revisão integral do dossier.

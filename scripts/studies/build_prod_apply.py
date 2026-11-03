@@ -60,6 +60,7 @@ FINGERPRINT_FROM = "202610120027"  # adopted prefixes ending here or later compa
 # SQL expression over objects that migration creates; an adopted prefix must pass the probe of every version it contains.
 # pg_roles is cluster-global, so no probe relies on the study_learner role alone.
 ADOPT_PROBES = {
+    "202610120033": "to_regclass('study.transcription_reviews') IS NOT NULL AND to_regprocedure('study.record_transcription_validation(uuid)') IS NOT NULL",
     "202610120032": (
         "to_regclass('study.maintainer_previews') IS NOT NULL "
         "AND to_regclass('study.maintainer_preview_access') IS NOT NULL "
@@ -181,6 +182,24 @@ INDEXES_0029 = (
     "study_admin_actions_actor",
 )
 REQUIRED_OBJECTS = {
+    "202610120033": [
+        (
+            "study.transcription_reviews",
+            "to_regclass('study.transcription_reviews') IS NOT NULL",
+        ),
+        (
+            "study.record_transcription_validation(uuid)",
+            "to_regprocedure('study.record_transcription_validation(uuid)') IS NOT NULL",
+        ),
+        (
+            "transcription_publication_guard",
+            "EXISTS(SELECT 1 FROM pg_trigger WHERE tgname='transcription_publication_guard' AND NOT tgisinternal)",
+        ),
+        (
+            "reviewed_transcription_draft_sealed",
+            "EXISTS(SELECT 1 FROM pg_trigger WHERE tgname='reviewed_transcription_draft_sealed' AND NOT tgisinternal)",
+        ),
+    ],
     "202610120032": [
         (
             "study.maintainer_previews",

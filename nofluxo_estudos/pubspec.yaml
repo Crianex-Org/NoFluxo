@@ -1,7 +1,7 @@
 name: nofluxo_estudos
 description: Jornada local do Nofluxo dos Estudos.
 publish_to: none
-version: 1.0.3+24
+version: 1.0.4+25
 environment:
   sdk: '>=3.11.0 <4.0.0'
 dependencies:

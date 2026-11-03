@@ -752,3 +752,25 @@ gabarito ou os gates editoriais. A decisão não renova orçamento, autoriza out
 chamada paga, modifica conteúdo publicado ou implica deploy/merge. O pedido de push
 cobre a branch de trabalho de transcrição. Contratos e evidências em
 [TRANSCRICAO-FLUXO-COMPLETO.md](docs/nofluxo-dos-estudos/TRANSCRICAO-FLUXO-COMPLETO.md).
+
+### DEC-STUDY-028 — Disponibilizar as 182 questões de perícia revisadas
+
+Decision status: effective
+Implementation status: verified-local
+Evidence class: owner-confirmed
+Accepted by: pedido explícito “push these changes and make the 182 ready questions available in the app”
+Accepted at: 2026-11-03
+Supersedes: none
+Amends: none
+
+Publicar as 182 questões prontas de PCPE 2016 Física (63), PCPE 2016 Química
+(54) e PF 2025 Física (65), preservando origem, gabarito definitivo, figuras,
+mapeamentos revisados e resoluções por etapas. Os 19 itens com pendências
+científicas e nove anulados permanecem retidos. Criar um percurso de provas
+anteriores, sem apresentar a seleção como prova completa ou material oficial da
+PCDF. A publicação reproduz as revisões existentes com hashes vinculados; não
+representa chamada nova à Claude, campanha CGU nem revisão universitária.
+A correção do leitor para figuras exige atualização do app; submissão, aprovação
+e disponibilidade nas lojas são estados separados. Não há novo orçamento de API,
+merge ou alteração dos percursos existentes nesta autorização. Implementação e
+recibos em [fluxo de transcrição](docs/nofluxo-dos-estudos/TRANSCRICAO-FLUXO-COMPLETO.md).

@@ -820,3 +820,10 @@ fingerprints de catálogo/heads/biblioteca/adoções permaneceram iguais. Isto c
 persistência da proveniência, sem publicação nem implantação; detalhes/receipts
 no fluxo completo. A continuação API parou no teto compartilhado por reserva:
 US$19,909542 contabilizados/reservados, incluindo2 entregas desconhecidas.
+
+
+## Questões de perícia — revisão delimitada de 03/11/2026
+
+A migration 0033 adiciona recibos privados de transcrição revisada e congela os drafts usados. Publicação deriva 182 revisões de aluno dos drafts com hash, gabaritos e fontes preservados; taxonomia/percurso novos não reescrevem os existentes.
+
+[Contrato, fontes e limites](../../nofluxo-dos-estudos/TRANSCRICAO-FLUXO-COMPLETO.md). Esta nota não renova a revisão integral do dossier.

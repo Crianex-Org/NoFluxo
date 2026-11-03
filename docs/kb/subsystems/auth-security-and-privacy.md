@@ -714,3 +714,10 @@ O piloto mantém segredo somente no coordenador, usa resposta/uso duráveis ante
 ## Fluxo completo de transcrição — revisão delimitada de 02/11/2026
 
 Consumidor conferido para pacotes fonte-only, chaves runtime-only e separação autor/revisor. URLs externas de provedores são fixas, sem redirects/retries, sem ferramentas comandadas por documentos. O journal conserva entrega incerta e interrompe admissões; identidade de agentes diretos é declaração do host, não isolamento ou atestação criptográfica. Sem credenciais copiadas, dados privados novos ou provider calls nesta etapa. Ver [implementação, comandos e limites](../../nofluxo-dos-estudos/TRANSCRICAO-FLUXO-COMPLETO.md). A nota não renova a revisão integral do dossier.
+
+
+## Questões de perícia — revisão delimitada de 03/11/2026
+
+A publicação de transcrições usa autoridade postgres delimitada e recibos privados; não amplia SELECT/EXECUTE do learner. Leitor só permite PNG data URI com limites de bytes/resolução, descartando URLs remotas, SVG e atributos de execução.
+
+[Contrato, fontes e limites](../../nofluxo-dos-estudos/TRANSCRICAO-FLUXO-COMPLETO.md). Esta nota não renova a revisão integral do dossier.
