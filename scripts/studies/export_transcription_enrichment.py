@@ -15,6 +15,9 @@ import transcription_enrichment as flow
 
 def markdown(value):
     """Small safe archival view; original Markdown and JSON remain downloadable."""
+    # MathJax rejects textcomp's math-only command nested in \text{...}.
+    # Display the equivalent Unicode unit without changing archived model JSON.
+    value = re.sub(r"\\textperthousand(?![A-Za-z])", "‰", value)
     # A closing delimiter in $R$ or $C_p=5R$ is not a currency marker.
     tokens = re.split(r"(?<!\\)(\$\$|\$)", value)
     escaped_currency, mode = [], None
@@ -112,11 +115,83 @@ def review_details(artifact, diagnostic=False):
     return content + "</ul></details>"
 
 
+def solution_summary(item, result):
+    if item.get("editorial_accepted"):
+        return (
+            "<p class='meta'>Conclusão editorial revisada: "
+            + html.escape(result["answer"])
+            + ". Revisão editorial independente: "
+            + html.escape(item["editorial_review"]["result"]["verdict"])
+            + ". Revisão local ciente do gabarito.</p>"
+        )
+    verdict = (
+        item["solution_review"]["output"]["result"]["verdict"]
+        if item.get("solution_review")
+        else "pendente"
+    )
+    return (
+        "<p class='meta'>Conclusão do solver original: "
+        + html.escape(result["answer"])
+        + ". Revisão independente de aceite da solução original: "
+        + html.escape(verdict)
+        + ".</p>"
+    )
+
+
 def enrichment_details(item):
     """Expose actual decisions and limitations without promoting workflow state."""
     content = ""
     solver = item.get("blind_solver")
-    uncertainties = solver["output"]["result"]["uncertainties"] if solver else []
+    current = item.get("effective_solution") if item.get("editorial_accepted") else None
+    uncertainties = (
+        current["uncertainties"]
+        if current is not None
+        else (solver["output"]["result"]["uncertainties"] if solver else [])
+    )
+    revision = item.get("editorial_revision")
+    if revision:
+        accepted = item.get("editorial_accepted") is True
+        content += "<div class='notice editorial'><h3>Revisão editorial local · "
+        content += "aceita" if accepted else "retida"
+        content += "</h3><p>Revisão ciente do gabarito; a solução cega original permanece no histórico.</p>"
+        content += (
+            "<p class='text'>" + markdown(revision["result"]["rationale"]) + "</p>"
+        )
+        if accepted and item.get("editorial_notes"):
+            content += "<details class='editorial-notes'><summary>Notas de escopo preservadas</summary><ul>"
+            content += "".join(
+                "<li class='text'>" + markdown(note["text"]) + "</li>"
+                for note in item["editorial_notes"]
+            )
+            content += "</ul></details>"
+        review = item.get("editorial_review")
+        if review:
+            content += "<details class='review editorial-review'><summary>Revisão editorial independente · "
+            content += html.escape(review["result"]["verdict"]) + "</summary><ul>"
+            for name, check in review["result"]["checks"].items():
+                content += (
+                    "<li class='text'><b>"
+                    + html.escape(name + " · " + check["verdict"])
+                    + "</b>: "
+                )
+                content += markdown(check["evidence"]) + "</li>"
+            content += "</ul><h4>Adjudicação das ressalvas originais</h4><ul>"
+            for decision in review["result"]["uncertainty_adjudications"]:
+                content += (
+                    "<li class='text'>"
+                    + html.escape(str(decision["index"]) + " · " + decision["verdict"])
+                    + ": "
+                )
+                content += markdown(decision["evidence"]) + "</li>"
+            content += "</ul><h4>Achados da revisão editorial</h4><ul>"
+            content += "".join(
+                "<li class='text'>" + markdown(finding) + "</li>"
+                for finding in review["result"]["findings"]
+            )
+            if not review["result"]["findings"]:
+                content += "<li>Nenhum achado registrado nesta revisão.</li>"
+            content += "</ul></details>"
+        content += "</div>"
     if uncertainties:
         content += "<div class='notice'><h3>Incertezas da resolução</h3><ul>"
         content += "".join(
@@ -167,8 +242,31 @@ def enrichment_details(item):
         content += "<p class='notice'>Artefato de classificação presente, sem decisão materializada neste arquivo.</p>"
     else:
         content += "<p class='notice'>Classificação pendente de embeddings/Jev.</p>"
-    content += review_details(item.get("solution_review"))
-    content += review_details(item.get("diagnostic_review"), diagnostic=True)
+    history = review_details(item.get("solution_review"))
+    history += review_details(item.get("diagnostic_review"), diagnostic=True)
+    if revision:
+        original = solver["output"]["result"] if solver else None
+        original_details = ""
+        if original:
+            original_details = (
+                "<p>Conclusão original: " + html.escape(original["answer"]) + "</p>"
+            )
+            original_details += (
+                "<ul>"
+                + "".join(
+                    "<li class='text'>" + markdown(note) + "</li>"
+                    for note in original["uncertainties"]
+                )
+                + "</ul>"
+            )
+        content += (
+            "<details class='original-history'><summary>Histórico da solução original</summary>"
+            + original_details
+            + history
+            + "</details>"
+        )
+    else:
+        content += history
     return content
 
 
@@ -299,7 +397,11 @@ def export(archive, assembly, output):
                     )
                 content += "</details>"
             if item["blind_solver"]:
-                result = item["blind_solver"]["output"]["result"]
+                result = (
+                    item["effective_solution"]
+                    if item.get("editorial_accepted")
+                    else item["blind_solver"]["output"]["result"]
+                )
                 content += "<h3>Resolução gerada · " + item["solution_status"] + "</h3>"
                 for n, step in enumerate(result["steps"], 1):
                     content += (
@@ -320,26 +422,7 @@ def export(archive, assembly, output):
                             + "</div></div>"
                         )
                     content += "</div>"
-                content += (
-                    "<p class='meta'>Conclusão do solver: "
-                    + html.escape(result["answer"])
-                    + ". Revisão independente de aceite: "
-                    + (
-                        item["solution_review"]["output"]["result"]["verdict"]
-                        if item["solution_review"]
-                        else "pendente"
-                    )
-                    + (
-                        ". Auditoria diagnóstica: "
-                        + html.escape(
-                            item["diagnostic_review"]["output"]["result"]["verdict"]
-                        )
-                        + " (não constitui aceite)"
-                        if item.get("diagnostic_review")
-                        else ""
-                    )
-                    + ".</p>"
-                )
+                content += solution_summary(item, result)
             else:
                 content += (
                     "<p class='meta'>Resolução passo a passo ainda não gerada.</p>"

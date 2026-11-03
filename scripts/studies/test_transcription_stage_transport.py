@@ -1,6 +1,7 @@
 """Offline regression tests: no real credentials, providers or campaign writes."""
 
 from contextlib import closing
+import base64
 import copy
 import json
 from pathlib import Path
@@ -427,6 +428,146 @@ class StageTransportTests(unittest.TestCase):
         )
         for secret in ("fake-jev-test", "fake-voyage-test", "fake-claude-test"):
             self.assertNotIn(secret, evidence)
+
+    def bounded_claude(self):
+        self.descriptor = {
+            "provider": "claude",
+            "url": t.ENDPOINTS["claude"],
+            "body": {
+                "model": t.CLAUDE_POLICY["model"],
+                "max_tokens": 6000,
+                "service_tier": "standard_only",
+                "inference_geo": "global",
+                "messages": [{"role": "user", "content": "Física e química"}],
+                "output_config": {
+                    "format": {
+                        "type": "json_schema",
+                        "schema": {"type": "object", "description": "á é 漢字"},
+                    }
+                },
+            },
+        }
+        self.response.update(model=t.CLAUDE_POLICY["model"])
+        self.response["usage"].update(
+            service_tier="standard", inference_geo="global", speed="standard"
+        )
+
+    def test_reduced_claude_policy_is_bound_to_actual_request_and_preserves_default(
+        self,
+    ):
+        self.bounded_claude()
+        original = copy.deepcopy(self.descriptor)
+        bound = t.claude_input_bound(self.descriptor)
+        self.assertGreater(bound, len(t.canonical(self.descriptor["body"]).encode()))
+        self.policy = t.bounded_claude_policy(self.descriptor)
+        self.assertGreaterEqual(self.policy["max_input_tokens"], bound)
+        self.assertLess(self.policy["max_input_tokens"], 25000)
+        self.assertEqual(self.descriptor, original)
+        self.assertEqual(t.CLAUDE_POLICY["max_input_tokens"], 1_000_000)
+        with patch.object(t, "send", return_value=self.raw()) as send:
+            receipt = self.dispatch()
+        send.assert_called_once()
+        self.assertEqual(receipt["actual_microusd"], 90)
+        self.assertLess(self.query("select reserved from attempts")[0][0], 120000)
+        with patch.object(t, "send") as send:
+            self.assertEqual(self.recover(), receipt)
+            send.assert_not_called()
+
+    def test_reduced_claude_bound_cannot_be_arbitrarily_lowered_or_reused_for_larger_text(
+        self,
+    ):
+        self.bounded_claude()
+        self.policy = t.bounded_claude_policy(self.descriptor)
+        for change in ("tiny", "larger"):
+            with self.subTest(change=change):
+                if change == "tiny":
+                    self.policy["max_input_tokens"] = 1
+                else:
+                    self.policy = t.bounded_claude_policy(self.descriptor)
+                    self.descriptor["body"]["messages"][0]["content"] += "漢" * 10000
+                with patch.object(t, "send") as send:
+                    with self.assertRaisesRegex(ValueError, "BOUND_BELOW_REQUEST"):
+                        self.dispatch()
+                    send.assert_not_called()
+                self.assertEqual(self.query("select count(*) from attempts"), [(0,)])
+
+    def test_reduced_claude_bound_charges_images_and_full_schema(self):
+        self.bounded_claude()
+        before = t.claude_input_bound(self.descriptor)
+        png = (
+            "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP4z8AAAAM"
+            "BAQDJ/pLvAAAAAElFTkSuQmCC"
+        )
+        block = {
+            "type": "image",
+            "source": {
+                "type": "base64",
+                "media_type": "image/png",
+                "data": png,
+            },
+        }
+        self.descriptor["body"]["messages"][0]["content"] = [
+            {"type": "text", "text": "Física e química"},
+            block,
+        ]
+        after = t.claude_input_bound(self.descriptor)
+        self.assertGreaterEqual(after - before, 8192)
+        schema = self.descriptor["body"]["output_config"]["format"]["schema"]
+        schema["description"] += "漢" * 10000
+        self.assertEqual(t.claude_input_bound(self.descriptor) - after, 30000)
+        self.assertTrue(base64.b64decode(png).startswith(b"\x89PNG"))
+
+    def test_reduced_claude_bound_fails_closed_for_unsupported_features(self):
+        for feature in (
+            "document",
+            "url",
+            "bad_png",
+            "extra_field",
+            "thinking",
+            "system_image",
+        ):
+            with self.subTest(feature=feature):
+                self.bounded_claude()
+                body = self.descriptor["body"]
+                if feature == "thinking":
+                    body["thinking"] = {"type": "enabled", "budget_tokens": 10000}
+                elif feature == "extra_field":
+                    body["messages"][0]["metadata"] = {"unaccounted": "x"}
+                else:
+                    block = {
+                        "type": "image",
+                        "source": {
+                            "type": "base64",
+                            "media_type": "image/png",
+                            "data": "bad",
+                        },
+                    }
+                    if feature == "document":
+                        block["type"] = "document"
+                    elif feature == "url":
+                        block["source"] = {
+                            "type": "url",
+                            "url": "https://fixture.invalid/a.png",
+                        }
+                    if feature == "system_image":
+                        body["system"] = [block]
+                    else:
+                        body["messages"][0]["content"] = [block]
+                with self.assertRaisesRegex(ValueError, "CLAUDE_BOUND"):
+                    t.bounded_claude_policy(self.descriptor)
+
+    def test_reduced_claude_actual_violation_still_records_and_halts(self):
+        self.bounded_claude()
+        self.policy = t.bounded_claude_policy(self.descriptor)
+        self.response["usage"]["input_tokens"] = self.policy["max_input_tokens"] + 1
+        with patch.object(t, "send", return_value=self.raw()):
+            with self.assertRaisesRegex(ValueError, "BOUND_VIOLATION"):
+                self.dispatch()
+        self.assertIsNotNone(self.query("select actual from attempts")[0][0])
+        self.assertEqual(
+            self.query("select halted from campaign"),
+            [("STAGE_PROVIDER_BOUND_VIOLATION",)],
+        )
 
     def test_boolean_or_negative_usage_does_not_settle_to_zero(self):
         self.response["usage"]["input_tokens"] = True

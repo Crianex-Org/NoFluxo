@@ -343,3 +343,156 @@ agora inclui comandos desconhecidos em glifos SVG vermelhos, além de `merror`.
 Artefatos ficam em `output/provider-comparison-20261103/`. Campanha acumulada:
 US$16,312439 contabilizados/reservados de US$20; saldo conservador US$3,687561.
 A antiga reserva desconhecida de US$2,06 continua separada, sem SQL/publicação/deploy.
+
+## Proveniência persistente das questões transcritas
+
+Contrato e runbook detalhados em [Proveniência no banco](TRANSCRICAO-PROVENIENCIA-DB.md).
+
+`scripts/studies/transcription_provenance.py` prepara a persistência no schema
+`study` existente: `sources` identifica a prova, `source_revisions` registra o PDF,
+`content_items.source_identity` identifica a ocorrência e `content_sources` liga
+cada revisão de questão à revisão de fonte. Não exige migration. Texto transcrito,
+textos-base, figuras, identidade completa da prova/caderno, número do item,
+SHA-256 do PDF, páginas disponíveis e evidências de gabarito ficam no rascunho.
+Classificação, resolução didática e pareceres são snapshots separados da fonte;
+incertezas e retenções continuam explícitas.
+
+A identidade é da ocorrência no arquivo: inclui identidade da prova, bytes do PDF,
+ID local, número e tipo da questão. Um PDF reencodificado ou alias diferente não
+é deduplicado silenciosamente. Revisões registram snapshots completos de
+proveniência; mudar o arquivo de origem do snapshot pode criar novas revisões
+mesmo para textos semanticamente iguais. A importação repetida do mesmo pacote é
+idempotente; uma correção acrescenta revisão, sem substituir a evidência anterior.
+
+O preparador verifica PDFs/assets e vínculo entre questão, assembly e gabaritos.
+URLs persistidas devem ser públicas, sem credenciais ou parâmetros de acesso.
+Uma página fornecida sem prova vinculada é identificada como não verificada.
+Receipts nativos de fidelidade continuam necessários para aceitar uma transcrição;
+a existência de um rascunho no banco não substitui revisão de fonte.
+
+```bash
+python3 scripts/studies/transcription_provenance.py \
+  --archive /caminho/archive-reviewed.json \
+  --assembly /caminho/assembly.json \
+  --key-bundles /caminho/keys.json \
+  --catalog /caminho/provenance-catalog.json \
+  --output /caminho/provenance-prepared
+```
+
+O comando é offline e gera JSON, SQL e hashes; não abre conexão. Aplicar o SQL é
+uma etapa explícita no alvo conferido. O script exige banco/projeto esperados,
+usa transação com timeouts e grava somente fontes/revisões/ocorrências **draft**.
+Confere colisões e preservação do relógio, publicações, vínculos de biblioteca e
+adoções. Não chama publicação, adoção ou implantação. Depois da aplicação, uma
+conexão independente deve verificar os IDs, os vínculos e os estados persistidos.
+
+## Continuação Claude com o saldo original
+
+A continuação de 03/11/2026 usa o mesmo journal de US$20, cujo saldo inicial era
+US$3,687561 após todas as despesas e reservas anteriores. A reserva desconhecida
+antiga de US$2,06 permanece integral. Fonte, classificação Voyage/top60/Jev,
+resolução e parecer são contabilizados; trabalho de agentes da plataforma não
+recebe custo fictício de API.
+
+`transcription_stage_transport.bounded_claude_policy` permite uma reserva menor
+por request Sonnet preservando modelo/preços e o perfil histórico padrão. A
+admissão verifica o JSON completo sem os bytes base64, conta bytes UTF-8 como
+limite conservador, acrescenta margem de framing e reserva por PNG acima do
+máximo visual documentado. Recursos desconhecidos são recusados. O valor é um
+limite de admissão, não medição de tokens; uso nativo continua determinando o custo
+e qualquer violação do limite interrompe a campanha.
+
+A guarda de HTML reconhece tags completas/atributos sem confundir desigualdades
+científicas como `Q<K` e `ΔrG>0` com HTML. Tags perigosas continuam proibidas,
+inclusive dentro de matemática. Uma resposta já paga pode ser revalidada
+explicitamente após correção local do validador, sem reenviar, alterar o parecer
+nativo ou eliminar a cobrança original.
+
+Resultado da continuação de 03/11: PEFOCE 2012 Química / Cargo11, caderno
+`PEFOCE12_011_21`, teve70 enunciados transcritos e70 gabaritos definitivos
+reconciliados. Foram65 conjuntos nativos completos de classificação/resolução/
+parecer,66 resoluções e66 classificações válidas.18 itens atendem aos gates
+locais de encaminhamento editorial;52 permanecem retidos. No item108, a entrega
+Jev ficou desconhecida, com US$0,042 integralmente reservados e sem repetição.
+O item117 tem resolução/classificação e aguarda parecer;118–120 não iniciaram
+enriquecimento. O próximo parecer exigiria reserva de US$0,10808, superior ao
+saldo US$0,090458; não foi enviado.
+
+A continuação somou213 tentativas (212 com resposta/uso e uma desconhecida),
+US$3,555071234 conhecidos e US$3,597103 contabilizados/reservados. A campanha
+permanece no teto original: US$17,807409859 conhecidos, US$19,909542
+contabilizados/reservados. As reservas desconhecidas antiga de US$2,06 e nova de
+US$0,042 não são cobranças conciliadas nem valores zero. Não houve chamadas
+PF/GPT/Gemini adicionais nesta continuação.
+
+O parser Dart real reconheceu66 explicações,257 passos e91 conceitos. A revisão
+HTML final mostrou896 expressões em390/1100px, sem falhas de fórmulas/imagens ou
+overflow. O renderer substitui somente na apresentação o comando LaTeX
+`\textperthousand` por `‰`, pois seu uso aninhado em `\text{...}` provoca erro no
+MathJax; JSON, texto/uso nativo e dados arquivados permanecem inalterados.
+Relatórios de custo, críticas e exportação estão no diretório local
+`output/remaining-perito-20261103/`. Esses resultados não estabelecem publicação
+no leitor nem revisão científica independente de todos os itens.
+
+Persistência efetiva de03/11: o pacote selado `febe9e2b08c0…` foi aplicado no
+projeto Estudos conferido, somente como rascunhos:10 fontes/revisões de prova,
+761 ocorrências/revisões de questões e761 vínculos de origem. Inclui750 itens
+objetivos e11 discursivos dos10 cadernos transcritos.44 snapshots atendem aos
+gates de encaminhamento editorial (26 Física/18 Química PEFOCE);717 têm
+impedimentos.137 snapshots conservam pedagogia, com407 provas de execução API
+conferidas e2 alegações históricas diretas preservadas como tais.
+
+O postflight usou nova conexão e conferiu todos os campos transportados das cinco
+relações, com todas as revisões em draft. As6.170 revisões já publicadas, relógio
+13.284, publicações, fontes/conteúdos publicados, heads, biblioteca e adoções
+mantiveram os mesmos fingerprints. A gravação de proveniência está comprovada;
+não houve publicação de questões, adoção de árvore/curso ou deploy nesta ação.
+Receipts locais: `output/remaining-perito-20261103/provenance-db/production-apply-febe9e2b08c0/`.
+
+## Recuperação editorial dos52 itens retidos
+
+A revisão local posterior de03/11 conserva o snapshot18/70 acima como histórico.
+O novo assembly tem **66/70 itens encaminháveis e4 retidos**:69,91,102 e110.
+Foram recuperados48 dos52 itens, sem nova transcrição paga nem novas chamadas
+Claude. Notas de escopo não equivalem automaticamente a falha científica; foram
+adjudicadas uma a uma por autor e revisor diferentes. Houve correções reais de
+termodinâmica, titulação EDTA, precisão/exatidão, espectroscopia, química orgânica
+e interpretação histórica de normas ambientais. O gabarito não foi alterado.
+As quatro ambiguidades científicas ou de redação continuam explícitas.
+
+`transcription_editorial.py` acrescenta uma camada **editorial ciente do gabarito**
+separada dos resultados cegos originais. Cada proposta fixa hashes da fonte,
+gabarito, solver e revisões originais; a aceitação exige sete critérios e
+adjudicação completa das ressalvas por outro ator. Uma classificação ou parecer
+diagnóstico pass não remove sozinho os impedimentos. Correções rejeitadas e seus
+pareceres ficam no histórico; nova versão exige seleção explícita e novo parecer.
+Não se apresentam agentes locais como execuções nativas Claude, nem seu custo de
+plataforma desconhecido como custo de API zero. Exportação e persistência usam a
+solução efetiva aceita e conservam resultados, ressalvas e revisões anteriores.
+
+As18 classificações faltantes/abstidas foram efetivamente executadas com
+Voyage/top60/Jev após sete acréscimos fundamentados à taxonomia local. Os100 tópicos
+anteriores permanecem idênticos. O request desconhecido antigo do item108 conserva
+sua reserva; a nova classificação usa outro corpo e outra versão da árvore.
+Não houve publicação da árvore no catálogo do aluno. O novo trabalho nativo custou
+US$0,007617494, integralmente dentro do teto original deUS$20. O journal agora
+registra US$17,815027353 conhecidos eUS$19,917170 contabilizados/reservados; as
+duas reservas desconhecidas antigas continuam integrais. A autorização adicional
+de atéUS$15 não foi necessária. Valores são calculados do uso, não de fatura.
+
+O parser Dart real validou70 explicações,260 passos e66 conceitos. Os testes da
+camada editorial e do consumidor verificam autor/revisor distintos, hashes,
+ressalvas, evidência nativa, preservação de retenções e reprojeção integral dos
+campos efetivos. Evidências locais: `output/perito-remediation-20261103/`.
+Persistência posterior só deve ser afirmada a partir do novo recibo independente;
+este assembly não autoriza publicação, adoção ou deploy.
+
+Persistência da recuperação: o pacote `870220fd0ba3…` foi aplicado e conferido por
+conexão independente no mesmo projeto Estudos. Acrescentou52 revisões draft e52
+vínculos de origem, sem novas questões ou provas. Os709 registros inalterados
+incluem os18 itens Química já encaminháveis. O pacote completo conserva761
+ocorrências de10 provas:92 encaminháveis (26 Física/66 Química PEFOCE) e669
+retidas. O postflight conferiu todos os campos das cinco relações e estado draft;
+publicações, as6.170 revisões publicadas, relógio13.284, heads, biblioteca e adoções
+mantiveram fingerprints idênticos. Recibo local:
+`output/perito-remediation-20261103/provenance-db/production-apply-870220fd0ba3/result.json`.

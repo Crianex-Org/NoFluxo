@@ -9,6 +9,7 @@ not establish a global lease across other tools. Direct stages do not use this b
 from __future__ import annotations
 
 from contextlib import closing, contextmanager
+import base64
 from datetime import date
 import fcntl
 import hashlib
@@ -17,6 +18,7 @@ import os
 from pathlib import Path
 import re
 import sqlite3
+import struct
 import time
 import urllib.error
 import urllib.request
@@ -153,6 +155,132 @@ def _reservation(policy):
     )
 
 
+def claude_input_bound(descriptor):
+    """Conservative opt-in bound for this runner's text/static-PNG profile.
+
+    Count every UTF-8 byte of the non-image JSON as one input token, including
+    the complete output schema; add16,384 framing tokens and1,024/message.
+    Inline images each reserve8,192 tokens, above the documented Sonnet5.5
+    maximum4,784 visual tokens (28x28 patches) with ample framing margin.
+    https://platform.claude.com/docs/en/build-with-claude/vision
+
+    This is an admission bound, not a measured usage claim. Unknown request
+    features are rejected rather than assigned an invented smaller bound.
+    Accounting still records and halts on any provider bound violation.
+    """
+    if (
+        not isinstance(descriptor, dict)
+        or descriptor.get("provider") != "claude"
+        or descriptor.get("url") != ENDPOINTS["claude"]
+    ):
+        raise StageTransportError("CLAUDE_BOUND_PROFILE_REQUIRED")
+    body = _snapshot(descriptor.get("body"))
+    allowed = {
+        "model",
+        "max_tokens",
+        "service_tier",
+        "inference_geo",
+        "speed",
+        "messages",
+        "system",
+        "output_config",
+    }
+    if (
+        not isinstance(body, dict)
+        or set(body) - allowed
+        or body.get("model") != CLAUDE_POLICY["model"]
+    ):
+        raise StageTransportError("CLAUDE_BOUND_UNSUPPORTED_BODY")
+    images = 0
+
+    def content(value, allow_images):
+        nonlocal images
+        if isinstance(value, str):
+            return
+        if not isinstance(value, list) or not value:
+            raise StageTransportError("CLAUDE_BOUND_UNSUPPORTED_CONTENT")
+        for block in value:
+            if not isinstance(block, dict):
+                raise StageTransportError("CLAUDE_BOUND_UNSUPPORTED_CONTENT")
+            if set(block) == {"type", "text"} and block["type"] == "text":
+                if not isinstance(block["text"], str):
+                    raise StageTransportError("CLAUDE_BOUND_UNSUPPORTED_CONTENT")
+            elif (
+                allow_images
+                and set(block) == {"type", "source"}
+                and block["type"] == "image"
+            ):
+                source = block["source"]
+                if (
+                    not isinstance(source, dict)
+                    or set(source) != {"type", "media_type", "data"}
+                    or source["type"] != "base64"
+                    or source["media_type"] != "image/png"
+                    or not isinstance(source["data"], str)
+                ):
+                    raise StageTransportError("CLAUDE_BOUND_INLINE_PNG_REQUIRED")
+                try:
+                    raw = base64.b64decode(source["data"], validate=True)
+                    if (
+                        raw[:16] != b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR"
+                        or len(raw) < 33
+                    ):
+                        raise ValueError()
+                    width, height = struct.unpack(">II", raw[16:24])
+                    if not 0 < width <= 8000 or not 0 < height <= 8000:
+                        raise ValueError()
+                    # An animation is outside this deliberately narrow profile.
+                    if b"acTL" in raw:
+                        raise ValueError()
+                except (ValueError, TypeError, struct.error):
+                    raise StageTransportError("CLAUDE_BOUND_INVALID_PNG") from None
+                source["data"] = ""
+                images += 1
+            else:
+                raise StageTransportError("CLAUDE_BOUND_UNSUPPORTED_CONTENT")
+
+    messages = body.get("messages")
+    if not isinstance(messages, list) or not messages:
+        raise StageTransportError("CLAUDE_BOUND_MESSAGES_REQUIRED")
+    for message in messages:
+        if (
+            not isinstance(message, dict)
+            or set(message) != {"role", "content"}
+            or message["role"] not in {"user", "assistant"}
+        ):
+            raise StageTransportError("CLAUDE_BOUND_UNSUPPORTED_MESSAGE")
+        content(message["content"], True)
+    if "system" in body:
+        content(body["system"], False)
+    if "output_config" in body:
+        config = body["output_config"]
+        if (
+            not isinstance(config, dict)
+            or set(config) != {"format"}
+            or not isinstance(config["format"], dict)
+            or set(config["format"]) != {"type", "schema"}
+            or config["format"]["type"] != "json_schema"
+            or not isinstance(config["format"]["schema"], dict)
+        ):
+            raise StageTransportError("CLAUDE_BOUND_UNSUPPORTED_OUTPUT_CONFIG")
+    return (
+        len(canonical(body).encode("utf-8"))
+        + 16384
+        + 1024 * len(messages)
+        + 8192 * images
+    )
+
+
+def bounded_claude_policy(descriptor):
+    """Build a sealed per-request ceiling without changing any default/rate."""
+    bound = claude_input_bound(descriptor)
+    policy = _snapshot(CLAUDE_POLICY)
+    policy["max_input_tokens"] = ((bound + 1023) // 1024) * 1024
+    if policy["max_input_tokens"] > CLAUDE_POLICY["max_input_tokens"]:
+        raise StageTransportError("CLAUDE_BOUND_EXCEEDS_VERIFIED_CONTEXT")
+    return policy
+
+
 def _validate(packet, descriptor, policy):
     if not isinstance(packet, dict) or packet.get("packet_sha256") != p.digest(
         {k: v for k, v in packet.items() if k != "packet_sha256"}
@@ -228,11 +356,15 @@ def _validate(packet, descriptor, policy):
     if provider == "claude":
         if (
             policy["model"] != CLAUDE_POLICY["model"]
-            or policy["max_input_tokens"] != CLAUDE_POLICY["max_input_tokens"]
+            or not 0 < policy["max_input_tokens"] <= CLAUDE_POLICY["max_input_tokens"]
             or policy["input_nanousd_per_token"] != 2000
             or policy["output_nanousd_per_token"] != 10000
         ):
             raise StageTransportError("CLAUDE_POLICY_NOT_VERIFIED_PROFILE")
+        if policy["max_input_tokens"] < CLAUDE_POLICY["max_input_tokens"] and policy[
+            "max_input_tokens"
+        ] < claude_input_bound(descriptor):
+            raise StageTransportError("CLAUDE_INPUT_BOUND_BELOW_REQUEST")
         if (
             type(body.get("max_tokens")) is not int
             or not 0 < body["max_tokens"] <= policy["max_output_tokens"]

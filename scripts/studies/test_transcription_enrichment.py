@@ -289,6 +289,37 @@ class EnrichmentTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "HTML"):
             flow.text(r"$\text{<script>alert(1)</script>}$")
 
+    def test_plain_scientific_comparisons_do_not_span_unrelated_greater_than(self):
+        for prose in (
+            "Com excesso de reagentes Q<K, logo ΔrG<0 (exergônico, reação direta "
+            "espontânea). ΔrG>0 ocorre com excesso de produtos (Q>K).",
+            "Q<K e ΔrG<0 (exergônico), então a afirmação de ΔG positivo é falsa.",
+            "x<y, mas z>0; T<300 K e p>1 atm.",
+            "A condição 0<x<1 implica 1/x>1.",
+        ):
+            with self.subTest(prose=prose):
+                flow.text(prose)
+                flow.authored_text(prose)
+
+    def test_complete_html_tags_and_attributes_remain_rejected(self):
+        for markup in (
+            "<script>alert(1)</script>",
+            "<img src=x onerror=alert(1)>",
+            '<a href="https://example.invalid/?a>b">texto</a>',
+            "<div class='a>b' data-test=ok hidden>texto</div>",
+            "<div Δ=x onclick=alert(1)>texto</div>",
+            "<custom-tag data-value = 'x' />",
+            "<custom_tag>texto</custom_tag>",
+            "</div>",
+            "<DIV\n class=foo>texto</DIV>",
+            "$x<y$ <a href='/x'>texto</a>",
+            "$\\text{<img src=x>}$",
+            "$\\text{< script >}$",
+        ):
+            with self.subTest(markup=markup):
+                with self.assertRaisesRegex(ValueError, "HTML_NOT_ALLOWED"):
+                    flow.text(markup)
+
     def test_lossless_api_intake_defaults_only_an_absent_concept_list(self):
         raw = copy.deepcopy(self.solver)
         del raw["result"]["steps"][0]["concepts"]

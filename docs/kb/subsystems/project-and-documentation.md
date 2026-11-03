@@ -570,3 +570,9 @@ no fluxo de transcrição/resolução após os benchmarks. O índice, contrato e
 de fluxo completo apontam para a mesma escolha, preservando evidências históricas,
 experimentos opcionais, Voyage/Jev e limites de publicação/orçamento. O push
 solicitado é da branch de trabalho; não representa merge ou implantação.
+
+O [fluxo completo de transcrição](../../nofluxo-dos-estudos/TRANSCRICAO-FLUXO-COMPLETO.md)
+registra a continuação Claude sob o saldo original de US$20 e a persistência de
+proveniência em fontes/rascunhos existentes. Preparador offline, rehearsal,
+aplicação de banco, conteúdo publicado e deploy permanecem evidências separadas.
+A rotina técnica não cria decisão nova de produto nem concede nova franquia de API.

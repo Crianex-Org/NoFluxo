@@ -655,9 +655,15 @@ def text(value, limit=40000):
         value,
         flags=re.S,
     )
-    if re.search(dangerous, value, re.I) or re.search(
-        r"</?[a-zA-Z][^>]*>", outside_math
-    ):
+    # A generic HTML tag must have a syntactically complete tag/attribute list.
+    # A broad '<letter ... >' span crosses unrelated scientific comparisons,
+    # for example 'Q<K e ΔrG<0 ... ΔrG>0', and mislabels ordinary prose as HTML.
+    name = r"[a-zA-Z][a-zA-Z0-9:._-]*"
+    attribute = (
+        r"[^\s\x00\"'<>/=`]+" r"(?:\s*=\s*(?:\"[^\"]*\"|'[^']*'|[^\s\"'=<>`]+))?"
+    )
+    html_tag = r"(?:</" + name + r"\s*>|<" + name + r"(?:\s+" + attribute + r")*\s*/?>)"
+    if re.search(dangerous, value, re.I) or re.search(html_tag, outside_math):
         raise ValueError("HTML_NOT_ALLOWED")
 
 

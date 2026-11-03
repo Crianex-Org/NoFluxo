@@ -775,3 +775,38 @@ com o modelo do piloto e a rota padrão conferidos na fonte. Adaptadores GPT/Gem
 permanecem experimentais, sem fallback automático; Voyage/top60/Jev preservados.
 Contratos e consumidor de exportação foram revistos; estados retidos e orçamento
 continuam independentes da escolha do provedor. Esta nota é revisão delimitada.
+
+### Estudos: rascunhos de transcrição com prova de origem
+
+`transcription_provenance.py::provenance_bundle/import_sql` prepara fontes e
+rascunhos no schema Estudos existente, com identidade da prova/caderno/item,
+PDF/assets verificados, metadados de páginas/gabaritos e snapshots didáticos.
+Identidades são por ocorrência do arquivo; importação idêntica é idempotente,
+correções acrescentam revisão. SQL exige alvo explícito e preservação de relógio,
+publicações, biblioteca e adoções; não publica conteúdo. Consulte
+[fluxo completo](../../nofluxo-dos-estudos/TRANSCRICAO-FLUXO-COMPLETO.md).
+A preparação local, o rehearsal, a aplicação no alvo e o postflight independente
+são evidências distintas. `transcription_stage_transport.bounded_claude_policy`
+limita requests Sonnet conhecidos sem renovar o teto compartilhado nem mudar
+receipts históricos; respostas científicas com desigualdades são aceitas pela
+guarda de texto, com proibição de HTML preservada.
+
+## Estudos — proveniência das transcrições, 03/11/2026
+
+`scripts/studies/transcription_provenance.py` prepara vínculos de prova/caderno,
+questão/número/tipo, PDF/hash, páginas com prova explícita e gabaritos nas relações
+existentes `study.sources/source_revisions/content_items/content_revisions/content_sources`.
+Todas as ocorrências permanecem draft, incluindo as retidas; snapshots posteriores
+são append-only e preservam os passos/pareceres públicos disponíveis. Sem migration,
+publicação, adoção ou upload de mídia. Dono e consumidores backend/editorial,
+segurança e leitor foram revistos: não muda autorização, formato servido ou gates.
+Contrato e limites em [proveniência no banco](../../nofluxo-dos-estudos/TRANSCRICAO-PROVENIENCIA-DB.md).
+A preparação do SQL e o ensaio local não comprovam sua aplicação no destino.
+
+Em03/11/2026, a execução autorizada gravou10 fontes/revisões de prova e761
+ocorrências/revisões/vínculos em draft, com postflight de conexão independente e
+igualdade de todos os campos do pacote. Relógio13.284,6.170 revisões publicadas e
+fingerprints de catálogo/heads/biblioteca/adoções permaneceram iguais. Isto comprova
+persistência da proveniência, sem publicação nem implantação; detalhes/receipts
+no fluxo completo. A continuação API parou no teto compartilhado por reserva:
+US$19,909542 contabilizados/reservados, incluindo2 entregas desconhecidas.

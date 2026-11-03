@@ -87,3 +87,14 @@ revision, retain the old candidate, and request a fresh bound review. An API rev
 with `fidelity=fail` is a structurally valid review record, not an accepted transcript.
 Only the local journal is authoritative for the pilot; JSON files are downstream
 artifacts. No command imports into NoFluxo or grants publication capability.
+
+Após assembly/export, `../transcription_provenance.py` prepara fontes, ocorrências
+e rascunhos com proveniência no schema `study` existente. Aceita múltiplos
+`--archive`, `--assembly`, `--key-bundles` e um `--catalog`; gera JSON/SQL/hashes
+sem rede ou conexão. Aplicação exige alvo explícito, rehearsal/preflight e
+postflight independente; não publica nem adota conteúdo. Veja o guia do fluxo
+completo para semântica de identidade/revisão e limites de evidência.
+
+Para Sonnet, `transcription_stage_transport.bounded_claude_policy(descriptor)`
+permite uma reserva conservadora por request suportado. A política padrão e os
+receipts antigos não mudam; não se cria saldo novo nem se elimina reserva incerta.
