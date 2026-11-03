@@ -16,7 +16,10 @@ on:
 jobs:
   axe:
     name: axe (Vitest + Playwright)
-    runs-on: ubuntu-latest
+    # O Playwright do frontend (1.58) não instala o Chromium no ubuntu-26.04
+    # ("does not support chromium on ubuntu26.04-x64"). Voltar para
+    # ubuntu-latest junto com a atualização do Playwright nos dois lockfiles.
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     continue-on-error: true
     env:
