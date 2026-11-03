@@ -390,6 +390,12 @@ def export(archive, assembly, output):
             + html.escape(title)
             + "</h1><p>Arquivo local para revisão. Gabaritos oficiais separados de resoluções geradas; classificação e publicação têm gates próprios.</p><p class='notice'>A transcrição histórica pode conter anomalias do original. Anuladas não são respostas normalmente pontuáveis. Este arquivo não é uma publicação no aplicativo.</p><a href='prova-original.pdf'>Prova original</a> · <a href='../index.html'>Índice</a></header>"
         )
+        if exam.get("source_provenance", {}).get("description"):
+            heading += (
+                "<p class='notice text'>Origem da transcrição: "
+                + html.escape(exam["source_provenance"]["description"])
+                + "</p>"
+            )
         if exam.get("source_contains_visible_answer_marks") is True:
             heading += "<p class='notice'>O PDF original contém marcações visíveis de respostas. A fonte e a resolução não podem ser tratadas como cegas ao gabarito.</p>"
         (folder / "revisao.html").write_text(

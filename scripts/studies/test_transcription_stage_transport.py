@@ -721,5 +721,374 @@ class StageTransportTests(unittest.TestCase):
             t.quarantine_unknown(self.ledger, "test-1", self.quarantine_ack())
 
 
+class GeminiTransportTests(unittest.TestCase):
+    def setUp(self):
+        self.f = StageTransportTests()
+        self.f.setUp()
+        self.addCleanup(self.f.doCleanups)
+        self.f.keys.write_text("PDF_IDENTIFICATION_GEMINI_API_KEY=fake-gemini-test\n")
+        self.f.policy = copy.deepcopy(t.GEMINI_POLICY)
+        self.f.descriptor = {
+            "provider": "gemini",
+            "url": t.ENDPOINTS["gemini"],
+            "body": {
+                "contents": [{"role": "user", "parts": [{"text": "Synthetic task"}]}],
+                "generationConfig": {
+                    "maxOutputTokens": 8192,
+                    "responseMimeType": "application/json",
+                    "responseJsonSchema": {
+                        "type": "object",
+                        "properties": {"answer": {"type": "string"}},
+                        "required": ["answer"],
+                    },
+                },
+                "serviceTier": "standard",
+            },
+        }
+        self.f.response = {
+            "modelVersion": "gemini-3.8-flash-001",
+            "responseId": "synthetic-google-id",
+            "usageMetadata": {
+                "promptTokenCount": 100,
+                "candidatesTokenCount": 10,
+                "thoughtsTokenCount": 20,
+                "totalTokenCount": 130,
+                "serviceTier": "standard",
+            },
+            "candidates": [
+                {
+                    "finishReason": "STOP",
+                    "content": {"parts": [{"text": '{"answer":"C"}'}]},
+                }
+            ],
+        }
+
+    def dispatch(self, callback=None):
+        return self.f.dispatch(
+            callback
+            or (lambda d: json.loads(d["candidates"][0]["content"]["parts"][0]["text"]))
+        )
+
+    def test_native_usage_counts_thoughts_once_and_preserves_raw(self):
+        raw = self.f.raw()
+        with patch.object(t, "send", return_value=raw):
+            receipt = self.dispatch()
+        self.assertEqual(receipt["exact_nanousd"], 187500)
+        self.assertEqual(receipt["actual_microusd"], 188)
+        self.assertEqual(receipt["usage"], self.f.response["usageMetadata"])
+        self.assertEqual(receipt["metered_output_tokens"], 30)
+        self.assertEqual(receipt["response_id"], "synthetic-google-id")
+        self.assertEqual(self.f.query("select reserved from attempts"), [(817152,)])
+        self.assertEqual(self.f.query("select raw from responses"), [(raw,)])
+        with patch.object(t, "send") as send, patch.object(t, "_key") as key:
+            recovered = self.f.recover(lambda d: {"answer": "C"})
+            self.assertEqual(recovered, receipt)
+            send.assert_not_called()
+            key.assert_not_called()
+
+    def test_implicit_cached_tokens_are_gross_priced_not_subtracted(self):
+        self.f.response["usageMetadata"]["cachedContentTokenCount"] = 60
+        with patch.object(t, "send", return_value=self.f.raw()):
+            receipt = self.dispatch()
+        self.assertEqual(receipt["exact_nanousd"], 187500)
+        self.assertEqual(
+            receipt["cost_basis"], "gross_list_price_including_cached_input"
+        )
+
+    def test_native_bad_semantic_response_remains_charged(self):
+        self.f.response["candidates"][0]["content"]["parts"][0]["text"] = "not JSON"
+        with patch.object(t, "send", return_value=self.f.raw()):
+            with self.assertRaisesRegex(ValueError, "VALIDATION_FAILED"):
+                self.dispatch()
+        self.assertEqual(
+            self.f.query("select state,actual from attempts"), [("invalid_output", 188)]
+        )
+
+    def test_wrong_model_family_and_priority_usage_are_unpriceable(self):
+        self.f.response["modelVersion"] = "gemini-3.8-flash-lite-001"
+        with patch.object(t, "send", return_value=self.f.raw()):
+            with self.assertRaisesRegex(ValueError, "UNPRICEABLE"):
+                self.dispatch()
+        self.assertEqual(self.f.query("select actual from attempts"), [(None,)])
+
+    def test_tier_counter_and_total_validation(self):
+        self.f.response["usageMetadata"]["serviceTier"] = "priority"
+        with patch.object(t, "send", return_value=self.f.raw()):
+            with self.assertRaisesRegex(ValueError, "UNPRICEABLE"):
+                self.dispatch()
+        self.assertEqual(
+            self.f.query("select reserved,actual from attempts"), [(817152, None)]
+        )
+
+    def test_gemini_request_bounds_tools_explicit_cache_and_rates_fail_before_send(
+        self,
+    ):
+        original = copy.deepcopy(self.f.descriptor)
+        for mutate in (
+            lambda b: b.update(cachedContent="cachedContents/test"),
+            lambda b: b.update(tools=[]),
+            lambda b: b.update(serviceTier="priority"),
+            lambda b: b["generationConfig"].update(candidateCount=2),
+            lambda b: b["generationConfig"].update(maxOutputTokens=8193),
+            lambda b: b["generationConfig"].update(responseMimeType="text/plain"),
+        ):
+            self.f.descriptor = copy.deepcopy(original)
+            mutate(self.f.descriptor["body"])
+            with patch.object(t, "send") as send:
+                with self.assertRaises(ValueError):
+                    self.dispatch()
+                send.assert_not_called()
+        self.f.descriptor = original
+        self.f.policy["output_nanousd_per_token"] = 1
+        with self.assertRaisesRegex(ValueError, "NOT_VERIFIED_PROFILE"):
+            self.dispatch()
+
+    def test_gemini_body_model_optional_but_cannot_select_different_model(self):
+        for model in (None, "gemini-3.8-flash", "models/gemini-3.8-flash"):
+            if model is not None:
+                self.f.descriptor["body"]["model"] = model
+            self.assertEqual(
+                t._validate(self.f.packet, self.f.descriptor, self.f.policy), 817152
+            )
+        self.f.descriptor["body"]["model"] = "gemini-4-argon"
+        with self.assertRaisesRegex(ValueError, "MODEL_MISMATCH"):
+            t._validate(self.f.packet, self.f.descriptor, self.f.policy)
+
+    def test_gemini_selected_key_alias_priority_and_no_secret_in_evidence(self):
+        self.f.keys.write_text(
+            "GOOGLE_API_KEY=other-google-test\nPDF_IDENTIFICATION_GEMINI_API_KEY=preferred-test\n"
+        )
+        self.assertEqual(t._key(self.f.keys, "gemini"), "preferred-test")
+        with patch.object(t, "send", return_value=self.f.raw()) as send:
+            receipt = self.dispatch()
+        self.assertEqual(send.call_args.args[1], "preferred-test")
+        self.assertNotIn("preferred-test", json.dumps(receipt))
+        self.f.keys.write_text("GEMINI_API_KEY=fallback-test\n")
+        self.assertEqual(t._key(self.f.keys, "gemini"), "fallback-test")
+
+    def test_gemini_http_auth_uses_header_without_url_key(self):
+        response = Mock()
+        response.__enter__ = Mock(return_value=response)
+        response.__exit__ = Mock(return_value=False)
+        response.geturl.return_value = t.ENDPOINTS["gemini"]
+        response.read.return_value = self.f.raw()
+        opener = Mock()
+        opener.open.return_value = response
+        with patch.object(t.urllib.request, "build_opener", return_value=opener):
+            t.send(self.f.descriptor, "fake-gemini-test")
+        request = opener.open.call_args.args[0]
+        self.assertEqual(request.get_header("X-goog-api-key"), "fake-gemini-test")
+        self.assertEqual(request.full_url, t.ENDPOINTS["gemini"])
+        self.assertIsNone(request.get_header("Authorization"))
+
+    def test_gemini_counter_total_and_boolean_anomalies_hold_reservation(self):
+        self.f.response["usageMetadata"]["totalTokenCount"] = 110
+        with patch.object(t, "send", return_value=self.f.raw()):
+            with self.assertRaisesRegex(ValueError, "UNPRICEABLE"):
+                self.dispatch()
+        self.assertEqual(self.f.query("select actual from attempts"), [(None,)])
+
+    def test_gemini_above_output_bound_records_gross_actual_and_halts(self):
+        usage = self.f.response["usageMetadata"]
+        usage.update(
+            candidatesTokenCount=8193, thoughtsTokenCount=0, totalTokenCount=8293
+        )
+        callback = Mock(return_value={"answer": "C"})
+        with patch.object(t, "send", return_value=self.f.raw()):
+            with self.assertRaisesRegex(ValueError, "BOUND_VIOLATION"):
+                self.dispatch(callback)
+        callback.assert_not_called()
+        self.assertEqual(
+            self.f.query("select state,actual from attempts"),
+            [("accounting_anomaly", 30799)],
+        )
+        self.assertIsNotNone(self.f.query("select halted from campaign")[0][0])
+
+    def test_gemini_zero_optional_native_counters_need_not_be_present(self):
+        usage = self.f.response["usageMetadata"]
+        usage.pop("thoughtsTokenCount")
+        usage["totalTokenCount"] = 110
+        self.f.response["modelVersion"] = "gemini-3.8-flash"
+        with patch.object(t, "send", return_value=self.f.raw()):
+            receipt = self.dispatch()
+        self.assertEqual(receipt["exact_nanousd"], 112500)
+        self.assertEqual(receipt["metered_output_tokens"], 10)
+
+
+class OpenAITransportTests(unittest.TestCase):
+    def setUp(self):
+        self.f = StageTransportTests()
+        self.f.setUp()
+        self.addCleanup(self.f.doCleanups)
+        self.f.keys.write_text("OPENAI_API_KEY=synthetic-openai-test\n")
+        self.f.policy = copy.deepcopy(t.OPENAI_POLICY)
+        self.f.descriptor = {
+            "provider": "openai",
+            "url": t.ENDPOINTS["openai"],
+            "body": {
+                "model": "gpt-6-luna",
+                "input": "Synthetic task",
+                "max_output_tokens": 8192,
+                "service_tier": "default",
+                "store": False,
+                "text": {
+                    "format": {
+                        "type": "json_schema",
+                        "name": "test_answer",
+                        "strict": True,
+                        "schema": {
+                            "type": "object",
+                            "properties": {"answer": {"type": "string"}},
+                            "required": ["answer"],
+                            "additionalProperties": False,
+                        },
+                    }
+                },
+            },
+        }
+        self.f.response = {
+            "id": "resp_synthetic",
+            "model": "gpt-6-luna-2026-10-01",
+            "status": "completed",
+            "service_tier": "default",
+            "usage": {
+                "input_tokens": 100,
+                "output_tokens": 30,
+                "total_tokens": 130,
+                "input_tokens_details": {"cached_tokens": 60},
+                "output_tokens_details": {"reasoning_tokens": 20},
+            },
+            "output": [
+                {
+                    "type": "message",
+                    "content": [{"type": "output_text", "text": '{"answer":"C"}'}],
+                }
+            ],
+        }
+
+    def dispatch(self, callback=None):
+        return self.f.dispatch(
+            callback or (lambda d: json.loads(d["output"][0]["content"][0]["text"]))
+        )
+
+    def test_native_reasoning_is_subset_not_extra_and_cache_gross(self):
+        with patch.object(t, "send", return_value=self.f.raw()):
+            receipt = self.dispatch()
+        self.assertEqual(
+            (receipt["actual_microusd"], receipt["exact_nanousd"]), (25, 25000)
+        )
+        self.assertEqual(receipt["response_id"], "resp_synthetic")
+        self.assertEqual(receipt["metered_output_tokens"], 30)
+        self.assertEqual(
+            receipt["cost_basis"], "gross_list_price_including_cached_input"
+        )
+        self.assertEqual(self.f.query("select reserved from attempts"), [(216144,)])
+        self.assertEqual(self.f.query("select raw from responses"), [(self.f.raw(),)])
+        with patch.object(t, "send") as send, patch.object(t, "_key") as key:
+            recovered = self.f.recover(lambda d: {"answer": "C"})
+            self.assertEqual(receipt, recovered)
+            send.assert_not_called()
+            key.assert_not_called()
+
+    def test_full_context_high_tier_bound_and_exact_threshold(self):
+        self.assertEqual(t._reservation(self.f.policy), 216144)
+        self.assertEqual(t._rates(self.f.policy, 272000), (100, 500))
+        self.assertEqual(t._rates(self.f.policy, 272001), (200, 750))
+        usage = self.f.response["usage"]
+        usage.update(input_tokens=272001, output_tokens=2, total_tokens=272003)
+        usage["output_tokens_details"]["reasoning_tokens"] = 1
+        with patch.object(t, "send", return_value=self.f.raw()):
+            receipt = self.dispatch()
+        self.assertEqual(receipt["exact_nanousd"], 54401700)
+        self.assertEqual(receipt["actual_microusd"], 54402)
+        self.assertEqual(receipt["effective_input_nanousd_per_token"], 200)
+        self.assertEqual(receipt["effective_output_nanousd_per_token"], 750)
+
+    def test_unfinished_response_is_charged_before_rejection(self):
+        self.f.response["status"] = "incomplete"
+        callback = Mock(return_value={"answer": "C"})
+        with patch.object(t, "send", return_value=self.f.raw()):
+            with self.assertRaisesRegex(ValueError, "VALIDATION_FAILED"):
+                self.dispatch(callback)
+        callback.assert_not_called()
+        self.assertEqual(
+            self.f.query("select state,actual from attempts"), [("invalid_output", 25)]
+        )
+
+    def test_unknown_full_high_tier_reservation_can_be_quarantined(self):
+        with patch.object(t, "send", side_effect=TimeoutError()):
+            with self.assertRaisesRegex(ValueError, "DELIVERY_UNKNOWN"):
+                self.dispatch()
+        receipt = t.quarantine_unknown(self.f.ledger, "test-1", self.f.quarantine_ack())
+        self.assertEqual(receipt["reserved_upper_bound_microusd"], 216144)
+        self.assertIsNone(receipt["actual_microusd"])
+        self.assertEqual(
+            t.quarantine_status(self.f.ledger)["blocking_unsettled_attempts"], 0
+        )
+        self.f.descriptor["body"]["input"] = "Explicit different generation"
+        with patch.object(t, "send", return_value=self.f.raw()):
+            self.f.dispatch(lambda d: {"answer": "C"}, attempt="new-explicit")
+        self.assertEqual(
+            self.f.query("select sum(coalesce(actual,reserved)) from attempts"),
+            [(216169,)],
+        )
+
+    def test_request_state_tools_store_tier_and_format_guards(self):
+        original = copy.deepcopy(self.f.descriptor)
+        for mutate in (
+            lambda b: b.update(previous_response_id="resp_old"),
+            lambda b: b.update(conversation="conv_old"),
+            lambda b: b.update(tools=[]),
+            lambda b: b.update(store=True),
+            lambda b: b.update(service_tier="auto"),
+            lambda b: b.update(background=True),
+            lambda b: b.update(prompt_cache_key="intentional-cache"),
+            lambda b: b.update(max_output_tokens=8193),
+            lambda b: b["text"]["format"].update(strict=False),
+        ):
+            self.f.descriptor = copy.deepcopy(original)
+            mutate(self.f.descriptor["body"])
+            with patch.object(t, "send") as send:
+                with self.assertRaises(ValueError):
+                    self.dispatch()
+                send.assert_not_called()
+
+    def test_reasoning_counter_cannot_exceed_native_output(self):
+        self.f.response["usage"]["output_tokens_details"]["reasoning_tokens"] = 31
+        with patch.object(t, "send", return_value=self.f.raw()):
+            with self.assertRaisesRegex(ValueError, "UNPRICEABLE"):
+                self.dispatch()
+        self.assertEqual(self.f.query("select actual from attempts"), [(None,)])
+
+    def test_wrong_model_family_is_not_a_snapshot(self):
+        self.f.response["model"] = "gpt-6-luna-pro"
+        with patch.object(t, "send", return_value=self.f.raw()):
+            with self.assertRaisesRegex(ValueError, "UNPRICEABLE"):
+                self.dispatch()
+
+    def test_openai_auth_bearer_is_not_persisted(self):
+        response = Mock()
+        response.__enter__ = Mock(return_value=response)
+        response.__exit__ = Mock(return_value=False)
+        response.geturl.return_value = t.ENDPOINTS["openai"]
+        response.read.return_value = self.f.raw()
+        opener = Mock()
+        opener.open.return_value = response
+        with patch.object(t.urllib.request, "build_opener", return_value=opener):
+            t.send(self.f.descriptor, "synthetic-openai-test")
+        request = opener.open.call_args.args[0]
+        self.assertEqual(
+            request.get_header("Authorization"), "Bearer synthetic-openai-test"
+        )
+        self.assertEqual(request.full_url, t.ENDPOINTS["openai"])
+        with patch.object(t, "send", return_value=self.f.raw()):
+            receipt = self.dispatch()
+        self.assertNotIn(
+            "synthetic-openai-test",
+            json.dumps(receipt)
+            + repr(self.f.query("select * from enrichment_cost_policies")),
+        )
+
+
 if __name__ == "__main__":
     unittest.main()

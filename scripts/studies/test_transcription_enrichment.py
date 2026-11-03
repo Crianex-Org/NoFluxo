@@ -342,6 +342,84 @@ class EnrichmentTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "UNEXPECTED_PACKET"):
             flow.current_packet(packet, self.archive)
 
+    def test_gemini_native_text_excludes_thoughts_and_requires_completion(self):
+        raw = {
+            "candidates": [
+                {
+                    "finishReason": "STOP",
+                    "content": {
+                        "parts": [
+                            {"thought": True, "text": "private fixture"},
+                            {"text": "public"},
+                        ]
+                    },
+                }
+            ]
+        }
+        self.assertEqual(flow.native_text(raw, "gemini"), "public")
+        raw["candidates"][0]["finishReason"] = "MAX_TOKENS"
+        with self.assertRaisesRegex(ValueError, "INCOMPLETE"):
+            flow.native_text(raw, "gemini")
+
+    def test_unintegrated_semantic_provider_fails_before_a_request_is_built(self):
+        import transcription_stage_transport as transport
+
+        with self.assertRaisesRegex(ValueError, "SEMANTIC_PROVIDER_NOT_INTEGRATED"):
+            flow.request_descriptor(self.packet, transport.OPENAI_POLICY)
+
+    def test_gemini_api_execution_has_native_provenance(self):
+        from unittest.mock import patch
+        import transcription_pilot as pilot
+        import transcription_stage_transport as transport
+
+        packet = copy.deepcopy(self.packet)
+        packet["response_profile"] = "strict-json-v2"
+        packet["packet_sha256"] = flow.digest(
+            {k: v for k, v in packet.items() if k != "packet_sha256"}
+        )
+        envelope = copy.deepcopy(self.solver)
+        for name in ("schema_version", "stage", "question_id", "packet_sha256"):
+            envelope[name] = packet[name]
+        ledger = self.root / "native-budget.sqlite"
+        pilot.Ledger(ledger).db.close()
+        credential = self.root / "gemini.env"
+        credential.write_text("GEMINI_API_KEY=fake-fixture-key\n")
+        raw = {
+            "modelVersion": "gemini-3.8-flash-001",
+            "responseId": "synthetic-native-id",
+            "usageMetadata": {
+                "promptTokenCount": 100,
+                "candidatesTokenCount": 200,
+                "thoughtsTokenCount": 10,
+                "totalTokenCount": 310,
+            },
+            "candidates": [
+                {
+                    "finishReason": "STOP",
+                    "content": {"parts": [{"text": json.dumps(envelope)}]},
+                }
+            ],
+        }
+        with patch.object(transport, "send", return_value=json.dumps(raw).encode()):
+            artifact = flow.run_api(
+                packet,
+                self.archive,
+                self.root,
+                ledger,
+                "native-gemini",
+                credential,
+                transport.GEMINI_POLICY,
+            )
+        self.assertTrue(flow.verified_api_execution(artifact))
+        descriptor = flow.read(artifact["execution"]["evidence"]["request_path"])
+        self.assertEqual(descriptor["provider"], "gemini")
+        self.assertEqual(
+            descriptor["body"]["generationConfig"]["responseJsonSchema"]["properties"][
+                "packet_sha256"
+            ]["enum"],
+            [packet["packet_sha256"]],
+        )
+
     def test_structured_output_profile_is_explicit_and_keeps_binding_checks(self):
         packet = copy.deepcopy(self.packet)
         self.assertNotIn("response_profile", packet)

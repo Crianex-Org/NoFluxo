@@ -751,3 +751,11 @@ explícita de entrega desconhecida, conservando `unknown`, custo desconhecido e
 reserva integral no teto original. Consumidores `export_transcription_enrichment`
 e parser de explicações não recebem promoção automática. Ver contrato e limites
 no documento acima; nenhuma publicação, SQL ou implantação é inferida deste ensaio.
+
+
+Comparação delimitada de cinco itens PEFOCE: Gemini nativo com metering de
+pensamentos e fonte reutilizada explicitamente após `RECITATION`; OpenAI Responses
+preparado somente offline, sem credencial válida em Avali ou inferência viva.
+Fonte, transporte, custo incremental e aprovação editorial continuam evidências
+separadas. O consumidor de exportação agora mostra a proveniência da fonte.
+Detalhes e limites no documento de fluxo completo, sem renovação integral do dossier.

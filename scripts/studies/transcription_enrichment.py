@@ -894,7 +894,10 @@ def verified_api_execution(artifact):
         if digest(descriptor) != evidence["request_descriptor_sha256"]:
             return False
         provider = evidence["provider"]
-        if provider not in {"claude", "jev"} or descriptor["provider"] != provider:
+        if (
+            provider not in {"claude", "jev", "gemini"}
+            or descriptor["provider"] != provider
+        ):
             return False
         body = descriptor["body"]
         if body["model"] != evidence["model"]:
@@ -948,7 +951,13 @@ def verified_api_execution(artifact):
         ):
             return False
         native = json.loads(raw[0])
-        if native["model"] != evidence["model"] or not isinstance(
+        if provider == "gemini":
+            if not re.fullmatch(
+                re.escape(evidence["model"]) + r"(?:-[0-9][A-Za-z0-9._-]*)?",
+                native.get("modelVersion", ""),
+            ) or not isinstance(native.get("usageMetadata"), dict):
+                return False
+        elif native["model"] != evidence["model"] or not isinstance(
             native.get("usage"), dict
         ):
             return False
@@ -957,18 +966,14 @@ def verified_api_execution(artifact):
                 packet["stage"] == "classification_jev"
                 and native == artifact["output"]["result"]["provider_response"]
             )
-        model_text = "".join(
-            b["text"] for b in native.get("content", []) if b.get("type") == "text"
-        )
+        model_text = native_text(native, provider)
         parsed = decode_model_envelope(model_text)
         normalized = normalize_model_envelope(parsed)
         if (
             normalized != parsed or model_text.strip().startswith("```")
         ) and evidence.get("normalization_policy") != NORMALIZATION_POLICY:
             return False
-        return (
-            native.get("stop_reason") == "end_turn" and normalized == artifact["output"]
-        )
+        return normalized == artifact["output"]
     except (KeyError, TypeError, ValueError, OSError, sqlite3.Error):
         return False
 
@@ -977,6 +982,64 @@ def verified_native_jev_execution(artifact):
     return artifact.get("execution", {}).get("evidence", {}).get(
         "provider"
     ) == "jev" and verified_api_execution(artifact)
+
+
+def native_text(raw, provider):
+    """Read only completed public output text; never join provider thought parts."""
+    if provider == "gemini":
+        candidates = raw.get("candidates", [])
+        if len(candidates) != 1 or candidates[0].get("finishReason") != "STOP":
+            raise ValueError("INCOMPLETE_STAGE_RESPONSE")
+        return "".join(
+            x["text"]
+            for x in candidates[0].get("content", {}).get("parts", [])
+            if "text" in x and not x.get("thought", False)
+        )
+    if raw.get("stop_reason") != "end_turn":
+        raise ValueError("INCOMPLETE_STAGE_RESPONSE")
+    return "".join(x["text"] for x in raw.get("content", []) if x.get("type") == "text")
+
+
+def gemini_body(content, schema, max_tokens=8192, system=None):
+    """Translate sealed content and JSON schema to the native Gemini REST shape."""
+
+    def compatible(value):
+        if isinstance(value, list):
+            return [compatible(x) for x in value]
+        if isinstance(value, dict):
+            out = {k: compatible(v) for k, v in value.items() if k != "const"}
+            if "const" in value:
+                out["enum"] = [value["const"]]
+            return out
+        return value
+
+    parts = []
+    for block in content:
+        if block["type"] == "image":
+            parts.append(
+                {
+                    "inlineData": {
+                        "mimeType": "image/png",
+                        "data": block["source"]["data"],
+                    }
+                }
+            )
+        else:
+            parts.append({"text": block["text"]})
+    body = {
+        "model": "gemini-3.8-flash",
+        "contents": [{"role": "user", "parts": parts}],
+        "generationConfig": {
+            "maxOutputTokens": max_tokens,
+            "candidateCount": 1,
+            "responseMimeType": "application/json",
+            "responseJsonSchema": compatible(schema),
+            "thinkingConfig": {"thinkingLevel": "MEDIUM", "includeThoughts": False},
+        },
+    }
+    if system:
+        body["systemInstruction"] = {"parts": [{"text": system}]}
+    return body
 
 
 def structured_response_schema(packet):
@@ -1057,6 +1120,8 @@ def request_descriptor(packet, policy):
             "url": topics.ENDPOINT,
             "body": packet["inputs"]["jev_envelope"]["request"],
         }
+    if policy.get("provider", "claude") not in {"claude", "gemini"}:
+        raise ValueError("SEMANTIC_PROVIDER_NOT_INTEGRATED")
     if packet["stage"] not in {
         "blind_solver",
         "solution_review",
@@ -1115,6 +1180,19 @@ def request_descriptor(packet, policy):
         "solution_diagnostic",
     }:
         body["system"] = STRICT_JSON_V2_SYSTEM
+    if policy.get("provider", "claude") == "gemini":
+        import transcription_stage_transport as transport
+
+        return {
+            "provider": "gemini",
+            "url": transport.ENDPOINTS["gemini"],
+            "body": gemini_body(
+                content,
+                structured_response_schema(packet),
+                policy["max_output_tokens"],
+                body.get("system"),
+            ),
+        }
     return {
         "provider": "claude",
         "url": "https://api.anthropic.com/v1/messages",
@@ -1173,13 +1251,7 @@ def run_api(
             }
             envelope["result"] = {"provider_response": raw}
         else:
-            if raw.get("stop_reason") != "end_turn":
-                raise ValueError("INCOMPLETE_STAGE_RESPONSE")
-            envelope = decode_model_envelope(
-                "".join(
-                    b["text"] for b in raw.get("content", []) if b.get("type") == "text"
-                )
-            )
+            envelope = decode_model_envelope(native_text(raw, descriptor["provider"]))
         return validate_result(packet, archive, normalize_model_envelope(envelope))
 
     target = Path(work) / "api" / (attempt + ".json")

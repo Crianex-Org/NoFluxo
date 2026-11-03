@@ -237,3 +237,43 @@ longas têm rolagem própria em telas de 390 px. Permanecem limitações documen
 de notação fora de delimitadores e tabela literal. Artefatos locais em
 `output/fullflow-pefoce-2012-20261102/`, inclusive CSV por tentativa, políticas,
 auditoria independente e exportação. Nenhuma publicação, importação ou deploy.
+
+
+## Comparação posterior com Gemini e preparação OpenAI
+
+Seleção de cinco itens do mesmo caderno: 56, 67, 83, 105 e 119. A chave Gemini do
+Avali autenticou; duas chaves OpenAI distintas nos arquivos Avali retornaram 401.
+A revisão automática rejeitou testar chaves de outros repositórios sem autorização
+específica da fonte. Nenhuma inferência OpenAI foi realizada nesta etapa.
+
+O transporte suporta `gemini-3.8-flash` pelo endpoint nativo `generateContent`.
+Contabiliza prompt e saída (candidatos + pensamentos), conserva bytes nativos e
+cobra conservadoramente o preço bruto de input mesmo se houver cache implícito.
+A tentativa de transcrição literal retornou `RECITATION`, sem conteúdo, com
+US$0,005361 de uso equivalente. A recusa é conservada; não houve repetição para
+contornar o filtro. Reutilizou-se um checkpoint de fonte Haiku/Sonnet com hashes
+e provas de fidelidade, rotulado `verified_source_cache`, `fresh_transcription=false`.
+Nova auditoria Gemini de fidelidade passou nos cinco itens; chaves foram extraídas
+do PDF nativo, e embeddings/top60/Jev, cinco soluções e cinco pareceres são novos.
+O HTML e o JSON explicitam essa origem híbrida.
+
+São 19 tentativas (18 válidas e uma recusa), **US$0,153475930** de uso incremental,
+ou **US$0,030695186/item**. Fonte/fidelidade: US$0,022935; embeddings:
+US$0,000516880; Jev: US$0,001985550; soluções: US$0,053222250; pareceres:
+US$0,074816250. Três itens chegam à revisão editorial; 67 e 119 ficam retidos.
+Não é um custo de transcrição nova inteiramente Gemini nem comparação estatística
+com o caderno completo. O custo histórico da fonte reutilizada não foi cobrado de
+novo nem atribuído a Gemini. Os dados locais estão em
+`output/provider-comparison-20261103/`, com auditoria independente e exportação.
+Campanha: US$16,280416 contabilizados/reservados, dos US$20 originais; a reserva
+antiga de US$2,06 permanece desconhecida e não é custo novo deste teste.
+
+O adaptador Responses `gpt-6-luna` foi preparado apenas com testes offline. Sem
+acesso à API verificado ou resultado vivo afirmado. O preço base é 100/500 nanoUSD
+por token; acima de 272 mil tokens de input aplica-se o perfil integral 200/750.
+A reserva máxima é US$0,216144 e usa o mesmo cálculo na quarentena. Tokens de
+raciocínio já incluídos em `output_tokens` não são contados de novo. Os dois
+adaptadores conservam a mesma campanha e não criam uma franquia adicional.
+
+Validação conjunta: 230 testes. Suporte de transporte OpenAI testado não equivale a
+integração de todas as etapas ou execução real. Credenciais seguem apenas no `.env`.

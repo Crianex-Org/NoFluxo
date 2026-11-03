@@ -27,16 +27,22 @@ ENDPOINTS = {
     "claude": "https://api.anthropic.com/v1/messages",
     "jev": "https://api.typesafe.ai/v1/systemone",
     "voyage": "https://api.voyageai.com/v1/embeddings",
+    "openai": "https://api.openai.com/v1/responses",
+    "gemini": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent",
 }
 KEY_NAMES = {
     "claude": "ANTHROPIC_API_KEY",
     "jev": "TYPESAFE_API_KEY",
     "voyage": "VOYAGE_API_KEY",
+    "openai": "OPENAI_API_KEY",
+    "gemini": "PDF_IDENTIFICATION_GEMINI_API_KEY",
 }
 KEY_ALIASES = {
     "claude": ("ANTHROPIC_API_KEY",),
+    "openai": ("OPENAI_API_KEY",),
     "jev": ("TYPESAFE_API_KEY", "PDF_IDENTIFICATION_JEV_API_KEY"),
     "voyage": ("VOYAGE_API_KEY", "PDF_IDENTIFICATION_VOYAGE_API_KEY"),
+    "gemini": ("PDF_IDENTIFICATION_GEMINI_API_KEY", "GEMINI_API_KEY", "GOOGLE_API_KEY"),
 }
 POLICY_FIELDS = {
     "provider",
@@ -58,6 +64,27 @@ CLAUDE_POLICY = {
     "verified_at": "2026-11-02",
     "pricing_source": "https://platform.claude.com/docs/en/about-claude/pricing",
 }
+GEMINI_POLICY = {
+    "provider": "gemini",
+    "model": "gemini-3.8-flash",
+    "max_input_tokens": 1048576,
+    "max_output_tokens": 8192,
+    "input_nanousd_per_token": 750,
+    "output_nanousd_per_token": 3750,
+    "verified_at": "2026-11-03",
+    "pricing_source": "https://ai.google.dev/gemini-api/docs/pricing",
+}
+OPENAI_POLICY = {
+    "provider": "openai",
+    "model": "gpt-6-luna",
+    "max_input_tokens": 1050000,
+    "max_output_tokens": 8192,
+    "input_nanousd_per_token": 100,
+    "output_nanousd_per_token": 500,
+    "verified_at": "2026-11-03",
+    "pricing_source": "https://developers.openai.com/api/docs/models/gpt-6-luna",
+}
+OPENAI_LONG_CONTEXT_THRESHOLD = 272000
 
 
 class StageTransportError(ValueError):
@@ -97,6 +124,30 @@ def _decode(raw):
         parse_constant=lambda _: (_ for _ in ()).throw(
             StageTransportError("NONFINITE_RESPONSE")
         ),
+    )
+
+
+def _rates(policy, input_tokens):
+    """Pinned gross rates; Luna prices the full request higher above272K."""
+    high = (
+        policy["provider"] == "openai" and input_tokens > OPENAI_LONG_CONTEXT_THRESHOLD
+    )
+    return (
+        policy["input_nanousd_per_token"] * (2 if high else 1),
+        policy["output_nanousd_per_token"] * (3 if high else 2) // 2,
+    )
+
+
+def _reservation(policy):
+    inputs, outputs = _rates(policy, policy["max_input_tokens"])
+    return max(
+        1,
+        (
+            policy["max_input_tokens"] * inputs
+            + policy["max_output_tokens"] * outputs
+            + 999
+        )
+        // 1000,
     )
 
 
@@ -141,13 +192,30 @@ def _validate(packet, descriptor, policy):
     ].startswith("https://"):
         raise StageTransportError("POLICY_PRICING_SOURCE")
     body = descriptor["body"]
-    if not isinstance(body, dict) or body.get("model") != policy["model"]:
+    if not isinstance(body, dict) or (
+        provider != "gemini" and body.get("model") != policy["model"]
+    ):
+        raise StageTransportError("REQUEST_MODEL_MISMATCH")
+    if provider == "gemini" and body.get("model", policy["model"]) not in {
+        policy["model"],
+        "models/" + policy["model"],
+    }:
         raise StageTransportError("REQUEST_MODEL_MISMATCH")
 
     def forbidden(value):
         if isinstance(value, dict):
             return any(
-                k in {"tools", "tool_choice", "mcp_servers", "cache_control"}
+                k
+                in {
+                    "tools",
+                    "tool_choice",
+                    "mcp_servers",
+                    "cache_control",
+                    "cachedContent",
+                    "cached_content",
+                    "toolConfig",
+                    "tool_config",
+                }
                 or forbidden(v)
                 for k, v in value.items()
             )
@@ -181,15 +249,69 @@ def _validate(packet, descriptor, policy):
             or any(not isinstance(x, str) or not x.strip() for x in inputs)
         ):
             raise StageTransportError("EMBEDDING_INPUT_BATCH")
-    return max(
-        1,
-        (
-            policy["max_input_tokens"] * policy["input_nanousd_per_token"]
-            + policy["max_output_tokens"] * policy["output_nanousd_per_token"]
-            + 999
+    if provider == "gemini":
+        for field in (
+            "model",
+            "max_input_tokens",
+            "max_output_tokens",
+            "input_nanousd_per_token",
+            "output_nanousd_per_token",
+        ):
+            if policy[field] != GEMINI_POLICY[field]:
+                raise StageTransportError("GEMINI_POLICY_NOT_VERIFIED_PROFILE")
+        config = body.get("generationConfig", {})
+        if (
+            not isinstance(config, dict)
+            or type(config.get("maxOutputTokens")) is not int
+            or not 0 < config["maxOutputTokens"] <= policy["max_output_tokens"]
+            or config.get("responseMimeType") != "application/json"
+            or not isinstance(config.get("responseJsonSchema"), dict)
+            or type(config.get("candidateCount", 1)) is not int
+            or config.get("candidateCount", 1) != 1
+            or config.get("responseModalities", ["TEXT"]) != ["TEXT"]
+            or body.get("serviceTier", "standard") not in {"standard", "unspecified"}
+        ):
+            raise StageTransportError("GEMINI_REQUEST_BOUNDS_OR_PROFILE")
+    if provider == "openai":
+        for field in (
+            "model",
+            "max_input_tokens",
+            "max_output_tokens",
+            "input_nanousd_per_token",
+            "output_nanousd_per_token",
+        ):
+            if policy[field] != OPENAI_POLICY[field]:
+                raise StageTransportError("OPENAI_POLICY_NOT_VERIFIED_PROFILE")
+        text_spec = body.get("text", {})
+        format_spec = (
+            text_spec.get("format", {}) if isinstance(text_spec, dict) else None
         )
-        // 1000,
-    )
+        if (
+            type(body.get("max_output_tokens")) is not int
+            or not 0 < body["max_output_tokens"] <= policy["max_output_tokens"]
+            or body.get("store") is not False
+            or body.get("service_tier") != "default"
+            or body.get("background", False) is not False
+            or body.get("stream", False) is not False
+            or body.get("truncation", "disabled") != "disabled"
+            or any(
+                k in body
+                for k in (
+                    "previous_response_id",
+                    "conversation",
+                    "prompt_cache_key",
+                    "prompt_cache_retention",
+                )
+            )
+            or not isinstance(format_spec, dict)
+            or format_spec.get("type") != "json_schema"
+            or format_spec.get("strict") is not True
+            or not isinstance(format_spec.get("schema"), dict)
+            or not isinstance(format_spec.get("name"), str)
+            or not re.fullmatch(r"[A-Za-z0-9_-]{1,64}", format_spec["name"])
+        ):
+            raise StageTransportError("OPENAI_REQUEST_BOUNDS_OR_PROFILE")
+    return _reservation(policy)
 
 
 DELIVERY_HALTS = {
@@ -257,15 +379,7 @@ def _valid_quarantines(db):
             ):
                 continue
             sealed = _decode(policy[0])
-            bound = max(
-                1,
-                (
-                    sealed["max_input_tokens"] * sealed["input_nanousd_per_token"]
-                    + sealed["max_output_tokens"] * sealed["output_nanousd_per_token"]
-                    + 999
-                )
-                // 1000,
-            )
+            bound = _reservation(sealed)
             if p.digest(sealed) != policy_sha or reserved != bound:
                 continue
             if db.execute(
@@ -446,6 +560,27 @@ def _locked_ledger(path):
 
 
 def _key(path, provider):
+    if provider == "gemini":
+        # The app-specific key wins over unrelated shared Google credentials.
+        # Duplicate definitions of the selected variable remain an error.
+        lines = Path(path).read_text().splitlines()
+        for alias in KEY_ALIASES[provider]:
+            values = []
+            for line in lines:
+                match = re.fullmatch(
+                    r"\s*(?:export\s+)?" + re.escape(alias) + r"\s*=\s*(.*?)\s*", line
+                )
+                if match:
+                    values.append(match[1].strip().strip("\"'"))
+            if values:
+                if (
+                    len(values) != 1
+                    or not values[0]
+                    or any(c.isspace() for c in values[0])
+                ):
+                    raise StageTransportError("ONE_PROVIDER_CREDENTIAL_REQUIRED")
+                return values[0]
+        raise StageTransportError("ONE_PROVIDER_CREDENTIAL_REQUIRED")
     found = []
     for line in Path(path).read_text().splitlines():
         match = re.fullmatch(
@@ -477,6 +612,8 @@ def send(descriptor, credential):
     headers = {"content-type": "application/json"}
     if provider == "claude":
         headers.update({"x-api-key": credential, "anthropic-version": "2023-06-01"})
+    elif provider == "gemini":
+        headers["x-goog-api-key"] = credential
     else:
         headers["Authorization"] = "Bearer " + credential
     request = urllib.request.Request(
@@ -524,15 +661,90 @@ def _account(ledger, attempt, policy):
         if p.digest(sealed) != info[1] or sealed != policy:
             raise ValueError()
         data = _decode(row[0])
-        usage = data["usage"]
+        usage = (
+            data["usageMetadata"] if policy["provider"] == "gemini" else data["usage"]
+        )
         if not isinstance(usage, dict):
             raise ValueError()
-        if policy["provider"] != "voyage" or "model" in data:
+        if policy["provider"] == "gemini":
+            version = data.get("modelVersion", "")
+            if not isinstance(version, str) or not re.fullmatch(
+                re.escape(policy["model"]) + r"(?:-[0-9][A-Za-z0-9._-]*)?", version
+            ):
+                raise ValueError()
+            inputs = usage["promptTokenCount"]
+            counts = [
+                usage.get(k, 0)
+                for k in (
+                    "candidatesTokenCount",
+                    "thoughtsTokenCount",
+                    "cachedContentTokenCount",
+                    "toolUsePromptTokenCount",
+                )
+            ]
+            if any(type(n) is not int or n < 0 for n in [inputs] + counts):
+                raise ValueError()
+            candidates, thoughts, cached, tools = counts
+            outputs = candidates + thoughts
+            if (
+                cached > inputs
+                or tools != 0
+                or usage.get("serviceTier", "standard")
+                not in {"standard", "unspecified"}
+                or (
+                    "totalTokenCount" in usage
+                    and (
+                        type(usage["totalTokenCount"]) is not int
+                        or usage["totalTokenCount"] != inputs + outputs
+                    )
+                )
+            ):
+                raise ValueError()
+        elif policy["provider"] == "openai":
+            if (
+                not isinstance(data.get("model"), str)
+                or not re.fullmatch(
+                    re.escape(policy["model"]) + r"(?:-[0-9]{4}-[0-9]{2}-[0-9]{2})?",
+                    data["model"],
+                )
+                or data.get("service_tier", "default") != "default"
+            ):
+                raise ValueError()
+            inputs, outputs = usage["input_tokens"], usage["output_tokens"]
+            input_details = usage.get("input_tokens_details", {})
+            output_details = usage.get("output_tokens_details", {})
+            if not isinstance(input_details, dict) or not isinstance(
+                output_details, dict
+            ):
+                raise ValueError()
+            cached = input_details.get("cached_tokens", 0)
+            reasoning = output_details.get("reasoning_tokens", 0)
+            if (
+                any(
+                    type(n) is not int or n < 0
+                    for n in (inputs, outputs, cached, reasoning)
+                )
+                or cached > inputs
+                or reasoning > outputs
+                or any(
+                    input_details.get(k, 0) != 0
+                    for k in ("cache_write_tokens", "cache_creation_tokens")
+                )
+                or (
+                    "total_tokens" in usage
+                    and (
+                        type(usage["total_tokens"]) is not int
+                        or usage["total_tokens"] != inputs + outputs
+                    )
+                )
+            ):
+                raise ValueError()
+        elif policy["provider"] != "voyage" or "model" in data:
             if data.get("model") != policy["model"]:
                 raise ValueError()
         if policy["provider"] == "voyage":
             inputs, outputs = usage["total_tokens"], 0
-        else:
+        elif policy["provider"] != "gemini":
             inputs, outputs = usage["input_tokens"], usage["output_tokens"]
         if any(type(n) is not int or n < 0 for n in (inputs, outputs)):
             raise ValueError()
@@ -549,10 +761,8 @@ def _account(ledger, attempt, policy):
             or usage.get("cache_read_input_tokens", 0) != 0
         ):
             raise ValueError()
-        nano = (
-            inputs * policy["input_nanousd_per_token"]
-            + outputs * policy["output_nanousd_per_token"]
-        )
+        input_rate, output_rate = _rates(policy, inputs)
+        nano = inputs * input_rate + outputs * output_rate
         actual = (nano + 999) // 1000
     except Exception:
         _halt(ledger, "UNPRICEABLE_STAGE_RESPONSE_RESERVATION_HELD")
@@ -654,6 +864,8 @@ def _complete(
         "SELECT response_sha FROM attempts WHERE id=?", (attempt,)
     ).fetchone()[0]
     try:
+        if policy["provider"] == "openai" and data.get("status") != "completed":
+            raise ValueError("INCOMPLETE_NATIVE_RESPONSE")
         result = callback(_snapshot(data))
         if not isinstance(result, dict):
             raise ValueError()
@@ -745,11 +957,43 @@ def _complete(
         "actual_microusd": actual,
         "exact_nanousd": nano,
         "output_sha256": p.digest(result),
-        "usage": data["usage"],
-        "response_id": data.get("id"),
+        "usage": (
+            data["usageMetadata"] if policy["provider"] == "gemini" else data["usage"]
+        ),
+        "response_id": (
+            data.get("responseId") if policy["provider"] == "gemini" else data.get("id")
+        ),
+        **(
+            {
+                "cost_basis": "gross_list_price_including_cached_input",
+                "model_version": data["modelVersion"],
+                "metered_input_tokens": data["usageMetadata"]["promptTokenCount"],
+                "metered_output_tokens": data["usageMetadata"].get(
+                    "candidatesTokenCount", 0
+                )
+                + data["usageMetadata"].get("thoughtsTokenCount", 0),
+            }
+            if policy["provider"] == "gemini"
+            else {}
+        ),
         "state": "valid_candidate",
         "pricing_policy_sha256": p.digest(policy),
         "batch_api": False,
+        **(
+            {
+                "cost_basis": "gross_list_price_including_cached_input",
+                "metered_input_tokens": data["usage"]["input_tokens"],
+                "metered_output_tokens": data["usage"]["output_tokens"],
+                "effective_input_nanousd_per_token": _rates(
+                    policy, data["usage"]["input_tokens"]
+                )[0],
+                "effective_output_nanousd_per_token": _rates(
+                    policy, data["usage"]["input_tokens"]
+                )[1],
+            }
+            if policy["provider"] == "openai"
+            else {}
+        ),
     }
 
 
