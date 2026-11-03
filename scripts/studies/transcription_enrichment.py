@@ -30,7 +30,9 @@ Não consulte gabaritos, classificações, soluções anteriores ou outros arqui
 Conserve o texto original; não conserte silenciosamente ciência ou legislação.
 Resolva antes de conhecer o gabarito. Mostre dados, hipóteses, fórmulas, unidades e
 uma transformação significativa por passo. Isto é uma explicação para o aluno,
-não uma solicitação de raciocínio interno privado. Se faltar informação, use
+não uma solicitação de raciocínio interno privado. Para Certo/Errado, answer deve
+ser exatamente 'C' ou 'E'; para múltipla escolha, somente o rótulo da alternativa.
+Se faltar informação, use
 answer='undetermined' e descreva a limitação. Não force uma letra.
 Retorne somente o envelope JSON schema_version,stage,question_id,packet_sha256,
 result. result tem exatamente answer,steps,distractor_explanations,uncertainties.
@@ -60,7 +62,27 @@ CHECKS = {
     "distractors",
     "step_structure",
 }
+DIAGNOSTIC_PROMPT = (
+    REVIEW_PROMPT
+    + """\nEsta tarefa é uma AUDITORIA DIAGNÓSTICA de
+divergência ou incerteza já registrada. Preserve a conclusão original do solver e
+a marca oficial como evidências separadas. Não reescreva a solução para concordar
+com o gabarito e não considere concordância uma prova. Identifique em findings se
+há erro de cálculo/leitura, dado ausente, ambiguidade da fonte ou possível problema
+da chave. Um parecer pass não remove automaticamente as pendências do solver.
+"""
+)
 CLASSIFICATION_PROMPT = "Use the sealed native TypeSafe request. Grade only supplied candidates; do not solve the question."
+NORMALIZATION_POLICY = "json-fence-empty-concepts-v1"
+STRICT_JSON_V2_SYSTEM = (
+    "For the review rubric, compute the aggregate verdict from the individual "
+    "checks exactly: if ANY check verdict is fail, the aggregate verdict MUST "
+    "be fail; otherwise, if ANY check verdict is uncertain, the aggregate "
+    "verdict MUST be uncertain; otherwise the aggregate verdict MUST be pass. "
+    "Do not change an individual check to fit an aggregate verdict. "
+    "This is a reporting consistency rule, not evidence that a solution or "
+    "official answer is correct."
+)
 
 
 def read(path):
@@ -340,6 +362,33 @@ def current_packet(packet, archive):
     if packet.get("stage") == "official_key":
         key_tasks.validate_packet(packet, archive)
         return None
+    allowed = {
+        "schema_version",
+        "stage",
+        "question_id",
+        "question_sha256",
+        "inputs",
+        "dependencies",
+        "prompt",
+        "output_schema",
+        "packet_sha256",
+        "generation",
+        "response_profile",
+    }
+    if set(packet) - allowed or (
+        "generation" in packet
+        and (
+            type(packet["generation"]) is not int
+            or not 1 <= packet["generation"] <= 100
+        )
+    ):
+        raise ValueError("UNEXPECTED_PACKET_FIELDS")
+    if "response_profile" in packet and (
+        packet["response_profile"] not in {"strict-json-v1", "strict-json-v2"}
+        or packet["stage"]
+        not in {"blind_solver", "solution_review", "solution_diagnostic"}
+    ):
+        raise ValueError("UNKNOWN_RESPONSE_PROFILE")
     if (
         packet["schema_version"] != SCHEMA
         or digest({k: v for k, v in packet.items() if k != "packet_sha256"})
@@ -350,6 +399,7 @@ def current_packet(packet, archive):
         "blind_solver": SOLVER_PROMPT,
         "solution_review": REVIEW_PROMPT,
         "classification_jev": CLASSIFICATION_PROMPT,
+        "solution_diagnostic": DIAGNOSTIC_PROMPT,
     }
     if (
         packet["stage"] not in prompts
@@ -378,7 +428,7 @@ def current_packet(packet, archive):
         expected = topics.jev_request(classification_context(archive, q), candidates)
         if inputs["jev_envelope"] != expected:
             raise ValueError("STALE_OR_FOREIGN_RETRIEVAL")
-    if packet["stage"] == "solution_review":
+    if packet["stage"] in {"solution_review", "solution_diagnostic"}:
         inputs = packet["inputs"]
         solver = inputs["blind_solver"]
         validate_result(solver["packet"], archive, solver["output"])
@@ -398,7 +448,7 @@ def current_packet(packet, archive):
             or key["status"] != "reconciled"
         ):
             raise ValueError("REVIEW_KEY_NOT_RECONCILED")
-        if (
+        if packet["stage"] == "solution_review" and (
             solver["output"]["result"]["answer"] != key["answer"]
             or solver["output"]["result"]["uncertainties"]
         ):
@@ -598,7 +648,16 @@ def plan_classifications(archive, work, taxonomy_path, vectors, selected=None):
 def text(value, limit=40000):
     if not isinstance(value, str) or not value.strip() or len(value) > limit:
         raise ValueError("INVALID_TEXT")
-    if re.search(r"<\s*/?\s*[a-zA-Z][^>]*>", value):
+    dangerous = r"<\s*/?\s*(?:script|img|iframe|svg|style|object|embed|link|meta)\b"
+    outside_math = re.sub(
+        r"(?<!\\)(?:\$\$.*?\$\$|\$[^$\n]*\$|\\\(.*?\\\)|\\\[.*?\\\])",
+        "",
+        value,
+        flags=re.S,
+    )
+    if re.search(dangerous, value, re.I) or re.search(
+        r"</?[a-zA-Z][^>]*>", outside_math
+    ):
         raise ValueError("HTML_NOT_ALLOWED")
 
 
@@ -678,7 +737,7 @@ def validate_result(packet, archive, envelope):
             text(item, 3000)
         if result["answer"] == "undetermined" and not result["uncertainties"]:
             raise ValueError("UNDETERMINED_REQUIRES_REASON")
-    elif packet["stage"] == "solution_review":
+    elif packet["stage"] in {"solution_review", "solution_diagnostic"}:
         require_fields(result, {"verdict", "checks", "findings"})
         require_fields(result["checks"], CHECKS)
         verdicts = []
@@ -705,6 +764,39 @@ def validate_result(packet, archive, envelope):
     else:
         raise ValueError("UNSUPPORTED_ENRICHMENT_STAGE")
     return envelope
+
+
+def normalize_model_envelope(envelope):
+    """Only an absent optional concept list defaults to empty; no content edits."""
+    value = copy.deepcopy(envelope)
+    if isinstance(value, dict) and isinstance(value.get("result"), dict):
+        steps = value["result"].get("steps")
+        if isinstance(steps, list):
+            for step in steps:
+                if isinstance(step, dict) and set(step) == {"title", "body_markdown"}:
+                    step["concepts"] = []
+    return value
+
+
+def decode_model_envelope(text_value):
+    """Strip only one whole-response JSON fence; preserve all JSON field content."""
+    value = text_value.strip()
+    match = re.fullmatch(r"```(?:json)?\s*\n(.*?)\n```", value, flags=re.S)
+
+    def unique(pairs):
+        result = {}
+        for key, child in pairs:
+            if key in result:
+                raise ValueError("DUPLICATE_MODEL_FIELD")
+            result[key] = child
+        return result
+
+    def nonfinite(_):
+        raise ValueError("NONFINITE_MODEL_JSON")
+
+    return json.loads(
+        match[1] if match else value, object_pairs_hook=unique, parse_constant=nonfinite
+    )
 
 
 def validate_execution(execution):
@@ -865,12 +957,18 @@ def verified_api_execution(artifact):
                 packet["stage"] == "classification_jev"
                 and native == artifact["output"]["result"]["provider_response"]
             )
-        parsed = json.loads(
-            "".join(
-                b["text"] for b in native.get("content", []) if b.get("type") == "text"
-            )
+        model_text = "".join(
+            b["text"] for b in native.get("content", []) if b.get("type") == "text"
         )
-        return native.get("stop_reason") == "end_turn" and parsed == artifact["output"]
+        parsed = decode_model_envelope(model_text)
+        normalized = normalize_model_envelope(parsed)
+        if (
+            normalized != parsed or model_text.strip().startswith("```")
+        ) and evidence.get("normalization_policy") != NORMALIZATION_POLICY:
+            return False
+        return (
+            native.get("stop_reason") == "end_turn" and normalized == artifact["output"]
+        )
     except (KeyError, TypeError, ValueError, OSError, sqlite3.Error):
         return False
 
@@ -881,6 +979,76 @@ def verified_native_jev_execution(artifact):
     ) == "jev" and verified_api_execution(artifact)
 
 
+def structured_response_schema(packet):
+    """Optional provider grammar; semantic/binding validation still runs locally."""
+
+    def obj(properties, required=None):
+        return {
+            "type": "object",
+            "properties": properties,
+            "required": list(properties) if required is None else required,
+            "additionalProperties": False,
+        }
+
+    string = {"type": "string"}
+    strings = {"type": "array", "items": string}
+    if packet["stage"] == "blind_solver":
+        concept = obj({"title": string, "body_markdown": string})
+        step = obj(
+            {
+                "title": string,
+                "body_markdown": string,
+                "concepts": {"type": "array", "items": concept},
+            }
+        )
+        options = packet["inputs"]["question"]["options"]
+        result = obj(
+            {
+                "answer": string,
+                "steps": {"type": "array", "items": step},
+                "distractor_explanations": obj(
+                    {o["label"]: string for o in options}, []
+                ),
+                "uncertainties": strings,
+            }
+        )
+    elif packet["stage"] in {"solution_review", "solution_diagnostic"}:
+        check = obj({"verdict": string, "evidence": string})
+        result = obj(
+            {
+                "verdict": string,
+                "checks": obj({k: check for k in sorted(CHECKS)}),
+                "findings": strings,
+            }
+        )
+    else:
+        raise ValueError("UNSUPPORTED_STRUCTURED_STAGE")
+    schema = obj(
+        {
+            "schema_version": string,
+            "stage": string,
+            "question_id": string,
+            "packet_sha256": string,
+            "result": result,
+        }
+    )
+    if packet.get("response_profile") == "strict-json-v2":
+        for field in ("schema_version", "stage", "question_id", "packet_sha256"):
+            schema["properties"][field] = {"type": "string", "const": packet[field]}
+        if packet["stage"] == "blind_solver":
+            labels = [o["label"] for o in options] if options else ["C", "E"]
+            result["properties"]["answer"] = {
+                "type": "string",
+                "enum": labels + ["undetermined"],
+            }
+        else:
+            verdict = {"type": "string", "enum": ["pass", "fail", "uncertain"]}
+            result["properties"]["verdict"] = verdict
+            for rubric in result["properties"]["checks"]["properties"].values():
+                rubric["properties"]["verdict"] = verdict
+    return schema
+
+
 def request_descriptor(packet, policy):
     """Construct only permitted provider requests; no source-controlled tools/URLs."""
     if packet["stage"] == "classification_jev":
@@ -889,7 +1057,12 @@ def request_descriptor(packet, policy):
             "url": topics.ENDPOINT,
             "body": packet["inputs"]["jev_envelope"]["request"],
         }
-    if packet["stage"] not in {"blind_solver", "solution_review", "official_key"}:
+    if packet["stage"] not in {
+        "blind_solver",
+        "solution_review",
+        "solution_diagnostic",
+        "official_key",
+    }:
         raise ValueError("UNSUPPORTED_PROVIDER_STAGE")
     image_paths = set()
 
@@ -930,6 +1103,18 @@ def request_descriptor(packet, policy):
         "inference_geo": "global",
         "messages": [{"role": "user", "content": content}],
     }
+    if packet.get("response_profile") in {"strict-json-v1", "strict-json-v2"}:
+        body["output_config"] = {
+            "format": {
+                "type": "json_schema",
+                "schema": structured_response_schema(packet),
+            }
+        }
+    if packet.get("response_profile") == "strict-json-v2" and packet["stage"] in {
+        "solution_review",
+        "solution_diagnostic",
+    }:
+        body["system"] = STRICT_JSON_V2_SYSTEM
     return {
         "provider": "claude",
         "url": "https://api.anthropic.com/v1/messages",
@@ -937,7 +1122,17 @@ def request_descriptor(packet, policy):
     }
 
 
-def run_api(packet, archive, work, ledger, attempt, credentials, policy, recover=False):
+def run_api(
+    packet,
+    archive,
+    work,
+    ledger,
+    attempt,
+    credentials,
+    policy,
+    recover=False,
+    revalidate_invalid=False,
+):
     # Import lazily: planning/collecting never depends on a network transport.
     import transcription_stage_transport as transport
 
@@ -980,17 +1175,20 @@ def run_api(packet, archive, work, ledger, attempt, credentials, policy, recover
         else:
             if raw.get("stop_reason") != "end_turn":
                 raise ValueError("INCOMPLETE_STAGE_RESPONSE")
-            envelope = json.loads(
+            envelope = decode_model_envelope(
                 "".join(
                     b["text"] for b in raw.get("content", []) if b.get("type") == "text"
                 )
             )
-        return validate_result(packet, archive, envelope)
+        return validate_result(packet, archive, normalize_model_envelope(envelope))
 
     target = Path(work) / "api" / (attempt + ".json")
     if recover:
+        options = (
+            {"revalidation_policy": NORMALIZATION_POLICY} if revalidate_invalid else {}
+        )
         receipt = transport.recover(
-            packet, descriptor, validate, ledger, attempt, target, policy
+            packet, descriptor, validate, ledger, attempt, target, policy, **options
         )
     else:
         receipt = transport.dispatch(
@@ -1008,6 +1206,7 @@ def run_api(packet, archive, work, ledger, attempt, credentials, policy, recover
         "actual_microusd": receipt["actual_microusd"],
         "request_path": str(request_path.resolve()),
         "request_descriptor_sha256": digest(descriptor),
+        "normalization_policy": NORMALIZATION_POLICY,
     }
     return collect(
         packet,
@@ -1026,7 +1225,7 @@ def run_api(packet, archive, work, ledger, attempt, credentials, policy, recover
     )
 
 
-def plan_reviews(archive, keys, work, selected=None):
+def plan_reviews(archive, keys, work, selected=None, include_diagnostics=False):
     solvers = artifacts(work, archive, "blind_solver")
     planned, held = [], []
     rows = {(x["exam_id"], x["question_id"]): x for x in keys["questions"]}
@@ -1049,7 +1248,10 @@ def plan_reviews(archive, keys, work, selected=None):
             )
             continue
         result = solver["output"]["result"]
-        if result["answer"] != key["answer"] or result["uncertainties"]:
+        needs_diagnosis = result["answer"] != key["answer"] or bool(
+            result["uncertainties"]
+        )
+        if needs_diagnosis and not include_diagnostics:
             held.append(
                 {
                     "question_id": identity,
@@ -1064,8 +1266,9 @@ def plan_reviews(archive, keys, work, selected=None):
             "explanation": render_steps(result["steps"]),
             "distractor_explanations": result["distractor_explanations"],
         }
+        stage = "solution_diagnostic" if needs_diagnosis else "solution_review"
         packet = seal(
-            "solution_review",
+            stage,
             q,
             archive,
             inputs,
@@ -1073,7 +1276,7 @@ def plan_reviews(archive, keys, work, selected=None):
                 "key_record_sha256": digest(key),
                 "solver_output_sha256": solver["output_sha256"],
             },
-            REVIEW_PROMPT,
+            DIAGNOSTIC_PROMPT if needs_diagnosis else REVIEW_PROMPT,
         )
         planned.append(store_packet(work, packet))
     return {"packets": planned, "held": held}
@@ -1082,6 +1285,7 @@ def plan_reviews(archive, keys, work, selected=None):
 def assemble(archive, keys, work):
     solvers = artifacts(work, archive, "blind_solver")
     reviews = artifacts(work, archive, "solution_review")
+    diagnostics = artifacts(work, archive, "solution_diagnostic")
     classifications = artifacts(work, archive, "classification_jev")
     rows = {(x["exam_id"], x["question_id"]): x for x in keys["questions"]}
     output = []
@@ -1165,6 +1369,7 @@ def assemble(archive, keys, work):
                 "blind_solver": solver,
                 "classification": classification,
                 "solution_review": review,
+                "diagnostic_review": diagnostics.get(identity),
                 "explanation": (
                     render_steps(solver["output"]["result"]["steps"])
                     if solver
@@ -1226,6 +1431,7 @@ def main():
         "embedding-inputs",
         "run-api",
         "recover-api",
+        "revalidate-api",
         "plan-embeddings",
         "run-embeddings",
         "recover-embeddings",
@@ -1233,6 +1439,8 @@ def main():
         parser = sub.add_parser(name)
         parser.add_argument("--archive", required=True)
         parser.add_argument("--work", required=True)
+        if name == "plan-reviews":
+            parser.add_argument("--include-diagnostics", action="store_true")
         if name in {"plan-reviews", "assemble"}:
             parser.add_argument(
                 "--keys",
@@ -1246,7 +1454,7 @@ def main():
             "plan-embeddings",
         }:
             parser.add_argument("--question", action="append")
-        if name in {"collect", "run-api", "recover-api"}:
+        if name in {"collect", "run-api", "recover-api", "revalidate-api"}:
             parser.add_argument("--packet", required=True)
         if name == "collect":
             parser.add_argument("--result", required=True)
@@ -1255,7 +1463,13 @@ def main():
             parser.add_argument("--taxonomy", required=True)
         if name == "plan-classification":
             parser.add_argument("--vectors", required=True)
-        if name in {"run-api", "recover-api", "run-embeddings", "recover-embeddings"}:
+        if name in {
+            "run-api",
+            "recover-api",
+            "revalidate-api",
+            "run-embeddings",
+            "recover-embeddings",
+        }:
             parser.add_argument("--ledger", required=True)
             parser.add_argument("--attempt", required=True)
             parser.add_argument("--billing-policy", required=True)
@@ -1331,7 +1545,7 @@ def main():
         )
     elif args.command == "collect":
         value = collect(read(args.packet), archive, read(args.result), work, args.actor)
-    elif args.command in {"run-api", "recover-api"}:
+    elif args.command in {"run-api", "recover-api", "revalidate-api"}:
         value = run_api(
             read(args.packet),
             archive,
@@ -1340,7 +1554,8 @@ def main():
             args.attempt,
             getattr(args, "credentials_env", None),
             read(args.billing_policy),
-            args.command == "recover-api",
+            args.command in {"recover-api", "revalidate-api"},
+            args.command == "revalidate-api",
         )
     else:
         bundles = (
@@ -1353,7 +1568,9 @@ def main():
         )
         keys = reconcile(archive, bundles)
         if args.command == "plan-reviews":
-            value = plan_reviews(archive, keys, work, args.question)
+            value = plan_reviews(
+                archive, keys, work, args.question, args.include_diagnostics
+            )
         else:
             value = assemble(archive, keys, work)
         write_once(work / (args.command + "-" + digest(value) + ".json"), value)

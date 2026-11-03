@@ -60,7 +60,9 @@ h1{font-size:29px}h2{font-size:22px}h3{font-size:18px}.text{white-space:pre-wrap
 table{border-collapse:collapse;width:100%}td,th{padding:10px;text-align:left;border-bottom:1px solid #ddd}.notice{padding:12px;background:#fff3d3}
 img{max-width:100%;height:auto;max-height:650px;object-fit:contain}figure{text-align:center;margin:16px 0}.caption,.meta{font-size:13px;color:#666}
 .step{border-left:4px solid #9b76cc;padding:12px 18px;margin:18px 0}.concept{background:#f1eafb;padding:14px;margin-top:12px}
-.answer{background:#eaf4ee;padding:12px}.annulled{background:#fff3d3}mjx-container{max-width:100%;overflow-x:auto;overflow-y:hidden}
+.answer{background:#eaf4ee;padding:12px}.annulled{background:#fff3d3}
+mjx-container[jax="SVG"]{display:inline-block;box-sizing:border-box;max-width:100%;overflow-x:auto;overflow-y:hidden}
+mjx-container[jax="SVG"][display="true"]{display:block}
 @media(max-width:600px){main{padding:12px}header,article,section{padding:16px}}"""
 
 
@@ -74,6 +76,100 @@ def head(title, script="mathjax/tex-svg-full.js"):
         + script
         + "'></script><main>"
     )
+
+
+def review_details(artifact, diagnostic=False):
+    """A diagnostic is evidence for a hold, never an accepted solution review."""
+    if not artifact:
+        return ""
+    result = artifact["output"]["result"]
+    label = "Auditoria diagnóstica" if diagnostic else "Revisão independente de aceite"
+    disclaimer = " — não constitui revisão de aceite" if diagnostic else ""
+    content = (
+        "<details class='notice review'><summary>"
+        + label
+        + " · "
+        + html.escape(result["verdict"])
+        + disclaimer
+        + "</summary><h3>Verificações</h3><ul>"
+    )
+    for name, check in result["checks"].items():
+        content += (
+            "<li><b>"
+            + html.escape(name)
+            + " · "
+            + html.escape(check["verdict"])
+            + "</b><div class='text'>"
+            + markdown(check["evidence"])
+            + "</div></li>"
+        )
+    content += "</ul><h3>Achados</h3><ul>"
+    content += "".join(
+        "<li class='text'>" + markdown(x) + "</li>" for x in result["findings"]
+    )
+    if not result["findings"]:
+        content += "<li>Nenhum achado registrado nesta auditoria.</li>"
+    return content + "</ul></details>"
+
+
+def enrichment_details(item):
+    """Expose actual decisions and limitations without promoting workflow state."""
+    content = ""
+    solver = item.get("blind_solver")
+    uncertainties = solver["output"]["result"]["uncertainties"] if solver else []
+    if uncertainties:
+        content += "<div class='notice'><h3>Incertezas da resolução</h3><ul>"
+        content += "".join(
+            "<li class='text'>" + markdown(x) + "</li>" for x in uncertainties
+        )
+        content += "</ul></div>"
+    if item.get("holds"):
+        content += "<div class='notice'><h3>Impedimentos do item</h3><ul>"
+        content += "".join("<li>" + html.escape(x) + "</li>" for x in item["holds"])
+        content += "</ul></div>"
+    classification = item.get("classification")
+    decision = classification.get("decision") if classification else None
+    if decision:
+        abstained = decision["status"] == "abstained"
+        label = (
+            "Abstenção explícita de classificação"
+            if abstained
+            else "Tópicos sugeridos pela classificação"
+        )
+        content += "<div class='notice'><h3>" + label + "</h3>"
+        content += "<p>Estado: " + html.escape(decision["status"])
+        if decision.get("provisional"):
+            content += " · taxonomia proposta / classificação provisória"
+        content += ". A classificação não aprova a resolução nem publica o item.</p>"
+        if decision.get("reason"):
+            content += "<p>Motivo: " + html.escape(decision["reason"]) + "</p>"
+        content += (
+            "<ul>"
+            + "".join(
+                "<li>" + html.escape(suggestion["path"]) + "</li>"
+                for suggestion in decision["suggestions"]
+            )
+            + "</ul>"
+        )
+        content += "<details><summary>Decisões por candidato</summary><ul>"
+        content += (
+            "".join(
+                "<li>"
+                + html.escape(row["path"])
+                + " · "
+                + html.escape(row["chosen"])
+                + "</li>"
+                for row in decision["decisions"]
+            )
+            + "</ul></details></div>"
+        )
+    elif classification:
+        content += "<p class='notice'>Artefato de classificação presente, sem decisão materializada neste arquivo.</p>"
+    else:
+        content += "<p class='notice'>Classificação pendente de embeddings/Jev.</p>"
+    content += review_details(item.get("solution_review"))
+    content += review_details(item.get("diagnostic_review"), diagnostic=True)
+    return content
 
 
 def export(archive, assembly, output):
@@ -227,11 +323,20 @@ def export(archive, assembly, output):
                 content += (
                     "<p class='meta'>Conclusão do solver: "
                     + html.escape(result["answer"])
-                    + ". Revisão independente da resolução: "
+                    + ". Revisão independente de aceite: "
                     + (
                         item["solution_review"]["output"]["result"]["verdict"]
                         if item["solution_review"]
                         else "pendente"
+                    )
+                    + (
+                        ". Auditoria diagnóstica: "
+                        + html.escape(
+                            item["diagnostic_review"]["output"]["result"]["verdict"]
+                        )
+                        + " (não constitui aceite)"
+                        if item.get("diagnostic_review")
+                        else ""
                     )
                     + ".</p>"
                 )
@@ -239,11 +344,12 @@ def export(archive, assembly, output):
                 content += (
                     "<p class='meta'>Resolução passo a passo ainda não gerada.</p>"
                 )
+            content += enrichment_details(item)
             content += (
                 "<p class='meta'>Classificação: "
                 + (
-                    "registrada"
-                    if item["classification"]
+                    html.escape(item["classification"]["decision"]["status"])
+                    if item["classification"] and item["classification"].get("decision")
                     else "pendente de embeddings/Jev"
                 )
                 + ". Estado do fluxo: "

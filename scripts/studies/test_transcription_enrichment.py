@@ -274,6 +274,96 @@ class EnrichmentTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "HTML"):
             flow.validate_result(self.packet, self.archive, bad)
 
+    def test_math_inequalities_are_not_misclassified_as_html(self):
+        flow.text("v < c em meios materiais transparentes, logo n > 1")
+        for markup in (
+            "<b>texto</b>",
+            "<custom-tag>texto</custom-tag>",
+            "< script>alert(1)",
+        ):
+            with self.assertRaisesRegex(ValueError, "HTML_NOT_ALLOWED"):
+                flow.text(markup)
+        flow.text(r"$v<c$. Então $$n=c/v>1$$.")
+        with self.assertRaisesRegex(ValueError, "HTML"):
+            flow.text(r"$x$ <img src='bad'>")
+        with self.assertRaisesRegex(ValueError, "HTML"):
+            flow.text(r"$\text{<script>alert(1)</script>}$")
+
+    def test_lossless_api_intake_defaults_only_an_absent_concept_list(self):
+        raw = copy.deepcopy(self.solver)
+        del raw["result"]["steps"][0]["concepts"]
+        normalized = flow.normalize_model_envelope(raw)
+        self.assertNotIn("concepts", raw["result"]["steps"][0])
+        self.assertEqual(normalized["result"]["steps"][0]["concepts"], [])
+        flow.validate_result(self.packet, self.archive, normalized)
+        fenced = "```json\n" + json.dumps(raw) + "\n```"
+        self.assertEqual(flow.decode_model_envelope(fenced), raw)
+        with self.assertRaises(ValueError):
+            flow.decode_model_envelope("Preamble changes the response\n" + fenced)
+        with self.assertRaisesRegex(ValueError, "DUPLICATE"):
+            flow.decode_model_envelope('{"answer":"C","answer":"E"}')
+
+    def test_diagnostic_review_preserves_uncertainty_and_does_not_promote(self):
+        self.solver["result"]["uncertainties"] = ["Uma hipótese exige conferência."]
+        self.collect_solver()
+        planned = flow.plan_reviews(
+            self.archive, self.key_rows(), self.root, include_diagnostics=True
+        )
+        packet = flow.read(planned["packets"][0])
+        self.assertEqual(packet["stage"], "solution_diagnostic")
+        result = {
+            "verdict": "pass",
+            "checks": {
+                k: {
+                    "verdict": "pass",
+                    "evidence": "Diagnóstico sintético específico; preserva a dúvida.",
+                }
+                for k in flow.CHECKS
+            },
+            "findings": [],
+        }
+        flow.collect(
+            packet,
+            self.archive,
+            self.envelope(packet, result),
+            self.root,
+            "independent-diagnostic",
+        )
+        output = flow.assemble(self.archive, self.key_rows(), self.root)["questions"][0]
+        self.assertIn("solver_uncertainty", output["holds"])
+        self.assertIsNotNone(output["diagnostic_review"])
+
+    def test_unknown_root_packet_fields_cannot_smuggle_a_key(self):
+        packet = copy.deepcopy(self.packet)
+        packet["official_answer"] = "C"
+        packet["packet_sha256"] = flow.digest(
+            {k: v for k, v in packet.items() if k != "packet_sha256"}
+        )
+        with self.assertRaisesRegex(ValueError, "UNEXPECTED_PACKET"):
+            flow.current_packet(packet, self.archive)
+
+    def test_structured_output_profile_is_explicit_and_keeps_binding_checks(self):
+        packet = copy.deepcopy(self.packet)
+        self.assertNotIn("response_profile", packet)
+        packet["response_profile"] = "strict-json-v1"
+        packet["packet_sha256"] = flow.digest(
+            {k: v for k, v in packet.items() if k != "packet_sha256"}
+        )
+        flow.current_packet(packet, self.archive)
+        schema = flow.structured_response_schema(packet)
+        self.assertFalse(schema["additionalProperties"])
+        self.assertEqual(
+            set(schema["required"]),
+            {"schema_version", "stage", "question_id", "packet_sha256", "result"},
+        )
+        bad = copy.deepcopy(self.solver)
+        bad["packet_sha256"] = "wrong"
+        with self.assertRaisesRegex(ValueError, "BINDING"):
+            flow.validate_result(packet, self.archive, bad)
+        packet["response_profile"] = "arbitrary-provider-setting"
+        with self.assertRaisesRegex(ValueError, "UNKNOWN_RESPONSE_PROFILE"):
+            flow.current_packet(packet, self.archive)
+
     def test_immutable_direct_results(self):
         self.collect_solver()
         self.collect_solver()  # exact idempotent replay
@@ -281,6 +371,117 @@ class EnrichmentTests(unittest.TestCase):
         other["result"]["answer"] = "E"
         with self.assertRaisesRegex(ValueError, "IMMUTABLE"):
             flow.collect(self.packet, self.archive, other, self.root, "author-one")
+
+    def test_v1_and_unprofiled_request_hashes_remain_frozen(self):
+        # Hashes captured from the actual v1 implementation before adding v2.
+        packet = {
+            "schema_version": "test-v1",
+            "stage": "solution_review",
+            "question_id": "fixture:q1",
+            "packet_sha256": "a" * 64,
+            "inputs": {},
+            "prompt": "Frozen rubric fixture.",
+            "response_profile": "strict-json-v1",
+        }
+        policy = {"model": "claude-sonnet-5-5", "max_output_tokens": 6000}
+        body = flow.request_descriptor(packet, policy)["body"]
+        self.assertNotIn("system", body)
+        self.assertEqual(
+            flow.p.digest(body),
+            "729127fc572bdecbb7d6761e092e789f43aaa3fb54ce26b515acca365dfa8a41",
+        )
+        packet.pop("response_profile")
+        body = flow.request_descriptor(packet, policy)["body"]
+        self.assertNotIn("output_config", body)
+        self.assertEqual(
+            flow.p.digest(body),
+            "cddc8e053b76b830fa644b92cef14c3fa0a6e5b3739c9441c30c114ffbd6eb97",
+        )
+
+    def test_v2_pins_identity_and_ce_answers_without_solver_rubric_system(self):
+        packet = copy.deepcopy(self.packet)
+        packet["response_profile"] = "strict-json-v2"
+        packet["packet_sha256"] = flow.digest(
+            {k: v for k, v in packet.items() if k != "packet_sha256"}
+        )
+        flow.current_packet(packet, self.archive)
+        schema = flow.structured_response_schema(packet)
+        for field in ("schema_version", "stage", "question_id", "packet_sha256"):
+            self.assertEqual(
+                schema["properties"][field], {"type": "string", "const": packet[field]}
+            )
+        self.assertEqual(
+            schema["properties"]["result"]["properties"]["answer"]["enum"],
+            ["C", "E", "undetermined"],
+        )
+        body = flow.request_descriptor(
+            packet, {"model": "claude-sonnet-5-5", "max_output_tokens": 6000}
+        )["body"]
+        self.assertEqual(body["output_config"]["format"]["schema"], schema)
+        self.assertNotIn("system", body)
+        bad = self.envelope(packet, copy.deepcopy(self.solver["result"]))
+        bad["packet_sha256"] = "wrong"
+        with self.assertRaisesRegex(ValueError, "BINDING"):
+            flow.validate_result(packet, self.archive, bad)
+
+    def test_v2_mc_answer_enum_uses_only_original_option_labels(self):
+        packet = copy.deepcopy(self.packet)
+        packet["response_profile"] = "strict-json-v2"
+        packet["inputs"]["question"]["options"] = [
+            {"label": label, "body_markdown": "Fixture"} for label in "ABCD"
+        ]
+        schema = flow.structured_response_schema(packet)
+        self.assertEqual(
+            schema["properties"]["result"]["properties"]["answer"]["enum"],
+            list("ABCD") + ["undetermined"],
+        )
+
+    def test_v2_review_rubric_directive_does_not_rewrite_contradictory_response(self):
+        packet, old = self.review()
+        packet["response_profile"] = "strict-json-v2"
+        packet["packet_sha256"] = flow.digest(
+            {k: v for k, v in packet.items() if k != "packet_sha256"}
+        )
+        flow.current_packet(packet, self.archive)
+        body = flow.request_descriptor(
+            packet, {"model": "claude-sonnet-5-5", "max_output_tokens": 6000}
+        )["body"]
+        self.assertEqual(body["system"], flow.STRICT_JSON_V2_SYSTEM)
+        self.assertIn("if ANY check verdict is fail", body["system"])
+        result = body["output_config"]["format"]["schema"]["properties"]["result"]
+        self.assertEqual(
+            result["properties"]["verdict"]["enum"], ["pass", "fail", "uncertain"]
+        )
+        for check in result["properties"]["checks"]["properties"].values():
+            self.assertEqual(
+                check["properties"]["verdict"]["enum"], ["pass", "fail", "uncertain"]
+            )
+        response = self.envelope(packet, old["result"])
+        response["result"]["verdict"] = "uncertain"
+        response["result"]["checks"]["answer_consistency"]["verdict"] = "fail"
+        before = copy.deepcopy(response)
+        with self.assertRaisesRegex(ValueError, "CONTRADICTORY"):
+            flow.validate_result(packet, self.archive, response)
+        self.assertEqual(response, before)
+
+    def test_v2_diagnostic_uses_the_same_aggregation_contract(self):
+        packet = {
+            "stage": "solution_diagnostic",
+            "schema_version": "test",
+            "question_id": "fixture:q1",
+            "packet_sha256": "b" * 64,
+            "inputs": {},
+            "prompt": "Diagnostic fixture",
+            "response_profile": "strict-json-v2",
+        }
+        body = flow.request_descriptor(
+            packet, {"model": "claude-sonnet-5-5", "max_output_tokens": 6000}
+        )["body"]
+        self.assertEqual(body["system"], flow.STRICT_JSON_V2_SYSTEM)
+        self.assertEqual(
+            body["output_config"]["format"]["schema"]["properties"]["stage"]["const"],
+            "solution_diagnostic",
+        )
 
     def test_existing_artifact_tampering_is_not_current(self):
         self.collect_solver()

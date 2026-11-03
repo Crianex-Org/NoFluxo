@@ -743,3 +743,11 @@ Pós-voo da prévia CGU, 02/11/2026: publicação e rollout verificados após CI
 ## Fluxo completo de transcrição — revisão delimitada de 02/11/2026
 
 Dono conferido para os novos módulos `scripts/studies/transcription_*`: extração/reconciliação exata de gabaritos, top60/Jev com referências versionadas, etapas e exportação local. Oito gabaritos têm 567 respostas e 43 anulações; onze discursivas ficam fora da chave objetiva. Sem SQL, migration, ingestão produtiva ou alteração da transcrição original. Ver [implementação, comandos e limites](../../nofluxo-dos-estudos/TRANSCRICAO-FLUXO-COMPLETO.md). A nota não renova a revisão integral do dossier.
+
+Benchmark delimitado PEFOCE 2012 Física: os mesmos módulos agora preservam
+revalidação local de JSON já cobrado, perfil JSON Schema opcional e auditoria
+diagnóstica separada. O transporte permite apenas quarentena administrativa
+explícita de entrega desconhecida, conservando `unknown`, custo desconhecido e
+reserva integral no teto original. Consumidores `export_transcription_enrichment`
+e parser de explicações não recebem promoção automática. Ver contrato e limites
+no documento acima; nenhuma publicação, SQL ou implantação é inferida deste ensaio.

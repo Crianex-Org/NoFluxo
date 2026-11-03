@@ -17,6 +17,7 @@ import os
 from pathlib import Path
 import re
 import sqlite3
+import time
 import urllib.error
 import urllib.request
 
@@ -31,6 +32,11 @@ KEY_NAMES = {
     "claude": "ANTHROPIC_API_KEY",
     "jev": "TYPESAFE_API_KEY",
     "voyage": "VOYAGE_API_KEY",
+}
+KEY_ALIASES = {
+    "claude": ("ANTHROPIC_API_KEY",),
+    "jev": ("TYPESAFE_API_KEY", "PDF_IDENTIFICATION_JEV_API_KEY"),
+    "voyage": ("VOYAGE_API_KEY", "PDF_IDENTIFICATION_VOYAGE_API_KEY"),
 }
 POLICY_FIELDS = {
     "provider",
@@ -186,6 +192,192 @@ def _validate(packet, descriptor, policy):
     )
 
 
+DELIVERY_HALTS = {
+    "STAGE_DELIVERY_UNKNOWN_RESERVATION_HELD",
+    "STAGE_ORPHANED_DISPATCH_RESERVATION_HELD",
+    "DELIVERY_UNKNOWN_RESERVATION_HELD",
+}
+
+
+def _acknowledgement(value):
+    fields = {
+        "operator",
+        "reason",
+        "evidence",
+        "accept_uncertain_cost_upper_bound",
+        "acknowledge_no_delivery_proof",
+    }
+    if (
+        not isinstance(value, dict)
+        or set(value) != fields
+        or value["accept_uncertain_cost_upper_bound"] is not True
+        or value["acknowledge_no_delivery_proof"] is not True
+        or any(
+            not isinstance(value[k], str) or not 1 <= len(value[k].strip()) <= 4000
+            for k in ("operator", "reason")
+        )
+        or not isinstance(value["evidence"], list)
+        or not 1 <= len(value["evidence"]) <= 20
+        or any(
+            not isinstance(x, str) or not 1 <= len(x.strip()) <= 4000
+            for x in value["evidence"]
+        )
+    ):
+        raise StageTransportError("EXPLICIT_UNCERTAIN_COST_ACKNOWLEDGEMENT_REQUIRED")
+    return value
+
+
+def _valid_quarantines(db):
+    if not db.execute(
+        "SELECT 1 FROM sqlite_master WHERE type='table' AND name='enrichment_unknown_quarantines'"
+    ).fetchone():
+        return {}
+    valid = {}
+    rows = db.execute(
+        "SELECT attempt_id,request_sha,packet_sha,reserved,policy_sha,ack_json,ack_sha FROM enrichment_unknown_quarantines"
+    ).fetchall()
+    for aid, request, packet, reserved, policy_sha, ack_json, ack_sha in rows:
+        try:
+            _acknowledgement(_decode(ack_json))
+            if p.digest(_decode(ack_json)) != ack_sha:
+                continue
+            row = db.execute(
+                "SELECT state,request_hash,packet_hash,reserved,actual,response_sha FROM attempts WHERE id=?",
+                (aid,),
+            ).fetchone()
+            policy = db.execute(
+                "SELECT policy_json,policy_sha,exact_nanousd FROM enrichment_cost_policies WHERE attempt_id=?",
+                (aid,),
+            ).fetchone()
+            if (
+                row != ("unknown", request, packet, reserved, None, None)
+                or not policy
+                or policy[1] != policy_sha
+                or policy[2] is not None
+            ):
+                continue
+            sealed = _decode(policy[0])
+            bound = max(
+                1,
+                (
+                    sealed["max_input_tokens"] * sealed["input_nanousd_per_token"]
+                    + sealed["max_output_tokens"] * sealed["output_nanousd_per_token"]
+                    + 999
+                )
+                // 1000,
+            )
+            if p.digest(sealed) != policy_sha or reserved != bound:
+                continue
+            if db.execute(
+                "SELECT 1 FROM responses WHERE attempt_id=?", (aid,)
+            ).fetchone():
+                continue
+            valid[aid] = reserved
+        except (KeyError, TypeError, ValueError):
+            continue
+    return valid
+
+
+def quarantine_status(ledger_path):
+    """Read-only held uncertainty; quarantined requests are never called settled."""
+    path = Path(ledger_path).resolve()
+    with closing(sqlite3.connect(path.as_uri() + "?mode=ro", uri=True)) as db:
+        valid = _valid_quarantines(db)
+        unsettled = [
+            r[0] for r in db.execute("SELECT id FROM attempts WHERE actual IS NULL")
+        ]
+    return {
+        "quarantined_attempt_ids": sorted(valid),
+        "quarantined_unknown_upper_bound_microusd": sum(valid.values()),
+        "unsettled_attempts": len(unsettled),
+        "blocking_unsettled_attempts": sum(aid not in valid for aid in unsettled),
+    }
+
+
+def quarantine_unknown(ledger_path, attempt_id, acknowledgement):
+    """Explicit bounded continuation, not billing reconciliation or a resend.
+
+    Keep actual NULL and the unknown attempt's full reservation forever unless a
+    real response is explicitly recovered. Identical request hashes remain blocked
+    by Ledger.reserve. This administrative event cannot clear accounting halts.
+    """
+    ack = _snapshot(_acknowledgement(acknowledgement))
+    with _locked_ledger(ledger_path) as (ledger, path):
+        db = ledger.db
+        db.execute("BEGIN IMMEDIATE")
+        try:
+            halted = db.execute("SELECT halted FROM campaign").fetchone()[0]
+            if halted is not None and halted not in DELIVERY_HALTS:
+                raise StageTransportError("QUARANTINE_CANNOT_CLEAR_NON_DELIVERY_HALT")
+            row = db.execute(
+                "SELECT state,request_hash,packet_hash,reserved,actual,response_sha FROM attempts WHERE id=?",
+                (attempt_id,),
+            ).fetchone()
+            policy = db.execute(
+                "SELECT policy_json,policy_sha,exact_nanousd FROM enrichment_cost_policies WHERE attempt_id=?",
+                (attempt_id,),
+            ).fetchone()
+            if (
+                not row
+                or row[0] != "unknown"
+                or row[4:] != (None, None)
+                or not policy
+                or policy[2] is not None
+            ):
+                raise StageTransportError("QUARANTINE_REQUIRES_UNPRICED_UNKNOWN")
+            if db.execute(
+                "SELECT 1 FROM responses WHERE attempt_id=?", (attempt_id,)
+            ).fetchone():
+                raise StageTransportError("KNOWN_RESPONSE_REQUIRES_RECOVERY")
+            values = (
+                attempt_id,
+                row[1],
+                row[2],
+                row[3],
+                policy[1],
+                canonical(ack),
+                p.digest(ack),
+            )
+            prior = db.execute(
+                "SELECT attempt_id,request_sha,packet_sha,reserved,policy_sha,ack_json,ack_sha FROM enrichment_unknown_quarantines WHERE attempt_id=?",
+                (attempt_id,),
+            ).fetchone()
+            if prior and prior != values:
+                raise StageTransportError("IMMUTABLE_QUARANTINE_EVENT_CHANGED")
+            if not prior:
+                db.execute(
+                    "INSERT INTO enrichment_unknown_quarantines VALUES(?,?,?,?,?,?,?,?)",
+                    values + (time.time(),),
+                )
+            valid = _valid_quarantines(db)
+            if attempt_id not in valid:
+                raise StageTransportError("QUARANTINE_POLICY_OR_RESERVATION_MISMATCH")
+            blocking = [
+                r[0]
+                for r in db.execute(
+                    "SELECT id FROM attempts WHERE state IN ('dispatch_intent','unknown')"
+                )
+                if r[0] not in valid
+            ]
+            if not blocking and halted in DELIVERY_HALTS:
+                db.execute("UPDATE campaign SET halted=NULL WHERE id=1")
+            db.execute("COMMIT")
+        except BaseException:
+            db.execute("ROLLBACK")
+            raise
+        return {
+            "attempt_id": attempt_id,
+            "status": "quarantined_unknown",
+            "actual_microusd": None,
+            "reserved_upper_bound_microusd": row[3],
+            "request_sha256": row[1],
+            "acknowledgement_sha256": p.digest(ack),
+            "ledger_path": str(path),
+            "blocking_unknown_attempt_ids": blocking,
+            "billing_reconciled": False,
+        }
+
+
 @contextmanager
 def _locked_ledger(path):
     path = Path(path).resolve()
@@ -211,17 +403,40 @@ def _locked_ledger(path):
               policy_sha TEXT NOT NULL, exact_nanousd INTEGER,
               result_json TEXT, output_sha TEXT)"""
             )
+            ledger.db.execute(
+                """CREATE TABLE IF NOT EXISTS enrichment_validation_events(
+                  attempt_id TEXT NOT NULL, old_state TEXT NOT NULL,
+                  new_state TEXT NOT NULL, policy_name TEXT NOT NULL,
+                  raw_sha TEXT NOT NULL, result_sha TEXT, created REAL NOT NULL)"""
+            )
+            ledger.db.execute(
+                """CREATE TABLE IF NOT EXISTS enrichment_unknown_quarantines(
+                  attempt_id TEXT PRIMARY KEY,request_sha TEXT NOT NULL,
+                  packet_sha TEXT NOT NULL,reserved INTEGER NOT NULL,
+                  policy_sha TEXT NOT NULL,ack_json TEXT NOT NULL,
+                  ack_sha TEXT NOT NULL,created REAL NOT NULL)"""
+            )
             # A dispatch_intent left between calls is a crashed/unknown delivery,
             # because this bridge holds its lock for the entire call. Do not admit
             # fresh work around it. Legacy runners must not run concurrently.
-            if ledger.db.execute(
-                "SELECT 1 FROM attempts WHERE state IN ('dispatch_intent','unknown')"
-            ).fetchone():
+            quarantined = _valid_quarantines(ledger.db)
+            blocking = [
+                row[0]
+                for row in ledger.db.execute(
+                    "SELECT id FROM attempts WHERE state IN ('dispatch_intent','unknown')"
+                )
+                if row[0] not in quarantined
+            ]
+            if blocking:
                 ledger.db.execute("BEGIN IMMEDIATE")
                 ledger.db.execute(
                     "UPDATE attempts SET state='unknown' WHERE state='dispatch_intent'"
                 )
-                _halt(ledger, "STAGE_ORPHANED_DISPATCH_RESERVATION_HELD")
+                prior_halt = ledger.db.execute(
+                    "SELECT halted FROM campaign"
+                ).fetchone()[0]
+                if prior_halt is None or prior_halt in DELIVERY_HALTS:
+                    _halt(ledger, "STAGE_ORPHANED_DISPATCH_RESERVATION_HELD")
                 ledger.db.execute("COMMIT")
             yield ledger, path
         finally:
@@ -234,7 +449,10 @@ def _key(path, provider):
     found = []
     for line in Path(path).read_text().splitlines():
         match = re.fullmatch(
-            r"\s*(?:export\s+)?" + KEY_NAMES[provider] + r"\s*=\s*(.*?)\s*", line
+            r"\s*(?:export\s+)?(?:"
+            + "|".join(KEY_ALIASES[provider])
+            + r")\s*=\s*(.*?)\s*",
+            line,
         )
         if match:
             value = match[1].strip().strip("\"'")
@@ -396,7 +614,15 @@ def _write_once(path, value):
 
 
 def _complete(
-    ledger, ledger_path, packet, descriptor, callback, attempt, output, policy
+    ledger,
+    ledger_path,
+    packet,
+    descriptor,
+    callback,
+    attempt,
+    output,
+    policy,
+    revalidation_policy=None,
 ):
     state = ledger.db.execute(
         "SELECT state,request_hash,packet_hash FROM attempts WHERE id=?", (attempt,)
@@ -406,9 +632,27 @@ def _complete(
         packet["packet_sha256"],
     ):
         raise StageTransportError("STAGE_ATTEMPT_BINDING_MISMATCH")
-    if state[0] not in {"response_recorded", "usage_recorded", "valid_candidate"}:
+    allowed = {"response_recorded", "usage_recorded", "valid_candidate"}
+    if revalidation_policy is not None:
+        if not isinstance(revalidation_policy, str) or not re.fullmatch(
+            r"[A-Za-z0-9][A-Za-z0-9_.:-]{0,199}", revalidation_policy
+        ):
+            raise StageTransportError("INVALID_REVALIDATION_POLICY")
+        if state[0] != "invalid_output":
+            raise StageTransportError("REVALIDATION_REQUIRES_INVALID_OUTPUT")
+        allowed.add("invalid_output")
+    if state[0] not in allowed:
         raise StageTransportError("STAGE_NOT_RECOVERABLE_WITHOUT_REDISPATCH")
     data, actual, nano = _account(ledger, attempt, policy)
+    prior = ledger.db.execute(
+        "SELECT result_json,output_sha FROM enrichment_cost_policies WHERE attempt_id=?",
+        (attempt,),
+    ).fetchone()
+    if revalidation_policy is not None and prior != (None, None):
+        raise StageTransportError("IMMUTABLE_STAGE_VALIDATION_RESULT_CHANGED")
+    response_sha = ledger.db.execute(
+        "SELECT response_sha FROM attempts WHERE id=?", (attempt,)
+    ).fetchone()[0]
     try:
         result = callback(_snapshot(data))
         if not isinstance(result, dict):
@@ -416,12 +660,30 @@ def _complete(
         canonical(result)
     except Exception:
         if state[0] != "valid_candidate":
-            ledger.finish(attempt, "invalid_output")
+            ledger.db.execute("BEGIN IMMEDIATE")
+            try:
+                old = ledger.db.execute(
+                    "SELECT state FROM attempts WHERE id=?", (attempt,)
+                ).fetchone()[0]
+                if old == "usage_recorded":
+                    ledger.finish(attempt, "invalid_output")
+                ledger.db.execute(
+                    "INSERT INTO enrichment_validation_events VALUES(?,?,?,?,?,?,?)",
+                    (
+                        attempt,
+                        old,
+                        "invalid_output",
+                        revalidation_policy or "initial-validation",
+                        response_sha,
+                        None,
+                        time.time(),
+                    ),
+                )
+                ledger.db.execute("COMMIT")
+            except BaseException:
+                ledger.db.execute("ROLLBACK")
+                raise
         raise StageTransportError("STAGE_VALIDATION_FAILED_COST_RECORDED") from None
-    prior = ledger.db.execute(
-        "SELECT result_json,output_sha FROM enrichment_cost_policies WHERE attempt_id=?",
-        (attempt,),
-    ).fetchone()
     if prior[0] is not None:
         if canonical(result) != prior[0] or p.digest(result) != prior[1]:
             raise StageTransportError("IMMUTABLE_STAGE_VALIDATION_RESULT_CHANGED")
@@ -433,11 +695,31 @@ def _complete(
                 (canonical(result), p.digest(result), attempt),
             )
             cur = ledger.db.execute(
-                "UPDATE attempts SET state='valid_candidate' WHERE id=? AND state='usage_recorded'",
-                (attempt,),
+                "UPDATE attempts SET state='valid_candidate' WHERE id=? AND state=?",
+                (
+                    attempt,
+                    (
+                        "invalid_output"
+                        if revalidation_policy is not None
+                        else "usage_recorded"
+                    ),
+                ),
             )
             if cur.rowcount != 1:
                 raise StageTransportError("USAGE_MUST_PRECEDE_STAGE_ACCEPTANCE")
+            if revalidation_policy is not None:
+                ledger.db.execute(
+                    "INSERT INTO enrichment_validation_events VALUES(?,?,?,?,?,?,?)",
+                    (
+                        attempt,
+                        "invalid_output",
+                        "valid_candidate",
+                        revalidation_policy,
+                        response_sha,
+                        p.digest(result),
+                        time.time(),
+                    ),
+                )
             ledger.db.execute("COMMIT")
         except BaseException:
             ledger.db.execute("ROLLBACK")
@@ -446,10 +728,16 @@ def _complete(
     response_sha = ledger.db.execute(
         "SELECT response_sha FROM attempts WHERE id=?", (attempt,)
     ).fetchone()[0]
+    validation_event = ledger.db.execute(
+        "SELECT policy_name FROM enrichment_validation_events WHERE attempt_id=? "
+        "AND old_state='invalid_output' AND new_state='valid_candidate' ORDER BY rowid DESC LIMIT 1",
+        (attempt,),
+    ).fetchone()
     return {
         "provider": policy["provider"],
         "model": policy["model"],
         "attempt_id": attempt,
+        "revalidation_policy": validation_event[0] if validation_event else None,
         "ledger_path": str(ledger_path),
         "packet_sha256": packet["packet_sha256"],
         "request_sha256": p.digest(descriptor["body"]),
@@ -526,8 +814,14 @@ def recover(
     attempt_id,
     output_path,
     billing_policy,
+    revalidation_policy=None,
 ):
-    """Explicit local recovery from durable bytes. Never reads keys or sends HTTP."""
+    """Recover durable bytes without HTTP/keys. Invalid output needs a named policy.
+
+    The caller owns that deterministic normalization policy; the bridge changes no
+    provider bytes or settlement. An explicit invalid-to-valid transition is
+    appended to enrichment_validation_events in the same commit as acceptance.
+    """
     packet, descriptor, policy = map(_snapshot, (packet, descriptor, billing_policy))
     _validate(packet, descriptor, policy)
     with _locked_ledger(ledger_path) as (ledger, path):
@@ -540,4 +834,5 @@ def recover(
             attempt_id,
             output_path,
             policy,
+            revalidation_policy=revalidation_policy,
         )

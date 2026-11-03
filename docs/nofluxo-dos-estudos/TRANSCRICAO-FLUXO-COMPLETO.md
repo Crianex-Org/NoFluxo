@@ -28,8 +28,10 @@ consome o arquivo revisado de oito cadernos, sem alterar suas transcrições:
    `NO` não é convertido em DIRECT. Falta de tópico gera abstenção/lacuna.
 6. Despacha um solver separado, com fonte e figuras, sem gabarito, classificação,
    solução anterior ou saída de outro solver. Preserva conclusão e incertezas.
-7. Só prepara revisão de resolução quando solver e gabarito definitivo concordam.
-   Discordância mantém ambos os registros e bloqueia promoção, sem racionalização.
+7. Por padrão, prepara revisão de resolução quando solver e gabarito definitivo
+   concordam e não há dúvidas registradas. `plan-reviews --include-diagnostics`
+   também prepara auditoria diagnóstica para os demais itens. Esse parecer separado
+   preserva divergências e não remove pendências nem libera promoção.
 8. Um revisor distinto verifica fonte, derivação, unidades/domínio, resposta,
    alternativas e passos. O formato gerado usa `---` e `:::concept`, compatível
    com o parser real `ExplanationDocument.parse` do Flutter.
@@ -128,6 +130,32 @@ recuperação contabiliza a resposta antes de revalidar o domínio atual. Cada l
 de embedding tem artefato durável próprio, mesmo antes da finalização do índice. Locks serializam este executor; o coordenador precisa
 manter executores legados fora da campanha ao usá-lo. Não há Batch nem cache.
 
+A revalidação `revalidate-api` é explícita e não envia HTTP: conserva bytes brutos,
+uso e preço já registrados. A política `json-fence-empty-concepts-v1` aceita apenas
+uma cerca JSON envolvendo toda a resposta e `concepts=[]` ausente num passo que
+já tem exatamente título e corpo. Não conserta hash errado, não remove prosa
+substantiva e não troca resposta. O journal registra a transição de validação.
+Desigualdades em LaTeX são protegidas antes do detector de HTML; tags perigosas
+continuam proibidas inclusive dentro de delimitadores matemáticos.
+
+Os perfis opcionais selados `response_profile=strict-json-v1` e `strict-json-v2` usam
+`output_config.format` da Messages API para exigir o formato JSON; a validação
+local continua verificando vínculo, resposta, rubricas e conteúdo. Pacotes antigos
+mantêm seus requests originais. V2 fixa identidade/hash no schema, restringe
+respostas/verdicts e explicita a precedência falha > incerteza > aprovação na
+rubrica, preservando os julgamentos individuais e a validação local. `generation`
+inteira permite uma tentativa nova
+explicitamente identificada, preservando custos e falhas anteriores.
+
+Uma entrega desconhecida pode receber somente uma quarentena administrativa
+explícita por `transcription_stage_transport.quarantine_unknown`: o registro
+continua `unknown`, `actual=NULL`, com a reserva máxima integral contabilizada.
+A confirmação registra operador, razão, evidências e aceitação do limite incerto;
+não é prova de entrega nem conciliação de cobrança. O mesmo hash de request
+continua bloqueado. Apenas bloqueios de entrega podem ser liberados; bloqueios de
+uso/modelo/preço permanecem. `quarantine_status` distingue pendência desconhecida
+de pendência que impede novas admissões. Nenhum caso é chamado de liquidado.
+
 Mudança de texto-base ou figura invalida todos os itens dependentes. Mudança de
 gabarito invalida reconciliação/revisão de solução, preservando o solve realmente
 cego cuja fonte não mudou. Mudança de taxonomia invalida a classificação própria,
@@ -169,3 +197,43 @@ revisor sem falha estrutural não elimina todo erro semântico.
 app, autorização editorial, rights policy, gates de publicação e implantação seguem
 separados. A fonte SC tem marcações de resposta: os pacotes mantêm a limitação de
 cegueira; ausência de inspeção de anotações não vira garantia de input cego.
+
+
+## Benchmark pago posterior — PEFOCE 2012 Física
+
+Caderno específico `PEFOCE12_010_19`, itens 51–120 (70 Certo/Errado), fonte nova
+em relação aos oito cadernos anteriores. Executadas sete transcrições Haiku,
+verificação/correção de fonte Sonnet, extração nativa e reconciliação de 70 chaves,
+100 embeddings de rótulos e 70 consultas Voyage, 70 classificações Jev, 70 soluções
+cegas e 70 pareceres independentes aceitos estruturalmente. Há 251 tentativas de
+API, incluindo falhas/repetições; recuperação local não repete a cobrança.
+
+Uso conhecido calculado: **US$4,082392142**, ou **US$0,058319888 por item**.
+Jev: US$0,027644862 (658.211 tokens de entrada; 205.380 tokens de saída gratuitos).
+Voyage: US$0,000748280, incluindo a construção inicial do índice local. Fonte:
+US$0,425707; soluções e repetições: US$1,392508; auditorias e repetições:
+US$2,235784. Não há Batch API, conciliação de fatura nem preço fictício para
+trabalho local/agentes da plataforma.
+
+Uma tentativa de repetição foi iniciada por engano no ambiente sem rede liberada.
+A entrega não foi estabelecida; permanece `unknown`, com `actual=NULL` e reserva
+integral de US$2,06. A quarentena explícita permitiu continuar dentro do teto
+original, sem atribuir custo zero. Limite superior desta prova: US$6,142392142,
+ou US$0,087748459/item. Campanha acumulada: US$14,066850342 conhecidos e
+US$16,126933 contabilizados/reservados conservadoramente, abaixo de US$20.
+
+Resultados: 69 classificações mapeadas e uma abstenção (item 93); 55 pareceres
+pass, 12 fail e três uncertain. Desses, 27 são revisões normais e 43 diagnósticas.
+Os gates produzem **26 candidatos à revisão editorial e 44 retidos**. Parecer
+pass diagnóstico não remove dúvida/divergência original; esse resultado não
+estabelece que 70 resoluções estejam prontas para publicação. Fontes históricas
+com conflitos de chave são conservadas. Custo conhecido por candidato que atende
+todos os gates locais: cerca de US$0,157015; correção editorial posterior não está
+incluída.
+
+Validação: 207 testes, Black/Flake8, parser Dart real com 70 explicações, 271 passos
+e 93 conceitos. O HTML mostra tópicos, abstenção, pareceres e retenções; fórmulas
+longas têm rolagem própria em telas de 390 px. Permanecem limitações documentadas
+de notação fora de delimitadores e tabela literal. Artefatos locais em
+`output/fullflow-pefoce-2012-20261102/`, inclusive CSV por tentativa, políticas,
+auditoria independente e exportação. Nenhuma publicação, importação ou deploy.
