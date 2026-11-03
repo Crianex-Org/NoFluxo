@@ -759,3 +759,13 @@ preparado somente offline, sem credencial válida em Avali ou inferência viva.
 Fonte, transporte, custo incremental e aprovação editorial continuam evidências
 separadas. O consumidor de exportação agora mostra a proveniência da fonte.
 Detalhes e limites no documento de fluxo completo, sem renovação integral do dossier.
+
+
+Após autorização específica da chave Job Scribe Connect, o ensaio GPT de cinco itens
+foi executado com fonte nova/composição explícita de correção de figuras, fidelidade,
+chave nativa, embeddings/Jev e pareceres. A conta inclui escrita automática de cache
+com TTL padrão inferido, recuperação sem reenvio e reconciliação financeira guardada.
+Foram US$0,032012353 por uso; dois candidatos editoriais e três retidos. Metadados,
+source-only geometry, parser e exportador foram revisados; o protocolo não converte
+letra coincidente em prova científica nem permite publicação. Ver o documento de
+fluxo completo para custos, auditoria, testes e limites desta revisão delimitada.

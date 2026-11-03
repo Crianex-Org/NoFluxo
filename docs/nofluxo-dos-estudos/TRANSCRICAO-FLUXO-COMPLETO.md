@@ -277,3 +277,57 @@ adaptadores conservam a mesma campanha e não criam uma franquia adicional.
 
 Validação conjunta: 230 testes. Suporte de transporte OpenAI testado não equivale a
 integração de todas as etapas ou execução real. Credenciais seguem apenas no `.env`.
+
+
+## Execução GPT autorizada — cinco itens PEFOCE
+
+Após autorização explícita da chave em `job-scribe-connect/backend/.env`, preflight
+somente de leitura retornou 200 e confirmou acesso a `gpt-6-luna`. A chave foi lida
+em memória, sem cópia de valor ou headers para artefatos. Executado o mesmo grupo
+56, 67, 83, 105 e 119, desta vez com transcrição GPT nova das páginas originais.
+
+O primeiro parecer de fonte rejeitou legendas cortadas, citação acrescentada e
+acentuação; a correção seguinte deixou uma descrição de gráfico incompleta. Uma
+revisão nativa restrita a três figuras e nova fidelidade compõem a fonte aceita.
+O composto conserva candidato pai, patch, hashes, recibos e escopo das alterações;
+não se apresenta como uma resposta única intacta da API. As margens foram conferidas
+por inspeção direta do mesmo PDF. Texto da transcrição anterior Haiku/Sonnet não
+foi reutilizado como substituição da fonte GPT. Houve confirmação visual e igualdade
+entre os bytes dos recortes usados no parecer final e no arquivo exportado.
+
+São **23 chamadas de workflow** (16 OpenAI, duas Voyage, cinco Jev), todas com uso
+liquidado: **US$0,032012353**, ou **US$0,0064024706/item** (cerca de 0,64 centavo de
+dólar). Inclui gerações/revisões de fonte anteriores: transcrição/correção
+US$0,006687975; fidelidade US$0,009407025; patch de figuras US$0,002717425;
+embeddings US$0,000526320; Jev US$0,002008608; soluções US$0,004320250; pareceres
+US$0,006344750. O corpus local tem 100 rótulos e todos os cinco itens foram mapeados.
+
+A resposta real introduziu contadores de escrita automática de cache. O guard
+interrompeu antes de admitir novas despesas; o metering foi corrigido a partir da
+documentação e a mesma resposta durável foi recuperada sem reenvio. Escritas
+substituem o preço de input pela taxa total de 1,25× (30 min) ou 2,5× (12 h), não
+somam uma escrita inteira ao input já cobrado. O TTL moderno padrão de 30 min é
+inferência explícita quando o detalhamento nativo falta; o campo legado de retenção
+máxima 24 h não muda esse TTL. Foram 141.937 tokens escritos, com prêmio de
+US$0,003548425 já incluído; zero leituras de cache. Os 13.171 tokens de raciocínio
+são subconjunto da saída, não cobrança extra. A reserva futura máxima de OpenAI
+agora é US$0,531144; a reserva inicial foi preservada. Reconciliação financeira
+explícita só libera o bloqueio específico após liquidação conhecida e registra
+fontes/contadores/hashes em eventos imutáveis. Não equivale a conciliação de fatura.
+
+Resultado pedagógico: 56 e 83 chegam à revisão editorial; 67, 105 e 119 ficam
+retidos, com dois pareceres pass e três uncertain. O crítico independente encontrou
+em 67 um sinal geométrico incorreto (1,945 m em vez de 1,955 m) que o parecer nativo
+não detectou; a conclusão E não muda. Isso permanece uma falha da explicação,
+mesmo sem mudar a letra. Em 105/119, ressalvas de interpretação são preservadas.
+Concordância de quatro letras com a chave não é taxa de acerto científico.
+
+Os resultados Gemini e GPT têm caminhos de fonte distintos, por isso o ensaio de
+cinco casos não é ranking geral. Todos os custos são equivalentes por uso/preço de
+lista, sem custos inventados para trabalho de agentes da plataforma ou revisão
+manual. Auditoria independente, 240 testes, parser Dart real (5 explicações, 12
+passos, 8 conceitos) e renderização 390/1100 px passaram; a checagem renderizada
+agora inclui comandos desconhecidos em glifos SVG vermelhos, além de `merror`.
+Artefatos ficam em `output/provider-comparison-20261103/`. Campanha acumulada:
+US$16,312439 contabilizados/reservados de US$20; saldo conservador US$3,687561.
+A antiga reserva desconhecida de US$2,06 continua separada, sem SQL/publicação/deploy.

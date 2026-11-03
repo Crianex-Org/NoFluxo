@@ -982,7 +982,7 @@ class OpenAITransportTests(unittest.TestCase):
         self.assertEqual(
             receipt["cost_basis"], "gross_list_price_including_cached_input"
         )
-        self.assertEqual(self.f.query("select reserved from attempts"), [(216144,)])
+        self.assertEqual(self.f.query("select reserved from attempts"), [(531144,)])
         self.assertEqual(self.f.query("select raw from responses"), [(self.f.raw(),)])
         with patch.object(t, "send") as send, patch.object(t, "_key") as key:
             recovered = self.f.recover(lambda d: {"answer": "C"})
@@ -991,7 +991,7 @@ class OpenAITransportTests(unittest.TestCase):
             key.assert_not_called()
 
     def test_full_context_high_tier_bound_and_exact_threshold(self):
-        self.assertEqual(t._reservation(self.f.policy), 216144)
+        self.assertEqual(t._reservation(self.f.policy), 531144)
         self.assertEqual(t._rates(self.f.policy, 272000), (100, 500))
         self.assertEqual(t._rates(self.f.policy, 272001), (200, 750))
         usage = self.f.response["usage"]
@@ -1020,7 +1020,7 @@ class OpenAITransportTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "DELIVERY_UNKNOWN"):
                 self.dispatch()
         receipt = t.quarantine_unknown(self.f.ledger, "test-1", self.f.quarantine_ack())
-        self.assertEqual(receipt["reserved_upper_bound_microusd"], 216144)
+        self.assertEqual(receipt["reserved_upper_bound_microusd"], 531144)
         self.assertIsNone(receipt["actual_microusd"])
         self.assertEqual(
             t.quarantine_status(self.f.ledger)["blocking_unsettled_attempts"], 0
@@ -1030,7 +1030,7 @@ class OpenAITransportTests(unittest.TestCase):
             self.f.dispatch(lambda d: {"answer": "C"}, attempt="new-explicit")
         self.assertEqual(
             self.f.query("select sum(coalesce(actual,reserved)) from attempts"),
-            [(216169,)],
+            [(531169,)],
         )
 
     def test_request_state_tools_store_tier_and_format_guards(self):
@@ -1088,6 +1088,116 @@ class OpenAITransportTests(unittest.TestCase):
             json.dumps(receipt)
             + repr(self.f.query("select * from enrichment_cost_policies")),
         )
+
+    def financial_ack(self):
+        return {
+            "operator": "test-coordinator",
+            "reason": "Documented modern default30m cache-write pricing",
+            "evidence": [
+                "Synthetic request omits prompt_cache_options; legacy24h independent"
+            ],
+            "acknowledge_default_ttl_inference": True,
+        }
+
+    def test_automatic_write_default30m_exact_fee_not_legacy24h(self):
+        u = self.f.response["usage"]
+        u.update(input_tokens=16416, output_tokens=2556, total_tokens=18972)
+        u["input_tokens_details"] = {"cached_tokens": 0, "cache_write_tokens": 16413}
+        u["output_tokens_details"] = {"reasoning_tokens": 1180}
+        self.f.response["prompt_cache_retention"] = "24h"
+        with patch.object(t, "send", return_value=self.f.raw()):
+            receipt = self.dispatch()
+        self.assertEqual(receipt["exact_nanousd"], 3329925)
+        self.assertEqual(receipt["actual_microusd"], 3330)
+        self.assertEqual(
+            receipt["cache_write_pricing"]["ttl_inference"], "documented_default_30m"
+        )
+        self.assertEqual(
+            self.f.query("select exact_nanousd from enrichment_pricing_events"),
+            [(3329925,)],
+        )
+
+    def test_cache_write_mixed_ttl_partition_and_gross_reads(self):
+        u = self.f.response["usage"]
+        u.update(input_tokens=12000, output_tokens=30, total_tokens=12030)
+        u["input_tokens_details"] = {
+            "cached_tokens": 4000,
+            "cache_write_tokens": 7000,
+            "cache_write_tokens_details": {
+                "ttl_30m_tokens": 3000,
+                "ttl_12h_tokens": 4000,
+            },
+        }
+        with patch.object(t, "send", return_value=self.f.raw()):
+            receipt = self.dispatch()
+        # Gross cached-read rate:12000*100 +3000*25 +4000*150 +30*500.
+        self.assertEqual(receipt["exact_nanousd"], 1890000)
+        self.assertIsNone(receipt["cache_write_pricing"]["ttl_inference"])
+
+    def test_old_reservation_known_bytes_recover_and_explicit_financial_unhalt(self):
+        u = self.f.response["usage"]
+        u.update(input_tokens=16416, output_tokens=2556, total_tokens=18972)
+        u["input_tokens_details"] = {"cached_tokens": 0, "cache_write_tokens": 16413}
+        with patch.object(t, "send", return_value=self.f.raw()) as send, patch.object(
+            t, "_reservation", return_value=216144
+        ), patch.object(
+            t, "_openai_price", side_effect=ValueError("old unsupported counter")
+        ):
+            with self.assertRaisesRegex(ValueError, "UNPRICEABLE"):
+                self.dispatch()
+        self.assertEqual(send.call_count, 1)
+        self.assertEqual(
+            self.f.query("select reserved,actual from attempts"), [(216144, None)]
+        )
+        before = self.f.query("select raw,sha from responses")
+        with self.assertRaisesRegex(ValueError, "KNOWN_FINANCIAL_SETTLEMENT_REQUIRED"):
+            t.reconcile_unpriceable(self.f.ledger, "test-1", self.financial_ack())
+        with patch.object(t, "send") as send, patch.object(t, "_key") as key:
+            receipt = self.f.recover(lambda d: {"answer": "C"})
+            send.assert_not_called()
+            key.assert_not_called()
+        self.assertEqual(receipt["exact_nanousd"], 3329925)
+        self.assertIsNotNone(self.f.query("select halted from campaign")[0][0])
+        ack = self.financial_ack()
+        event = t.reconcile_unpriceable(self.f.ledger, "test-1", ack)
+        self.assertEqual(event["exact_nanousd"], 3329925)
+        self.assertFalse(event["invoice_reconciled"])
+        self.assertEqual(self.f.query("select halted from campaign"), [(None,)])
+        self.assertEqual(self.f.query("select raw,sha from responses"), before)
+        self.assertEqual(
+            self.f.query("select reserved,actual from attempts"), [(216144, 3330)]
+        )
+        self.assertEqual(t.reconcile_unpriceable(self.f.ledger, "test-1", ack), event)
+        self.assertEqual(
+            self.f.query("select count(*) from enrichment_financial_reconciliations"),
+            [(1,)],
+        )
+        ack["reason"] = "Cannot rewrite event"
+        with self.assertRaisesRegex(ValueError, "IMMUTABLE_FINANCIAL"):
+            t.reconcile_unpriceable(self.f.ledger, "test-1", ack)
+
+    def test_financial_reconciliation_never_clears_model_or_bound_halt(self):
+        with patch.object(t, "send", return_value=self.f.raw()):
+            self.dispatch()
+        with closing(sqlite3.connect(self.f.ledger)) as db:
+            db.execute("update campaign set halted='STAGE_PROVIDER_BOUND_VIOLATION'")
+            db.commit()
+        with self.assertRaisesRegex(ValueError, "CANNOT_CLEAR_OTHER_HALT"):
+            t.reconcile_unpriceable(self.f.ledger, "test-1", self.financial_ack())
+        self.assertEqual(
+            self.f.query("select halted from campaign"),
+            [("STAGE_PROVIDER_BOUND_VIOLATION",)],
+        )
+
+    def test_cache_write_unknown_alias_and_partition_stay_unpriceable(self):
+        self.f.response["usage"]["input_tokens_details"] = {
+            "cached_tokens": 60,
+            "cache_write_tokens": 50,
+        }
+        with patch.object(t, "send", return_value=self.f.raw()):
+            with self.assertRaisesRegex(ValueError, "UNPRICEABLE"):
+                self.dispatch()
+        self.assertEqual(self.f.query("select actual from attempts"), [(None,)])
 
 
 if __name__ == "__main__":

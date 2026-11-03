@@ -362,10 +362,224 @@ class EnrichmentTests(unittest.TestCase):
             flow.native_text(raw, "gemini")
 
     def test_unintegrated_semantic_provider_fails_before_a_request_is_built(self):
+        with self.assertRaisesRegex(ValueError, "SEMANTIC_PROVIDER_NOT_INTEGRATED"):
+            flow.request_descriptor(self.packet, {"provider": "not-integrated"})
+
+    def test_openai_body_image_translation_and_closed_schema(self):
+        schema = {
+            "type": "object",
+            "properties": {
+                "constant": {"type": "string", "const": "fixture"},
+                "rows": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {"const": {"type": "string"}},
+                    },
+                },
+            },
+        }
+        original = copy.deepcopy(schema)
+        body = flow.openai_body(
+            [
+                {"type": "text", "text": "Synthetic task"},
+                {
+                    "type": "image",
+                    "source": {
+                        "type": "base64",
+                        "media_type": "image/png",
+                        "data": "aW1n",
+                    },
+                },
+            ],
+            schema,
+            system="Synthetic rubric instruction",
+        )
+        self.assertFalse(body["store"])
+        self.assertEqual(body["service_tier"], "default")
+        self.assertEqual(body["reasoning"], {"effort": "medium"})
+        self.assertEqual(
+            body["input"][0]["content"],
+            [
+                {"type": "input_text", "text": "Synthetic task"},
+                {
+                    "type": "input_image",
+                    "image_url": "data:image/png;base64,aW1n",
+                    "detail": "high",
+                },
+            ],
+        )
+        self.assertEqual(body["instructions"], "Synthetic rubric instruction")
+        generated = body["text"]["format"]
+        self.assertTrue(generated["strict"])
+        self.assertEqual(
+            generated["schema"]["properties"]["constant"]["enum"], ["fixture"]
+        )
+        self.assertFalse(generated["schema"]["additionalProperties"])
+        child = generated["schema"]["properties"]["rows"]["items"]
+        self.assertEqual(child["required"], ["const"])
+        self.assertFalse(child["additionalProperties"])
+        self.assertEqual(schema, original)
+
+    def test_openai_rejects_optional_schema_remote_image_and_unbounded_output(self):
+        with self.assertRaisesRegex(ValueError, "OPTIONAL_SCHEMA"):
+            flow.openai_body(
+                [],
+                {
+                    "type": "object",
+                    "properties": {"x": {"type": "string"}},
+                    "required": [],
+                },
+            )
+        with self.assertRaisesRegex(ValueError, "IMAGE_SOURCE"):
+            flow.openai_body(
+                [
+                    {
+                        "type": "image",
+                        "source": {
+                            "type": "url",
+                            "url": "https://example.invalid/image",
+                        },
+                    }
+                ],
+                {"type": "object", "properties": {}},
+            )
+        with self.assertRaisesRegex(ValueError, "OUTPUT_BOUND"):
+            flow.openai_body([], {"type": "object", "properties": {}}, max_tokens=8193)
+
+    def test_openai_native_text_ignores_reasoning_but_rejects_refusal_and_incomplete(
+        self,
+    ):
+        raw = {
+            "status": "completed",
+            "output": [
+                {
+                    "type": "reasoning",
+                    "summary": [{"type": "summary_text", "text": "private summary"}],
+                },
+                {
+                    "type": "message",
+                    "role": "assistant",
+                    "status": "completed",
+                    "content": [
+                        {"type": "output_text", "text": "public"},
+                        {"type": "reasoning_text", "text": "private"},
+                        {"type": "output_text", "text": " text"},
+                    ],
+                },
+            ],
+        }
+        self.assertEqual(flow.native_text(raw, "openai"), "public text")
+        raw["output"][1]["content"].append(
+            {"type": "refusal", "refusal": "Synthetic refusal"}
+        )
+        with self.assertRaisesRegex(ValueError, "REFUSAL"):
+            flow.native_text(raw, "openai")
+        raw["status"] = "incomplete"
+        with self.assertRaisesRegex(ValueError, "INCOMPLETE"):
+            flow.native_text(raw, "openai")
+
+    def test_openai_api_execution_has_snapshot_native_provenance_and_recovery(self):
+        from unittest.mock import patch
+        import transcription_stage_transport as transport
+        import sqlite3
+        import hashlib
+        from contextlib import closing
+
+        packet = copy.deepcopy(self.packet)
+        packet["response_profile"] = "strict-json-v2"
+        packet["packet_sha256"] = flow.digest(
+            {k: v for k, v in packet.items() if k != "packet_sha256"}
+        )
+        envelope = self.envelope(packet, copy.deepcopy(self.solver["result"]))
+        raw = {
+            "id": "resp_fixture",
+            "model": "gpt-6-luna-2026-10-01",
+            "status": "completed",
+            "service_tier": "default",
+            "usage": {
+                "input_tokens": 100,
+                "output_tokens": 200,
+                "input_tokens_details": {"cached_tokens": 50},
+                "output_tokens_details": {"reasoning_tokens": 40},
+                "total_tokens": 300,
+            },
+            "output": [
+                {"type": "reasoning", "summary": [{"text": "not public"}]},
+                {
+                    "type": "message",
+                    "role": "assistant",
+                    "status": "completed",
+                    "content": [{"type": "output_text", "text": json.dumps(envelope)}],
+                },
+            ],
+        }
+        ledger = self.root / "openai-fixture-ledger.sqlite"
+        flow.p.Ledger(ledger).db.close()
+        credential = self.root / "synthetic-openai.env"
+        credential.write_text("OPENAI_API_KEY=fake-fixture-only\n")
+        with patch.object(
+            transport, "send", return_value=json.dumps(raw).encode()
+        ) as send:
+            artifact = flow.run_api(
+                packet,
+                self.archive,
+                self.root,
+                ledger,
+                "native-openai",
+                credential,
+                transport.OPENAI_POLICY,
+            )
+            self.assertEqual(send.call_count, 1)
+        self.assertEqual(artifact["output"], envelope)
+        self.assertTrue(flow.verified_api_execution(artifact))
+        descriptor = flow.read(artifact["execution"]["evidence"]["request_path"])
+        self.assertEqual(descriptor["provider"], "openai")
+        self.assertEqual(
+            descriptor["body"]["text"]["format"]["schema"]["properties"][
+                "packet_sha256"
+            ]["enum"],
+            [packet["packet_sha256"]],
+        )
+        with patch.object(
+            transport, "send", side_effect=AssertionError("no resend")
+        ), patch.object(
+            transport, "_key", side_effect=AssertionError("no credentials")
+        ):
+            recovered = flow.run_api(
+                packet,
+                self.archive,
+                self.root,
+                ledger,
+                "native-openai",
+                None,
+                transport.OPENAI_POLICY,
+                recover=True,
+            )
+        self.assertEqual(recovered, artifact)
+        altered = copy.deepcopy(raw)
+        altered["model"] = "gpt-6-luna-pro"
+        encoded = json.dumps(altered).encode()
+        sha = hashlib.sha256(encoded).hexdigest()
+        with closing(sqlite3.connect(ledger)) as db:
+            db.execute("update responses set raw=?,sha=?", (encoded, sha))
+            db.execute("update attempts set response_sha=?", (sha,))
+            db.commit()
+        bad = copy.deepcopy(artifact)
+        bad["execution"]["evidence"]["response_sha256"] = sha
+        self.assertFalse(flow.verified_api_execution(bad))
+
+    def test_openai_multiple_choice_is_blocked_before_request_construction(self):
         import transcription_stage_transport as transport
 
-        with self.assertRaisesRegex(ValueError, "SEMANTIC_PROVIDER_NOT_INTEGRATED"):
-            flow.request_descriptor(self.packet, transport.OPENAI_POLICY)
+        packet = copy.deepcopy(self.packet)
+        packet["inputs"]["question"]["options"] = [
+            {"label": x, "body_markdown": "Fixture"} for x in "ABCD"
+        ]
+        with self.assertRaisesRegex(
+            ValueError, "MULTIPLE_CHOICE_SCHEMA_NOT_INTEGRATED"
+        ):
+            flow.request_descriptor(packet, transport.OPENAI_POLICY)
 
     def test_gemini_api_execution_has_native_provenance(self):
         from unittest.mock import patch

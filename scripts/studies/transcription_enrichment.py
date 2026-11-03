@@ -895,7 +895,7 @@ def verified_api_execution(artifact):
             return False
         provider = evidence["provider"]
         if (
-            provider not in {"claude", "jev", "gemini"}
+            provider not in {"claude", "jev", "gemini", "openai"}
             or descriptor["provider"] != provider
         ):
             return False
@@ -957,6 +957,12 @@ def verified_api_execution(artifact):
                 native.get("modelVersion", ""),
             ) or not isinstance(native.get("usageMetadata"), dict):
                 return False
+        elif provider == "openai":
+            if not re.fullmatch(
+                re.escape(evidence["model"]) + r"(?:-[0-9]{4}-[0-9]{2}-[0-9]{2})?",
+                native.get("model", ""),
+            ) or not isinstance(native.get("usage"), dict):
+                return False
         elif native["model"] != evidence["model"] or not isinstance(
             native.get("usage"), dict
         ):
@@ -986,6 +992,32 @@ def verified_native_jev_execution(artifact):
 
 def native_text(raw, provider):
     """Read only completed public output text; never join provider thought parts."""
+    if provider == "openai":
+        if raw.get("status") != "completed" or raw.get("error") is not None:
+            raise ValueError("INCOMPLETE_STAGE_RESPONSE")
+        texts = []
+        for item in raw.get("output", []):
+            if item.get("type") == "reasoning":
+                continue
+            if item.get("type") == "refusal":
+                raise ValueError("NATIVE_RESPONSE_REFUSAL")
+            if item.get("type") != "message":
+                raise ValueError("UNEXPECTED_NATIVE_OUTPUT")
+            if (
+                item.get("role", "assistant") != "assistant"
+                or item.get("status", "completed") != "completed"
+            ):
+                raise ValueError("INCOMPLETE_STAGE_RESPONSE")
+            for part in item.get("content", []):
+                if part.get("type") == "refusal":
+                    raise ValueError("NATIVE_RESPONSE_REFUSAL")
+                if part.get("type") == "output_text":
+                    if not isinstance(part.get("text"), str):
+                        raise ValueError("INVALID_NATIVE_TEXT")
+                    texts.append(part["text"])
+        if not texts:
+            raise ValueError("EMPTY_PUBLIC_OUTPUT")
+        return "".join(texts)
     if provider == "gemini":
         candidates = raw.get("candidates", [])
         if len(candidates) != 1 or candidates[0].get("finishReason") != "STOP":
@@ -1039,6 +1071,84 @@ def gemini_body(content, schema, max_tokens=8192, system=None):
     }
     if system:
         body["systemInstruction"] = {"parts": [{"text": system}]}
+    return body
+
+
+def openai_body(content, schema, max_tokens=8192, system=None):
+    """Native stateless Responses request; no tools, remote images or optional fields."""
+    if type(max_tokens) is not int or not 0 < max_tokens <= 8192:
+        raise ValueError("OPENAI_OUTPUT_BOUND")
+
+    def closed(value):
+        if not isinstance(value, dict):
+            raise ValueError("INVALID_OPENAI_JSON_SCHEMA")
+        out = copy.deepcopy(value)
+        if "$ref" in out:
+            raise ValueError("OPENAI_SCHEMA_REFERENCE_NOT_SUPPORTED")
+        if "const" in out:
+            out["enum"] = [out.pop("const")]
+        if out.get("type") == "object" or "properties" in out:
+            properties = out.get("properties", {})
+            if not isinstance(properties, dict) or set(
+                out.get("required", properties)
+            ) != set(properties):
+                raise ValueError("OPENAI_OPTIONAL_SCHEMA_FIELDS_NOT_SUPPORTED")
+            out["properties"] = {k: closed(v) for k, v in properties.items()}
+            out["required"] = list(properties)
+            out["additionalProperties"] = False
+        if "items" in out:
+            out["items"] = closed(out["items"])
+        for key in ("anyOf", "allOf", "oneOf"):
+            if key in out:
+                out[key] = [closed(child) for child in out[key]]
+        return out
+
+    parts = []
+    for block in content:
+        if block.get("type") == "text" and isinstance(block.get("text"), str):
+            parts.append({"type": "input_text", "text": block["text"]})
+        elif block.get("type") == "image":
+            source = block["source"]
+            mime = source.get("media_type", "image/png")
+            if source.get("type", "base64") != "base64" or mime not in {
+                "image/png",
+                "image/jpeg",
+                "image/webp",
+            }:
+                raise ValueError("OPENAI_IMAGE_SOURCE_NOT_SUPPORTED")
+            try:
+                base64.b64decode(source["data"], validate=True)
+            except (ValueError, TypeError, KeyError):
+                raise ValueError("INVALID_OPENAI_IMAGE_DATA") from None
+            parts.append(
+                {
+                    "type": "input_image",
+                    "detail": "high",
+                    "image_url": "data:" + mime + ";base64," + source["data"],
+                }
+            )
+        else:
+            raise ValueError("UNSUPPORTED_OPENAI_CONTENT")
+    body = {
+        "model": "gpt-6-luna",
+        "max_output_tokens": max_tokens,
+        "store": False,
+        "service_tier": "default",
+        "reasoning": {"effort": "medium"},
+        "input": [{"role": "user", "content": parts}],
+        "text": {
+            "format": {
+                "type": "json_schema",
+                "name": "study_stage",
+                "strict": True,
+                "schema": closed(schema),
+            }
+        },
+    }
+    if system is not None:
+        if not isinstance(system, str):
+            raise ValueError("INVALID_OPENAI_SYSTEM_INSTRUCTION")
+        body["instructions"] = system
     return body
 
 
@@ -1120,7 +1230,7 @@ def request_descriptor(packet, policy):
             "url": topics.ENDPOINT,
             "body": packet["inputs"]["jev_envelope"]["request"],
         }
-    if policy.get("provider", "claude") not in {"claude", "gemini"}:
+    if policy.get("provider", "claude") not in {"claude", "gemini", "openai"}:
         raise ValueError("SEMANTIC_PROVIDER_NOT_INTEGRATED")
     if packet["stage"] not in {
         "blind_solver",
@@ -1180,6 +1290,23 @@ def request_descriptor(packet, policy):
         "solution_diagnostic",
     }:
         body["system"] = STRICT_JSON_V2_SYSTEM
+    if policy.get("provider", "claude") == "openai":
+        import transcription_stage_transport as transport
+
+        if packet["stage"] == "blind_solver" and packet["inputs"]["question"].get(
+            "options"
+        ):
+            raise ValueError("OPENAI_MULTIPLE_CHOICE_SCHEMA_NOT_INTEGRATED")
+        return {
+            "provider": "openai",
+            "url": transport.ENDPOINTS["openai"],
+            "body": openai_body(
+                content,
+                structured_response_schema(packet),
+                policy["max_output_tokens"],
+                body.get("system"),
+            ),
+        }
     if policy.get("provider", "claude") == "gemini":
         import transcription_stage_transport as transport
 

@@ -140,6 +140,8 @@ def _rates(policy, input_tokens):
 
 def _reservation(policy):
     inputs, outputs = _rates(policy, policy["max_input_tokens"])
+    if policy["provider"] == "openai":
+        inputs = inputs * 5 // 2  # Full-context worst-case12h writes, total rate2.5x.
     return max(
         1,
         (
@@ -301,6 +303,7 @@ def _validate(packet, descriptor, policy):
                     "conversation",
                     "prompt_cache_key",
                     "prompt_cache_retention",
+                    "prompt_cache_options",
                 )
             )
             or not isinstance(format_spec, dict)
@@ -530,6 +533,18 @@ def _locked_ledger(path):
                   policy_sha TEXT NOT NULL,ack_json TEXT NOT NULL,
                   ack_sha TEXT NOT NULL,created REAL NOT NULL)"""
             )
+            ledger.db.execute(
+                """CREATE TABLE IF NOT EXISTS enrichment_pricing_events(
+                  attempt_id TEXT PRIMARY KEY,interpretation_json TEXT NOT NULL,
+                  interpretation_sha TEXT NOT NULL,raw_sha TEXT NOT NULL,
+                  policy_sha TEXT NOT NULL,exact_nanousd INTEGER NOT NULL,created REAL NOT NULL)"""
+            )
+            ledger.db.execute(
+                """CREATE TABLE IF NOT EXISTS enrichment_financial_reconciliations(
+                  attempt_id TEXT PRIMARY KEY,ack_json TEXT NOT NULL,ack_sha TEXT NOT NULL,
+                  raw_sha TEXT NOT NULL,policy_sha TEXT NOT NULL,exact_nanousd INTEGER NOT NULL,
+                  old_halt TEXT NOT NULL,created REAL NOT NULL)"""
+            )
             # A dispatch_intent left between calls is a crashed/unknown delivery,
             # because this bridge holds its lock for the entire call. Do not admit
             # fresh work around it. Legacy runners must not run concurrently.
@@ -636,6 +651,85 @@ def _halt(ledger, reason):
     ledger.db.execute("UPDATE campaign SET halted=? WHERE id=1", (reason,))
 
 
+def _openai_price(data, policy):
+    usage = data["usage"]
+    inputs = usage["input_tokens"]
+    outputs = usage["output_tokens"]
+    details = usage.get("input_tokens_details", {})
+    cached = details.get("cached_tokens", 0)
+    writes = details.get("cache_write_tokens", 0)
+    if type(writes) is not int or writes < 0 or cached + writes > inputs:
+        raise ValueError("INVALID_CACHE_PARTITION")
+    breakdown = details.get("cache_write_tokens_details")
+    inference = None
+    if breakdown is not None:
+        if not isinstance(breakdown, dict) or set(breakdown) != {
+            "ttl_30m_tokens",
+            "ttl_12h_tokens",
+        }:
+            raise ValueError("UNKNOWN_CACHE_WRITE_BREAKDOWN")
+        short, long = breakdown["ttl_30m_tokens"], breakdown["ttl_12h_tokens"]
+        if (
+            any(type(n) is not int or n < 0 for n in (short, long))
+            or short + long != writes
+        ):
+            raise ValueError("CACHE_WRITE_BREAKDOWN_MISMATCH")
+    else:
+        options = data.get("prompt_cache_options") or {}
+        ttl = options.get("ttl", "30m") if isinstance(options, dict) else None
+        if ttl not in {"30m", "12h"}:
+            raise ValueError("UNKNOWN_CACHE_WRITE_TTL")
+        short, long = (writes, 0) if ttl == "30m" else (0, writes)
+        if writes:
+            inference = (
+                "documented_default_30m"
+                if "ttl" not in options
+                else "native_ttl_" + ttl
+            )
+    ir, orate = _rates(policy, inputs)
+    # Cached reads are deliberately gross-priced at uncached rate. Write rates
+    # are TOTAL1.25x/2.5x, never a second full input-token charge.
+    nano = inputs * ir + short * ir // 4 + long * ir * 3 // 2 + outputs * orate
+    interpretation = {
+        "version": "openai-cache-write-v1",
+        "input_tokens": inputs,
+        "output_tokens": outputs,
+        "cached_read_tokens": cached,
+        "cache_write_tokens": writes,
+        "ttl_30m_tokens": short,
+        "ttl_12h_tokens": long,
+        "ttl_inference": inference,
+        "input_nanousd_per_token": ir,
+        "output_nanousd_per_token": orate,
+        "read_basis": "gross_uncached_equivalent",
+        "exact_nanousd": nano,
+        "source": "https://developers.openai.com/api/docs/guides/prompt-caching",
+    }
+    return nano, interpretation
+
+
+def _pricing_event(ledger, attempt, interpretation, raw_sha, policy_sha, nano):
+    values = (
+        attempt,
+        canonical(interpretation),
+        p.digest(interpretation),
+        raw_sha,
+        policy_sha,
+        nano,
+    )
+    prior = ledger.db.execute(
+        "SELECT attempt_id,interpretation_json,interpretation_sha,raw_sha,policy_sha,exact_nanousd FROM enrichment_pricing_events WHERE attempt_id=?",
+        (attempt,),
+    ).fetchone()
+    if prior and prior != values:
+        raise StageTransportError("IMMUTABLE_PRICING_INTERPRETATION_CHANGED")
+    if not prior:
+        ledger.db.execute(
+            "INSERT INTO enrichment_pricing_events VALUES(?,?,?,?,?,?,?)",
+            values + (time.time(),),
+        )
+
+
 def _account(ledger, attempt, policy):
     row = ledger.db.execute(
         "SELECT raw,sha FROM responses WHERE attempt_id=?", (attempt,)
@@ -726,10 +820,7 @@ def _account(ledger, attempt, policy):
                 )
                 or cached > inputs
                 or reasoning > outputs
-                or any(
-                    input_details.get(k, 0) != 0
-                    for k in ("cache_write_tokens", "cache_creation_tokens")
-                )
+                or input_details.get("cache_creation_tokens", 0) != 0
                 or (
                     "total_tokens" in usage
                     and (
@@ -762,7 +853,10 @@ def _account(ledger, attempt, policy):
         ):
             raise ValueError()
         input_rate, output_rate = _rates(policy, inputs)
+        interpretation = None
         nano = inputs * input_rate + outputs * output_rate
+        if policy["provider"] == "openai":
+            nano, interpretation = _openai_price(data, policy)
         actual = (nano + 999) // 1000
     except Exception:
         _halt(ledger, "UNPRICEABLE_STAGE_RESPONSE_RESERVATION_HELD")
@@ -773,6 +867,8 @@ def _account(ledger, attempt, policy):
         if (state[0], state[1], info[2]) != (actual, canonical(usage), nano):
             _halt(ledger, "STAGE_SETTLEMENT_CHANGED")
             raise StageTransportError("STAGE_SETTLEMENT_CHANGED")
+        if interpretation is not None:
+            _pricing_event(ledger, attempt, interpretation, row[1], info[1], nano)
         return data, actual, nano
     anomaly = (
         inputs > policy["max_input_tokens"]
@@ -794,6 +890,8 @@ def _account(ledger, attempt, policy):
             "UPDATE enrichment_cost_policies SET exact_nanousd=? WHERE attempt_id=?",
             (nano, attempt),
         )
+        if interpretation is not None:
+            _pricing_event(ledger, attempt, interpretation, row[1], info[1], nano)
         if anomaly:
             _halt(ledger, "STAGE_PROVIDER_BOUND_VIOLATION")
         ledger.db.execute("COMMIT")
@@ -803,6 +901,110 @@ def _account(ledger, attempt, policy):
     if anomaly:
         raise StageTransportError("STAGE_PROVIDER_BOUND_VIOLATION")
     return data, actual, nano
+
+
+def reconcile_unpriceable(ledger_path, attempt_id, acknowledgement):
+    """Explicitly release ONLY an unpriceable-response halt after known settlement.
+
+    This records pricing interpretation, not invoice reconciliation. Unknown
+    delivery and bound/model/settlement halts cannot be cleared by this helper.
+    """
+    ack = _snapshot(acknowledgement)
+    if (
+        not isinstance(ack, dict)
+        or set(ack)
+        != {"operator", "reason", "evidence", "acknowledge_default_ttl_inference"}
+        or ack["acknowledge_default_ttl_inference"] is not True
+        or any(
+            not isinstance(ack[k], str) or not 1 <= len(ack[k].strip()) <= 4000
+            for k in ("operator", "reason")
+        )
+        or not isinstance(ack["evidence"], list)
+        or not 1 <= len(ack["evidence"]) <= 20
+        or any(
+            not isinstance(x, str) or not 1 <= len(x.strip()) <= 4000
+            for x in ack["evidence"]
+        )
+    ):
+        raise StageTransportError("EXPLICIT_FINANCIAL_RECONCILIATION_ACK_REQUIRED")
+    with _locked_ledger(ledger_path) as (ledger, path):
+        db = ledger.db
+        halted = db.execute("SELECT halted FROM campaign").fetchone()[0]
+        prior = db.execute(
+            "SELECT ack_json,ack_sha,raw_sha,policy_sha,exact_nanousd FROM enrichment_financial_reconciliations WHERE attempt_id=?",
+            (attempt_id,),
+        ).fetchone()
+        if halted != "UNPRICEABLE_STAGE_RESPONSE_RESERVATION_HELD" and not (
+            halted is None and prior
+        ):
+            raise StageTransportError("RECONCILIATION_CANNOT_CLEAR_OTHER_HALT")
+        row = db.execute(
+            "SELECT state,actual FROM attempts WHERE id=?", (attempt_id,)
+        ).fetchone()
+        if (
+            not row
+            or row[0] not in {"usage_recorded", "valid_candidate", "invalid_output"}
+            or row[1] is None
+        ):
+            raise StageTransportError("KNOWN_FINANCIAL_SETTLEMENT_REQUIRED")
+        policy_row = db.execute(
+            "SELECT policy_json,policy_sha FROM enrichment_cost_policies WHERE attempt_id=?",
+            (attempt_id,),
+        ).fetchone()
+        policy = _decode(policy_row[0])
+        if policy["provider"] != "openai":
+            raise StageTransportError("RECONCILIATION_PROFILE_NOT_SUPPORTED")
+        _, actual, nano = _account(ledger, attempt_id, policy)
+        raw_sha = db.execute(
+            "SELECT response_sha FROM attempts WHERE id=?", (attempt_id,)
+        ).fetchone()[0]
+        if prior and prior != (
+            canonical(ack),
+            p.digest(ack),
+            raw_sha,
+            policy_row[1],
+            nano,
+        ):
+            raise StageTransportError("IMMUTABLE_FINANCIAL_RECONCILIATION_CHANGED")
+        db.execute("BEGIN IMMEDIATE")
+        try:
+            quarantine = _valid_quarantines(db)
+            blocking = [
+                r[0]
+                for r in db.execute("SELECT id FROM attempts WHERE actual IS NULL")
+                if r[0] not in quarantine
+            ]
+            if blocking:
+                raise StageTransportError("OTHER_UNSETTLED_FINANCIAL_ATTEMPTS")
+            if not prior:
+                db.execute(
+                    "INSERT INTO enrichment_financial_reconciliations VALUES(?,?,?,?,?,?,?,?)",
+                    (
+                        attempt_id,
+                        canonical(ack),
+                        p.digest(ack),
+                        raw_sha,
+                        policy_row[1],
+                        nano,
+                        "UNPRICEABLE_STAGE_RESPONSE_RESERVATION_HELD",
+                        time.time(),
+                    ),
+                )
+            if halted == "UNPRICEABLE_STAGE_RESPONSE_RESERVATION_HELD":
+                db.execute("UPDATE campaign SET halted=NULL WHERE id=1")
+            db.execute("COMMIT")
+        except BaseException:
+            db.execute("ROLLBACK")
+            raise
+        return {
+            "attempt_id": attempt_id,
+            "actual_microusd": actual,
+            "exact_nanousd": nano,
+            "status": "known_usage_pricing_reconciled",
+            "invoice_reconciled": False,
+            "acknowledgement_sha256": p.digest(ack),
+            "ledger_path": str(path),
+        }
 
 
 def _write_once(path, value):
@@ -984,6 +1186,7 @@ def _complete(
                 "cost_basis": "gross_list_price_including_cached_input",
                 "metered_input_tokens": data["usage"]["input_tokens"],
                 "metered_output_tokens": data["usage"]["output_tokens"],
+                "cache_write_pricing": _openai_price(data, policy)[1],
                 "effective_input_nanousd_per_token": _rates(
                     policy, data["usage"]["input_tokens"]
                 )[0],
