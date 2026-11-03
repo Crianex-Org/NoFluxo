@@ -74,6 +74,7 @@ da chave. Um parecer pass não remove automaticamente as pendências do solver.
 )
 CLASSIFICATION_PROMPT = "Use the sealed native TypeSafe request. Grade only supplied candidates; do not solve the question."
 NORMALIZATION_POLICY = "json-fence-empty-concepts-v1"
+NORMALIZATION_POLICY_V2 = "json-fence-empty-concepts-correct-option-v2"
 STRICT_JSON_V2_SYSTEM = (
     "For the review rubric, compute the aggregate verdict from the individual "
     "checks exactly: if ANY check verdict is fail, the aggregate verdict MUST "
@@ -384,7 +385,8 @@ def current_packet(packet, archive):
     ):
         raise ValueError("UNEXPECTED_PACKET_FIELDS")
     if "response_profile" in packet and (
-        packet["response_profile"] not in {"strict-json-v1", "strict-json-v2"}
+        packet["response_profile"]
+        not in {"strict-json-v1", "strict-json-v2", "strict-json-v3"}
         or packet["stage"]
         not in {"blind_solver", "solution_review", "solution_diagnostic"}
     ):
@@ -584,10 +586,13 @@ def budget_status(path):
                         if r[1] is not None
                     }
                 )
+        from transcription_budget import limits
+
+        bounds = limits(con)
     used = sum(
         actual if actual is not None else reserved for _, _, actual, reserved in records
     )
-    return {
+    result = {
         "cap_usd": cap / 1e6,
         "accounted_or_reserved_usd": used / 1e6,
         "known_usage_exact_usd": sum(
@@ -596,11 +601,15 @@ def budget_status(path):
             if actual is not None
         )
         / 1e9,
-        "remaining_after_reservations_usd": (cap - used) / 1e6,
+        "remaining_after_reservations_usd": (bounds["effective_cap_microusd"] - used)
+        / 1e6,
         "halted": halted,
         "attempts": len(records),
         "unsettled_attempts": sum(actual is None for _, _, actual, _ in records),
     }
+    if "extension_id" in bounds:
+        result["supplemental_authorization"] = bounds
+    return result
 
 
 def plan_classifications(archive, work, taxonomy_path, vectors, selected=None):
@@ -655,6 +664,30 @@ def text(value, limit=40000):
         value,
         flags=re.S,
     )
+    # Repeated variable domains can cross prose: "r<R dá E=0. Para r>R".
+    # Match a repeated bound or another variable's positivity ("r<R ... Q>0").
+    # Known HTML attribute/event syntax stays forbidden; inspection only.
+    variable = r"[A-Za-zΑ-Ωα-ω](?:_[A-Za-z0-9]+|[0-9]+)?"
+    domains = (
+        r"(?<![\w\\])(?P<domain_left>"
+        + variable
+        + r")\s*<\s*(?P<domain_right>[CDEFGHJKLMNORTVWXYZΑ-Ω])"
+        + r"(?P<domain_prose>[^<>]{1,300})(?:"
+        + r"(?P=domain_left)\s*>\s*(?P=domain_right)(?![\w])|"
+        + variable
+        + r"\s*>\s*0(?!\w|\.[0-9]))"
+    )
+
+    def inspect_domains(match):
+        attributes = (
+            r"(?:^|\s)(?:on[A-Za-z]+|style|href|src|srcdoc|class|id|"
+            r"data-[\w-]+|[A-Za-z][a-z][a-z:-]*)\s*="
+        )
+        if re.search(attributes, match["domain_prose"], re.I):
+            return match[0]
+        return match[0].replace("<", "≺").replace(">", "≻")
+
+    outside_math = re.sub(domains, inspect_domains, outside_math)
     # A generic HTML tag must have a syntactically complete tag/attribute list.
     # A broad '<letter ... >' span crosses unrelated scientific comparisons,
     # for example 'Q<K e ΔrG<0 ... ΔrG>0', and mislabels ordinary prose as HTML.
@@ -772,8 +805,10 @@ def validate_result(packet, archive, envelope):
     return envelope
 
 
-def normalize_model_envelope(envelope):
-    """Only an absent optional concept list defaults to empty; no content edits."""
+def normalize_model_envelope(envelope, policy=NORMALIZATION_POLICY):
+    """Versioned lossless field repair; raw provider bytes remain unchanged."""
+    if policy not in {NORMALIZATION_POLICY, NORMALIZATION_POLICY_V2}:
+        raise ValueError("UNKNOWN_NORMALIZATION_POLICY")
     value = copy.deepcopy(envelope)
     if isinstance(value, dict) and isinstance(value.get("result"), dict):
         steps = value["result"].get("steps")
@@ -781,6 +816,29 @@ def normalize_model_envelope(envelope):
             for step in steps:
                 if isinstance(step, dict) and set(step) == {"title", "body_markdown"}:
                     step["concepts"] = []
+    if policy == NORMALIZATION_POLICY_V2 and isinstance(value, dict):
+        result = value.get("result", {})
+        answer = result.get("answer")
+        distractors = result.get("distractor_explanations")
+        steps = result.get("steps")
+        if (
+            value.get("stage") == "blind_solver"
+            and answer in list("ABCDE")
+            and isinstance(distractors, dict)
+            and set(distractors) == set("ABCDE")
+            and isinstance(steps, list)
+            and steps
+            and isinstance(steps[-1].get("concepts"), list)
+            and len(steps[-1]["concepts"]) < 10
+        ):
+            explanation = distractors.pop(answer)
+            if explanation.strip():
+                steps[-1]["concepts"].append(
+                    {
+                        "title": "Justificativa da alternativa escolhida pelo autor",
+                        "body_markdown": explanation,
+                    }
+                )
     return value
 
 
@@ -980,10 +1038,11 @@ def verified_api_execution(artifact):
             )
         model_text = native_text(native, provider)
         parsed = decode_model_envelope(model_text)
-        normalized = normalize_model_envelope(parsed)
+        policy_name = evidence.get("normalization_policy", NORMALIZATION_POLICY)
+        normalized = normalize_model_envelope(parsed, policy_name)
         if (
             normalized != parsed or model_text.strip().startswith("```")
-        ) and evidence.get("normalization_policy") != NORMALIZATION_POLICY:
+        ) and evidence.get("normalization_policy") != policy_name:
             return False
         return normalized == artifact["output"]
     except (KeyError, TypeError, ValueError, OSError, sqlite3.Error):
@@ -1211,7 +1270,7 @@ def structured_response_schema(packet):
             "result": result,
         }
     )
-    if packet.get("response_profile") == "strict-json-v2":
+    if packet.get("response_profile") in {"strict-json-v2", "strict-json-v3"}:
         for field in ("schema_version", "stage", "question_id", "packet_sha256"):
             schema["properties"][field] = {"type": "string", "const": packet[field]}
         if packet["stage"] == "blind_solver":
@@ -1284,18 +1343,37 @@ def request_descriptor(packet, policy):
         "inference_geo": "global",
         "messages": [{"role": "user", "content": content}],
     }
-    if packet.get("response_profile") in {"strict-json-v1", "strict-json-v2"}:
+    if packet.get("response_profile") in {
+        "strict-json-v1",
+        "strict-json-v2",
+        "strict-json-v3",
+    }:
         body["output_config"] = {
             "format": {
                 "type": "json_schema",
                 "schema": structured_response_schema(packet),
             }
         }
-    if packet.get("response_profile") == "strict-json-v2" and packet["stage"] in {
+    if packet.get("response_profile") in {
+        "strict-json-v2",
+        "strict-json-v3",
+    } and packet["stage"] in {
         "solution_review",
         "solution_diagnostic",
     }:
         body["system"] = STRICT_JSON_V2_SYSTEM
+    if (
+        packet.get("response_profile") == "strict-json-v3"
+        and packet["stage"] == "blind_solver"
+    ):
+        body["system"] = (
+            "Declare hipóteses de modelo, domínio e convenções nos passos. "
+            "Reserve uncertainties para informação ausente, ambiguidade material "
+            "ou dúvida residual que impeça a conclusão. Não esconda limitações. "
+            "Idealizações usuais explicitadas e suficientes para resolver a questão "
+            "são notas de escopo nos passos, não pendências genéricas. "
+            "Não consulte nem suponha gabarito; use undetermined quando necessário."
+        )
     if policy.get("provider", "claude") == "openai":
         import transcription_stage_transport as transport
 
@@ -1343,6 +1421,8 @@ def run_api(
     policy,
     recover=False,
     revalidate_invalid=False,
+    normalization_policy=NORMALIZATION_POLICY,
+    revalidation_policy=None,
 ):
     # Import lazily: planning/collecting never depends on a network transport.
     import transcription_stage_transport as transport
@@ -1385,12 +1465,16 @@ def run_api(
             envelope["result"] = {"provider_response": raw}
         else:
             envelope = decode_model_envelope(native_text(raw, descriptor["provider"]))
-        return validate_result(packet, archive, normalize_model_envelope(envelope))
+        return validate_result(
+            packet, archive, normalize_model_envelope(envelope, normalization_policy)
+        )
 
     target = Path(work) / "api" / (attempt + ".json")
     if recover:
         options = (
-            {"revalidation_policy": NORMALIZATION_POLICY} if revalidate_invalid else {}
+            {"revalidation_policy": revalidation_policy or normalization_policy}
+            if revalidate_invalid
+            else {}
         )
         receipt = transport.recover(
             packet, descriptor, validate, ledger, attempt, target, policy, **options
@@ -1411,7 +1495,7 @@ def run_api(
         "actual_microusd": receipt["actual_microusd"],
         "request_path": str(request_path.resolve()),
         "request_descriptor_sha256": digest(descriptor),
-        "normalization_policy": NORMALIZATION_POLICY,
+        "normalization_policy": normalization_policy,
     }
     return collect(
         packet,

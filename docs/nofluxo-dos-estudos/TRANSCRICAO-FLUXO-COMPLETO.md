@@ -496,3 +496,105 @@ retidas. O postflight conferiu todos os campos das cinco relações e estado dra
 publicações, as6.170 revisões publicadas, relógio13.284, heads, biblioteca e adoções
 mantiveram fingerprints idênticos. Recibo local:
 `output/perito-remediation-20261103/provenance-db/production-apply-870220fd0ba3/result.json`.
+
+## Continuação com autorização adicional explícita deUS$15
+
+A autorização posterior do usuário para as provas restantes é um evento novo,
+registrado no mesmo journal; não decorre do nome de uma pasta nem reabre a cota
+anterior. `transcription_budget.authorize` sela IDs/hashes/reservas das981
+requisições anteriores e o texto da autorização. O cap original deUS$20 continua
+imutável. `Ledger.reserve` aplica transacionalmente um teto separado deUS$15 às
+requisições fora desse baseline. O saldo antigo deUS$0,082830 não aumenta essa
+cota; liquidar uma reserva antiga também não a repõe. Halts e bloqueios de replay
+continuam válidos. Há teste de corrida entre workers, reabertura, autorização
+imutável, reserva desconhecida e recuperação de cobrança antiga.
+
+Nesta execução, os passos LLM continuam no Claude Sonnet5.5, com Voyage/top60/Jev
+na identificação de conteúdo e sem Batch API. Fontes aceitas podem ser reutilizadas
+sem retranscrição. O estado `annulled` do gabarito é preservado e não produz uma
+resolução aprovada. Todos os novos imports continuam drafts, com a origem por
+prova/cargo/área/caderno, número, PDF/hash, páginas físicas e versão de gabarito.
+
+O perfil optativo `strict-json-v3` mantém o prompt, o contexto cego e os gates
+anteriores. Sua instrução de sistema pede hipóteses usuais nos passos e reserva
+`uncertainties` para pendências materiais. Nenhuma ressalva existente é apagada,
+e um diagnóstico pass continua insuficiente para liberar dúvida/divergência.
+Os perfis antigos permanecem verificáveis sem reescrever seus requests.
+
+O intake passa a tratar dois casos estruturais sem editar os bytes do provedor:
+um enunciado vazio que está integralmente em um passage exclusivo pode ser movido
+para o stem; uma alternativa composta apenas por gráfico conserva texto vazio,
+mas precisa de uma região distinta com rótulo inequívoco. A sentinela usada para
+validar o contrato legado nunca é armazenada como texto da prova. Recortes e
+rótulos completos continuam sujeitos a revisão visual independente.
+
+Referência explícita a texto-base de outra página não pode ser aceita somente
+porque o enunciado próprio está fiel. `source_review_can_accept` conserva o
+veredicto nativo e retém essa pendência; o grupo recebe contexto de página
+anterior/atual/seguinte e nova revisão. Checkpoints já selados preservam suas
+imagens e requisições. A seleção de versões e o histórico rejeitado ficam no
+artefato local, sem apagar fonte ou custo anterior.
+
+A normalização optativa de solução `json-fence-empty-concepts-correct-option-v2`
+move uma justificativa da alternativa escolhida, enviada indevidamente no mapa de
+cinco distratores, para um conceito do último passo. Um placeholder vazio não
+vira conceito vazio. Texto, escolha, hipóteses, dúvidas e raw nativo permanecem
+preservados. Evidência API registra a versão usada; a verificação reexecuta essa
+projeção. Revalidação de uma resposta paga é explícita e não é novo envio.
+
+O validador também reconhece domínios como `r<R ... r>R` ou `r<R ... Q>0.`, sem confundi-los
+com uma tag que atravessa a prosa. Eventos, estilos, URLs/atributos HTML e tags
+perigosas continuam recusados. Testes reproduzem o falso positivo e preservam a
+rejeição de markup ativo. A revisão HTML define os glifos exatos de integrais
+fechadas `\oiint`/`\oiiint` quando ausentes no bundle MathJax; JSON e TeX do banco
+não mudam. Isso valida o visor arquivístico, não um deploy do leitor Flutter.
+
+A notação portuguesa `\sen` também recebe um operador de exibição equivalente a
+`\operatorname{sen}`, sem editar a transcrição, a resolução ou o payload persistido.
+O QA renderizado verifica macros desconhecidas além de erros explícitos MathJax,
+imagens quebradas, transbordamento e erros de página nas larguras390 e1100.
+
+### Resultado observado da continuação de03/11/2026
+
+O gasto novo liquidado por uso foi **US$14,832295032**, incluindo Claude,
+Voyage/top60/Jev, respostas recusadas e novas revisões explicitamente selecionadas.
+A admissão conservadora contabilizouUS$14,832433, comUS$0,167567 livres; o guard
+de unidade completa encerrou o trabalho antes de nova dupla solver/revisor. São769
+requests novos liquidados, sem novos envios desconhecidos. O cap original e os981
+requests do baseline permanecem intactos; as duas reservas desconhecidas antigas
+continuam integrais. Não houve Batch API nem inferência nova em outro LLM.
+
+PCPE2016 Física e Química completaram70 transcrições/gabaritos/classificações cada e67
+solvers/revisões cada, com37 e35 itens encaminháveis à revisão editorial. PF2025
+Física reutilizou as70 fontes aceitas e completou67 solvers/revisões, com40 itens
+encaminháveis. As três questões anuladas de cada prova preservam esse estado.
+Alagoas2013 Física aceitou59 das70 questões (51–109), com gabarito e classificação
+nativa em todas; o item64 é anulado. Os58 itens elegíveis ainda precisam de
+resolução/revisão e os11 restantes ainda precisam de transcrição. O contexto de
+embedding desse subconjunto é versionado separadamente para não substituir o cache
+de uma futura execução integral. Discursivas e critérios de correção ficam pendentes.
+
+O uso por prova foiUS$4,760386144 (PCPE Física),US$6,186992470 (PCPE Química),
+US$3,226248962 (PF Física, fonte reutilizada) eUS$0,658667456 (Alagoas parcial,
+sem solvers). A revisão96 de Química truncou nativamente; o raw e a cobrança foram
+preservados e outra tentativa limitada a6000tokens completou um parecer fail.
+A revisão67 de PF contradizia os próprios critérios; nova execução consistente manteve
+o fail. A revisão68 foi recuperada localmente após o falso positivo das desigualdades,
+sem outro envio. Seleções e respostas anteriores continuam auditáveis.
+
+O pacote `cd6484fc3e85…` foi aplicado no projeto Estudos e conferido por conexão
+independente. Acrescentou199 itens,269 revisões draft/vínculos e3 fontes. Mantém960
+ocorrências correntes de13 provas:204 encaminháveis à revisão editorial (92 anteriores
+mais112 desta execução) e756 retidas. As691 ocorrências anteriores inalteradas
+permanecem byte a byte iguais, e os70 IDs existentes de PF foram preservados.
+Todos os campos transportados das cinco relações conferem com os hashes nativos.
+As6.170 revisões publicadas, relógio13.284, fingerprints, heads, biblioteca e adoções
+permaneceram idênticos. Recibo:
+`output/perito-extra15-20261103/provenance-db/production-apply-cd6484fc3e85/result.json`.
+
+A validação local executou330 testes, Black/Flake8, parser Dart real com201
+explicações/780 passos/283 conceitos e renderização das quatro revisões nas duas
+larguras. Os59 recortes esperados aparecem no HTML, inclusive figuras compartilhadas
+fora dos artigos. O ensaio PostgreSQL local verificou campos, deltas e replay sem
+alterações. Esses resultados comprovam drafts e artefatos de revisão; publicação
+da árvore, adoção pelo aluno, deploy e revisão nas lojas são estados separados.

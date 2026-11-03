@@ -70,12 +70,31 @@ mjx-container[jax="SVG"][display="true"]{display:block}
 
 
 def head(title, script="mathjax/tex-svg-full.js"):
+    # Standard closed multiple-integral glyphs are absent from this MathJax
+    # bundle. Define exact Unicode operators in the review only; source JSON
+    # and database TeX remain byte-for-byte unchanged.
+    config = {
+        "tex": {
+            "inlineMath": [["$", "$"], [r"\(", r"\)"]],
+            "displayMath": [["$$", "$$"], [r"\[", r"\]"]],
+            "processEscapes": True,
+            "macros": {
+                "oiint": r"\mathop{\unicode{x222F}}",
+                "oiiint": r"\mathop{\unicode{x2230}}",
+                "sen": r"\operatorname{sen}",
+            },
+        },
+        "svg": {"fontCache": "local"},
+        "options": {"enableMenu": False},
+    }
     return (
         "<!doctype html><html lang='pt-BR'><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>"
         + html.escape(title)
         + "</title><style>"
         + CSS
-        + "</style><script>window.MathJax={tex:{inlineMath:[['$','$'],['\\\\(','\\\\)']],displayMath:[['$$','$$'],['\\\\[','\\\\]']],processEscapes:true},svg:{fontCache:'local'},options:{enableMenu:false}};</script><script defer src='"
+        + "</style><script>window.MathJax="
+        + json.dumps(config)
+        + ";</script><script defer src='"
         + script
         + "'></script><main>"
     )
@@ -372,7 +391,11 @@ def export(archive, assembly, output):
                     "<p class='text'><b>"
                     + option["label"]
                     + ")</b> "
-                    + markdown(option["body_markdown"])
+                    + (
+                        markdown(option["body_markdown"])
+                        if option["body_markdown"]
+                        else "<span class='meta'>Alternativa apresentada como figura no original.</span>"
+                    )
                     + "</p>"
                 )
             if q.get("uncertainties"):

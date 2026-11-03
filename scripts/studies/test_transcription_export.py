@@ -1,9 +1,11 @@
 import copy
+import json
 from html.parser import HTMLParser
 import unittest
 
 from export_transcription_enrichment import (
     enrichment_details,
+    head,
     markdown,
     solution_summary,
 )
@@ -17,6 +19,19 @@ class ArchivalRenderTests(unittest.TestCase):
         self.assertIn(r"\geq 30\,\text{‰}", rendered)
         self.assertNotIn(r"\textperthousand", rendered)
         self.assertIn(r"\textperthousand", original)
+
+    def test_closed_integral_display_macros_keep_exact_source_tex(self):
+        original = r"$\oiint_S \vec E\cdot d\vec S$"
+        self.assertEqual(markdown(original), original)
+        rendered = head("Revisão <script>")
+        config = json.loads(
+            rendered.split("window.MathJax=", 1)[1].split(";</script>", 1)[0]
+        )
+        self.assertEqual(config["tex"]["macros"]["oiint"], r"\mathop{\unicode{x222F}}")
+        self.assertEqual(config["tex"]["macros"]["oiiint"], r"\mathop{\unicode{x2230}}")
+        self.assertEqual(config["tex"]["macros"]["sen"], r"\operatorname{sen}")
+        self.assertIn([r"\(", r"\)"], config["tex"]["inlineMath"])
+        self.assertIn("Revisão &lt;script&gt;", rendered)
 
     def test_gas_constant_and_currency_keep_distinct_delimiters(self):
         self.assertEqual(markdown("$R$ e R$ 5"), "$R$ e R\\$ 5")

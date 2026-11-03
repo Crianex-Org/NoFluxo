@@ -92,7 +92,9 @@ class Ledger:
             used = self.db.execute(
                 "SELECT coalesce(sum(coalesce(actual,reserved)),0) FROM attempts"
             ).fetchone()[0]
-            cap = self.db.execute("SELECT cap FROM campaign").fetchone()[0]
+            from transcription_budget import limits
+
+            cap = limits(self.db)["effective_cap_microusd"]
             if used + amount > cap:
                 raise PilotError("BUDGET_EXHAUSTED")
             self.db.execute(

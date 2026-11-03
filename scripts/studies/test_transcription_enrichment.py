@@ -296,6 +296,14 @@ class EnrichmentTests(unittest.TestCase):
             "Q<K e ΔrG<0 (exergônico), então a afirmação de ΔG positivo é falsa.",
             "x<y, mas z>0; T<300 K e p>1 atm.",
             "A condição 0<x<1 implica 1/x>1.",
+            "Os domínios r<R e r>R estão separados.",
+            "Para r < R ou r > R, avalie o campo.",
+            "A Lei de Gauss com esfera gaussiana r<R dá Q_int=0 e portanto E=0. "
+            "Para r>R, E=Q/(4πε0 r²).",
+            "A unidade de A (N·C⁻¹·m⁻¹) é coerente com E∝r. O domínio r<R "
+            "para Gauss interno e a extensão a r=R por continuidade estão "
+            "corretos. O sentido do campo para fora segue de Q>0. "
+            "A estacionariedade (ρ independente de t) justifica a eletrostática.",
         ):
             with self.subTest(prose=prose):
                 flow.text(prose)
@@ -310,6 +318,17 @@ class EnrichmentTests(unittest.TestCase):
             "<div Δ=x onclick=alert(1)>texto</div>",
             "<custom-tag data-value = 'x' />",
             "<custom_tag>texto</custom_tag>",
+            "r<R onclick=alert(1)>R",
+            "r<R onclick=alert(1) r>R",
+            "r<R style=background:red r>R",
+            "r<R href=javascript:alert(1) r>R",
+            "r<R onclick=alert(1) Q>0",
+            "r<R style=background:red Q>0",
+            "r<R accesskey=x Q>0",
+            "r<R src=x Q>0",
+            "x<A e r>R",
+            "<R e r>",
+            "r<R e r>R <img src=x onerror=alert(1)>",
             "</div>",
             "<DIV\n class=foo>texto</DIV>",
             "$x<y$ <a href='/x'>texto</a>",
@@ -333,6 +352,26 @@ class EnrichmentTests(unittest.TestCase):
             flow.decode_model_envelope("Preamble changes the response\n" + fenced)
         with self.assertRaisesRegex(ValueError, "DUPLICATE"):
             flow.decode_model_envelope('{"answer":"C","answer":"E"}')
+
+    def test_opt_in_scope_profile_preserves_blind_inputs_and_existing_prompt(self):
+        import transcription_stage_transport as transport
+
+        packet = copy.deepcopy(self.packet)
+        packet["response_profile"] = "strict-json-v3"
+        packet["packet_sha256"] = flow.digest(
+            {k: v for k, v in packet.items() if k != "packet_sha256"}
+        )
+        flow.current_packet(packet, self.archive)
+        descriptor = flow.request_descriptor(packet, transport.CLAUDE_POLICY)
+        self.assertIn("Não esconda limitações", descriptor["body"]["system"])
+        self.assertIn("undetermined", descriptor["body"]["system"])
+        self.assertEqual(packet["prompt"], self.packet["prompt"])
+        self.assertEqual(packet["inputs"], self.packet["inputs"])
+        self.assertEqual(packet["dependencies"], {})
+        self.assertIn("output_config", descriptor["body"])
+        packet["response_profile"] = "strict-json-v99"
+        with self.assertRaisesRegex(ValueError, "UNKNOWN_RESPONSE_PROFILE"):
+            flow.current_packet(packet, self.archive)
 
     def test_diagnostic_review_preserves_uncertainty_and_does_not_promote(self):
         self.solver["result"]["uncertainties"] = ["Uma hipótese exige conferência."]
