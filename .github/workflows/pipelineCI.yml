@@ -250,6 +250,11 @@ jobs:
           flutter-version: '3.41.4'
           channel: stable
           cache: true
+      # O gerador do filtro de comentários grava a versão Unicode do Python que
+      # roda; sem fixar, o python3 do ubuntu-26.04 (Unicode 16) reprova o --check.
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
       - name: Website and Flutter token parity
         working-directory: .
         run: python3 scripts/design/generate_flutter_tokens.py --check && python3 -m unittest discover -s scripts/design
