@@ -598,3 +598,64 @@ larguras. Os59 recortes esperados aparecem no HTML, inclusive figuras compartilh
 fora dos artigos. O ensaio PostgreSQL local verificou campos, deltas e replay sem
 alterações. Esses resultados comprovam drafts e artefatos de revisão; publicação
 da árvore, adoção pelo aluno, deploy e revisão nas lojas são estados separados.
+
+## Recuperação local dos 89 elegíveis retidos, sem novas chamadas
+
+A execução completa produz evidências, mas não elimina automaticamente dúvidas,
+divergências ou lacunas de assunto. Nos três cadernos concluídos,89 itens elegíveis
+permaneciam retidos:78 sem aceite normal de resolução,49 com ressalvas do solver,
+25 divergentes da chave e 20 com abstenção de conteúdo (contagens sobrepostas).
+Onze tinham somente o bloqueio de conteúdo;15 diagnósticos pass ainda não
+adjudicavam as ressalvas originais.
+
+A recuperação direta produziu 78 propostas editoriais e pareceres independentes
+com sete critérios:59 aceites e 19 retenções científicas. Corrigiu letras que
+contradiziam a própria conta, distratores, demonstrações e notas de domínio.
+Os 19 casos retidos conservam problemas efetivos da fonte, alternativas concorrentes,
+dados incompatíveis ou condições não determinadas. Não se altera a chave para
+forçar uma aprovação. A fonte, todos os artefatos nativos e as 112 linhas já
+encaminháveis permanecem byte a byte iguais.
+
+`transcription_topic_curation.py` acrescenta curadoria **direta**, com autor e
+revisor distintos, referências exatas e uma base autoritativa externa. Se a base
+contiver revisão científica, a base nativa original também é obrigatória. O
+validador reconstrói integralmente a projeção; os consumidores de provenance e
+HTML preservam a classificação Jev original e expõem `effective_classification`
+com origem `direct_reviewed_curation`. Só o bloqueio de abstenção/provisoriedade
+pode ser removido. Falta de prova nativa, embeddings, fonte, chave e impedimentos
+científicos continuam protegidos. As definições fornecidas precisam coincidir com
+o catálogo congelado no pacote nativo; apenas vetores documentais omitidos/nulos
+são tolerados. Novas folhas usam release/IDs/revisões próprios, sem colisões.
+
+Os 20 enquadramentos passaram em revisão independente. Dez folhas locais cobrem
+cosmologia histórica, hidrostática, termometria, raio/massa/densidade nuclear,
+efusão, planejamento experimental, regime transônico, SINAB/BNPB, MEV/microanálise
+e produtos controlados. Os 107 tópicos anteriores não mudam. Referências de apoio
+a outras provas são ponteiros declarados, não provas de fontes externas; cada
+seleção precisa incluir o item corrente verificado. Não se fabricam vetores,
+probabilidades ou identidade Jev, e não se publica a árvore ativa.
+
+Resultado: **112→182 encaminháveis entre 201 elegíveis**, recuperando 70 dos 89.
+Física PCPE tem 63, Química PCPE 54 e Física PF 65. Permanecem retidos Física
+PCPE 49/56/59/83; Química PCPE 34/35/38/39/41/42/44/50/87/91/92/96/98;
+Física PF 51/94. As nove anulações e o subconjunto 59 de Alagoas ficam intactos.
+O journal conserva exatamente 1750 tentativas e todas as tabelas/estados anteriores;
+não houve nova chamada Claude, Voyage ou Jev. A identidade direta continua
+`coordinator_claim_only`, com custo de plataforma desconhecido.
+
+O pacote completo `06121cda6196…` foi ensaiado localmente. O transporte integral
+de 37,84 MB expirou na produção; uma leitura nova confirmou zero novas revisões e
+nenhuma transação de importação ativa. Não houve repetição automática. A projeção
+exata 89/3 `dd7e02b5a6f2…`, de 8,78 MB, foi novamente conferida e aplicada. O postflight
+do delta e outra conexão de leitura sobre o manifesto completo 960/13 confirmaram
+todos os campos, somente 89 revisões/vínculos novos e 871 registros inalterados.
+O conjunto corrente tem 274 encaminháveis e 686 retidos. Publicações, as 6170
+revisões publicadas, relógio 13284, heads, bibliotecas e adoções permanecem iguais.
+Recibos em `output/perito-readiness-noapi-20261103/provenance-db/`.
+
+Validação:354 testes,18 novos de curadoria e 6 de consumidores; auditorias
+independentes de contrato e integração; parser Dart real para 201 explicações,
+755 passos e 219 conceitos; HTML em 390/1100 px com 54 figuras esperadas presentes,
+sem erro de macro, imagem quebrada ou transbordamento da página. Observações
+linguísticas não materiais da transcrição legada ficam explícitas, sem reescrever
+silenciosamente os enunciados ou alegar uma nova execução cega.

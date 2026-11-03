@@ -157,6 +157,79 @@ def solution_summary(item, result):
     )
 
 
+def topic_curation_details(item):
+    proposal = item.get("topic_curation_proposal")
+    if not proposal:
+        return ""
+    accepted = item.get("topic_curation_accepted", False)
+    content = (
+        "<section class='notice topic-curation'><h3>Curadoria direta de conteúdo · "
+    )
+    content += "aceita" if accepted else "pendente / retida"
+    content += "</h3><p>Enquadramento autoral com revisão independente. A execução Jev original permanece no histórico. Publicação da árvore permanece pendente.</p>"
+    selected = (item.get("effective_classification") or {}).get("selected_topics", [])
+    for selection in selected:
+        topic = selection["topic"]
+        content += "<h4>" + html.escape(topic["path"]) + "</h4><div class='text'>"
+        content += markdown(selection["rationale"]) + "</div><ul>"
+        scope = topic["scope"]
+        for text in scope if isinstance(scope, list) else [scope]:
+            content += "<li class='text'>" + markdown(text) + "</li>"
+        content += "</ul>"
+        content += "<details><summary>Evidências da fonte para o conteúdo</summary><ul>"
+        content += "".join(
+            "<li class='text'>" + markdown(text) + "</li>"
+            for text in selection["source_evidence"]
+        )
+        content += "</ul></details>"
+    content += "<details><summary>Proposta, evidências e revisão de conteúdo</summary>"
+    content += "<p class='meta'>Autor: " + html.escape(
+        proposal["execution"]["actor_claim"]
+    )
+    review = item.get("topic_curation_review")
+    if review:
+        content += " · Revisor: " + html.escape(review["execution"]["actor_claim"])
+    content += ". Identidades diretas atestadas pelo coordenador; custo de plataforma desconhecido.</p>"
+    content += (
+        "<div class='text'>" + markdown(proposal["result"]["rationale"]) + "</div><ul>"
+    )
+    content += "".join(
+        "<li class='text'>" + markdown(note) + "</li>"
+        for note in proposal["result"]["notes"]
+    )
+    content += "</ul>"
+    if review:
+        content += (
+            "<h4>Verificações da curadoria · "
+            + html.escape(review["result"]["verdict"])
+            + "</h4><ul>"
+        )
+        for name, check in review["result"]["checks"].items():
+            content += (
+                "<li class='text'><b>"
+                + html.escape(name + " · " + check["verdict"])
+                + "</b>: "
+                + markdown(check["evidence"])
+                + "</li>"
+            )
+        content += "</ul><h4>Referências adjudicadas</h4><ul>"
+        content += "".join(
+            "<li class='text'>"
+            + html.escape(row["ref_sha256"] + " · " + row["verdict"])
+            + ": "
+            + markdown(row["evidence"])
+            + "</li>"
+            for row in review["result"]["topic_reviews"]
+        )
+        content += "</ul><h4>Achados</h4><ul>"
+        content += "".join(
+            "<li class='text'>" + markdown(text) + "</li>"
+            for text in review["result"]["findings"]
+        )
+        content += "</ul>"
+    return content + "</details></section>"
+
+
 def enrichment_details(item):
     """Expose actual decisions and limitations without promoting workflow state."""
     content = ""
@@ -221,6 +294,9 @@ def enrichment_details(item):
         content += "<div class='notice'><h3>Impedimentos do item</h3><ul>"
         content += "".join("<li>" + html.escape(x) + "</li>" for x in item["holds"])
         content += "</ul></div>"
+    content += topic_curation_details(item)
+    if item.get("topic_curation_proposal"):
+        content += "<details class='native-classification-history'><summary>Histórico da classificação nativa Jev</summary>"
     classification = item.get("classification")
     decision = classification.get("decision") if classification else None
     if decision:
@@ -261,6 +337,8 @@ def enrichment_details(item):
         content += "<p class='notice'>Artefato de classificação presente, sem decisão materializada neste arquivo.</p>"
     else:
         content += "<p class='notice'>Classificação pendente de embeddings/Jev.</p>"
+    if item.get("topic_curation_proposal"):
+        content += "</details>"
     history = review_details(item.get("solution_review"))
     history += review_details(item.get("diagnostic_review"), diagnostic=True)
     if revision:
@@ -454,9 +532,14 @@ def export(archive, assembly, output):
             content += (
                 "<p class='meta'>Classificação: "
                 + (
-                    html.escape(item["classification"]["decision"]["status"])
-                    if item["classification"] and item["classification"].get("decision")
-                    else "pendente de embeddings/Jev"
+                    "mapped · curadoria direta revisada"
+                    if item.get("topic_curation_accepted")
+                    else (
+                        html.escape(item["classification"]["decision"]["status"])
+                        if item["classification"]
+                        and item["classification"].get("decision")
+                        else "pendente de embeddings/Jev"
+                    )
                 )
                 + ". Estado do fluxo: "
                 + item["status"]

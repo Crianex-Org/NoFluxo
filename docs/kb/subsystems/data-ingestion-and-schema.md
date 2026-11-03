@@ -31,6 +31,16 @@ into Supabase rows, and supplies contracts consumed by the Svelte frontend,
 Express API and Darcy services. Its Python PDF parser is retained for tests and
 historical reference; the product's current transcript parser runs in the browser.
 
+Scoped study-question tooling review on 2026-11-03: `scripts/studies/` also owns
+the exam transcription drafts described in
+`docs/nofluxo-dos-estudos/TRANSCRICAO-FLUXO-COMPLETO.md`. Explicit local scientific
+editorial revisions and independently reviewed direct topic curation preserve
+original native evidence; their provenance consumer appends new deterministic
+draft revisions. Direct mappings have a separate origin and cannot manufacture
+Jev grades or clear scientific/provider/source holds. Existing taxonomy metadata
+is pinned to its native snapshot; proposed leaves do not publish the active tree.
+This scoped source review does not refresh the academic ingestion review below.
+
 **Evidence boundary:** the files and symbols below were reviewed on 2026-10-07.
 No scraper, ingestion command, schema export or database query was executed for
 this document. `source-reviewed` establishes what the checkout implements, not

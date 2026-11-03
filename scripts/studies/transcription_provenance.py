@@ -292,10 +292,86 @@ def editorial_enrichment_snapshot(
 
 
 def enrichment_snapshot(
-    archive, question, row, key_record=None, editorial_base=None, key_snapshot=None
+    archive,
+    question,
+    row,
+    key_record=None,
+    editorial_base=None,
+    key_snapshot=None,
+    *,
+    topic_base=None,
+    topic_taxonomy=None,
+    topic_additions=None,
 ):
     if row is None:
         return None
+    if "topic_curation_proposal" in row:
+        if topic_base is None or topic_taxonomy is None or key_snapshot is None:
+            raise ValueError("PROVENANCE_TOPIC_AUTHORITATIVE_BASE_AND_CATALOG_REQUIRED")
+        import transcription_topic_curation as curation
+
+        curation_original = editorial_base
+        # Native-only bases do not need an additional scientific-original
+        # argument. Honor that optional packet form without relaxing the
+        # separate-original requirement for a scientific editorial base.
+        if (
+            not _editorial_row(topic_base)
+            and row["topic_curation_proposal"]["packet"]["dependencies"][
+                "original_scientific_base_sha256"
+            ]
+            is None
+        ):
+            curation_original = None
+        canonical = curation.validate_row_overlay(
+            archive,
+            key_snapshot,
+            topic_base,
+            row,
+            topic_taxonomy,
+            topic_additions,
+            original_base_row=curation_original,
+        )
+        # Replay the original native and any scientific editorial proof first.
+        # Direct curation changes effective subject metadata, never native grades.
+        result = copy.deepcopy(
+            enrichment_snapshot(
+                archive, question, topic_base, key_record, editorial_base, key_snapshot
+            )
+        )
+        result.update(
+            original_classification=copy.deepcopy(result["classification"]),
+            effective_classification=copy.deepcopy(
+                canonical["effective_classification"]
+            ),
+            topic_curation_accepted=canonical["topic_curation_accepted"],
+            classification_origin=canonical["classification_origin"],
+            topic_curation_base_row_sha256=flow.digest(topic_base),
+            topic_curation_overlay_row_sha256=flow.digest(canonical),
+        )
+        for field in ("topic_curation_proposal", "topic_curation_review"):
+            artifact = canonical[field]
+            result[field] = copy.deepcopy(artifact["result"]) if artifact else None
+            if artifact:
+                result["artifact_bindings"][field] = {
+                    "packet_sha256": artifact["packet"]["packet_sha256"],
+                    "output_sha256": artifact["output_sha256"],
+                    "artifact_sha256": flow.digest(artifact),
+                    "contract_validation": "topic_curation_source_and_base_reconstructed",
+                    "execution_validation": "direct_coordinator_claim_only",
+                    **copy.deepcopy(artifact["execution"]),
+                }
+        if canonical["topic_curation_accepted"]:
+            result["validation_holds"] = [
+                h
+                for h in result["validation_holds"]
+                if h != "classification:abstained_or_provisional"
+            ]
+        result["validation_holds"] += [
+            h
+            for h in canonical["holds"]
+            if h.startswith("topic_curation_") and h not in result["validation_holds"]
+        ]
+        return result
     if _editorial_row(row):
         return editorial_enrichment_snapshot(
             archive, question, row, key_record, editorial_base, key_snapshot
@@ -460,7 +536,14 @@ def enrichment_snapshot(
 
 
 def provenance_bundle(
-    archives, catalog=None, assemblies=None, key_bundles=None, editorial_bases=None
+    archives,
+    catalog=None,
+    assemblies=None,
+    key_bundles=None,
+    editorial_bases=None,
+    topic_curation_bases=None,
+    topic_taxonomy=None,
+    topic_additions=None,
 ):
     """Verify PDF bytes and derive stable rows from selected accepted archives.
 
@@ -483,6 +566,13 @@ def provenance_bundle(
             if identity in by_editorial_base and by_editorial_base[identity] != row:
                 raise ValueError("PROVENANCE_AMBIGUOUS_EDITORIAL_BASE")
             by_editorial_base[identity] = row
+    by_topic_base = {}
+    for assembly in topic_curation_bases or []:
+        for row in assembly["questions"]:
+            identity = (row["question_id"], row["question_sha256"])
+            if identity in by_topic_base and by_topic_base[identity] != row:
+                raise ValueError("PROVENANCE_AMBIGUOUS_TOPIC_CURATION_BASE")
+            by_topic_base[identity] = row
     sources, source_revisions, items, revisions, links = {}, {}, {}, {}, {}
     archive_hashes = set()
 
@@ -601,6 +691,9 @@ def provenance_bundle(
                     key_rows.get((exam_id, q["id"])),
                     by_editorial_base.get((flow.qid(q), fp)),
                     reconciled,
+                    topic_base=by_topic_base.get((flow.qid(q), fp)),
+                    topic_taxonomy=topic_taxonomy,
+                    topic_additions=topic_additions,
                 )
                 workflow = (
                     {
@@ -632,6 +725,15 @@ def provenance_bundle(
                         answer_blind=enrichment["answer_blind"],
                         editorial_accepted=enrichment["editorial_accepted"],
                         editorial_validation="source_key_and_base_reconstructed",
+                    )
+                if assembly and "topic_curation_proposal" in assembly:
+                    workflow.update(
+                        topic_curation_accepted=enrichment["topic_curation_accepted"],
+                        classification_origin=enrichment["classification_origin"],
+                        topic_curation_validation="source_catalog_and_base_reconstructed",
+                        topic_curation_original_holds=copy.deepcopy(
+                            assembly["topic_curation_original_holds"]
+                        ),
                     )
                 if enrichment and enrichment["validation_holds"]:
                     workflow["reported_status"] = workflow["status"]
@@ -869,6 +971,9 @@ def main():
     cli.add_argument("--archive", action="append", required=True)
     cli.add_argument("--assembly", action="append", default=[])
     cli.add_argument("--editorial-base", action="append", default=[])
+    cli.add_argument("--topic-curation-base", action="append", default=[])
+    cli.add_argument("--topic-taxonomy")
+    cli.add_argument("--topic-additions")
     cli.add_argument("--catalog")
     cli.add_argument("--key-bundles", action="append", default=[])
     cli.add_argument("--native-row-hash-sql", action="store_true")
@@ -880,6 +985,11 @@ def main():
         [flow.read(p) for p in args.assembly],
         [b for path in args.key_bundles for b in flow.read(path)],
         [flow.read(p) for p in args.editorial_base],
+        topic_curation_bases=[flow.read(p) for p in args.topic_curation_base],
+        topic_taxonomy=flow.read(args.topic_taxonomy) if args.topic_taxonomy else None,
+        topic_additions=(
+            flow.read(args.topic_additions) if args.topic_additions else None
+        ),
     )
     output = Path(args.output)
     output.mkdir(parents=True, exist_ok=True)
