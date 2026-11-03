@@ -70,6 +70,7 @@ class Ledger:
         self.db.execute("INSERT OR IGNORE INTO campaign(id,cap) VALUES(1,?)", (cap,))
         self.db.execute("COMMIT")
         if self.db.execute("SELECT cap FROM campaign").fetchone()[0] != cap:
+            self.db.close()
             raise PilotError("CAMPAIGN_CAP_IMMUTABLE")
 
     def reserve(self, attempt_id, request_hash, packet_hash, amount=HARD_RESERVATION):

@@ -709,3 +709,8 @@ Disponibilidade pública depende das lojas; [recibo](../../nofluxo-dos-estudos/s
 ## Transcrição de provas — revisão delimitada de 02/11/2026
 
 O piloto mantém segredo somente no coordenador, usa resposta/uso duráveis antes do parse e conserva reserva de entrega incerta. Identidade de agente é afirmação do coordenador, não atestação; os subagentes compartilharam filesystem com limites por instrução. Sandbox real, allowlist de paths e política de direitos para transcrição oficial continuam pendentes. Ver [desenho e limites](../../nofluxo-dos-estudos/TRANSCRICAO-PROVAS.md) e [recibos do piloto](../../nofluxo-dos-estudos/TRANSCRICAO-PILOTO-20261102.json). A data desta nota não renova a revisão integral do dossier.
+
+
+## Fluxo completo de transcrição — revisão delimitada de 02/11/2026
+
+Consumidor conferido para pacotes fonte-only, chaves runtime-only e separação autor/revisor. URLs externas de provedores são fixas, sem redirects/retries, sem ferramentas comandadas por documentos. O journal conserva entrega incerta e interrompe admissões; identidade de agentes diretos é declaração do host, não isolamento ou atestação criptográfica. Sem credenciais copiadas, dados privados novos ou provider calls nesta etapa. Ver [implementação, comandos e limites](../../nofluxo-dos-estudos/TRANSCRICAO-FLUXO-COMPLETO.md). A nota não renova a revisão integral do dossier.

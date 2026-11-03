@@ -738,3 +738,8 @@ Pós-voo da prévia CGU, 02/11/2026: publicação e rollout verificados após CI
 ## Transcrição de provas — revisão delimitada de 02/11/2026
 
 `scripts/studies/transcription_pilot.py` e seus testes implementam apenas um piloto local de extração/registro. Pacotes e resultados selados, cobertura A–E e regiões visuais são verificados; inventário completo, AST produtivo, reconciliação de gabarito e importação continuam propostos. Nenhum SQL ou dado publicado foi modificado. Ver [desenho e limites](../../nofluxo-dos-estudos/TRANSCRICAO-PROVAS.md) e [recibos do piloto](../../nofluxo-dos-estudos/TRANSCRICAO-PILOTO-20261102.json). A data desta nota não renova a revisão integral do dossier.
+
+
+## Fluxo completo de transcrição — revisão delimitada de 02/11/2026
+
+Dono conferido para os novos módulos `scripts/studies/transcription_*`: extração/reconciliação exata de gabaritos, top60/Jev com referências versionadas, etapas e exportação local. Oito gabaritos têm 567 respostas e 43 anulações; onze discursivas ficam fora da chave objetiva. Sem SQL, migration, ingestão produtiva ou alteração da transcrição original. Ver [implementação, comandos e limites](../../nofluxo-dos-estudos/TRANSCRICAO-FLUXO-COMPLETO.md). A nota não renova a revisão integral do dossier.

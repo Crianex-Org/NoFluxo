@@ -565,3 +565,8 @@ Pós-voo da prévia CGU, 02/11/2026: publicação e rollout verificados após CI
 ## Transcrição de provas — revisão delimitada de 02/11/2026
 
 A especificação de transcrição usa os contratos editoriais atuais como destino futuro. Nenhuma rota, capability ou validador produtivo foi alterado; `local_review` não se torna aprovação semântica. Orçamento agregado de pré-editorial + editorial e exportador oficial permanecem gates pendentes. Ver [desenho e limites](../../nofluxo-dos-estudos/TRANSCRICAO-PROVAS.md) e [recibos do piloto](../../nofluxo-dos-estudos/TRANSCRICAO-PILOTO-20261102.json). A data desta nota não renova a revisão integral do dossier.
+
+
+## Fluxo completo de transcrição — revisão delimitada de 02/11/2026
+
+Consumidor conferido quanto a alignments por revisão/objetivo e explicações derivadas. O exportador não produz um manifest produtivo nem chama o serviço editorial/MCP. Gabarito reconciliado, classificação, solução e revisão são gates locais separados; nenhuma rota, capability ou comportamento de runtime foi alterado. Ver [implementação, comandos e limites](../../nofluxo-dos-estudos/TRANSCRICAO-FLUXO-COMPLETO.md). A nota não renova a revisão integral do dossier.

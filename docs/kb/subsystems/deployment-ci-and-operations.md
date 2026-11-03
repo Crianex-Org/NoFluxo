@@ -727,3 +727,8 @@ Disponibilidade pública depende das lojas; [recibo](../../nofluxo-dos-estudos/s
 ## Transcrição de provas — revisão delimitada de 02/11/2026
 
 Piloto local de transcrição: 30 testes offline, Black e Flake8 nos dois arquivos novos; oito chamadas reais dentro do teto US$20. Sem deploy, migration ou publicação de conteúdo. O ledger SQLite é local; integração com limite mensal editorial, cancelamento/distribuição e operação hospedada não foram aceitos por este ensaio. Ver [desenho e limites](../../nofluxo-dos-estudos/TRANSCRICAO-PROVAS.md) e [recibos do piloto](../../nofluxo-dos-estudos/TRANSCRICAO-PILOTO-20261102.json). A data desta nota não renova a revisão integral do dossier.
+
+
+## Fluxo completo de transcrição — revisão delimitada de 02/11/2026
+
+Consumidor conferido para a distinção entre ferramenta local, testes e runtime publicado. A extensão gera arquivos revisáveis e mantém o orçamento cumulativo anterior; não modifica workflow/container, não faz push/deploy, não importa banco nem submete lojas. Verificações de KB têm falhas de inventário/links já existentes neste checkout, registradas separadamente. Ver [implementação, comandos e limites](../../nofluxo-dos-estudos/TRANSCRICAO-FLUXO-COMPLETO.md). A nota não renova a revisão integral do dossier.

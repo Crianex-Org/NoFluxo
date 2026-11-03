@@ -1,0 +1,366 @@
+#!/usr/bin/env python3
+"""Render a local, explicitly incomplete enrichment archive for human review."""
+from __future__ import annotations
+
+import argparse
+import csv
+import html
+import json
+from pathlib import Path
+import re
+import shutil
+
+import transcription_enrichment as flow
+
+
+def markdown(value):
+    """Small safe archival view; original Markdown and JSON remain downloadable."""
+    # A closing delimiter in $R$ or $C_p=5R$ is not a currency marker.
+    tokens = re.split(r"(?<!\\)(\$\$|\$)", value)
+    escaped_currency, mode = [], None
+    for token in tokens:
+        if token not in {"$", "$$"}:
+            escaped_currency.append(token)
+        elif (
+            token == "$"
+            and mode is None
+            and escaped_currency
+            and escaped_currency[-1].endswith(("R", "US"))
+        ):
+            escaped_currency.append(r"\$")
+        else:
+            escaped_currency.append(token)
+            mode = None if mode == token else token
+    value = "".join(escaped_currency)
+    parts = re.split(r"(</?(?:u|sub|sup)>)", value)
+    fragments, stack = [], []
+    for part in parts:
+        if re.fullmatch(r"<(?:u|sub|sup)>", part):
+            stack.append(part[1:-1])
+            fragments.append(part)
+        elif re.fullmatch(r"</(?:u|sub|sup)>", part):
+            tag = part[2:-1]
+            if tag in stack:
+                while stack:
+                    current = stack.pop()
+                    fragments.append("</" + current + ">")
+                    if current == tag:
+                        break
+        else:
+            fragments.append(html.escape(part))
+    fragments.extend("</" + tag + ">" for tag in reversed(stack))
+    escaped = "".join(fragments)
+    escaped = re.sub(r"\*\*([^*\n]+)\*\*", r"<strong>\1</strong>", escaped)
+    return escaped
+
+
+CSS = """body{font:17px/1.6 system-ui,sans-serif;background:#f5f5f8;color:#252531;margin:0}
+main{max-width:950px;margin:auto;padding:24px}header,article,section{background:white;padding:24px;margin:20px 0;border:1px solid #ddd;border-radius:8px}
+h1{font-size:29px}h2{font-size:22px}h3{font-size:18px}.text{white-space:pre-wrap;overflow-wrap:anywhere}a{color:#55339a}
+table{border-collapse:collapse;width:100%}td,th{padding:10px;text-align:left;border-bottom:1px solid #ddd}.notice{padding:12px;background:#fff3d3}
+img{max-width:100%;height:auto;max-height:650px;object-fit:contain}figure{text-align:center;margin:16px 0}.caption,.meta{font-size:13px;color:#666}
+.step{border-left:4px solid #9b76cc;padding:12px 18px;margin:18px 0}.concept{background:#f1eafb;padding:14px;margin-top:12px}
+.answer{background:#eaf4ee;padding:12px}.annulled{background:#fff3d3}mjx-container{max-width:100%;overflow-x:auto;overflow-y:hidden}
+@media(max-width:600px){main{padding:12px}header,article,section{padding:16px}}"""
+
+
+def head(title, script="mathjax/tex-svg-full.js"):
+    return (
+        "<!doctype html><html lang='pt-BR'><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>"
+        + html.escape(title)
+        + "</title><style>"
+        + CSS
+        + "</style><script>window.MathJax={tex:{inlineMath:[['$','$'],['\\\\(','\\\\)']],displayMath:[['$$','$$'],['\\\\[','\\\\]']],processEscapes:true},svg:{fontCache:'local'},options:{enableMenu:false}};</script><script defer src='"
+        + script
+        + "'></script><main>"
+    )
+
+
+def export(archive, assembly, output):
+    output = Path(output)
+    output.mkdir(parents=True, exist_ok=True)
+    library = Path(__file__).resolve().parents[2] / "nofluxo_estudos/assets/mathjax"
+    (output / "mathjax").mkdir(exist_ok=True)
+    for name in ("tex-svg-full.js", "LICENSE"):
+        shutil.copy2(library / name, output / "mathjax" / name)
+    (output / "enriched-archive.json").write_text(
+        json.dumps(assembly, ensure_ascii=False, indent=2) + "\n"
+    )
+    keys = output / "gabaritos"
+    keys.mkdir(exist_ok=True)
+    copied = set()
+    entries = []
+    csv_rows = []
+    for exam_id, exam in archive["exams"].items():
+        folder = output / exam_id
+        (folder / "figures").mkdir(parents=True, exist_ok=True)
+        shutil.copy2(exam["source"]["path"], folder / "prova-original.pdf")
+        items = [q for q in assembly["questions"] if q["transcript"]["exam"] == exam_id]
+        body = []
+        shared_done = set()
+        for item in items:
+            q = item["transcript"]
+            if item["question_sha256"] != flow.question_fingerprint(q, archive):
+                raise ValueError("STALE_EXPORT")
+            key = item["official_key"]
+            original_key = None
+            for candidate in key.get("candidates", []):
+                source = candidate["key_source"]
+                target = keys / (source["sha256"] + ".pdf")
+                if source["sha256"] not in copied:
+                    if flow.p.file_hash(source["path"]) != source["sha256"]:
+                        raise ValueError("KEY_SOURCE_CHANGED")
+                    shutil.copy2(source["path"], target)
+                    copied.add(source["sha256"])
+                original_key = "../gabaritos/" + target.name
+
+            def figures(owner):
+                fragments = []
+                for asset in owner.get("assets", []):
+                    if flow.p.file_hash(asset["path"]) != asset["sha256"]:
+                        raise ValueError("ASSET_CHANGED")
+                    destination = folder / "figures" / (asset["sha256"] + ".png")
+                    if not destination.exists():
+                        shutil.copy2(asset["path"], destination)
+                    fragments.append(
+                        "<figure><img src='figures/"
+                        + destination.name
+                        + "' alt='"
+                        + html.escape(
+                            asset.get("description", "Figura original"), quote=True
+                        )
+                        + "'><figcaption class='caption'>Original · página "
+                        + str(asset["page"])
+                        + "</figcaption></figure>"
+                    )
+                return "".join(fragments)
+
+            for pid in q["passage_ids"]:
+                if pid in shared_done:
+                    continue
+                shared_done.add(pid)
+                passage = archive["passages"][pid]
+                body.append(
+                    "<section><h3>Texto-base / figura compartilhada</h3><div class='text'>"
+                    + markdown(passage["body_markdown"])
+                    + "</div>"
+                    + figures(passage)
+                    + "</section>"
+                )
+                if passage.get("uncertainties"):
+                    body.append(
+                        "<div class='notice text'>Notas da fonte: "
+                        + markdown("\n".join(passage["uncertainties"]))
+                        + "</div>"
+                    )
+            label = ("Discursiva " if q["kind"] == "essay" else "Questão ") + str(
+                q["printed_number"]
+            )
+            answer = (
+                "Anulada"
+                if key["status"] == "annulled"
+                else (key["answer"] or key["status"])
+            )
+            if q["kind"] == "true_false" and key["status"] == "reconciled":
+                answer = "Certo (C)" if key["answer"] == "C" else "Errado (E)"
+            content = (
+                "<article id='"
+                + html.escape(q["id"], quote=True)
+                + "'><h2>"
+                + label
+                + "</h2><div class='text'>"
+                + markdown(q["stem_markdown"])
+                + "</div>"
+                + figures(q)
+            )
+            for option in q["options"]:
+                content += (
+                    "<p class='text'><b>"
+                    + option["label"]
+                    + ")</b> "
+                    + markdown(option["body_markdown"])
+                    + "</p>"
+                )
+            if q.get("uncertainties"):
+                content += (
+                    "<div class='notice text'>Notas da fonte: "
+                    + markdown("\n".join(q["uncertainties"]))
+                    + "</div>"
+                )
+            if key["status"] != "not_applicable":
+                content += (
+                    "<details class='answer "
+                    + ("annulled" if key["status"] == "annulled" else "")
+                    + "'><summary>Gabarito oficial / situação</summary><p>"
+                    + html.escape(answer)
+                    + " · "
+                    + key["status"]
+                    + "</p>"
+                )
+                if original_key:
+                    content += (
+                        "<a href='" + original_key + "'>Documento do gabarito</a>"
+                    )
+                content += "</details>"
+            if item["blind_solver"]:
+                result = item["blind_solver"]["output"]["result"]
+                content += "<h3>Resolução gerada · " + item["solution_status"] + "</h3>"
+                for n, step in enumerate(result["steps"], 1):
+                    content += (
+                        "<div class='step'><h3>Passo "
+                        + str(n)
+                        + " — "
+                        + html.escape(step["title"])
+                        + "</h3><div class='text'>"
+                        + markdown(step["body_markdown"])
+                        + "</div>"
+                    )
+                    for concept in step["concepts"]:
+                        content += (
+                            "<div class='concept'><b>"
+                            + html.escape(concept["title"])
+                            + "</b><div class='text'>"
+                            + markdown(concept["body_markdown"])
+                            + "</div></div>"
+                        )
+                    content += "</div>"
+                content += (
+                    "<p class='meta'>Conclusão do solver: "
+                    + html.escape(result["answer"])
+                    + ". Revisão independente da resolução: "
+                    + (
+                        item["solution_review"]["output"]["result"]["verdict"]
+                        if item["solution_review"]
+                        else "pendente"
+                    )
+                    + ".</p>"
+                )
+            else:
+                content += (
+                    "<p class='meta'>Resolução passo a passo ainda não gerada.</p>"
+                )
+            content += (
+                "<p class='meta'>Classificação: "
+                + (
+                    "registrada"
+                    if item["classification"]
+                    else "pendente de embeddings/Jev"
+                )
+                + ". Estado do fluxo: "
+                + item["status"]
+                + ".</p></article>"
+            )
+            body.append(content)
+            csv_rows.append(
+                {
+                    "exam": exam_id,
+                    "question_id": q["id"],
+                    "printed_number": q["printed_number"],
+                    "kind": q["kind"],
+                    "key_status": key["status"],
+                    "official_answer": key["answer"],
+                    "solution_status": item["solution_status"],
+                    "workflow_status": item["status"],
+                }
+            )
+        title = exam["title"]
+        for resource in exam.get("source_resources", []):
+            source = Path(resource["path"])
+            if flow.p.file_hash(source) != resource["source_render_sha256"]:
+                raise ValueError("SOURCE_RESOURCE_CHANGED")
+            target = folder / source.name
+            shutil.copy2(source, target)
+            body.append(
+                "<section><h2>"
+                + html.escape(resource["title"])
+                + "</h2><a href='"
+                + target.name
+                + "'><img src='"
+                + target.name
+                + "' alt='Página de apoio original'></a><p class='meta'>Toque para abrir a página em resolução completa.</p></section>"
+            )
+        heading = (
+            "<header><h1>"
+            + html.escape(title)
+            + "</h1><p>Arquivo local para revisão. Gabaritos oficiais separados de resoluções geradas; classificação e publicação têm gates próprios.</p><p class='notice'>A transcrição histórica pode conter anomalias do original. Anuladas não são respostas normalmente pontuáveis. Este arquivo não é uma publicação no aplicativo.</p><a href='prova-original.pdf'>Prova original</a> · <a href='../index.html'>Índice</a></header>"
+        )
+        if exam.get("source_contains_visible_answer_marks") is True:
+            heading += "<p class='notice'>O PDF original contém marcações visíveis de respostas. A fonte e a resolução não podem ser tratadas como cegas ao gabarito.</p>"
+        (folder / "revisao.html").write_text(
+            head(title, "../mathjax/tex-svg-full.js")
+            + heading
+            + "".join(body)
+            + "</main></html>"
+        )
+        entries.append(
+            {
+                "exam": exam_id,
+                "title": title,
+                "objective": sum(x["transcript"]["kind"] != "essay" for x in items),
+                "annulled": sum(
+                    x["official_key"]["status"] == "annulled" for x in items
+                ),
+            }
+        )
+    with (output / "gabaritos.csv").open("w", newline="") as file:
+        writer = csv.DictWriter(file, fieldnames=list(csv_rows[0]))
+        writer.writeheader()
+        writer.writerows(csv_rows)
+    table = "".join(
+        "<tr><td><a href='"
+        + row["exam"]
+        + "/revisao.html'>"
+        + html.escape(row["title"])
+        + "</a></td><td>"
+        + str(row["objective"])
+        + "</td><td>"
+        + str(row["annulled"])
+        + "</td></tr>"
+        for row in entries
+    )
+    counts = {
+        status: sum(
+            q["official_key"]["status"] == status for q in assembly["questions"]
+        )
+        for status in {q["official_key"]["status"] for q in assembly["questions"]}
+    }
+    reviewed = sum(q["solution_status"] == "reviewed" for q in assembly["questions"])
+    notice = (
+        str(counts.get("reconciled", 0))
+        + " respostas reconciliadas, "
+        + str(counts.get("annulled", 0))
+        + " anulações e "
+        + str(counts.get("not_applicable", 0))
+        + " discursivas sem gabarito objetivo."
+    )
+    (output / "index.html").write_text(
+        head("Provas de Perito — gabaritos e fluxo completo")
+        + "<header><h1>Provas de Perito — revisão do acervo</h1><p>"
+        + notice
+        + "</p><p>Resoluções revisadas: "
+        + str(reviewed)
+        + ". Itens prontos para revisão editorial: "
+        + str(assembly["summary"]["ready_for_editorial_review"])
+        + ". Os estados individuais registram classificação e resoluções ainda pendentes.</p><a href='gabaritos.csv'>CSV dos gabaritos</a> · <a href='enriched-archive.json'>JSON completo e estados</a></header><section><table><tr><th>Caderno</th><th>Objetivas</th><th>Anuladas</th></tr>"
+        + table
+        + "</table></section></main></html>"
+    )
+    return {
+        "output": str(output),
+        "exams": len(entries),
+        "questions": len(csv_rows),
+        "key_documents": len(copied),
+    }
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--archive", required=True)
+    parser.add_argument("--assembly", required=True)
+    parser.add_argument("--output", required=True)
+    args = parser.parse_args()
+    print(
+        json.dumps(
+            export(flow.read(args.archive), flow.read(args.assembly), args.output)
+        )
+    )

@@ -18,6 +18,11 @@ deploy, disponibilidade de provedores, migrations aplicadas ou aceitação do pr
 
 ## Nofluxo dos Estudos — plano e fundação local
 
+[Transcrição completa de provas — 02/11/2026](../nofluxo-dos-estudos/TRANSCRICAO-FLUXO-COMPLETO.md):
+extensão local com reconciliação de gabarito, Voyage/top60/Jev, resolução separada,
+revisão e exportação. Oito gabaritos reconciliados, uma resolução real revisada;
+classificação nativa e demais resoluções pendentes de execução, sem publicação.
+
 [Rascunho do app Flutter](../nofluxo-dos-estudos/PLANO.md): árvore didática,
 repetição espaçada, MathJax, MCP de autoria, admin web, observabilidade e RPG na fase 2.
 Escopo aceito em DEC-STUDY-001–011; Voyage4/512, Claude atéUS$50/mês; CGU Infraestrutura de TI primeiro, simulado objetivo agora, Cálculo/discursiva depois. Split/deficit20 não bloqueante com Telegram posterior; dominado≥80% nas últimas10 tentativas incluindo repetição. Status dos contratos N01–N15 em OPEN-STUDY-001.

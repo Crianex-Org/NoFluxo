@@ -766,3 +766,8 @@ Disponibilidade pública depende das lojas; [recibo](../../nofluxo-dos-estudos/s
 ## Transcrição de provas — revisão delimitada de 02/11/2026
 
 Nenhuma tela mudou no piloto de transcrição. A leitura de `nofluxo_estudos/lib/ui/reader.dart` identificou a barreira atual para imagens/SVG; fidelidade de arquivo não prova compatibilidade do aluno. Proposta exige hold `blocked_unsupported_media` até implementação/renderização verificada. Fórmulas de um caso do piloto foram inspecionadas com KaTeX, sem aceite geral do app. Ver [desenho e limites](../../nofluxo-dos-estudos/TRANSCRICAO-PROVAS.md) e [recibos do piloto](../../nofluxo-dos-estudos/TRANSCRICAO-PILOTO-20261102.json). A data desta nota não renova a revisão integral do dossier.
+
+
+## Fluxo completo de transcrição — revisão delimitada de 02/11/2026
+
+Consumidor conferido para o formato `---`/`:::concept` das resoluções. O parser Dart real reconheceu quatro passos e um conceito no exemplo PF2025Q75. Não houve mudança de tela, leitor, ACK ou cache; figuras do arquivo local não demonstram compatibilidade de mídia no app ou publicação de conteúdo. Ver [implementação, comandos e limites](../../nofluxo-dos-estudos/TRANSCRICAO-FLUXO-COMPLETO.md). A nota não renova a revisão integral do dossier.

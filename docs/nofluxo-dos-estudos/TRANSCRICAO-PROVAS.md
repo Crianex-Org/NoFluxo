@@ -1,5 +1,10 @@
 # Transcrição de provas: um contrato, dois executores
 
+Atualização local de 02/11/2026: [fluxo completo implementado e limites](TRANSCRICAO-FLUXO-COMPLETO.md)
+acrescenta gabarito, embeddings top60/Jev, solver separado e revisão das resoluções.
+O piloto e seus recibos históricos abaixo permanecem preservados. A extensão não
+autoriza importação, publicação nem execução paga de todo o corpus.
+
 Especificação e piloto local de 02/11/2026. Pedido: adaptar o fluxo do Avali para
 transcrever provas de Perito Criminal, inicialmente Física e Química, usando
 Claude API ou agentes diretos, com crítica independente. Teto desta rodada:

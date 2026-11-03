@@ -504,3 +504,8 @@ A correção mantém os documentos canônicos de conteúdo e seus hashes, reduzi
 ## Transcrição de provas — revisão delimitada de 02/11/2026
 
 Piloto separado da Darcy executou Claude API e recolheu resultados de agente direto no mesmo contrato. Oito chamadas custaram US$0,119656 pelo uso informado, sem conciliação de fatura; custo da plataforma dos agentes diretos é desconhecido. Crítica de fidelidade cega não é solver, classificadora de tópicos nem publicador. Ver [desenho e limites](../../nofluxo-dos-estudos/TRANSCRICAO-PROVAS.md) e [recibos do piloto](../../nofluxo-dos-estudos/TRANSCRICAO-PILOTO-20261102.json). A data desta nota não renova a revisão integral do dossier.
+
+
+## Fluxo completo de transcrição — revisão delimitada de 02/11/2026
+
+Consumidor conferido para Voyage Large/Lite 1024, cosseno top60 e grades nativos Jev1.14, conforme fonte atual do Avali-v2. Resposta bruta e uso são persistidos antes de interpretação, no journal cumulativo existente. Ensaios novos são offline/diretos; não houve nova chamada paga nem alteração da Darcy. Ver [implementação, comandos e limites](../../nofluxo-dos-estudos/TRANSCRICAO-FLUXO-COMPLETO.md). A nota não renova a revisão integral do dossier.
