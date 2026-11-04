@@ -208,7 +208,9 @@ void main() {
             // Unit titles sit on an opaque band painted over the arrow:
             // the row paints behind its child, never in the foreground.
             await tester.scrollUntilVisible(
-              find.byType(TrailUnitHeader),
+              find.byWidgetPredicate(
+                (w) => w is TrailUnitHeader && w.title == 'Unidade 1',
+              ),
               100,
               scrollable: find.byType(Scrollable).last,
             );
