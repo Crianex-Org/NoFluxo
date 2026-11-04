@@ -146,4 +146,4 @@ resultados de produção anteriores permanecem históricos, sem novo deploy.
 [Transcrição de provas por Claude API ou agentes diretos](../nofluxo-dos-estudos/TRANSCRICAO-PROVAS.md): desenho baseado no Avali v1/v2 e piloto local com crítica cega, 30 testes e oito chamadas (US$0,119656). Fonte fiel, gabarito, mídia, árvore e publicação têm gates separados; sem ingestão produtiva. [Recibos](../nofluxo-dos-estudos/TRANSCRICAO-PILOTO-20261102.json).
 
 
-[Concursos e estatísticas](../nofluxo-dos-estudos/CONCURSOS-ESTATISTICAS.md): DEC-STUDY-030, origem versionada, No app/Nas provas, filtro por prova, ordenação e gaveta unidade/questão. Nome corrigido no banco; API/schema/UI novos verificados localmente e rollout pendente.
+[Concursos e estatísticas](../nofluxo-dos-estudos/CONCURSOS-ESTATISTICAS.md): DEC-STUDY-030, origem versionada, No app/Nas provas, filtro por prova, ordenação e gaveta unidade/questão. API/schema/backfill verificados em produção; 1.0.5/build26 enviado às lojas, revisão e merge com estados separados.

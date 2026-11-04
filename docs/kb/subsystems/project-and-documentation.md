@@ -584,3 +584,12 @@ DEC-STUDY-030 registra nomes curtos No app/Nas provas, estatísticas de uso agre
 
 
 Complemento de gráficos (04/11/2026): O complemento de gráficos para DEC-STUDY-030 documenta anel, ranking, comparação por prova, mapa de calor e dispersão, com amostras mínimas e denominadores explícitos. Não introduz previsão de cobrança nem medição individual. [Contrato](../../nofluxo-dos-estudos/CONCURSOS-ESTATISTICAS.md).
+
+
+Pós-voo Estudos 1.0.5 (04/11/2026): deploy-local específico `studies-api`,
+0035 e backfill 3 provas/182 questões/253 vínculos verificados; catálogo CGU
+restaurado, conteúdo/heads/nós preservados e smoke autenticado limpo. Apple
+substituiu a revisão 1.0.4 por 1.0.5/build26 (`WAITING_FOR_REVIEW`, liberação
+após aprovação); Google aceitou a submissão produtiva build26. Fonte, API/SQL,
+loja pública e merge são evidências distintas; esta nota não renova outras áreas.
+[Recibo e limites](../../nofluxo-dos-estudos/CONCURSOS-ESTATISTICAS.md#pós-voo-produtivo--04112026).

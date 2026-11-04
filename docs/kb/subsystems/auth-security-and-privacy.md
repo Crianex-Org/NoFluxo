@@ -737,3 +737,12 @@ A estatística de uso entre contas cruza RLS somente na SECURITY DEFINER topic_u
 
 
 Complemento de gráficos (04/11/2026): Os gráficos continuam suprimindo amostras insuficientes; dispersão exige pelo menos dois tópicos com os dois conjuntos válidos. Identidades e respostas individuais continuam ausentes. A mudança é de apresentação, sem privilégios ou endpoints novos. [Contrato](../../nofluxo-dos-estudos/CONCURSOS-ESTATISTICAS.md).
+
+
+Pós-voo Estudos 1.0.5 (04/11/2026): deploy-local específico `studies-api`,
+0035 e backfill 3 provas/182 questões/253 vínculos verificados; catálogo CGU
+restaurado, conteúdo/heads/nós preservados e smoke autenticado limpo. Apple
+substituiu a revisão 1.0.4 por 1.0.5/build26 (`WAITING_FOR_REVIEW`, liberação
+após aprovação); Google aceitou a submissão produtiva build26. Fonte, API/SQL,
+loja pública e merge são evidências distintas; esta nota não renova outras áreas.
+[Recibo e limites](../../nofluxo-dos-estudos/CONCURSOS-ESTATISTICAS.md#pós-voo-produtivo--04112026).

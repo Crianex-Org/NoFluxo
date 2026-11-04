@@ -1,8 +1,10 @@
 # Concursos: catálogo e estatísticas por tópico
 
-DEC-STUDY-030, pedido de 04/11/2026. Implementação local; publicação do novo
-backend/schema e distribuição do novo app ainda pendentes. A correção isolada do
-nome de Perito foi aplicada e conferida no banco produtivo.
+DEC-STUDY-030, pedido de 04/11/2026. API/schema e origem histórica publicados e
+verificados em produção. App 1.0.5/build26 enviado às duas lojas; Apple aguarda
+revisão e Google aceitou a submissão produtiva. Disponibilidade pública nas lojas
+e integração Git são verificações separadas. Os checkpoints abaixo preservam a
+história anterior; o pós-voo ao final é o estado mais recente.
 
 ## Catálogo
 
@@ -140,3 +142,34 @@ supressão de dados, seleção e ausência de overflow a 320pt/200% em ambos os 
 Capturas e jornadas nativas usam amostras sintéticas em
 `output/concurso-graphs-20261104/`. São provas locais de renderização/interação,
 sem publicação nem renovação dos resultados de produção acima.
+
+
+## Pós-voo produtivo — 04/11/2026
+
+Após o mantenedor indicar o script local e autorizar a substituição da revisão
+Apple, `scripts/deploy/deploy_local.py studies-api` publicou a imagem
+`sha256:3b6718afbda1c0bf76872b08c40f92b07ee68d079f81ffe55d96c507d7e04a14`.
+O health público e a réplica pronta confirmaram a fonte `e553060f9`, com
+`study`, `telemetry`, `comments` e `maintainer_preview`. Não houve SCP nem
+transferência de fonte bruta ao host da tentativa anteriormente recusada. O
+contexto de build foi limitado aos arquivos necessários e a configuração
+produtiva de runtime foi preservada; dotenv transitório removido após o uso.
+
+Depois da API, o bundle guardado aplicou 0035 e o backfill da release exata
+registrou **3 provas, 182 questões e 253 mapeamentos**. Hashes de todas as
+7.583 revisões de conteúdo, 550 nós e três heads permaneceram iguais. O smoke
+HTTP autenticado conferiu catálogo Perito/CGU/Cálculo, leitura de questões e
+teoria, gaveta por unidade/item, base relacionada/parcial e amostra pequena
+suprimida. A conta sintética foi excluída e a exclusão foi conferida.
+
+Binários assinados 1.0.5/build26 têm fonte móvel limpa `e553060f9`; 393 testes
+Flutter passaram (quatro skips), analyzer limpo, além dos testes backend, guards
+e jornadas nativas anteriores. Apple: cancelada a revisão 1.0.4, versão editável
+substituída por 1.0.5, build26 válido, nova submissão `WAITING_FOR_REVIEW` e
+`AFTER_APPROVAL`. Google: build26 no track production e commit aceito com
+submissão à revisão; o track não comprova aprovação/disponibilidade pública.
+
+[Recibo sem credenciais](store/release-receipt-20261104-1.0.5.json). PR402 continua
+aguardando CI do head final: incidente público do GitHub deixou o ref Git
+atualizado e o head da PR antigo. Não houve merge com checks antigos ou falhos.
+Nenhum novo gasto com provedores de IA nesta operação.

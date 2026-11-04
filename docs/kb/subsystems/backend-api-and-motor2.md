@@ -593,3 +593,12 @@ LearnerService.topicStatistics resolve unidade ou item adotado para tópicos da 
 
 
 Complemento de gráficos (04/11/2026): Os gráficos Flutter consomem exclusivamente topicStatistics já implementado. Trocar gráfico, tocar em barra/célula e selecionar um ponto não faz novas chamadas de backend. Nenhuma série temporal ou campo inexistente é inferido. [Contrato](../../nofluxo-dos-estudos/CONCURSOS-ESTATISTICAS.md).
+
+
+Pós-voo Estudos 1.0.5 (04/11/2026): deploy-local específico `studies-api`,
+0035 e backfill 3 provas/182 questões/253 vínculos verificados; catálogo CGU
+restaurado, conteúdo/heads/nós preservados e smoke autenticado limpo. Apple
+substituiu a revisão 1.0.4 por 1.0.5/build26 (`WAITING_FOR_REVIEW`, liberação
+após aprovação); Google aceitou a submissão produtiva build26. Fonte, API/SQL,
+loja pública e merge são evidências distintas; esta nota não renova outras áreas.
+[Recibo e limites](../../nofluxo-dos-estudos/CONCURSOS-ESTATISTICAS.md#pós-voo-produtivo--04112026).
