@@ -48,6 +48,7 @@ vi.mock('$lib/services/reautenticar', async (orig) => {
 
 import { authStore } from '$lib/stores/auth';
 import Pagina from '../../../routes/excluir-conta/+page.svelte';
+import ExcluirContaFluxo from './ExcluirContaFluxo.svelte';
 
 function sessao(id = ESPERADO, providers = ['email']) {
 	return {
@@ -255,8 +256,9 @@ describe('/excluir-conta — pedido salvo na aba (regressões da revisão)', () 
 		sessionStorage.setItem('excluir_conta.pedido_id', PEDIDO_A);
 		sessionStorage.setItem('excluir_conta.user_id_esperado', ESPERADO);
 		mocks.consultarStatus.mockResolvedValue({ tipo: 'status', status: 'concluida' });
-		render(Pagina);
+		render(ExcluirContaFluxo);
 		await screen.findByText('Sua conta foi excluída');
+		expect(screen.getByText(/desinstale o app Project Agave/)).toBeTruthy();
 		expect(screen.getByText(PEDIDO_A)).toBeTruthy();
 		expect(sessionStorage.getItem('excluir_conta.pedido_id')).toBeNull();
 		expect(sessionStorage.getItem('excluir_conta.user_id_esperado')).toBeNull();
