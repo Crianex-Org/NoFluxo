@@ -68,7 +68,7 @@
 				<p class="text-foreground/80 leading-relaxed">
 					Você pode excluir sua conta a qualquer momento em
 					<a href="/excluir-conta">/excluir-conta</a>: entre com a conta, confirme sua identidade e
-					confirme a exclusão. Ela vale para o site e para o app NoFluxo dos Estudos, que usam a
+					confirme a exclusão. Ela vale para o site e para o app Project Agave, que usam a
 					mesma conta. Os dados da conta, do histórico e do fluxograma, das conversas com a Darcy, dos
 					chamados de suporte, do estudo e dos comentários são apagados na hora; dados gravados por um
 					aparelho ainda conectado no momento da exclusão são apagados em até cerca de 1 h 10 min.
@@ -89,7 +89,7 @@
 					</li>
 					<li>Cópias de segurança (backups) diárias do banco, mantidas pelo provedor (Supabase) por até 7 dias; dados apagados podem permanecer nelas até esse prazo.</li>
 					<li>
-						Respostas de outras pessoas a comentários seus no app NoFluxo dos Estudos: continuam
+						Respostas de outras pessoas a comentários seus no app Project Agave: continuam
 						visíveis, sem o comentário original.
 					</li>
 					<li>
@@ -122,7 +122,7 @@
 						requisição por até 30 dias; não é usado para treinar modelos, salvo acordo expresso;
 						registros técnicos ficam por 18 meses; os dados de clientes da API ficam no Brasil
 						(<a href="https://www.maritaca.ai/en/privacy" rel="noopener noreferrer">política da Maritaca</a>).
-						A exclusão da conta não alcança esse tratamento nos provedores. O app NoFluxo dos Estudos
+						A exclusão da conta não alcança esse tratamento nos provedores. O app Project Agave
 						não envia dados a serviços de IA.
 					</li>
 					<li>

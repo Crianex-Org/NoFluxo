@@ -796,3 +796,16 @@ substituiu a revisão 1.0.4 por 1.0.5/build26 (`WAITING_FOR_REVIEW`, liberação
 após aprovação); Google aceitou a submissão produtiva build26. Fonte, API/SQL,
 loja pública e merge são evidências distintas; esta nota não renova outras áreas.
 [Recibo e limites](../../nofluxo-dos-estudos/CONCURSOS-ESTATISTICAS.md#pós-voo-produtivo--04112026).
+
+
+## Project Agave — alteração pontual de identidade (04/11/2026)
+
+DEC-STUDY-031 renomeia somente o app de estudos e suas referências visíveis,
+preservando design tokens, fontes, ícone, navegação e identidade de instalação.
+Nome em Android/iOS, wordmark, consentimento, suporte/regras/privacidade e
+materiais das lojas foram alinhados na fonte. IDs OAuth, banco local, chaves de
+autenticação e a conta compartilhada não mudam. A seleção de IPA valida um único
+artefato independentemente do nome do arquivo, mantendo os guards existentes.
+[Escopo, testes e limites](../../nofluxo-dos-estudos/PROJECT-AGAVE.md). Versão
+1.0.6/build27 preparada localmente; nenhuma nova submissão/implantação nesta fatia.
+Esta revisão não renova o restante do dossier.

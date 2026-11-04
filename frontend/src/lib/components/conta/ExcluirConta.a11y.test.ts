@@ -90,10 +90,10 @@ beforeEach(() => {
 });
 
 describe('/excluir-conta — topo fixo', () => {
-	it('h1 com NoFluxo dos Estudos, sem Crianex no título; 3 passos; vale para site e app', async () => {
+	it('h1 com Project Agave, sem Crianex no título; 3 passos; vale para site e app', async () => {
 		render(Pagina);
 		const h1 = screen.getByRole('heading', { level: 1 });
-		expect(h1.textContent).toBe('Excluir sua conta — NoFluxo e NoFluxo dos Estudos');
+		expect(h1.textContent).toBe('Excluir sua conta — NoFluxo e Project Agave');
 		expect(h1.textContent).not.toMatch(/crianex/i);
 		expect(screen.getByText('Entre com a sua conta nesta página.')).toBeTruthy();
 		expect(screen.getByText('Confirme sua identidade.')).toBeTruthy();

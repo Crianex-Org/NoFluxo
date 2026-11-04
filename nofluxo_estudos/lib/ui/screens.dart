@@ -99,14 +99,14 @@ class _LoginScreenState extends State<LoginScreen> {
                     children: [
                       Align(
                         alignment: Alignment.centerLeft,
-                        child: NoFluxoWordmark(
+                        child: ProjectAgaveWordmark(
                           key: const Key('login-wordmark'),
                           color: p.onBrand,
                         ),
                       ),
                       const SizedBox(height: 12),
                       Text(
-                        'dos Estudos',
+                        'Estudos',
                         style: t.headlineMedium?.copyWith(
                           color: p.onBrand,
                           fontWeight: FontWeight.w800,
@@ -240,7 +240,7 @@ class _LoginScreenState extends State<LoginScreen> {
                               ScaffoldMessenger.of(context).showSnackBar(
                                 const SnackBar(
                                   content: Text(
-                                    'Abra no-fluxo.crianex.com/password-recovery no navegador.',
+                                    'Abra a página de recuperação de senha no navegador.',
                                   ),
                                 ),
                               );
@@ -254,7 +254,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       TextSpan(
                         children: [
                           TextSpan(
-                            text: 'NoFluxo',
+                            text: 'Project Agave',
                             style: TextStyle(
                               color: p.brandInk,
                               fontWeight: FontWeight.w800,

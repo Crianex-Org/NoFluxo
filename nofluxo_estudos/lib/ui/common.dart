@@ -732,10 +732,10 @@ class StudyFadeSwitch extends StatelessWidget {
   );
 }
 
-/// NoFluxo wordmark using the website font, without a university qualifier.
+/// Project Agave wordmark using the existing Permanent Marker brand style.
 /// It is a brand graphic; body text still follows the user's text scale.
-class NoFluxoWordmark extends StatelessWidget {
-  const NoFluxoWordmark({super.key, this.size = 36, this.color});
+class ProjectAgaveWordmark extends StatelessWidget {
+  const ProjectAgaveWordmark({super.key, this.size = 36, this.color});
   final double size;
 
   /// Defaults to onSurface; heroes pass the on-brand color.
@@ -743,14 +743,14 @@ class NoFluxoWordmark extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Semantics(
-    label: 'NoFluxo',
+    label: 'Project Agave',
     image: true,
     child: ExcludeSemantics(
       child: FittedBox(
         fit: BoxFit.scaleDown,
         alignment: Alignment.centerLeft,
         child: Text(
-          'NOFLX',
+          'PROJECT AGAVE',
           textScaler: TextScaler.noScaling,
           style: TextStyle(
             fontFamily: 'PermanentMarker',

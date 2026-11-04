@@ -1,6 +1,7 @@
 <!-- frontend/src/lib/components/layout/Navbar.svelte -->
 <script lang="ts">
 	import { page } from '$app/stores';
+	import { STUDY_APP_NAME, isStudyPublicPage } from '$lib/estudos/brand';
 	import { goto } from '$app/navigation';
 	import { createSupabaseBrowserClient } from '$lib/supabase/client';
 	import { authStore } from '$lib/stores/auth';
@@ -31,6 +32,7 @@
 	const hasHistorico = $derived(!!user?.dadosFluxograma);
 	const isAdmin = $derived(!!user?.isAdmin);
 	const pathname = $derived($page.url.pathname);
+	const studyBrand = $derived(isStudyPublicPage(pathname));
 	const entries = $derived(buildNavEntries({ isAnonymous, hasHistorico, isAdmin }));
 
 	async function handleLogout() {
@@ -59,6 +61,7 @@
 	class:nf-glass-header={variant === 'bar'}
 	class:nf-glass-header-floating={variant === 'floating'}
 	class:navbar-floating-pill={variant === 'floating'}
+	class:agave-header={studyBrand}
 	class:sticky={variant === 'bar'}
 	class:top-0={variant === 'bar'}
 >
@@ -66,12 +69,17 @@
 		class="nf-nav-root mx-auto flex min-h-[2.5rem] w-full max-w-full items-center gap-3 px-[max(0.75rem,env(safe-area-inset-left))] py-1 pt-[max(0.25rem,env(safe-area-inset-top))] pr-[max(0.75rem,env(safe-area-inset-right))] md:min-h-0 md:gap-5 md:px-8 md:py-3 md:pt-3"
 	>
 		<a
-			href="/"
+			href={studyBrand ? '/estudos/suporte' : '/'}
 			class="nf-wordmark min-w-0 shrink-0"
 			class:nf-wordmark--floating={variant === 'floating'}
-			aria-label="NoFluxo UNB — início"
+			class:agave-brand-link={studyBrand}
+			aria-label={studyBrand ? `${STUDY_APP_NAME} — suporte` : 'NoFluxo UNB — início'}
 		>
-			<span class="nf-wordmark-noflx">NOFLX</span><span class="nf-wordmark-unb">UNB</span>
+			{#if studyBrand}
+				<span class="nf-wordmark-noflx agave-wordmark">PROJECT AGAVE</span>
+			{:else}
+				<span class="nf-wordmark-noflx">NOFLX</span><span class="nf-wordmark-unb">UNB</span>
+			{/if}
 		</a>
 
 		{#if variant === 'floating'}
@@ -103,6 +111,7 @@
 
 			<div
 				class="flex min-w-0 flex-1 items-center justify-end gap-2 lg:flex-initial lg:justify-end lg:gap-1"
+				class:agave-mobile-actions={studyBrand}
 			>
 				<div class="hidden items-center gap-1.5 lg:flex">
 					<A11yMenu />
@@ -202,6 +211,57 @@
 />
 
 <style>
+	/* The wordmark is a brand graphic, like the native FittedBox: retain its
+    physical size when reading text is enlarged so every letter stays visible. */
+	.agave-wordmark,
+	:global(.nf-wordmark--floating) .agave-wordmark {
+		font-size: 21.12px;
+	}
+	@media (min-width: 768px) {
+		.agave-wordmark,
+		:global(.nf-wordmark--floating) .agave-wordmark {
+			font-size: 24.32px;
+		}
+	}
+
+	@media (max-width: 767px) {
+		.agave-header .nf-nav-root {
+			padding-left: 12px;
+			padding-right: 12px;
+			gap: 12px;
+		}
+		.agave-brand-link {
+			flex-shrink: 1;
+		}
+		.agave-mobile-actions {
+			flex: 0 0 auto;
+			gap: 8px;
+		}
+		.agave-wordmark {
+			white-space: normal;
+			line-height: 1.1;
+		}
+		.agave-header :global(button[aria-label^='Acessibilidade']),
+		.agave-header button[aria-label='Abrir menu'],
+		.agave-header button[aria-label='Fechar menu'] {
+			width: 40px;
+			min-width: 40px;
+			height: 40px;
+			padding: 6px;
+		}
+		.agave-header :global(button[aria-label^='Acessibilidade'] svg),
+		.agave-header button[aria-label='Abrir menu'] :global(svg),
+		.agave-header button[aria-label='Fechar menu'] :global(svg) {
+			width: 24px;
+			height: 24px;
+		}
+	}
+	@media (max-width: 380px) {
+		.agave-header .agave-wordmark {
+			font-size: 18px;
+		}
+	}
+
 	/* Floating home navbar — pílula com vidro, borda e glow */
 	header.navbar-floating-pill {
 		background: hsl(var(--background) / 0.75);

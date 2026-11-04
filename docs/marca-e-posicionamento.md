@@ -124,3 +124,14 @@ Consulte também o alinhamento operacional (documento local, fora do Git)
 e o Plano de Monitoramento (documento local, fora do Git).
 Na próxima mudança de marca, campus, contrato ou jornada, reveja essas entradas
 e os dossiers consumidores. Guardião da marca continua a definir pelo mantenedor.
+
+
+## Project Agave — app de estudos (04/11/2026)
+
+Por pedido explícito do mantenedor (DEC-STUDY-031), o app antes apresentado como
+NoFluxo dos Estudos passa a **Project Agave**. A identidade visual existente é
+preservada. NoFluxo continua sendo o produto de planejamento acadêmico; a conta
+compartilhada e o endosso by Crianex não são mudados pela troca de nome. Nomes
+técnicos de pacote, URLs e registros históricos não são reescritos como marca.
+Ver [escopo e evidências locais](nofluxo-dos-estudos/PROJECT-AGAVE.md); publicação
+e atualização de provedores precisam de observação externa própria.

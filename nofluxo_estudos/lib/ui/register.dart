@@ -102,7 +102,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   ),
                   const SizedBox(height: 12),
                   const Text(
-                    'Crie sua conta e comece a estudar. Se já usa o NoFluxo, entre com o mesmo email ou com a mesma conta Google.',
+                    'Crie sua conta e comece a estudar. Se já tem cadastro, entre com o mesmo email ou com a mesma conta Google.',
                   ),
                   const SizedBox(height: 24),
                   SocialSignIn(auth: widget.auth, disabled: busy),
@@ -195,7 +195,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             controlAffinity: ListTileControlAffinity.leading,
                             contentPadding: EdgeInsets.zero,
                             title: const Text(
-                              'Li e aceito os Termos de Uso e as Políticas de Privacidade do NoFluxo e do app.',
+                              'Li e aceito os Termos de Uso e as Políticas de Privacidade da conta compartilhada e do Project Agave.',
                             ),
                           ),
                           Wrap(

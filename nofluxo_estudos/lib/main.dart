@@ -137,7 +137,7 @@ Future<void> main() async {
             child: Padding(
               padding: EdgeInsets.all(24),
               child: Text(
-                'Configure o ambiente local para abrir o Nofluxo dos Estudos.',
+                'Configure o ambiente local para abrir o Project Agave.',
               ),
             ),
           ),
@@ -387,7 +387,7 @@ class _StudyAppState extends State<StudyApp> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) => MaterialApp.router(
-    title: 'Nofluxo dos Estudos',
+    title: 'Project Agave',
     builder: (context, child) => StudyRecovery(
       notifier: widget.controller.resumeSignal,
       child: StudyTelemetry(controller: widget.controller, child: child!),

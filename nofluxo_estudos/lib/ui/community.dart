@@ -236,7 +236,7 @@ const _rulesBullets = [
   'Você pode denunciar comentários e bloquear autores. A moderação analisa denúncias em até 24 horas.',
 ];
 const _rulesIntro =
-    'Para ver e escrever comentários, você concorda com as Regras da comunidade do NoFluxo dos Estudos:';
+    'Para ver e escrever comentários, você concorda com as Regras da comunidade do Project Agave:';
 
 Future<void> _openRules(BuildContext context) async {
   final messenger = ScaffoldMessenger.maybeOf(context);
