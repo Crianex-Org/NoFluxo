@@ -60,6 +60,7 @@ FINGERPRINT_FROM = "202610120027"  # adopted prefixes ending here or later compa
 # SQL expression over objects that migration creates; an adopted prefix must pass the probe of every version it contains.
 # pg_roles is cluster-global, so no probe relies on the study_learner role alone.
 ADOPT_PROBES = {
+    "202610120034": "to_regclass('study.theory_reviews') IS NOT NULL AND to_regprocedure('study.record_theory_validation(uuid)') IS NOT NULL",
     "202610120033": "to_regclass('study.transcription_reviews') IS NOT NULL AND to_regprocedure('study.record_transcription_validation(uuid)') IS NOT NULL",
     "202610120032": (
         "to_regclass('study.maintainer_previews') IS NOT NULL "

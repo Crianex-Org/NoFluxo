@@ -18,6 +18,14 @@ deploy, disponibilidade de provedores, migrations aplicadas ou aceitação do pr
 
 ## Nofluxo dos Estudos — plano e fundação local
 
+[Autoria de aulas em português](../../scripts/studies/theory_lessons.py) e
+[publicação guardada](../../scripts/studies/prepare_theory_publication.py): uma
+aula original por tópico, dois ou mais exemplos, referências/edições e revisão
+Claude separada, com cap compartilhado de US$20. Migration0034 guarda evidência
+privada de revisão; o leitor e os downloads existentes entregam a teoria junto
+às questões alinhadas, sem alterar suas revisões. Autoria, ensaio, publicação e
+observação nativa são evidências distintas, registradas nos recibos da campanha.
+
 [Transcrição completa de provas — 02/11/2026](../nofluxo-dos-estudos/TRANSCRICAO-FLUXO-COMPLETO.md):
 extensão local com reconciliação de gabarito, Voyage/top60/Jev, resolução separada,
 revisão e exportação. Inclui os ensaios nativos de fluxo completo e comparação de

@@ -34,6 +34,14 @@ last_verified: 2026-10-08
 
 # Deploy, CI e operações
 
+Revisão pontual em 04/11/2026: a cadeia gerada de Estudos inclui a migration0034
+de revisões de teoria. O fluxo de publicação de aulas faz preflight do projeto,
+head, sequência, árvore e inventário; ensaia em scratch; aplica a cadeia por
+bundle com ledger; e publica um novo release preservando as questões. Dados de
+conteúdo usam a API/leitor existentes, sem exigir build de loja ou deploy do
+backend. Código/bundle no disco não é prova de aplicação: pós-voo SQL, leitura
+autenticada e renderização nativa têm recibos distintos na campanha.
+
 Esta página descreve configuração e código revisados no checkout. Não houve
 consulta ao cluster, GitHub Actions, registry, banco ou endpoints públicos, nem
 execução de deploy. As URLs, réplicas e infraestrutura abaixo são os alvos

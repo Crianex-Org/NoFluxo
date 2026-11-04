@@ -33,6 +33,14 @@ related:
 
 ## Scope and evidence level
 
+Scoped Studies review on 2026-11-04: theory publication replays real Claude API
+reviews in `study.theory_reviews`, with topic/payload/request/response bindings.
+The table and receipt writer deny learner, anon, authenticated and service-role
+access; an offline postgres operator publishes the exact sealed package. The
+native-authoring journal reserves all concurrent calls against one explicit cap,
+records usage before accepting content, and retains uncertain-delivery funds.
+No local receipt or public write endpoint is introduced by this flow.
+
 This document describes controls and data movement visible in the local source on
 2026-10-07. `source-reviewed` means the cited implementations and relevant tests
 were inspected; it does not assert that SQL migrations are applied, deployment

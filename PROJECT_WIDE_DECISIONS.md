@@ -774,3 +774,35 @@ A correção do leitor para figuras exige atualização do app; submissão, apro
 e disponibilidade nas lojas são estados separados. Não há novo orçamento de API,
 merge ou alteração dos percursos existentes nesta autorização. Implementação e
 recibos em [fluxo de transcrição](docs/nofluxo-dos-estudos/TRANSCRICAO-FLUXO-COMPLETO.md).
+
+### DEC-STUDY-029 — Aulas originais em português para os 60 tópicos de perícia
+
+Decision status: effective
+Implementation status: verified-production
+Evidence class: owner-confirmed
+Accepted by: pedido explícito de 60 aulas em português, lacunas de fontes, vínculo no app e Claude até US$20
+Accepted at: 2026-11-03
+Supersedes: none
+Amends: none
+
+Criar uma aula original em português para cada um dos 60 tópicos do percurso de
+provas anteriores de Física/Química, completar as lacunas de referências e
+disponibilizar teoria junto às questões alinhadas. Claude é o provedor autorizado
+para autoria, revisão e correções, com máximo de US$20 adicional nesta campanha.
+Isso não autoriza gasto adicional com outros provedores nem exige esgotar o teto.
+
+Reutilizar a mesma teoria nas colocações do tópico em provas diferentes. Preservar
+os 182 itens/revisões de questão e sua proveniência; fontes, exemplos didáticos e
+recortes normativos da teoria devem ficar identificados. A data/regra de prova
+antiga não se confunde com edição normativa posterior. Não copiar ou ingerir
+automaticamente textos de livros com restrições; produzir explicações e exemplos
+originais sobre os conceitos. A publicação usa o leitor existente, sem implicar
+nova versão de loja, merge ou autorização genérica para push. Implementação:
+`scripts/studies/theory_lessons.py`, `prepare_theory_publication.py` e migration0034;
+autoria, validação local, banco publicado e leitura no app exigem provas distintas.
+
+Publicação verificada em 04/11/2026UTC: 60 aulas/130 exemplos, 85 colocações de
+teoria, 182 questões preservadas, release `13966598-7536-5b93-adf4-8cb2a70450db`.
+Uso Claude total US$13,90848 (189 respostas nativas, incluindo correções e
+respostas inválidas; nenhum saldo de entrega desconhecida). Recibo sanitizado em
+`supabase/study-content/perito-theory-20261104/release-receipt.json`.

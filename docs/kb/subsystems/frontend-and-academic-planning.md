@@ -29,6 +29,14 @@ last_verified: 2026-10-08
 
 # Frontend e planejamento acadêmico
 
+Revisão pontual de Estudos em 04/11/2026: as aulas originais de Perícia usam o
+leitor e a navegação existentes (`theoryName`, tela de tópico, `TheoryReader`).
+`integration_test/perito_theory_reader_test.dart` recebe conteúdo por define de
+teste e verifica MathJax, overflow e acesso ao rodapé/fontes, sem credenciais nem
+escritas remotas. Acrescentar adoções de teoria não altera revisões ou gabaritos
+das questões. A presença do teste não comprova publicação ou execução nativa;
+os recibos da campanha registram esses resultados separadamente.
+
 ## Purpose
 
 O frontend atual em `frontend/` implementa o produto web NoFluxo: catálogo de

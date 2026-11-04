@@ -29,6 +29,14 @@ last_verified: 2026-10-08
 
 # Backend API, Motor 2 e portas de entrada do Darcy
 
+Scoped Studies theory review (2026-11-04): the existing learner topic-download
+contract exposes adopted theory `summary`/`body_markdown` through `teaches`
+alignments alongside questions assessed by the same immutable topic. The theory
+publication flow adds content and a new curriculum release without changing
+this API contract or question payloads. Private Claude review/provenance records
+remain outside the learner response. Source and deployment verification remain
+separate from content publication receipts.
+
 Esta página descreve o código do checkout revisado em 07/10/2026. `source-reviewed` significa leitura de implementação e inventário dos testes; não significa execução dos testes, confirmação das migrations no banco, observação do serviço publicado ou aceitação do comportamento da IA. Nenhum endpoint externo, banco de produção ou provedor pago foi chamado nesta revisão. O estado de deployment e a configuração efetiva de ambiente são **UNKNOWN**.
 
 ## Papel e inicialização

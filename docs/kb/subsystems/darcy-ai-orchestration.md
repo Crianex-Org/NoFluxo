@@ -26,6 +26,14 @@ last_verified: 2026-10-08
 
 # Darcy AI — serviço Python, busca semântica e integração de agentes
 
+Revisão pontual de Estudos em04/11/2026: `theory_lessons.py` usa Claude API para
+autoria e revisão em chamadas separadas, com exemplos recalculados, requisitos
+explícitos e cap compartilhado deUS$20. Não chama Voyage/Jev nem usa textos
+OpenStax como entrada. Pacotes distinguem notas editoriais, trechos normativos
+oficiais e referência bibliográfica; o revisor não pode alegar acesso integral
+aos livros. Um pass precisa cobrir todos os requisitos e não ter issue aberta;
+respostas vazias/truncadas são cobradas e retidas, sem aprovação implícita.
+
 Esta página descreve o código local de `mcp_agent/` e suas fronteiras com o backend. O nome da pasta é histórico: o serviço atual é HTTP/FastAPI, não um servidor MCP via stdin/stdout. A revisão não consultou provedores, banco remoto ou containers publicados. `source-reviewed` confirma leitura do código; a execução local das funções puras está registrada separadamente abaixo.
 
 ## Mapa de implementação

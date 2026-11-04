@@ -41,6 +41,17 @@ Jev grades or clear scientific/provider/source holds. Existing taxonomy metadata
 is pinned to its native snapshot; proposed leaves do not publish the active tree.
 This scoped source review does not refresh the academic ingestion review below.
 
+Scoped theory-authoring review on 2026-11-04: `scripts/studies/theory_lessons.py`
+authors original Portuguese lessons from frozen topic/source packets, with a
+separate Claude review, shared durable US$20 admission cap and native-response
+evidence. `prepare_theory_publication.py` verifies the final lesson against that
+review input and emits a pinned publication transaction. Migration
+`202610120034_study_theory_review.sql` adds private immutable review records and
+`record_theory_validation`; it neither enables local validation in production nor
+reuses a transcription, university or subagent receipt. The new curriculum shares
+unchanged question adoptions and adds one theory item per existing topic. Source
+references distinguish bibliographic records/editorial briefs from full text.
+
 **Evidence boundary:** the files and symbols below were reviewed on 2026-10-07.
 No scraper, ingestion command, schema export or database query was executed for
 this document. `source-reviewed` establishes what the checkout implements, not
