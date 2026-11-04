@@ -585,3 +585,8 @@ Consumidor conferido quanto a alignments por revisão/objetivo e explicações d
 O runtime Studies existente consome as 182 revisões pelo modo semantic, com recibo de replay explícito e projeção pública sem gabarito. Não há nova rota, Edge Function, Realtime de cliente ou deploy de API nesta entrega.
 
 [Contrato, fontes e limites](../../nofluxo-dos-estudos/TRANSCRICAO-FLUXO-COMPLETO.md). Esta nota não renova a revisão integral do dossier.
+
+
+## Concursos e estatísticas — revisão pontual 04/11/2026
+
+LearnerService.topicStatistics resolve unidade ou item adotado para tópicos da release; usa projeção anônima restrita e não retorna payloads privados. past-exam-occurrence calcula uniões por questão/prova e separa bases do mesmo concurso e relacionadas. O capability de prévia já estava na fonte, mas falta na imagem produtiva observada. Esta revisão não renova o restante do dossier. [Contrato e limites](../../nofluxo-dos-estudos/CONCURSOS-ESTATISTICAS.md).

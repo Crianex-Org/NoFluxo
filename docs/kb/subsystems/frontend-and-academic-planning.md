@@ -779,3 +779,8 @@ Nenhuma tela mudou no piloto de transcrição. A leitura de `nofluxo_estudos/lib
 ## Fluxo completo de transcrição — revisão delimitada de 02/11/2026
 
 Consumidor conferido para o formato `---`/`:::concept` das resoluções. O parser Dart real reconheceu quatro passos e um conceito no exemplo PF2025Q75. Não houve mudança de tela, leitor, ACK ou cache; figuras do arquivo local não demonstram compatibilidade de mídia no app ou publicação de conteúdo. Ver [implementação, comandos e limites](../../nofluxo-dos-estudos/TRANSCRICAO-FLUXO-COMPLETO.md). A nota não renova a revisão integral do dossier.
+
+
+## Concursos e estatísticas — revisão pontual 04/11/2026
+
+No Flutter, unidades/tópicos abrem estatísticas por pressão longa e a questão usa botão de gráfico. As abas pedidas são No app/Nas provas; há filtro por prova, base parcial/relacionada, estados de ausência/erro, ordenação de irmãos e preferência por conta/percurso. Fonte, testes nativos e build não representam distribuição nas lojas. Esta revisão não renova o restante do dossier. [Contrato e limites](../../nofluxo-dos-estudos/CONCURSOS-ESTATISTICAS.md).

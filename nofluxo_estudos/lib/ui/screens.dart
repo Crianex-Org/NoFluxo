@@ -24,6 +24,7 @@ import 'session_ui.dart';
 import 'trail_ui.dart';
 import 'social_sign_in.dart';
 import 'theme.dart';
+import 'topic_statistics.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key, required this.c});
@@ -852,7 +853,27 @@ class _TreeScreenState extends State<TreeScreen> {
               widget.node != preparation.unit['id']
           ? preparation.withoutPreparation(nodes)
           : nodes;
-      final entries = pathEntries(pathNodes, effectiveParent);
+      final historical = occurrenceGroup(data);
+      final hasOccurrence = historical?['status'] == 'available';
+      final byOccurrence =
+          hasOccurrence &&
+          widget.c.prefs.unitOrder[widget.subject] == 'occurrence';
+      int occurrenceCompare(Json a, Json b) {
+        final ac =
+            nodeOccurrence(historical, a['id'])?['question_count'] as num? ?? 0;
+        final bc =
+            nodeOccurrence(historical, b['id'])?['question_count'] as num? ?? 0;
+        final count = bc.compareTo(ac);
+        if (count != 0) return count;
+        final order = (a['position'] as num).compareTo(b['position'] as num);
+        return order != 0 ? order : '${a['id']}'.compareTo('${b['id']}');
+      }
+
+      final entries = pathEntries(
+        pathNodes,
+        effectiveParent,
+        compare: byOccurrence ? occurrenceCompare : null,
+      );
       final suggested = progressLoaded
           ? suggestedTopic(
               nodes,
@@ -861,7 +882,11 @@ class _TreeScreenState extends State<TreeScreen> {
               ((data['prerequisites'] as List?) ?? const []).cast<Json>(),
             )
           : null;
-      if (suggested != null && entries.length > 3 && !showPreparation) {
+      if (suggested != null &&
+          entries.length > 3 &&
+          !showPreparation &&
+          !byOccurrence &&
+          !hasOccurrence) {
         scrollToCurrent();
       }
       final siblings = childrenOf(nodes, widget.node).length;
@@ -885,6 +910,56 @@ class _TreeScreenState extends State<TreeScreen> {
         compact: true,
         children: [
           StudyIntro(title: current?['title'] ?? data['subject']['title']),
+          if (CourseGroup.forKind(data['subject']['kind']) ==
+              CourseGroup.concursos) ...[
+            const SizedBox(height: 12),
+            if (hasOccurrence) ...[
+              DropdownButtonFormField<String>(
+                key: ValueKey('unit-order-$byOccurrence'),
+                initialValue: byOccurrence ? 'occurrence' : 'program',
+                decoration: const InputDecoration(
+                  labelText: 'Ordenar unidades e tópicos',
+                ),
+                items: const [
+                  DropdownMenuItem(
+                    value: 'program',
+                    child: Text('Ordem do programa'),
+                  ),
+                  DropdownMenuItem(
+                    value: 'occurrence',
+                    child: Text('Mais frequentes nas provas'),
+                  ),
+                ],
+                onChanged: (value) {
+                  scrolled = true;
+                  unawaited(
+                    widget.c.updatePrefs(
+                      (p) => p.copyWith(
+                        unitOrder: {
+                          ...p.unitOrder,
+                          widget.subject: value ?? 'program',
+                        },
+                      ),
+                    ),
+                  );
+                },
+              ),
+              const SizedBox(height: 8),
+              Text(
+                '${historical!['mapped_question_count']} questões mapeadas · ${historical['total_exam_count']} provas'
+                '${data['past_exams']['default_relation'] == 'related_concurso' ? ' relacionadas' : ''}'
+                '${historical['partial'] == true ? ' · base parcial' : ''}',
+              ),
+            ] else
+              const Text('Ocorrência nas provas: base ainda não disponível.'),
+          ],
+          if (entries.isNotEmpty)
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 12),
+              child: Text(
+                'Segure uma unidade ou tópico para ver estatísticas.',
+              ),
+            ),
           if (data['content_notice'] is String)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 16),
@@ -917,75 +992,142 @@ class _TreeScreenState extends State<TreeScreen> {
           if (error != null) Notice(error!, error: true),
           if (entries.isNotEmpty) const SizedBox(height: 8),
           if (flow.isNotEmpty) const StatusLegend(),
-          if (style != PathStyle.fluxo && flow.isNotEmpty) const TrailLegend(),
+          if (style != PathStyle.fluxo && flow.isNotEmpty)
+            TrailLegend(byOccurrence: byOccurrence),
           for (final entry in entries)
-            if (entry is UnitEntry && !entry.inline)
-              BranchCard(
-                key: Key('node-${entry.node['id']}'),
-                title: bandTitle(entry.node, data, siblings),
-                highlight: siblings == 1,
-                overline:
-                    '${entry.count} ${entry.count == 1 ? 'parte' : 'partes'}',
-                learned: progress.isEmpty
-                    ? null
-                    : leafProgress(nodes, entry.node['id'], progress).$1,
-                total: progress.isEmpty
-                    ? null
-                    : leafProgress(nodes, entry.node['id'], progress).$2,
-                onTap: () => context.push(
-                  '/subject/${widget.subject}/node/${entry.node['id']}',
+            Semantics(
+              onLongPress: () => unawaited(
+                showTopicStatistics(
+                  context,
+                  widget.c,
+                  subject: widget.subject,
+                  title: entry.node['title'],
+                  node: entry.node['id'],
                 ),
-              )
-            else if (style != PathStyle.fluxo)
-              trailRow(entry, entries, nodes, suggested, scale, width, style)
-            else
-              FlowRow(
-                key: Key('node-${entry.node['id']}'),
-                first: identical(entry, flow.first),
-                last: identical(entry, flow.last),
-                node: entry is UnitEntry,
-                active: flow.indexOf(entry) <= activeUntil,
-                child: switch (entry) {
-                  UnitEntry(:final node) => UnitHeader(
-                    title: node['title'],
-                    learned: leafProgress(nodes, node['id'], progress).$1,
-                    total: leafProgress(nodes, node['id'], progress).$2,
-                  ),
-                  TopicEntry(:final node) => Builder(
-                    builder: (cardContext) {
-                      final topic = progress[node['topic_revision_id']];
-                      final state = nodeState(topic);
-                      final attempts = ((topic?['valid_attempts'] as num?) ?? 0)
-                          .toInt();
-                      final isCurrent = node['id'] == suggested;
-                      return StudyMateriaCard(
-                        key: isCurrent ? currentKey : null,
-                        title: node['title'],
-                        state: state,
-                        current: isCurrent,
-                        questions: (node['questions'] as num?)?.toInt(),
-                        recent: attempts == 0 ? null : recentLabel(topic),
-                        onTap: () {
-                          final box =
-                              cardContext.findRenderObject() as RenderBox;
-                          unawaited(
-                            showNodeCard(
-                              context,
-                              anchor: box.localToGlobal(Offset.zero) & box.size,
-                              title: node['title'],
-                              state: state,
-                              meta: counts(node),
-                              recent: attempts == 0 ? null : recentLabel(topic),
-                              current: isCurrent,
-                              onStudy: () => study(node),
-                            ),
-                          );
-                        },
-                      );
-                    },
-                  ),
-                },
               ),
+              child: GestureDetector(
+                onLongPress: () => unawaited(
+                  showTopicStatistics(
+                    context,
+                    widget.c,
+                    subject: widget.subject,
+                    title: entry.node['title'],
+                    node: entry.node['id'],
+                  ),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (entry is UnitEntry && !entry.inline)
+                      BranchCard(
+                        key: Key('node-${entry.node['id']}'),
+                        title: bandTitle(entry.node, data, siblings),
+                        highlight: siblings == 1,
+                        overline:
+                            '${entry.count} ${entry.count == 1 ? 'parte' : 'partes'}',
+                        learned: progress.isEmpty
+                            ? null
+                            : leafProgress(
+                                nodes,
+                                entry.node['id'],
+                                progress,
+                              ).$1,
+                        total: progress.isEmpty
+                            ? null
+                            : leafProgress(
+                                nodes,
+                                entry.node['id'],
+                                progress,
+                              ).$2,
+                        onTap: () => context.push(
+                          '/subject/${widget.subject}/node/${entry.node['id']}',
+                        ),
+                      )
+                    else if (style != PathStyle.fluxo)
+                      trailRow(
+                        entry,
+                        entries,
+                        nodes,
+                        suggested,
+                        scale,
+                        width,
+                        style,
+                      )
+                    else
+                      FlowRow(
+                        key: Key('node-${entry.node['id']}'),
+                        first: identical(entry, flow.first),
+                        last: identical(entry, flow.last),
+                        node: entry is UnitEntry,
+                        active: flow.indexOf(entry) <= activeUntil,
+                        child: switch (entry) {
+                          UnitEntry(:final node) => UnitHeader(
+                            title: node['title'],
+                            learned: leafProgress(
+                              nodes,
+                              node['id'],
+                              progress,
+                            ).$1,
+                            total: leafProgress(nodes, node['id'], progress).$2,
+                          ),
+                          TopicEntry(:final node) => Builder(
+                            builder: (cardContext) {
+                              final topic = progress[node['topic_revision_id']];
+                              final state = nodeState(topic);
+                              final attempts =
+                                  ((topic?['valid_attempts'] as num?) ?? 0)
+                                      .toInt();
+                              final isCurrent = node['id'] == suggested;
+                              return StudyMateriaCard(
+                                key: isCurrent ? currentKey : null,
+                                title: node['title'],
+                                state: state,
+                                current: isCurrent,
+                                questions: (node['questions'] as num?)?.toInt(),
+                                recent: attempts == 0
+                                    ? null
+                                    : recentLabel(topic),
+                                onTap: () {
+                                  final box =
+                                      cardContext.findRenderObject()
+                                          as RenderBox;
+                                  unawaited(
+                                    showNodeCard(
+                                      context,
+                                      anchor:
+                                          box.localToGlobal(Offset.zero) &
+                                          box.size,
+                                      title: node['title'],
+                                      state: state,
+                                      meta: counts(node),
+                                      recent: attempts == 0
+                                          ? null
+                                          : recentLabel(topic),
+                                      current: isCurrent,
+                                      onStudy: () => study(node),
+                                    ),
+                                  );
+                                },
+                              );
+                            },
+                          ),
+                        },
+                      ),
+                    if (hasOccurrence &&
+                        (entry is TopicEntry || entry is UnitEntry))
+                      Padding(
+                        padding: const EdgeInsets.only(left: 12, bottom: 16),
+                        child: Text(
+                          occurrenceLabel(
+                            nodeOccurrence(historical, entry.node['id']),
+                          ),
+                          style: Theme.of(context).textTheme.labelMedium,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
           if (widget.node == null &&
               CourseGroup.forKind(data['subject']['kind']) ==
                   CourseGroup.concursos)
@@ -1872,6 +2014,28 @@ class _SessionScreenState extends State<SessionScreen> {
     return Scaffold(
       appBar: AppBar(
         titleSpacing: 0,
+        actions: [
+          IconButton(
+            tooltip: 'Estatísticas dos tópicos',
+            key: const Key('question-statistics'),
+            onPressed: () => unawaited(
+              showTopicStatistics(
+                context,
+                widget.c,
+                subject: session!['subject_id'],
+                title: 'Tópicos desta questão',
+                item: q['item_id'],
+              ),
+            ),
+            icon: Icon(
+              symbol(
+                context,
+                CupertinoIcons.chart_bar,
+                Icons.bar_chart_rounded,
+              ),
+            ),
+          ),
+        ],
         title: Row(
           children: [
             Expanded(

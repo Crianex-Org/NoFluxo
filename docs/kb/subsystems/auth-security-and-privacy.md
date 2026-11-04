@@ -729,3 +729,8 @@ Consumidor conferido para pacotes fonte-only, chaves runtime-only e separação 
 A publicação de transcrições usa autoridade postgres delimitada e recibos privados; não amplia SELECT/EXECUTE do learner. Leitor só permite PNG data URI com limites de bytes/resolução, descartando URLs remotas, SVG e atributos de execução.
 
 [Contrato, fontes e limites](../../nofluxo-dos-estudos/TRANSCRICAO-FLUXO-COMPLETO.md). Esta nota não renova a revisão integral do dossier.
+
+
+## Concursos e estatísticas — revisão pontual 04/11/2026
+
+A estatística de uso entre contas cruza RLS somente na SECURITY DEFINER topic_usage_statistics, com head/tópicos restritos, search_path vazio e EXECUTE apenas study_learner. Cada agregado exige cinco usuários/vinte respostas; não expõe identidades nem concede leitura ampla. Allowlist de runtime passa a quinze funções; publicar API antes do grant. Esta revisão não renova o restante do dossier. [Contrato e limites](../../nofluxo-dos-estudos/CONCURSOS-ESTATISTICAS.md).

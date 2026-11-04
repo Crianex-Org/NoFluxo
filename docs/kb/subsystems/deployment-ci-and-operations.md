@@ -747,3 +747,8 @@ Consumidor conferido para a distinção entre ferramenta local, testes e runtime
 Publicação das 182 questões usa cadeia SQL com ledger (0033), preflight de hashes/clock/alvo, ensaio isolado e pós-voo separado. Flutter 1.0.4/build25 incorpora o leitor de figuras; envio às lojas e disponibilidade pública exigem recibos distintos.
 
 [Contrato, fontes e limites](../../nofluxo-dos-estudos/TRANSCRICAO-FLUXO-COMPLETO.md). Esta nota não renova a revisão integral do dossier.
+
+
+## Concursos e estatísticas — revisão pontual 04/11/2026
+
+A imagem produtiva observada omite os módulos de prévia CGU. O guard de rollout de Studies API passa a exigir maintainer_preview além do SHA. Imagem nova construída apenas localmente; transferência ao build host recusada pela revisão automática. Rollout API antes da migration 0035, depois backfill e smoke; nenhuma loja submetida. Esta revisão não renova o restante do dossier. [Contrato e limites](../../nofluxo-dos-estudos/CONCURSOS-ESTATISTICAS.md).

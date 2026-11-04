@@ -806,3 +806,23 @@ teoria, 182 questões preservadas, release `13966598-7536-5b93-adf4-8cb2a70450db
 Uso Claude total US$13,90848 (189 respostas nativas, incluindo correções e
 respostas inválidas; nenhum saldo de entrega desconhecida). Recibo sanitizado em
 `supabase/study-content/perito-theory-20261104/release-receipt.json`.
+
+### DEC-STUDY-030 — Ocorrência histórica e estatísticas dos tópicos por concurso
+
+Decision status: effective
+Implementation status: verified-local
+Evidence class: owner-confirmed
+Accepted by: pedido explícito de nome sem Provas anteriores, diagnóstico da ausência CGU, frequência por concurso, ordenação de unidades e gaveta por unidade/questão; abas No app e Nas provas
+Accepted at: 2026-11-04
+Supersedes: none
+Amends: none
+
+Separar desempenho agregado no aplicativo de ocorrência em provas oficiais.
+Guardar provas, questões originais, mapeamentos versionados e cobertura por
+concurso/release; exibir total e recorte por prova sem contar colocações ou
+respostas como ocorrência. Identificar referências de concursos relacionados e
+bases parciais. Permitir ordenar unidades/tópicos sem mudar o currículo; abrir
+estatísticas por toque longo na unidade e botão na questão. As abas se chamam
+**No app** e **Nas provas**. A correção isolada do nome está verificada no banco;
+rollout API/schema e binários móveis desta funcionalidade permanecem pendentes.
+[Contrato e evidências](docs/nofluxo-dos-estudos/CONCURSOS-ESTATISTICAS.md).

@@ -17,11 +17,11 @@ const PROD_ENV=(extra:Record<string,string>={})=>({NODE_ENV:'production',STUDY_S
 const TELEGRAM={TELEGRAM_BOT_TOKEN:'123:secret',TELEGRAM_CHAT_IDS:'42'};
 
 describe('production EXECUTE allowlist (v2.1 N1)',()=>{
- test('6 evidence/runtime + 8 public comment functions, schema qualified, private helper excluded',()=>{
-  expect(PRODUCTION_EXECUTABLE_FUNCTIONS).toHaveLength(14);expect(PRODUCTION_COMMENT_FUNCTIONS).toHaveLength(8);
+ test('7 evidence/runtime + 8 public comment functions, schema qualified, private helper excluded',()=>{
+  expect(PRODUCTION_EXECUTABLE_FUNCTIONS).toHaveLength(15);expect(PRODUCTION_COMMENT_FUNCTIONS).toHaveLength(8);
   expect(PRODUCTION_EXECUTABLE_FUNCTIONS.every(f=>/^study\.[a-z_]+\(.*\)$/.test(f))).toBe(true);
-  expect(PRODUCTION_EXECUTABLE_FUNCTIONS).toEqual(expect.arrayContaining(['study.hash_json(jsonb)','study.learning_payload_hash(uuid)','study.resolve_adoptions(uuid,bigint)','study.learner_catalog_lock()','study.prune_learner_telemetry()','study.university_release_is_reviewed(uuid)','study.comment_report(uuid,uuid,uuid,text)','study.comment_delete_own(uuid)','study.comment_moderation_queue(text)','study.comment_moderate(uuid,text)','study.comment_suspend_author(uuid,text)','study.comment_active_suspensions()','study.comment_lift_suspension(uuid)','study.comment_moderation_housekeeping()']));
-  expect(PRODUCTION_EXECUTABLE_FUNCTIONS.join(',')).not.toContain('_comment_moderator');expect(new Set(PRODUCTION_EXECUTABLE_FUNCTIONS).size).toBe(14);
+  expect(PRODUCTION_EXECUTABLE_FUNCTIONS).toEqual(expect.arrayContaining(['study.hash_json(jsonb)','study.learning_payload_hash(uuid)','study.resolve_adoptions(uuid,bigint)','study.learner_catalog_lock()','study.prune_learner_telemetry()','study.university_release_is_reviewed(uuid)','study.topic_usage_statistics(uuid,uuid,uuid[])','study.comment_report(uuid,uuid,uuid,text)','study.comment_delete_own(uuid)','study.comment_moderation_queue(text)','study.comment_moderate(uuid,text)','study.comment_suspend_author(uuid,text)','study.comment_active_suspensions()','study.comment_lift_suspension(uuid)','study.comment_moderation_housekeeping()']));
+  expect(PRODUCTION_EXECUTABLE_FUNCTIONS.join(',')).not.toContain('_comment_moderator');expect(new Set(PRODUCTION_EXECUTABLE_FUNCTIONS).size).toBe(15);
  });
  test('verify() filters with to_regprocedure(text) (never ::regprocedure literals) and binds the list',async()=>{
   const {pool,queries}=fakePool();const c=await pool.connect();await PRODUCTION_STUDY_TARGET.verify(c,randomUUID());

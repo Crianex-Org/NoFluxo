@@ -41,6 +41,7 @@ export function createLearnerRouter(service:LearnerService,authenticate?:Request
  route('get','/activity',u=>service.activity(u));
  route('get','/subjects',u=>service.subjects(u));
  route('get','/subjects/:id/tree',(u,r)=>service.tree(u,r.params.id));
+ route('get','/subjects/:id/topic-statistics',(u,r)=>service.topicStatistics(u,r.params.id,r.query));
  route('get','/subjects/:id/topics/:topicRevisionId/download',(u,r)=>service.download(u,r.params.id,r.params.topicRevisionId));
  route('post','/sessions',(u,r)=>service.createSession(u,r.body));
  route('get','/sessions/:id',(u,r)=>service.session(u,r.params.id));

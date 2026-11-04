@@ -19,7 +19,7 @@ export const PRODUCTION_COMMENT_FUNCTIONS=['study.comment_report(uuid,uuid,uuid,
  * EXECUTE allowlist for verify(): schema-qualified names resolved with to_regprocedure, so an absent function (database still at 0026)
  * is simply skipped (a NULL inside `<> ALL` would disable the check) and the search_path of the session is irrelevant.
  */
-export const PRODUCTION_EXECUTABLE_FUNCTIONS:string[]=['study.hash_json(jsonb)','study.learning_payload_hash(uuid)','study.resolve_adoptions(uuid,bigint)','study.learner_catalog_lock()','study.prune_learner_telemetry()','study.university_release_is_reviewed(uuid)',...PRODUCTION_COMMENT_FUNCTIONS];
+export const PRODUCTION_EXECUTABLE_FUNCTIONS:string[]=['study.hash_json(jsonb)','study.learning_payload_hash(uuid)','study.resolve_adoptions(uuid,bigint)','study.learner_catalog_lock()','study.prune_learner_telemetry()','study.university_release_is_reviewed(uuid)','study.topic_usage_statistics(uuid,uuid,uuid[])',...PRODUCTION_COMMENT_FUNCTIONS];
 export async function previewObjectsPresent(pool:Pool):Promise<boolean>{
  const r=await pool.query("SELECT to_regclass('study.maintainer_previews') IS NOT NULL AND to_regclass('study.maintainer_preview_access') IS NOT NULL AS present");
  return r.rows[0]?.present===true;

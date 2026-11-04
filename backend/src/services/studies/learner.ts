@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import {pastExamOccurrence} from './past-exam-occurrence';
 import { optionalPreparation } from './optional-preparation';
 import { Pool, PoolClient } from 'pg';
 import { z } from 'zod';
@@ -65,7 +66,7 @@ export class LearnerService {
  }
  private async context(c:PoolClient,subject:string):Promise<any> {
   requireCondition(uuid.safeParse(subject).success,'INVALID_REQUEST');
-  const s=(await c.query(`SELECT s.id,s.slug,coalesce(s.context->>'display_title',s.title) AS title,s.kind,s.context,h.release_id FROM study.subjects s
+  const s=(await c.query(`SELECT s.id,s.slug,coalesce(s.context->>'display_title',s.title) AS title,s.title AS canonical_title,s.kind,s.context,h.release_id FROM study.subjects s
    JOIN study.subject_heads h ON h.subject_id=s.id WHERE s.id=$1`,[subject])).rows[0];
   requireCondition(s&&(!s.context.test_fixture||this.allowSyntheticFixtures),'NOT_FOUND');return s;
  }
@@ -100,9 +101,34 @@ export class LearnerService {
   const nodes=(await c.query(`SELECT n.id,n.parent_id,n.title,n.position,n.topic_revision_id FROM study.curriculum_nodes n
    WHERE n.release_id=$1 ORDER BY n.position,n.title,n.id`,[s.release_id])).rows;
   const prerequisites=(await c.query('SELECT node_id,required_node_id,rationale FROM study.curriculum_prerequisites WHERE release_id=$1',[s.release_id])).rows;
+  const historical=s.kind==='concurso'?await pastExamOccurrence(c,s.release_id,nodes):undefined;
   return {subject:{id:s.id,title:s.title,slug:s.slug,kind:s.kind},release_id:s.release_id,
+   ...(historical?{past_exams:historical}:{}),
    ...(s.context.publication_status==='maintainer_preview'?{content_notice:s.context.preview_notice,validation_status:'pending'}:{}),
-   optional_preparation:optionalPreparation(s.context,nodes),nodes:nodes.map(n=>{const questions=roster.filter(q=>q.kind==='question'&&q.assessed_topics.includes(n.topic_revision_id)).length;const theories=roster.filter(q=>q.kind==='theory'&&q.teaches_topics.includes(n.topic_revision_id)).length;return {...n,questions,theories,needs_more_questions:n.topic_revision_id!==null&&questions<20};}),prerequisites};
+   optional_preparation:optionalPreparation(s.context,nodes),nodes:nodes.map(n=>{const questions=roster.filter(q=>q.kind==='question'&&q.assessed_topics.includes(n.topic_revision_id)).length;const theories=roster.filter(q=>q.kind==='theory'&&q.teaches_topics.includes(n.topic_revision_id)).length;return {...n,title:n.parent_id===null&&n.title===s.canonical_title?s.title:n.title,questions,theories,needs_more_questions:n.topic_revision_id!==null&&questions<20};}),prerequisites};
+ });}
+ async topicStatistics(user:string,subject:string,input:unknown):Promise<object>{return this.run(user,async c=>{
+  const parsed=z.object({node_id:uuid.optional(),item_id:uuid.optional()}).strict().refine(x=>!!x.node_id!==!!x.item_id).safeParse(input);
+  requireCondition(parsed.success,'INVALID_REQUEST');const request=parsed.data!;
+  const s=await this.context(c,subject),roster=await this.roster(c,s,'outline');requireCondition(roster.length,'CONTENT_NOT_AVAILABLE');
+  const nodes=(await c.query('SELECT id,parent_id,topic_revision_id,title FROM study.curriculum_nodes WHERE release_id=$1',[s.release_id])).rows;
+  const topics=new Set<string>();const selectedNodes=new Set<string>();
+  if(request.node_id){
+   requireCondition(nodes.some(n=>n.id===request.node_id),'NOT_FOUND');const stack=[request.node_id];
+   while(stack.length){const id=stack.pop()!;if(selectedNodes.has(id))continue;selectedNodes.add(id);const n=nodes.find(n=>n.id===id);
+    if(n?.topic_revision_id)topics.add(n.topic_revision_id);stack.push(...nodes.filter(n=>n.parent_id===id).map(n=>n.id));}
+  }else{
+   const q=roster.find(q=>q.item_id===request.item_id&&q.kind==='question');requireCondition(q,'NOT_FOUND');
+   q.assessed_topics.forEach(t=>topics.add(t));nodes.filter(n=>topics.has(n.topic_revision_id)).forEach(n=>selectedNodes.add(n.id));
+  }
+  const stats=(await c.query('SELECT study.topic_usage_statistics($1,$2,$3::uuid[]) AS data',[subject,s.release_id,[...topics]])).rows[0].data;
+  const historical=s.kind==='concurso'?await pastExamOccurrence(c,s.release_id,[{id:'selection',parent_id:null,topic_revision_id:null},
+   ...nodes.map(n=>selectedNodes.has(n.id)?{...n,parent_id:'selection'}:n)]):undefined;
+  return {subject:{id:s.id,title:s.title,kind:s.kind},release_id:s.release_id,
+   topics:[...new Map(nodes.filter(n=>topics.has(n.topic_revision_id)).map(n=>[n.topic_revision_id,{id:n.topic_revision_id,title:n.title,node_id:n.id}])).values()],
+   app_usage:{period_days:90,minimum_learners:5,minimum_answers:20,metric:'accepted_practice_answers',
+    overall:stats.find((r:any)=>r.topic===null),topics:stats.filter((r:any)=>r.topic!==null)},
+   ...(historical?{past_exams:historical,selection_node_id:'selection'}:{})};
  });}
  async download(user:string,subject:string,topic:string):Promise<object> {return this.run(user,async c=>{
   const s=await this.context(c,subject);requireCondition(uuid.safeParse(topic).success,'INVALID_REQUEST');

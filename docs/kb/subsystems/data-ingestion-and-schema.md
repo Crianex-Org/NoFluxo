@@ -838,3 +838,8 @@ US$19,909542 contabilizados/reservados, incluindo2 entregas desconhecidas.
 A migration 0033 adiciona recibos privados de transcrição revisada e congela os drafts usados. Publicação deriva 182 revisões de aluno dos drafts com hash, gabaritos e fontes preservados; taxonomia/percurso novos não reescrevem os existentes.
 
 [Contrato, fontes e limites](../../nofluxo-dos-estudos/TRANSCRICAO-FLUXO-COMPLETO.md). Esta nota não renova a revisão integral do dossier.
+
+
+## Concursos e estatísticas — revisão pontual 04/11/2026
+
+Migration 0035 separa provas/questões originais, mapeamentos por revisão e corpus por release/relação/cobertura. O importador deriva 182 questões/253 mapeamentos de três fontes oficiais publicadas sem nova IA. Registros são imutáveis; cobertura completa exige prova. Esquema e seed ensaiados localmente, não aplicados em produção. Esta revisão não renova o restante do dossier. [Contrato e limites](../../nofluxo-dos-estudos/CONCURSOS-ESTATISTICAS.md).

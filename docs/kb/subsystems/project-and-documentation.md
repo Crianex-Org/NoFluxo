@@ -576,3 +576,8 @@ registra a continuação Claude sob o saldo original de US$20 e a persistência 
 proveniência em fontes/rascunhos existentes. Preparador offline, rehearsal,
 aplicação de banco, conteúdo publicado e deploy permanecem evidências separadas.
 A rotina técnica não cria decisão nova de produto nem concede nova franquia de API.
+
+
+## Concursos e estatísticas — revisão pontual 04/11/2026
+
+DEC-STUDY-030 registra nomes curtos No app/Nas provas, estatísticas de uso agregado e ocorrência por concurso/prova, ordenação e atalhos unidade/questão. Nome Perito corrigido no banco com revisões/head preservados; a entrega funcional é local, com rollout bloqueado pela revisão automática de aprovação. Esta revisão não renova o restante do dossier. [Contrato e limites](../../nofluxo-dos-estudos/CONCURSOS-ESTATISTICAS.md).
