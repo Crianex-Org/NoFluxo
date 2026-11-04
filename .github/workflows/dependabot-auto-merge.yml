@@ -33,6 +33,8 @@ on:
 permissions:
   contents: write
   pull-requests: write
+  # Listar os check-runs do commit; sem isto a API responde 403 e o job quebra.
+  checks: read
 
 concurrency:
   group: dependabot-automerge-${{ github.event.workflow_run.head_branch }}

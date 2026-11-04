@@ -137,4 +137,9 @@ describe('dependabot-auto-merge.yml só mergeia o que passou no CI', () => {
     it('mergeia só o SHA testado', () => {
         expect(script).toContain('--match-head-commit');
     });
+
+    it('pode ler os check-runs que confere (sem checks: read a API dá 403)', () => {
+        expect(script).toContain('/check-runs');
+        expect(wf.permissions.checks).toBe('read');
+    });
 });
