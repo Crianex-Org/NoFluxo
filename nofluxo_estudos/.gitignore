@@ -54,3 +54,14 @@ android/key.properties
 *.keystore
 # Production config with real values
 .env.production
+
+# Store release artifacts and interrupted-build recovery (local only).
+/.releases/
+/.release.lock
+/.release-backup.env
+/.env.release-*
+/.env.store
+
+# Local production-workflow environment and lock.
+/.venv-store/
+/.store-release.lock

@@ -22,7 +22,9 @@ import 'rewards_ui.dart';
 import '../data/rewards.dart';
 import 'session_ui.dart';
 import 'trail_ui.dart';
+import 'social_sign_in.dart';
 import 'theme.dart';
+import 'topic_statistics.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key, required this.c});
@@ -133,11 +135,18 @@ class _LoginScreenState extends State<LoginScreen> {
                   Text('Entrar', style: t.titleLarge),
                   const SizedBox(height: 4),
                   Text(
-                    'Use o email e a senha da sua conta NoFluxo.',
+                    'Entre com sua conta ou crie uma no primeiro acesso.',
                     style: t.bodyMedium?.copyWith(
                       color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
                   ),
+                  const SizedBox(height: 20),
+                  if (widget.c.auth.deletionProtocol != null)
+                    TextButton(
+                      onPressed: () => context.go('/deletion-status'),
+                      child: const Text('Acompanhar exclusão solicitada'),
+                    ),
+                  SocialSignIn(auth: widget.c.auth, disabled: busy),
                   const SizedBox(height: 20),
                   AutofillGroup(
                     child: Form(
@@ -213,7 +222,33 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                     ),
                   ),
-                  const SizedBox(height: 40),
+                  const SizedBox(height: 12),
+                  TextButton(
+                    key: const Key('login-register'),
+                    onPressed: busy
+                        ? null
+                        : () => context.push('/login/register'),
+                    child: const Text('Ainda não tem conta? Criar conta'),
+                  ),
+                  TextButton(
+                    key: const Key('login-recovery'),
+                    onPressed: busy
+                        ? null
+                        : () async {
+                            if (!await openExternal(StudyLinks.recovery) &&
+                                context.mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text(
+                                    'Abra no-fluxo.crianex.com/password-recovery no navegador.',
+                                  ),
+                                ),
+                              );
+                            }
+                          },
+                    child: const Text('Esqueci minha senha'),
+                  ),
+                  const SizedBox(height: 24),
                   Center(
                     child: Text.rich(
                       TextSpan(
@@ -269,8 +304,8 @@ class _SubjectsScreenState extends State<SubjectsScreen> {
     super.dispose();
   }
 
-  void load() {
-    future = widget.c.get('subjects');
+  void load({bool refresh = false}) {
+    future = widget.c.get('subjects', refresh: refresh);
     unawaited(loadActivity());
   }
 
@@ -307,11 +342,23 @@ class _SubjectsScreenState extends State<SubjectsScreen> {
     title: 'Estudar',
     compact: false,
     future: future,
-    retry: () => setState(load),
+    retry: () => setState(() => load(refresh: true)),
     builder: (data) => ListenableBuilder(
       listenable: widget.c,
       builder: (context, _) {
-        final subjects = (data['subjects'] as List).cast<Json>();
+        final subjects = [...(data['subjects'] as List).cast<Json>()];
+        final selected =
+            widget.c.auth.studySetup?.subjectIds ?? const <String>{};
+        // Keep the entire published catalog discoverable, with chosen subjects
+        // first. This preference never grants or removes content access.
+        subjects.sort((a, b) {
+          final priority = (selected.contains(a['id']) ? 0 : 1).compareTo(
+            selected.contains(b['id']) ? 0 : 1,
+          );
+          return priority != 0
+              ? priority
+              : (a['title'] as String).compareTo(b['title'] as String);
+        });
         final prefs = widget.c.prefs;
         final gamified = prefs.gamification ? activity : null;
         final group = prefs.courseGroup;
@@ -327,7 +374,7 @@ class _SubjectsScreenState extends State<SubjectsScreen> {
           actions: [
             IconButton(
               tooltip: 'Atualizar',
-              onPressed: () => setState(load),
+              onPressed: () => setState(() => load(refresh: true)),
               icon: Icon(
                 symbol(context, CupertinoIcons.refresh, Icons.refresh),
               ),
@@ -533,8 +580,8 @@ class _TreeScreenState extends State<TreeScreen> {
     super.dispose();
   }
 
-  void load() {
-    future = widget.c.get('subjects/${widget.subject}/tree');
+  void load({bool refresh = false}) {
+    future = widget.c.get('subjects/${widget.subject}/tree', refresh: refresh);
     unawaited(loadProgress());
   }
 
@@ -782,7 +829,7 @@ class _TreeScreenState extends State<TreeScreen> {
     title: 'Percurso',
     compact: true,
     future: future,
-    retry: () => setState(load),
+    retry: () => setState(() => load(refresh: true)),
     builder: (data) {
       final nodes = (data['nodes'] as List).cast<Json>();
       final current = widget.node == null
@@ -806,7 +853,27 @@ class _TreeScreenState extends State<TreeScreen> {
               widget.node != preparation.unit['id']
           ? preparation.withoutPreparation(nodes)
           : nodes;
-      final entries = pathEntries(pathNodes, effectiveParent);
+      final historical = occurrenceGroup(data);
+      final hasOccurrence = historical?['status'] == 'available';
+      final byOccurrence =
+          hasOccurrence &&
+          widget.c.prefs.unitOrder[widget.subject] == 'occurrence';
+      int occurrenceCompare(Json a, Json b) {
+        final ac =
+            nodeOccurrence(historical, a['id'])?['question_count'] as num? ?? 0;
+        final bc =
+            nodeOccurrence(historical, b['id'])?['question_count'] as num? ?? 0;
+        final count = bc.compareTo(ac);
+        if (count != 0) return count;
+        final order = (a['position'] as num).compareTo(b['position'] as num);
+        return order != 0 ? order : '${a['id']}'.compareTo('${b['id']}');
+      }
+
+      final entries = pathEntries(
+        pathNodes,
+        effectiveParent,
+        compare: byOccurrence ? occurrenceCompare : null,
+      );
       final suggested = progressLoaded
           ? suggestedTopic(
               nodes,
@@ -815,7 +882,11 @@ class _TreeScreenState extends State<TreeScreen> {
               ((data['prerequisites'] as List?) ?? const []).cast<Json>(),
             )
           : null;
-      if (suggested != null && entries.length > 3 && !showPreparation) {
+      if (suggested != null &&
+          entries.length > 3 &&
+          !showPreparation &&
+          !byOccurrence &&
+          !hasOccurrence) {
         scrollToCurrent();
       }
       final siblings = childrenOf(nodes, widget.node).length;
@@ -839,6 +910,61 @@ class _TreeScreenState extends State<TreeScreen> {
         compact: true,
         children: [
           StudyIntro(title: current?['title'] ?? data['subject']['title']),
+          if (CourseGroup.forKind(data['subject']['kind']) ==
+              CourseGroup.concursos) ...[
+            const SizedBox(height: 12),
+            if (hasOccurrence) ...[
+              DropdownButtonFormField<String>(
+                key: ValueKey('unit-order-$byOccurrence'),
+                initialValue: byOccurrence ? 'occurrence' : 'program',
+                decoration: const InputDecoration(
+                  labelText: 'Ordenar unidades e tópicos',
+                ),
+                items: const [
+                  DropdownMenuItem(
+                    value: 'program',
+                    child: Text('Ordem do programa'),
+                  ),
+                  DropdownMenuItem(
+                    value: 'occurrence',
+                    child: Text('Mais frequentes nas provas'),
+                  ),
+                ],
+                onChanged: (value) {
+                  scrolled = true;
+                  unawaited(
+                    widget.c.updatePrefs(
+                      (p) => p.copyWith(
+                        unitOrder: {
+                          ...p.unitOrder,
+                          widget.subject: value ?? 'program',
+                        },
+                      ),
+                    ),
+                  );
+                },
+              ),
+              const SizedBox(height: 8),
+              Text(
+                '${historical!['mapped_question_count']} questões mapeadas · ${historical['total_exam_count']} provas'
+                '${data['past_exams']['default_relation'] == 'related_concurso' ? ' relacionadas' : ''}'
+                '${historical['partial'] == true ? ' · base parcial' : ''}',
+              ),
+            ] else
+              const Text('Ocorrência nas provas: base ainda não disponível.'),
+          ],
+          if (entries.isNotEmpty)
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 12),
+              child: Text(
+                'Segure uma unidade ou tópico para ver estatísticas.',
+              ),
+            ),
+          if (data['content_notice'] is String)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 16),
+              child: Notice(data['content_notice'] as String),
+            ),
           if (showPreparation)
             PreparationCard(
               preparation: preparation,
@@ -866,75 +992,142 @@ class _TreeScreenState extends State<TreeScreen> {
           if (error != null) Notice(error!, error: true),
           if (entries.isNotEmpty) const SizedBox(height: 8),
           if (flow.isNotEmpty) const StatusLegend(),
-          if (style != PathStyle.fluxo && flow.isNotEmpty) const TrailLegend(),
+          if (style != PathStyle.fluxo && flow.isNotEmpty)
+            TrailLegend(byOccurrence: byOccurrence),
           for (final entry in entries)
-            if (entry is UnitEntry && !entry.inline)
-              BranchCard(
-                key: Key('node-${entry.node['id']}'),
-                title: bandTitle(entry.node, data, siblings),
-                highlight: siblings == 1,
-                overline:
-                    '${entry.count} ${entry.count == 1 ? 'parte' : 'partes'}',
-                learned: progress.isEmpty
-                    ? null
-                    : leafProgress(nodes, entry.node['id'], progress).$1,
-                total: progress.isEmpty
-                    ? null
-                    : leafProgress(nodes, entry.node['id'], progress).$2,
-                onTap: () => context.push(
-                  '/subject/${widget.subject}/node/${entry.node['id']}',
+            Semantics(
+              onLongPress: () => unawaited(
+                showTopicStatistics(
+                  context,
+                  widget.c,
+                  subject: widget.subject,
+                  title: entry.node['title'],
+                  node: entry.node['id'],
                 ),
-              )
-            else if (style != PathStyle.fluxo)
-              trailRow(entry, entries, nodes, suggested, scale, width, style)
-            else
-              FlowRow(
-                key: Key('node-${entry.node['id']}'),
-                first: identical(entry, flow.first),
-                last: identical(entry, flow.last),
-                node: entry is UnitEntry,
-                active: flow.indexOf(entry) <= activeUntil,
-                child: switch (entry) {
-                  UnitEntry(:final node) => UnitHeader(
-                    title: node['title'],
-                    learned: leafProgress(nodes, node['id'], progress).$1,
-                    total: leafProgress(nodes, node['id'], progress).$2,
-                  ),
-                  TopicEntry(:final node) => Builder(
-                    builder: (cardContext) {
-                      final topic = progress[node['topic_revision_id']];
-                      final state = nodeState(topic);
-                      final attempts = ((topic?['valid_attempts'] as num?) ?? 0)
-                          .toInt();
-                      final isCurrent = node['id'] == suggested;
-                      return StudyMateriaCard(
-                        key: isCurrent ? currentKey : null,
-                        title: node['title'],
-                        state: state,
-                        current: isCurrent,
-                        questions: (node['questions'] as num?)?.toInt(),
-                        recent: attempts == 0 ? null : recentLabel(topic),
-                        onTap: () {
-                          final box =
-                              cardContext.findRenderObject() as RenderBox;
-                          unawaited(
-                            showNodeCard(
-                              context,
-                              anchor: box.localToGlobal(Offset.zero) & box.size,
-                              title: node['title'],
-                              state: state,
-                              meta: counts(node),
-                              recent: attempts == 0 ? null : recentLabel(topic),
-                              current: isCurrent,
-                              onStudy: () => study(node),
-                            ),
-                          );
-                        },
-                      );
-                    },
-                  ),
-                },
               ),
+              child: GestureDetector(
+                onLongPress: () => unawaited(
+                  showTopicStatistics(
+                    context,
+                    widget.c,
+                    subject: widget.subject,
+                    title: entry.node['title'],
+                    node: entry.node['id'],
+                  ),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (entry is UnitEntry && !entry.inline)
+                      BranchCard(
+                        key: Key('node-${entry.node['id']}'),
+                        title: bandTitle(entry.node, data, siblings),
+                        highlight: siblings == 1,
+                        overline:
+                            '${entry.count} ${entry.count == 1 ? 'parte' : 'partes'}',
+                        learned: progress.isEmpty
+                            ? null
+                            : leafProgress(
+                                nodes,
+                                entry.node['id'],
+                                progress,
+                              ).$1,
+                        total: progress.isEmpty
+                            ? null
+                            : leafProgress(
+                                nodes,
+                                entry.node['id'],
+                                progress,
+                              ).$2,
+                        onTap: () => context.push(
+                          '/subject/${widget.subject}/node/${entry.node['id']}',
+                        ),
+                      )
+                    else if (style != PathStyle.fluxo)
+                      trailRow(
+                        entry,
+                        entries,
+                        nodes,
+                        suggested,
+                        scale,
+                        width,
+                        style,
+                      )
+                    else
+                      FlowRow(
+                        key: Key('node-${entry.node['id']}'),
+                        first: identical(entry, flow.first),
+                        last: identical(entry, flow.last),
+                        node: entry is UnitEntry,
+                        active: flow.indexOf(entry) <= activeUntil,
+                        child: switch (entry) {
+                          UnitEntry(:final node) => UnitHeader(
+                            title: node['title'],
+                            learned: leafProgress(
+                              nodes,
+                              node['id'],
+                              progress,
+                            ).$1,
+                            total: leafProgress(nodes, node['id'], progress).$2,
+                          ),
+                          TopicEntry(:final node) => Builder(
+                            builder: (cardContext) {
+                              final topic = progress[node['topic_revision_id']];
+                              final state = nodeState(topic);
+                              final attempts =
+                                  ((topic?['valid_attempts'] as num?) ?? 0)
+                                      .toInt();
+                              final isCurrent = node['id'] == suggested;
+                              return StudyMateriaCard(
+                                key: isCurrent ? currentKey : null,
+                                title: node['title'],
+                                state: state,
+                                current: isCurrent,
+                                questions: (node['questions'] as num?)?.toInt(),
+                                recent: attempts == 0
+                                    ? null
+                                    : recentLabel(topic),
+                                onTap: () {
+                                  final box =
+                                      cardContext.findRenderObject()
+                                          as RenderBox;
+                                  unawaited(
+                                    showNodeCard(
+                                      context,
+                                      anchor:
+                                          box.localToGlobal(Offset.zero) &
+                                          box.size,
+                                      title: node['title'],
+                                      state: state,
+                                      meta: counts(node),
+                                      recent: attempts == 0
+                                          ? null
+                                          : recentLabel(topic),
+                                      current: isCurrent,
+                                      onStudy: () => study(node),
+                                    ),
+                                  );
+                                },
+                              );
+                            },
+                          ),
+                        },
+                      ),
+                    if (hasOccurrence &&
+                        (entry is TopicEntry || entry is UnitEntry))
+                      Padding(
+                        padding: const EdgeInsets.only(left: 12, bottom: 16),
+                        child: Text(
+                          occurrenceLabel(
+                            nodeOccurrence(historical, entry.node['id']),
+                          ),
+                          style: Theme.of(context).textTheme.labelMedium,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
           if (widget.node == null &&
               CourseGroup.forKind(data['subject']['kind']) ==
                   CourseGroup.concursos)
@@ -1071,9 +1264,10 @@ class _TopicScreenState extends State<TopicScreen> {
     }
   }
 
-  void load() {
+  void load({bool refresh = false}) {
     future = widget.c.get(
       'subjects/${widget.subject}/topics/${widget.topic}/download',
+      refresh: refresh,
     );
   }
 
@@ -1109,7 +1303,7 @@ class _TopicScreenState extends State<TopicScreen> {
     title: 'Aprender',
     compact: true,
     future: future,
-    retry: () => setState(load),
+    retry: () => setState(() => load(refresh: true)),
     builder: (data) => StudyPage(
       title: 'Aprender',
       compact: true,
@@ -1218,27 +1412,25 @@ class _TheoryScreenState extends State<TheoryScreen> {
   @override
   void initState() {
     super.initState();
-    future = widget.c.get(
-      'subjects/${widget.subject}/topics/${widget.topic}/download',
-    );
+    load();
     unawaited(widget.c.entered('theory'));
   }
 
+  void load({bool refresh = false}) {
+    future = widget.c.get(
+      'subjects/${widget.subject}/topics/${widget.topic}/download',
+      refresh: refresh,
+    );
+  }
+
   @override
-  Widget build(BuildContext context) => FutureBuilder<Json>(
+  Widget build(BuildContext context) => LoadView(
     future: future,
-    builder: (context, snapshot) {
-      if (!snapshot.hasData) {
-        return Scaffold(
-          appBar: AppBar(title: const Text('Teoria')),
-          body: Center(
-            child: snapshot.hasError
-                ? Text(friendlyError(snapshot.error))
-                : const CircularProgressIndicator.adaptive(),
-          ),
-        );
-      }
-      final theory = (snapshot.data!['theories'] as List)
+    title: 'Teoria',
+    compact: true,
+    retry: () => setState(() => load(refresh: true)),
+    builder: (data) {
+      final theory = (data['theories'] as List)
           .cast<Json>()
           .where((t) => t['item_id'] == widget.item)
           .firstOrNull;
@@ -1822,6 +2014,28 @@ class _SessionScreenState extends State<SessionScreen> {
     return Scaffold(
       appBar: AppBar(
         titleSpacing: 0,
+        actions: [
+          IconButton(
+            tooltip: 'Estatísticas dos tópicos',
+            key: const Key('question-statistics'),
+            onPressed: () => unawaited(
+              showTopicStatistics(
+                context,
+                widget.c,
+                subject: session!['subject_id'],
+                title: 'Tópicos desta questão',
+                item: q['item_id'],
+              ),
+            ),
+            icon: Icon(
+              symbol(
+                context,
+                CupertinoIcons.chart_bar,
+                Icons.bar_chart_rounded,
+              ),
+            ),
+          ),
+        ],
         title: Row(
           children: [
             Expanded(
@@ -2017,10 +2231,13 @@ class _ProgressScreenState extends State<ProgressScreen> {
   late Future<Json> future;
   String? filter;
   int visible = 20;
-  Future<Json> readProgress() async {
+  Future<Json> readProgress({bool refresh = false}) async {
     final owner = widget.c.owner;
     final epoch = widget.c.epoch;
-    final progress = await widget.c.get('subjects/${widget.subject}/progress');
+    final progress = await widget.c.get(
+      'subjects/${widget.subject}/progress',
+      refresh: refresh,
+    );
     final tree = owner == null
         ? null
         : await widget.c.store.cached(owner, 'subjects/${widget.subject}/tree');
@@ -2039,8 +2256,8 @@ class _ProgressScreenState extends State<ProgressScreen> {
     };
   }
 
-  void load() {
-    future = readProgress();
+  void load({bool refresh = false}) {
+    future = readProgress(refresh: refresh);
   }
 
   @override
@@ -2054,7 +2271,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
   Widget build(BuildContext context) => LoadView(
     title: 'Meu progresso',
     future: future,
-    retry: () => setState(load),
+    retry: () => setState(() => load(refresh: true)),
     builder: (data) {
       final topics = (data['topics'] as List).cast<Json>();
       final selected =
@@ -2094,7 +2311,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
             ),
           IconButton(
             tooltip: 'Atualizar progresso',
-            onPressed: () => setState(load),
+            onPressed: () => setState(() => load(refresh: true)),
             icon: Icon(symbol(context, CupertinoIcons.refresh, Icons.refresh)),
           ),
         ],
@@ -2269,17 +2486,50 @@ class ReviewTileState extends State<ReviewTile> {
   late Future<Json> future;
   bool busy = false;
   String? error;
+  bool failed = false;
+  int? seenResume;
+  int seenRewards = 0;
   @override
   void initState() {
     super.initState();
+    seenRewards = widget.c.rewardsVersion;
+    widget.c.addListener(rewardsChanged);
     fetch();
   }
 
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final signal = context
+        .dependOnInheritedWidgetOfExactType<StudyRecovery>()
+        ?.notifier
+        ?.value;
+    if (seenResume != null && signal != seenResume && failed) fetch();
+    seenResume = signal;
+  }
+
+  void rewardsChanged() {
+    if (seenRewards != widget.c.rewardsVersion) {
+      seenRewards = widget.c.rewardsVersion;
+      if (mounted) setState(fetch);
+    }
+  }
+
+  @override
+  void dispose() {
+    widget.c.removeListener(rewardsChanged);
+    super.dispose();
+  }
+
   void fetch() {
+    failed = false;
     future = widget.c.get('subjects/${widget.subject['id']}/reviews');
     future.then(
       (v) => widget.onCount?.call((v['items'] as List?)?.length ?? 0),
-      onError: (_) => widget.onCount?.call(-1),
+      onError: (_) {
+        failed = true;
+        widget.onCount?.call(-1);
+      },
     );
   }
 
@@ -2403,6 +2653,17 @@ class _AccountScreenState extends State<AccountScreen> {
       children: [
         ProfileHero(email: widget.c.auth.email, activity: a),
         const SectionLabel('Estudo'),
+        if (widget.c.auth.supportsStudySetup)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 16),
+            child: ListTile(
+              contentPadding: EdgeInsets.zero,
+              title: const Text('Meu caminho de estudo'),
+              subtitle: const Text('Alterar objetivo, concursos e matérias'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => context.push('/study-preferences'),
+            ),
+          ),
         StudyPanel(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -2624,13 +2885,22 @@ class _AccountScreenState extends State<AccountScreen> {
           icon: symbol(context, CupertinoIcons.lock, Icons.lock_outline),
           uri: StudyLinks.privacy,
         ),
-        _LinkTile(
-          key: const Key('open-deletion'),
-          title: 'Excluir conta',
-          subtitle: 'Abre a página de exclusão no site',
-          icon: symbol(context, CupertinoIcons.trash, Icons.delete_outline),
-          uri: StudyLinks.deletion,
-        ),
+        if (widget.c.auth.usesApple && ios(context))
+          StudyTile(
+            key: const Key('open-deletion'),
+            title: 'Excluir conta',
+            subtitle: 'Excluir sua conta e os dados dela, no site e no app.',
+            icon: symbol(context, CupertinoIcons.trash, Icons.delete_outline),
+            onTap: () => context.push('/account/delete'),
+          )
+        else
+          _LinkTile(
+            key: const Key('open-deletion'),
+            title: 'Excluir conta',
+            subtitle: 'Abre a página de exclusão no site',
+            icon: symbol(context, CupertinoIcons.trash, Icons.delete_outline),
+            uri: StudyLinks.deletion,
+          ),
         const SizedBox(height: 18),
         const SizedBox(height: 14),
         _LogoutRow(onTap: widget.c.auth.logout),
@@ -2905,7 +3175,9 @@ class _HistoryScreenState extends State<HistoryScreen> {
     title: 'Histórico',
     compact: false,
     future: future,
-    retry: () => setState(() => future = widget.c.history(widget.subject)),
+    retry: () => setState(
+      () => future = widget.c.history(widget.subject, refresh: true),
+    ),
     builder: (data) => StudyPage(
       title: 'Histórico',
       children: [

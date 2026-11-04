@@ -222,12 +222,25 @@ class Bootstrap:
             timeout=30,
         )
         if code:
-            # Docker 29 escreve "error: no such object"; versões antigas, "No such".
-            missing = raw.lower()
-            if not required and (
-                "no such object" in missing or "no such container" in missing
-            ):
-                return None
+            if not required:
+                # Docker versions vary the missing-object error text. Prove
+                # absence with a successful, exact-name inventory instead of
+                # treating an arbitrary inspection/daemon failure as absence.
+                _, names = self.run(
+                    [
+                        "docker",
+                        "container",
+                        "ls",
+                        "--all",
+                        "--filter",
+                        f"name=^/{DB_CONTAINER}$",
+                        "--format",
+                        "{{.Names}}",
+                    ],
+                    timeout=30,
+                )
+                if not names.strip():
+                    return None
             raise RuntimeError("Expected study DB container could not be inspected.")
         info = json.loads(raw)
         ports = (info.get("ports") or {}).get("5432/tcp") or []

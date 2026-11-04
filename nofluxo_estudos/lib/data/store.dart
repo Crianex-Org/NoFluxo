@@ -393,6 +393,19 @@ class StudyStore {
     );
   }
 
+  /// Called only for an explicit account-deletion request; logout preserves offline data.
+  /// Use exact owner keys so other accounts and the device id remain intact.
+  Future<void> removeAccount(String owner) => db.transaction((tx) async {
+    for (final table in ['cache', 'operations', 'counters', 'telemetry']) {
+      await tx.delete(table, where: 'owner=?', whereArgs: [owner]);
+    }
+    await tx.delete(
+      'meta',
+      where: 'key IN (?, ?, ?)',
+      whereArgs: ['prefs/$owner', 'sequence/$owner', 'dropped/$owner'],
+    );
+  });
+
   /// Per-account preferences on this device (gamification, goal…).
   Future<Json?> prefs(String owner) async {
     final rows = await db.query(
