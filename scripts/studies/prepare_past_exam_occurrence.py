@@ -4,12 +4,15 @@ Emits a ROLLBACK rehearsal by default; --commit changes only the final SQL word.
 Execution/production authorization is separate. Repeated imports reuse immutable
 identities. Corpus membership is release-specific and relationship is explicit.
 """
+
 import argparse
 from pathlib import Path
 import uuid
 
 
-def sql(subject, release, expected_questions, relation="related_concurso", commit=False):
+def sql(
+    subject, release, expected_questions, relation="related_concurso", commit=False
+):
     subject, release = str(uuid.UUID(subject)), str(uuid.UUID(release))
     if relation not in {"same_concurso", "related_concurso"}:
         raise ValueError("EXPLICIT_CONCURSO_RELATION_REQUIRED")
@@ -73,8 +76,12 @@ if __name__ == "__main__":
     p.add_argument("--subject", required=True)
     p.add_argument("--release", required=True)
     p.add_argument("--expected-questions", type=int, required=True)
-    p.add_argument("--relation", choices=["same_concurso", "related_concurso"], required=True)
+    p.add_argument(
+        "--relation", choices=["same_concurso", "related_concurso"], required=True
+    )
     p.add_argument("--output", type=Path, required=True)
     p.add_argument("--commit", action="store_true")
     a = p.parse_args()
-    a.output.write_text(sql(a.subject, a.release, a.expected_questions, a.relation, a.commit))
+    a.output.write_text(
+        sql(a.subject, a.release, a.expected_questions, a.relation, a.commit)
+    )

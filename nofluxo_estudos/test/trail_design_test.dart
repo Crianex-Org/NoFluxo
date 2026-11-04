@@ -192,16 +192,27 @@ void main() {
           await tester.pumpAndSettle();
           expect(tester.takeException(), isNull);
           if (style != 'fluxo') {
-            expect(find.byType(TrailRow), findsWidgets);
-            // The list auto-scrolls to the suggested topic and builds lazily.
+            // Start at the top so the legend is discoverable even when large
+            // text leaves every lazy topic row below the initial viewport.
+            tester
+                .state<ScrollableState>(find.byType(Scrollable).last)
+                .position
+                .jumpTo(0);
+            await tester.pumpAndSettle();
             await tester.scrollUntilVisible(
               find.text('Setas: ordem do programa'),
-              -150,
+              150,
               scrollable: find.byType(Scrollable).last,
             );
             expect(find.text('Setas: ordem do programa'), findsOneWidget);
             // Unit titles sit on an opaque band painted over the arrow:
             // the row paints behind its child, never in the foreground.
+            await tester.scrollUntilVisible(
+              find.byType(TrailUnitHeader),
+              100,
+              scrollable: find.byType(Scrollable).last,
+            );
+            expect(find.byType(TrailRow), findsWidgets);
             final header = find.byType(TrailUnitHeader).first;
             final band = find.descendant(
               of: header,
