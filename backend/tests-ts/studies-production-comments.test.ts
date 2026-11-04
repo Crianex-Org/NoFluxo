@@ -59,7 +59,7 @@ describe('production app wiring',()=>{
  async function start(env:NodeJS.ProcessEnv,commentObjects:boolean){
   const {pool}=fakePool();authCalls=0;logs.length=0;
   const {app}=createProductionStudyApp(pool,env,{commentObjects,log:m=>logs.push(m),baseAuth:(_q,res,next)=>{authCalls++;res.locals.studyUserId=USER;next();}});
-  await new Promise<void>(r=>{server=app.listen(0,'127.0.0.1',r);});const a=server!.address();if(!a||typeof a==='string')throw Error('TCP listener required');base=`http://127.0.0.1:${a.port}`;
+  await new Promise<void>(r=>{server=app.listen(0,'127.0.0.1',()=>r());});const a=server!.address();if(!a||typeof a==='string')throw Error('TCP listener required');base=`http://127.0.0.1:${a.port}`;
  }
  const USER='11111111-1111-4111-8111-111111111111';
  afterEach(async()=>{if(server)await new Promise<void>(r=>server!.close(()=>r()));server=undefined;});
@@ -84,7 +84,7 @@ describe('production app wiring',()=>{
  });
  test('unauthenticated requests never reach a route (auth is app level)',async()=>{
   const {pool}=fakePool();const {app}=createProductionStudyApp(pool,PROD_ENV({STUDY_COMMENTS_ENABLED:'true',...TELEGRAM}),{commentObjects:true,baseAuth:(_q,res)=>{res.status(401).json({error:'LOGIN_REQUIRED'});}});
-  await new Promise<void>(r=>{server=app.listen(0,'127.0.0.1',r);});const a=server!.address() as any;base=`http://127.0.0.1:${a.port}`;
+  await new Promise<void>(r=>{server=app.listen(0,'127.0.0.1',()=>r());});const a=server!.address() as any;base=`http://127.0.0.1:${a.port}`;
   for(const p of ['/studies/community/status','/studies/community/terms','/studies/moderation/reports','/studies/activity','/studies/telemetry/devices'])expect((await fetch(base+p)).status).toBe(401);
  });
  test('one authentication and one rate-limit count per request, telemetry included',async()=>{

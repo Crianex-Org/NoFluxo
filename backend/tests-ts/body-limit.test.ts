@@ -18,7 +18,7 @@ beforeAll(async () => {
     const app = express();
     applyBodyParsers(app);
     // Eco do tamanho recebido: prova que o corpo chegou parseado na rota.
-    app.post("*", (req, res) => {
+    app.post("/{*splat}", (req, res) => {
         res.json({ recebido: JSON.stringify(req.body).length });
     });
     await new Promise<void>((resolve) => {
