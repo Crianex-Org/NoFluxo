@@ -784,3 +784,6 @@ Consumidor conferido para o formato `---`/`:::concept` das resoluções. O parse
 ## Concursos e estatísticas — revisão pontual 04/11/2026
 
 No Flutter, unidades/tópicos abrem estatísticas por pressão longa e a questão usa botão de gráfico. As abas pedidas são No app/Nas provas; há filtro por prova, base parcial/relacionada, estados de ausência/erro, ordenação de irmãos e preferência por conta/percurso. Fonte, testes nativos e build não representam distribuição nas lojas. Esta revisão não renova o restante do dossier. [Contrato e limites](../../nofluxo-dos-estudos/CONCURSOS-ESTATISTICAS.md).
+
+
+Complemento de gráficos (04/11/2026): Gráficos locais da gaveta: anel de acerto, ranking de erro/ocorrência, comparação por prova, mapa de calor e dispersão frequência × dificuldade. Barras/células mudam o filtro existente; pontos/legendas mostram os valores. Usa só o payload existente e a paleta/tipografia atuais, sem dependência de charts nova. [Contrato](../../nofluxo-dos-estudos/CONCURSOS-ESTATISTICAS.md).

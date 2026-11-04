@@ -843,3 +843,6 @@ A migration 0033 adiciona recibos privados de transcrição revisada e congela o
 ## Concursos e estatísticas — revisão pontual 04/11/2026
 
 Migration 0035 separa provas/questões originais, mapeamentos por revisão e corpus por release/relação/cobertura. O importador deriva 182 questões/253 mapeamentos de três fontes oficiais publicadas sem nova IA. Registros são imutáveis; cobertura completa exige prova. Esquema e seed ensaiados localmente, não aplicados em produção. Esta revisão não renova o restante do dossier. [Contrato e limites](../../nofluxo-dos-estudos/CONCURSOS-ESTATISTICAS.md).
+
+
+Complemento de gráficos (04/11/2026): Consumidor dos dados históricos revisado para gráficos: denominadores por prova permanecem separados; zero explícito não substitui célula ausente. Rankings e dispersão usam os mesmos mapeamentos/percentuais, sem nova migration ou cálculo produtivo. [Contrato](../../nofluxo-dos-estudos/CONCURSOS-ESTATISTICAS.md).

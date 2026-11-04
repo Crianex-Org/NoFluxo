@@ -110,3 +110,33 @@ de saída de código. Nenhuma transferência, push de imagem ou rollout dessa
 tentativa ocorreu. Publicação API/schema permanece pendente de aprovação
 específica; o nome isolado já aplicado não equivale ao rollout da funcionalidade.
 Nenhum provedor pago de IA foi chamado nesta entrega.
+
+
+## Gráficos interativos — complemento de 04/11/2026
+
+Pedido adicional do mantenedor: gráficos que ajudem a comparar os tópicos. A
+camada Flutter reutiliza o mesmo payload; não há nova consulta, migration,
+permissão ou taxa de provedor. As abas continuam **No app** e **Nas provas**.
+
+- No app: anel de acertos/erros da seleção e ranking de taxa de erros por tópico,
+  com amostra exata ao tocar. Estatísticas suprimidas continuam sem gráfico.
+- Nas provas: barras por prova, ranking de ocorrência dos tópicos e mapa de calor
+  tópico × prova. Cada coluna usa seu próprio total de questões mapeadas. Tocar
+  numa barra/célula aplica o mesmo filtro de prova do seletor existente.
+- Frequência × dificuldade: ocorrência da prova/base selecionada no eixo X e
+  taxa de erros coletiva dos últimos 90 dias no eixo Y. Cada ponto é um tópico;
+  ponto e legenda são selecionáveis. Só aparece com pelo menos dois tópicos que
+  tenham amostra suficiente nos dois conjuntos. Não mede o usuário individual,
+  não cria pontuação de prioridade e não prevê a próxima prova.
+
+Comparações mostram no máximo oito tópicos por gráfico e identificam esse
+recorte; os detalhes completos continuam disponíveis. Zero confirmado e dado
+indisponível têm apresentação diferente. Gráficos usam escala de 0–100 e o tema
+existente, números e controles sem depender apenas de cor. Nenhuma série temporal
+foi inventada: a API atual não fornece histórico agregado por período.
+
+Os testes verificam normalização por prova, ausência de amostra versus zero,
+supressão de dados, seleção e ausência de overflow a 320pt/200% em ambos os temas.
+Capturas e jornadas nativas usam amostras sintéticas em
+`output/concurso-graphs-20261104/`. São provas locais de renderização/interação,
+sem publicação nem renovação dos resultados de produção acima.

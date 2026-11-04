@@ -581,3 +581,6 @@ A rotina técnica não cria decisão nova de produto nem concede nova franquia d
 ## Concursos e estatísticas — revisão pontual 04/11/2026
 
 DEC-STUDY-030 registra nomes curtos No app/Nas provas, estatísticas de uso agregado e ocorrência por concurso/prova, ordenação e atalhos unidade/questão. Nome Perito corrigido no banco com revisões/head preservados; a entrega funcional é local, com rollout bloqueado pela revisão automática de aprovação. Esta revisão não renova o restante do dossier. [Contrato e limites](../../nofluxo-dos-estudos/CONCURSOS-ESTATISTICAS.md).
+
+
+Complemento de gráficos (04/11/2026): O complemento de gráficos para DEC-STUDY-030 documenta anel, ranking, comparação por prova, mapa de calor e dispersão, com amostras mínimas e denominadores explícitos. Não introduz previsão de cobrança nem medição individual. [Contrato](../../nofluxo-dos-estudos/CONCURSOS-ESTATISTICAS.md).

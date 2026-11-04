@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../data/api.dart';
 import '../data/controller.dart';
 import 'common.dart';
+import 'statistics_charts.dart';
 
 Json? occurrenceGroup(Json data, [String? relation]) {
   final history = data['past_exams'];
@@ -217,7 +218,7 @@ class _TopicStatisticsSheetState extends State<TopicStatisticsSheet> {
         children: [
           Text(title, style: Theme.of(context).textTheme.titleSmall),
           const SizedBox(height: 8),
-          if (row?['status'] == 'available') ...[
+          if (appChartAvailable(row)) ...[
             Text(
               '${row!['correct_percent'].toString().replaceAll('.', ',')}% de acertos',
               style: Theme.of(context).textTheme.headlineSmall,
@@ -235,7 +236,22 @@ class _TopicStatisticsSheetState extends State<TopicStatisticsSheet> {
         'Desempenho de quem estudou estes tópicos no app nos últimos 90 dias.',
       ),
       const SizedBox(height: 16),
-      card('Todos os tópicos selecionados', usage['overall'] as Json?),
+      if (appChartAvailable(usage['overall'] as Json?))
+        AppAccuracyRing(row: usage['overall'] as Json)
+      else
+        card('Todos os tópicos selecionados', usage['overall'] as Json?),
+      if (appTopicValues(topics, usage).isNotEmpty) ...[
+        const SizedBox(height: 16),
+        TopicComparisonChart(
+          values: appTopicValues(topics, usage),
+          errors: true,
+        ),
+      ],
+      const SizedBox(height: 16),
+      Text(
+        'Detalhes por tópico',
+        style: Theme.of(context).textTheme.titleSmall,
+      ),
       for (final topic in topics) ...[
         const SizedBox(height: 12),
         card(
@@ -376,8 +392,41 @@ class _TopicStatisticsSheetState extends State<TopicStatisticsSheet> {
         'Todos os tópicos selecionados',
         nodeOccurrence(group, data['selection_node_id'] ?? widget.node ?? ''),
       ),
-      for (final t in topics)
-        frequency(t['title'], nodeOccurrence(group, t['node_id'])),
+      ExamComparisonChart(
+        group: group,
+        stat: nodeOccurrence(
+          group,
+          data['selection_node_id'] ?? widget.node ?? '',
+        ),
+        selected: paper,
+        onSelect: (value) => setState(() => paper = value),
+      ),
+      const SizedBox(height: 16),
+      TopicComparisonChart(values: examTopicValues(topics, group, paper)),
+      if (topics.length > 1 && papers.length > 1) ...[
+        const SizedBox(height: 16),
+        TopicExamHeatmap(
+          topics: topics,
+          group: group,
+          selected: paper,
+          onSelect: (value) => setState(() => paper = value),
+        ),
+      ],
+      const SizedBox(height: 16),
+      FrequencyDifficultyChart(
+        frequency: examTopicValues(topics, group, paper),
+        errors: appTopicValues(topics, data['app_usage'] as Json),
+      ),
+      const SizedBox(height: 16),
+      ExpansionTile(
+        tilePadding: EdgeInsets.zero,
+        title: const Text('Detalhes de todos os tópicos'),
+        children: [
+          for (final t in topics)
+            frequency(t['title'], nodeOccurrence(group, t['node_id'])),
+        ],
+      ),
+      const SizedBox(height: 16),
       Text(
         group['partial'] == true
             ? 'Base parcial: percentuais calculados sobre as questões já mapeadas, não sobre o total de todas as provas.'

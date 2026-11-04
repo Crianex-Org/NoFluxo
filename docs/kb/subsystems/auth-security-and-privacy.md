@@ -734,3 +734,6 @@ A publicação de transcrições usa autoridade postgres delimitada e recibos pr
 ## Concursos e estatísticas — revisão pontual 04/11/2026
 
 A estatística de uso entre contas cruza RLS somente na SECURITY DEFINER topic_usage_statistics, com head/tópicos restritos, search_path vazio e EXECUTE apenas study_learner. Cada agregado exige cinco usuários/vinte respostas; não expõe identidades nem concede leitura ampla. Allowlist de runtime passa a quinze funções; publicar API antes do grant. Esta revisão não renova o restante do dossier. [Contrato e limites](../../nofluxo-dos-estudos/CONCURSOS-ESTATISTICAS.md).
+
+
+Complemento de gráficos (04/11/2026): Os gráficos continuam suprimindo amostras insuficientes; dispersão exige pelo menos dois tópicos com os dois conjuntos válidos. Identidades e respostas individuais continuam ausentes. A mudança é de apresentação, sem privilégios ou endpoints novos. [Contrato](../../nofluxo-dos-estudos/CONCURSOS-ESTATISTICAS.md).

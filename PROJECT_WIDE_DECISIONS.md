@@ -826,3 +826,8 @@ estatísticas por toque longo na unidade e botão na questão. As abas se chamam
 **No app** e **Nas provas**. A correção isolada do nome está verificada no banco;
 rollout API/schema e binários móveis desta funcionalidade permanecem pendentes.
 [Contrato e evidências](docs/nofluxo-dos-estudos/CONCURSOS-ESTATISTICAS.md).
+
+Complemento aceito em 04/11/2026 para DEC-STUDY-030: acrescentar gráficos úteis
+para comparação de tópicos e provas, preservando os nomes curtos das abas,
+a origem dos dados e os limites da amostra. Implementação local; publicação
+continua separada.

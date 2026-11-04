@@ -590,3 +590,6 @@ O runtime Studies existente consome as 182 revisões pelo modo semantic, com rec
 ## Concursos e estatísticas — revisão pontual 04/11/2026
 
 LearnerService.topicStatistics resolve unidade ou item adotado para tópicos da release; usa projeção anônima restrita e não retorna payloads privados. past-exam-occurrence calcula uniões por questão/prova e separa bases do mesmo concurso e relacionadas. O capability de prévia já estava na fonte, mas falta na imagem produtiva observada. Esta revisão não renova o restante do dossier. [Contrato e limites](../../nofluxo-dos-estudos/CONCURSOS-ESTATISTICAS.md).
+
+
+Complemento de gráficos (04/11/2026): Os gráficos Flutter consomem exclusivamente topicStatistics já implementado. Trocar gráfico, tocar em barra/célula e selecionar um ponto não faz novas chamadas de backend. Nenhuma série temporal ou campo inexistente é inferido. [Contrato](../../nofluxo-dos-estudos/CONCURSOS-ESTATISTICAS.md).
