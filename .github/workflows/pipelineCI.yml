@@ -59,6 +59,8 @@ jobs:
               # tests-ts/ci-workflows.test.ts valida estes workflows
               - '.github/workflows/deploy.yml'
               - '.github/workflows/security-and-quality.yml'
+              - '.github/workflows/dependabot-auto-merge.yml'
+              - '.github/dependabot.yml'
             studies:
               - 'backend/**'
               - 'supabase/migrations/*_study*.sql'
