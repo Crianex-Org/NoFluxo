@@ -292,14 +292,14 @@
 						{#if resumoCadastros.pico}
 							<div>
 								<span class="resumo-valor">{resumoCadastros.pico.novos}</span>
-								<span class="resumo-label">pico, em {fmtDate(resumoCadastros.pico.dia)}</span>
+								<span class="resumo-label">pico, em {fmtDataISO(resumoCadastros.pico.dia)}</span>
 							</div>
 						{/if}
 					</div>
 					<GraficoBarras
 						rotuloAria={`Novos cadastros por dia nos últimos ${DIAS_CRESCIMENTO} dias: ${resumoCadastros.total} no total. Use as setas para ver cada dia.`}
 						pontos={cadastrosDia.map((d) => ({
-							rotulo: `${fmtDiaSemana(d.dia)}, ${fmtDate(d.dia)}`,
+							rotulo: `${fmtDiaSemana(d.dia)}, ${fmtDataISO(d.dia)}`,
 							valor: d.novos,
 							valorFmt: plural(d.novos, 'cadastro', 'cadastros')
 						}))}
@@ -438,7 +438,7 @@
 							<GraficoBarras
 								rotuloAria={`Custo de IA por dia: ${moedaFmt(aiCost.custo_total)} no total. Use as setas para ver cada dia.`}
 								pontos={aiCost.por_dia.map((d) => ({
-									rotulo: `${fmtDiaSemana(d.dia)}, ${fmtDate(d.dia)}`,
+									rotulo: `${fmtDiaSemana(d.dia)}, ${fmtDataISO(d.dia)}`,
 									valor: d.custo,
 									valorFmt: moedaFmt(d.custo),
 									detalhe:
