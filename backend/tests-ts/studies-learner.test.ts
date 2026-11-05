@@ -36,6 +36,19 @@ describe('learner public envelope and scheduler policy',()=>{
   expect(SCHEDULER_PARAMETERS.enable_fuzz).toBe(false);expect(SCHEDULER_PARAMETERS.request_retention).toBe(0.9);
  });
 });
+describe('topic statistics HTTP projection',()=>{
+ test('authenticated selector reaches the service and responses cannot be cached',async()=>{
+  const user=randomUUID(), subject=randomUUID(), node=randomUUID();
+  const topicStatistics=jest.fn().mockResolvedValue({app_usage:{status:'insufficient_sample'}});
+  const app=express();app.use('/studies',createLearnerRouter({topicStatistics} as any,(_req,res,next)=>{res.locals.studyUserId=user;next();}));
+  const server=app.listen(0,'127.0.0.1');await new Promise<void>(r=>server.once('listening',r));
+  try{const response=await fetch('http://127.0.0.1:'+((server.address() as any).port)+'/studies/subjects/'+subject+'/topic-statistics?node_id='+node);
+   expect(response.status).toBe(200);expect(response.headers.get('cache-control')).toBe('private, no-store');
+   expect(topicStatistics).toHaveBeenCalledWith(user,subject,{node_id:node});
+   expect(await response.json()).toEqual({app_usage:{status:'insufficient_sample'}});
+  }finally{await new Promise<void>((resolve,reject)=>server.close(error=>error?reject(error):resolve()));}
+ });
+});
 describe('activity streak rule and learner port',()=>{
  const T='2026-10-15';
  test('streakFrom: empty, yesterday only, today+yesterday, gaps, older longer run, injected today',()=>{

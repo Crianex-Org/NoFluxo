@@ -24,4 +24,9 @@ describe('rotas compatíveis com Express 5', () => {
                 .map(({ linha, i }) => `${path.relative(SRC, f)}:${i + 1}: ${linha.trim()}`));
         expect(ruins).toEqual([]);
     });
+
+    it('o preflight OPTIONS do index.ts usa o curinga nomeado', () => {
+        const index = fs.readFileSync(path.join(__dirname, '../src/index.ts'), 'utf8');
+        expect(index).toContain("app.options('/{*splat}', cors(corsOptions));");
+    });
 });

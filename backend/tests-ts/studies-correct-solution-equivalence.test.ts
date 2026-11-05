@@ -30,10 +30,10 @@ describe('correct-solution rolling API bridge',()=>{
 });
 
 const IDS={user:randomUUID(),otherUser:randomUUID(),subject:SUBJECT,otherSubject:randomUUID(),item:randomUUID(),otherItem:randomUUID(),old:randomUUID(),next:randomUUID(),changed:randomUUID(),clone:randomUUID(),release:randomUUID(),slot:randomUUID(),session:randomUUID(),topic:randomUUID(),theory:randomUUID()};
-async function rosterSql(present:boolean,projection:'full'|'evidence'|'outline'='full',universityReviews=false){
+async function rosterSql(present:boolean,projection:'full'|'evidence'|'outline'='full',universityReviews=false,maintainerPreviews=false){
  const queries:{sql:string;params?:unknown[]}[]=[];
  const c={query:async(sql:string,params?:unknown[])=>{queries.push({sql,params});return {rows:sql.includes('AS executable')?[{present,executable:present}]:[]};}} as unknown as PoolClient;
- await (new LearnerService({} as Pool,false,false,{...LOCAL_STUDY_TARGET,universityReviews}) as any).roster(c,subject(),projection);return queries.at(-1)!;
+ await (new LearnerService({} as Pool,false,false,{...LOCAL_STUDY_TARGET,universityReviews,maintainerPreviews}) as any).roster(c,subject(),projection);return queries.at(-1)!;
 }
 async function gateSql(kind='question',present=true,revision=IDS.next){
  const queries:{sql:string;params?:unknown[]}[]=[];
@@ -59,7 +59,13 @@ function runSql(jobs:{setup?:string;sql:string;params?:unknown[]}[]){
  CREATE TABLE study.content_revisions(id uuid PRIMARY KEY,item_id uuid,kind text,payload jsonb,payload_hash text,status text);
  CREATE TABLE study.correct_solution_revisions(revision_id uuid,base_release_id uuid,original_payload_hash text);
  CREATE TABLE study.correct_solution_publications(release_id uuid,base_release_id uuid);
- CREATE TABLE study.editorial_publication_modes(revision_id uuid,university_release_id uuid,mode text);
+ CREATE TABLE study.editorial_publication_modes(revision_id uuid,university_release_id uuid,mode text,preview_release_id uuid);
+ CREATE TABLE study.preview_fixture(release_id uuid,enabled boolean,sealed boolean);
+ CREATE VIEW study.maintainer_preview_access AS SELECT release_id FROM study.preview_fixture WHERE enabled AND sealed;
+ CREATE TABLE study.subjects(id uuid,slug text,title text,kind text,context jsonb);
+ CREATE TABLE study.subject_heads(subject_id uuid,release_id uuid);
+ INSERT INTO study.subjects VALUES('${SUBJECT}','calculo-1','Cálculo 1','university','{}');
+ INSERT INTO study.subject_heads VALUES('${SUBJECT}','${BASE}');
  CREATE TABLE study.topic_revisions(id uuid PRIMARY KEY,contract_hash text);
  CREATE TABLE study.content_alignments(content_revision_id uuid,topic_revision_id uuid,role text,objective_keys jsonb);
  CREATE TABLE study.adoptions(release_id uuid,item_id uuid,revision_id uuid,placements jsonb);
@@ -81,7 +87,7 @@ function runSql(jobs:{setup?:string;sql:string;params?:unknown[]}[]){
  ('${IDS.clone}','${IDS.item}','question','{"explanation":"original"}','original-hash','published');
  INSERT INTO study.correct_solution_revisions VALUES('${IDS.next}','${BASE}','original-hash');
  INSERT INTO study.correct_solution_publications VALUES('${IDS.release}','${BASE}');
- INSERT INTO study.editorial_publication_modes VALUES('${IDS.old}','${BASE}','semantic'),('${IDS.next}','${IDS.release}','semantic'),('${IDS.changed}','${IDS.release}','semantic');
+ INSERT INTO study.editorial_publication_modes(revision_id,university_release_id,mode) VALUES('${IDS.old}','${BASE}','semantic'),('${IDS.next}','${IDS.release}','semantic'),('${IDS.changed}','${IDS.release}','semantic');
  INSERT INTO study.topic_revisions VALUES('${IDS.topic}','contract-v1');
  INSERT INTO study.content_alignments SELECT id,'${IDS.topic}','assesses','["objective"]' FROM study.content_revisions;
  INSERT INTO study.adoptions VALUES('${BASE}','${IDS.item}','${IDS.old}','[{"node_id":"node","purpose":"guided"}]');
@@ -99,7 +105,7 @@ describe('actual API evidence and comment SQL against PostgreSQL',()=>{
   const full=await rosterSql(true,'full',true),evidence=await rosterSql(true,'evidence',true),outline=await rosterSql(true,'outline',true);
   const mixedContent=`INSERT INTO study.content_revisions VALUES('${IDS.theory}','${IDS.otherItem}','theory','{"summary":"theory","body_markdown":"unchanged"}','theory-hash','published');
    INSERT INTO study.content_alignments VALUES('${IDS.theory}','${IDS.topic}','teaches','["objective"]');
-   INSERT INTO study.editorial_publication_modes VALUES('${IDS.theory}','${BASE}','semantic');
+   INSERT INTO study.editorial_publication_modes(revision_id,university_release_id,mode) VALUES('${IDS.theory}','${BASE}','semantic');
    INSERT INTO study.adoptions VALUES('${BASE}','${IDS.otherItem}','${IDS.theory}','[{"node_id":"theory-node","purpose":"guided"}]');
    INSERT INTO study.topic_revisions VALUES('${IDS.otherSubject}','second-contract');
    INSERT INTO study.content_alignments VALUES('${IDS.old}','${IDS.otherSubject}','assesses','["second-objective"]');`;
@@ -154,5 +160,43 @@ describe('actual API evidence and comment SQL against PostgreSQL',()=>{
    {...gate,setup:fixture+"UPDATE study.exam_answers SET answer='null';"},
    {...gate,setup:fixture+`INSERT INTO study.exam_answers VALUES('${IDS.user}','${IDS.slot}','null',2,'${IDS.session}');`},
   ]);expect(rows[0]).toHaveLength(1);for(const r of rows.slice(1))expect(r).toHaveLength(0);
+ },60000);
+});
+
+
+async function previewQueries(maintainerPreviews:boolean){
+ const queries:{sql:string;params?:unknown[]}[]=[];
+ const c={query:async(sql:string,params?:unknown[])=>{
+  queries.push({sql,params});
+  if(sql.includes('FROM study.subjects s JOIN'))return {rows:[subject()]};
+  if(sql.includes('study.resolve_adoptions'))return {rows:[{id:IDS.old,item_id:IDS.item,kind:'question'}]};
+  return {rows:[],rowCount:0};
+ },release:()=>undefined} as unknown as PoolClient;
+ const target={...LOCAL_STUDY_TARGET,maintainerPreviews,verify:async()=>undefined,lockCatalog:async()=>undefined};
+ const pool={connect:async()=>c} as unknown as Pool;
+ await new LearnerService(pool,false,false,target).subjects(IDS.user);
+ const catalog=queries.find(q=>q.sql.includes('ORDER BY title,s.id'))!;
+ await (new StudyCommunity(pool,false,false,target) as any).content(c,SUBJECT,IDS.item);
+ const community=queries.at(-1)!;
+ const roster=await rosterSql(false,'full',false,maintainerPreviews);
+ return [catalog,roster,community];
+}
+
+describe('actual SQL for scoped maintainer-preview gates',()=>{
+ test('catalog, learning and community admit only an enabled sealed preview bound to the current release',async()=>{
+  const on=await previewQueries(true),off=await previewQueries(false);
+  const preview=`UPDATE study.editorial_publication_modes SET mode='maintainer_preview',preview_release_id='${BASE}';INSERT INTO study.preview_fixture VALUES('${BASE}',true,true);`;
+  const cases=[
+   {queries:on,setup:preview,expected:1},
+   {queries:off,setup:preview+'DROP VIEW study.maintainer_preview_access;',expected:0},
+   {queries:on,setup:preview+'UPDATE study.preview_fixture SET enabled=false;',expected:0},
+   {queries:on,setup:preview+'UPDATE study.preview_fixture SET sealed=false;',expected:0},
+   {queries:on,setup:preview+`UPDATE study.editorial_publication_modes SET preview_release_id='${IDS.release}';`,expected:0},
+   {queries:on,setup:preview+`UPDATE study.preview_fixture SET release_id='${IDS.release}';`,expected:0},
+   {queries:on,setup:preview+"UPDATE study.editorial_publication_modes SET mode='local_review';",expected:0},
+   {queries:off,setup:'DROP VIEW study.maintainer_preview_access;',expected:1},
+  ];
+  const rows=runSql(cases.flatMap(x=>x.queries.map(q=>({...q,setup:x.setup}))));
+  cases.forEach((x,i)=>expect(rows.slice(i*3,i*3+3).map((r:any[])=>r.length)).toEqual([x.expected,x.expected,x.expected]));
  },60000);
 });

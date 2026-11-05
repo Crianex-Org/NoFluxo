@@ -1,0 +1,1 @@
+Agora você pode criar sua conta diretamente no app, com email e senha. Quem já usa o NoFluxo continua com o mesmo cadastro. Também adicionamos acesso à recuperação de senha na tela de entrada.
