@@ -17,7 +17,8 @@ name: Dependabot Auto-merge
 # - nenhum check do commit falhou ou está pendente, e o CI e o Security Scan
 #   rodaram de fato;
 # - nenhuma dependência sobe de major. Em 0.x o minor conta como major (o SDK
-#   @openai/agents 0.13 -> 0.18 quebrou a API, #208).
+#   @openai/agents 0.13 -> 0.18 quebrou a API, #208), exceto no grupo de
+#   dependências de desenvolvimento (dev-minor-patch).
 #
 # Segurança: nada do PR é baixado nem executado; o job só lê metadados pela
 # API. O workflow_run roda com o código da main e token de escrita.
@@ -131,8 +132,15 @@ jobs:
           def numeros(v):
               return [int(p) if p.isdigit() else -1 for p in re.split(r"[.+-]", v)[:3]] + [0, 0, 0]
 
+          # O grupo dev-minor-patch só tem dependências de desenvolvimento
+          # (testes, lint, tipos): se o CI passou, um 0.x -> 0.y ali não chega
+          # em produção. Lá só o primeiro número conta (#382, pglite 0.0.x).
+          so_dev = "/dev-minor-patch" in BRANCH
+
           def quebra(de, para):
               a, b = numeros(de), numeros(para)
+              if so_dev:
+                  return a[0] != b[0]
               # Compara até o primeiro componente não-zero da versão antiga:
               # 2.x -> 3.x, 0.13 -> 0.18 e 0.0.9 -> 0.0.12 contam como major.
               for i in range(3):
