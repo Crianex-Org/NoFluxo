@@ -369,10 +369,10 @@ describe('publication modes visible to learners',()=>{
  const source=fs.readFileSync(path.resolve(__dirname,'../src/services/studies/learner.ts'),'utf8');
  test('agent_semantic is accepted next to semantic in every learner visibility filter; local_review stays dev-only',()=>{
   const filters=source.match(/m\.mode IN\('semantic','agent_semantic'\)/g)??[];
-  expect(filters).toHaveLength(3);
+  expect(filters).toHaveLength(2);
   expect(source).not.toMatch(/m\.mode='semantic'/);
   const localReview=source.match(/[^\n]*m\.mode='local_review'[^\n]*/g)??[];
-  expect(localReview).toHaveLength(3);
+  expect(localReview).toHaveLength(2);
   expect(localReview[0]).toContain('${localReview}');
   expect(source).toContain("this.eligibleRosterSql('$1::uuid','$2::boolean')");
   expect(source).toContain('withCards.map(s=>this.localReview(s))');

@@ -64,14 +64,17 @@ export function streakFrom(activeDays:string[],today:string):{current:number;lon
 /** Only the backend sees editorial payloads. Every method verifies the enrolled local target. */
 export class LearnerService {
  constructor(public readonly pool:Pool,private readonly allowDevelopment=false,private readonly allowSyntheticFixtures=false,private readonly target:StudyRuntimeTarget=LOCAL_STUDY_TARGET) {}
- private async run<T>(user:string,action:(c:PoolClient)=>Promise<T>):Promise<T> {
+ private async run<T>(user:string,action:(c:PoolClient)=>Promise<T>,scope:'learner'|'catalog'='learner'):Promise<T> {
   requireCondition(uuid.safeParse(user).success,'LOGIN_REQUIRED');
   const c=await this.pool.connect();
   try {
-   await c.query('BEGIN');await this.target.verify(c,user);
-   // Take the user lock before reading a mutable projection. READ COMMITTED sees a preceding retry's committed ACK.
-   await c.query("SET LOCAL lock_timeout='5s'");
-   await c.query('SELECT pg_advisory_xact_lock(hashtextextended($1,714007))',[user]);
+   await c.query("BEGIN; SET LOCAL lock_timeout='5s'");
+   await this.target.verify(c,user);
+   // A catalog read has no learner state to synchronize with background writes.
+   if(scope==='learner'){
+    // READ COMMITTED sees a preceding retry's committed ACK after the user lock.
+    await c.query('SELECT pg_advisory_xact_lock(hashtextextended($1,714007))',[user]);
+   }
    // Every editorial publication advances this row before committing: keep grading and current evidence coherent.
    await this.target.lockCatalog(c);
    const result=await action(c);await c.query('COMMIT');return result;
@@ -85,6 +88,12 @@ export class LearnerService {
  }
  private eligibleRosterSql(release:string,localReview:string,universityGate=`(SELECT study.university_release_is_reviewed(${release}))`):string {
   return `r.status='published' AND (m.mode IN('semantic','agent_semantic')${this.target.universityReviews?` OR (m.mode='university_review' AND ${universityGate})`:''}${this.target.maintainerPreviews?` OR (m.mode='maintainer_preview' AND m.preview_release_id=${release} AND (SELECT EXISTS(SELECT 1 FROM study.maintainer_preview_access WHERE release_id=${release})))`:''} OR (${localReview} AND m.mode='local_review'))`;
+ }
+ private adoptedContentSql():string {
+  return `FROM study.resolve_adoptions($1::uuid) a
+   JOIN study.content_revisions r ON r.id=a.revision_id
+   JOIN study.editorial_publication_modes m ON m.revision_id=r.id
+   WHERE ${this.eligibleRosterSql('$1::uuid','$2::boolean')}`;
  }
  private localReview(s:any):boolean {
   return this.allowDevelopment && s.slug.startsWith('cgu-infra-dev-') && s.context.local_development_dataset===true;
@@ -103,9 +112,7 @@ export class LearnerService {
     ARRAY(SELECT x.topic_revision_id FROM study.content_alignments x WHERE x.content_revision_id=r.id AND x.role='assesses' ORDER BY x.topic_revision_id) AS assessed_topics,
     ARRAY(SELECT x.topic_revision_id FROM study.content_alignments x WHERE x.content_revision_id=r.id AND x.role='teaches' ORDER BY x.topic_revision_id) AS teaches_topics,
     ${projection==='outline'?'NULL::text':evidenceSql(equivalent)} AS evidence_hash
-   FROM study.resolve_adoptions($1::uuid) a JOIN study.content_revisions r ON r.id=a.revision_id
-   JOIN study.editorial_publication_modes m ON m.revision_id=r.id
-   WHERE ${this.eligibleRosterSql('$1::uuid','$2::boolean')}
+   ${this.adoptedContentSql()}
    AND ($3::uuid[] IS NULL OR r.item_id=ANY($3))
    AND ($4::uuid IS NULL OR EXISTS(
      SELECT 1 FROM study.content_alignments x WHERE x.content_revision_id=r.id AND x.topic_revision_id=$4
@@ -123,17 +130,39 @@ export class LearnerService {
    ORDER BY r.item_id`,[s.release_id,localReview,scope.items??null,scope.topic??null,scope.kind??null,
     ...(scope.learnerScope?[scope.learnerScope.user,s.id]:[])])).rows;
  }
+ // Find a qualifying mode without loading revision payloads. Where optional
+ // gates exist, reuse the mode rows and evaluate the university gate once.
+ private catalogVisibilitySql():string {
+  const approved=`m.mode IN('semantic','agent_semantic') OR
+   ($1::boolean AND s.slug LIKE 'cgu-infra-dev-%' AND s.context @> '{"local_development_dataset":true}'::jsonb AND m.mode='local_review')`;
+  const modes=`FROM study.resolve_adoptions(h.release_id) a
+   JOIN study.editorial_publication_modes m ON m.revision_id=a.revision_id`;
+  const fixtureGate=`($2::boolean OR NOT (s.context @> '{"test_fixture":true}'::jsonb))`;
+  if(!this.target.universityReviews&&!this.target.maintainerPreviews){
+   return `${fixtureGate} AND EXISTS(SELECT 1 ${modes} WHERE ${approved})`;
+  }
+  return `${fixtureGate} AND (
+   WITH adopted_modes AS MATERIALIZED(
+    SELECT m.mode${this.target.maintainerPreviews?',m.preview_release_id':''} ${modes}
+   )
+   SELECT CASE
+    WHEN EXISTS(SELECT 1 FROM adopted_modes m WHERE ${approved}) THEN true
+    ${this.target.maintainerPreviews?`WHEN EXISTS(SELECT 1 FROM adopted_modes m
+     WHERE m.mode='maintainer_preview' AND m.preview_release_id=h.release_id)
+     AND EXISTS(SELECT 1 FROM study.maintainer_preview_access WHERE release_id=h.release_id) THEN true`:''}
+    ${this.target.universityReviews?`WHEN EXISTS(SELECT 1 FROM adopted_modes m WHERE m.mode='university_review')
+     THEN study.university_release_is_reviewed(h.release_id)`:''}
+    ELSE false END)`;
+ }
  private async visibleSubjects(c:PoolClient,reviewUser?:string):Promise<any[]> {
   return (await c.query(`SELECT s.id,s.slug,coalesce(s.context->>'display_title',s.title) AS title,s.kind
    ${reviewUser?`,s.context,h.release_id,EXISTS(SELECT 1 FROM study.learner_cards lc WHERE lc.user_id=$3 AND lc.subject_id=s.id) AS has_cards`:''}
    FROM study.subjects s JOIN study.subject_heads h ON h.subject_id=s.id
-   WHERE ($2::boolean OR NOT (s.context @> '{"test_fixture":true}'::jsonb)) AND EXISTS(
-    SELECT 1 FROM study.resolve_adoptions(h.release_id) a JOIN study.editorial_publication_modes m ON m.revision_id=a.revision_id
-    WHERE m.mode IN('semantic','agent_semantic')${this.target.universityReviews?" OR (m.mode='university_review' AND study.university_release_is_reviewed(h.release_id))":""}${this.target.maintainerPreviews?" OR (m.mode='maintainer_preview' AND m.preview_release_id=h.release_id AND EXISTS(SELECT 1 FROM study.maintainer_preview_access WHERE release_id=h.release_id))":""} OR ($1::boolean AND s.slug LIKE 'cgu-infra-dev-%' AND s.context @> '{"local_development_dataset":true}'::jsonb AND m.mode='local_review'))
+   WHERE ${this.catalogVisibilitySql()}
    ORDER BY title,s.id`,[this.allowDevelopment,this.allowSyntheticFixtures,...(reviewUser?[reviewUser]:[])])).rows;
  }
  async subjects(user:string):Promise<object> {
-  return this.run(user,async c=>({subjects:await this.visibleSubjects(c)}));
+  return this.run(user,async c=>({subjects:await this.visibleSubjects(c)}),'catalog');
  }
  async tree(user:string,subject:string):Promise<object> {return this.run(user,async c=>{
   const s=await this.context(c,subject);const roster=await this.roster(c,s,'outline');requireCondition(roster.length,'CONTENT_NOT_AVAILABLE');
@@ -145,11 +174,18 @@ export class LearnerService {
    ...(historical?{past_exams:historical}:{}),
    ...(s.context.publication_status==='maintainer_preview'?{content_notice:s.context.preview_notice,validation_status:'pending'}:{}),
    optional_preparation:optionalPreparation(s.context,nodes),nodes:nodes.map(n=>{const questions=roster.filter(q=>q.kind==='question'&&q.assessed_topics.includes(n.topic_revision_id)).length;const theories=roster.filter(q=>q.kind==='theory'&&q.teaches_topics.includes(n.topic_revision_id)).length;return {...n,title:n.parent_id===null&&n.title===s.canonical_title?s.title:n.title,questions,theories,needs_more_questions:n.topic_revision_id!==null&&questions<20};}),prerequisites};
- });}
+ },'catalog');}
  async topicStatistics(user:string,subject:string,input:unknown):Promise<object>{return this.run(user,async c=>{
   const parsed=z.object({node_id:uuid.optional(),item_id:uuid.optional()}).strict().refine(x=>!!x.node_id!==!!x.item_id).safeParse(input);
   requireCondition(parsed.success,'INVALID_REQUEST');const request=parsed.data!;
-  const s=await this.context(c,subject),roster=await this.roster(c,s,'outline');requireCondition(roster.length,'CONTENT_NOT_AVAILABLE');
+  const s=await this.context(c,subject);
+  const question=request.item_id?(await this.roster(c,s,'outline',{items:[request.item_id],kind:'question'}))[0]:undefined;
+  if(!question){
+   if(!request.item_id)await correctSolutionEquivalenceAvailable(c,s);
+   const {rowCount}=await c.query(`SELECT 1 ${this.adoptedContentSql()} LIMIT 1`,[s.release_id,this.localReview(s)]);
+   requireCondition(rowCount,'CONTENT_NOT_AVAILABLE');
+   requireCondition(!request.item_id,'NOT_FOUND');
+  }
   const nodes=(await c.query('SELECT id,parent_id,topic_revision_id,title FROM study.curriculum_nodes WHERE release_id=$1',[s.release_id])).rows;
   const topics=new Set<string>();const selectedNodes=new Set<string>();
   if(request.node_id){
@@ -157,8 +193,8 @@ export class LearnerService {
    while(stack.length){const id=stack.pop()!;if(selectedNodes.has(id))continue;selectedNodes.add(id);const n=nodes.find(n=>n.id===id);
     if(n?.topic_revision_id)topics.add(n.topic_revision_id);stack.push(...nodes.filter(n=>n.parent_id===id).map(n=>n.id));}
   }else{
-   const q=roster.find(q=>q.item_id===request.item_id&&q.kind==='question');requireCondition(q,'NOT_FOUND');
-   q.assessed_topics.forEach(t=>topics.add(t));nodes.filter(n=>topics.has(n.topic_revision_id)).forEach(n=>selectedNodes.add(n.id));
+   requireCondition(question,'NOT_FOUND');
+   question.assessed_topics.forEach(t=>topics.add(t));nodes.filter(n=>topics.has(n.topic_revision_id)).forEach(n=>selectedNodes.add(n.id));
   }
   const stats=(await c.query('SELECT study.topic_usage_statistics($1,$2,$3::uuid[]) AS data',[subject,s.release_id,[...topics]])).rows[0].data;
   const historical=s.kind==='concurso'?await pastExamOccurrence(c,s.release_id,[{id:'selection',parent_id:null,topic_revision_id:null},
@@ -173,24 +209,31 @@ export class LearnerService {
   const s=await this.context(c,subject);requireCondition(uuid.safeParse(topic).success,'INVALID_REQUEST');
   const t=(await c.query(`SELECT r.id,r.title,r.scope,r.objectives FROM study.curriculum_nodes n JOIN study.topic_revisions r ON r.id=n.topic_revision_id
     WHERE n.release_id=$1 AND r.id=$2 LIMIT 1`,[s.release_id,topic])).rows[0];requireCondition(t,'NOT_FOUND');
-  if(view==='summary'){
-   const content=await this.roster(c,s,'outline',{topic});
-   const theories=(await c.query(`SELECT item_id,id AS revision_id,payload->>'summary' AS summary
-    FROM study.content_revisions WHERE id=ANY($1::uuid[]) ORDER BY item_id`,
-    [content.filter(q=>q.kind==='theory').map(q=>q.revision_id)])).rows;
-   return {subject_id:subject,release_id:s.release_id,topic:t,theories,
-    question_count:content.filter(q=>q.kind==='question').length};
-  }
-  if(view==='lesson'){
-   requireCondition(uuid.safeParse(item).success,'INVALID_REQUEST');
-   const content=await this.roster(c,s,'full',{topic,kind:'theory',items:[item as string]});
-   return {subject_id:subject,release_id:s.release_id,topic:t,
-    theories:content.map(q=>({item_id:q.item_id,revision_id:q.revision_id,summary:q.payload.summary,body_markdown:q.payload.body_markdown}))};
+  if(view==='summary'||view==='lesson'){
+   if(view==='lesson')requireCondition(uuid.safeParse(item).success,'INVALID_REQUEST');
+   // Preserve the rolling evidence/permission guard used by the full roster.
+   await correctSolutionEquivalenceAvailable(c,s);
+   const adopted=`${this.adoptedContentSql()}
+    AND EXISTS(SELECT 1 FROM study.content_alignments x
+     WHERE x.content_revision_id=r.id AND x.topic_revision_id=$3::uuid
+     AND x.role=CASE WHEN r.kind='question' THEN 'assesses' ELSE 'teaches' END)`;
+   const params=[s.release_id,this.localReview(s),topic];
+   const metadata={subject_id:subject,release_id:s.release_id,topic:t};
+   if(view==='lesson'){
+    const {rows}=await c.query(`SELECT r.item_id,r.id AS revision_id,
+     r.payload->'summary' AS summary,r.payload->'body_markdown' AS body_markdown
+     ${adopted} AND r.kind='theory' AND r.item_id=$4::uuid ORDER BY r.item_id`,[...params,item]);
+    return {...metadata,theories:rows};
+   }
+   const {rows:[summary]}=await c.query(`SELECT count(*) FILTER(WHERE r.kind='question')::int AS question_count,
+    coalesce(jsonb_agg(jsonb_build_object('item_id',r.item_id,'revision_id',r.id,'summary',r.payload->>'summary')
+     ORDER BY r.item_id) FILTER(WHERE r.kind='theory'),'[]'::jsonb) AS theories ${adopted}`,params);
+   return {...metadata,...summary};
   }
   const content=await this.roster(c,s,'full',{topic});
   return {subject_id:subject,release_id:s.release_id,topic:t,theories:content.filter(q=>q.kind==='theory').map(q=>({item_id:q.item_id,revision_id:q.revision_id,summary:q.payload.summary,body_markdown:q.payload.body_markdown})),
    questions:content.filter(q=>q.kind==='question').map(publicQuestion),downloaded_at:new Date().toISOString()};
- });}
+ },'catalog');}
  private async projection(c:PoolClient,user:string,s:any,roster:QuestionRow[]):Promise<any[]> {
   const current=roster.filter(q=>q.kind==='question').map(q=>({item_id:q.item_id,evidence_hash:q.evidence_hash}));
   // Aggregate the immutable ledger in PostgreSQL. Transfer one row/topic, never the full history.
@@ -379,9 +422,7 @@ export class LearnerService {
  async activity(user:string):Promise<object> {return this.run(user,async c=>{
   // One statement; event sources live in separate CTEs and are only UNION ALLed (never joined) so XP cannot multiply.
   const r=(await c.query(`WITH vis AS(SELECT s.id FROM study.subjects s JOIN study.subject_heads h ON h.subject_id=s.id
-    WHERE ($2::boolean OR NOT (s.context @> '{"test_fixture":true}'::jsonb)) AND EXISTS(
-     SELECT 1 FROM study.resolve_adoptions(h.release_id) a JOIN study.editorial_publication_modes m ON m.revision_id=a.revision_id
-     WHERE m.mode IN('semantic','agent_semantic')${this.target.universityReviews?" OR (m.mode='university_review' AND study.university_release_is_reviewed(h.release_id))":""}${this.target.maintainerPreviews?" OR (m.mode='maintainer_preview' AND m.preview_release_id=h.release_id AND EXISTS(SELECT 1 FROM study.maintainer_preview_access WHERE release_id=h.release_id))":""} OR ($1::boolean AND s.slug LIKE 'cgu-infra-dev-%' AND s.context @> '{"local_development_dataset":true}'::jsonb AND m.mode='local_review'))),
+    WHERE ${this.catalogVisibilitySql()}),
    att AS(SELECT a.session_id,a.correct,ss.question_count,
      (LEAST(a.accepted_at,GREATEST(a.client_answered_at,ss.created_at,a.accepted_at-interval '36 hours')) AT TIME ZONE 'America/Sao_Paulo')::date AS day
     FROM study.learner_attempts a JOIN study.learner_sessions ss ON ss.id=a.session_id WHERE a.user_id=$3 AND ss.user_id=$3 AND ss.subject_id IN(SELECT id FROM vis)),

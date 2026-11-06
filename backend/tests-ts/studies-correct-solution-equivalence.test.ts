@@ -208,7 +208,7 @@ describe('actual API evidence and comment SQL against PostgreSQL',()=>{
 });
 
 
-async function previewQueries(maintainerPreviews:boolean){
+async function previewQueries(maintainerPreviews:boolean,universityReviews=false){
  const queries:{sql:string;params?:unknown[]}[]=[];
  const c={query:async(sql:string,params?:unknown[])=>{
   queries.push({sql,params});
@@ -216,7 +216,7 @@ async function previewQueries(maintainerPreviews:boolean){
   if(sql.includes('study.resolve_adoptions'))return {rows:[{id:IDS.old,item_id:IDS.item,kind:'question'}]};
   return {rows:[],rowCount:0};
  },release:()=>undefined} as unknown as PoolClient;
- const target={...LOCAL_STUDY_TARGET,maintainerPreviews,verify:async()=>undefined,lockCatalog:async()=>undefined};
+ const target={...LOCAL_STUDY_TARGET,maintainerPreviews,universityReviews,verify:async()=>undefined,lockCatalog:async()=>undefined};
  const pool={connect:async()=>c} as unknown as Pool;
  await new LearnerService(pool,false,false,target).subjects(IDS.user);
  const catalog=queries.find(q=>q.sql.includes('ORDER BY title,s.id'))!;
@@ -227,6 +227,20 @@ async function previewQueries(maintainerPreviews:boolean){
 }
 
 describe('actual SQL for scoped maintainer-preview gates',()=>{
+ test('catalog checks a rejected university release once even with several adopted revisions',async()=>{
+  const [catalog]=await previewQueries(false,true);
+  const setup=`
+   UPDATE study.editorial_publication_modes SET mode='university_review';
+   INSERT INTO study.adoptions VALUES('${BASE}','${IDS.otherItem}','${IDS.changed}','[]');
+   CREATE SEQUENCE study.gate_calls;
+   CREATE OR REPLACE FUNCTION study.university_release_is_reviewed(uuid) RETURNS boolean LANGUAGE plpgsql AS $$
+   BEGIN
+    IF nextval('study.gate_calls')>1 THEN RAISE EXCEPTION 'gate checked again'; END IF;
+    RETURN false;
+   END $$;`;
+  expect(runSql([{...catalog,setup}])[0]).toEqual([]);
+  expect(runSql([{...catalog,setup:"UPDATE study.editorial_publication_modes SET mode='university_review';"}])[0]).toHaveLength(1);
+ },60000);
  test('catalog, learning and community admit only an enabled sealed preview bound to the current release',async()=>{
   const on=await previewQueries(true),off=await previewQueries(false);
   const preview=`UPDATE study.editorial_publication_modes SET mode='maintainer_preview',preview_release_id='${BASE}';INSERT INTO study.preview_fixture VALUES('${BASE}',true,true);`;
