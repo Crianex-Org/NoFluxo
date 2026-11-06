@@ -1,6 +1,7 @@
 import { createSupabaseBrowserClient } from '$lib/supabase/client';
 import { getCodigosFromExpressaoLogica, getLogicalCodeGroups } from '$lib/utils/expressao-logica';
 import { config } from '$lib/config';
+import { obterDataMaisRecente } from '$lib/utils/data-recente';
 
 export interface TurmaInfo {
 	turma: string;
@@ -355,11 +356,7 @@ class AssistenteUIService {
 			};
 		});
 
-		let ultimaAtualizacaoTurmas: string | null = turmas
-			.map((t) => t.lastUpdatedAt)
-			.filter((v): v is string => !!v)
-			.sort()
-			.reverse()[0] ?? null;
+		let ultimaAtualizacaoTurmas = obterDataMaisRecente(turmas.map((turma) => turma.lastUpdatedAt));
 
 		// Fallback: quando o frontend não consegue ler "turmas" (RLS/policies),
 		// tenta via backend Node (service role).
