@@ -1,7 +1,7 @@
 name: nofluxo_estudos
 description: Project Agave — teoria, prática e revisão no seu ritmo.
 publish_to: none
-version: 1.0.6+27
+version: 1.0.7+28
 environment:
   sdk: '>=3.11.0 <4.0.0'
 dependencies:
