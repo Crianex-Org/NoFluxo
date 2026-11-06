@@ -16,7 +16,7 @@ class StudyStore {
     final db = await f.openDatabase(
       root,
       options: OpenDatabaseOptions(
-        version: 2,
+        version: 3,
         onCreate: (d, _) async {
           await d.execute(
             'CREATE TABLE cache(owner TEXT NOT NULL, key TEXT NOT NULL, body TEXT NOT NULL, PRIMARY KEY(owner,key))',
@@ -25,6 +25,7 @@ class StudyStore {
             'CREATE TABLE operations(seq INTEGER PRIMARY KEY AUTOINCREMENT, owner TEXT NOT NULL, event_id TEXT NOT NULL, kind TEXT NOT NULL, slot_id TEXT, body TEXT NOT NULL, state TEXT NOT NULL, ack TEXT, UNIQUE(owner,event_id))',
           );
           await _slotIndexes(d);
+          await _studyIndex(d);
           await d.execute(
             'CREATE TABLE meta(key TEXT PRIMARY KEY, value TEXT NOT NULL)',
           );
@@ -47,6 +48,34 @@ class StudyStore {
             await d.execute('DROP TABLE operations_v1');
             await _slotIndexes(d);
           }
+          if (old < 3) {
+            await _studyIndex(d);
+            var last = 0;
+            while (true) {
+              final rows = await d.rawQuery(
+                "SELECT rowid, owner, key, body FROM cache WHERE rowid>? "
+                "AND (key LIKE 'session/%' OR key LIKE 'exams/%') "
+                "ORDER BY rowid LIMIT 32",
+                [last],
+              );
+              if (rows.isEmpty) break;
+              for (final row in rows) {
+                last = row['rowid'] as int;
+                final Json value;
+                try {
+                  value = jsonDecode(row['body'] as String) as Json;
+                } catch (_) {
+                  continue; // A damaged cache row should not block the upgrade.
+                }
+                await _indexStudy(
+                  d,
+                  row['owner'] as String,
+                  row['key'] as String,
+                  value,
+                );
+              }
+            }
+          }
         },
       ),
     );
@@ -62,13 +91,132 @@ class StudyStore {
     );
   }
 
-  Future<void> cache(String owner, String key, Json value) => db
-      .insert('cache', {
-        'owner': owner,
-        'key': key,
-        'body': jsonEncode(value),
-      }, conflictAlgorithm: ConflictAlgorithm.replace)
-      .then((_) {});
+  static Future<void> _studyIndex(DatabaseExecutor d) async {
+    await d.execute(
+      'CREATE TABLE saved_studies('
+      'owner TEXT NOT NULL, key TEXT NOT NULL, id TEXT NOT NULL, '
+      'subject TEXT, topic TEXT, mode TEXT, finished INTEGER NOT NULL, '
+      'PRIMARY KEY(owner,key))',
+    );
+    await d.execute(
+      'CREATE INDEX saved_studies_scope ON saved_studies(owner,subject,topic,mode)',
+    );
+    await d.execute(
+      'CREATE TABLE saved_study_slots('
+      'owner TEXT NOT NULL, session_key TEXT NOT NULL, slot_id TEXT NOT NULL, '
+      'PRIMARY KEY(owner,session_key,slot_id))',
+    );
+    await d.execute(
+      "CREATE INDEX queued_operations ON operations(owner,seq) WHERE state='queued'",
+    );
+  }
+
+  static Future<void> _indexStudy(
+    DatabaseExecutor d,
+    String owner,
+    String key,
+    Json value,
+  ) async {
+    if (value['id'] is! String) return;
+    await d.insert('saved_studies', {
+      'owner': owner,
+      'key': key,
+      'id': value['id'],
+      'subject': value['subject_id'],
+      'topic': value['topic_revision_id'],
+      'mode': value['mode'],
+      'finished': value['score'] != null ? 1 : 0,
+    }, conflictAlgorithm: ConflictAlgorithm.replace);
+    if (key.startsWith('session/')) {
+      final batch = d.batch();
+      batch.delete(
+        'saved_study_slots',
+        where: 'owner=? AND session_key=?',
+        whereArgs: [owner, key],
+      );
+      final slots = value['slots'];
+      for (final slot in slots is List ? slots : const []) {
+        if (slot is Json && slot['id'] is String && slot['ack'] == null) {
+          batch.insert('saved_study_slots', {
+            'owner': owner,
+            'session_key': key,
+            'slot_id': slot['id'],
+          }, conflictAlgorithm: ConflictAlgorithm.ignore);
+        }
+      }
+      await batch.commit(noResult: true);
+    }
+  }
+
+  Future<void> cache(String owner, String key, Json value) async {
+    final row = {'owner': owner, 'key': key, 'body': jsonEncode(value)};
+    if (key.startsWith('session/') || key.startsWith('exams/')) {
+      await db.transaction((tx) async {
+        await tx.insert(
+          'cache',
+          row,
+          conflictAlgorithm: ConflictAlgorithm.replace,
+        );
+        await _indexStudy(tx, owner, key, value);
+      });
+    } else {
+      await db.insert(
+        'cache',
+        row,
+        conflictAlgorithm: ConflictAlgorithm.replace,
+      );
+    }
+  }
+
+  Future<List<Json>> studySummaries(String owner, {required bool exams}) async {
+    return (await db.query(
+      'saved_studies',
+      columns: ['id', 'mode', 'finished'],
+      where: 'owner=? AND key LIKE ?',
+      whereArgs: [owner, exams ? 'exams/%' : 'session/%'],
+      orderBy: 'rowid DESC',
+    )).map((row) => <String, dynamic>{...row}).toList();
+  }
+
+  Future<List<String>> sessionKeys(
+    String owner,
+    String subject,
+    String? topic,
+    String mode,
+  ) async {
+    return (await db.rawQuery(
+      """SELECT s.key FROM saved_studies s
+       WHERE s.owner=? AND s.subject=? AND s.topic IS ? AND s.mode=?
+       AND EXISTS (
+         SELECT 1 FROM saved_study_slots slot
+         WHERE slot.owner=s.owner AND slot.session_key=s.key
+           AND NOT EXISTS (SELECT 1 FROM operations op WHERE op.owner=slot.owner AND op.slot_id=slot.slot_id)
+       ) ORDER BY s.rowid DESC""",
+      [owner, subject, topic, mode],
+    )).map((row) => row['key'] as String).toList();
+  }
+
+  Future<Set<String>> attemptedSlots(String owner, List<String> slots) async {
+    if (slots.isEmpty) return {};
+    final placeholders = List.filled(slots.length, '?').join(',');
+    final rows = await db.query(
+      'operations',
+      columns: ['slot_id'],
+      where: 'owner=? AND slot_id IN ($placeholders)',
+      whereArgs: [owner, ...slots],
+    );
+    return rows.map((row) => row['slot_id'] as String).toSet();
+  }
+
+  Future<int> pendingCount(String owner) async =>
+      Sqflite.firstIntValue(
+        await db.rawQuery(
+          "SELECT COUNT(*) FROM operations WHERE owner=? AND state='queued'",
+          [owner],
+        ),
+      ) ??
+      0;
+
   Future<Json?> cached(String owner, String key) async {
     final rows = await db.query(
       'cache',
@@ -114,6 +262,26 @@ class StudyStore {
       limit: 1,
     );
     return rows.isEmpty ? null : _op(rows.first);
+  }
+
+  /// Exam edits in replay order, grouped by slot in one SQLite read.
+  Future<Map<String, List<Json>>> examOperations(
+    String owner,
+    List<String> slots,
+  ) async {
+    if (slots.isEmpty) return {};
+    final placeholders = List.filled(slots.length, '?').join(',');
+    final rows = await db.query(
+      'operations',
+      where: "owner=? AND kind='exam' AND slot_id IN ($placeholders)",
+      whereArgs: [owner, ...slots],
+      orderBy: 'seq',
+    );
+    final result = <String, List<Json>>{};
+    for (final row in rows) {
+      (result[row['slot_id'] as String] ??= []).add(_op(row));
+    }
+    return result;
   }
 
   Json _op(Map<String, Object?> r) => {
@@ -396,7 +564,14 @@ class StudyStore {
   /// Called only for an explicit account-deletion request; logout preserves offline data.
   /// Use exact owner keys so other accounts and the device id remain intact.
   Future<void> removeAccount(String owner) => db.transaction((tx) async {
-    for (final table in ['cache', 'operations', 'counters', 'telemetry']) {
+    for (final table in [
+      'cache',
+      'saved_study_slots',
+      'saved_studies',
+      'operations',
+      'counters',
+      'telemetry',
+    ]) {
       await tx.delete(table, where: 'owner=?', whereArgs: [owner]);
     }
     await tx.delete(

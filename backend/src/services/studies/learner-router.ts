@@ -42,14 +42,15 @@ export function createLearnerRouter(service:LearnerService,authenticate?:Request
  route('get','/subjects',u=>service.subjects(u));
  route('get','/subjects/:id/tree',(u,r)=>service.tree(u,r.params.id));
  route('get','/subjects/:id/topic-statistics',(u,r)=>service.topicStatistics(u,r.params.id,r.query));
- route('get','/subjects/:id/topics/:topicRevisionId/download',(u,r)=>service.download(u,r.params.id,r.params.topicRevisionId));
+ route('get','/subjects/:id/topics/:topicRevisionId/download',(u,r)=>service.download(u,r.params.id,r.params.topicRevisionId,r.query.view,r.query.item));
  route('post','/sessions',(u,r)=>service.createSession(u,r.body));
  route('get','/sessions/:id',(u,r)=>service.session(u,r.params.id));
  route('post','/attempts',(u,r)=>service.submit(u,r.body));
  route('post','/attempts/:eventId/feedback',(u,r)=>service.feedback(u,r.params.eventId,r.body));
  route('get','/subjects/:id/progress',(u,r)=>service.progress(u,r.params.id));
+ route('get','/review-counts',u=>service.reviewCounts(u));
  route('get','/subjects/:id/reviews',(u,r)=>service.reviews(u,r.params.id));
- route('get','/subjects/:id/history',(u,r)=>service.history(u,r.params.id,r.query.limit===undefined?100:Number(r.query.limit),r.query.before));
+ route('get','/subjects/:id/history',(u,r)=>service.history(u,r.params.id,r.query.limit===undefined?100:Number(r.query.limit),r.query.before,r.query.view,r.query.slot));
  route('post','/theory-reads',(u,r)=>service.theoryRead(u,r.body));
  return router;
 }

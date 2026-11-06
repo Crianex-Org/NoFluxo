@@ -128,6 +128,7 @@ Future<void> main() async {
   try {
     final controller = await bootstrap();
     runApp(StudyApp(controller: controller));
+    unawaited(controller.sync());
   } catch (_) {
     runApp(
       MaterialApp(
@@ -324,7 +325,17 @@ class _StudyAppState extends State<StudyApp> with WidgetsBindingObserver {
           pageBuilder: (context, state) => MaterialPage(
             key: state.pageKey,
             fullscreenDialog: true,
-            child: ExamScreen(c: c, id: state.pathParameters['id']!),
+            child: ExamScreen(
+              c: c,
+              id: state.pathParameters['id']!,
+              prepared: switch (state.extra) {
+                (epoch: final int epoch, exam: final Json exam)
+                    when epoch == c.epoch &&
+                        exam['id'] == state.pathParameters['id'] =>
+                  exam,
+                _ => null,
+              },
+            ),
           ),
         ),
         GoRoute(

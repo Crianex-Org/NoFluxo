@@ -339,14 +339,18 @@ class LoadView extends StatefulWidget {
     required this.future,
     required this.builder,
     required this.retry,
+    this.cached,
+    this.revalidate,
     this.title = 'Estudar',
     this.compact = false,
   });
   final String title;
   final bool compact;
   final Future<Json> future;
+  final Future<Json?> Function()? cached;
   final Widget Function(Json) builder;
   final VoidCallback retry;
+  final VoidCallback? revalidate;
   @override
   State<LoadView> createState() => _LoadViewState();
 }
@@ -355,6 +359,14 @@ class _LoadViewState extends State<LoadView> {
   int? seenResume;
   bool failed = false;
   bool waiting = true;
+  Future<Json?>? cached;
+
+  @override
+  void didUpdateWidget(LoadView oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.future != oldWidget.future) cached = null;
+  }
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
@@ -362,9 +374,15 @@ class _LoadViewState extends State<LoadView> {
         .dependOnInheritedWidgetOfExactType<StudyRecovery>()
         ?.notifier
         ?.value;
-    if (seenResume != null && signal != seenResume && (failed || waiting)) {
+    final visible = TickerMode.valuesOf(context).enabled;
+    if (seenResume != null && signal != seenResume && visible) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted && (failed || waiting)) widget.retry();
+        if (!mounted) return;
+        if (failed || waiting) {
+          widget.retry();
+        } else {
+          widget.revalidate?.call();
+        }
       });
     }
     seenResume = signal;
@@ -376,33 +394,42 @@ class _LoadViewState extends State<LoadView> {
     builder: (context, snapshot) {
       failed = snapshot.hasError;
       waiting = snapshot.connectionState != ConnectionState.done;
-      if (snapshot.hasData) return widget.builder(snapshot.data!);
-      if (snapshot.hasError) {
-        return StudyPage(
-          title: widget.title,
-          compact: widget.compact,
-          children: [
-            Text(
-              'Vamos tentar de novo',
-              style: Theme.of(context).textTheme.titleLarge,
-            ),
-            Notice(friendlyError(snapshot.error), error: true),
-            OutlinedButton(
-              onPressed: widget.retry,
-              child: const Text('Tentar novamente'),
-            ),
-          ],
-        );
-      }
-      return StudyPage(
-        title: widget.title,
-        compact: widget.compact,
-        children: [
-          Semantics(liveRegion: true, child: const Notice('Carregando…')),
-          const StudyLoadingShape(),
-        ],
+      if (waiting && !snapshot.hasData) cached ??= widget.cached?.call();
+      return FutureBuilder<Json?>(
+        future: cached,
+        builder: (context, saved) {
+          final data = snapshot.data ?? (waiting ? saved.data : null);
+          if (data != null) return widget.builder(data);
+          if (snapshot.hasError) {
+            return StudyPage(
+              title: widget.title,
+              compact: widget.compact,
+              children: [
+                Text(
+                  'Vamos tentar de novo',
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
+                Notice(friendlyError(snapshot.error), error: true),
+                OutlinedButton(
+                  onPressed: widget.retry,
+                  child: const Text('Tentar novamente'),
+                ),
+              ],
+            );
+          }
+          return loadingPage();
+        },
       );
     },
+  );
+
+  Widget loadingPage() => StudyPage(
+    title: widget.title,
+    compact: widget.compact,
+    children: [
+      Semantics(liveRegion: true, child: const Notice('Carregando…')),
+      const StudyLoadingShape(),
+    ],
   );
 }
 

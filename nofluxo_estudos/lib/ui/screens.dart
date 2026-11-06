@@ -321,9 +321,17 @@ class _SubjectsScreenState extends State<SubjectsScreen> {
     if (mounted && widget.c.owner == owner) setState(() => activity = value);
   }
 
+  bool visible = true;
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    visible = TickerMode.valuesOf(context).enabled;
+    rewardsChanged();
+  }
+
   int seenRewards = 0;
   void rewardsChanged() {
-    if (widget.c.rewardsVersion != seenRewards) {
+    if (visible && widget.c.rewardsVersion != seenRewards) {
       seenRewards = widget.c.rewardsVersion;
       unawaited(loadActivity());
     }
@@ -340,6 +348,8 @@ class _SubjectsScreenState extends State<SubjectsScreen> {
   @override
   Widget build(BuildContext context) => LoadView(
     title: 'Estudar',
+    cached: () => widget.c.cachedContent('subjects'),
+    revalidate: () => setState(load),
     compact: false,
     future: future,
     retry: () => setState(() => load(refresh: true)),
@@ -624,8 +634,14 @@ class _TreeScreenState extends State<TreeScreen> {
     if (preparing) return;
     setState(() => preparing = true);
     try {
+      final epoch = widget.c.epoch;
       final exam = await widget.c.prepareExam(widget.subject);
-      if (mounted) await context.push('/exam/${exam['id']}');
+      if (mounted && epoch == widget.c.epoch) {
+        await context.push(
+          '/exam/${exam['id']}',
+          extra: (epoch: epoch, exam: exam),
+        );
+      }
     } catch (e) {
       if (mounted) setState(() => error = friendlyError(e));
     } finally {
@@ -829,6 +845,8 @@ class _TreeScreenState extends State<TreeScreen> {
     title: 'Percurso',
     compact: true,
     future: future,
+    cached: () => widget.c.cachedContent('subjects/${widget.subject}/tree'),
+    revalidate: () => setState(load),
     retry: () => setState(() => load(refresh: true)),
     builder: (data) {
       final nodes = (data['nodes'] as List).cast<Json>();
@@ -1239,9 +1257,14 @@ class _TopicScreenState extends State<TopicScreen> {
   Future<void> openTheory(String item) async {
     final messenger = ScaffoldMessenger.of(context);
     final before = activityBefore;
-    await context.push('/theory/${widget.subject}/${widget.topic}/$item');
-    if (!mounted || !widget.c.prefs.gamification) return;
+    final completed = await context.push<bool>(
+      '/theory/${widget.subject}/${widget.topic}/$item',
+    );
+    if (completed != true || !mounted || !widget.c.prefs.gamification) return;
     try {
+      // The reader has already closed. Only the optional reward waits for ACK.
+      await widget.c.syncAnswers();
+      if (!mounted) return;
       final after = await widget.c.activity();
       if (!mounted || after == null || after.fromCache) return;
       activityBefore = after;
@@ -1264,17 +1287,22 @@ class _TopicScreenState extends State<TopicScreen> {
     }
   }
 
+  String get contentPath =>
+      'subjects/${widget.subject}/topics/${widget.topic}/download';
+
   void load({bool refresh = false}) {
-    future = widget.c.get(
-      'subjects/${widget.subject}/topics/${widget.topic}/download',
-      refresh: refresh,
-    );
+    future = widget.c.get('$contentPath?view=summary', refresh: refresh);
   }
 
   Future<void> start(String mode, {bool prepareOnly = false}) async {
     if (busy) return;
     setState(() => busy = true);
     try {
+      if (prepareOnly) {
+        final epoch = widget.c.epoch;
+        await widget.c.get(contentPath);
+        if (!mounted || epoch != widget.c.epoch) return;
+      }
       final session = await widget.c.prepare(
         widget.subject,
         widget.topic,
@@ -1301,6 +1329,8 @@ class _TopicScreenState extends State<TopicScreen> {
   @override
   Widget build(BuildContext context) => LoadView(
     title: 'Aprender',
+    cached: () => widget.c.cachedContent('$contentPath?view=summary'),
+    revalidate: () => setState(load),
     compact: true,
     future: future,
     retry: () => setState(() => load(refresh: true)),
@@ -1310,9 +1340,9 @@ class _TopicScreenState extends State<TopicScreen> {
       children: [
         TopicHero(
           title: data['topic']['title'],
-          questions: data['questions'] is List
-              ? (data['questions'] as List).length
-              : null,
+          questions:
+              (data['question_count'] as num?)?.toInt() ??
+              (data['questions'] as List?)?.length,
           theories: (data['theories'] as List).length,
         ),
         if (widget.c.cachedOffline)
@@ -1416,17 +1446,20 @@ class _TheoryScreenState extends State<TheoryScreen> {
     unawaited(widget.c.entered('theory'));
   }
 
+  String get contentPath =>
+      'subjects/${widget.subject}/topics/${widget.topic}'
+      '/download?view=lesson&item=${Uri.encodeQueryComponent(widget.item)}';
+
   void load({bool refresh = false}) {
-    future = widget.c.get(
-      'subjects/${widget.subject}/topics/${widget.topic}/download',
-      refresh: refresh,
-    );
+    future = widget.c.get(contentPath, refresh: refresh);
   }
 
   @override
   Widget build(BuildContext context) => LoadView(
     future: future,
     title: 'Teoria',
+    cached: () => widget.c.cachedContent(contentPath),
+    revalidate: () => setState(load),
     compact: true,
     retry: () => setState(() => load(refresh: true)),
     builder: (data) {
@@ -1478,7 +1511,7 @@ class _TheoryScreenState extends State<TheoryScreen> {
                           setState(() => busy = true);
                           try {
                             await widget.c.readTheory(widget.subject, theory);
-                            if (mounted) this.context.pop();
+                            if (mounted) this.context.pop(true);
                           } catch (_) {
                             if (mounted) {
                               setState(
@@ -1609,7 +1642,7 @@ class _SessionScreenState extends State<SessionScreen> {
   void initState() {
     super.initState();
     load();
-    widget.c.addListener(refreshAck);
+    widget.c.operationResult.addListener(onOperationResult);
     seenRewards = widget.c.rewardsVersion;
     widget.c.addListener(onRewards);
   }
@@ -1618,7 +1651,6 @@ class _SessionScreenState extends State<SessionScreen> {
   void onRewards() {
     if (widget.c.rewardsVersion == seenRewards || session == null) return;
     seenRewards = widget.c.rewardsVersion;
-    unawaited(recount());
     if (position >= slots.length) {
       unawaited(summarize());
       unawaited(loadActivityAfter());
@@ -1703,7 +1735,7 @@ class _SessionScreenState extends State<SessionScreen> {
 
   @override
   void dispose() {
-    widget.c.removeListener(refreshAck);
+    widget.c.operationResult.removeListener(onOperationResult);
     widget.c.removeListener(onRewards);
     super.dispose();
   }
@@ -1756,6 +1788,7 @@ class _SessionScreenState extends State<SessionScreen> {
         widget.c.epoch == epoch &&
         position == index &&
         session?['id'] == sessionId) {
+      if (op != null && (value == null || op!['state'] != 'queued')) return;
       setState(() => op = value);
       if (value?['state'] == 'acked' && value?['ack']?['correct'] is bool) {
         results[slots[index]['id']] = value!['ack']['correct'] as bool;
@@ -1763,32 +1796,64 @@ class _SessionScreenState extends State<SessionScreen> {
     }
   }
 
+  void onOperationResult() {
+    final value = widget.c.operationResult.value;
+    if (session == null ||
+        value?['kind'] != 'attempt' ||
+        value?['body']['session_id'] != widget.id) {
+      return;
+    }
+    final slot = value!['slot_id'] as String;
+    if (position < slots.length && slots[position]['id'] == slot) {
+      showOperation(value);
+    } else if (value['state'] == 'acked') {
+      setState(() => results[slot] = value['ack']['correct'] as bool);
+    } else if (position >= slots.length) {
+      unawaited(summarize());
+    }
+  }
+
+  void showOperation(Json value) {
+    final previous = op;
+    // A fast ACK can arrive before the submit continuation gets its queued row.
+    if (previous?['event_id'] == value['event_id'] &&
+        previous?['state'] != 'queued') {
+      return;
+    }
+    final graded = value['state'] == 'acked';
+    final correct = graded && value['ack']['correct'] == true;
+    setState(() {
+      op = value;
+      if (graded) {
+        results[slots[position]['id']] = correct;
+        if (correct) {
+          praiseIndex += 1 + DateTime.now().microsecond % (praise.length - 1);
+        }
+      }
+    });
+    if (graded) {
+      unawaited(
+        correct
+            ? HapticFeedback.successNotification()
+            : HapticFeedback.warningNotification(),
+      );
+    }
+  }
+
   List<Json> get slots => (session!['slots'] as List).cast<Json>();
   Future<void> submit() async {
-    if (busy || selected == null) return;
-    setState(() => busy = true);
+    if (busy || selected == null || op != null) return;
+    setState(() {
+      busy = true;
+      error = null;
+    });
     try {
       final result = await widget.c.answer(
         session!,
         slots[position],
         selected!,
       );
-      if (mounted) {
-        setState(() {
-          op = result;
-          if (result['state'] == 'acked' && result['ack']['correct'] is bool) {
-            results[slots[position]['id']] = result['ack']['correct'] as bool;
-          }
-        });
-        if (result['state'] == 'acked') {
-          if (result['ack']['correct'] == true) {
-            praiseIndex += 1 + DateTime.now().microsecond % (praise.length - 1);
-            unawaited(HapticFeedback.successNotification());
-          } else {
-            unawaited(HapticFeedback.warningNotification());
-          }
-        }
-      }
+      if (mounted) showOperation(result);
     } catch (_) {
       if (mounted) {
         setState(
@@ -2486,7 +2551,7 @@ class ReviewTileState extends State<ReviewTile> {
   late Future<Json> future;
   bool busy = false;
   String? error;
-  bool failed = false;
+  bool visible = true;
   int? seenResume;
   int seenRewards = 0;
   @override
@@ -2500,16 +2565,24 @@ class ReviewTileState extends State<ReviewTile> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    final wasVisible = visible;
+    visible = TickerMode.valuesOf(context).enabled;
     final signal = context
         .dependOnInheritedWidgetOfExactType<StudyRecovery>()
         ?.notifier
         ?.value;
-    if (seenResume != null && signal != seenResume && failed) fetch();
+    if (visible &&
+        (!wasVisible || (seenResume != null && signal != seenResume))) {
+      seenRewards = widget.c.rewardsVersion;
+      fetch();
+    } else {
+      rewardsChanged();
+    }
     seenResume = signal;
   }
 
   void rewardsChanged() {
-    if (seenRewards != widget.c.rewardsVersion) {
+    if (visible && seenRewards != widget.c.rewardsVersion) {
       seenRewards = widget.c.rewardsVersion;
       if (mounted) setState(fetch);
     }
@@ -2522,12 +2595,10 @@ class ReviewTileState extends State<ReviewTile> {
   }
 
   void fetch() {
-    failed = false;
-    future = widget.c.get('subjects/${widget.subject['id']}/reviews');
+    future = widget.c.reviewCount(widget.subject['id']);
     future.then(
-      (v) => widget.onCount?.call((v['items'] as List?)?.length ?? 0),
+      (v) => widget.onCount?.call(v['count'] as int),
       onError: (_) {
-        failed = true;
         widget.onCount?.call(-1);
       },
     );
@@ -2555,7 +2626,7 @@ class ReviewTileState extends State<ReviewTile> {
   Widget build(BuildContext context) => FutureBuilder<Json>(
     future: future,
     builder: (context, s) {
-      final n = (s.data?['items'] as List?)?.length;
+      final n = s.data?['count'] as int?;
       return Column(
         children: [
           StudyTile(
@@ -2585,8 +2656,28 @@ class AccountScreen extends StatefulWidget {
 }
 
 class _AccountScreenState extends State<AccountScreen> {
-  late Future<List<Json>> pending, sessions, exams;
+  late Future<int> pending;
+  late Future<List<Json>> sessions, exams;
   Activity? activity;
+  bool visible = true;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final active = TickerMode.valuesOf(context).enabled;
+    if (active && !visible) {
+      load();
+      rewardsChangedOnReturn();
+    }
+    visible = active;
+  }
+
+  void rewardsChangedOnReturn() {
+    if (seenRewards == widget.c.rewardsVersion) return;
+    seenRewards = widget.c.rewardsVersion;
+    unawaited(loadActivity());
+  }
+
   @override
   void initState() {
     super.initState();
@@ -2601,14 +2692,14 @@ class _AccountScreenState extends State<AccountScreen> {
   void load() {
     final owner = widget.c.owner;
     pending = owner == null
-        ? Future.value(<Json>[])
-        : widget.c.store.pending(owner);
+        ? Future.value(0)
+        : widget.c.store.pendingCount(owner);
     sessions = owner == null
-        ? Future.value(<Json>[])
-        : widget.c.store.sessions(owner);
+        ? Future.value([])
+        : widget.c.store.studySummaries(owner, exams: false);
     exams = owner == null
-        ? Future.value(<Json>[])
-        : widget.c.store.exams(owner);
+        ? Future.value([])
+        : widget.c.store.studySummaries(owner, exams: true);
   }
 
   Future<void> loadActivity() async {
@@ -2624,14 +2715,17 @@ class _AccountScreenState extends State<AccountScreen> {
 
   int seenRewards = 0;
   void rewardsChanged() {
-    if (widget.c.rewardsVersion != seenRewards) {
-      seenRewards = widget.c.rewardsVersion;
-      unawaited(loadActivity());
-    }
+    if (visible) rewardsChangedOnReturn();
   }
 
   void refresh() {
-    if (mounted) setState(load);
+    if (!mounted || !visible) return;
+    final owner = widget.c.owner;
+    setState(() {
+      pending = owner == null
+          ? Future.value(0)
+          : widget.c.store.pendingCount(owner);
+    });
   }
 
   @override
@@ -2756,7 +2850,7 @@ class _AccountScreenState extends State<AccountScreen> {
                   children: [
                     for (final exam in s.data ?? [])
                       StudyTile(
-                        title: exam['score'] != null
+                        title: exam['finished'] == 1
                             ? 'Resultado do simulado'
                             : 'Retomar simulado',
                         subtitle: 'O prazo continua correndo.',
@@ -2771,11 +2865,11 @@ class _AccountScreenState extends State<AccountScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: 12,
             children: [
-              FutureBuilder<List<Json>>(
+              FutureBuilder<int>(
                 future: pending,
                 builder: (context, s) {
                   // Only claim "all sent" once the queue was actually read.
-                  final n = s.data?.length;
+                  final n = s.data;
                   return Text(
                     n == null
                         ? 'Verificando atividades…'
@@ -3163,10 +3257,42 @@ class HistoryScreen extends StatefulWidget {
 
 class _HistoryScreenState extends State<HistoryScreen> {
   late Future<Json> future;
+  final older = <Json>[];
+  String? nextCursor;
+  bool loadingMore = false, requestedMore = false;
+  String? pageError;
+
+  Future<void> more(String cursor) async {
+    if (loadingMore) return;
+    final epoch = widget.c.epoch;
+    final firstPage = future;
+    bool current() =>
+        mounted && epoch == widget.c.epoch && identical(future, firstPage);
+    setState(() {
+      loadingMore = true;
+      pageError = null;
+    });
+    try {
+      final page = await widget.c.historyPage(widget.subject, before: cursor);
+      if (!current()) return;
+      setState(() {
+        older.addAll((page['items'] as List? ?? const []).cast<Json>());
+        requestedMore = true;
+        nextCursor = page['next_before'] as String?;
+      });
+    } catch (e) {
+      if (current()) {
+        setState(() => pageError = friendlyError(e));
+      }
+    } finally {
+      if (current()) setState(() => loadingMore = false);
+    }
+  }
+
   @override
   void initState() {
     super.initState();
-    future = widget.c.history(widget.subject);
+    future = widget.c.historyPage(widget.subject);
     unawaited(widget.c.entered('history'));
   }
 
@@ -3175,13 +3301,21 @@ class _HistoryScreenState extends State<HistoryScreen> {
     title: 'Histórico',
     compact: false,
     future: future,
-    retry: () => setState(
-      () => future = widget.c.history(widget.subject, refresh: true),
-    ),
+    retry: () => setState(() {
+      older.clear();
+      requestedMore = false;
+      loadingMore = false;
+      nextCursor = null;
+      pageError = null;
+      future = widget.c.historyPage(widget.subject, refresh: true);
+    }),
     builder: (data) => StudyPage(
       title: 'Histórico',
       children: [
-        for (final attempt in (data['attempts'] ?? data['items'] ?? []) as List)
+        for (final attempt in [
+          ...(data['attempts'] ?? data['items'] ?? []) as List,
+          ...older,
+        ])
           Padding(
             padding: const EdgeInsets.only(bottom: 16),
             child: Card(
@@ -3197,12 +3331,32 @@ class _HistoryScreenState extends State<HistoryScreen> {
                           : 'Resposta incorreta',
                       style: Theme.of(context).textTheme.titleMedium,
                     ),
-                    if (attempt['stem'] != null)
+                    if (attempt['preview'] is String)
+                      Text(
+                        attempt['preview'],
+                        maxLines: 3,
+                        overflow: TextOverflow.ellipsis,
+                      )
+                    else if (attempt['stem'] != null)
                       RichStudyText(attempt['stem'], section: 'history'),
                     AnswerExplanationButton(
                       buttonKey: Key(
                         'history-explanation-${attempt['slot_id']}',
                       ),
+                      load: attempt.containsKey('preview')
+                          ? () async {
+                              final detail = await widget.c.historyDetail(
+                                widget.subject,
+                                attempt['slot_id'],
+                              );
+                              return AnswerExplanationData(
+                                question: detail['question'],
+                                acknowledgment: detail,
+                                selectedAnswer: detail['answer'],
+                                section: 'history',
+                              );
+                            }
+                          : null,
                       data: AnswerExplanationData(
                         question: attempt['question'] is Map
                             ? Map<String, dynamic>.from(
@@ -3223,6 +3377,15 @@ class _HistoryScreenState extends State<HistoryScreen> {
                   ],
                 ),
               ),
+            ),
+          ),
+        if (pageError != null) Notice(pageError!, error: true),
+        if ((requestedMore ? nextCursor : data['next_before'] as String?)
+            case final String cursor)
+          TextButton(
+            onPressed: loadingMore ? null : () => more(cursor),
+            child: Text(
+              loadingMore ? 'Carregando…' : 'Mostrar mais tentativas',
             ),
           ),
         if (((data['attempts'] ?? data['items'] ?? []) as List).isEmpty)

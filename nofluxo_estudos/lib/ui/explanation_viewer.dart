@@ -55,9 +55,11 @@ class AnswerExplanationButton extends StatefulWidget {
   const AnswerExplanationButton({
     super.key,
     required this.data,
+    this.load,
     this.buttonKey = const Key('open-explanation'),
   });
   final AnswerExplanationData data;
+  final Future<AnswerExplanationData> Function()? load;
   final Key buttonKey;
   @override
   State<AnswerExplanationButton> createState() =>
@@ -70,6 +72,8 @@ class _AnswerExplanationButtonState extends State<AnswerExplanationButton> {
     if (opening || !widget.data.available) return;
     setState(() => opening = true);
     try {
+      final data = widget.load == null ? widget.data : await widget.load!();
+      if (!mounted) return;
       await showModalBottomSheet<void>(
         context: context,
         useRootNavigator: true,
@@ -84,10 +88,16 @@ class _AnswerExplanationButtonState extends State<AnswerExplanationButton> {
                   theme.bottomSheetTheme.backgroundColor ??
                   theme.colorScheme.surfaceContainerLow,
             ),
-            child: ExplanationDrawer(data: widget.data),
+            child: ExplanationDrawer(data: data),
           );
         },
       );
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(friendlyError(error))));
+      }
     } finally {
       if (mounted) setState(() => opening = false);
     }

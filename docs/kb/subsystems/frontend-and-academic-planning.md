@@ -809,3 +809,40 @@ artefato independentemente do nome do arquivo, mantendo os guards existentes.
 [Escopo, testes e limites](../../nofluxo-dos-estudos/PROJECT-AGAVE.md). Versão
 1.0.6/build27 preparada localmente; nenhuma nova submissão/implantação nesta fatia.
 Esta revisão não renova o restante do dossier.
+
+## Project Agave — respostas locais e cache de estudo (06/11/2026)
+
+Prática, diagnóstico, revisão, edições do simulado e conclusão de leitura usam
+a fila SQLite por conta antes de liberar a interface. O envio reaproveita o UUID
+do evento e drena em ordem, independentemente da telemetria. A abertura do app,
+a retomada, o temporizador e a ação manual retomam a fila. O ACK persistido
+atualiza a tela aberta e libera gabarito, explicação e recompensas conforme o
+contrato do servidor. No simulado, edição e limpeza preservam a sequência CAS e
+o encerramento aguarda a fila de respostas antes da nota oficial.
+
+O cache em memória limita a 24 projeções por conta. Catálogo, árvore e download
+reutilizam leituras por até dois minutos, estatísticas agregadas por um minuto
+e progresso/revisões/histórico por 30 segundos. ACKs invalidam progresso,
+revisões e histórico, preservando conteúdo publicado e estatísticas agregadas
+ainda válidos pelo TTL. Estatísticas por questão ficam apenas em memória.
+O cache SQLite anterior continua sendo a recuperação de conteúdo em falhas
+transitórias. Telas cobertas adiam novas leituras de recompensas até reaparecer.
+
+### Carregamento de páginas, revisões e listas locais
+
+Estudar, árvore, unidade e teoria mostram a cópia SQLite da conta enquanto
+a leitura autorizada atualiza a tela. A unidade solicita resumos e contagem
+de questões, e a leitura solicita uma aula. O botão de download mantém a
+cópia completa para acesso offline. Histórico carrega páginas de 20 itens e
+busca o detalhe aceito sob demanda, reaproveitando ACK e sessão locais ou
+um detalhe salvo. Estatísticas usa apenas data e acerto da amostra recente,
+mantendo o dia no fuso do dispositivo. Revisões compartilha a consulta de
+contagens. As rotas e os formatos anteriores servem de compatibilidade.
+
+A atualização do SQLite para v3 indexa as sessões e simulados existentes
+sem alterar seus corpos. Conta lê os resumos e o total da fila, e a busca
+por uma sessão filtra pelo percurso, tópico, modo e slots pendentes no índice. Simulado recém-criado
+usa a resposta já validada e registrada pelo servidor na abertura inicial.
+Curtir atualiza a linha local e reconcilia a contagem do ACK, com reversão
+quando o envio falha. O leitor carrega MathJax quando há delimitadores de
+matemática, mantendo o mesmo CSP, sanitização e protocolo de prontidão.

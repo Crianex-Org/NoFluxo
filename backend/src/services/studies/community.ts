@@ -91,7 +91,9 @@ export class StudyCommunity {
     requireCondition(row.status==='visible'&&!row.hidden,'NOT_FOUND');
     const r=(await c.query('SELECT study.comment_report($1,$2,$3,$4) AS r',[id,subject,item,(p as any).reason])).rows[0].r;if(r?.alert)alert={comment_id:id,reason:(p as any).reason,pending:Number(r.pending)||0,held:Number(r.held)||0};return {accepted:true};}
    requireCondition((await c.query(`SELECT 1 FROM study.comments m WHERE m.id=$1 AND m.subject_id=$2 AND m.item_id=$3 AND m.status='visible' AND NOT ${hiddenFor('m','$4')}`,[id,subject,item,user])).rowCount,'NOT_FOUND');
-   if((p as any).liked)await c.query('INSERT INTO study.comment_likes VALUES($1,$2) ON CONFLICT DO NOTHING',[id,user]);else await c.query('DELETE FROM study.comment_likes WHERE comment_id=$1 AND user_id=$2',[id,user]);return {accepted:true};});
+   if((p as any).liked)await c.query('INSERT INTO study.comment_likes VALUES($1,$2) ON CONFLICT DO NOTHING',[id,user]);else await c.query('DELETE FROM study.comment_likes WHERE comment_id=$1 AND user_id=$2',[id,user]);
+   const likes=(await c.query('SELECT count(*)::int AS count FROM study.comment_likes WHERE comment_id=$1',[id])).rows[0].count;
+   return {accepted:true,liked:(p as any).liked,likes};});
   if(alert)try{this.notifier?.notify(alert);}catch{/* alerting is best effort and never changes the response */}
   return result;}
  /** Author is derived from the comment; the response never carries `blocked_id` or the block id (no authorship oracle beyond §2.2). */

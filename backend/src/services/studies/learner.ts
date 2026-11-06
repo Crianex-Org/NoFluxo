@@ -71,7 +71,9 @@ export class LearnerService {
   requireCondition(s&&(!s.context.test_fixture||this.allowSyntheticFixtures),'NOT_FOUND');return s;
  }
  // Outline counts need membership only; progress needs evidence, neither needs editorial payloads.
- private async roster(c:PoolClient,s:any,projection:'full'|'evidence'|'outline'='full'):Promise<QuestionRow[]> {
+ private async roster(c:PoolClient,s:any,projection:'full'|'evidence'|'outline'='full',scope:{
+  items?:string[]; topic?:string; kind?:'question'|'theory';
+ }={}):Promise<QuestionRow[]> {
   const localReview=this.allowDevelopment && s.slug.startsWith('cgu-infra-dev-') && s.context.local_development_dataset===true;
   const equivalent=await correctSolutionEquivalenceAvailable(c,s);
   return (await c.query(`SELECT r.item_id,r.id AS revision_id,r.kind,${projection==='full'?'r.payload':'NULL::jsonb AS payload'},a.placements,
@@ -86,16 +88,23 @@ export class LearnerService {
    FROM study.resolve_adoptions($1::uuid) a JOIN study.content_revisions r ON r.id=a.revision_id
    JOIN study.editorial_publication_modes m ON m.revision_id=r.id
    WHERE r.status='published' AND (m.mode IN('semantic','agent_semantic')${this.target.universityReviews?" OR (m.mode='university_review' AND (SELECT study.university_release_is_reviewed($1)))":""}${this.target.maintainerPreviews?" OR (m.mode='maintainer_preview' AND m.preview_release_id=$1 AND (SELECT EXISTS(SELECT 1 FROM study.maintainer_preview_access WHERE release_id=$1)))":""} OR ($2::boolean AND m.mode='local_review'))
-   ORDER BY r.item_id`,[s.release_id,localReview])).rows;
+   AND ($3::uuid[] IS NULL OR r.item_id=ANY($3))
+   AND ($4::uuid IS NULL OR EXISTS(
+     SELECT 1 FROM study.content_alignments x WHERE x.content_revision_id=r.id AND x.topic_revision_id=$4
+       AND x.role=CASE WHEN r.kind='question' THEN 'assesses' ELSE 'teaches' END))
+   AND ($5::text IS NULL OR r.kind::text=$5)
+   ORDER BY r.item_id`,[s.release_id,localReview,scope.items??null,scope.topic??null,scope.kind??null])).rows;
  }
- async subjects(user:string):Promise<object> {return this.run(user,async c=>{
-  const subjects=(await c.query(`SELECT s.id,s.slug,coalesce(s.context->>'display_title',s.title) AS title,s.kind FROM study.subjects s JOIN study.subject_heads h ON h.subject_id=s.id
+ private async visibleSubjects(c:PoolClient):Promise<any[]> {
+  return (await c.query(`SELECT s.id,s.slug,coalesce(s.context->>'display_title',s.title) AS title,s.kind FROM study.subjects s JOIN study.subject_heads h ON h.subject_id=s.id
    WHERE ($2::boolean OR NOT (s.context @> '{"test_fixture":true}'::jsonb)) AND EXISTS(
     SELECT 1 FROM study.resolve_adoptions(h.release_id) a JOIN study.editorial_publication_modes m ON m.revision_id=a.revision_id
     WHERE m.mode IN('semantic','agent_semantic')${this.target.universityReviews?" OR (m.mode='university_review' AND study.university_release_is_reviewed(h.release_id))":""}${this.target.maintainerPreviews?" OR (m.mode='maintainer_preview' AND m.preview_release_id=h.release_id AND EXISTS(SELECT 1 FROM study.maintainer_preview_access WHERE release_id=h.release_id))":""} OR ($1::boolean AND s.slug LIKE 'cgu-infra-dev-%' AND s.context @> '{"local_development_dataset":true}'::jsonb AND m.mode='local_review'))
    ORDER BY title,s.id`,[this.allowDevelopment,this.allowSyntheticFixtures])).rows;
-  return {subjects};
- });}
+ }
+ async subjects(user:string):Promise<object> {
+  return this.run(user,async c=>({subjects:await this.visibleSubjects(c)}));
+ }
  async tree(user:string,subject:string):Promise<object> {return this.run(user,async c=>{
   const s=await this.context(c,subject);const roster=await this.roster(c,s,'outline');requireCondition(roster.length,'CONTENT_NOT_AVAILABLE');
   const nodes=(await c.query(`SELECT n.id,n.parent_id,n.title,n.position,n.topic_revision_id FROM study.curriculum_nodes n
@@ -130,11 +139,25 @@ export class LearnerService {
     overall:stats.find((r:any)=>r.topic===null),topics:stats.filter((r:any)=>r.topic!==null)},
    ...(historical?{past_exams:historical,selection_node_id:'selection'}:{})};
  });}
- async download(user:string,subject:string,topic:string):Promise<object> {return this.run(user,async c=>{
+ async download(user:string,subject:string,topic:string,view?:unknown,item?:unknown):Promise<object> {return this.run(user,async c=>{
   const s=await this.context(c,subject);requireCondition(uuid.safeParse(topic).success,'INVALID_REQUEST');
   const t=(await c.query(`SELECT r.id,r.title,r.scope,r.objectives FROM study.curriculum_nodes n JOIN study.topic_revisions r ON r.id=n.topic_revision_id
     WHERE n.release_id=$1 AND r.id=$2 LIMIT 1`,[s.release_id,topic])).rows[0];requireCondition(t,'NOT_FOUND');
-  const content=(await this.roster(c,s)).filter(q=>q.kind==='question'?q.assessed_topics.includes(topic):q.teaches_topics.includes(topic));
+  if(view==='summary'){
+   const content=await this.roster(c,s,'outline',{topic});
+   const theories=(await c.query(`SELECT item_id,id AS revision_id,payload->>'summary' AS summary
+    FROM study.content_revisions WHERE id=ANY($1::uuid[]) ORDER BY item_id`,
+    [content.filter(q=>q.kind==='theory').map(q=>q.revision_id)])).rows;
+   return {subject_id:subject,release_id:s.release_id,topic:t,theories,
+    question_count:content.filter(q=>q.kind==='question').length};
+  }
+  if(view==='lesson'){
+   requireCondition(uuid.safeParse(item).success,'INVALID_REQUEST');
+   const content=await this.roster(c,s,'full',{topic,kind:'theory',items:[item as string]});
+   return {subject_id:subject,release_id:s.release_id,topic:t,
+    theories:content.map(q=>({item_id:q.item_id,revision_id:q.revision_id,summary:q.payload.summary,body_markdown:q.payload.body_markdown}))};
+  }
+  const content=await this.roster(c,s,'full',{topic});
   return {subject_id:subject,release_id:s.release_id,topic:t,theories:content.filter(q=>q.kind==='theory').map(q=>({item_id:q.item_id,revision_id:q.revision_id,summary:q.payload.summary,body_markdown:q.payload.body_markdown})),
    questions:content.filter(q=>q.kind==='question').map(publicQuestion),downloaded_at:new Date().toISOString()};
  });}
@@ -160,6 +183,29 @@ export class LearnerService {
    .filter(card=>card.stale_evidence||new Date(card.due)<=now);
  }
  async reviews(user:string,subject:string):Promise<object> {return this.run(user,async c=>{const s=await this.context(c,subject);return {items:(await this.dueCards(c,user,subject,await this.roster(c,s))).map(card=>({...publicQuestion(card.current),due:card.stale_evidence?new Date().toISOString():card.due,stale_evidence:card.stale_evidence}))};});}
+ async reviewCounts(user:string):Promise<object> {return this.run(user,async c=>{
+  const subjects=await this.visibleSubjects(c);
+  const cards=(await c.query(`SELECT subject_id,item_id,evidence_hash,due FROM study.learner_cards
+   WHERE user_id=$1 AND subject_id=ANY($2::uuid[])`,[user,subjects.map(s=>s.id)])).rows;
+  const bySubject=new Map<string,typeof cards>();
+  for(const card of cards){
+   const group=bySubject.get(card.subject_id)??[];
+   group.push(card);bySubject.set(card.subject_id,group);
+  }
+  const counts:Record<string,number>={};
+  const now=new Date();
+  for(const subject of subjects){
+   const group=bySubject.get(subject.id)??[];
+   counts[subject.id]=0;
+   if(!group.length)continue;
+   const s=await this.context(c,subject.id);
+   const roster=await this.roster(c,s,'evidence',{items:group.map(card=>card.item_id),kind:'question'});
+   const current=new Map(roster.map(row=>[row.item_id,row.evidence_hash]));
+   counts[subject.id]=group.filter(card=>current.has(card.item_id)&&
+    (current.get(card.item_id)!==card.evidence_hash||new Date(card.due)<=now)).length;
+  }
+  return {counts};
+ });}
  private publicAck(ack:any,explanation:string,payload?:any):any {
   const feedback=Object.prototype.hasOwnProperty.call(ack,'explanation')?ack:{...ack,explanation};
   if(payload===undefined)return feedback;
@@ -178,7 +224,9 @@ export class LearnerService {
   const rows=(await c.query(`SELECT l.id,l.position,l.item_id,l.revision_id,l.evidence_hash,r.payload,a.ack,a.answer FROM study.learner_slots l
    JOIN study.content_revisions r ON r.id=l.revision_id LEFT JOIN study.learner_attempts a ON a.slot_id=l.id
    WHERE l.session_id=$1 ORDER BY l.position`,[id])).rows;
-  const current=new Map((await this.roster(c,await this.context(c,s.subject_id))).map(q=>[q.item_id,q.evidence_hash]));
+  const current=new Map((await this.roster(c,await this.context(c,s.subject_id),'evidence',{
+   items:rows.map(q=>q.item_id),
+  })).map(q=>[q.item_id,q.evidence_hash]));
   return {...s,slots:rows.map(q=>({id:q.id,position:q.position,item_id:q.item_id,revision_id:q.revision_id,question:publicQuestion(q),answer:q.ack?q.answer:null,ack:q.ack?this.publicAck(q.ack,q.payload.explanation,q.payload):null,current_evidence_valid:current.get(q.item_id)===q.evidence_hash&&!q.ack?.stale_evidence}))};
  }
  async session(user:string,id:string):Promise<object> {requireCondition(uuid.safeParse(id).success,'INVALID_REQUEST');return this.run(user,c=>this.getSession(c,user,id));}
@@ -186,8 +234,8 @@ export class LearnerService {
   const parsed=sessionInput.safeParse(input);requireCondition(parsed.success,'INVALID_REQUEST');const p=parsed.data;
   requireCondition((p.mode==='practice'||p.mode==='diagnostic')===Boolean(p.topic_revision_id),'INVALID_REQUEST');
   return this.run(user,async c=>{
-   const s=await this.context(c,p.subject_id);let questions=(await this.roster(c,s)).filter(q=>q.kind==='question');
-   if(p.topic_revision_id)questions=questions.filter(q=>q.assessed_topics.includes(p.topic_revision_id!));
+   const s=await this.context(c,p.subject_id);
+   let questions=await this.roster(c,s,'evidence',{kind:'question',topic:p.topic_revision_id});
    if(p.mode==='general') {const topics=await this.projection(c,user,s,questions);const learned=new Set(topics.filter(t=>t.learned).map(t=>t.topic_revision_id));questions=questions.filter(q=>q.assessed_topics.some(t=>learned.has(t)));requireCondition(questions.length,'NO_LEARNED_TOPICS');}
    if(p.mode==='review') {const due=await this.dueCards(c,user,s.id,questions);questions=due.map(card=>card.current);requireCondition(questions.length,'NO_DUE_REVIEWS');}
    requireCondition(questions.length,'CONTENT_NOT_AVAILABLE');
@@ -212,7 +260,7 @@ export class LearnerService {
    const slot=(await c.query(`SELECT l.*,s.subject_id,r.payload FROM study.learner_slots l JOIN study.learner_sessions s ON s.id=l.session_id
     JOIN study.content_revisions r ON r.id=l.revision_id WHERE l.id=$1 AND l.session_id=$2 AND s.user_id=$3`,[p.slot_id,p.session_id,user])).rows[0];requireCondition(slot,'NOT_FOUND');
    requireCondition(!(await c.query('SELECT 1 FROM study.learner_attempts WHERE slot_id=$1',[p.slot_id])).rowCount,'SLOT_ALREADY_ANSWERED');
-   const correct=gradeAnswer(slot.payload,p.answer);const s=await this.context(c,slot.subject_id);const current=(await this.roster(c,s)).find(q=>q.item_id===slot.item_id);
+   const correct=gradeAnswer(slot.payload,p.answer);const s=await this.context(c,slot.subject_id);const [current]=await this.roster(c,s,'evidence',{items:[slot.item_id]});
    const stale=!current||current.evidence_hash!==slot.evidence_hash;const now=new Date();const attempt=randomUUID();let nextCard:any=null;
    if(!stale) {
     const old=(await c.query('SELECT card,evidence_hash FROM study.learner_cards WHERE user_id=$1 AND subject_id=$2 AND item_id=$3',[user,s.id,slot.item_id])).rows[0];
@@ -230,19 +278,37 @@ export class LearnerService {
    return this.publicAck(ack,slot.payload.explanation,slot.payload);
   });
  }
- async history(user:string,subject:string,limit=100,before?:string):Promise<object> {
+ async history(user:string,subject:string,limit=100,before?:string,view?:unknown,slot?:unknown):Promise<object> {
   requireCondition(Number.isInteger(limit)&&limit>=1&&limit<=100&&(before===undefined||
-   (typeof before==='string'&&/^[0-9]{1,19}$/.test(before)&&BigInt(before)<=9223372036854775807n)),'INVALID_REQUEST');
+   (typeof before==='string'&&/^[0-9]{1,19}$/.test(before)&&BigInt(before)<=9223372036854775807n))&&
+   (slot===undefined||uuid.safeParse(slot).success),'INVALID_REQUEST');
   return this.run(user,async c=>{
    const s=await this.context(c,subject);
+   if(view==='accuracy'){
+    // Keep the device's day boundaries and the existing 100-attempt sample.
+    const items=(await c.query(`SELECT a.correct,a.client_answered_at FROM study.learner_attempts a
+     JOIN study.learner_sessions s ON s.id=a.session_id
+     WHERE a.user_id=$1 AND s.subject_id=$2 ORDER BY a.accepted_seq DESC LIMIT 100`,[user,subject])).rows;
+    return {items};
+   }
+   if(view==='list'){
+    const items=(await c.query(`SELECT a.slot_id,a.correct,a.accepted_at,a.accepted_seq,
+     left(regexp_replace(left(r.payload->>'stem',2048),'data:image/png;base64,[A-Za-z0-9+/=]+','[figura]','g'),240) AS preview
+     FROM study.learner_attempts a JOIN study.learner_sessions s ON s.id=a.session_id
+     JOIN study.learner_slots l ON l.id=a.slot_id JOIN study.content_revisions r ON r.id=l.revision_id
+     WHERE a.user_id=$1 AND s.subject_id=$2 AND ($3::bigint IS NULL OR a.accepted_seq<$3::bigint)
+     ORDER BY a.accepted_seq DESC LIMIT $4`,[user,subject,before??null,limit])).rows;
+    return {items,next_before:items.length===limit?String(items[items.length-1].accepted_seq):null};
+   }
    // Bound the ledger in SQL before reading JSON payloads, never materialize the account's full ACK history.
    const attempts=(await c.query(`SELECT a.session_id,a.slot_id,a.ack,a.answer,a.client_answered_at,a.accepted_seq,a.stale_at_accept,
      l.item_id,l.revision_id,l.topic_revision_id,l.evidence_hash,r.payload
     FROM study.learner_attempts a JOIN study.learner_slots l ON l.id=a.slot_id
     JOIN study.learner_sessions s ON s.id=a.session_id JOIN study.content_revisions r ON r.id=l.revision_id
     WHERE a.user_id=$1 AND s.subject_id=$2 AND ($3::bigint IS NULL OR a.accepted_seq<$3::bigint)
-    ORDER BY a.accepted_seq DESC LIMIT $4`,[user,subject,before??null,limit])).rows;
-   const current=new Map((await this.roster(c,s)).filter(q=>q.kind==='question').map(q=>[q.item_id,q.evidence_hash]));
+     AND ($5::uuid IS NULL OR a.slot_id=$5)
+    ORDER BY a.accepted_seq DESC LIMIT $4`,[user,subject,before??null,limit,slot??null])).rows;
+   const current=new Map((await this.roster(c,s,'evidence',{kind:'question',items:attempts.map(a=>a.item_id)})).map(q=>[q.item_id,q.evidence_hash]));
    return {items:attempts.map(a=>({...this.publicAck(a.ack,a.payload.explanation,a.payload),question:publicQuestion(a),session_id:a.session_id,slot_id:a.slot_id,item_id:a.item_id,
     topic_revision_id:a.topic_revision_id,answer:a.answer,client_answered_at:a.client_answered_at,
     evidence_valid:!a.stale_at_accept&&current.get(a.item_id)===a.evidence_hash})),
@@ -260,7 +326,7 @@ export class LearnerService {
   const parsed=theoryReadInput.safeParse(input);requireCondition(parsed.success,'INVALID_REQUEST');const p=parsed.data;const hash=digest(p);
   return this.run(user,async c=>{const old=(await c.query('SELECT user_id,request_hash FROM study.learner_theory_reads WHERE event_id=$1',[p.event_id])).rows[0];
    if(old){requireCondition(old.user_id===user,'NOT_FOUND');requireCondition(old.request_hash===hash,'EVENT_CONFLICT');return {event_id:p.event_id,accepted:true};}
-   const s=await this.context(c,p.subject_id);const q=(await this.roster(c,s)).find(q=>q.kind==='theory'&&q.item_id===p.item_id&&q.revision_id===p.revision_id);requireCondition(q,'STALE_THEORY');
+   const s=await this.context(c,p.subject_id);const q=(await this.roster(c,s,'evidence',{kind:'theory',items:[p.item_id]})).find(row=>row.revision_id===p.revision_id);requireCondition(q,'STALE_THEORY');
    await c.query(`INSERT INTO study.learner_theory_reads(event_id,user_id,subject_id,item_id,revision_id,evidence_hash,request_hash,client_read_at) VALUES($1,$2,$3,$4,$5,$6,$7,$8)`,[p.event_id,user,p.subject_id,p.item_id,p.revision_id,q.evidence_hash,hash,p.client_read_at]);return {event_id:p.event_id,accepted:true};});
  }
 

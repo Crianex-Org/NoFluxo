@@ -30,10 +30,13 @@ describe('correct-solution rolling API bridge',()=>{
 });
 
 const IDS={user:randomUUID(),otherUser:randomUUID(),subject:SUBJECT,otherSubject:randomUUID(),item:randomUUID(),otherItem:randomUUID(),old:randomUUID(),next:randomUUID(),changed:randomUUID(),clone:randomUUID(),release:randomUUID(),slot:randomUUID(),session:randomUUID(),topic:randomUUID(),theory:randomUUID()};
-async function rosterSql(present:boolean,projection:'full'|'evidence'|'outline'='full',universityReviews=false,maintainerPreviews=false){
+async function rosterSql(present:boolean,projection:'full'|'evidence'|'outline'='full',universityReviews=false,maintainerPreviews=false,scope?:{
+ items?:string[];topic?:string;kind?:'question'|'theory';
+}){
+
  const queries:{sql:string;params?:unknown[]}[]=[];
  const c={query:async(sql:string,params?:unknown[])=>{queries.push({sql,params});return {rows:sql.includes('AS executable')?[{present,executable:present}]:[]};}} as unknown as PoolClient;
- await (new LearnerService({} as Pool,false,false,{...LOCAL_STUDY_TARGET,universityReviews,maintainerPreviews}) as any).roster(c,subject(),projection);return queries.at(-1)!;
+ await (new LearnerService({} as Pool,false,false,{...LOCAL_STUDY_TARGET,universityReviews,maintainerPreviews}) as any).roster(c,subject(),projection,scope);return queries.at(-1)!;
 }
 async function gateSql(kind='question',present=true,revision=IDS.next){
  const queries:{sql:string;params?:unknown[]}[]=[];
@@ -109,9 +112,18 @@ describe('actual API evidence and comment SQL against PostgreSQL',()=>{
    INSERT INTO study.adoptions VALUES('${BASE}','${IDS.otherItem}','${IDS.theory}','[{"node_id":"theory-node","purpose":"guided"}]');
    INSERT INTO study.topic_revisions VALUES('${IDS.otherSubject}','second-contract');
    INSERT INTO study.content_alignments VALUES('${IDS.old}','${IDS.otherSubject}','assesses','["second-objective"]');`;
+  const byItem=await rosterSql(true,'evidence',true,false,{items:[IDS.item]});
+  const byTopic=await rosterSql(true,'full',true,false,{topic:IDS.otherSubject});
+  const theoryOnly=await rosterSql(true,'full',true,false,{topic:IDS.topic,kind:'theory'});
+  const empty=await rosterSql(true,'evidence',true,false,{items:[]});
   const publishedUniversity="UPDATE study.editorial_publication_modes SET mode='university_review';";
   const rows=runSql([...[full,evidence,outline].map(q=>({...q,setup:mixedContent})),...[full,evidence,outline].map(q=>({...q,setup:mixedContent+publishedUniversity})),
    ...[full,evidence,outline].map(q=>({...q,setup:mixedContent+publishedUniversity+'UPDATE study.review_gate SET accepted=false;'}))]);
+  const scoped=runSql([byItem,byTopic,theoryOnly,empty].map(q=>({...q,setup:mixedContent})));
+  expect(scoped[0]).toEqual(rows[1].filter((r:any)=>r.item_id===IDS.item));
+  expect(scoped[1]).toEqual(rows[0].filter((r:any)=>r.kind==='question'));
+  expect(scoped[2]).toEqual(rows[0].filter((r:any)=>r.kind==='theory'));
+  expect(scoped[3]).toEqual([]);
   expect(rows[0]).toHaveLength(2);expect(rows[0].find((r:any)=>r.kind==='theory').teaches_topics).toEqual([IDS.topic]);
   expect(rows[0].find((r:any)=>r.kind==='question').assessed_topics).toEqual([IDS.topic,IDS.otherSubject].sort());
   const without=(r:any,keys:string[])=>Object.fromEntries(Object.entries(r).filter(([k])=>!keys.includes(k)));
@@ -121,6 +133,38 @@ describe('actual API evidence and comment SQL against PostgreSQL',()=>{
   expect(rows.slice(6)).toEqual([[],[],[]]);
   expect(rows[0].map((r:any)=>without(r,['payload','evidence_hash']))).toEqual(rows[2].map((r:any)=>without(r,['payload','evidence_hash'])));
   expect(outline.sql).not.toContain("study.hash_json(jsonb_build_object('payload_hash'");
+ },60000);
+
+ test('compact history is bounded and detail remains scoped to the owning learner',async()=>{
+  async function historySql(user:string,view?:string,before?:string,slot?:string){
+   const queries:{sql:string;params?:unknown[]}[]=[];
+   const c={query:async(sql:string,params?:unknown[])=>{
+    queries.push({sql,params});
+    return {rows:sql.includes('FROM study.subjects s')?[subject()]:[]};
+   },release:()=>undefined} as unknown as PoolClient;
+   const pool={connect:async()=>c} as unknown as Pool;
+   const target={...LOCAL_STUDY_TARGET,verify:async()=>undefined,lockCatalog:async()=>undefined};
+   await new LearnerService(pool,false,false,target).history(user,SUBJECT,1,before,view,slot);
+   return queries.find(query=>query.sql.includes('FROM study.learner_attempts a'))!;
+  }
+  const setup=`ALTER TABLE study.learner_slots ADD COLUMN evidence_hash text, ADD COLUMN topic_revision_id uuid;
+   ALTER TABLE study.learner_attempts ADD COLUMN ack jsonb DEFAULT '{"explanation":"Private correction"}',
+    ADD COLUMN answer jsonb DEFAULT 'true', ADD COLUMN client_answered_at timestamptz DEFAULT now(),
+    ADD COLUMN accepted_seq bigint DEFAULT 1, ADD COLUMN accepted_at timestamptz DEFAULT now(),
+    ADD COLUMN correct boolean DEFAULT true, ADD COLUMN stale_at_accept boolean DEFAULT false;
+   UPDATE study.content_revisions SET payload=payload||'{"stem":"Question data:image/png;base64,ABCD=="}'::jsonb;`;
+  const queries=await Promise.all([
+   historySql(IDS.user,'list'),historySql(IDS.user,'list','1'),
+   historySql(IDS.user,'accuracy'),historySql(IDS.user,undefined,undefined,IDS.slot),
+   historySql(IDS.otherUser,undefined,undefined,IDS.slot),
+  ]);
+  const [list,older,accuracy,detail,other]=runSql(queries.map(q=>({...q,setup})));
+  expect(list[0]).toMatchObject({slot_id:IDS.slot,preview:'Question [figura]',correct:true});
+  expect(list[0]).not.toHaveProperty('ack');
+  expect(older).toEqual([]);
+  expect(Object.keys(accuracy[0]).sort()).toEqual(['client_answered_at','correct']);
+  expect(detail[0].ack.explanation).toBe('Private correction');
+  expect(other).toEqual([]);
  },60000);
 
  test('sealed explanation update preserves evidence, while placements/contracts/other payload changes invalidate it',async()=>{

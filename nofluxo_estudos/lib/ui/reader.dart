@@ -10,20 +10,23 @@ import 'package:markdown/markdown.dart' as markdown;
 import 'package:uuid/uuid.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
+final _texDelimiters = RegExp(
+  r'\$\$[\s\S]*?\$\$|\\\[[\s\S]*?\\\]|\\\([\s\S]*?\\\)|(?<!\\)\$[^\n$]+\$',
+);
+final _currency = RegExp(r'R\$(?=\s*[-+]?\d)');
+
+bool needsStudyMath(String source) =>
+    _texDelimiters.hasMatch(source.replaceAll(_currency, 'NFBRLCURRENCYEND'));
+
 String safeMarkdown(String source) {
   final math = <String>[];
   // Currency markers are literal text; keep them outside the TeX delimiter scan.
   final protected = source
-      .replaceAll(RegExp(r'R\$(?=\s*[-+]?\d)'), 'NFBRLCURRENCYEND')
-      .replaceAllMapped(
-        RegExp(
-          r'\$\$[\s\S]*?\$\$|\\\[[\s\S]*?\\\]|\\\([\s\S]*?\\\)|(?<!\\)\$[^\n$]+\$',
-        ),
-        (m) {
-          math.add(m.group(0)!);
-          return 'NFMATHPLACEHOLDER${math.length - 1}END';
-        },
-      );
+      .replaceAll(_currency, 'NFBRLCURRENCYEND')
+      .replaceAllMapped(_texDelimiters, (m) {
+        math.add(m.group(0)!);
+        return 'NFMATHPLACEHOLDER${math.length - 1}END';
+      });
   final doc = html.parseFragment(
     markdown.markdownToHtml(
       protected,
@@ -282,7 +285,7 @@ String readerHtml(
     'options': {'enableMenu': false},
     'svg': {'fontCache': 'none'},
   });
-  return '<!doctype html><html lang="pt-BR"><head><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'nonce-$nonce\'; style-src \'unsafe-inline\'; connect-src \'none\'; img-src data:; frame-src \'none\'; object-src \'none\'; base-uri \'none\'; form-action \'none\'"><style>body{margin:0;padding:${embedded ? 0 : 24}px;background:$background;color:$foreground;font-family:-apple-system,Roboto,sans-serif;font-size:${16 * textScale}px;line-height:1.65;overflow-wrap:anywhere}${embedded ? "p{margin:0 0 12px}p:last-child{margin-bottom:0}" : ""}#study-content{display:flow-root;$panelStyle}$panelHeadingStyle#study-content[data-writing="pending"]{visibility:hidden}h1{font-size:1.6em}h2{font-size:1.25em}h3{font-size:1.1em}pre,table{overflow-x:auto;display:block}code{font-size:.9em}mjx-container{display:inline-block;vertical-align:middle;max-width:100%;overflow-x:auto}${embeddedStyle}img{display:block;max-width:100%;height:auto;object-fit:contain;background:white;margin:12px 0}blockquote{margin-left:0;padding-left:16px;border-left:2px solid currentColor}</style><script nonce="$nonce">window.__studyEmbedded=$embedded;window.__studyGeneration=$generation;window.__studyAnimateWriting=$animateWriting;window.__studyWritingSkipped=$revealWritingImmediately;window.MathJax=$config;</script><script nonce="$nonce">$js</script><script nonce="$nonce">$readerWritingScript</script><script nonce="$nonce">$readerLayoutScript</script></head><body><main id="study-content"${animateWriting ? ' data-writing="pending"' : ''}>$body</main></body></html>';
+  return '<!doctype html><html lang="pt-BR"><head><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'nonce-$nonce\'; style-src \'unsafe-inline\'; connect-src \'none\'; img-src data:; frame-src \'none\'; object-src \'none\'; base-uri \'none\'; form-action \'none\'"><style>body{margin:0;padding:${embedded ? 0 : 24}px;background:$background;color:$foreground;font-family:-apple-system,Roboto,sans-serif;font-size:${16 * textScale}px;line-height:1.65;overflow-wrap:anywhere}${embedded ? "p{margin:0 0 12px}p:last-child{margin-bottom:0}" : ""}#study-content{display:flow-root;$panelStyle}$panelHeadingStyle#study-content[data-writing="pending"]{visibility:hidden}h1{font-size:1.6em}h2{font-size:1.25em}h3{font-size:1.1em}pre,table{overflow-x:auto;display:block}code{font-size:.9em}mjx-container{display:inline-block;vertical-align:middle;max-width:100%;overflow-x:auto}${embeddedStyle}img{display:block;max-width:100%;height:auto;object-fit:contain;background:white;margin:12px 0}blockquote{margin-left:0;padding-left:16px;border-left:2px solid currentColor}</style><script nonce="$nonce">window.__studyEmbedded=$embedded;window.__studyGeneration=$generation;window.__studyAnimateWriting=$animateWriting;window.__studyWritingSkipped=$revealWritingImmediately;window.__studyNeedsMath=${script.isNotEmpty};window.MathJax=$config;</script><script nonce="$nonce">$js</script><script nonce="$nonce">$readerWritingScript</script><script nonce="$nonce">$readerLayoutScript</script></head><body><main id="study-content"${animateWriting ? ' data-writing="pending"' : ''}>$body</main></body></html>';
 }
 
 class TheoryReader extends StatefulWidget {
@@ -382,6 +385,7 @@ class TheoryReaderState extends State<TheoryReader> {
                 if (window.__studyGeneration !== generation) return;
                 if ($_revealRequested) window.__studyWritingSkipped = true;
                 Promise.resolve().then(function(){
+                  if (!window.__studyNeedsMath) return;
                   if (!window.MathJax || !MathJax.startup || !MathJax.startup.promise) throw new Error('startup');
                   return MathJax.startup.promise;
                 }).then(function(){
@@ -510,9 +514,9 @@ class TheoryReaderState extends State<TheoryReader> {
     );
     final source = widget.source;
     try {
-      final script = await rootBundle.loadString(
-        'assets/mathjax/tex-svg-full.js',
-      );
+      final script = needsStudyMath(source)
+          ? await rootBundle.loadString('assets/mathjax/tex-svg-full.js')
+          : '';
       if (!mounted || generation != _generation) return;
       final background =
           widget.backgroundColor ??

@@ -128,6 +128,30 @@ integration('authenticated learner workflow on real PostgreSQL and local Supabas
   const s:any=await service.createSession(userA,{subject_id:f.subject,topic_revision_id:f.topic,mode:'practice'});expect(s.slots).toHaveLength(10);expect(s.slots.every((x:any)=>x.ack===null)).toBe(true);
   const ack:any=await service.submit(userA,input(s,s.slots[0],right(s.slots[0])));const fetched:any=await service.session(userA,s.id);expect(fetched.slots[0].ack).toEqual(ack);expect(fetched.slots[1].ack).toBeNull();
  });
+ pgTest('compact study reads preserve selection and accepted-answer privacy',async()=>{
+  const f=await fixture();
+  const summary:any=await service.download(userA,f.subject,f.topic,'summary');
+  expect(summary.question_count).toBe(20);expect(summary).not.toHaveProperty('questions');
+  expect(summary.theories[0]).not.toHaveProperty('body_markdown');
+  const lesson:any=await service.download(userA,f.subject,f.topic,'lesson',summary.theories[0].item_id);
+  expect(lesson.theories).toHaveLength(1);expect(lesson.theories[0].body_markdown).toBeTruthy();
+  const session:any=await service.createSession(userA,{subject_id:f.subject,topic_revision_id:f.topic,mode:'practice'});
+  const slot=session.slots[0];
+  await service.submit(userA,input(session,slot,right(slot)));
+  const list:any=await service.history(userA,f.subject,1,undefined,'list');
+  expect(list.items[0]).toMatchObject({slot_id:slot.id,correct:true});
+  expect(list.items[0]).not.toHaveProperty('explanation');
+  expect((await service.history(userA,f.subject,1,list.next_before,'list') as any).items).toEqual([]);
+  const detail:any=await service.history(userA,f.subject,1,undefined,undefined,slot.id);
+  expect(detail.items[0].explanation).toBeTruthy();
+  const other:any=await service.history(userB,f.subject,1,undefined,undefined,slot.id);
+  expect(other.items).toEqual([]);
+  const accuracy:any=await service.history(userA,f.subject,100,undefined,'accuracy');
+  expect(Object.keys(accuracy.items[0]).sort()).toEqual(['client_answered_at','correct']);
+  const counts:any=await service.reviewCounts(userA);
+  const legacy:any=await service.reviews(userA,f.subject);
+  expect(counts.counts[f.subject]).toBe(legacy.items.length);
+ });
  pgTest('practice completes at ten answers regardless accuracy, independent of mastery/theory',async()=>{
   const f=await fixture();await expect(service.createSession(userA,{subject_id:f.subject,mode:'general'})).rejects.toThrow('NO_LEARNED_TOPICS');
   const s:any=await service.createSession(userA,{subject_id:f.subject,topic_revision_id:f.topic,mode:'practice'});await answer(s,2);

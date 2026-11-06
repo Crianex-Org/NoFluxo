@@ -721,6 +721,40 @@ class _CommentsScreenState extends State<CommentsScreen> {
     );
   }
 
+  Future<void> toggleLike(Json comment) => run(() async {
+    final liked = comment['liked'] == true;
+    final likes = (comment['likes'] as num?)?.toInt() ?? 0;
+    final desired = !liked;
+    final optimistic = (likes + (desired ? 1 : -1)).clamp(0, 1 << 31);
+    setState(() {
+      comment['liked'] = desired;
+      comment['likes'] = optimistic;
+    });
+    try {
+      final receipt = await widget.c.post('$path/${comment['id']}/like', {
+        'liked': desired,
+      });
+      if (mounted) {
+        setState(() {
+          comment['liked'] = receipt['liked'] is bool
+              ? receipt['liked']
+              : desired;
+          comment['likes'] = receipt['likes'] is num
+              ? receipt['likes']
+              : optimistic;
+        });
+      }
+    } catch (_) {
+      if (mounted) {
+        setState(() {
+          comment['liked'] = liked;
+          comment['likes'] = likes;
+        });
+      }
+      rethrow;
+    }
+  }, write: true);
+
   Widget commentCard(BuildContext context, Json comment) {
     final theme = Theme.of(context);
     final status = comment['status'];
@@ -789,15 +823,7 @@ class _CommentsScreenState extends State<CommentsScreen> {
                     Wrap(
                       children: [
                         TextButton(
-                          onPressed: busy
-                              ? null
-                              : () => run(() async {
-                                  await widget.c.post(
-                                    '$path/${comment['id']}/like',
-                                    {'liked': comment['liked'] != true},
-                                  );
-                                  await reload();
-                                }, write: true),
+                          onPressed: busy ? null : () => toggleLike(comment),
                           child: Text(
                             '${comment['liked'] == true ? 'Curtido' : 'Curtir'} · ${comment['likes']}',
                           ),
@@ -1122,15 +1148,24 @@ Duration examRemaining(Json exam, DateTime now) {
 }
 
 class ExamScreen extends StatefulWidget {
-  const ExamScreen({super.key, required this.c, required this.id});
+  const ExamScreen({
+    super.key,
+    required this.c,
+    required this.id,
+    this.prepared,
+  });
   final StudyController c;
   final String id;
+  final Json? prepared;
   @override
   State<ExamScreen> createState() => _ExamScreenState();
 }
 
 class _ExamScreenState extends State<ExamScreen> {
   Json? data;
+  final confirmed = <String, ({Object? answer, Object? event})>{};
+  final settling = <String, Json>{};
+  List<Json>? refreshing;
   bool busy = false;
   String? error;
   int position = 0;
@@ -1214,7 +1249,8 @@ class _ExamScreenState extends State<ExamScreen> {
   @override
   void initState() {
     super.initState();
-    unawaited(load());
+    widget.c.operationResult.addListener(onOperationResult);
+    unawaited(load(prepared: widget.prepared));
     timer = Timer.periodic(const Duration(seconds: 1), (_) {
       if (mounted && anchor != null) {
         setState(
@@ -1229,38 +1265,68 @@ class _ExamScreenState extends State<ExamScreen> {
 
   @override
   void dispose() {
+    widget.c.operationResult.removeListener(onOperationResult);
     timer?.cancel();
     scroll.dispose();
     super.dispose();
   }
 
-  Future<void> load() async {
+  Future<void> load({Json? prepared}) async {
     final accountAtStart = widget.c.owner;
     final epochAtStart = widget.c.epoch;
+    final duringLoad = <Json>[];
+    refreshing = duringLoad;
     try {
-      final result = await widget.c.get('exams/${widget.id}', refresh: true);
+      final result = prepared == null
+          ? await widget.c.get('exams/${widget.id}', refresh: true)
+          : {
+              ...prepared,
+              'slots': [
+                for (final slot in (prepared['slots'] as List).cast<Json>())
+                  {...slot},
+              ],
+            };
       if (widget.c.owner != accountAtStart || widget.c.epoch != epochAtStart) {
         throw AccountChanged();
       }
-      if (!widget.c.cachedOffline) {
+      final offline = prepared == null && widget.c.cachedOffline;
+      if (prepared == null && !offline) {
         result['server_offset_ms'] =
             DateTime.parse(result['server_now']).millisecondsSinceEpoch -
             DateTime.now().millisecondsSinceEpoch;
       }
       final account = widget.c.owner;
+      final choices = <String, ({Object? answer, Object? event})>{};
       if (account != null) {
         // Persist only server choices. Optimistic edits are rebuilt from the durable queue.
-        await widget.c.store.cache(account, 'exams/${widget.id}', result);
-        for (final slot in (result['slots'] as List).cast<Json>()) {
-          final operation = await widget.c.store.forSlot(account, slot['id']);
-          if (operation != null &&
-              (operation['state'] == 'queued' ||
-                  operation['state'] == 'rejected')) {
-            slot['local_answer'] = operation['body']['answer'];
-            slot['local_state'] = operation['state'];
-            if (result['score'] == null && operation['state'] == 'queued') {
-              slot['answer'] = operation['body']['answer'];
+        if (prepared == null) {
+          await widget.c.store.cache(account, 'exams/${widget.id}', result);
+        }
+        final slots = (result['slots'] as List).cast<Json>();
+        final ids = slots.map((slot) => slot['id'] as String).toList();
+        final local = result['score'] != null
+            ? <String, List<Json>>{}
+            : await widget.c.store.examOperations(account, ids);
+        for (final slot in slots) {
+          final id = slot['id'] as String;
+          final operations = local[id] ?? const <Json>[];
+          final operation = operations.lastOrNull;
+          // Only replay confirmed edits that follow the cached server choice.
+          // A newer choice from another device wins over an unrelated receipt.
+          if (offline) {
+            for (final edit in operations) {
+              if (edit['state'] == 'acked' &&
+                  edit['body']['expected_event_id'] == slot['event_id']) {
+                slot['answer'] = edit['body']['answer'];
+                slot['event_id'] = edit['event_id'];
+              }
             }
+          }
+          choices[id] = (answer: slot['answer'], event: slot['event_id']);
+          if (operation?['state'] == 'queued') {
+            slot['local_state'] = 'queued';
+            slot['answer'] = operation!['body']['answer'];
+            slot['event_id'] = operation['event_id'];
           }
         }
         if (widget.c.owner != accountAtStart ||
@@ -1268,57 +1334,121 @@ class _ExamScreenState extends State<ExamScreen> {
           throw AccountChanged();
         }
       }
-      if (mounted) {
+      if (mounted && identical(refreshing, duringLoad)) {
         setState(() {
           data = result;
+          confirmed
+            ..clear()
+            ..addAll(choices);
           anchor = examRemaining(result, DateTime.now());
           remaining = anchor!;
           elapsed
             ..reset()
             ..start();
         });
+        if (!done) {
+          for (final receipt in duringLoad) {
+            updateExamSlot(receipt);
+          }
+        }
       }
     } catch (e) {
-      if (mounted) setState(() => error = friendlyError(e));
+      if (mounted && identical(refreshing, duringLoad)) {
+        setState(() => error = friendlyError(e));
+      }
+    } finally {
+      if (identical(refreshing, duringLoad)) refreshing = null;
     }
+  }
+
+  void onOperationResult() {
+    final operation = widget.c.operationResult.value;
+    if (operation?['kind'] != 'exam' ||
+        operation?['body']['session_id'] != widget.id ||
+        done) {
+      return;
+    }
+    final receipt = operation!;
+    refreshing?.add(receipt);
+    updateExamSlot(receipt);
+  }
+
+  void updateExamSlot(Json operation) {
+    if (data == null) return;
+    final id = operation['slot_id'] as String;
+    final slots = (data!['slots'] as List).cast<Json>();
+    for (final slot in slots.where((slot) => slot['id'] == id)) {
+      if (busy && slot['event_id'] != operation['event_id']) {
+        settling[id] = operation;
+      }
+      applyOperation(slot, operation);
+    }
+  }
+
+  void applyOperation(Json slot, Json operation) {
+    final id = slot['id'] as String;
+    final event = operation['event_id'];
+    final state = operation['state'];
+    final expected = operation['body']['expected_event_id'];
+    if (state == 'acked' &&
+        (confirmed[id]?.event == expected || slot['event_id'] == event)) {
+      confirmed[id] = (answer: operation['body']['answer'], event: event);
+    }
+    // A preceding edit may settle while a newer edit of the same slot waits.
+    if (slot['event_id'] != event) {
+      if (state == 'acked' && slot['event_id'] == expected) {
+        setState(() {
+          slot['answer'] = operation['body']['answer'];
+          slot['event_id'] = event;
+          slot['local_state'] = state;
+        });
+      }
+      return;
+    }
+    setState(() {
+      slot['local_state'] = state;
+      if (state == 'rejected') {
+        final saved = confirmed[id];
+        slot['answer'] = saved?.answer;
+        slot['event_id'] = saved?.event;
+        error = friendlyError(ApiFailure(409, operation['ack']['code']));
+      }
+    });
   }
 
   Future<void> answer(Json slot, {bool clear = false}) async {
     if (busy || (!clear && selected == null) || remaining == Duration.zero) {
       return;
     }
-    setState(() => busy = true);
+    setState(() {
+      busy = true;
+      error = null;
+    });
     try {
       final operation = await widget.c.answerExam(
         data!,
         slot,
         clear ? null : selected,
       );
-      if (operation['state'] == 'rejected') {
-        if (mounted) {
-          setState(
-            () => error = friendlyError(
-              ApiFailure(409, operation['ack']['code']),
-            ),
-          );
-        }
-        await load();
-        return;
-      }
-      if (mounted) {
+      if (mounted && !done) {
+        final visibleSlots = (data!['slots'] as List).cast<Json>();
+        final current = visibleSlots.firstWhere((s) => s['id'] == slot['id']);
         setState(() {
-          slot['answer'] = operation['body']['answer'];
-          slot['local_state'] = operation['state'];
-          slot['event_id'] = operation['event_id'];
+          current['answer'] = operation['body']['answer'];
+          current['local_state'] = operation['state'];
+          current['event_id'] = operation['event_id'];
           selected = null;
           forward = true;
           position++;
         });
+        final settled = settling[slot['id']];
+        if (settled != null) applyOperation(current, settled);
         WidgetsBinding.instance.addPostFrameCallback((_) => unawaited(fold()));
       }
     } catch (e) {
       if (mounted) setState(() => error = friendlyError(e));
     } finally {
+      settling.clear();
       if (mounted) setState(() => busy = false);
     }
   }
@@ -1362,7 +1492,7 @@ class _ExamScreenState extends State<ExamScreen> {
     final epochAtStart = widget.c.epoch;
     setState(() => busy = true);
     try {
-      await widget.c.sync();
+      await widget.c.syncAnswers();
       if (widget.c.owner != accountAtStart || widget.c.epoch != epochAtStart) {
         throw AccountChanged();
       }
@@ -1589,7 +1719,14 @@ class _ExamScreenState extends State<ExamScreen> {
                 sliver: SliverList.list(
                   children: [
                     Notice(data!['label']),
-                    if (error != null) Notice(error!, error: true),
+                    if (error != null)
+                      Notice(error!, error: true)
+                    else if (slots.any(
+                      (slot) => slot['local_state'] == 'queued',
+                    ))
+                      const Notice(
+                        'Respostas salvas neste aparelho. Aguardando confirmação do servidor.',
+                      ),
                     if (remaining == Duration.zero)
                       const Notice(
                         'Prazo encerrado. Atualize ou encerre para ver o resultado quando houver internet.',
