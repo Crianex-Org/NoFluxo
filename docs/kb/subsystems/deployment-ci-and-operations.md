@@ -207,6 +207,9 @@ Vitest, `npm run test:integration` para Playwright e `npm run check` para
 no backend; `python -m pytest` em `DBA/tests`; Black/Flake8 na raiz.
 `frontend/playwright.config.ts` usa Chromium, um worker, sem retries,
 `http://localhost:5173` e web server `npm run dev`, reutilizando server existente.
+Um `globalSetup` (`tests-e2e/aquecer-servidor.ts`) abre `/` e espera `networkidle`
+(até 120 s) antes da suíte: com o Vite frio no CI o primeiro acesso levava ~29 s e
+estourava os 30 s do primeiro teste axe (issue #406).
 Isto não é configuração de teste E2E contra produção.
 
 `backend/tests-ts/ci-workflows.test.ts` verifica condições do gate, SHA de
