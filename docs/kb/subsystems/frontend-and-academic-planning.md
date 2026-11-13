@@ -278,6 +278,11 @@ primitivas em `components/ui`. `theme.ts` suporta claro/escuro/sistema, com escu
 padrão e persistência local. `app.html` antecipa tema/acessibilidade antes do paint.
 `a11y.ts` mantém alto contraste, texto grande, Lexend, movimento reduzido e foco
 mais forte. O layout possui skip link e foco no conteúdo após navegação SPA.
+Na navbar do visitante (`components/layout/Navbar.svelte`, variantes floating e
+bar), o centro tem só Fluxogramas e Disciplinas; **Entrar** (`Button` outline) fica
+à direita, logo antes de **Criar conta**, no snippet `visitorActions`. O drawer
+mobile (`navbar/MobileDrawer.svelte`) segue a mesma ordem. Coberto por
+`Navbar.a11y.test.ts`.
 Isso documenta a implementação; conformidade WCAG integral requer auditoria.
 
 ## Source evidence
@@ -295,7 +300,7 @@ Os principais pontos para reconferir esta página são:
 | Plano Motor 2 e montador | `services/plano-formatura.service.ts`; `stores/plano-formatura.store.svelte.ts`; `services/grade-pool.service.ts`; `stores/grade.store.svelte.ts::montarAutomatico`; `utils/horario-slots.ts::autoMontarGrade` |
 | Oferta, preferências e notificações | `services/{turmas,oferta-turmas,preferencias-grade,vaga-notificacao}.service.ts`; `routes/(protected)/planejamento/grade/+page.svelte` |
 | Clientes Darcy e cota | `stores/assistente-chat.store.svelte.ts`; `services/{assistente,chat}.service.ts`; `stores/darcy-cota.store.svelte.ts`; `utils/darcy-cota.ts` |
-| Admin/suporte e design | `services/{ticket,dashboard,system-settings}.service.ts`; `stores/{theme,a11y}.ts`; `src/app.css`; `src/app.html` |
+| Admin/suporte e design | `services/{ticket,dashboard,system-settings}.service.ts`; `stores/{theme,a11y}.ts`; `src/app.css`; `src/app.html`; `components/layout/{Navbar.svelte,navbar/MobileDrawer.svelte}` |
 
 Todos os caminhos `src/...` acima são relativos a `frontend/`.
 
