@@ -20,7 +20,7 @@ describe('routers take no authentication of their own',()=>{
   const record=(name:string)=>async(...args:unknown[])=>{calls.push(name+':'+JSON.stringify(args.slice(1)));if(failure)throw failure;return {ok:name};};
   const service={comments:record('comments'),block:record('block'),deleteOwn:record('deleteOwn'),blocks:record('blocks'),unblock:record('unblock'),terms:record('terms'),acceptTerms:record('acceptTerms'),reports:record('reports'),moderate:record('moderate'),suspend:record('suspend'),suspensions:record('suspensions'),lift:record('lift'),createExam:record('createExam')} as unknown as StudyCommunity;
   app.use('/comments-only',createCommentsRouter(service));app.use('/exams-only',createExamsRouter(service));app.use('/all',createCommunityRouter(service));app.use('/status',createCommunityStatusRouter(false));
-  await new Promise<void>(resolve=>{server=app.listen(0,'127.0.0.1',resolve);});const a=server.address();if(!a||typeof a==='string')throw Error('TCP listener required');base=`http://127.0.0.1:${a.port}`;
+  await new Promise<void>(resolve=>{server=app.listen(0,'127.0.0.1',()=>resolve());});const a=server.address();if(!a||typeof a==='string')throw Error('TCP listener required');base=`http://127.0.0.1:${a.port}`;
  });
  afterAll(async()=>{await new Promise<void>((resolve,reject)=>server.close(e=>e?reject(e):resolve()));});
  beforeEach(()=>{failure=null;calls.length=0;});

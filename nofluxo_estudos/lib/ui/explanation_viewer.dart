@@ -197,193 +197,203 @@ class _ExplanationDrawerState extends State<ExplanationDrawer> {
               ),
             ),
             Expanded(
-              child: ListView(
+              child: SingleChildScrollView(
                 key: const Key('explanation-scroll'),
                 controller: controller,
                 padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
-                children: [
-                  if (options.length > 1)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 16),
-                      child: SizedBox(
-                        width: double.infinity,
-                        child: Theme.of(context).platform == TargetPlatform.iOS
-                            ? CupertinoSlidingSegmentedControl<bool>(
-                                key: ValueKey(
-                                  'explanation-segment-${theme.brightness}/${MediaQuery.textScalerOf(context).scale(1)}',
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (options.length > 1)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 16),
+                        child: SizedBox(
+                          width: double.infinity,
+                          child:
+                              Theme.of(context).platform == TargetPlatform.iOS
+                              ? CupertinoSlidingSegmentedControl<bool>(
+                                  key: ValueKey(
+                                    'explanation-segment-${theme.brightness}/${MediaQuery.textScalerOf(context).scale(1)}',
+                                  ),
+                                  groupValue: alternatives,
+                                  children: const {
+                                    false: Padding(
+                                      padding: EdgeInsets.symmetric(
+                                        vertical: 10,
+                                      ),
+                                      child: Text('Resolução'),
+                                    ),
+                                    true: Padding(
+                                      padding: EdgeInsets.symmetric(
+                                        vertical: 10,
+                                      ),
+                                      child: Text('Alternativas'),
+                                    ),
+                                  },
+                                  onValueChanged: (value) {
+                                    if (value != null) {
+                                      change(() => alternatives = value);
+                                    }
+                                  },
+                                )
+                              : SegmentedButton<bool>(
+                                  segments: const [
+                                    ButtonSegment(
+                                      value: false,
+                                      label: Text('Resolução'),
+                                    ),
+                                    ButtonSegment(
+                                      value: true,
+                                      label: Text('Alternativas'),
+                                    ),
+                                  ],
+                                  selected: {alternatives},
+                                  showSelectedIcon: false,
+                                  onSelectionChanged: (value) =>
+                                      change(() => alternatives = value.single),
                                 ),
-                                groupValue: alternatives,
-                                children: const {
-                                  false: Padding(
-                                    padding: EdgeInsets.symmetric(vertical: 10),
-                                    child: Text('Resolução'),
-                                  ),
-                                  true: Padding(
-                                    padding: EdgeInsets.symmetric(vertical: 10),
-                                    child: Text('Alternativas'),
-                                  ),
-                                },
-                                onValueChanged: (value) {
-                                  if (value != null) {
-                                    change(() => alternatives = value);
-                                  }
-                                },
-                              )
-                            : SegmentedButton<bool>(
-                                segments: const [
-                                  ButtonSegment(
-                                    value: false,
-                                    label: Text('Resolução'),
-                                  ),
-                                  ButtonSegment(
-                                    value: true,
-                                    label: Text('Alternativas'),
-                                  ),
-                                ],
-                                selected: {alternatives},
-                                showSelectedIcon: false,
-                                onSelectionChanged: (value) =>
-                                    change(() => alternatives = value.single),
-                              ),
+                        ),
                       ),
-                    ),
-                  if (doc.isStructured || doc.steps.isNotEmpty)
-                    Align(
-                      alignment: Alignment.center,
-                      child: TextButton(
-                        key: const Key('reveal-explanation'),
-                        onPressed: () => reveal.value++,
-                        child: const Text('Mostrar tudo neste passo'),
+                    if (doc.isStructured || doc.steps.isNotEmpty)
+                      Align(
+                        alignment: Alignment.center,
+                        child: TextButton(
+                          key: const Key('reveal-explanation'),
+                          onPressed: () => reveal.value++,
+                          child: const Text('Mostrar tudo neste passo'),
+                        ),
                       ),
-                    ),
-                  if (alternatives) ...[
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: [
-                        for (final o in options)
-                          SizedBox(
-                            width: o['id'] is bool ? 104 : 48,
-                            child: OutlinedButton(
-                              key: Key('explain-option-${o['id']}'),
-                              onPressed: () => change(() => option = o['id']),
-                              style: OutlinedButton.styleFrom(
-                                padding: EdgeInsets.zero,
-                                minimumSize: const Size(48, 48),
-                                foregroundColor: option == o['id']
-                                    ? theme.colorScheme.onPrimary
-                                    : theme.colorScheme.onSurface,
-                                backgroundColor: option == o['id']
-                                    ? theme.colorScheme.primary
-                                    : theme.colorScheme.surface,
-                              ),
-                              child: Text(
-                                o['id'] is bool
-                                    ? o['text'] as String
-                                    : o['id'] as String,
+                    if (alternatives) ...[
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: [
+                          for (final o in options)
+                            SizedBox(
+                              width: o['id'] is bool ? 104 : 48,
+                              child: OutlinedButton(
+                                key: Key('explain-option-${o['id']}'),
+                                onPressed: () => change(() => option = o['id']),
+                                style: OutlinedButton.styleFrom(
+                                  padding: EdgeInsets.zero,
+                                  minimumSize: const Size(48, 48),
+                                  foregroundColor: option == o['id']
+                                      ? theme.colorScheme.onPrimary
+                                      : theme.colorScheme.onSurface,
+                                  backgroundColor: option == o['id']
+                                      ? theme.colorScheme.primary
+                                      : theme.colorScheme.surface,
+                                ),
+                                child: Text(
+                                  o['id'] is bool
+                                      ? o['text'] as String
+                                      : o['id'] as String,
+                                ),
                               ),
                             ),
-                          ),
-                      ],
-                    ),
-                    const SizedBox(height: 20),
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      spacing: 8,
-                      children: [
-                        Icon(
-                          correct
-                              ? symbol(
-                                  context,
-                                  CupertinoIcons.checkmark_circle_fill,
-                                  Icons.check_circle,
-                                )
-                              : symbol(
-                                  context,
-                                  CupertinoIcons.xmark_circle,
-                                  Icons.cancel_outlined,
-                                ),
-                          color: correct ? p.success : p.danger,
-                          size: 20,
-                        ),
-                        Expanded(
-                          child: Text(
-                            '${option is bool ? currentOption!['text'] : 'Alternativa $option'} · ${correct ? 'Correta' : 'Incorreta'}${selected ? ' · Sua resposta' : ''}',
-                            style: theme.textTheme.labelLarge,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
-                    RichStudyText(
-                      currentOption!['text'],
-                      section: widget.data.section,
-                      renderMarkdown: true,
-                    ),
-                    const SizedBox(height: 24),
-                  ],
-                  if (doc.isEmpty)
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          alternatives
-                              ? 'Esta alternativa ainda não tem uma explicação individual.'
-                              : 'A explicação não está disponível neste aparelho.',
-                          style: theme.textTheme.bodyLarge,
-                        ),
-                        const SizedBox(height: 12),
-                        if (alternatives)
-                          TextButton(
-                            onPressed: () => change(() => alternatives = false),
-                            child: const Text('Consultar a resolução'),
-                          ),
-                      ],
-                    )
-                  else
-                    KeyedSubtree(
-                      key: ValueKey('$selection/$index'),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          for (final block in doc.steps[index].blocks) ...[
-                            if (block.isConcept)
-                              _ConceptBlock(
-                                block: block,
-                                reveal: reveal,
-                                section: widget.data.section,
-                              )
-                            else
-                              RichStudyText(
-                                block.body,
-                                section: widget.data.section,
-                                renderMarkdown: true,
-                                animateWriting: true,
-                                revealSignal: reveal,
-                              ),
-                            const SizedBox(height: 20),
-                          ],
                         ],
                       ),
-                    ),
-                  if (widget.data.question['stem'] is String)
-                    ExpansionTile(
-                      key: ValueKey('explanation-context-$selection'),
-                      tilePadding: EdgeInsets.zero,
-                      title: const Text('Rever enunciado'),
-                      children: [
-                        RichStudyText(
-                          widget.data.question['stem'],
-                          section: widget.data.section,
-                          renderMarkdown: true,
+                      const SizedBox(height: 20),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        spacing: 8,
+                        children: [
+                          Icon(
+                            correct
+                                ? symbol(
+                                    context,
+                                    CupertinoIcons.checkmark_circle_fill,
+                                    Icons.check_circle,
+                                  )
+                                : symbol(
+                                    context,
+                                    CupertinoIcons.xmark_circle,
+                                    Icons.cancel_outlined,
+                                  ),
+                            color: correct ? p.success : p.danger,
+                            size: 20,
+                          ),
+                          Expanded(
+                            child: Text(
+                              '${option is bool ? currentOption!['text'] : 'Alternativa $option'} · ${correct ? 'Correta' : 'Incorreta'}${selected ? ' · Sua resposta' : ''}',
+                              style: theme.textTheme.labelLarge,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      RichStudyText(
+                        currentOption!['text'],
+                        section: widget.data.section,
+                        renderMarkdown: true,
+                      ),
+                      const SizedBox(height: 24),
+                    ],
+                    if (doc.isEmpty)
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            alternatives
+                                ? 'Esta alternativa ainda não tem uma explicação individual.'
+                                : 'A explicação não está disponível neste aparelho.',
+                            style: theme.textTheme.bodyLarge,
+                          ),
+                          const SizedBox(height: 12),
+                          if (alternatives)
+                            TextButton(
+                              onPressed: () =>
+                                  change(() => alternatives = false),
+                              child: const Text('Consultar a resolução'),
+                            ),
+                        ],
+                      )
+                    else
+                      KeyedSubtree(
+                        key: ValueKey('$selection/$index'),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            for (final block in doc.steps[index].blocks) ...[
+                              if (block.isConcept)
+                                _ConceptBlock(
+                                  block: block,
+                                  reveal: reveal,
+                                  section: widget.data.section,
+                                )
+                              else
+                                RichStudyText(
+                                  block.body,
+                                  section: widget.data.section,
+                                  renderMarkdown: true,
+                                  animateWriting: true,
+                                  revealSignal: reveal,
+                                ),
+                              const SizedBox(height: 20),
+                            ],
+                          ],
                         ),
-                        const SizedBox(height: 16),
-                      ],
-                    ),
-                ],
+                      ),
+                    if (widget.data.question['stem'] is String)
+                      ExpansionTile(
+                        key: ValueKey('explanation-context-$selection'),
+                        tilePadding: EdgeInsets.zero,
+                        title: const Text('Rever enunciado'),
+                        children: [
+                          RichStudyText(
+                            widget.data.question['stem'],
+                            section: widget.data.section,
+                            renderMarkdown: true,
+                          ),
+                          const SizedBox(height: 16),
+                        ],
+                      ),
+                  ],
+                ),
               ),
             ),
             DecoratedBox(
+              key: const Key('explanation-footer'),
               decoration: BoxDecoration(
                 color: theme.scaffoldBackgroundColor,
                 border: Border(

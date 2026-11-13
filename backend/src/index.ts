@@ -168,7 +168,8 @@ app.use(cors(corsOptions));
 
 // OPTIONS preflight deve ser tratado antes das rotas — com as MESMAS opções do
 // middleware acima; `cors()` puro aqui liberaria qualquer origem no preflight.
-app.options('*', cors(corsOptions));
+// Express 5 (path-to-regexp 8) não aceita mais '*' puro: o curinga tem nome.
+app.options('/{*splat}', cors(corsOptions));
 
 // Rate limiting: trust proxy (IP real atrás do Traefik), limiter global e
 // limiter apertado nas rotas de IA paga. Ver src/config/rate_limit.ts.

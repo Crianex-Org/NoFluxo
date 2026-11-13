@@ -34,6 +34,14 @@ last_verified: 2026-10-08
 
 # Deploy, CI e operações
 
+Revisão pontual em 04/11/2026: a cadeia gerada de Estudos inclui a migration0034
+de revisões de teoria. O fluxo de publicação de aulas faz preflight do projeto,
+head, sequência, árvore e inventário; ensaia em scratch; aplica a cadeia por
+bundle com ledger; e publica um novo release preservando as questões. Dados de
+conteúdo usam a API/leitor existentes, sem exigir build de loja ou deploy do
+backend. Código/bundle no disco não é prova de aplicação: pós-voo SQL, leitura
+autenticada e renderização nativa têm recibos distintos na campanha.
+
 Esta página descreve configuração e código revisados no checkout. Não houve
 consulta ao cluster, GitHub Actions, registry, banco ou endpoints públicos, nem
 execução de deploy. As URLs, réplicas e infraestrutura abaixo são os alvos
@@ -199,6 +207,9 @@ Vitest, `npm run test:integration` para Playwright e `npm run check` para
 no backend; `python -m pytest` em `DBA/tests`; Black/Flake8 na raiz.
 `frontend/playwright.config.ts` usa Chromium, um worker, sem retries,
 `http://localhost:5173` e web server `npm run dev`, reutilizando server existente.
+Um `globalSetup` (`tests-e2e/aquecer-servidor.ts`) abre `/` e espera `networkidle`
+(até 120 s) antes da suíte: com o Vite frio no CI o primeiro acesso levava ~29 s e
+estourava os 30 s do primeiro teste axe (issue #406).
 Isto não é configuração de teste E2E contra produção.
 
 `backend/tests-ts/ci-workflows.test.ts` verifica condições do gate, SHA de
@@ -690,3 +701,69 @@ de fonte anterior à execução.
 Fonte `f01c415054b56a1d51febaa108b3c50c62df6534`, imagem `sha256:1612fd5d4cbb2986bdffb50378f8921ad0985ec34f468b478c45fed1d0ce9434`: 90 arquivos compilados exatos em ambas as plataformas; só learner.js difere da imagem anterior. Rollout confirmou réplica atualizada/pronta, health e configuração fora da imagem preservados. Migration 0031 aplicada em 2.304 ms. Três pares HTTP concorrentes por etapa, mesma conta, mediana 6.947,738→2.085,242 ms; redução 69,99%, incluindo primeiro par posterior 4.100,055 ms. É amostra pequena sem SLA/capacidade. Smoke funcional e limpeza passaram; sondagem JIT não causou mudança de configuração.
 
 [Registro focado e recibos](../../nofluxo-dos-estudos/CALCULO1-CARREGAMENTO-20261020.md).
+
+
+## Revisão de primeiro acesso e prévia CGU — 2026-11-01
+
+Trabalho isolado em `codex/estudos-first-login`, base `c05b0ea20`, repo ativo `Crianex-Org/NoFluxo`. Commit `ca682a27a` recupera fonte móvel distribuída 1.0.2 antes do novo onboarding; não reconcilia automaticamente todo o backend social com main. Prévia CGU tem aplicação aditiva de 0032, staging/lotes, selo igual ao ensaio e rollback por desabilitação, preservando progresso. Nenhum novo EXECUTE learner, portanto a migração é compatível com a imagem anterior. Deploy previsto somente do Studies API, após PR/checks, sem merge; nenhuma mudança do frontend, backend geral, lojas ou retenção global. Antes produtivo: 29 migrations com hashes iguais, Cálculo 1/head/hash congelados no recibo.
+
+Detalhes e limites: [primeiro acesso](../../nofluxo-dos-estudos/PRIMEIRO-ACESSO.md) e [prévia CGU](../../nofluxo-dos-estudos/CGU-PREVIA-PRODUCAO.md). Esta nota revisa apenas os caminhos desta entrega; não renova evidência de áreas alheias.
+
+
+## Verificação local de carregamento/retomada Flutter — 02/11/2026
+
+A mudança de sessão e reutilização de leituras está no cliente `nofluxo_estudos`; não exige endpoint ou migration novo. Os testes nativos usam somente contas, transporte HTTP e banco sintéticos, com transições de lifecycle pelo binding. Build debug/simulador, testes e capturas não comprovam latência ou FPS de release, publicação em loja nem funcionamento da versão instalada pelo usuário. Nenhum push, merge ou envio de binário faz parte desta fatia. [Recibos e limitações](../_provenance/LOADING_RECOVERY_20261102.md).
+
+
+## Superfícies das respostas e rolagem da explicação — 02/11/2026
+
+Verificação local de superfícies MathJax e fim da explicação usa builds debug e fixtures sem conta/rede produtivas. As capturas verificam claro/escuro e escala 2×; não medem FPS de release em aparelho físico. A entrega é commit local, sem push, merge, implantação ou envio às lojas.
+
+[Revisão delimitada e evidência](../_provenance/READER_SURFACES_20261102.md).
+
+Pós-voo da prévia CGU, 02/11/2026: publicação e rollout verificados após CI, com o mesmo selo do snapshot. Catálogo autenticado retorna CGU (validação pendente) e Cálculo 1; o curso anterior, sua taxonomia e os dados de estudo foram preservados. Namespace separado para as taxonomias locais evita sobrescrever dependências publicadas. Somente o Studies API recebeu nova imagem; UI de primeiro acesso ainda é fonte local e não houve submissão de loja ou merge. [Recibo delimitado](../../nofluxo-dos-estudos/evidence/cgu-production-20261102.json).
+
+
+Preparação da entrega Estudos 1.0.3/build24 (02/11/2026): integra as correções de
+carregamento/sessão e leitor/explicações com a base de primeiro acesso. Push e
+submissão às lojas autorizados pelo mantenedor. Evidência de fonte/testes,
+artefatos assinados e estados de loja são distintos; ver
+[recibo delimitado](../_provenance/STORE_RELEASE_1_0_3_20261102.md).
+
+Pós-voo 1.0.3/build24: Apple `WAITING_FOR_REVIEW` com liberação automática após
+aprovação e Google production24/commit aceito, hash do bundle conferido.
+Disponibilidade pública depende das lojas; [recibo](../../nofluxo-dos-estudos/store/release-receipt-20261102-1.0.3.json).
+
+
+## Transcrição de provas — revisão delimitada de 02/11/2026
+
+Piloto local de transcrição: 30 testes offline, Black e Flake8 nos dois arquivos novos; oito chamadas reais dentro do teto US$20. Sem deploy, migration ou publicação de conteúdo. O ledger SQLite é local; integração com limite mensal editorial, cancelamento/distribuição e operação hospedada não foram aceitos por este ensaio. Ver [desenho e limites](../../nofluxo-dos-estudos/TRANSCRICAO-PROVAS.md) e [recibos do piloto](../../nofluxo-dos-estudos/TRANSCRICAO-PILOTO-20261102.json). A data desta nota não renova a revisão integral do dossier.
+
+
+## Fluxo completo de transcrição — revisão delimitada de 02/11/2026
+
+Consumidor conferido para a distinção entre ferramenta local, testes e runtime publicado. A extensão gera arquivos revisáveis e mantém o orçamento cumulativo anterior; não modifica workflow/container, não faz push/deploy, não importa banco nem submete lojas. Verificações de KB têm falhas de inventário/links já existentes neste checkout, registradas separadamente. Ver [implementação, comandos e limites](../../nofluxo-dos-estudos/TRANSCRICAO-FLUXO-COMPLETO.md). A nota não renova a revisão integral do dossier.
+
+
+## Questões de perícia — revisão delimitada de 03/11/2026
+
+Publicação das 182 questões usa cadeia SQL com ledger (0033), preflight de hashes/clock/alvo, ensaio isolado e pós-voo separado. Flutter 1.0.4/build25 incorpora o leitor de figuras; envio às lojas e disponibilidade pública exigem recibos distintos.
+
+[Contrato, fontes e limites](../../nofluxo-dos-estudos/TRANSCRICAO-FLUXO-COMPLETO.md). Esta nota não renova a revisão integral do dossier.
+
+
+## Concursos e estatísticas — revisão pontual 04/11/2026
+
+A imagem produtiva observada omite os módulos de prévia CGU. O guard de rollout de Studies API passa a exigir maintainer_preview além do SHA. Imagem nova construída apenas localmente; transferência ao build host recusada pela revisão automática. Rollout API antes da migration 0035, depois backfill e smoke; nenhuma loja submetida. Esta revisão não renova o restante do dossier. [Contrato e limites](../../nofluxo-dos-estudos/CONCURSOS-ESTATISTICAS.md).
+
+
+Complemento de gráficos (04/11/2026): O complemento de gráficos foi validado localmente e não dispara transferência, publicação de imagem ou submissão de loja. O pedido de rollout anterior continua separado; não houve nova tentativa da ação recusada. [Contrato](../../nofluxo-dos-estudos/CONCURSOS-ESTATISTICAS.md).
+
+
+Pós-voo Estudos 1.0.5 (04/11/2026): deploy-local específico `studies-api`,
+0035 e backfill 3 provas/182 questões/253 vínculos verificados; catálogo CGU
+restaurado, conteúdo/heads/nós preservados e smoke autenticado limpo. Apple
+substituiu a revisão 1.0.4 por 1.0.5/build26 (`WAITING_FOR_REVIEW`, liberação
+após aprovação); Google aceitou a submissão produtiva build26. Fonte, API/SQL,
+loja pública e merge são evidências distintas; esta nota não renova outras áreas.
+[Recibo e limites](../../nofluxo-dos-estudos/CONCURSOS-ESTATISTICAS.md#pós-voo-produtivo--04112026).

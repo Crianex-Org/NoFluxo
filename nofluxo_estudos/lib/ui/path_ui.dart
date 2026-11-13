@@ -50,12 +50,22 @@ List<Json> childrenOf(List<Json> nodes, String? parent) =>
 /// Flattens one level: topic leaves become path nodes; a branch whose
 /// children are all topic leaves is inlined under its band (units holding a
 /// few topics read as one continuous path); deeper branches stay links.
-List<PathEntry> pathEntries(List<Json> nodes, String? parent) {
+List<PathEntry> pathEntries(
+  List<Json> nodes,
+  String? parent, {
+  int Function(Json, Json)? compare,
+}) {
   final entries = <PathEntry>[];
+  List<Json> ordered(String? id) {
+    final result = childrenOf(nodes, id);
+    if (compare != null) result.sort(compare);
+    return result;
+  }
+
   bool leaf(Json n) =>
       n['topic_revision_id'] != null && childrenOf(nodes, n['id']).isEmpty;
-  for (final child in childrenOf(nodes, parent)) {
-    final grand = childrenOf(nodes, child['id']);
+  for (final child in ordered(parent)) {
+    final grand = ordered(child['id']);
     if (leaf(child)) {
       entries.add(TopicEntry(child));
     } else if (child['topic_revision_id'] == null &&

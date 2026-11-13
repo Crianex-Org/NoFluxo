@@ -559,7 +559,13 @@ class BundleTests(unittest.TestCase):
     ):
         self.assertEqual(
             sorted(bpa.REQUIRED_OBJECTS),
-            ["202610120027", "202610120029", "202610120030"],
+            [
+                "202610120027",
+                "202610120029",
+                "202610120030",
+                "202610120032",
+                "202610120033",
+            ],
         )
         body = self.migration("202610120027").body
         labels = [label for label, _ in bpa.REQUIRED_OBJECTS["202610120027"]]

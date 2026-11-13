@@ -380,7 +380,8 @@ class TrailUnitHeader extends StatelessWidget {
 
 /// Legend line for the trail styles.
 class TrailLegend extends StatelessWidget {
-  const TrailLegend({super.key});
+  const TrailLegend({super.key, this.byOccurrence = false});
+  final bool byOccurrence;
   @override
   Widget build(BuildContext context) {
     final s = Theme.of(context).colorScheme;
@@ -397,7 +398,9 @@ class TrailLegend extends StatelessWidget {
           ),
           Expanded(
             child: Text(
-              'Setas: ordem do programa',
+              byOccurrence
+                  ? 'Setas: maior ocorrência nas provas'
+                  : 'Setas: ordem do programa',
               style: t.labelMedium?.copyWith(color: s.onSurfaceVariant),
             ),
           ),

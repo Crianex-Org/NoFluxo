@@ -703,3 +703,131 @@ Implementation evidence:
 
 
 Evidência produtiva posterior em 19/10/2026: a ponte da fonte `855a221cc19deaf76ecb5b73af2eb253da7c4549` foi implantada na imagem imutável `sha256:d9e8b3894a97c8a5278f570812b3a608f29c868627435405209514a8ddfde46d`, com bytes compilados conferidos nas duas plataformas e configuração fora da imagem preservada. A migration 0030 foi aplicada; prepare/dry-run com rollback e revisão operacional precederam a publicação da release `1bcb8345-4c45-5b65-8845-67f2f37d3e87`, seguida por repetição `already_published` e releitura. O smoke autenticado conferiu os 34 tópicos/1.020 questões públicas sem spoilers e 68 respostas (uma correta e uma errada por tópico), com explicações exatas, replay, seleção/ACK recuperados, histórico e isolamento entre contas. As duas contas sintéticas foram excluídas e a limpeza foi verificada. `verified-production` identifica a API e o conteúdo; renderização estática integral, ensaio com histórico em scratch e prova produtiva autenticada são camadas distintas. Não há nova jornada nativa produtiva ou publicação em loja. Recibos no [registro de execução](docs/nofluxo-dos-estudos/CALCULO1-RESOLUCOES-ETAPAS-PRODUCAO.md) e em `supabase/study-content/calculo1-step-solutions-20261019/production/live-acceptance/`.
+
+
+### DEC-STUDY-025 — Primeiro acesso por objetivo e percursos disponíveis
+
+Decision status: effective
+Implementation status: verified-local
+Evidence class: owner-confirmed
+Accepted by: pedido explícito do mantenedor para desenhar com Appllama o primeiro login, escolher Concursos ou Faculdade e selecionar os concursos/matérias disponíveis
+Accepted at: 2026-11-01
+Supersedes: none
+Amends: DEC-STUDY-015 (personalização inicial do agrupamento de percursos)
+
+Oferecer uma configuração inicial por conta depois do login/cadastro, preservando email/senha, Google e Apple. Perguntar Concursos ou Faculdade; em seguida, selecionar os percursos disponíveis no catálogo publicado. A intenção inclui abrir CGU para todas as contas. A persistência de preferências na conta, a edição posterior em Conta, a seleção múltipla, o retorno e a opção de escolher depois são escolhas de implementação. Personalização não cria direito de acesso nem comprova proficiência. Fonte, pesquisa, testes e limites em [PRIMEIRO-ACESSO.md](docs/nofluxo-dos-estudos/PRIMEIRO-ACESSO.md). Distribuir o novo binário pelas lojas é uma etapa distinta.
+
+### DEC-STUDY-026 — Publicar o CGU local como prévia com validação pendente
+
+Decision status: effective
+Implementation status: verified-production
+Evidence class: owner-confirmed
+Accepted by: confirmação do mantenedor “Its the local one, deploy it to prod”, seguida de “No need for the validation for now, publish it as is” após apresentação da pendência de validação
+Accepted at: 2026-11-01
+Supersedes: none
+Amends: DEC-STUDY-014 (exceção explícita apenas para esta prévia CGU)
+
+Publicar o snapshot local CGU Infraestrutura de TI como prévia aberta a todas as contas autenticadas, sem executar a campanha paga de revisão. A exceção cobre somente o sujeito `0794dbc3-08d1-54f7-9c0c-3bd18a56a519`, release `98c43134-66fc-5b0c-bcaf-d913dfea0201` e snapshot SHA-256 `55355b05600835b0615d78b04788802780611325899fe30f5362adf92aa5ea86`: 3.900 questões e 196 teorias. Não representa aprovação de gabaritos, validação semântica ou revisão humana. Preservar os textos e respostas do snapshot, manter `validation_status=pending` e mostrar a condição de prévia. Checagens estruturais, autenticação, isolamento e proteção de Cálculo 1 continuam necessárias. Não autoriza cobrança, revisão paga, liberação global de conteúdo de desenvolvimento, retenção global, merge ou publicação de binários nas lojas. Rehearsal, execução e recibos em [CGU-PREVIA-PRODUCAO.md](docs/nofluxo-dos-estudos/CGU-PREVIA-PRODUCAO.md).
+
+### DEC-STUDY-027 — Manter Claude no fluxo de transcrição e resolução
+
+Decision status: effective
+Implementation status: verified-local
+Evidence class: owner-confirmed
+Accepted by: pedido explícito do mantenedor “let’s keep Claude for now and commit and push” após os ensaios Claude, Gemini e GPT
+Accepted at: 2026-11-03
+Supersedes: none
+Amends: none
+
+Manter Claude como provedor adotado para transcrição, fidelidade, geração de
+resoluções e revisão de resoluções. O piloto continua com modelo Claude fixado;
+o construtor de pedidos de enriquecimento preserva a rota Claude quando não há
+seleção explícita de outro provedor. Voyage e top60/Jev permanecem responsáveis
+pelos embeddings e pela identificação de conteúdo.
+
+Os adaptadores GPT/Gemini e seus ensaios ficam preservados como opções experimentais
+explícitas, sem troca automática nem fallback para esses provedores. Resultados de
+custo não substituem fidelidade de fonte, revisão científica, reconciliação de
+gabarito ou os gates editoriais. A decisão não renova orçamento, autoriza outra
+chamada paga, modifica conteúdo publicado ou implica deploy/merge. O pedido de push
+cobre a branch de trabalho de transcrição. Contratos e evidências em
+[TRANSCRICAO-FLUXO-COMPLETO.md](docs/nofluxo-dos-estudos/TRANSCRICAO-FLUXO-COMPLETO.md).
+
+### DEC-STUDY-028 — Disponibilizar as 182 questões de perícia revisadas
+
+Decision status: effective
+Implementation status: verified-production
+Evidence class: owner-confirmed
+Accepted by: pedido explícito “push these changes and make the 182 ready questions available in the app”
+Accepted at: 2026-11-03
+Supersedes: none
+Amends: none
+
+Publicar as 182 questões prontas de PCPE 2016 Física (63), PCPE 2016 Química
+(54) e PF 2025 Física (65), preservando origem, gabarito definitivo, figuras,
+mapeamentos revisados e resoluções por etapas. Os 19 itens com pendências
+científicas e nove anulados permanecem retidos. Criar um percurso de provas
+anteriores, sem apresentar a seleção como prova completa ou material oficial da
+PCDF. A publicação reproduz as revisões existentes com hashes vinculados; não
+representa chamada nova à Claude, campanha CGU nem revisão universitária.
+A correção do leitor para figuras exige atualização do app; submissão, aprovação
+e disponibilidade nas lojas são estados separados. Não há novo orçamento de API,
+merge ou alteração dos percursos existentes nesta autorização. Implementação e
+recibos em [fluxo de transcrição](docs/nofluxo-dos-estudos/TRANSCRICAO-FLUXO-COMPLETO.md).
+
+### DEC-STUDY-029 — Aulas originais em português para os 60 tópicos de perícia
+
+Decision status: effective
+Implementation status: verified-production
+Evidence class: owner-confirmed
+Accepted by: pedido explícito de 60 aulas em português, lacunas de fontes, vínculo no app e Claude até US$20
+Accepted at: 2026-11-03
+Supersedes: none
+Amends: none
+
+Criar uma aula original em português para cada um dos 60 tópicos do percurso de
+provas anteriores de Física/Química, completar as lacunas de referências e
+disponibilizar teoria junto às questões alinhadas. Claude é o provedor autorizado
+para autoria, revisão e correções, com máximo de US$20 adicional nesta campanha.
+Isso não autoriza gasto adicional com outros provedores nem exige esgotar o teto.
+
+Reutilizar a mesma teoria nas colocações do tópico em provas diferentes. Preservar
+os 182 itens/revisões de questão e sua proveniência; fontes, exemplos didáticos e
+recortes normativos da teoria devem ficar identificados. A data/regra de prova
+antiga não se confunde com edição normativa posterior. Não copiar ou ingerir
+automaticamente textos de livros com restrições; produzir explicações e exemplos
+originais sobre os conceitos. A publicação usa o leitor existente, sem implicar
+nova versão de loja, merge ou autorização genérica para push. Implementação:
+`scripts/studies/theory_lessons.py`, `prepare_theory_publication.py` e migration0034;
+autoria, validação local, banco publicado e leitura no app exigem provas distintas.
+
+Publicação verificada em 04/11/2026UTC: 60 aulas/130 exemplos, 85 colocações de
+teoria, 182 questões preservadas, release `13966598-7536-5b93-adf4-8cb2a70450db`.
+Uso Claude total US$13,90848 (189 respostas nativas, incluindo correções e
+respostas inválidas; nenhum saldo de entrega desconhecida). Recibo sanitizado em
+`supabase/study-content/perito-theory-20261104/release-receipt.json`.
+
+### DEC-STUDY-030 — Ocorrência histórica e estatísticas dos tópicos por concurso
+
+Decision status: effective
+Implementation status: verified-local
+Evidence class: owner-confirmed
+Accepted by: pedido explícito de nome sem Provas anteriores, diagnóstico da ausência CGU, frequência por concurso, ordenação de unidades e gaveta por unidade/questão; abas No app e Nas provas
+Accepted at: 2026-11-04
+Supersedes: none
+Amends: none
+
+Separar desempenho agregado no aplicativo de ocorrência em provas oficiais.
+Guardar provas, questões originais, mapeamentos versionados e cobertura por
+concurso/release; exibir total e recorte por prova sem contar colocações ou
+respostas como ocorrência. Identificar referências de concursos relacionados e
+bases parciais. Permitir ordenar unidades/tópicos sem mudar o currículo; abrir
+estatísticas por toque longo na unidade e botão na questão. As abas se chamam
+**No app** e **Nas provas**. A correção isolada do nome está verificada no banco;
+rollout API/schema e binários móveis desta funcionalidade permanecem pendentes.
+[Contrato e evidências](docs/nofluxo-dos-estudos/CONCURSOS-ESTATISTICAS.md).
+
+Complemento aceito em 04/11/2026 para DEC-STUDY-030: acrescentar gráficos úteis
+para comparação de tópicos e provas, preservando os nomes curtos das abas,
+a origem dos dados e os limites da amostra. Implementação local; publicação
+continua separada.

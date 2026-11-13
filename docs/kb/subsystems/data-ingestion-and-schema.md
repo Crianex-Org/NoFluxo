@@ -31,6 +31,27 @@ into Supabase rows, and supplies contracts consumed by the Svelte frontend,
 Express API and Darcy services. Its Python PDF parser is retained for tests and
 historical reference; the product's current transcript parser runs in the browser.
 
+Scoped study-question tooling review on 2026-11-03: `scripts/studies/` also owns
+the exam transcription drafts described in
+`docs/nofluxo-dos-estudos/TRANSCRICAO-FLUXO-COMPLETO.md`. Explicit local scientific
+editorial revisions and independently reviewed direct topic curation preserve
+original native evidence; their provenance consumer appends new deterministic
+draft revisions. Direct mappings have a separate origin and cannot manufacture
+Jev grades or clear scientific/provider/source holds. Existing taxonomy metadata
+is pinned to its native snapshot; proposed leaves do not publish the active tree.
+This scoped source review does not refresh the academic ingestion review below.
+
+Scoped theory-authoring review on 2026-11-04: `scripts/studies/theory_lessons.py`
+authors original Portuguese lessons from frozen topic/source packets, with a
+separate Claude review, shared durable US$20 admission cap and native-response
+evidence. `prepare_theory_publication.py` verifies the final lesson against that
+review input and emits a pinned publication transaction. Migration
+`202610120034_study_theory_review.sql` adds private immutable review records and
+`record_theory_validation`; it neither enables local validation in production nor
+reuses a transcription, university or subagent receipt. The new curriculum shares
+unchanged question adoptions and adds one theory item per existing topic. Source
+references distinguish bibliographic records/editorial briefs from full text.
+
 **Evidence boundary:** the files and symbols below were reviewed on 2026-10-07.
 No scraper, ingestion command, schema export or database query was executed for
 this document. `source-reviewed` establishes what the checkout implements, not
@@ -712,3 +733,125 @@ de fonte anterior à execução.
 A migration 0031 agrupa revisões/alinhamentos/fontes antes de chamar o mesmo construtor canônico e obter o mesmo hash de release. Não altera conteúdo, selos ou wrapper de elegibilidade. O ensaio real passou 17 checks TAP/16 subtestes e preservou docs/hashes das três releases, além de recusas; mediana local 1.114,55→385,94 ms (65,37% menor), distinta da medição HTTP. Builder 49 e cadeia vazia/apply/replay passaram. A aplicação produtiva durou 2.304 ms, preservando os 28 hashes de ledger anteriores, três hashes/gates, atributos/ACLs, dez fingerprints de aprendizado e cabeça do curso. O bundle corrente é `study_chain_a7898b7ff999.psql`.
 
 [Registro focado e recibos](../../nofluxo-dos-estudos/CALCULO1-CARREGAMENTO-20261020.md).
+
+
+## Revisão de primeiro acesso e prévia CGU — 2026-11-01
+
+DEC-STUDY-026 dispensa a campanha semântica/humana apenas para o snapshot CGU de 4.096 itens identificado no runbook da prévia. Exportação local READ ONLY congela fonte/hashes. Migration 0032 adiciona autorização restrita, recibos estruturais not_run, selo imutável, proteção das adoções e projeção para learner. Importador recusa sobrescrita de dependência divergente, confere payload/contratos e publica em lotes de 32, deixando o curso invisível até o selo final. PG17 (dois ensaios) e PG15.8 produziram o mesmo selo; maior transação do ensaio PG15 ~3,1s. Nenhum gabarito foi revalidado semanticamente. Estado produtivo depende do recibo final.
+
+Detalhes e limites: [primeiro acesso](../../nofluxo-dos-estudos/PRIMEIRO-ACESSO.md) e [prévia CGU](../../nofluxo-dos-estudos/CGU-PREVIA-PRODUCAO.md). Esta nota revisa apenas os caminhos desta entrega; não renova evidência de áreas alheias.
+
+
+## Persistência local durante retomada dos Estudos — 02/11/2026
+
+A otimização em `StudyController.get` adiciona somente memória temporária para projeções acadêmicas já autorizadas; preserva o SQLite por dono e a fila durável existente. Troca de conta, retomada, POST e ACK invalidam a memória; cada consumidor recebe sua cópia, e dados obtidos como fallback offline não ganham novo prazo de frescor. Não houve alteração de schema, migration, ingestão, conteúdo publicado nem aplicação de SQL. [Revisão e testes](../_provenance/LOADING_RECOVERY_20261102.md).
+
+
+## Superfícies das respostas e rolagem da explicação — 02/11/2026
+
+A correção dos leitores de alternativas e explicação não altera conteúdo, migrations, SQLite, fila de respostas nem persistência. O enunciado fracionário reproduzido no teste é uma fixture local; não foi editado banco de questões produtivo.
+
+[Revisão delimitada e evidência](../_provenance/READER_SURFACES_20261102.md).
+
+Pós-voo da prévia CGU, 02/11/2026: publicação e rollout verificados após CI, com o mesmo selo do snapshot. Catálogo autenticado retorna CGU (validação pendente) e Cálculo 1; o curso anterior, sua taxonomia e os dados de estudo foram preservados. Namespace separado para as taxonomias locais evita sobrescrever dependências publicadas. Somente o Studies API recebeu nova imagem; UI de primeiro acesso ainda é fonte local e não houve submissão de loja ou merge. [Recibo delimitado](../../nofluxo-dos-estudos/evidence/cgu-production-20261102.json).
+
+
+## Transcrição de provas — revisão delimitada de 02/11/2026
+
+`scripts/studies/transcription_pilot.py` e seus testes implementam apenas um piloto local de extração/registro. Pacotes e resultados selados, cobertura A–E e regiões visuais são verificados; inventário completo, AST produtivo, reconciliação de gabarito e importação continuam propostos. Nenhum SQL ou dado publicado foi modificado. Ver [desenho e limites](../../nofluxo-dos-estudos/TRANSCRICAO-PROVAS.md) e [recibos do piloto](../../nofluxo-dos-estudos/TRANSCRICAO-PILOTO-20261102.json). A data desta nota não renova a revisão integral do dossier.
+
+
+## Fluxo completo de transcrição — revisão delimitada de 02/11/2026
+
+Dono conferido para os novos módulos `scripts/studies/transcription_*`: extração/reconciliação exata de gabaritos, top60/Jev com referências versionadas, etapas e exportação local. Oito gabaritos têm 567 respostas e 43 anulações; onze discursivas ficam fora da chave objetiva. Sem SQL, migration, ingestão produtiva ou alteração da transcrição original. Ver [implementação, comandos e limites](../../nofluxo-dos-estudos/TRANSCRICAO-FLUXO-COMPLETO.md). A nota não renova a revisão integral do dossier.
+
+Benchmark delimitado PEFOCE 2012 Física: os mesmos módulos agora preservam
+revalidação local de JSON já cobrado, perfil JSON Schema opcional e auditoria
+diagnóstica separada. O transporte permite apenas quarentena administrativa
+explícita de entrega desconhecida, conservando `unknown`, custo desconhecido e
+reserva integral no teto original. Consumidores `export_transcription_enrichment`
+e parser de explicações não recebem promoção automática. Ver contrato e limites
+no documento acima; nenhuma publicação, SQL ou implantação é inferida deste ensaio.
+
+
+Comparação delimitada de cinco itens PEFOCE: Gemini nativo com metering de
+pensamentos e fonte reutilizada explicitamente após `RECITATION`; OpenAI Responses
+preparado somente offline, sem credencial válida em Avali ou inferência viva.
+Fonte, transporte, custo incremental e aprovação editorial continuam evidências
+separadas. O consumidor de exportação agora mostra a proveniência da fonte.
+Detalhes e limites no documento de fluxo completo, sem renovação integral do dossier.
+
+
+Após autorização específica da chave Job Scribe Connect, o ensaio GPT de cinco itens
+foi executado com fonte nova/composição explícita de correção de figuras, fidelidade,
+chave nativa, embeddings/Jev e pareceres. A conta inclui escrita automática de cache
+com TTL padrão inferido, recuperação sem reenvio e reconciliação financeira guardada.
+Foram US$0,032012353 por uso; dois candidatos editoriais e três retidos. Metadados,
+source-only geometry, parser e exportador foram revisados; o protocolo não converte
+letra coincidente em prova científica nem permite publicação. Ver o documento de
+fluxo completo para custos, auditoria, testes e limites desta revisão delimitada.
+
+Escolha do mantenedor após os ensaios: DEC-STUDY-027 mantém Claude nos passos LLM,
+com o modelo do piloto e a rota padrão conferidos na fonte. Adaptadores GPT/Gemini
+permanecem experimentais, sem fallback automático; Voyage/top60/Jev preservados.
+Contratos e consumidor de exportação foram revistos; estados retidos e orçamento
+continuam independentes da escolha do provedor. Esta nota é revisão delimitada.
+
+### Estudos: rascunhos de transcrição com prova de origem
+
+`transcription_provenance.py::provenance_bundle/import_sql` prepara fontes e
+rascunhos no schema Estudos existente, com identidade da prova/caderno/item,
+PDF/assets verificados, metadados de páginas/gabaritos e snapshots didáticos.
+Identidades são por ocorrência do arquivo; importação idêntica é idempotente,
+correções acrescentam revisão. SQL exige alvo explícito e preservação de relógio,
+publicações, biblioteca e adoções; não publica conteúdo. Consulte
+[fluxo completo](../../nofluxo-dos-estudos/TRANSCRICAO-FLUXO-COMPLETO.md).
+A preparação local, o rehearsal, a aplicação no alvo e o postflight independente
+são evidências distintas. `transcription_stage_transport.bounded_claude_policy`
+limita requests Sonnet conhecidos sem renovar o teto compartilhado nem mudar
+receipts históricos; respostas científicas com desigualdades são aceitas pela
+guarda de texto, com proibição de HTML preservada.
+
+## Estudos — proveniência das transcrições, 03/11/2026
+
+`scripts/studies/transcription_provenance.py` prepara vínculos de prova/caderno,
+questão/número/tipo, PDF/hash, páginas com prova explícita e gabaritos nas relações
+existentes `study.sources/source_revisions/content_items/content_revisions/content_sources`.
+Todas as ocorrências permanecem draft, incluindo as retidas; snapshots posteriores
+são append-only e preservam os passos/pareceres públicos disponíveis. Sem migration,
+publicação, adoção ou upload de mídia. Dono e consumidores backend/editorial,
+segurança e leitor foram revistos: não muda autorização, formato servido ou gates.
+Contrato e limites em [proveniência no banco](../../nofluxo-dos-estudos/TRANSCRICAO-PROVENIENCIA-DB.md).
+A preparação do SQL e o ensaio local não comprovam sua aplicação no destino.
+
+Em03/11/2026, a execução autorizada gravou10 fontes/revisões de prova e761
+ocorrências/revisões/vínculos em draft, com postflight de conexão independente e
+igualdade de todos os campos do pacote. Relógio13.284,6.170 revisões publicadas e
+fingerprints de catálogo/heads/biblioteca/adoções permaneceram iguais. Isto comprova
+persistência da proveniência, sem publicação nem implantação; detalhes/receipts
+no fluxo completo. A continuação API parou no teto compartilhado por reserva:
+US$19,909542 contabilizados/reservados, incluindo2 entregas desconhecidas.
+
+
+## Questões de perícia — revisão delimitada de 03/11/2026
+
+A migration 0033 adiciona recibos privados de transcrição revisada e congela os drafts usados. Publicação deriva 182 revisões de aluno dos drafts com hash, gabaritos e fontes preservados; taxonomia/percurso novos não reescrevem os existentes.
+
+[Contrato, fontes e limites](../../nofluxo-dos-estudos/TRANSCRICAO-FLUXO-COMPLETO.md). Esta nota não renova a revisão integral do dossier.
+
+
+## Concursos e estatísticas — revisão pontual 04/11/2026
+
+Migration 0035 separa provas/questões originais, mapeamentos por revisão e corpus por release/relação/cobertura. O importador deriva 182 questões/253 mapeamentos de três fontes oficiais publicadas sem nova IA. Registros são imutáveis; cobertura completa exige prova. Esquema e seed ensaiados localmente, não aplicados em produção. Esta revisão não renova o restante do dossier. [Contrato e limites](../../nofluxo-dos-estudos/CONCURSOS-ESTATISTICAS.md).
+
+
+Complemento de gráficos (04/11/2026): Consumidor dos dados históricos revisado para gráficos: denominadores por prova permanecem separados; zero explícito não substitui célula ausente. Rankings e dispersão usam os mesmos mapeamentos/percentuais, sem nova migration ou cálculo produtivo. [Contrato](../../nofluxo-dos-estudos/CONCURSOS-ESTATISTICAS.md).
+
+
+Pós-voo Estudos 1.0.5 (04/11/2026): deploy-local específico `studies-api`,
+0035 e backfill 3 provas/182 questões/253 vínculos verificados; catálogo CGU
+restaurado, conteúdo/heads/nós preservados e smoke autenticado limpo. Apple
+substituiu a revisão 1.0.4 por 1.0.5/build26 (`WAITING_FOR_REVIEW`, liberação
+após aprovação); Google aceitou a submissão produtiva build26. Fonte, API/SQL,
+loja pública e merge são evidências distintas; esta nota não renova outras áreas.
+[Recibo e limites](../../nofluxo-dos-estudos/CONCURSOS-ESTATISTICAS.md#pós-voo-produtivo--04112026).

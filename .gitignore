@@ -97,6 +97,7 @@ debug_html/
 !.claude/skills/motor2-frontend-check/
 !.claude/skills/motor2-git-workflow/
 !.claude/skills/motor2-integration-test/
+!.claude/skills/testes-acompanham-codigo/
 .claude/plans/
 .claude/projects/
 SECURITY_ISSUES.md
