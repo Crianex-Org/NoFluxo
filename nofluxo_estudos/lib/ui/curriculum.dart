@@ -11,6 +11,10 @@ List<Json> orderedNodes(Iterable<Json> nodes) => nodes.toList()
     return title != 0 ? title : '${a['id']}'.compareTo('${b['id']}');
   });
 String _name(Object? value) => '$value'
+    .replaceFirst(
+      RegExp(r'\s*[—–-]\s*Provas anteriores\s*$', caseSensitive: false),
+      '',
+    )
     .replaceAll(RegExp(r'[·—–-]'), ' ')
     .replaceAll(RegExp(r'\s+'), ' ')
     .trim()

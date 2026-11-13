@@ -1,0 +1,63 @@
+{
+  "repository": "Crianex-Org/NoFluxo",
+  "branch": "codex/estudos-transcription-design",
+  "source_commit": "b91ff944b65de09faf570d6814bb5c1161dd1b43",
+  "subject_id": "9182acd6-c517-5043-9376-86356084b2d0",
+  "release_id": "d9f5450d-fe35-5c69-a38a-938a161c1179",
+  "title": "Perito Criminal · Física e Química — Provas anteriores",
+  "published_questions": 182,
+  "topic_contracts": 60,
+  "curriculum_nodes": 88,
+  "questions_by_exam": {
+    "pcpe-2016-fisica": 63,
+    "pcpe-2016-quimica": 54,
+    "pf-2025-fisica": 65
+  },
+  "catalog_seq": 13774,
+  "all_payloads_and_bindings_verified": true,
+  "all_live_downloads_verified": true,
+  "practice_grading_and_explanations_verified": true,
+  "existing_courses_and_history_preserved": true,
+  "synthetic_account_cleanup_verified": true,
+  "additional_paid_provider_calls": 0,
+  "additional_paid_provider_spend_usd": 0,
+  "reader_minimum_version": "1.0.4+25",
+  "api_deployment_performed": false,
+  "merge_performed": false,
+  "unresolved_eligible_questions_held": 19,
+  "annulled_questions_held": 9,
+  "unique_png_figures": 47,
+  "question_figure_occurrences": 59,
+  "stores": {
+    "android": {
+      "package": "com.crianex.nofluxo_estudos",
+      "version_code": 25,
+      "version_name": "1.0.4",
+      "target_sdk": 36,
+      "native_64bit_elf_16kb_libraries_checked": 8,
+      "upload_certificate_sha256": "CB:53:99:DB:A5:DC:E9:91:9D:FA:84:CD:F6:94:17:75:BF:59:D7:EB:C8:CF:48:0E:82:A6:E0:30:A2:45:87:96",
+      "artifact_sha256": "1a44b78c3e269e8415961a690236635fadeb2c5936604507e641c5bc7dc61d37",
+      "edit_id": "16947499113448651311",
+      "phase": "submitted_for_review",
+      "managed_publishing": "unchanged",
+      "availability": "not verified; store approval is separate"
+    },
+    "ios": {
+      "platform": "ios",
+      "version_id": "cab6d766-7a0d-4569-8b7d-f686c3c44589",
+      "build_id": "909cfe01-ce9e-4d0b-b029-0d083508af6a",
+      "phase": "submitted_for_review",
+      "release_type": "AFTER_APPROVAL",
+      "review_submission_id": "ec098d14-a5b3-410e-841a-4494d32e9dcf",
+      "state": "WAITING_FOR_REVIEW",
+      "version": "1.0.4",
+      "build_number": 25,
+      "verified": true,
+      "current_public_availability": "pending Apple approval"
+    }
+  },
+  "native_rendering": {
+    "ios": "passed, light/dark/offline/scroll",
+    "android": "passed, light/dark/offline/scroll"
+  }
+}

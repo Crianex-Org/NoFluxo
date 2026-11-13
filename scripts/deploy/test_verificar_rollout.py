@@ -1,6 +1,7 @@
 """Testes do verificar_rollout.py (sem rede: commit_no_ar é substituído)."""
 
 import sys
+import json
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -13,6 +14,20 @@ SHA = "064b4488a1b2c3d4e5f60718293a4b5c6d7e8f90"
 
 
 class MesmoCommitTest(unittest.TestCase):
+    def test_studies_commit_alone_cannot_hide_the_enabled_cgu_preview(self):
+        cfg = vr.apps_do_alvo("studies-api")[0]
+        for features, expected in [
+            ([], None),
+            (["study", "telemetry"], None),
+            (["study", "telemetry", "maintainer_preview"], SHA),
+        ]:
+            response = mock.MagicMock()
+            response.__enter__.return_value.read.return_value = json.dumps(
+                {"commit": SHA, "features": features}
+            ).encode()
+            with mock.patch.object(vr.urllib.request, "urlopen", return_value=response):
+                self.assertEqual(vr.commit_no_ar(cfg), expected)
+
     def test_sha_completo_e_abreviado(self):
         self.assertTrue(vr.mesmo_commit(SHA, SHA))
         self.assertTrue(vr.mesmo_commit(SHA[:8], SHA))

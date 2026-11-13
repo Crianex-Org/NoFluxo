@@ -1,0 +1,1 @@
+Melhoramos o carregamento das páginas e a recuperação da sessão ao voltar ao aplicativo. Corrigimos o fundo das alternativas com fórmulas e a rolagem das explicações, para que todo o conteúdo fique acessível. O primeiro acesso agora ajuda a organizar seu percurso de estudos.
