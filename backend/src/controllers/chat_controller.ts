@@ -30,7 +30,7 @@ import { SupabaseWrapper } from "../supabase_wrapper";
 import { SupabaseSession } from "../services/chat/supabase_session";
 import { createOrquestradorAgent } from "../services/chat/orquestrador_agent";
 import { isMaritacaConfigured } from "../services/chat/model_provider";
-import { MARITACA_MODELS } from "../config/maritaca";
+import { CLAUDE_MODELS } from "../config/claude";
 import { AI_SEM_CREDITOS_BODY, isMaritacaSemCreditos } from "../config/maritaca_errors";
 
 export const ChatController: EndpointController = {
@@ -104,7 +104,7 @@ export const ChatController: EndpointController = {
                     durationMs: Date.now() - startTime,
                     success: true,
                     requestExcerpt: message,
-                    usage: usageDoAgente(resultado.state?.usage ?? contextoRun.usage, MARITACA_MODELS.AGENTE),
+                    usage: usageDoAgente(resultado.state?.usage ?? contextoRun.usage, CLAUDE_MODELS.AGENTE),
                     ...ctxIA,
                 });
 
@@ -120,8 +120,8 @@ export const ChatController: EndpointController = {
                     durationMs: Date.now() - startTime,
                     success: false,
                     requestExcerpt: message,
-                    usage: usageDoAgente(contextoRun.usage, MARITACA_MODELS.AGENTE),
-                    modeloPadrao: MARITACA_MODELS.AGENTE,
+                    usage: usageDoAgente(contextoRun.usage, CLAUDE_MODELS.AGENTE),
+                    modeloPadrao: CLAUDE_MODELS.AGENTE,
                     erro: error,
                     ...ctxIA,
                 });

@@ -7,6 +7,7 @@
  * Supabase é um fake que guarda as linhas inseridas, em cada rota de IA.
  */
 
+import Anthropic from "@anthropic-ai/sdk";
 import { Request, Response } from "express";
 
 var mockGetUser = jest.fn();
@@ -241,21 +242,28 @@ describe("sem créditos na Maritaca: evento no ai_usage_log em cada rota de IA",
         expect(linhasInseridas()).toEqual([expect.not.objectContaining({ erro_codigo: expect.anything() })]);
     });
 
-    it("avaliação de dificuldade (lazy load do plano): o 403 vai ao log mesmo sem nenhuma chamada paga", async () => {
-        process.env.MARITACA_API_KEY = "teste";
-        const fetchOriginal = global.fetch;
-        global.fetch = jest.fn(async () => ({ ok: false, status: 403, text: async () => CORPO_403 })) as any;
+    it("avaliação de dificuldade (lazy load do plano): a falta de crédito vai ao log mesmo sem nenhuma chamada paga", async () => {
+        process.env.ANTHROPIC_API_KEY = "teste";
+        const { getClaudeClient } = await import("../src/config/claude");
+        const semSaldo = Anthropic.APIError.generate(
+            402,
+            { type: "error", error: { type: "billing_error", message: "Your credit balance is too low." } },
+            undefined,
+            new Headers(),
+        );
+        const create = jest.spyOn(getClaudeClient().messages, "create").mockRejectedValue(semSaldo);
         try {
             await DificuldadeAgenteService.avaliarESalvarDificuldades([
                 { codigo: "CIC0004", nome: "Algoritmos e Programação de Computadores", creditos: 6, nivel: 1 } as any,
             ]);
             await esperarLog();
         } finally {
-            global.fetch = fetchOriginal;
+            create.mockRestore();
+            delete process.env.ANTHROPIC_API_KEY;
         }
         const linhas = linhasInseridas().filter((l) => l.endpoint === "planejamento-gerar-plano-dificuldade");
         expect(linhas).toEqual([
-            expect.objectContaining({ success: false, erro_codigo: "ai_sem_creditos", model: "sabiazinho-4", total_tokens: 0 }),
+            expect.objectContaining({ success: false, erro_codigo: "ai_sem_creditos", model: "claude-haiku-5-5", total_tokens: 0 }),
         ]);
     });
 });

@@ -29,6 +29,7 @@ import { createShutdown } from './utils/shutdown';
 
 // Log loaded environment variables (for debugging)
 logger.info('Environment variables loaded:');
+logger.info(`  ANTHROPIC_API_KEY: ${!!process.env.ANTHROPIC_API_KEY}`);
 logger.info(`  MARITACA_API_KEY: ${!!process.env.MARITACA_API_KEY}`);
 logger.info(`  SUPABASE_URL: ${!!process.env.SUPABASE_URL}`);
 logger.info(`  SUPABASE_KEY: ${!!process.env.SUPABASE_KEY}`);

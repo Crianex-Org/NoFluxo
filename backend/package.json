@@ -24,7 +24,8 @@
     "studies:mcp": "tsx src/studies-mcp.ts",
     "test:studies": "jest --testPathPatterns='studies-.*\\.test\\.ts$' --runInBand",
     "studies:http": "tsx src/studies-http.ts",
-    "contas:reconciliar": "tsx scripts/reconciliar_exclusoes.ts"
+    "contas:reconciliar": "tsx scripts/reconciliar_exclusoes.ts",
+    "ia:e2e": "tsx --env-file=.env scripts/e2e_claude_qualidade.ts"
   },
   "keywords": [
     "typescript",
@@ -36,6 +37,7 @@
   "author": "Squad 03",
   "license": "GPL-3.0-only",
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.8.0",
     "@modelcontextprotocol/sdk": "^1.32.2",
     "@openai/agents": "^0.21.0",
     "@supabase/supabase-js": "^2.119.0",
