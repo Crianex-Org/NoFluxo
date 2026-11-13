@@ -119,6 +119,9 @@ APPS: dict[str, AppConfig] = {
             "RAGFLOW_API_KEY",
             "RAGFLOW_BASE_URL",
             "RAGFLOW_AGENT_ID",
+            "ANTHROPIC_API_KEY",
+            "CLAUDE_MODEL_AGENTE",
+            "CLAUDE_MODEL_CLASSIFICACAO",
             "MARITACA_API_KEY",
             "GOOGLE_API_KEY",
             # Account deletion (plan 2026-10-18): the flag stays off until the SQL migrations are applied.

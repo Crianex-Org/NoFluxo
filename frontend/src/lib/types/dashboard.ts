@@ -236,8 +236,8 @@ export interface AiSaldoLimiares {
 }
 
 /**
- * Saldo estimado da Maritaca (RPC `get_ai_saldo_status`): último saldo
- * informado + recargas − custo dos modelos da Maritaca desde então, com a
+ * Saldo estimado da Claude (RPC `get_ai_saldo_status`): último saldo
+ * informado + recargas − custo dos modelos da Claude desde então, com a
  * previsão pela média dos últimos 7 dias de Brasília e os alertas já decididos
  * no banco (limiares em ai_saldo_config).
  */
@@ -261,7 +261,7 @@ export interface AiSaldoStatus {
 		horas_hoje?: number | null;
 		parcial: boolean;
 		custo_janela: number;
-		/** null = nenhum log da Maritaca; 0 = sem gasto na janela. */
+		/** null = nenhum log da Claude; 0 = sem gasto na janela. */
 		media_diaria: number | null;
 		/** null quando não há saldo informado ou não há gasto (sem previsão). */
 		dias_restantes: number | null;

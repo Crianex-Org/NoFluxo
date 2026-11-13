@@ -19,3 +19,5 @@ logs/
 Thumbs.db 
 
 .log
+# Relatórios do npm run ia:e2e (respostas reais do modelo)
+e2e-relatorios/

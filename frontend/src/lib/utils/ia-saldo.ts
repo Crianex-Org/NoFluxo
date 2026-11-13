@@ -8,12 +8,12 @@
 import type { AiSaldoNivel, AiSaldoStatus, AiSaldoTipoRegistro } from '$lib/types/dashboard';
 import { haQuanto } from '$lib/utils/dashboard-admin';
 
-/** Painel onde o saldo real aparece (a Maritaca não tem API pública de saldo). */
-export const URL_PAINEL_MARITACA = 'https://plataforma.maritaca.ai';
+/** Painel onde o saldo real aparece (a chave comum da API não consulta saldo). */
+export const URL_PAINEL_IA = 'https://platform.claude.com';
 
 /** Aviso fixo junto da estimativa. */
 export const TEXTO_ESTIMATIVA =
-	'Estimativa. Calculada com preço cheio; a Maritaca dá descontos (noturno, cache), então o saldo real tende a ser um pouco maior.';
+	'Estimativa. Calculada pelos tokens registrados × preço de tabela da Claude; o saldo real está no painel da Anthropic.';
 
 /** Tom visual do alerta: vira token de status no componente (sem cor fixa). */
 export type TomAlerta = 'danger' | 'warning' | 'neutral';
@@ -44,6 +44,12 @@ export function fmtMoeda(valor: number | null | undefined, moeda = 'BRL'): strin
 	);
 }
 
+/** Símbolo da moeda no pt-BR: "R$", "US$". */
+export function simboloMoeda(moeda = 'BRL'): string {
+	const partes = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: moeda || 'BRL' }).formatToParts(0);
+	return partes.find((p) => p.type === 'currency')?.value ?? moeda;
+}
+
 const plural = (n: number, um: string, varios: string) => `${n} ${n === 1 ? um : varios}`;
 
 /**
@@ -62,10 +68,10 @@ export function fmtDiasRestantes(dias: number | null | undefined): string | null
 export function textoPrevisao(s: AiSaldoStatus): string {
 	const p = s.previsao;
 	if (p.media_diaria === null || p.media_diaria === undefined) {
-		return 'Sem uso da Maritaca registrado ainda — sem previsão.';
+		return 'Sem uso da Claude registrado ainda — sem previsão.';
 	}
 	if (Number(p.media_diaria) <= 0) {
-		return `Sem gasto na Maritaca nos últimos ${p.janela_dias} dias — sem previsão.`;
+		return `Sem gasto na Claude nos últimos ${p.janela_dias} dias — sem previsão.`;
 	}
 	const media = `${fmtMoeda(p.media_diaria, s.moeda)}/dia`;
 	const horas = p.horas_hoje === null || p.horas_hoje === undefined ? null : Number(p.horas_hoje);
@@ -116,13 +122,13 @@ export function alertasSaldo(s: AiSaldoStatus | null | undefined, agora: Date): 
 			case 'sem_creditos': {
 				const n = s.sem_creditos.eventos;
 				const h = s.sem_creditos.janela_horas;
-				const recusas = `A Maritaca recusou ${plural(n, 'chamada', 'chamadas')} por falta de créditos nas últimas ${h} h (a última ${haQuanto(s.sem_creditos.ultimo_evento, agora)}).`;
+				const recusas = `O provedor de IA recusou ${plural(n, 'chamada', 'chamadas')} por falta de créditos nas últimas ${h} h (a última ${haQuanto(s.sem_creditos.ultimo_evento, agora)}).`;
 				// O banco mantém este alerta pelas `h` horas seguintes à última
 				// recusa, mesmo com recarga registrada depois: o texto não promete
 				// que registrar apaga o aviso.
 				const proximo = registrouDepoisDaRecusa(s)
 					? `Já há registro de saldo depois da última recusa; se o Darcy voltou a responder, este aviso some sozinho quando passarem ${h} h sem novas recusas.`
-					: `O Darcy fica fora do ar até a recarga em plataforma.maritaca.ai. Depois de recarregar, registre a recarga aqui para o saldo estimado ficar certo — este aviso só some quando passarem ${h} h sem novas recusas.`;
+					: `O Darcy fica fora do ar até a recarga em platform.claude.com. Depois de recarregar, registre a recarga aqui para o saldo estimado ficar certo — este aviso só some quando passarem ${h} h sem novas recusas.`;
 				return { nivel, tom, titulo: 'Créditos acabaram', texto: `${recusas} ${proximo}` };
 			}
 			case 'urgente':
@@ -130,7 +136,7 @@ export function alertasSaldo(s: AiSaldoStatus | null | undefined, agora: Date): 
 					nivel,
 					tom,
 					titulo: 'Urgente: saldo da IA acabando',
-					texto: `${resumoSaldo(s)} (${motivoLimiar(s, s.limiares.urgente_reais, s.limiares.urgente_dias)}). Recarregue em plataforma.maritaca.ai.`
+					texto: `${resumoSaldo(s)} (${motivoLimiar(s, s.limiares.urgente_reais, s.limiares.urgente_dias)}). Recarregue em platform.claude.com.`
 				};
 			case 'atencao':
 				return {
@@ -143,10 +149,10 @@ export function alertasSaldo(s: AiSaldoStatus | null | undefined, agora: Date): 
 				return {
 					nivel,
 					tom,
-					titulo: 'Saldo desatualizado — confira em plataforma.maritaca.ai',
+					titulo: 'Saldo desatualizado — confira em platform.claude.com',
 					texto: s.ultimo_registro
-						? `O último registro foi ${haQuanto(s.ultimo_registro.registrado_em, agora)} (mais de ${s.limiares.desatualizado_dias} dias). Informe o saldo que aparece no painel da Maritaca.`
-						: 'O saldo da Maritaca nunca foi informado. Informe o valor que aparece no painel para o dashboard estimar quanto ainda resta.'
+						? `O último registro foi ${haQuanto(s.ultimo_registro.registrado_em, agora)} (mais de ${s.limiares.desatualizado_dias} dias). Informe o saldo que aparece no painel da Claude.`
+						: 'O saldo da Claude nunca foi informado. Informe o valor que aparece no painel para o dashboard estimar quanto ainda resta.'
 				};
 		}
 	});
@@ -162,11 +168,11 @@ export function textoUltimoRegistro(s: AiSaldoStatus | null | undefined, agora: 
 
 /**
  * Valor digitado no formulário → número. Aceita "1.234,56", "1234,56",
- * "1234.56", "R$ 50". `null` quando não é um valor válido (vazio, negativo,
+ * "1234.56", "R$ 50", "US$ 50". `null` quando não é um valor válido (vazio, negativo,
  * zero numa recarga, texto).
  */
 export function parseValorReais(entrada: string, tipo: AiSaldoTipoRegistro = 'saldo_atual'): number | null {
-	let t = entrada.replace(/R\$/gi, '').replace(/\s/g, '');
+	let t = entrada.replace(/(US|R)\$/gi, '').replace(/\s/g, '');
 	if (!t) return null;
 	if (t.includes(',')) t = t.replace(/\./g, '').replace(',', '.');
 	if (!/^\d+(\.\d{1,2})?$/.test(t)) return null;

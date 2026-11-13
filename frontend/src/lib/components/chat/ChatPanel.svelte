@@ -329,7 +329,7 @@
 				>{title.toUpperCase()}</span
 			>
 			<span class="min-w-0 truncate text-[10.5px] font-normal text-muted-foreground dark:text-white/60"
-				>Powered by Maritaca AI</span
+				>Powered by Claude</span
 			>
 		</div>
 	</div>
