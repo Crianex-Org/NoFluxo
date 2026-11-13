@@ -279,7 +279,7 @@ padrão e persistência local. `app.html` antecipa tema/acessibilidade antes do 
 `a11y.ts` mantém alto contraste, texto grande, Lexend, movimento reduzido e foco
 mais forte. O layout possui skip link e foco no conteúdo após navegação SPA.
 Na navbar do visitante (`components/layout/Navbar.svelte`, variantes floating e
-bar), o centro tem só Fluxogramas e Disciplinas; **Entrar** (`Button` outline) fica
+bar), o centro tem só Fluxogramas (Disciplinas saiu em #368); **Entrar** (`Button` outline) fica
 à direita, logo antes de **Criar conta**, no snippet `visitorActions`. O drawer
 mobile (`navbar/MobileDrawer.svelte`) segue a mesma ordem. Coberto por
 `Navbar.a11y.test.ts`.
