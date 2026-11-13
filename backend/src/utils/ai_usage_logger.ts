@@ -32,11 +32,22 @@ export function erroCodigoDoErro(erro: unknown): string | null {
     return isMaritacaSemCreditos(erro) ? ERRO_CODIGO_SEM_CREDITOS : null;
 }
 
+/**
+ * Uso de uma chamada ao modelo. Na Claude com cache de prompt (ver
+ * services/llm/claude_usage.ts): `prompt_tokens` é a entrada EQUIVALENTE a
+ * preço cheio (gravação de cache a 1,25× e leitura a 0,1× já ponderadas) — é
+ * o que o custo do dashboard multiplica pelo preço; `total_tokens` são os
+ * tokens reais processados. Sem cache, total = prompt + completion.
+ */
 export interface LlmUsage {
     model: string;
     prompt_tokens: number;
     completion_tokens: number;
     total_tokens: number;
+    /** Entrada lida do cache de prompt (0,1× do preço). Ausente fora da Claude. */
+    cache_read_tokens?: number;
+    /** Entrada gravada no cache de prompt (1,25× do preço). Ausente fora da Claude. */
+    cache_creation_tokens?: number;
 }
 
 export interface ContextoIA {
@@ -88,17 +99,29 @@ export function usageParcialDoErro(erro: unknown): LlmUsage[] {
  * total é recalculado da soma quando vier zerado.
  */
 export function usageDoAgente(
-    usage: { inputTokens: number; outputTokens: number; totalTokens: number } | null | undefined,
+    usage: {
+        inputTokens: number;
+        outputTokens: number;
+        totalTokens: number;
+        inputTokensDetails?: Array<Record<string, unknown>>;
+    } | null | undefined,
     model: string
 ): LlmUsage[] {
     if (!usage) return [];
     const prompt_tokens = usage.inputTokens ?? 0;
     const completion_tokens = usage.outputTokens ?? 0;
+    // Detalhe de cache de cada chamada do run (claude_agents_model.ts).
+    const detalhes = usage.inputTokensDetails ?? [];
+    const temCache = detalhes.some((d) => d && ("cache_read_tokens" in d || "cache_creation_tokens" in d));
+    const soma = (campo: string) => detalhes.reduce((a, d) => a + (Number(d?.[campo]) || 0), 0);
     return [{
         model,
         prompt_tokens,
         completion_tokens,
         total_tokens: usage.totalTokens || (prompt_tokens + completion_tokens),
+        ...(temCache
+            ? { cache_read_tokens: soma("cache_read_tokens"), cache_creation_tokens: soma("cache_creation_tokens") }
+            : {}),
     }];
 }
 
@@ -150,20 +173,92 @@ export function logAiUsage(params: {
                 request_excerpt: params.requestExcerpt.slice(0, 120),
                 user_id: userId,
                 pergunta_id: perguntaId,
-                // Só quando há marcador: sem a migration 20260930 a coluna não
-                // existe e as linhas comuns seguem sendo gravadas.
+                // Colunas opcionais só quando há valor: num banco sem a
+                // migration delas, as linhas comuns seguem sendo gravadas.
+                ...(u.cache_read_tokens !== undefined ? { cache_read_tokens: u.cache_read_tokens } : {}),
+                ...(u.cache_creation_tokens !== undefined ? { cache_creation_tokens: u.cache_creation_tokens } : {}),
                 ...(erroCodigo ? { erro_codigo: erroCodigo } : {}),
             }));
             let { error } = await SupabaseWrapper.get().from('ai_usage_log').insert(rows);
+            const temCache = rows.some((r) => 'cache_read_tokens' in r || 'cache_creation_tokens' in r);
+            if (error && temCache) {
+                // Banco sem as colunas de cache (migration 20261113b): o custo
+                // não depende delas, então grava sem o detalhe.
+                console.error('[logAiUsage] insert com detalhe de cache falhou, gravando sem ele:', error.message);
+                ({ error } = await SupabaseWrapper.get().from('ai_usage_log')
+                    .insert(rows.map(({ cache_read_tokens: _r, cache_creation_tokens: _c, ...r }) => r)));
+            }
             if (error && erroCodigo) {
                 // Banco sem a coluna erro_codigo: não perde o custo da falha.
                 console.error('[logAiUsage] insert com erro_codigo falhou, gravando sem ele:', error.message);
                 ({ error } = await SupabaseWrapper.get().from('ai_usage_log')
-                    .insert(rows.map(({ erro_codigo: _e, ...r }) => r)));
+                    .insert(rows.map(({ erro_codigo: _e, cache_read_tokens: _r, cache_creation_tokens: _c, ...r }) => r)));
             }
             if (error) console.error('[logAiUsage] insert falhou:', error.message);
         } catch (e) {
             console.error('[logAiUsage] erro inesperado:', e);
+        }
+    })();
+}
+
+/** Uma chamada de ferramenta do agente, para a tabela `ai_tool_calls`. */
+export interface ToolCallLog {
+    tool: string;
+    durationMs: number;
+    /** Tamanho do resultado devolvido ao modelo, em caracteres. */
+    resultadoChars: number;
+    /** O resultado não trouxe dado nenhum (lista vazia). */
+    vazio: boolean;
+    /** A ferramenta devolveu erro ou lançou. */
+    erro: boolean;
+}
+
+/**
+ * Classifica o resultado de uma ferramenta sem guardar o conteúdo: `erro`
+ * quando o JSON traz a chave `erro`/`error`; `vazio` quando é uma lista vazia
+ * ou um objeto cujas listas estão todas vazias. Texto livre nunca é "vazio".
+ */
+export function classificarResultadoTool(resultado: string): { vazio: boolean; erro: boolean } {
+    let v: unknown;
+    try {
+        v = JSON.parse(resultado);
+    } catch {
+        return { vazio: resultado.trim().length === 0, erro: false };
+    }
+    if (Array.isArray(v)) return { vazio: v.length === 0, erro: false };
+    if (!v || typeof v !== "object") return { vazio: false, erro: false };
+    const obj = v as Record<string, unknown>;
+    const erro = Boolean(obj.erro ?? obj.error);
+    const listas = Object.values(obj).filter(Array.isArray) as unknown[][];
+    return { vazio: !erro && listas.length > 0 && listas.every((l) => l.length === 0), erro };
+}
+
+/**
+ * Registra as chamadas de ferramenta de UMA pergunta em `ai_tool_calls`
+ * (migration 20261113b): nome, duração, tamanho do resultado e se voltou vazio
+ * ou com erro. Não guarda argumentos nem conteúdo — só o que aponta onde o
+ * agente gasta tokens à toa. Fire-and-forget; sem `pergunta_id` no contexto
+ * (scripts, testes) não grava nada.
+ */
+export function logAiToolCalls(calls: ToolCallLog[], perguntaId?: string | null): void {
+    const pergunta_id = perguntaId ?? contextoIAAtual().perguntaId ?? null;
+    if (!pergunta_id || calls.length === 0) return;
+    void (async () => {
+        try {
+            const { error } = await SupabaseWrapper.get().from('ai_tool_calls').insert(
+                calls.map((c, ordem) => ({
+                    pergunta_id,
+                    ordem,
+                    tool: c.tool,
+                    duration_ms: Math.round(c.durationMs),
+                    resultado_chars: c.resultadoChars,
+                    vazio: c.vazio,
+                    erro: c.erro,
+                }))
+            );
+            if (error) console.error('[logAiToolCalls] insert falhou:', error.message);
+        } catch (e) {
+            console.error('[logAiToolCalls] erro inesperado:', e);
         }
     })();
 }

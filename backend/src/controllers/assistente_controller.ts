@@ -22,6 +22,7 @@ import { formatRanking, RankingFormatError } from '../utils/ranking.formatter';
 import { createControllerLogger } from '../utils/controller_logger';
 import { executarComContextoIA, logAiUsage, usageParcialDoErro, type ContextoIA, type LlmUsage } from '../utils/ai_usage_logger';
 import { MARITACA_MODELS } from '../config/maritaca';
+import { CLAUDE_MODELS } from '../config/claude';
 import { usageDoRagflow, RAGFLOW_MODEL } from '../utils/ragflow_usage';
 import { exigirLoginIA, reservarPerguntaIA, MSG_COTA_INDISPONIVEL } from '../utils/ia_acesso';
 import { estadoCota } from '../services/darcy_cota.service';
@@ -227,7 +228,7 @@ export const AssistenteController: EndpointController = {
                         success: false,
                         requestExcerpt: excerpt,
                         usage: usageParcialDoErro(err),
-                        modeloPadrao: MARITACA_MODELS.AGENTE,
+                        modeloPadrao: CLAUDE_MODELS.AGENTE,
                         erro: err,
                         ...ctxIA,
                     });

@@ -92,6 +92,9 @@ jobs:
           RAGFLOW_API_KEY: ${{ secrets.RAGFLOW_API_KEY }}
           RAGFLOW_BASE_URL: ${{ secrets.RAGFLOW_URL }}
           RAGFLOW_AGENT_ID: ${{ secrets.RAGFLOW_AGENT_ID }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          CLAUDE_MODEL_AGENTE: ${{ vars.CLAUDE_MODEL_AGENTE }}
+          CLAUDE_MODEL_CLASSIFICACAO: ${{ vars.CLAUDE_MODEL_CLASSIFICACAO }}
           MARITACA_API_KEY: ${{ secrets.MARITACA_API_KEY }}
           GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
           # Exclusão de conta (plano 2026-10-18): só liga com a variável do repositório

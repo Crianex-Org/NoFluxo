@@ -8,7 +8,7 @@
  *    injetado no prompt, e a segunda tentativa (que usa o número certo) passa.
  */
 
-process.env.MARITACA_API_KEY = "test-key";
+process.env.ANTHROPIC_API_KEY = "test-key";
 
 import { run, OutputGuardrailTripwireTriggered, RunContext } from "@openai/agents";
 
@@ -65,9 +65,9 @@ jest.mock("../src/supabase_wrapper", () => ({
 }));
 
 const mockCreate = jest.fn();
-jest.mock("openai", () => ({
-    __esModule: true,
-    default: jest.fn().mockImplementation(() => ({ chat: { completions: { create: mockCreate } } })),
+jest.mock("../src/config/claude", () => ({
+    ...jest.requireActual("../src/config/claude"),
+    getClaudeClient: () => require("./utils/claude_fake").clienteClaudeFake(mockCreate),
 }));
 
 import {

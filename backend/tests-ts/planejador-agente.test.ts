@@ -299,12 +299,12 @@ describe("planejador_agente — Loop de Conversa", () => {
         expect(naoSystem).toHaveLength(20);
     });
 
-    test("isAvailable retorna false sem MARITACA_API_KEY", () => {
-        const oldKey = process.env.MARITACA_API_KEY;
-        delete process.env.MARITACA_API_KEY;
+    test("isAvailable retorna false sem ANTHROPIC_API_KEY", () => {
+        const oldKey = process.env.ANTHROPIC_API_KEY;
+        delete process.env.ANTHROPIC_API_KEY;
         const svc = new PlanejadorAgenteService();
         expect(svc.isAvailable()).toBe(false);
-        if (oldKey) process.env.MARITACA_API_KEY = oldKey;
+        if (oldKey) process.env.ANTHROPIC_API_KEY = oldKey;
     });
 
     test("múltiplas tool calls em sequência", async () => {
@@ -327,23 +327,32 @@ describe("planejador_agente — Loop de Conversa", () => {
 });
 
 describe("planejador_agente — uso parcial quando a conversa falha", () => {
-    const fetchOriginal = global.fetch;
-    const keyOriginal = process.env.MARITACA_API_KEY;
+    const keyOriginal = process.env.ANTHROPIC_API_KEY;
+    let create: jest.SpyInstance;
+    beforeEach(async () => {
+        process.env.ANTHROPIC_API_KEY = "test-key";
+        const { getClaudeClient } = await import("../src/config/claude");
+        create = jest.spyOn(getClaudeClient().messages, "create");
+    });
     afterEach(() => {
-        global.fetch = fetchOriginal;
-        process.env.MARITACA_API_KEY = keyOriginal;
+        create.mockRestore();
+        if (keyOriginal === undefined) delete process.env.ANTHROPIC_API_KEY;
+        else process.env.ANTHROPIC_API_KEY = keyOriginal;
     });
 
-    test("erro na 3ª chamada à Maritaca leva junto o usage das duas já pagas", async () => {
+    /** Resposta da Messages API pedindo uma tool, com o uso cobrado. */
+    const pedeTool = (id: string, input_tokens: number, output_tokens: number) => ({
+        stop_reason: "tool_use",
+        content: [{ type: "tool_use", id, name: "consultar_plano", input: {} }],
+        usage: { input_tokens, output_tokens },
+    });
+
+    test("erro na 3ª chamada à Claude leva junto o usage das duas já pagas", async () => {
         const { usageParcialDoErro } = await import("../src/utils/ai_usage_logger");
-        process.env.MARITACA_API_KEY = "test-key";
-        const ok = (message: LlmMessage, usage: Record<string, number>) =>
-            new globalThis.Response(JSON.stringify({ choices: [{ message }], usage }), { status: 200 });
-        global.fetch = jest
-            .fn()
-            .mockResolvedValueOnce(ok(respostaComTool("consultar_plano", {}, "c1"), { prompt_tokens: 900, completion_tokens: 40, total_tokens: 940 }))
-            .mockResolvedValueOnce(ok(respostaComTool("consultar_plano", {}, "c2"), { prompt_tokens: 1200, completion_tokens: 30 }))
-            .mockResolvedValueOnce(new globalThis.Response("upstream error", { status: 500 })) as any;
+        create
+            .mockResolvedValueOnce(pedeTool("c1", 900, 40))
+            .mockResolvedValueOnce(pedeTool("c2", 1200, 30))
+            .mockRejectedValueOnce(new Error("upstream 500"));
 
         const svc = new PlanejadorAgenteService();
         const erro = await svc
@@ -351,17 +360,52 @@ describe("planejador_agente — uso parcial quando a conversa falha", () => {
             .then(() => null, (e: unknown) => e);
 
         expect(erro).toBeInstanceOf(Error);
-        expect((erro as Error).message).toMatch(/Maritaca API error: 500/);
+        expect((erro as Error).message).toMatch(/upstream 500/);
         expect(usageParcialDoErro(erro)).toEqual([
-            { model: "sabia-4", prompt_tokens: 900, completion_tokens: 40, total_tokens: 940 },
-            { model: "sabia-4", prompt_tokens: 1200, completion_tokens: 30, total_tokens: 1230 },
+            { model: "claude-haiku-5-5", prompt_tokens: 900, completion_tokens: 40, total_tokens: 940, cache_read_tokens: 0, cache_creation_tokens: 0 },
+            { model: "claude-haiku-5-5", prompt_tokens: 1200, completion_tokens: 30, total_tokens: 1230, cache_read_tokens: 0, cache_creation_tokens: 0 },
+        ]);
+    });
+
+    test("os blocos da resposta voltam intactos junto do resultado da tool", async () => {
+        const blocos = [
+            { type: "thinking", thinking: "", signature: "sig" },
+            { type: "tool_use", id: "c1", name: "consultar_plano", input: {} },
+        ];
+        create
+            .mockResolvedValueOnce({ stop_reason: "tool_use", content: blocos, usage: { input_tokens: 10, output_tokens: 5 } })
+            .mockResolvedValueOnce({
+                stop_reason: "end_turn",
+                content: [{ type: "text", text: "Seu plano está em dia." }],
+                usage: { input_tokens: 20, output_tokens: 8, cache_read_input_tokens: 100 },
+            });
+
+        const r = await new PlanejadorAgenteService().conversar([{ role: "user", content: "como está meu plano?" }], ctxBase());
+
+        expect(r.reply).toBe("Seu plano está em dia.");
+        const segunda = create.mock.calls[1][0];
+        expect(segunda.model).toBe("claude-haiku-5-5");
+        // Cache de prompt: fim das tools, fim das instruções e marcador de topo.
+        expect(segunda.cache_control).toEqual({ type: "ephemeral" });
+        expect(segunda.system).toEqual([expect.objectContaining({ type: "text", cache_control: { type: "ephemeral" } })]);
+        expect(segunda.tools.map((t: any) => !!t.cache_control)).toEqual(
+            segunda.tools.map((_: unknown, i: number) => i === segunda.tools.length - 1)
+        );
+        expect(segunda.messages.slice(-2)).toEqual([
+            { role: "assistant", content: blocos },
+            { role: "user", content: [expect.objectContaining({ type: "tool_result", tool_use_id: "c1" })] },
+        ]);
+        // Leitura de cache custa 10% do preço de entrada: 20 + 0,1 × 100 = 30 no
+        // custo (prompt_tokens); total_tokens guarda os 128 tokens reais.
+        expect(r.usage).toEqual([
+            { model: "claude-haiku-5-5", prompt_tokens: 10, completion_tokens: 5, total_tokens: 15, cache_read_tokens: 0, cache_creation_tokens: 0 },
+            { model: "claude-haiku-5-5", prompt_tokens: 30, completion_tokens: 8, total_tokens: 128, cache_read_tokens: 100, cache_creation_tokens: 0 },
         ]);
     });
 
     test("uma conversa nova não herda o parcial da anterior", async () => {
         const { usageParcialDoErro } = await import("../src/utils/ai_usage_logger");
-        process.env.MARITACA_API_KEY = "test-key";
-        global.fetch = jest.fn().mockResolvedValue(new globalThis.Response("x", { status: 500 })) as any;
+        create.mockRejectedValue(new Error("x"));
         const svc = new PlanejadorAgenteService();
         const e1 = await svc.conversar([{ role: "user", content: "a" }], ctxBase()).catch((e) => e);
         const e2 = await svc.conversar([{ role: "user", content: "b" }], ctxBase()).catch((e) => e);

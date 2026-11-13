@@ -1,4 +1,4 @@
-process.env.MARITACA_API_KEY = "test-key";
+process.env.ANTHROPIC_API_KEY = "test-key";
 
 type Row = Record<string, any>;
 const db: { materias: Row[]; turmas: Row[]; users: Row[]; materias_vetorizadas: Row[] } = {
@@ -113,9 +113,9 @@ import { run, OutputGuardrailTripwireTriggered, RunContext } from "@openai/agent
 import { createGradeAgent, runGradeComRevisao, RESPOSTA_ESCALONAMENTO_GRADE } from "../src/services/chat/actuators/grade_actuator";
 
 const mockCreate = jest.fn();
-jest.mock("openai", () => ({
-    __esModule: true,
-    default: jest.fn().mockImplementation(() => ({ chat: { completions: { create: mockCreate } } })),
+jest.mock("../src/config/claude", () => ({
+    ...jest.requireActual("../src/config/claude"),
+    getClaudeClient: () => require("./utils/claude_fake").clienteClaudeFake(mockCreate),
 }));
 
 beforeEach(() => {
