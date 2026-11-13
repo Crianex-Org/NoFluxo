@@ -284,7 +284,7 @@ void main() {
           c.prepare('subject', 'topic', 'practice'),
           throwsA(isA<ApiFailure>().having((e) => e.status, 'status', status)),
         );
-        expect(requests, 1);
+        expect(requests, status == 401 ? 2 : 1);
         expect(c.cachedOffline, isFalse);
       },
     );

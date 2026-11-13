@@ -3,7 +3,7 @@ import type {Server} from 'node:http';
 
 import {Pool} from 'pg';
 import {createProductionStudyApp,resolveCommentsMode} from '../src/studies-production-http';
-import {PRODUCTION_STUDY_TARGET,PRODUCTION_EXECUTABLE_FUNCTIONS,PRODUCTION_COMMENT_FUNCTIONS,PRODUCTION_PROJECT,PRODUCTION_DATABASE_ROLE,COMMENT_OBJECTS_SQL,commentObjectsPresent} from '../src/services/studies/production';
+import {PRODUCTION_STUDY_TARGET,PRODUCTION_EXECUTABLE_FUNCTIONS,PRODUCTION_COMMENT_FUNCTIONS,PRODUCTION_PROJECT,PRODUCTION_DATABASE_ROLE,COMMENT_OBJECTS_SQL,commentObjectsPresent,previewObjectsPresent} from '../src/services/studies/production';
 import {StudyCommunity,COMMUNITY_TERMS_VERSION} from '../src/services/studies/community';
 import {StudyRuntimeTarget} from '../src/services/studies/runtime-target';
 
@@ -17,11 +17,11 @@ const PROD_ENV=(extra:Record<string,string>={})=>({NODE_ENV:'production',STUDY_S
 const TELEGRAM={TELEGRAM_BOT_TOKEN:'123:secret',TELEGRAM_CHAT_IDS:'42'};
 
 describe('production EXECUTE allowlist (v2.1 N1)',()=>{
- test('6 evidence/runtime + 8 public comment functions, schema qualified, private helper excluded',()=>{
-  expect(PRODUCTION_EXECUTABLE_FUNCTIONS).toHaveLength(14);expect(PRODUCTION_COMMENT_FUNCTIONS).toHaveLength(8);
+ test('7 evidence/runtime + 8 public comment functions, schema qualified, private helper excluded',()=>{
+  expect(PRODUCTION_EXECUTABLE_FUNCTIONS).toHaveLength(15);expect(PRODUCTION_COMMENT_FUNCTIONS).toHaveLength(8);
   expect(PRODUCTION_EXECUTABLE_FUNCTIONS.every(f=>/^study\.[a-z_]+\(.*\)$/.test(f))).toBe(true);
-  expect(PRODUCTION_EXECUTABLE_FUNCTIONS).toEqual(expect.arrayContaining(['study.hash_json(jsonb)','study.learning_payload_hash(uuid)','study.resolve_adoptions(uuid,bigint)','study.learner_catalog_lock()','study.prune_learner_telemetry()','study.university_release_is_reviewed(uuid)','study.comment_report(uuid,uuid,uuid,text)','study.comment_delete_own(uuid)','study.comment_moderation_queue(text)','study.comment_moderate(uuid,text)','study.comment_suspend_author(uuid,text)','study.comment_active_suspensions()','study.comment_lift_suspension(uuid)','study.comment_moderation_housekeeping()']));
-  expect(PRODUCTION_EXECUTABLE_FUNCTIONS.join(',')).not.toContain('_comment_moderator');expect(new Set(PRODUCTION_EXECUTABLE_FUNCTIONS).size).toBe(14);
+  expect(PRODUCTION_EXECUTABLE_FUNCTIONS).toEqual(expect.arrayContaining(['study.hash_json(jsonb)','study.learning_payload_hash(uuid)','study.resolve_adoptions(uuid,bigint)','study.learner_catalog_lock()','study.prune_learner_telemetry()','study.university_release_is_reviewed(uuid)','study.topic_usage_statistics(uuid,uuid,uuid[])','study.comment_report(uuid,uuid,uuid,text)','study.comment_delete_own(uuid)','study.comment_moderation_queue(text)','study.comment_moderate(uuid,text)','study.comment_suspend_author(uuid,text)','study.comment_active_suspensions()','study.comment_lift_suspension(uuid)','study.comment_moderation_housekeeping()']));
+  expect(PRODUCTION_EXECUTABLE_FUNCTIONS.join(',')).not.toContain('_comment_moderator');expect(new Set(PRODUCTION_EXECUTABLE_FUNCTIONS).size).toBe(15);
  });
  test('verify() filters with to_regprocedure(text) (never ::regprocedure literals) and binds the list',async()=>{
   const {pool,queries}=fakePool();const c=await pool.connect();await PRODUCTION_STUDY_TARGET.verify(c,randomUUID());
@@ -37,6 +37,17 @@ describe('production EXECUTE allowlist (v2.1 N1)',()=>{
   expect(await commentObjectsPresent({query:async()=>({rows:[{present:true}]})} as unknown as Pool)).toBe(true);
   expect(await commentObjectsPresent({query:async()=>({rows:[{present:false}]})} as unknown as Pool)).toBe(false);
   expect(await commentObjectsPresent({query:async()=>{throw new Error('down');}} as unknown as Pool)).toBe(false);
+ });
+});
+
+describe('preview capability detection before mounting the production learner',()=>{
+ test.each([true,false,undefined,'true'])('only a verified SQL boolean enables the capability: %s',async present=>{
+  const pool={query:async()=>({rows:[{present}]})} as unknown as Pool;
+  expect(await previewObjectsPresent(pool)).toBe(present===true);
+ });
+ test('an unavailable database fails startup instead of assuming preview access',async()=>{
+  const pool={query:async()=>{throw new Error('fixture database unavailable');}} as unknown as Pool;
+  await expect(previewObjectsPresent(pool)).rejects.toThrow('fixture database unavailable');
  });
 });
 
@@ -56,16 +67,23 @@ describe('comments mode resolution (v2.1 N3)',()=>{
 
 describe('production app wiring',()=>{
  let server:Server|undefined;let base='';let authCalls=0;const logs:string[]=[];
- async function start(env:NodeJS.ProcessEnv,commentObjects:boolean){
+ async function start(env:NodeJS.ProcessEnv,commentObjects:boolean,previewObjects?:boolean){
   const {pool}=fakePool();authCalls=0;logs.length=0;
-  const {app}=createProductionStudyApp(pool,env,{commentObjects,log:m=>logs.push(m),baseAuth:(_q,res,next)=>{authCalls++;res.locals.studyUserId=USER;next();}});
-  await new Promise<void>(r=>{server=app.listen(0,'127.0.0.1',r);});const a=server!.address();if(!a||typeof a==='string')throw Error('TCP listener required');base=`http://127.0.0.1:${a.port}`;
+  const {app}=createProductionStudyApp(pool,env,{commentObjects,previewObjects,log:m=>logs.push(m),baseAuth:(_q,res,next)=>{authCalls++;res.locals.studyUserId=USER;next();}});
+  await new Promise<void>(r=>{server=app.listen(0,'127.0.0.1',()=>r());});const a=server!.address();if(!a||typeof a==='string')throw Error('TCP listener required');base=`http://127.0.0.1:${a.port}`;
  }
  const USER='11111111-1111-4111-8111-111111111111';
  afterEach(async()=>{if(server)await new Promise<void>(r=>server!.close(()=>r()));server=undefined;});
  const post=(p:string,body:unknown={})=>fetch(base+p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
  const remaining=(r:Response)=>Number(/r=(\d+)/.exec(r.headers.get('ratelimit')??'')?.[1]);
 
+ test.each([undefined,false,true])('health exposes previews only after the startup object probe: %s',async previewObjects=>{
+  await start(PROD_ENV({STUDY_MAINTAINER_PREVIEWS:'true'}),false,previewObjects);
+  const health=await fetch(base+'/health');expect(health.status).toBe(200);
+  const body=await health.json() as {features:string[]};
+  expect(body.features.includes('maintainer_preview')).toBe(previewObjects===true);
+  expect(body.features).toContain('study');expect(body.features).toContain('telemetry');
+ });
  test('flag off: status says false, comment routes answer 404 COMMENTS_DISABLED, study routes unaffected',async()=>{
   await start(PROD_ENV(),true);
   const status=await fetch(base+'/studies/community/status');expect(status.status).toBe(200);expect(await status.json()).toEqual({comments:false,rules_version:COMMUNITY_TERMS_VERSION});expect(status.headers.get('cache-control')).toBe('private, no-store');
@@ -84,7 +102,7 @@ describe('production app wiring',()=>{
  });
  test('unauthenticated requests never reach a route (auth is app level)',async()=>{
   const {pool}=fakePool();const {app}=createProductionStudyApp(pool,PROD_ENV({STUDY_COMMENTS_ENABLED:'true',...TELEGRAM}),{commentObjects:true,baseAuth:(_q,res)=>{res.status(401).json({error:'LOGIN_REQUIRED'});}});
-  await new Promise<void>(r=>{server=app.listen(0,'127.0.0.1',r);});const a=server!.address() as any;base=`http://127.0.0.1:${a.port}`;
+  await new Promise<void>(r=>{server=app.listen(0,'127.0.0.1',()=>r());});const a=server!.address() as any;base=`http://127.0.0.1:${a.port}`;
   for(const p of ['/studies/community/status','/studies/community/terms','/studies/moderation/reports','/studies/activity','/studies/telemetry/devices'])expect((await fetch(base+p)).status).toBe(401);
  });
  test('one authentication and one rate-limit count per request, telemetry included',async()=>{

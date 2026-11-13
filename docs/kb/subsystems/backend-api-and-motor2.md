@@ -29,6 +29,14 @@ last_verified: 2026-10-08
 
 # Backend API, Motor 2 e portas de entrada do Darcy
 
+Scoped Studies theory review (2026-11-04): the existing learner topic-download
+contract exposes adopted theory `summary`/`body_markdown` through `teaches`
+alignments alongside questions assessed by the same immutable topic. The theory
+publication flow adds content and a new curriculum release without changing
+this API contract or question payloads. Private Claude review/provenance records
+remain outside the learner response. Source and deployment verification remain
+separate from content publication receipts.
+
 Esta página descreve o código do checkout revisado em 07/10/2026. `source-reviewed` significa leitura de implementação e inventário dos testes; não significa execução dos testes, confirmação das migrations no banco, observação do serviço publicado ou aceitação do comportamento da IA. Nenhum endpoint externo, banco de produção ou provedor pago foi chamado nesta revisão. O estado de deployment e a configuração efetiva de ambiente são **UNKNOWN**.
 
 ## Papel e inicialização
@@ -539,3 +547,58 @@ de fonte anterior à execução.
 `LearnerService.roster` separa `full`, `evidence` e `outline`: árvore sem payload/hash de evidência; progresso com o mesmo hash, sem payload. Outros consumidores conservam o modo completo. Os contratos públicos/visibilidade/locks permanecem iguais. Passaram 846 testes backend/177 ignorados, nove focados, TypeScript e ESLint sem erros (35 avisos nos arquivos tocados). As quatro respostas `tree`/`progress`/`reviews`/`history` foram integralmente iguais com serviço antigo/novo sobre histórico não vazio em PostgreSQL 15. Fonte f01 implantada; par HTTP concorrente mediano 6.947,738→2.085,242 ms em três amostras. O smoke verificou 1.020 questões/34 tópicos, duas respostas exatas, replay/recuperação/isolamento e histórico limit=1 em três páginas (dois itens e vazio terminal); duas contas sintéticas limpas.
 
 [Registro focado e recibos](../../nofluxo-dos-estudos/CALCULO1-CARREGAMENTO-20261020.md).
+
+
+## Revisão de primeiro acesso e prévia CGU — 2026-11-01
+
+A API de Estudos detecta a projeção opcional `maintainer_preview_access` no boot. Learner (catálogo, roster e atividade) e comentários aceitam `maintainer_preview` somente quando vinculado ao release habilitado da projeção. `local_review` continua inelegível em produção. A árvore informa aviso e validação pendente; usuário/JWT e RLS continuam obrigatórios. Baseline dos quatro módulos alterados foi confrontado byte a byte com a imagem produtiva, antes do overlay. Suíte backend completa: 1.798 aprovados/193 skips; ensaio real HTTP+RLS em PG15 passou 19 checks, incluindo prática, resposta e isolamento.
+
+Detalhes e limites: [primeiro acesso](../../nofluxo-dos-estudos/PRIMEIRO-ACESSO.md) e [prévia CGU](../../nofluxo-dos-estudos/CGU-PREVIA-PRODUCAO.md). Esta nota revisa apenas os caminhos desta entrega; não renova evidência de áreas alheias.
+
+
+## Consumidor Flutter: retomada e leituras repetidas — 02/11/2026
+
+Revisado o consumidor `StudyApi.request`: o único reenvio automático novo é após 401, mantendo corpo e event ID. Em `studies-production-http.ts`, autenticação precede os routers `/studies`; uma recusa de autenticação não executa a operação de estudo. Não há mudança de endpoint, autorização, rate limit, payload ou serviço nesta fatia. Leituras acadêmicas repetidas podem ser atendidas pelo cache Flutter de 30 segundos; POSTs e ACKs invalidam essa reutilização. [Revisão delimitada](../_provenance/LOADING_RECOVERY_20261102.md).
+
+
+## Superfícies das respostas e rolagem da explicação — 02/11/2026
+
+As correções de fundo de alternativas e rolagem da explicação são locais ao Flutter/HTML incorporado. O contrato de feedback continua posterior ao ACK; payloads de sessão, tentativa e resolução não mudam. A fixture nativa é sintética e verifica que abrir/rolar/fechar a explicação não envia uma segunda resposta.
+
+[Revisão delimitada e evidência](../_provenance/READER_SURFACES_20261102.md).
+
+Pós-voo da prévia CGU, 02/11/2026: publicação e rollout verificados após CI, com o mesmo selo do snapshot. Catálogo autenticado retorna CGU (validação pendente) e Cálculo 1; o curso anterior, sua taxonomia e os dados de estudo foram preservados. Namespace separado para as taxonomias locais evita sobrescrever dependências publicadas. Somente o Studies API recebeu nova imagem; UI de primeiro acesso ainda é fonte local e não houve submissão de loja ou merge. [Recibo delimitado](../../nofluxo-dos-estudos/evidence/cgu-production-20261102.json).
+
+
+## Transcrição de provas — revisão delimitada de 02/11/2026
+
+A especificação de transcrição usa os contratos editoriais atuais como destino futuro. Nenhuma rota, capability ou validador produtivo foi alterado; `local_review` não se torna aprovação semântica. Orçamento agregado de pré-editorial + editorial e exportador oficial permanecem gates pendentes. Ver [desenho e limites](../../nofluxo-dos-estudos/TRANSCRICAO-PROVAS.md) e [recibos do piloto](../../nofluxo-dos-estudos/TRANSCRICAO-PILOTO-20261102.json). A data desta nota não renova a revisão integral do dossier.
+
+
+## Fluxo completo de transcrição — revisão delimitada de 02/11/2026
+
+Consumidor conferido quanto a alignments por revisão/objetivo e explicações derivadas. O exportador não produz um manifest produtivo nem chama o serviço editorial/MCP. Gabarito reconciliado, classificação, solução e revisão são gates locais separados; nenhuma rota, capability ou comportamento de runtime foi alterado. Ver [implementação, comandos e limites](../../nofluxo-dos-estudos/TRANSCRICAO-FLUXO-COMPLETO.md). A nota não renova a revisão integral do dossier.
+
+
+## Questões de perícia — revisão delimitada de 03/11/2026
+
+O runtime Studies existente consome as 182 revisões pelo modo semantic, com recibo de replay explícito e projeção pública sem gabarito. Não há nova rota, Edge Function, Realtime de cliente ou deploy de API nesta entrega.
+
+[Contrato, fontes e limites](../../nofluxo-dos-estudos/TRANSCRICAO-FLUXO-COMPLETO.md). Esta nota não renova a revisão integral do dossier.
+
+
+## Concursos e estatísticas — revisão pontual 04/11/2026
+
+LearnerService.topicStatistics resolve unidade ou item adotado para tópicos da release; usa projeção anônima restrita e não retorna payloads privados. past-exam-occurrence calcula uniões por questão/prova e separa bases do mesmo concurso e relacionadas. O capability de prévia já estava na fonte, mas falta na imagem produtiva observada. Esta revisão não renova o restante do dossier. [Contrato e limites](../../nofluxo-dos-estudos/CONCURSOS-ESTATISTICAS.md).
+
+
+Complemento de gráficos (04/11/2026): Os gráficos Flutter consomem exclusivamente topicStatistics já implementado. Trocar gráfico, tocar em barra/célula e selecionar um ponto não faz novas chamadas de backend. Nenhuma série temporal ou campo inexistente é inferido. [Contrato](../../nofluxo-dos-estudos/CONCURSOS-ESTATISTICAS.md).
+
+
+Pós-voo Estudos 1.0.5 (04/11/2026): deploy-local específico `studies-api`,
+0035 e backfill 3 provas/182 questões/253 vínculos verificados; catálogo CGU
+restaurado, conteúdo/heads/nós preservados e smoke autenticado limpo. Apple
+substituiu a revisão 1.0.4 por 1.0.5/build26 (`WAITING_FOR_REVIEW`, liberação
+após aprovação); Google aceitou a submissão produtiva build26. Fonte, API/SQL,
+loja pública e merge são evidências distintas; esta nota não renova outras áreas.
+[Recibo e limites](../../nofluxo-dos-estudos/CONCURSOS-ESTATISTICAS.md#pós-voo-produtivo--04112026).

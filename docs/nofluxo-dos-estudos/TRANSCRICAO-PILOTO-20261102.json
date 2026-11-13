@@ -1,0 +1,508 @@
+{
+  "schema_version": "transcription-pilot-evidence-v1",
+  "date": "2026-11-02",
+  "status": "local_experiment_only",
+  "budget": {
+    "cap_microusd": 20000000,
+    "admission_halted": null,
+    "accounted_or_reserved_microusd": 119656,
+    "actual_known_microusd": 119656,
+    "attempts": [
+      {
+        "id": "api-physics-1",
+        "state": "valid_candidate",
+        "reserved": 2060000,
+        "actual": 11948,
+        "response_sha": "cb51444dfff53df7bf092b6a5f9de60af9aabaa8d12b11dc263dc16f20852088"
+      },
+      {
+        "id": "api-chemistry-1",
+        "state": "invalid_output",
+        "reserved": 2060000,
+        "actual": 14164,
+        "response_sha": "82a3d0e43cc90b754bcd7bc5bfcdcfd3d07c1152eec74f55f97c42e7eded6034"
+      },
+      {
+        "id": "api-physics-review-1",
+        "state": "valid_candidate",
+        "reserved": 2060000,
+        "actual": 16140,
+        "response_sha": "c8a898ec61ae0f7d46fe349531d5b01a99849ad18ee2ba34ca6edf3b6e435ada"
+      },
+      {
+        "id": "api-chemistry-2-page-map",
+        "state": "valid_candidate",
+        "reserved": 2060000,
+        "actual": 14528,
+        "response_sha": "fd1c704fb538ec323419e35d60794a888c6c0e915ba8fa01f5ded6dae809caa3"
+      },
+      {
+        "id": "api-direct-chemistry-review-1",
+        "state": "valid_candidate",
+        "reserved": 2060000,
+        "actual": 16476,
+        "response_sha": "48db78692a5f1b01c391633da1165001245ab51dd01825d9aafc3612d498e064"
+      },
+      {
+        "id": "api-chemistry-2-review-1",
+        "state": "valid_candidate",
+        "reserved": 2060000,
+        "actual": 18238,
+        "response_sha": "1d7fd08fc0ba51043a85ccb26dddbf3c452ad3224b4083d5f458ed14d1862a78"
+      },
+      {
+        "id": "api-physics-review-2-bound",
+        "state": "valid_candidate",
+        "reserved": 2060000,
+        "actual": 10178,
+        "response_sha": "1b80d4cc1c89f87fb8ebc04ff169a318ab6fac3c83e16e2bd6852be211e14155"
+      },
+      {
+        "id": "api-chemistry-review-3-bound",
+        "state": "valid_candidate",
+        "reserved": 2060000,
+        "actual": 17984,
+        "response_sha": "80c573cd66dbf3fb7ce95b369b60b79e31b819b05134050632cc43f62f2c77b8"
+      }
+    ]
+  },
+  "paid_calls": [
+    {
+      "attempt": "api-physics-1",
+      "state": "valid_candidate",
+      "reserved_microusd": 2060000,
+      "actual_microusd": 11948,
+      "response_sha256": "cb51444dfff53df7bf092b6a5f9de60af9aabaa8d12b11dc263dc16f20852088",
+      "message_id": "msg_011CgeuCrvhVJNpN319nfkom",
+      "usage": {
+        "input_tokens": 3839,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 427,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      }
+    },
+    {
+      "attempt": "api-chemistry-1",
+      "state": "invalid_output",
+      "reserved_microusd": 2060000,
+      "actual_microusd": 14164,
+      "response_sha256": "82a3d0e43cc90b754bcd7bc5bfcdcfd3d07c1152eec74f55f97c42e7eded6034",
+      "message_id": "msg_011CgeuDzaquYB7qEeSD9LBa",
+      "usage": {
+        "input_tokens": 3842,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 648,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      }
+    },
+    {
+      "attempt": "api-physics-review-1",
+      "state": "valid_candidate",
+      "reserved_microusd": 2060000,
+      "actual_microusd": 16140,
+      "response_sha256": "c8a898ec61ae0f7d46fe349531d5b01a99849ad18ee2ba34ca6edf3b6e435ada",
+      "message_id": "msg_011CgeuFGNeLdGNpmAee1KVa",
+      "usage": {
+        "input_tokens": 4005,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 813,
+        "output_tokens_details": {
+          "thinking_tokens": 399
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      }
+    },
+    {
+      "attempt": "api-chemistry-2-page-map",
+      "state": "valid_candidate",
+      "reserved_microusd": 2060000,
+      "actual_microusd": 14528,
+      "response_sha256": "fd1c704fb538ec323419e35d60794a888c6c0e915ba8fa01f5ded6dae809caa3",
+      "message_id": "msg_011CgeuJqDRuSYFv41LuRPiz",
+      "usage": {
+        "input_tokens": 3994,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 654,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      }
+    },
+    {
+      "attempt": "api-direct-chemistry-review-1",
+      "state": "valid_candidate",
+      "reserved_microusd": 2060000,
+      "actual_microusd": 16476,
+      "response_sha256": "48db78692a5f1b01c391633da1165001245ab51dd01825d9aafc3612d498e064",
+      "message_id": "msg_011CgeuKYcKo4k55Koyvgj5U",
+      "usage": {
+        "input_tokens": 4398,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 768,
+        "output_tokens_details": {
+          "thinking_tokens": 352
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      }
+    },
+    {
+      "attempt": "api-chemistry-2-review-1",
+      "state": "valid_candidate",
+      "reserved_microusd": 2060000,
+      "actual_microusd": 18238,
+      "response_sha256": "1d7fd08fc0ba51043a85ccb26dddbf3c452ad3224b4083d5f458ed14d1862a78",
+      "message_id": "msg_011CgeuPV3NJgfTh57V5aPCe",
+      "usage": {
+        "input_tokens": 4399,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 944,
+        "output_tokens_details": {
+          "thinking_tokens": 401
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      }
+    },
+    {
+      "attempt": "api-physics-review-2-bound",
+      "state": "valid_candidate",
+      "reserved_microusd": 2060000,
+      "actual_microusd": 10178,
+      "response_sha256": "1b80d4cc1c89f87fb8ebc04ff169a318ab6fac3c83e16e2bd6852be211e14155",
+      "message_id": "msg_011CgeuU1V4DBQvQ83qTsRyn",
+      "usage": {
+        "input_tokens": 4384,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 141,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      }
+    },
+    {
+      "attempt": "api-chemistry-review-3-bound",
+      "state": "valid_candidate",
+      "reserved_microusd": 2060000,
+      "actual_microusd": 17984,
+      "response_sha256": "80c573cd66dbf3fb7ce95b369b60b79e31b819b05134050632cc43f62f2c77b8",
+      "message_id": "msg_011CgeuUeu6Tt1eFMEyLiXdW",
+      "usage": {
+        "input_tokens": 4622,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 874,
+        "output_tokens_details": {
+          "thinking_tokens": 503
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      }
+    }
+  ],
+  "pricing": {
+    "model": "claude-sonnet-5-5",
+    "input_usd_per_million": 2,
+    "output_usd_per_million": 10,
+    "max_input": 1000000,
+    "max_output": 6000,
+    "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+    "reconciled_with_invoice": false,
+    "reconfirmation": "Manual coordinator preflight; API metadata checks model limits, not price changes."
+  },
+  "sources": {
+    "avali-v1": {
+      "head": "607232741559592a7931eaea94954ea4f9afb461",
+      "files": {
+        "backend/servidor/src/ai/prompts.ts": "0d51df2350ba4c1f8189847bf4102d1cc92436c0c399f54c6e84cd018196c022",
+        "backend/servidor/src/controllers/dev_harvest_controller.ts": "93b34424e7472ae85173e28d521c4ada0bc689a95279a9dd42546c0ad45c7d85",
+        "backend/servidor/docs/harvest_agent_prompt.md": "445ddc8a9d85d8d916a1f8f94852a2238074d72603a55567f88ce33544451360",
+        "backend/servidor/docs/provas_pipeline_runbook.md": "8db5797ea01ac862b4157c662cd472080f4ab1722783c36011c9dc50abc9b237"
+      }
+    },
+    "avali-v2": {
+      "head": "d37e337091e755cd63f3f88e3f2b1beecfe554b1",
+      "files": {
+        "backend/src/domains/pdf-identification/pdf-identification.service.ts": "92caf6f6a59e9f3c54a42f18200b6dd2fcfbaf807e15cb028b519fd98a2da796",
+        "backend/src/domains/pdf-identification/pdf-identification.worker.ts": "1a3f3d21508ce7c1ad746d144eb14070855b64a05206151da2968ba0b1e6bee9",
+        "backend/src/domains/pdf-identification/pdf-identification.provider.ts": "f9c02c60b1f291fce07c591da43026a75c88f3651214e37b6fb85dcf1672d621",
+        "backend/src/domains/pdf-identification/fast/session.ts": "d873ed0dcdf07706036c30935cc57b8ccb6b1ce3f1d579aba7b3fad31ad95a06",
+        "frontend/lib/pdf-identification/review.ts": "c82b745d30b77062c7457082aae055678e74d2e81d7f0dea641034c55b8f57e4",
+        "frontend/lib/question-bank/document/types.ts": "e9775b38485b9d01303a06fd962690222d54859f6d611448a472dd1afd96cdab"
+      }
+    },
+    "nofluxo": {
+      "head": "7d71fdc79bf6b84feb224476cc93b69d690c7aeb",
+      "files": {
+        "backend/src/services/studies/contracts.ts": "5c61d26d14727ed1dd97cc3f434ada9047033d9ddc965108e7ec6efa8a5d4252",
+        "backend/src/services/studies/editorial.ts": "50cb77d906fb183b660134ab2f1118dd72321091748d3aedc7b709ac4942ae83",
+        "backend/src/services/studies/agent-review.ts": "2292f5ad0be4e814f84e9a2dddb8d8af7380ccd314f081cfbeb9130a99eedb84",
+        "backend/src/services/studies/validator.ts": "33bb26fe2f2bde06ee896307563d7199736344942ca0ccde207e99b5fc12a1a1",
+        "nofluxo_estudos/lib/ui/reader.dart": "0890dee2ea9b198fbf9bfa2dd4339f7f6a96d8027f417ad4d8533b1f1b2e7b5e"
+      }
+    }
+  },
+  "packet_hashes": {
+    "chemistry-molecular-figure.json": "d82f2e0e9faf91c1ef88538f6d9d893a67f77ac850060989227d5c1d8c498b62",
+    "chemistry-molecular-figure-review.json": "6a4badfa8d7cf7150d8f5c92e78d9d4b6753fd6851f54733eebd894d7b88605b",
+    "physics-cross-column.json": "8fb2e3c2163634288d688cf70af7737f9d1a689414b9d2b4dafd43fa1b351ea9",
+    "physics-cross-column-review.json": "e2627fb9e5697401ce16d1949b25320446de699beac7b87f8556b50422f5b572",
+    "chemistry-molecular-figure-review-v2.json": "b1541756ccfbd5a09d561c0cea4888b63b8d18c4d012b9dc0757090d28d9bce4",
+    "physics-cross-column-review-v2.json": "a320187ebae51fded88e618f0cd7e0a1764be61e2d37f95e3be77fadb836ec16"
+  },
+  "direct_author": {
+    "host_task": "/root/direct_transcription_pilot",
+    "fork_turns": "none",
+    "platform_cost": "unknown",
+    "provenance": "host_task_observed_by_coordinator_not_cryptographic_attestation"
+  },
+  "blind_critic": {
+    "host_task": "/root/blind_pilot_fidelity",
+    "fork_turns": "none",
+    "read_restriction": "instruction_only_shared_filesystem",
+    "official_key_access_in_packet": false,
+    "reviews": [
+      {
+        "candidate_filename": "direct-physics.json",
+        "review": {
+          "packet_id": "physics-cross-column",
+          "packet_sha256": "e2627fb9e5697401ce16d1949b25320446de699beac7b87f8556b50422f5b572",
+          "target_output_sha256": "193958db1b9eac42898d4e746bf1623ac910e08f5c44d31ad33ec929c1d09396",
+          "fidelity": "pass",
+          "coverage": [
+            44
+          ],
+          "findings": []
+        }
+      },
+      {
+        "candidate_filename": "direct-chemistry.json",
+        "review": {
+          "packet_id": "chemistry-molecular-figure",
+          "packet_sha256": "6a4badfa8d7cf7150d8f5c92e78d9d4b6753fd6851f54733eebd894d7b88605b",
+          "target_output_sha256": "e323cef45ca8d271724215ed05957d14f653021f8e401e64529dc199575843cc",
+          "fidelity": "pass",
+          "coverage": [
+            73
+          ],
+          "findings": []
+        }
+      },
+      {
+        "candidate_filename": "api-physics.json",
+        "review": {
+          "packet_id": "physics-cross-column",
+          "packet_sha256": "e2627fb9e5697401ce16d1949b25320446de699beac7b87f8556b50422f5b572",
+          "target_output_sha256": "193958db1b9eac42898d4e746bf1623ac910e08f5c44d31ad33ec929c1d09396",
+          "fidelity": "pass",
+          "coverage": [
+            44
+          ],
+          "findings": []
+        }
+      },
+      {
+        "candidate_filename": "api-chemistry.raw.txt",
+        "review": {
+          "packet_id": "chemistry-molecular-figure",
+          "packet_sha256": "6a4badfa8d7cf7150d8f5c92e78d9d4b6753fd6851f54733eebd894d7b88605b",
+          "target_output_sha256": "01c94415bcd7cddfd0656096606b203c4ceb5bb8371ceeeefc3bf73fdc443caf",
+          "fidelity": "fail",
+          "coverage": [
+            73
+          ],
+          "findings": [
+            {
+              "printed_number": 73,
+              "severity": "blocker",
+              "field": "questions[0].visual_regions[0].page",
+              "reason": "A região aponta para a página 1; o pacote e o rodapé da imagem identificam a página 16/21. O número de página incorreto impede resolver a referência visual ao original."
+            },
+            {
+              "printed_number": 73,
+              "severity": "blocker",
+              "field": "questions[0].visual_regions[0].bbox",
+              "reason": "Página 16/21, topo da coluna direita: y1=0.172 termina em aproximadamente 310 px da imagem de 1800 px de altura. O recorte inclui estruturas e rótulos Cumarinas/Cromonas, mas omite integralmente a legenda impressa “Representação molecular das cumarinas e cromonas”, situada aproximadamente em y=333–348 px. A descrição afirma incluir legendas e não substitui o asset; a presença da legenda no stem não cumpre a exigência de incluí-la no bbox."
+            }
+          ]
+        }
+      },
+      {
+        "candidate_filename": "api-chemistry-2.json",
+        "review": {
+          "packet_id": "chemistry-molecular-figure",
+          "packet_sha256": "6a4badfa8d7cf7150d8f5c92e78d9d4b6753fd6851f54733eebd894d7b88605b",
+          "target_output_sha256": "68f34d717e124fbbadaac1809fa67ed5796bffc92b658baf936f2963f97b51dd",
+          "fidelity": "fail",
+          "coverage": [
+            73
+          ],
+          "findings": [
+            {
+              "printed_number": 73,
+              "severity": "blocker",
+              "field": "questions[0].visual_regions[0].bbox",
+              "reason": "Página 16/21 correta. No entanto, y1=0.172 termina em aproximadamente 310 px da imagem de 1800 px de altura e omite integralmente a legenda impressa “Representação molecular das cumarinas e cromonas”, situada aproximadamente em y=333–348 px. As duas estruturas e os rótulos Cumarinas/Cromonas estão cobertos. O texto da legenda no stem e a descrição “com rótulos e legenda” não substituem a inclusão da legenda no recorte exigida pelo contrato."
+            }
+          ]
+        }
+      }
+    ],
+    "binding_strength": "Host-collected target-hash-bound observations using original review packets; these do not prove the final v2 packet adapter. Final API v2 reviews seal author and target hashes."
+  },
+  "final_api_reviews": {
+    "api-physics-review-2.json": {
+      "packet_id": "physics-cross-column",
+      "packet_sha256": "a320187ebae51fded88e618f0cd7e0a1764be61e2d37f95e3be77fadb836ec16",
+      "target_output_sha256": "193958db1b9eac42898d4e746bf1623ac910e08f5c44d31ad33ec929c1d09396",
+      "fidelity": "pass",
+      "coverage": [
+        44
+      ],
+      "findings": []
+    },
+    "api-chemistry-review-3.json": {
+      "packet_id": "chemistry-molecular-figure",
+      "packet_sha256": "b1541756ccfbd5a09d561c0cea4888b63b8d18c4d012b9dc0757090d28d9bce4",
+      "target_output_sha256": "68f34d717e124fbbadaac1809fa67ed5796bffc92b658baf936f2963f97b51dd",
+      "fidelity": "fail",
+      "coverage": [
+        73
+      ],
+      "findings": [
+        {
+          "printed_number": 73,
+          "severity": "blocker",
+          "field": "visual_regions[0].bbox",
+          "reason": "Na página 16, o bbox [0.578,0.083,0.889,0.172] cobre só a caixa com as estruturas e os rótulos internos \"Cumarinas\" e \"Cromonas\". A legenda impressa \"Representação molecular das cumarinas e cromonas\" fica abaixo da caixa, em y≈0.188, fora do recorte. A descrição afirma \"com rótulos e legenda\", mas o recorte perde a legenda. Isso é falha de preservação da figura e a descrição não corresponde ao bbox."
+        }
+      ]
+    }
+  },
+  "offline_tests": {
+    "passed": 30,
+    "command": "python3 -m unittest discover -s scripts/studies -p test_transcription_pilot.py"
+  },
+  "app_store_observation": {
+    "checked_at_utc": "2026-11-02T22:23:43.527474+00:00",
+    "version": "1.0.3",
+    "build": "24",
+    "state": "READY_FOR_SALE",
+    "release_type": "AFTER_APPROVAL",
+    "read_only": true
+  },
+  "limitations": [
+    "Two selected items do not establish general transcription accuracy or cost per exam.",
+    "Production AST, inventory graph, answer-key reconciliation and import not implemented in this pilot.",
+    "No production mutation, deployment, taxonomy write or publication.",
+    "No security sandbox for direct agents."
+  ],
+  "cases": [
+    {
+      "case": "physics-2016-A-Q44",
+      "direct_fidelity": "pass",
+      "api_fidelity": "pass",
+      "export_status": "not_attempted_pending_key_topic_explanation_editorial_gates"
+    },
+    {
+      "case": "chemistry-2016-A-Q73",
+      "direct_fidelity": "pass",
+      "api_fidelity": "fail_caption_crop",
+      "export_status": "blocked_annulled_official_key_and_unsupported_media",
+      "key_status": "annulled_in_final_key_checked_outside_blind_packets"
+    }
+  ],
+  "postflight_settlement_replay": {
+    "all_eight_replayed_without_provider_calls": true,
+    "terminal_states_preserved": true,
+    "billing_profile": "standard/global/standard"
+  },
+  "prototype_files": {
+    "scripts/studies/transcription_pilot.py": "ff627c274785b0ee63c2efedaa1898677eddce0e0288d8dbae882d21dc2ff103",
+    "scripts/studies/test_transcription_pilot.py": "d84ff42dc097411c4a6bece94c1f2867fa96db08d4a8e2fe589a6d8917a9b48a",
+    "scripts/studies/transcription_contracts/transcribe.prompt.txt": "d3f3fc3fc535ad0d464edb98536f512cf8906531778f23c87cfda09dbb44fb23",
+    "scripts/studies/transcription_contracts/fidelity.prompt.txt": "f7d510ad95052846b6541212eeb6db851c17bfb0d245664d89ce46916f6bcfef"
+  },
+  "architecture_review": {
+    "avali_flow_review": "Source map and v1/v2 differences reviewed.",
+    "nofluxo_integration_critic": "No remaining P0 in recorded experiment; pricing preflight and paths clarified.",
+    "design_adversarial_critic": "No P0/P1 blocker for bounded local pilot; test count and blind-review evidence strength clarified."
+  },
+  "repository_checks": {
+    "black": "pass_new_python_files",
+    "flake8": "pass_new_python_files",
+    "py_compile": "pass_new_python_files",
+    "test_change_policy": "pass_but_scripts_outside_production_matcher; actual 30 unittest tests are primary evidence",
+    "kb_check": {
+      "status": "blocked_preexisting",
+      "baseline_errors": 602,
+      "final_errors": 602,
+      "new_errors": 0
+    },
+    "kb_snapshot": {
+      "status": "blocked_by_existing_missing_links",
+      "snapshot_changed": false
+    },
+    "git_diff_check": "pass"
+  }
+}

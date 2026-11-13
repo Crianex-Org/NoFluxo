@@ -323,7 +323,17 @@ String friendlyError(Object? error) {
   return 'Não foi possível carregar. Tente novamente.';
 }
 
-class LoadView extends StatelessWidget {
+/// A resume signal retries failed loaders without replacing the current route
+/// or hiding already loaded content while the app reconnects.
+class StudyRecovery extends InheritedNotifier<ValueNotifier<int>> {
+  const StudyRecovery({
+    super.key,
+    required super.notifier,
+    required super.child,
+  });
+}
+
+class LoadView extends StatefulWidget {
   const LoadView({
     super.key,
     required this.future,
@@ -338,14 +348,39 @@ class LoadView extends StatelessWidget {
   final Widget Function(Json) builder;
   final VoidCallback retry;
   @override
+  State<LoadView> createState() => _LoadViewState();
+}
+
+class _LoadViewState extends State<LoadView> {
+  int? seenResume;
+  bool failed = false;
+  bool waiting = true;
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final signal = context
+        .dependOnInheritedWidgetOfExactType<StudyRecovery>()
+        ?.notifier
+        ?.value;
+    if (seenResume != null && signal != seenResume && (failed || waiting)) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && (failed || waiting)) widget.retry();
+      });
+    }
+    seenResume = signal;
+  }
+
+  @override
   Widget build(BuildContext context) => FutureBuilder<Json>(
-    future: future,
+    future: widget.future,
     builder: (context, snapshot) {
-      if (snapshot.hasData) return builder(snapshot.data!);
+      failed = snapshot.hasError;
+      waiting = snapshot.connectionState != ConnectionState.done;
+      if (snapshot.hasData) return widget.builder(snapshot.data!);
       if (snapshot.hasError) {
         return StudyPage(
-          title: title,
-          compact: compact,
+          title: widget.title,
+          compact: widget.compact,
           children: [
             Text(
               'Vamos tentar de novo',
@@ -353,15 +388,15 @@ class LoadView extends StatelessWidget {
             ),
             Notice(friendlyError(snapshot.error), error: true),
             OutlinedButton(
-              onPressed: retry,
+              onPressed: widget.retry,
               child: const Text('Tentar novamente'),
             ),
           ],
         );
       }
       return StudyPage(
-        title: title,
-        compact: compact,
+        title: widget.title,
+        compact: widget.compact,
         children: [
           Semantics(liveRegion: true, child: const Notice('Carregando…')),
           const StudyLoadingShape(),

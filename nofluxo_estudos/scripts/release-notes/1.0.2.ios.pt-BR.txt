@@ -1,0 +1,1 @@
+Agora você pode entrar ou criar sua conta com Google ou Apple. O acesso e o cadastro por email e senha continuam disponíveis. Esta versão também atualiza a compatibilidade mínima para iOS 15.
