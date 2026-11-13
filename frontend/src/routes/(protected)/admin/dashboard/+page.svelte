@@ -10,6 +10,7 @@
 	import SuporteCard from '$lib/components/admin/dashboard/SuporteCard.svelte';
 	import { ROUTES } from '$lib/config/routes';
 	import { dashboardService } from '$lib/services/dashboard.service';
+	import { buscarCotacaoDolar, emReais, textoCotacao, type CotacaoDolar } from '$lib/utils/cotacao-dolar';
 	import type {
 		AiCostMetrics,
 		AiSaldoStatus,
@@ -73,7 +74,12 @@
 		}).format(v ?? 0)
 	);
 
+	// Custos de IA vêm em dólar (Anthropic): a cotação é só para leitura em reais.
+	let cotacao = $state<CotacaoDolar | null>(null);
+	const reaisDe = $derived((v: number | null | undefined) => emReais(v, aiCost?.moeda, cotacao));
+
 	onMount(() => {
+		void buscarCotacaoDolar().then((c) => (cotacao = c));
 		void loadAll();
 	});
 
@@ -302,9 +308,9 @@
 			</div>
 		{/if}
 
-		<!-- Saldo da IA (Maritaca): estimativa e registro do saldo/recarga -->
+		<!-- Saldo da IA (Claude): estimativa e registro do saldo/recarga -->
 		<div class="mt-5">
-			<IaSaldoCard status={saldoIa} onRegistrar={registrarSaldoIa} />
+			<IaSaldoCard status={saldoIa} onRegistrar={registrarSaldoIa} {cotacao} />
 		</div>
 
 		<!-- Custos de IA -->
@@ -326,6 +332,9 @@
 					<div class="ticket-block">
 						<span class="block-title">Custo total</span>
 						<span class="block-big">{moedaFmt(aiCost.custo_total)}</span>
+						{#if reaisDe(aiCost.custo_total)}
+							<span class="block-sub" data-testid="custo-total-reais">{reaisDe(aiCost.custo_total)}</span>
+						{/if}
 						<span
 							class="block-sub"
 							title={aiCost.total_perguntas !== undefined
@@ -347,7 +356,9 @@
 							</span>
 						{/if}
 						{#if aiCost.custo_hoje !== undefined}
-							<span class="block-sub">Hoje: {moedaFmt(aiCost.custo_hoje)}</span>
+							<span class="block-sub"
+								>Hoje: {moedaFmt(aiCost.custo_hoje)}{reaisDe(aiCost.custo_hoje) ? ` (${reaisDe(aiCost.custo_hoje)})` : ''}</span
+							>
 						{/if}
 					</div>
 					<div class="ticket-block">
@@ -374,7 +385,9 @@
 									{#if m.sem_preco}
 										<strong class="sem-preco" title="Sem preço em ai_pricing: custo não calculado">sem preço</strong>
 									{:else}
-										<strong>{moedaFmt(m.custo)}</strong>
+										<strong title={reaisDe(m.custo) ?? undefined}
+											>{moedaFmt(m.custo)}{#if reaisDe(m.custo)}<span class="em-reais">{reaisDe(m.custo)}</span>{/if}</strong
+										>
 									{/if}
 								</li>
 							{:else}
@@ -388,7 +401,9 @@
 							<ul class="kv">
 								{#each Object.entries(aiCost.por_endpoint).sort((a, b) => b[1].custo - a[1].custo) as [ep, e] (ep)}
 									<li title={`${e.perguntas} perguntas · ${e.requisicoes} chamadas`}>
-										<span>{ep}</span><strong>{moedaFmt(e.custo)}</strong>
+										<span>{ep}</span><strong
+											>{moedaFmt(e.custo)}{#if reaisDe(e.custo)}<span class="em-reais">{reaisDe(e.custo)}</span>{/if}</strong
+										>
 									</li>
 								{/each}
 							</ul>
@@ -405,13 +420,16 @@
 							{#each aiCost.por_dia as d}
 								<div
 									class="bar-col"
-									title={`${fmtDate(d.dia)}: ${moedaFmt(d.custo)}${d.perguntas !== undefined ? ` · ${d.perguntas} perguntas` : ''}`}
+									title={`${fmtDate(d.dia)}: ${moedaFmt(d.custo)}${reaisDe(d.custo) ? ` (${reaisDe(d.custo)})` : ''}${d.perguntas !== undefined ? ` · ${d.perguntas} perguntas` : ''}`}
 								>
 									<div class="bar" style="height: {(d.custo / maxAiDay) * 100}%"></div>
 								</div>
 							{/each}
 						</div>
 					</div>
+				{/if}
+				{#if cotacao && aiCost.moeda === 'USD'}
+					<p class="nota-cotacao" data-testid="nota-cotacao">{textoCotacao(cotacao)}</p>
 				{/if}
 			</section>
 		{/if}
@@ -430,7 +448,7 @@
 					<div class="ticket-block">
 						<span class="block-title">Perguntas hoje</span>
 						<span class="block-big">{darcyUso.perguntas_hoje}</span>
-						<span class="block-sub">{darcyUso.usuarios_hoje} alunos · {moedaFmt(darcyUso.custo_hoje)}</span>
+						<span class="block-sub">{darcyUso.usuarios_hoje} alunos · {moedaFmt(darcyUso.custo_hoje)}{reaisDe(darcyUso.custo_hoje) ? ` (${reaisDe(darcyUso.custo_hoje)})` : ''}</span>
 					</div>
 					<div class="ticket-block">
 						<span class="block-title">No limite</span>
@@ -851,6 +869,26 @@
 	}
 	.kv strong {
 		color: hsl(var(--foreground));
+	}
+	.kv li {
+		gap: 12px;
+	}
+	.kv strong {
+		flex-shrink: 0;
+		text-align: right;
+		white-space: nowrap;
+	}
+	.kv .em-reais {
+		display: block;
+		font-weight: 400;
+		font-size: 12px;
+		color: hsl(var(--muted-foreground));
+	}
+	.nota-cotacao {
+		margin-top: 14px;
+		font-size: 12px;
+		line-height: 1.5;
+		color: hsl(var(--muted-foreground));
 	}
 	.kv strong.sem-preco {
 		color: hsl(var(--status-warning));

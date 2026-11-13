@@ -6,11 +6,12 @@ import {
 	fmtDiasRestantes,
 	fmtMoeda,
 	parseValorReais,
+	simboloMoeda,
 	TEXTO_ESTIMATIVA,
 	textoPrevisao,
 	textoUltimoRegistro,
 	TOM_DO_NIVEL,
-	URL_PAINEL_MARITACA
+	URL_PAINEL_IA
 } from './ia-saldo';
 
 describe('alertasSaldo', () => {
@@ -122,7 +123,7 @@ describe('alertasSaldo', () => {
 			statusSaldo({ alertas: ['desatualizado'], configurado: false, ultimo_registro: null }),
 			AGORA
 		);
-		expect(nunca.titulo).toBe('Saldo desatualizado — confira em plataforma.maritaca.ai');
+		expect(nunca.titulo).toBe('Saldo desatualizado — confira em platform.claude.com');
 		expect(nunca.texto).toContain('nunca foi informado');
 
 		const [velho] = alertasSaldo(
@@ -170,7 +171,7 @@ describe('previsão', () => {
 
 	it('sem gasto: sem previsão absurda', () => {
 		const s = statusSaldo({ previsao: { ...statusSaldo().previsao, media_diaria: 0, dias_restantes: null } });
-		expect(textoPrevisao(s)).toBe('Sem gasto na Maritaca nos últimos 7 dias — sem previsão.');
+		expect(textoPrevisao(s)).toBe('Sem gasto na Claude nos últimos 7 dias — sem previsão.');
 		expect(textoPrevisao(s)).not.toMatch(/Infinity|NaN/);
 	});
 
@@ -178,7 +179,7 @@ describe('previsão', () => {
 		const s = statusSaldo({
 			previsao: { ...statusSaldo().previsao, dias_considerados: 0, media_diaria: null, dias_restantes: null }
 		});
-		expect(textoPrevisao(s)).toBe('Sem uso da Maritaca registrado ainda — sem previsão.');
+		expect(textoPrevisao(s)).toBe('Sem uso da Claude registrado ainda — sem previsão.');
 	});
 
 	it('gasto sem saldo informado: só a média', () => {
@@ -204,6 +205,12 @@ describe('formatação', () => {
 		expect(fmtMoeda(-3).replace(/\s/g, ' ')).toBe('-R$ 3,00');
 	});
 
+	it('saldo em dólar (moeda do ai_pricing depois da troca para a Claude)', () => {
+		expect(fmtMoeda(87.4, 'USD').replace(/\s/g, ' ')).toBe('US$ 87,40');
+		expect(simboloMoeda('USD')).toBe('US$');
+		expect(simboloMoeda()).toBe('R$');
+	});
+
 	it('data e hora de Brasília', () => {
 		expect(fmtDataHora('2026-09-28T13:00:00Z')).toBe('28/09/2026, 10:00');
 		expect(fmtDataHora(null)).toBe('—');
@@ -220,9 +227,9 @@ describe('formatação', () => {
 
 	it('texto honesto sobre o preço cheio e link para o painel', () => {
 		expect(TEXTO_ESTIMATIVA).toBe(
-			'Estimativa. Calculada com preço cheio; a Maritaca dá descontos (noturno, cache), então o saldo real tende a ser um pouco maior.'
+			'Estimativa. Calculada pelos tokens registrados × preço de tabela da Claude; o saldo real está no painel da Anthropic.'
 		);
-		expect(URL_PAINEL_MARITACA).toBe('https://plataforma.maritaca.ai');
+		expect(URL_PAINEL_IA).toBe('https://platform.claude.com');
 	});
 });
 
@@ -231,6 +238,7 @@ describe('parseValorReais', () => {
 		['123,45', 123.45],
 		['1.234,56', 1234.56],
 		['R$ 50', 50],
+		['US$ 100', 100],
 		['1234.5', 1234.5],
 		['0', 0],
 		['  10,0 ', 10]
