@@ -16,6 +16,16 @@ updates:
       time: "08:00"
       timezone: America/Sao_Paulo
     open-pull-requests-limit: 5
+    ignore:
+      # Major (e minor de SDK 0.x) exige migração de código: o auto-merge não
+      # mergeia e o PR ficava parado esperando alguém (#259 Express 5, #360
+      # @types/node 25, #380 @openai/agents 0.21). Sobe-se à mão, de propósito,
+      # quando houver motivo; só minor/patch chegam e entram sozinhos.
+      # Atualizações de segurança continuam vindo pelo grupo "seguranca".
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@openai/agents*"
+        update-types: ["version-update:semver-minor"]
     commit-message:
       prefix: "fix(deps)"
       prefix-development: "chore(deps)"
@@ -27,7 +37,7 @@ updates:
         dependency-type: production
         update-types: [minor, patch]
         # SDK 0.x: cada "minor" quebra a API (0.13 -> 0.18 quebrou model_provider.ts
-        # e travou o grupo inteiro no #208). Vem em PR próprio para migrar à parte.
+        # e travou o grupo inteiro no #208). Só patch, e em PR próprio.
         exclude-patterns: ["@openai/agents", "@openai/agents-*"]
       dev-minor-patch:
         dependency-type: development
@@ -38,6 +48,13 @@ updates:
     schedule:
       interval: monthly
       timezone: America/Sao_Paulo
+    # As actions estão presas em tag de major (@v7), que já anda sozinha nos
+    # minor/patch; só um major novo abriria PR. E PR que mexe em workflow o
+    # GITHUB_TOKEN não consegue mergear, então ficaria parado: majors de
+    # action sobem à mão, quando o runner exigir.
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
     commit-message:
       prefix: "ci(deps)"
     groups:

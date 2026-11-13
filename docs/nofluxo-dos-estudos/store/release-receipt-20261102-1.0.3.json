@@ -1,0 +1,88 @@
+{
+  "observed_at_utc": "2026-11-02T05:00:44.585096+00:00",
+  "repository": "Crianex-Org/NoFluxo",
+  "branch": "codex/estudos-store-1.0.3",
+  "source_commit": "57acf881bd366936255d46cc200f0195d3d9dde6",
+  "flutter_source_commit": "f1ee294f67dda55760bcad7d7568d60cb5cb3ce0",
+  "version": "1.0.3",
+  "build": 24,
+  "apple": {
+    "version": "1.0.3",
+    "version_id": "325707ac-7d5c-4e8a-8545-8c8eb5057588",
+    "state": "WAITING_FOR_REVIEW",
+    "release_type": "AFTER_APPROVAL",
+    "build": "24",
+    "build_id": "5d9326f9-54e2-47be-884e-aec9a3d05056",
+    "processing_state": "VALID"
+  },
+  "google": {
+    "phase": "submitted_for_review",
+    "production_track": {
+      "track": "production",
+      "releases": [
+        {
+          "name": "24 (1.0.3)",
+          "versionCodes": [
+            "24"
+          ],
+          "releaseNotes": [
+            {
+              "language": "pt-BR",
+              "text": "Melhoramos o carregamento das páginas e a recuperação da sessão ao voltar ao aplicativo. Corrigimos o fundo das alternativas com fórmulas e a rolagem das explicações, para que todo o conteúdo fique acessível. O primeiro acesso agora ajuda a organizar seu percurso de estudos."
+            }
+          ],
+          "status": "completed"
+        }
+      ]
+    },
+    "uploaded_bundle_sha256": "9496e49c590310a5d5ab3d8412a0b9052748cbdecae23fb137d65f8f628b8b41",
+    "public_availability_independently_verified": false
+  },
+  "artifacts": {
+    "android": {
+      "sha256": "9496e49c590310a5d5ab3d8412a0b9052748cbdecae23fb137d65f8f628b8b41",
+      "bytes": 49135398,
+      "build_receipt": {
+        "platform": "android",
+        "version_name": "1.0.3",
+        "build_number": 24,
+        "git_head": "f1ee294f67dda55760bcad7d7568d60cb5cb3ce0",
+        "git_diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "package": "com.crianex.nofluxo_estudos",
+        "version_code": 24,
+        "target_sdk": 36,
+        "native_64bit_elf_16kb_libraries_checked": 8,
+        "upload_certificate_sha256": "CB:53:99:DB:A5:DC:E9:91:9D:FA:84:CD:F6:94:17:75:BF:59:D7:EB:C8:CF:48:0E:82:A6:E0:30:A2:45:87:96",
+        "artifact_sha256": "9496e49c590310a5d5ab3d8412a0b9052748cbdecae23fb137d65f8f628b8b41"
+      }
+    },
+    "ios": {
+      "sha256": "ce8c1a5ca062d50fbcd4d72067bf273acf78d7b4b49d24fa73785fcd70d20d12",
+      "bytes": 24756103,
+      "build_receipt": {
+        "platform": "ios",
+        "version_name": "1.0.3",
+        "build_number": 24,
+        "git_head": "57acf881bd366936255d46cc200f0195d3d9dde6",
+        "git_diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "team_id": "76MU4893XR",
+        "profile_uuid": "71cab37d-7fde-42e9-8abe-27cfb30b2601",
+        "bundle_id": "com.crianex.nofluxoEstudos",
+        "minimum_os_version": "15.0",
+        "version_code": 24,
+        "artifact_sha256": "ce8c1a5ca062d50fbcd4d72067bf273acf78d7b4b49d24fa73785fcd70d20d12"
+      }
+    }
+  },
+  "validation": {
+    "flutter_tests_passed": 383,
+    "flutter_tests_skipped": 4,
+    "flutter_analyzer": "clean",
+    "release_tool_tests_passed": 29,
+    "ios_native_reader": "passed in light, dark and 2x text",
+    "android_native_reader": "not verified; baseline and changed app both failed emulator math readiness",
+    "kb_existing_errors": 601,
+    "kb_snapshot": "blocked by historical missing links"
+  },
+  "scope": "Store binaries and release tooling; no merge to main, new backend deployment or database changes"
+}

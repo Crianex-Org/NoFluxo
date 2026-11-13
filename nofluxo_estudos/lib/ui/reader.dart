@@ -59,6 +59,37 @@ String safeMarkdown(String source) {
   String clean(dom.Node node) {
     if (node is dom.Text) return const HtmlEscape().convert(node.text);
     if (node is! dom.Element) return '';
+    // Only bounded PNG data bundled with a reviewed question can load. Remote
+    // requests, SVG, event handlers and arbitrary HTML attributes stay blocked.
+    if (node.localName == 'img') {
+      final src = node.attributes['src'] ?? '';
+      final match = RegExp(
+        r'^data:image/png;base64,([A-Za-z0-9+/]+={0,2})$',
+      ).firstMatch(src);
+      if (match == null || src.length > 1400000) return '';
+      try {
+        final bytes = base64Decode(match.group(1)!);
+        const signature = [137, 80, 78, 71, 13, 10, 26, 10];
+        if (bytes.length < 24 || !listEquals(bytes.sublist(0, 8), signature)) {
+          return '';
+        }
+        final data = ByteData.sublistView(bytes);
+        final width = data.getUint32(16), height = data.getUint32(20);
+        if (width == 0 ||
+            height == 0 ||
+            width > 4096 ||
+            height > 4096 ||
+            width * height > 8000000) {
+          return '';
+        }
+        final alt = const HtmlEscape().convert(
+          node.attributes['alt'] ?? 'Figura original da prova',
+        );
+        return '<img src="$src" alt="$alt" width="$width" height="$height">';
+      } on FormatException {
+        return '';
+      }
+    }
     if ({
       'script',
       'style',
@@ -177,6 +208,31 @@ const readerWritingScript = r"""
 })();
 """;
 
+// Embedded readers belong to the Flutter scroll view. Re-measure after native
+// viewport/width changes as well as MathJax startup, without re-typesetting.
+const readerLayoutScript = r"""
+window.__studyObserveLayout = function(){
+  var main = document.getElementById('study-content');
+  var generation = window.__studyGeneration;
+  if (!main || !window.__studyEmbedded || window.__studyLayoutObserver) return;
+  var scheduled = false;
+  var lastHeight = -1;
+  function measure(){
+    scheduled = false;
+    if (!main.isConnected || generation !== window.__studyGeneration) return;
+    var height = Math.ceil(main.getBoundingClientRect().height) + 2;
+    if (height === lastHeight) return;
+    lastHeight = height;
+    StudyRender.postMessage(JSON.stringify({generation:generation,state:'resize',height:height}));
+  }
+  window.__studyLayoutObserver = new ResizeObserver(function(){
+    if (!scheduled) { scheduled = true; requestAnimationFrame(measure); }
+  });
+  window.__studyLayoutObserver.observe(main);
+  window.addEventListener('pagehide',function(){window.__studyLayoutObserver.disconnect();},{once:true});
+};
+""";
+
 String readerHtml(
   String source,
   String script, {
@@ -204,6 +260,9 @@ String readerHtml(
   final panelHeadingStyle = panel == null
       ? ''
       : '#study-content>h3:first-child{margin-top:0}';
+  final embeddedStyle = embedded
+      ? 'html,body{overflow-y:hidden;overscroll-behavior-y:none}'
+      : '';
   final js = script.replaceAll('</script', '<\\/script');
   final config = jsonEncode({
     'tex': {
@@ -223,7 +282,7 @@ String readerHtml(
     'options': {'enableMenu': false},
     'svg': {'fontCache': 'none'},
   });
-  return '<!doctype html><html lang="pt-BR"><head><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'nonce-$nonce\'; style-src \'unsafe-inline\'; connect-src \'none\'; img-src \'none\'; frame-src \'none\'; object-src \'none\'; base-uri \'none\'; form-action \'none\'"><style>body{margin:0;padding:${embedded ? 0 : 24}px;background:$background;color:$foreground;font-family:-apple-system,Roboto,sans-serif;font-size:${16 * textScale}px;line-height:1.65;overflow-wrap:anywhere}${embedded ? "p{margin:0 0 12px}p:last-child{margin-bottom:0}" : ""}#study-content{display:flow-root;$panelStyle}$panelHeadingStyle#study-content[data-writing="pending"]{visibility:hidden}h1{font-size:1.6em}h2{font-size:1.25em}h3{font-size:1.1em}pre,table{overflow-x:auto;display:block}code{font-size:.9em}mjx-container{display:inline-block;vertical-align:middle;max-width:100%;overflow-x:auto}blockquote{margin-left:0;padding-left:16px;border-left:2px solid currentColor}</style><script nonce="$nonce">window.__studyGeneration=$generation;window.__studyAnimateWriting=$animateWriting;window.__studyWritingSkipped=$revealWritingImmediately;window.MathJax=$config;</script><script nonce="$nonce">$js</script><script nonce="$nonce">$readerWritingScript</script></head><body><main id="study-content"${animateWriting ? ' data-writing="pending"' : ''}>$body</main></body></html>';
+  return '<!doctype html><html lang="pt-BR"><head><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'nonce-$nonce\'; style-src \'unsafe-inline\'; connect-src \'none\'; img-src data:; frame-src \'none\'; object-src \'none\'; base-uri \'none\'; form-action \'none\'"><style>body{margin:0;padding:${embedded ? 0 : 24}px;background:$background;color:$foreground;font-family:-apple-system,Roboto,sans-serif;font-size:${16 * textScale}px;line-height:1.65;overflow-wrap:anywhere}${embedded ? "p{margin:0 0 12px}p:last-child{margin-bottom:0}" : ""}#study-content{display:flow-root;$panelStyle}$panelHeadingStyle#study-content[data-writing="pending"]{visibility:hidden}h1{font-size:1.6em}h2{font-size:1.25em}h3{font-size:1.1em}pre,table{overflow-x:auto;display:block}code{font-size:.9em}mjx-container{display:inline-block;vertical-align:middle;max-width:100%;overflow-x:auto}${embeddedStyle}img{display:block;max-width:100%;height:auto;object-fit:contain;background:white;margin:12px 0}blockquote{margin-left:0;padding-left:16px;border-left:2px solid currentColor}</style><script nonce="$nonce">window.__studyEmbedded=$embedded;window.__studyGeneration=$generation;window.__studyAnimateWriting=$animateWriting;window.__studyWritingSkipped=$revealWritingImmediately;window.MathJax=$config;</script><script nonce="$nonce">$js</script><script nonce="$nonce">$readerWritingScript</script><script nonce="$nonce">$readerLayoutScript</script></head><body><main id="study-content"${animateWriting ? ' data-writing="pending"' : ''}>$body</main></body></html>';
 }
 
 class TheoryReader extends StatefulWidget {
@@ -280,18 +339,23 @@ class TheoryReaderState extends State<TheoryReader> {
             }
             if (signal['state'] == 'error') {
               _fail(_generation);
-            } else if (signal['state'] == 'ready') {
+            } else if (signal['state'] == 'ready' ||
+                signal['state'] == 'resize') {
               final height = signal['height'];
               if (height is! num || !height.isFinite) return;
-              _readinessDeadline?.cancel();
-              _allowInitialNavigation = false;
-              setState(() {
-                loading = false;
-                failed = false;
-              });
-              widget.onReadinessChanged?.call(true);
+              if (signal['state'] == 'ready') {
+                _readinessDeadline?.cancel();
+                _allowInitialNavigation = false;
+                setState(() {
+                  loading = false;
+                  failed = false;
+                });
+                widget.onReadinessChanged?.call(true);
+                _report(_generation, 'render');
+              } else if (loading || failed) {
+                return;
+              }
               widget.onHeight?.call(height.toDouble().clamp(32, 20000));
-              _report(_generation, 'render');
             }
           } on FormatException {
             // Unrecognized page signals cannot acknowledge readiness.
@@ -323,7 +387,8 @@ class TheoryReaderState extends State<TheoryReader> {
                 }).then(function(){
                   if (window.__studyGeneration !== generation) return;
                   if (window.__studyStartWriting) window.__studyStartWriting();
-                  StudyRender.postMessage(JSON.stringify({generation:generation,state:'ready',height:document.getElementById('study-content').getBoundingClientRect().height + 2 * parseFloat(getComputedStyle(document.body).paddingTop || '0')}));
+                  if (window.__studyObserveLayout) window.__studyObserveLayout();
+                  StudyRender.postMessage(JSON.stringify({generation:generation,state:'ready',height:Math.ceil(document.getElementById('study-content').getBoundingClientRect().height + 2 * parseFloat(getComputedStyle(document.body).paddingTop || '0')) + 2}));
                 }).catch(function(){
                   StudyRender.postMessage(JSON.stringify({generation:generation,state:'error'}));
                 });
@@ -450,15 +515,21 @@ class TheoryReaderState extends State<TheoryReader> {
       );
       if (!mounted || generation != _generation) return;
       final background =
-          widget.backgroundColor ?? theme.scaffoldBackgroundColor;
+          widget.backgroundColor ??
+          (widget.onHeight != null
+              ? Colors.transparent
+              : theme.scaffoldBackgroundColor);
       await controller.setBackgroundColor(background);
+      if (widget.onHeight != null) {
+        await controller.setOverScrollMode(WebViewOverScrollMode.never);
+      }
       if (!mounted || generation != _generation) return;
       _allowInitialNavigation = true;
       await controller.loadHtmlString(
         readerHtml(
           source,
           script,
-          background: _hex(background),
+          background: background.a == 0 ? 'transparent' : _hex(background),
           foreground: _hex(theme.colorScheme.onSurface),
           textScale: scale,
           generation: generation,

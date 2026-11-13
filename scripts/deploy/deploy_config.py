@@ -55,6 +55,7 @@ class AppConfig:
     # --- Rollout check (verificar_rollout.py) ---
     # Endpoint público que devolve {"commit": GIT_SHA}; None = não verifica.
     version_path: str | None = None
+    required_features: Sequence[str] = ()
 
     # --- App class (for node scheduling) ---
     app_class: str = "non-business"  # Route to non-business nodes
@@ -76,6 +77,7 @@ APPS: dict[str, AppConfig] = {
         replicas=1,
         health_path="/health",
         version_path="/health",
+        required_features=("study", "telemetry", "maintainer_preview"),
         domain="no-fluxo-api-estudos.crianex.com",
         app_class="non-business",
         build_arg_keys=("GIT_COMMIT",),

@@ -99,6 +99,38 @@ class LocalBootstrapTests(unittest.TestCase):
         self.assertNotIn("eyJabc", json.dumps(result))
         self.assertIn("[REDACTED]", json.dumps(result))
 
+    def test_missing_container_requires_successful_exact_name_inventory(self):
+        runtime = Bootstrap(self.root / "owned")
+        with patch.object(
+            runtime, "run", side_effect=[(1, "object not found"), (0, "")]
+        ) as cli:
+            self.assertIsNone(runtime.inspect_database(required=False))
+        self.assertIn(
+            "name=^/supabase_db_nofluxo-studies-local-20261012$", cli.call_args.args[0]
+        )
+
+    def test_existing_or_required_container_inspection_errors_fail_closed(self):
+        runtime = Bootstrap(self.root / "owned")
+        with patch.object(
+            runtime, "run", side_effect=[(1, "inspection failed"), (0, "owned-db")]
+        ):
+            with self.assertRaisesRegex(RuntimeError, "could not be inspected"):
+                runtime.inspect_database(required=False)
+        with patch.object(runtime, "run", return_value=(1, "inspection failed")) as cli:
+            with self.assertRaisesRegex(RuntimeError, "could not be inspected"):
+                runtime.inspect_database(required=True)
+        self.assertEqual(cli.call_count, 1)
+
+    def test_failed_docker_inventory_is_not_treated_as_a_fresh_database(self):
+        runtime = Bootstrap(self.root / "owned")
+        with patch.object(
+            runtime,
+            "run",
+            side_effect=[(1, "daemon unavailable"), RuntimeError("docker unavailable")],
+        ):
+            with self.assertRaisesRegex(RuntimeError, "docker unavailable"):
+                runtime.inspect_database(required=False)
+
 
 if __name__ == "__main__":
     unittest.main()

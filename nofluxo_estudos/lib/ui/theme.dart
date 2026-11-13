@@ -276,3 +276,17 @@ ThemeData studyTheme(Brightness brightness) {
     ),
   );
 }
+
+/// Provider-mandated monochrome branding; label height remains adaptive to large text.
+ButtonStyle appleIdentityButtonStyle(BuildContext context) {
+  final dark = Theme.of(context).brightness == Brightness.dark;
+  return FilledButton.styleFrom(
+    backgroundColor: dark ? const Color(0xFFFFFFFF) : const Color(0xFF000000),
+    foregroundColor: dark ? const Color(0xFF000000) : const Color(0xFFFFFFFF),
+    minimumSize: const Size(0, 52),
+    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+    shape: const RoundedSuperellipseBorder(
+      borderRadius: BorderRadius.all(Radius.circular(8)),
+    ),
+  );
+}

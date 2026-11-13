@@ -1,0 +1,57 @@
+{
+  "format": "perito-portuguese-theory-release-v1",
+  "subject_id": "9182acd6-c517-5043-9376-86356084b2d0",
+  "previous_release_id": "d9f5450d-fe35-5c69-a38a-938a161c1179",
+  "release_id": "13966598-7536-5b93-adf4-8cb2a70450db",
+  "catalog_seq": 14005,
+  "lessons": 60,
+  "areas": {
+    "Física": 42,
+    "Química": 15,
+    "Legislação": 3
+  },
+  "worked_examples": 130,
+  "theory_placements": 85,
+  "questions_preserved": 182,
+  "all_prior_content_sources_libraries_and_adoptions_preserved": true,
+  "native_review_receipts": 60,
+  "source_records": 50,
+  "source_revisions": 109,
+  "source_gaps_addressed": [
+    "cosmology history",
+    "SEM sources and charging",
+    "sequential simplex optimization",
+    "forensic toxicology and mass spectrometry",
+    "traffic and electrical fire applications",
+    "historical legal editions and official articles"
+  ],
+  "claude": {
+    "model": "claude-sonnet-5-5",
+    "cap_usd": 20,
+    "actual_usage_cost_usd": 13.90848,
+    "unused_budget_usd": 6.09152,
+    "average_cost_per_lesson_usd": 0.231808,
+    "paid_requests": 189,
+    "unknown_or_inflight": 0
+  },
+  "verification": {
+    "focused_python_tests": 138,
+    "local_database_checks": 18,
+    "native_unique_lessons": 60,
+    "native_render_frames": 62,
+    "authenticated_topic_downloads": 60,
+    "exact_live_theory_payloads": 60,
+    "unchanged_live_questions": 182,
+    "theory_reads_progress_and_replay": true,
+    "linked_question_grading": true,
+    "synthetic_account_and_study_records_deleted": true,
+    "flutter_analyze": "no issues",
+    "kb_errors_existing": 602,
+    "kb_errors_added": 0,
+    "client_boundaries_script": "absent in this branch"
+  },
+  "publication_sha256": "58851e01e3416d595f6ff4a00ed2ab60ae143fa689b89551cfa9b47f3f4d8628",
+  "schema_bundle_sha256": "693cb63fc7d60c154915a5a8da34f085d722ffc2c79a9ac1ac588f93f9eb91c5",
+  "source_docs_reference_date_utc": "2026-11-04",
+  "publication_finished_utc": "2026-11-04T01:31:03.099775+00:00"
+}
