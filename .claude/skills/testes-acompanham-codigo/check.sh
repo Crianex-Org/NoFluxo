@@ -64,6 +64,8 @@ while read -r f; do
   is_code "$f" || continue
 
   stem="$(basename "$f")"; stem="${stem%.*}"
+  # Escapa metacaracteres de regex: rotas SvelteKit (+page, +layout) têm "+" no nome.
+  stem="$(printf '%s' "$stem" | sed 's/[][\.*^$+?(){}|]/\\&/g')"
   # Testes que IMPORTAM o módulo: último segmento do caminho == nome do arquivo (TS) ou import/from (Python).
   PAT="/${stem}(\.(js|ts|svelte))?['\"]|^[[:space:]]*(import|from)[[:space:]].*[[:space:]\.]${stem}([[:space:]]|$)"
   if [ -n "$REF" ]; then
