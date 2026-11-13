@@ -1,0 +1,145 @@
+
+> nofluxo-unb@3.0.0 kb:check
+> node scripts/docs-kb/kb.mjs check && node --test scripts/docs-kb/*.test.mjs
+
+KB valid: 7 subsystems, 2602 nodes, 11912 edges; inventories complete; snapshot current.
+TAP version 13
+# Subtest: baseline validates, graph is byte-deterministic and query respects accents
+ok 1 - baseline validates, graph is byte-deterministic and query respects accents
+  ---
+  duration_ms: 364.698042
+  ...
+# Subtest: rejects duplicate IDs and dangling related/supersedes references
+ok 2 - rejects duplicate IDs and dangling related/supersedes references
+  ---
+  duration_ms: 220.727375
+  ...
+# Subtest: detects overlapping actual files even when ownership patterns differ
+ok 3 - detects overlapping actual files even when ownership patterns differ
+  ---
+  duration_ms: 214.763708
+  ...
+# Subtest: rejects missing required metadata and unmatched source ownership
+ok 4 - rejects missing required metadata and unmatched source ownership
+  ---
+  duration_ms: 217.482542
+  ...
+# Subtest: schema rejects invalid implementation/evidence and missing acceptance
+ok 5 - schema rejects invalid implementation/evidence and missing acceptance
+  ---
+  duration_ms: 229.925
+  ...
+# Subtest: blank acceptance metadata cannot consume the following field
+ok 6 - blank acceptance metadata cannot consume the following field
+  ---
+  duration_ms: 302.832833
+  ...
+# Subtest: open decisions accept configured resolved/superseded states and reject unknown states
+ok 7 - open decisions accept configured resolved/superseded states and reject unknown states
+  ---
+  duration_ms: 283.301
+  ...
+# Subtest: related references cannot inject path nodes and supersession respects knowledge type
+ok 8 - related references cannot inject path nodes and supersession respects knowledge type
+  ---
+  duration_ms: 222.33425
+  ...
+# Subtest: current-only filtering occurs before the query limit
+ok 9 - current-only filtering occurs before the query limit
+  ---
+  duration_ms: 0.421583
+  ...
+# Subtest: uses schema verification_statuses for invariants
+ok 10 - uses schema verification_statuses for invariants
+  ---
+  duration_ms: 217.732541
+  ...
+# Subtest: checks local Markdown link files and prevents repository escape
+ok 11 - checks local Markdown link files and prevents repository escape
+  ---
+  duration_ms: 212.987083
+  ...
+# Subtest: requires exact inventory coverage and unchanged byte digests
+ok 12 - requires exact inventory coverage and unchanged byte digests
+  ---
+  duration_ms: 216.587458
+  ...
+# Subtest: drift tracks modified, added and deleted source paths without rewriting snapshot
+ok 13 - drift tracks modified, added and deleted source paths without rewriting snapshot
+  ---
+  duration_ms: 471.110833
+  ...
+# Subtest: source snapshot excludes env credentials and fails closed without snapshot
+ok 14 - source snapshot excludes env credentials and fails closed without snapshot
+  ---
+  duration_ms: 299.206292
+  ...
+# Subtest: nonignored symlink aliases and linked ancestor directories cannot expose env files
+ok 15 - nonignored symlink aliases and linked ancestor directories cannot expose env files
+  ---
+  duration_ms: 261.521959
+  ...
+# Subtest: new tooling Markdown is excluded from document inventory after staging
+ok 16 - new tooling Markdown is excluded from document inventory after staging
+  ---
+  duration_ms: 245.476792
+  ...
+# Subtest: tracked inventoried env examples are hash-checked but remain excluded from source snapshots
+ok 17 - tracked inventoried env examples are hash-checked but remain excluded from source snapshots
+  ---
+  duration_ms: 362.567125
+  ...
+# Subtest: tracked env templates anywhere require inventory rows while real env files remain excluded
+ok 18 - tracked env templates anywhere require inventory rows while real env files remain excluded
+  ---
+  duration_ms: 305.255875
+  ...
+# Subtest: glob double star matches direct and nested files; CSV handles quoted multiline fields
+ok 19 - glob double star matches direct and nested files; CSV handles quoted multiline fields
+  ---
+  duration_ms: 0.3355
+  ...
+# Subtest: retired plan/document inventories retain verified tombstones before and after staging deletion
+ok 20 - retired plan/document inventories retain verified tombstones before and after staging deletion
+  ---
+  duration_ms: 446.020958
+  ...
+# Subtest: retirement rejects missing owner authorization and impossible dates
+ok 21 - retirement rejects missing owner authorization and impossible dates
+  ---
+  duration_ms: 478.3345
+  ...
+# Subtest: retirement verifies original bytes and requires identical manifest and inventory hashes
+ok 22 - retirement verifies original bytes and requires identical manifest and inventory hashes
+  ---
+  duration_ms: 304.313416
+  ...
+# Subtest: retirement refuses reappeared source paths including symlink aliases
+ok 23 - retirement refuses reappeared source paths including symlink aliases
+  ---
+  duration_ms: 416.003958
+  ...
+# Subtest: retirement rejects revisions that are invalid, missing, or non-commit objects
+ok 24 - retirement rejects revisions that are invalid, missing, or non-commit objects
+  ---
+  duration_ms: 343.585417
+  ...
+# Subtest: missing manifest and removed inventory tombstones fail exact coverage
+ok 25 - missing manifest and removed inventory tombstones fail exact coverage
+  ---
+  duration_ms: 322.037417
+  ...
+# Subtest: retirement rejects historical symlinks and paths outside the repository
+ok 26 - retirement rejects historical symlinks and paths outside the repository
+  ---
+  duration_ms: 368.6285
+  ...
+1..26
+# tests 26
+# suites 0
+# pass 26
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 7419.612667

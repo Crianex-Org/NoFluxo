@@ -1,0 +1,30 @@
+{
+  "entrypoint": "lib/main.dart",
+  "qa_defines": false,
+  "installed_and_launched_on_both_simulators": true,
+  "ios": {
+    "files": 100,
+    "known_private_values": 46,
+    "hits": [],
+    "result": "pass",
+    "brand_font_matches_source": true,
+    "brand_license_intact": true
+  },
+  "android": {
+    "files": 561,
+    "known_private_values": 46,
+    "hits": [],
+    "result": "pass",
+    "brand_font_matches_source": true,
+    "brand_license_intact": true
+  },
+  "evidence": {
+    "files": 59,
+    "known_private_values": 46,
+    "hits": [],
+    "result": "pass",
+    "brand_font_matches_source": false,
+    "brand_license_intact": false
+  },
+  "limit": "Exact known private bytes; not a general secret detector or production-security audit"
+}

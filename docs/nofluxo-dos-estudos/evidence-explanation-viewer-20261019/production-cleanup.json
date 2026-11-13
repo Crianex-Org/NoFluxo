@@ -1,0 +1,26 @@
+{
+  "status": "passed",
+  "observed_at": "2026-10-19T14:29:04.125Z",
+  "tag": "explanation-preview-live-20261019",
+  "fixture_nonce": "8cd0e29c-88fe-43cc-a521-9d3b240cfe83",
+  "users_deleted": 2,
+  "remaining_scoped_rows": {
+    "study.learner_sessions": 0,
+    "study.learner_attempts": 0,
+    "study.learner_feedback": 0,
+    "study.learner_cards": 0,
+    "study.learner_theory_reads": 0,
+    "study.telemetry_devices": 0,
+    "study.telemetry_daily": 0,
+    "public.users.auth_id": 0,
+    "public.ticket_audit_log.actor_id": 0,
+    "public.tickets.assigned_to": 0,
+    "public.tickets.created_by": 0,
+    "public.admins.auth_id": 0,
+    "public.admins.created_by": 0,
+    "public.ai_pricing.updated_by": 0,
+    "public.system_settings.updated_by": 0,
+    "public.chat_sessions.user_id": 0
+  },
+  "read_only_verification": true
+}

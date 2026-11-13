@@ -1,0 +1,39 @@
+name: Testes acompanham o código
+
+# Check de PR: todo código de produção alterado (backend, frontend, DBA, mcp_agent)
+# precisa de um teste alterado/criado na mesma mudança que importe o módulo.
+# Quem verifica é .claude/skills/testes-acompanham-codigo/check.sh (mesmo script da skill).
+# Se os testes passam é responsabilidade do job de testes do workflow "CI" (pipelineCI.yml);
+# este check cobre a outra metade: que os testes existem e foram tocados.
+#
+# Saída para mudança sem efeito de comportamento (renomear, comentário, formatação):
+# label `sem-teste-necessario` no PR + justificativa na descrição.
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: testes-acompanham-codigo-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verificar:
+    name: Testes alterados junto com o código
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Dispensado por label
+        if: contains(github.event.pull_request.labels.*.name, 'sem-teste-necessario')
+        run: |
+          echo "::notice::Label sem-teste-necessario presente, verificação dispensada. Confira a justificativa na descrição do PR."
+
+      - name: Verificar correspondência código ↔ testes
+        if: "!contains(github.event.pull_request.labels.*.name, 'sem-teste-necessario')"
+        run: bash .claude/skills/testes-acompanham-codigo/check.sh "origin/${{ github.base_ref }}" HEAD

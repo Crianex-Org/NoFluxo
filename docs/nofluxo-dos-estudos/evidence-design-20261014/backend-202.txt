@@ -1,0 +1,6 @@
+
+Test Suites: 22 passed, 22 total
+Tests:       202 passed, 202 total
+Snapshots:   0 total
+Time:        85.674 s
+Ran all test suites matching studies-.*\.test\.ts$.

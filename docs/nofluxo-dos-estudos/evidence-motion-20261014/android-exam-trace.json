@@ -1,0 +1,103 @@
+[
+  {
+    "platform": "android",
+    "name": "tree",
+    "phase": "/settings",
+    "accepted": true,
+    "settings_id": "6037e5e064b14acd94700130a75050bd",
+    "os_settings": {}
+  },
+  {
+    "platform": "android",
+    "name": "tree",
+    "phase": "/capture",
+    "accepted": true,
+    "bytes": 155011,
+    "sha256": "0e7019d98611d9128ada580636bd42e6e04425283516d69bf58d18c08207d33b"
+  },
+  {
+    "platform": "android",
+    "name": "comments",
+    "phase": "/settings",
+    "accepted": true,
+    "settings_id": "d23d1b0698a74a59bf43277b9e2367a7",
+    "os_settings": {}
+  },
+  {
+    "platform": "android",
+    "name": "comments",
+    "phase": "/capture",
+    "accepted": true,
+    "bytes": 269684,
+    "sha256": "0ad7b0d9b5f5cae5141b49f76db1ad14921ff2b1baa2548c6361c7839cb2b57a"
+  },
+  {
+    "platform": "android",
+    "name": "exam",
+    "phase": "/settings",
+    "accepted": true,
+    "settings_id": "6d14032d537249838b48e0d3209f01ec",
+    "os_settings": {}
+  },
+  {
+    "platform": "android",
+    "name": "exam",
+    "phase": "/capture",
+    "accepted": true,
+    "bytes": 250067,
+    "sha256": "ce2c46d7072225f4a5d90720f60dc420b396f3ae3323504c1cb1842e78351c6c"
+  },
+  {
+    "platform": "android",
+    "name": "exam-result",
+    "phase": "/settings",
+    "accepted": true,
+    "settings_id": "f8bfe2c7f82746b78c163d04cfa1b84f",
+    "os_settings": {}
+  },
+  {
+    "platform": "android",
+    "name": "exam-result",
+    "phase": "/capture",
+    "accepted": true,
+    "bytes": 326070,
+    "sha256": "3ca102c87293e8cb8349ef653d3a89c8d6328ea98574cc1df5a14803e4ac85b0"
+  },
+  {
+    "platform": "android",
+    "name": "devices",
+    "phase": "/settings",
+    "accepted": true,
+    "settings_id": "bb688e6aff2f40839edbec91b9a08539",
+    "os_settings": {}
+  },
+  {
+    "platform": "android",
+    "name": "devices",
+    "phase": "/capture",
+    "accepted": true,
+    "bytes": 143462,
+    "sha256": "87a718461aebb73fef1a621f81c71009517de83667a23283ad6f164ff9559858"
+  },
+  {
+    "platform": "android",
+    "name": "account-restored",
+    "phase": "/settings",
+    "accepted": true,
+    "settings_id": "afae8cb3d46e418089fbd7194e3b225f",
+    "os_settings": {}
+  },
+  {
+    "platform": "android",
+    "name": "account-restored",
+    "phase": "/capture",
+    "accepted": true,
+    "bytes": 143462,
+    "sha256": "87a718461aebb73fef1a621f81c71009517de83667a23283ad6f164ff9559858"
+  },
+  {
+    "platform": "android",
+    "phase": "/stop",
+    "accepted": true
+  }
+]

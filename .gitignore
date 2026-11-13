@@ -97,6 +97,7 @@ debug_html/
 !.claude/skills/motor2-frontend-check/
 !.claude/skills/motor2-git-workflow/
 !.claude/skills/motor2-integration-test/
+!.claude/skills/testes-acompanham-codigo/
 .claude/plans/
 .claude/projects/
 SECURITY_ISSUES.md
@@ -192,3 +193,23 @@ documentacao/pitch_vendas_investidor.*
 
 # Configuração local de agents (uso individual, não versionado).
 .agents/
+
+# Scoped private configuration for the isolated CGU development dataset.
+/.env.study-development
+
+/.env.study-learner
+/nofluxo_estudos/.env
+/nofluxo_estudos/.env.test
+/nofluxo_estudos/build/
+/nofluxo_estudos/.dart_tool/
+
+/nofluxo_estudos/.env.integration.json
+
+/frontend/static/studies/tex-svg-full.js
+/frontend/static/studies/LICENSE
+
+# Private short-lived key for explicitly authorized local taxonomy activation.
+/.env.study-activation
+# Any other private study environment at the root (e.g. past-stage QA configs).
+/.env.study-*
+frontend/package-lock.json

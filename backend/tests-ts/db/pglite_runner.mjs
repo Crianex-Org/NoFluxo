@@ -2,7 +2,7 @@
 // o VM do Jest só aceita com --experimental-vm-modules. Rodando em Node puro, fora do
 // Jest, não precisa de flag nenhuma na suíte.
 //
-// Entrada (stdin, JSON): { migrations: string[], jobs: [{ setup?, query, params? }] }
+// Entrada (stdin, JSON): { migrations: string[], preludio?: string, jobs: [{ setup?, query, params? }] }
 // Saída (stdout, JSON):  [{ rows } | { error, code }] na ordem dos jobs.
 //
 // Sobe o banco uma vez (baseline + migrations) e roda cada job numa transação desfeita
@@ -53,6 +53,9 @@ const db = new PGlite({ extensions: { vector, pg_trgm } });
 await db.exec(PRELUDIO);
 await db.exec(baseline());
 await db.exec(GRANTS_SUPABASE);
+// SQL opcional do teste (entrada.preludio): roda depois do baseline e dos grants e ANTES das migrations (ex.: stub de auth.users,
+// default privileges do Supabase, tabelas fora do baseline).
+if (entrada.preludio) await db.exec(entrada.preludio);
 for (const nome of entrada.migrations) await db.exec(ler(nome));
 
 const saida = [];

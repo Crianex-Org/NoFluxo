@@ -30,10 +30,10 @@ export type Resultado =
     | { rows: Record<string, any>[]; error?: undefined; code?: undefined }
     | { rows?: undefined; error: string; code: string | null };
 
-/** Sobe o banco uma vez e roda cada job numa transação desfeita no fim. */
-export function rodarNoBanco(migrations: string[], jobs: Job[]): Resultado[] {
+/** Sobe o banco uma vez e roda cada job numa transação desfeita no fim. `preludio`: SQL opcional antes das migrations. */
+export function rodarNoBanco(migrations: string[], jobs: Job[], preludio?: string): Resultado[] {
     const r = spawnSync(process.execPath, [join(__dirname, "pglite_runner.mjs")], {
-        input: JSON.stringify({ migrations, jobs }),
+        input: JSON.stringify({ migrations, jobs, preludio }),
         encoding: "utf8",
         maxBuffer: 64 * 1024 * 1024,
     });
@@ -46,12 +46,14 @@ export function rodarNoBanco(migrations: string[], jobs: Job[]): Resultado[] {
 /** Roda um mapa nome → job e devolve um leitor por nome. */
 export function rodarCenarios<K extends string>(
     migrations: string[],
-    cenarios: Record<K, Job>
+    cenarios: Record<K, Job>,
+    preludio?: string
 ): (nome: K) => Resultado {
     const nomes = Object.keys(cenarios) as K[];
     const resultados = rodarNoBanco(
         migrations,
-        nomes.map((n) => cenarios[n])
+        nomes.map((n) => cenarios[n]),
+        preludio
     );
     const porNome = new Map(nomes.map((n, i) => [n, resultados[i]]));
     return (nome: K) => porNome.get(nome)!;

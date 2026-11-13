@@ -29,10 +29,18 @@ jobs:
     name: Detectar mudanças
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    # O paths-filter lista os arquivos do PR pela API. Sem pull-requests: read
+    # o token restrito dos PRs do Dependabot falha com "Resource not accessible
+    # by integration" e todos os jobs seguintes ficam pulados (#354-#360).
+    permissions:
+      contents: read
+      pull-requests: read
     outputs:
       python: ${{ steps.filter.outputs.python }}
       backend: ${{ steps.filter.outputs.backend }}
       frontend: ${{ steps.filter.outputs.frontend }}
+      studies: ${{ steps.filter.outputs.studies }}
+      flutter: ${{ steps.filter.outputs.flutter }}
     steps:
       - uses: actions/checkout@v7
       - uses: dorny/paths-filter@v4
@@ -51,6 +59,26 @@ jobs:
               # tests-ts/ci-workflows.test.ts valida estes workflows
               - '.github/workflows/deploy.yml'
               - '.github/workflows/security-and-quality.yml'
+              - '.github/workflows/dependabot-auto-merge.yml'
+              - '.github/dependabot.yml'
+            studies:
+              - 'backend/**'
+              - 'supabase/migrations/*_study*.sql'
+              - 'supabase/prod-apply/**'
+              - 'supabase/fixtures/studies/**'
+              - 'supabase/study-content/**'
+              - 'supabase/local-study/**'
+              - 'scripts/studies/**'
+              - 'scripts/studies/ci/**'
+              - 'nofluxo_estudos/tool/**'
+              - '.github/workflows/pipelineCI.yml'
+            flutter:
+              - 'nofluxo_estudos/**'
+              - 'frontend/src/app.css'
+              - 'scripts/design/**'
+              - 'backend/src/services/studies/comment-filter*'
+              - 'scripts/studies/generate_comment_filter_dart.py'
+              - '.github/workflows/pipelineCI.yml'
             frontend:
               - 'frontend/**'
               - '.github/workflows/pipelineCI.yml'
@@ -110,9 +138,9 @@ jobs:
     if: github.event_name == 'push' || needs.changes.outputs.backend == 'true'
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-node@v6
+      - uses: actions/setup-node@v7
         with:
-          node-version: "20.x"
+          node-version: "22.x"
           cache: "npm"
           cache-dependency-path: backend/package-lock.json
       - name: Instalar dependências
@@ -142,7 +170,7 @@ jobs:
       PUBLIC_REDIRECT_URL: http://localhost:5173
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-node@v6
+      - uses: actions/setup-node@v7
         with:
           node-version: "20.x"
           cache: "npm"
@@ -153,3 +181,97 @@ jobs:
       - name: Vitest
         working-directory: frontend
         run: npx vitest run --passWithNoTests
+
+  # Real PostgreSQL/Auth, isolated ports and fixture-only validation (no paid API).
+  testes-studies:
+    name: Estudos PostgreSQL e Auth local
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    needs: changes
+    if: github.event_name == 'push' || needs.changes.outputs.studies == 'true'
+    env:
+      STUDY_INTEGRATION: '1'
+      SUPABASE_TELEMETRY_DISABLED: 'true'
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22.x'
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - uses: supabase/setup-cli@v3
+        with:
+          version: 2.116.0
+      - run: npm ci
+        working-directory: backend
+      - name: Bootstrap guard unit tests
+        run: |
+          python -m unittest discover -s scripts/studies -p 'test_*bootstrap.py'
+          node --test scripts/studies/test_cgu_preview_taxonomy.cjs
+      # O bundle psql gerado é a única forma suportada de aplicar a cadeia em banco com outros schemas (prod).
+      - name: Bundle de aplicação da cadeia (testes e drift)
+        run: |
+          python -m unittest discover -s scripts/studies -p 'test_build_prod_apply.py'
+          python scripts/studies/build_prod_apply.py --check
+      - name: Comment filter Dart parity
+        run: python scripts/studies/generate_comment_filter_dart.py --check
+      - name: Stack local, study migrations and synthetic fixtures
+        run: |
+          python scripts/studies/local_database.py
+          python scripts/studies/test_migration_chain.py
+          python scripts/studies/load_fixtures.py
+          python scripts/studies/setup_editorial.py
+          python scripts/studies/setup_learner.py
+      # Bancos scratch study_scratch_ci_* (criados e removidos pelo script): fixture prod-like com vector em public,
+      # bundle + reaplicação sem efeito + verify_chain, recusas, test_content_import.sql e bundles sintéticos
+      # (plain/lineage) gerados por ci/build_synthetic_bundle.ts em dry_run, apply e reimportação.
+      - name: Bundle de aplicação e importador em bancos scratch
+        run: bash scripts/studies/ci/scratch_checks.sh
+      - name: All study suites with real PostgreSQL and Auth
+        run: npm run test:studies
+        working-directory: backend
+      - name: TypeScript checking
+        run: npx tsc --noEmit
+        working-directory: backend
+
+  # No account credentials, API calls or native-device claim in this job.
+  testes-flutter:
+    name: Flutter analyse e testes
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    needs: changes
+    if: github.event_name == 'push' || needs.changes.outputs.flutter == 'true'
+    defaults:
+      run:
+        working-directory: nofluxo_estudos
+    steps:
+      - uses: actions/checkout@v7
+      # Generated Unicode moderation tables use Python 3.12 / Unicode 15.0,
+      # matching the PostgreSQL/Auth parity job and the checked-in artifact.
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.41.4'
+          channel: stable
+          cache: true
+      # O gerador do filtro de comentários grava a versão Unicode do Python que
+      # roda; sem fixar, o python3 do ubuntu-26.04 (Unicode 16) reprova o --check.
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Website and Flutter token parity
+        working-directory: .
+        run: python3 scripts/design/generate_flutter_tokens.py --check && python3 -m unittest discover -s scripts/design
+      - name: Comment filter Dart parity
+        working-directory: .
+        run: python3 scripts/studies/generate_comment_filter_dart.py --check
+      - name: Public configuration fixture
+        run: cp .env.example .env
+      - run: flutter pub get --enforce-lockfile
+      - run: flutter analyze
+      - run: flutter test

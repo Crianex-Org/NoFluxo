@@ -5,14 +5,38 @@
 	import { authService } from '$lib/services/auth.service';
 	import { hasFluxogramaData } from '$lib/types/guards';
 	import { resolvePostLoginRedirect } from '$lib/utils/post-login-redirect';
+	import { concluirReautenticacaoGoogle } from '$lib/services/reauth-callback';
+	import { authStore } from '$lib/stores/auth';
 
 	let status = $state('Processando autenticação...');
 	let error = $state('');
+	let reauth = $state(false);
 
 	onMount(async () => {
 		const code = $page.url.searchParams.get('code');
 		const explicitNext = $page.url.searchParams.get('next') ?? '';
 		const errorParam = $page.url.searchParams.get('error');
+		reauth = $page.url.searchParams.get('reauth') === '1';
+
+		// Reautenticação da exclusão de conta: só troca o código por sessão e confere a conta.
+		// Não passa por handleOAuthCallback (não cria linha em public.users).
+		if (reauth) {
+			if (errorParam || !code) {
+				error = 'Não foi possível confirmar a sua identidade com o Google.';
+				return;
+			}
+			const r = await concluirReautenticacaoGoogle(code);
+			if (r.tipo === 'ok') {
+				status = 'Identidade confirmada!';
+				goto(resolvePostLoginRedirect(explicitNext, false), { replaceState: true });
+			} else if (r.tipo === 'divergencia') {
+				authStore.clear();
+				goto('/excluir-conta?aviso=outra_conta_google', { replaceState: true });
+			} else {
+				error = r.mensagem;
+			}
+			return;
+		}
 
 		if (errorParam) {
 			goto(`/login?error=${errorParam}`);
@@ -68,7 +92,11 @@
 		<div class="error">
 			<h2>Erro na autenticação</h2>
 			<p>{error}</p>
-			<a href="/login" class="auth-link">Voltar para login</a>
+			{#if reauth}
+				<a href="/excluir-conta" class="auth-link">Voltar para a exclusão de conta</a>
+			{:else}
+				<a href="/login" class="auth-link">Voltar para login</a>
+			{/if}
 		</div>
 	{:else}
 		<div class="loading">

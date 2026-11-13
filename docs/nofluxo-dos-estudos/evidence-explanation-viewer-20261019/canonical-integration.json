@@ -1,0 +1,33 @@
+{
+  "status": "passed",
+  "source_commit": "7acfca6abbe258b25537efc387f0cadf14013b9f",
+  "canonical_pending_work_preserved": true,
+  "canonical_focused_tests_passed": 72,
+  "canonical_analyzer": "No issues found",
+  "logs_sha256": {
+    "explanation-canonical-tests.log": "6a086e4d6bbeb8c404088bbd5902446d565c4a033b1cb7d24e70f50eca4a9a7b",
+    "explanation-canonical-analyze.log": "08a4b6340b3b4bf488ae0b57c101c747292f7ef830a88178337ceb94a5341e8a"
+  },
+  "merged_feature_files_sha256": {
+    "nofluxo_estudos/lib/data/controller.dart": "edbbb72d279d8f039d27ba08d1bbbf35bc313c1f9e5e2c6fe1fcd5f471402c35",
+    "nofluxo_estudos/lib/ui/screens.dart": "674e2018e80d4cf68b8524a366ba684e936b9c4ae0beaa6cac6e8fb2c42668f3",
+    "nofluxo_estudos/test/review_test.dart": "61db739d2ff5413a84510831f0763c14d3476f5a9fb9e8b9e2d913de9bf1c076"
+  },
+  "scope": "Merged feature compatibility checks with unrelated working changes retained; not a test of all pending work.",
+  "shared_checkout_kb_before_document_merge": {
+    "status": "failed_on_unrelated_existing_inventory_drift",
+    "errors": 12,
+    "source_files": [
+      "backend/.env.example",
+      "docs/nofluxo-dos-estudos/PRODUCAO-CONTEUDO.md",
+      "plans/2026-10-18_estudos-comentarios-bloqueio-filtro.md",
+      "plans/2026-10-18_exclusao-de-conta-autoatendimento.md"
+    ],
+    "affected_ledgers": [
+      "docs/kb/_provenance/document-inventory.csv",
+      "docs/kb/_provenance/plan-disposition.csv"
+    ],
+    "log_sha256": "511e7353e8919f3d0928a79d00f54814e7ac4d016360e715b8d17b381495afce",
+    "unrelated_rows_refreshed": false
+  }
+}

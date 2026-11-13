@@ -1,0 +1,476 @@
+{
+  "date": "2026-10-14",
+  "environment": "enrolled_local_only",
+  "branch": "feat/nofluxo-dos-estudos",
+  "publication": {
+    "performed": true,
+    "scope": "enrolled_local_only",
+    "owner_authorization": "yes i authorize",
+    "batches": 25,
+    "questions": 3900,
+    "theories": 196,
+    "adoptions": 4096,
+    "release_id": "a2e7cbbf-f9c0-5907-b055-28a09b24093a",
+    "review": "fresh_hash_bound_independent_sol_local_review",
+    "database_audit": "../../supabase/study-content/cgu-activation-20261014/database-audit.json",
+    "full_exam_api_smoke": "../../supabase/study-content/cgu-activation-20261014/full-exam-api-smoke.json",
+    "temporary_taxonomy_key_revoked": true,
+    "new_voyage_vectors": "pending"
+  },
+  "claude_api": "pending_by_owner",
+  "backend": {
+    "tests": 195,
+    "suites": 19,
+    "all_pass": true,
+    "integration_enabled": true,
+    "log": "evidence-cinco-etapas/stage5-full-backend-r6.txt"
+  },
+  "flutter": {
+    "tests": 68,
+    "all_pass": true,
+    "analyzer_issues": 0,
+    "log": "evidence-cinco-etapas/stage5-flutter-accepted.txt",
+    "review_cases": 11,
+    "terminal_R_and_finished_cache_regressions": "passed",
+    "final_MCQ_labels_and_correct_option_text": "actual_widget_regression_pass; native recordings precede this text-only polish"
+  },
+  "native": {
+    "ios_revisable_offline_journey": {
+      "pass": true,
+      "seconds": 23,
+      "preset": "explicit20itemdevelopmentfixture",
+      "full170paper": "bank_coverage_gate_not_activated",
+      "result_score_visible": true,
+      "finished_server_score_cached": true
+    },
+    "android_revisable_offline_journey": {
+      "pass": true,
+      "seconds": 37,
+      "result_score_visible": true,
+      "finished_server_score_cached": true,
+      "emulator_recovery": "scoped cold restart preserving AVD data"
+    },
+    "math_currency": {
+      "ios": {
+        "pass": true,
+        "seconds": 4
+      },
+      "android": {
+        "pass": true,
+        "seconds": 8
+      },
+      "svg_count": 3,
+      "mhchem": true,
+      "currency_preserved": true
+    },
+    "independent_motion": {
+      "accepted": "sampled_NoFluxo_only_continuity",
+      "ios_seconds": 19.2,
+      "android_seconds": 30.435,
+      "recording_stops_at_final_checkpoint_and_failure_finally": true,
+      "fps_performance_verified": false,
+      "previous_overlong_recording": "rejected_and_removed"
+    },
+    "normal_builds": {
+      "android_build_install": "pass",
+      "ios_build_install": "pass",
+      "normal_main_builds": true,
+      "qa_defines_omitted": true,
+      "private_credential_byte_matches": 0,
+      "scanned_artifact_files": 32,
+      "scope": "known private key/QA values in Flutter artifacts; no user app-data scan"
+    }
+  },
+  "schema": {
+    "local_only": true,
+    "migrations": 18,
+    "files": [
+      "202610120001_study_content_foundation.sql",
+      "202610120002_study_adoption_scope.sql",
+      "202610120003_study_editorial_workflow.sql",
+      "202610120004_study_validation_reconciliation.sql",
+      "202610120005_study_development_review.sql",
+      "202610120006_study_shared_adoptions.sql",
+      "202610120007_study_learner.sql",
+      "202610120008_study_telemetry.sql",
+      "202610120009_study_learner_session_scope.sql",
+      "202610120010_study_historical_adoption_guard.sql",
+      "202610120011_study_attempt_session_index.sql",
+      "202610120012_study_history_telemetry.sql",
+      "202610120013_study_admin.sql",
+      "202610120014_study_search.sql",
+      "202610120015_study_community_exams.sql",
+      "202610120016_study_exam_learning.sql",
+      "202610120017_study_full_cgu_exam.sql",
+      "202610120018_study_exam_answer_revisions.sql"
+    ],
+    "private_schema_rolled_back": true,
+    "browser_privileges_denied": true,
+    "exam_rules_and_evidence_columns_present": true,
+    "scope": "fresh DDL rehearsal only; not CLI bootstrap or content activation"
+  },
+  "golden": {
+    "sha256": "e6f6e05ac75955e5147868bc75ad9dc14b73b9d8c2b221f246e026d6662084f6",
+    "expected_unchanged": true,
+    "scope": "original subject snapshot only"
+  },
+  "published": {
+    "head": "a2e7cbbf-f9c0-5907-b055-28a09b24093a",
+    "adoptions": 4096,
+    "questions": 3900,
+    "theories": 196,
+    "format_counts": {
+      "CE": 2783,
+      "ABCD": 759,
+      "ABCDE": 358
+    }
+  },
+  "content": {
+    "basic_topics": 34,
+    "complementary_topics": 60,
+    "questions": 1880,
+    "theories": 94,
+    "families": 896,
+    "independent_candidate_batches": 24,
+    "staged_preview_sol_validation_pass": true,
+    "published": true,
+    "receipt_kind": "offline-agent-artifact/local_review; not Claude API semantic validation",
+    "publication_evidence": "../../supabase/study-content/cgu-activation-20261014/database-audit.json"
+  },
+  "search": {
+    "profile": "voyage-4-512-v1",
+    "current_subject_documents": 2160,
+    "current_subject_vectors_ready": 2160,
+    "initial_tokens": 215784,
+    "initial_list_cost_microusd": 12992,
+    "monthly_runtime_cap_microusd": 500000,
+    "invoice_reconciled": false,
+    "new_staged_bank_embedded": false,
+    "counts_scope": "historical pre-expansion index; new release needs incremental reconciliation/embedding",
+    "new_activated_bank_embedded": false
+  },
+  "limits": [
+    "No hosted writes/push/merge/deploy",
+    "Appllama connector unavailable",
+    "Store downloads integration pending; ranking RPG phase2",
+    "FullCGU activated with explicit owner approval; Claude and new Voyage vectors pending",
+    "Frontend check:boundaries script absent in this feature checkout; no bypass",
+    "Svelte baseline4errors/4warnings in academic files",
+    "Admin perquestion accuracy uses ordinary practice; exam session counts separate",
+    "Exam final choices feed mastery but not FSRS scheduling",
+    "Largecorpus ANN and production capacity unmeasured"
+  ],
+  "review_resolutions": {
+    "exam_snapshot_before_user_lock": "fixed READ COMMITTED; forced concurrency regression passes",
+    "duplicate_taxonomy_extension_id": "explicit duplicate-ID rejection; regression passes",
+    "legacy_taxonomy_review_without_packet": "legacy route rejects extension; v2 pins required; regression passes",
+    "rejected_cached_optimistic_answer": "cache only server choices; regression passes",
+    "feedback_without_ack": "UI saves only acknowledged feedback; positive and negative regression pass",
+    "currency_eats_terminal_R_TeX": "BRL detection restricted to monetary amounts; pure and native/web regressions pass",
+    "result_scroll_hides_score": "result state changes StudyPage key; widget + both native still/motion acceptance",
+    "MCQ_result_letter_cannot_map_to_option": "options labeled with IDs and correct text included in results; independent widget regression",
+    "recording_outlives_journey": "final checkpoint and strict stop endpoint with failure-finally,27regressions; rejected artifact removed",
+    "exam_feedback_precondition_503": "fixed explicit409 for cleared/nonmistake and unfinished exam feedback; three real HTTP regressions"
+  },
+  "migration_sha256": {
+    "202610120001_study_content_foundation.sql": "efc4fc8818be30a5708b861a877dd8a11ddc292bf820a1069e129d9f0b673ed6",
+    "202610120002_study_adoption_scope.sql": "e5e9528900356608eef1257198564e9fef5adafbc753c1fcbe926de0906ec257",
+    "202610120003_study_editorial_workflow.sql": "11832f9340fe991be216d4050a7feb684edac9180f10c5b2f434a3e364f82b9f",
+    "202610120004_study_validation_reconciliation.sql": "437783f2a960e0a7fbdec0c68da20e0dba2cf203b130b7a1f1b9384f3c768c1c",
+    "202610120005_study_development_review.sql": "9b21ab1580f5238c4d52cd95d14bf0c21306073eae296066f364a132d532b98f",
+    "202610120006_study_shared_adoptions.sql": "905cb0ee370e1566143f74381fcfbed222d3c218136b4c8fbed3c3781e12554e",
+    "202610120007_study_learner.sql": "ec3c40adbd9242817d559e56affd5515a3db2670bf6c6e8a137f94441424dd15",
+    "202610120008_study_telemetry.sql": "4c2ec89fc444da13c3309cc6e04f517e5b25057e0b0d7b155998248833900dfc",
+    "202610120009_study_learner_session_scope.sql": "5b006009269b8108ce3e57618116a36520e6cccd0e4200b29a33749002a51f23",
+    "202610120010_study_historical_adoption_guard.sql": "7077fad65eae76554ce8aa1c9bc8013b477ec1afbb9cadabcc01b52999b6f50c",
+    "202610120011_study_attempt_session_index.sql": "97c22231ee5b32453c8b4fdff91a6ce48336bd296231ef66b6ccd511941c5664",
+    "202610120012_study_history_telemetry.sql": "3072b8a1b3eda31d60f57f586c6c141199d8526da82655214648f3ec5f37e2c4",
+    "202610120013_study_admin.sql": "230367ed1b0a9abbbd8df09691cf6f14134dfae5b47b98a82b32daad3ff12b45",
+    "202610120014_study_search.sql": "3752607475b2c37c1713bb6b773bbfdbd634fc9316a8c81f3305f5da082ddb98",
+    "202610120015_study_community_exams.sql": "aeda265a597c4afdb55997fba242e62d4de25b92bc64d72833f7df05cf2130c2",
+    "202610120016_study_exam_learning.sql": "af0a58cf2f1ddc9f204e95941d020750c0348649a7e293e8d232fb526ad206ff",
+    "202610120017_study_full_cgu_exam.sql": "e8723bb134af4cadc9ec2f5e146d7714d88371366e861799528b69fbaae15036",
+    "202610120018_study_exam_answer_revisions.sql": "913bb7399f95e4aa83b0611691c84444bd0189c24ac6d7348d5293059778a845"
+  },
+  "web": {
+    "real_local_superadmin_auth": true,
+    "guided_ce_abcd_authoring": true,
+    "matching_topic_source": true,
+    "family_labels": true,
+    "stage": true,
+    "rollback_preview": true,
+    "publication": false,
+    "page_errors": [],
+    "actual_Svelte_iframe_math_chemistry_currency_escaping": true,
+    "author_controls_disabled_during_pending_requests": true,
+    "unit_tests": 5,
+    "svelte_baseline_errors": 4,
+    "svelte_baseline_warnings": 4,
+    "new_study_source_errors": 0
+  },
+  "capture_harness": {
+    "independent_tests": 27,
+    "all_pass": true,
+    "black_flake8": "pass",
+    "scope": "mocked owned process/HTTP cleanup; no device commands in tests"
+  },
+  "design": {
+    "semantic_roles": 20,
+    "themes": 2,
+    "generator_checks": 3,
+    "all_pass": true
+  },
+  "taxonomy_authority": {
+    "taxonomy": {
+      "id": "8e0af501-4a99-592b-930c-fb282082409d",
+      "revision_no": 1,
+      "nodes": 17
+    },
+    "development_key_capabilities": [
+      "read",
+      "stage",
+      "validate",
+      "publish",
+      "load_development"
+    ],
+    "shared_write_not_granted": true
+  },
+  "artifacts": {
+    "evidence-cinco-etapas/admin-authoring.png": {
+      "bytes": 485731,
+      "sha256": "fbbb62a3080d8beb79431d6cfea2a2b74ab2e47220654b1bf40d83b3245692da"
+    },
+    "evidence-cinco-etapas/admin-browser-result.json": {
+      "bytes": 292,
+      "sha256": "eba5881d31a6fc59be9f28720ef14c174edebee49158875b285667dfc672f402"
+    },
+    "evidence-cinco-etapas/admin-math-proof.json": {
+      "bytes": 173,
+      "sha256": "cf14d2a307d3d2b3eb3b09278caeef1d873dd0ddbf0e216f40a4ac41fce0c38e"
+    },
+    "evidence-cinco-etapas/admin-math.png": {
+      "bytes": 14865,
+      "sha256": "58a4beabacd75954eb4edb40e6b28238dbc7ffce7b83e6415c55278f8d40a85e"
+    },
+    "evidence-cinco-etapas/boundaries-current.txt": {
+      "bytes": 236,
+      "sha256": "d4b2473427e32b9a621d3220338b886c8da74ba57348837661f0e0301c18db03",
+      "raw_copied_log_sha256": "d4b2473427e32b9a621d3220338b886c8da74ba57348837661f0e0301c18db03"
+    },
+    "evidence-cinco-etapas/capture-tests-accepted.txt": {
+      "bytes": 126,
+      "sha256": "83962f1726efd001f935977f178c88aa567162d10276a1f35c72a77a3de3eae2",
+      "raw_copied_log_sha256": "83962f1726efd001f935977f178c88aa567162d10276a1f35c72a77a3de3eae2"
+    },
+    "evidence-cinco-etapas/design-accepted.txt": {
+      "bytes": 164,
+      "sha256": "b9deccece61d5e5101ea848ca0f71cc9134d5480f040aa85c4c1374a5969e2dd",
+      "raw_copied_log_sha256": "b9deccece61d5e5101ea848ca0f71cc9134d5480f040aa85c4c1374a5969e2dd"
+    },
+    "evidence-cinco-etapas/final-authoring-tests.txt": {
+      "bytes": 351,
+      "sha256": "bad3b7f7436b153bbdad26e33b2fad47986e6643c2d2ceef85819433e06f14f7",
+      "raw_copied_log_sha256": "f6a674c02f5145979dab88f78e074d1629250cfce2eba46a6fbf5b1ce541be67"
+    },
+    "evidence-cinco-etapas/final-typecheck.txt": {
+      "bytes": 43,
+      "sha256": "298ca2b5a185ef201b19029b11399a74b495e4d67133ee095cb5080fbde18d26",
+      "raw_copied_log_sha256": "2e38ac47da299ce5d2b3fc81d215b79d1bfc3ebbf19f67764eae19d843cc1006"
+    },
+    "evidence-cinco-etapas/fresh-ddl18.json": {
+      "bytes": 1107,
+      "sha256": "3621685efac886ff94a82cff0e6d5f4b8e6e725c9666693c5a3bd89fbbca1676"
+    },
+    "evidence-cinco-etapas/frontend-final-check.txt": {
+      "bytes": 7500,
+      "sha256": "a8a4a119e94101eeea55fd72076ab30ec30a4ebf0c6a04503bedf035e88e72cf",
+      "raw_copied_log_sha256": "110441794ef0dfd1123d9208f15ede8c20e32b74f7869bc78b4c745bad2ae3ea"
+    },
+    "evidence-cinco-etapas/frontend-final-unit.txt": {
+      "bytes": 351,
+      "sha256": "b8842fe5e199b973cc856971f7116235803de3a92b9721eb75c81863d97d3161",
+      "raw_copied_log_sha256": "f45f3c98b9431ba11ad416111ba7f9cc78c01ef65aced5ba45b85e2f9df5da09"
+    },
+    "evidence-cinco-etapas/golden-final-proof.json": {
+      "bytes": 157,
+      "sha256": "d19c72fa97893d4a05f65be1c96990db19b7c77d33204485d1496120599c204f"
+    },
+    "evidence-cinco-etapas/math-android-final2.txt": {
+      "bytes": 2629,
+      "sha256": "e8988c6d1f055d5bdaf1f79ffa0837b304e7af713c6ddc11b1f22f65466c3dd9",
+      "raw_copied_log_sha256": "e8988c6d1f055d5bdaf1f79ffa0837b304e7af713c6ddc11b1f22f65466c3dd9"
+    },
+    "evidence-cinco-etapas/math-ios-final.txt": {
+      "bytes": 2493,
+      "sha256": "9cd014c213d1dd0c273d8fc5cd06c7e4f8d206a0bec383c6a9e893e45f64cd70",
+      "raw_copied_log_sha256": "6fba42d6701f627bcb2fbf070fd25aa726d0a9718b85643e44953c0b365adaa8"
+    },
+    "evidence-cinco-etapas/native/android/comments.png": {
+      "bytes": 189072,
+      "sha256": "5c2e1c835ba51feaf5ad44ce2fdc8d26fc785904527488e74f70ec593523da80"
+    },
+    "evidence-cinco-etapas/native/android/devices.png": {
+      "bytes": 344794,
+      "sha256": "4dd39b3d427d11e9fb1861b2e6eb1179a5246fd9e34cb625ec8fa66bed5def1d"
+    },
+    "evidence-cinco-etapas/native/android/exam-result.png": {
+      "bytes": 383550,
+      "sha256": "2a04a56f09ac46283c9f515e1d994ad18ec2df44cec4e55d5c547174d09f89d3"
+    },
+    "evidence-cinco-etapas/native/android/exam.png": {
+      "bytes": 286464,
+      "sha256": "feb11ce7adc025396096b5cc6b4e393245b858dfbe425ae83fee5ac42abfd14d"
+    },
+    "evidence-cinco-etapas/native/android/flow.mp4": {
+      "bytes": 4751329,
+      "sha256": "d5633c0a6acf530b1e9d3d189d39aefb5c41cbf3e8df8575cdfd0451eb56e36e"
+    },
+    "evidence-cinco-etapas/native/android/math-offline.png": {
+      "bytes": 47939,
+      "sha256": "50d3cde401636d89201217dc974de4b600268337e5ae47031dbaa8592827b8d5"
+    },
+    "evidence-cinco-etapas/native/ios/comments.png": {
+      "bytes": 225946,
+      "sha256": "4436c14e3e9f6c45833668f76bc69703fe41bda8e3931a59cb650fb59a416dc6"
+    },
+    "evidence-cinco-etapas/native/ios/devices.png": {
+      "bytes": 360762,
+      "sha256": "1df6e3fbc02fd8128c263e9528598f65c0e01d3c19ad7195886f0e62f9f6eebd"
+    },
+    "evidence-cinco-etapas/native/ios/exam-result.png": {
+      "bytes": 407669,
+      "sha256": "eb7eb686ed497fa5e2ba5706d11fdd8cf79d3ac9856d58b2f0849a380f362c4f"
+    },
+    "evidence-cinco-etapas/native/ios/exam.png": {
+      "bytes": 276481,
+      "sha256": "3a708721e18790f62dee7c819d044e207cda7072b634ec772a5ae4a3b6edd521"
+    },
+    "evidence-cinco-etapas/native/ios/flow.mp4": {
+      "bytes": 8863340,
+      "sha256": "1cd6865c563255eb4450655eefd7981a5cb8446e09222c2c16feb60d7b887135"
+    },
+    "evidence-cinco-etapas/normal-build-proof.json": {
+      "bytes": 220,
+      "sha256": "0a4438b63b4b38b00966cc10cb7fde5995145e69dca9a01f44779ccf9857f40c"
+    },
+    "evidence-cinco-etapas/published-final-state.json": {
+      "bytes": 73,
+      "sha256": "dd7eaa7c8576ab5f9204a700b1ee2e001d39e1186e9202ba63c1158176c6df5e"
+    },
+    "evidence-cinco-etapas/python-quality-accepted.txt": {
+      "bytes": 56,
+      "sha256": "45a468fa6205768496f23f1716ebb7575e9b723449d2099b88bf2afef60b721f",
+      "raw_copied_log_sha256": "45a468fa6205768496f23f1716ebb7575e9b723449d2099b88bf2afef60b721f"
+    },
+    "evidence-cinco-etapas/review-exam-revisions.json": {
+      "bytes": 3873,
+      "sha256": "f4fcc47a583febf81c1a9078f713e83f9d82ed9845247433e0efee69a66a04b9"
+    },
+    "evidence-cinco-etapas/review-flutter-community.json": {
+      "bytes": 20570,
+      "sha256": "206eaef16df1bd3ca9f839861aa3552d972ba0672fbb9d3d95bd063b2e75725a"
+    },
+    "evidence-cinco-etapas/review-taxonomy-candidate.json": {
+      "bytes": 6077,
+      "sha256": "6b6956f9c02f1fcc78387d2df2c568e559bcd08275ad25bf36f12fd897d217ad"
+    },
+    "evidence-cinco-etapas/stage3-mcp-search.json": {
+      "bytes": 5292,
+      "sha256": "3c00690c3400f48fb51f21914f4b8b4e3d540b6732563f405d2771200340214e"
+    },
+    "evidence-cinco-etapas/stage5-analyze-accepted-final.txt": {
+      "bytes": 2077,
+      "sha256": "97f3cb5a9ab5f8256ca855e4413129e94002c068cc0e3b934d264dc90148c2f1",
+      "raw_copied_log_sha256": "52ba89f583c55822e1a1d6a7980dfe637815f19f1661eb4df67d2e8b7c28a004"
+    },
+    "evidence-cinco-etapas/stage5-analyze-r8.txt": {
+      "bytes": 2077,
+      "sha256": "e8a43db3aefb16df320c6f2d8fde56b434937414c63e6ee1a3688c481d99e89e",
+      "raw_copied_log_sha256": "53ba38bdf86c4dab9b62fa6835570164613dede5520a6165c0e9ab9a1606efce"
+    },
+    "evidence-cinco-etapas/stage5-android-final2.txt": {
+      "bytes": 2727,
+      "sha256": "3fa57a0e0a447768008c4ea46f3d079c649bcbd9541047c3f198f2f910fef2a8",
+      "raw_copied_log_sha256": "80f74fe913254c2a9c13700b9a2982eda89e1fc0611e46e1f57a4c832c4372d5"
+    },
+    "evidence-cinco-etapas/stage5-flutter-accepted.txt": {
+      "bytes": 16565,
+      "sha256": "f1431c9e73fe9c4e1b1c65ddebebbd779a41b0906ef61bdddbb9fd10a38a9d1a",
+      "raw_copied_log_sha256": "f1431c9e73fe9c4e1b1c65ddebebbd779a41b0906ef61bdddbb9fd10a38a9d1a"
+    },
+    "evidence-cinco-etapas/stage5-flutter-r8.txt": {
+      "bytes": 15576,
+      "sha256": "e87b2f35b29d6a7da78398922645c506939f15fbed7ae3382e63b3e0e3f3b1f8",
+      "raw_copied_log_sha256": "e87b2f35b29d6a7da78398922645c506939f15fbed7ae3382e63b3e0e3f3b1f8"
+    },
+    "evidence-cinco-etapas/stage5-full-backend-r6.txt": {
+      "bytes": 258,
+      "sha256": "664dc2232b2b9f2b79dbe6f8f3ecd6be23becaa13917c25f6c77624d2e234cbd",
+      "raw_copied_log_sha256": "664dc2232b2b9f2b79dbe6f8f3ecd6be23becaa13917c25f6c77624d2e234cbd"
+    },
+    "evidence-cinco-etapas/stage5-ios-final.txt": {
+      "bytes": 2560,
+      "sha256": "6cb69ddd65757cf8a511b0491846fad36bd76e97b7f88c0e64acc644728ac13a",
+      "raw_copied_log_sha256": "4eda5bae25077258942c8fafad0b314756ce1816f159b79796d46461128d5c9e"
+    },
+    "evidence-cinco-etapas/stage5-ios-final2.txt": {
+      "bytes": 2616,
+      "sha256": "ec78bc22bc840c5c14b508e349aff3f6df4789a1ee53fa510ced7cb41cac47f6",
+      "raw_copied_log_sha256": "3e887778e0b560f1b71abc51850aa0ac9d657256bb5b2cc1eb8d984836b6f7c1"
+    },
+    "evidence-cinco-etapas/taxonomy-authority-proof.json": {
+      "bytes": 267,
+      "sha256": "01dcc00dab29ead3fda716829b7985ae34c46af97b7244eee2b51999ea9bf0ee"
+    }
+  },
+  "independent_review": {
+    "backend_exam": "8integration_regressions_pass; root_resolutions_recorded_separately_from_initial_review",
+    "taxonomy": "18offline_and10localDB_regressions_pass",
+    "flutter": "pass_with_documented_limits; blocking0;11independent_Dart_cases_and27Python_cleanup_cases",
+    "report": "evidence-cinco-etapas/review-flutter-community.json"
+  },
+  "evidence_normalization": "Text logs have trailing whitespace and empty EOF normalized; verdicts and source/code excerpts unchanged. Raw copied-log hashes retained perartifact.",
+  "knowledge_base": {
+    "checker_tests": 26,
+    "passed": true,
+    "strict_source_snapshot": "current_after_owner_consumer_review",
+    "dossiers": 7
+  },
+  "historical_publication_gate": {
+    "performed": false,
+    "reason": "explicit staging/preview authorization; automatic approval review rejected local content activation",
+    "pending": "approval, sequential rebase and fresh independent packet reviews/receipts; scoped shared taxonomy authority"
+  },
+  "historical_published_before_activation": {
+    "head": "2fba176e-19e2-5b3e-ab60-e213b88f2a60",
+    "adoptions": 2058
+  },
+  "native_full170": {
+    "ios_pass": true,
+    "android_pass": true,
+    "fixture": false,
+    "ios_seconds": 25,
+    "android_seconds": 44,
+    "evidence": "evidence-ativacao-cgu/evidence.json",
+    "independent_review": "../../supabase/study-content/cgu-activation-20261014/native-review.json"
+  },
+  "activation_regressions": {
+    "backend_tests": 198,
+    "backend_suites": 20,
+    "flutter_tests": 68,
+    "analyzer_issues": 0,
+    "capture_tests": 30,
+    "source_helpers_typechecked": true
+  },
+  "current_followup": {
+    "record": "DESIGN-APPLLAMA-20261014.md",
+    "evidence": "evidence-design-20261014/evidence.json",
+    "head": "56bdce06-d265-4b2a-a81d-24a9ca666e97",
+    "vectors_ready": 4292,
+    "new_vectors": 2132,
+    "root_label": "CGU \u2014 Infraestrutura de TI",
+    "appllama": "authenticated research and native design pass completed",
+    "normal_builds": "restored and known-private-byte audit passed",
+    "claude": "pending_by_owner"
+  }
+}

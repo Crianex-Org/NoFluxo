@@ -22,6 +22,8 @@ import { MateriasController } from './controllers/materias_controller';
 import { AssistenteController } from './controllers/assistente_controller';
 import { PlanejamentoController } from './controllers/PlanejamentoController';
 import { ChatController } from './controllers/chat_controller';
+import { ContaController, criarServicoConta } from './controllers/conta_controller';
+import { iniciarReconciliacaoExclusao } from './services/conta_exclusao_job';
 import { createReadyHandler, supabaseProbe } from './utils/readiness';
 import { createShutdown } from './utils/shutdown';
 
@@ -61,6 +63,7 @@ const controllers: EndpointController[] = [
     AssistenteController,
     PlanejamentoController,
     ChatController,
+    ContaController,
 ];
 router.get('/', (_req: Request, res: Response) => {
     logger.info(`\b[GET][/]`);
@@ -165,7 +168,8 @@ app.use(cors(corsOptions));
 
 // OPTIONS preflight deve ser tratado antes das rotas — com as MESMAS opções do
 // middleware acima; `cors()` puro aqui liberaria qualquer origem no preflight.
-app.options('*', cors(corsOptions));
+// Express 5 (path-to-regexp 8) não aceita mais '*' puro: o curinga tem nome.
+app.options('/{*splat}', cors(corsOptions));
 
 // Rate limiting: trust proxy (IP real atrás do Traefik), limiter global e
 // limiter apertado nas rotas de IA paga. Ver src/config/rate_limit.ts.
@@ -182,12 +186,19 @@ const server = app.listen(port, () => {
     logger.info(`Server running on port ${port}`);
 });
 
+// Reconciliação das exclusões de conta (a cada 5 min, com lease; plano §4.5). Parada no shutdown.
+const reconciliacaoExclusao = iniciarReconciliacaoExclusao(criarServicoConta('ContaReconciliacao'), {
+    info: (m) => logger.info(m),
+    warn: (m) => logger.warn(m),
+    error: (m) => logger.error(m),
+});
+
 // SIGTERM (rollout do k8s) e CTRL+C: para de aceitar conexões e espera as
 // requisições em andamento terminarem antes de sair (ver utils/shutdown.ts).
 const shutdown = createShutdown(server, {
     exit: (code) => process.exit(code),
     log: (message) => logger.warn(message),
-    onStart: () => { shuttingDown = true; },
+    onStart: () => { shuttingDown = true; reconciliacaoExclusao.stop(); },
 });
 process.on('SIGINT', () => shutdown('SIGINT'));
 process.on('SIGTERM', () => shutdown('SIGTERM'));

@@ -627,9 +627,15 @@ def run_redeploy(
     payload = _deploy_payload(cfg, build_id=state.buildId, deploy_env=deploy_env)
 
     if dry_run:
+        # Same masking as the build dry-run: the env may carry tokens (database URL, bot token).
+        preview = _deploy_payload(
+            cfg,
+            build_id=state.buildId,
+            deploy_env=(deploy_env and {k: "<set>" for k in deploy_env}),
+        )
         print("DRY RUN")
         print("- Would redeploy using buildId from state file")
-        print(json.dumps(payload, indent=2, sort_keys=True))
+        print(json.dumps(preview, indent=2, sort_keys=True))
         return 0
 
     try:
@@ -694,7 +700,7 @@ def build_parser() -> argparse.ArgumentParser:
     # ── NOTE: Update choices below to match the keys in deploy_config.APPS ──
     parser.add_argument(
         "target",
-        choices=["backend", "frontend", "mcp-agent", "all"],
+        choices=["backend", "frontend", "mcp-agent", "studies-api", "all"],
         help="Which app to deploy (must match a key in deploy_config.APPS, or 'all')",
     )
 
@@ -803,7 +809,9 @@ def main(argv: list[str] | None = None) -> int:
     # ── NOTE: Update the list below to match your deploy_config.APPS keys ──
     targets: list[str]
     if args.target == "all":
-        targets = list(APPS.keys())  # deploy everything defined in deploy_config
+        targets = [
+            key for key in APPS if key != "studies-api"
+        ]  # studies deploys independently
     else:
         targets = [args.target]
 

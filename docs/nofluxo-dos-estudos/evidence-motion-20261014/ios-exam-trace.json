@@ -1,0 +1,103 @@
+[
+  {
+    "platform": "ios",
+    "name": "tree",
+    "phase": "/settings",
+    "accepted": true,
+    "settings_id": "d73577f3364e40f2a5be0a7e88a118df",
+    "os_settings": {}
+  },
+  {
+    "platform": "ios",
+    "name": "tree",
+    "phase": "/capture",
+    "accepted": true,
+    "bytes": 195939,
+    "sha256": "ecfeb30adb7c9ea8cece11291671ae3251d32f14743d92721069b0dc46b75b96"
+  },
+  {
+    "platform": "ios",
+    "name": "comments",
+    "phase": "/settings",
+    "accepted": true,
+    "settings_id": "69d03de0cee54a769aa8e488071a7175",
+    "os_settings": {}
+  },
+  {
+    "platform": "ios",
+    "name": "comments",
+    "phase": "/capture",
+    "accepted": true,
+    "bytes": 259510,
+    "sha256": "b495fb398735a026398bfa5186d30a78481896fcc40cdbbad9647f0b9cabb0f9"
+  },
+  {
+    "platform": "ios",
+    "name": "exam",
+    "phase": "/settings",
+    "accepted": true,
+    "settings_id": "978ef8ead20044ef956f184b21653c0e",
+    "os_settings": {}
+  },
+  {
+    "platform": "ios",
+    "name": "exam",
+    "phase": "/capture",
+    "accepted": true,
+    "bytes": 269945,
+    "sha256": "1659373e83ab52b0edc6da14487b1e6dd555f2b5be1a6d24b56d594eaeaf044d"
+  },
+  {
+    "platform": "ios",
+    "name": "exam-result",
+    "phase": "/settings",
+    "accepted": true,
+    "settings_id": "98d03400d1854da6a06b4a895ff1e984",
+    "os_settings": {}
+  },
+  {
+    "platform": "ios",
+    "name": "exam-result",
+    "phase": "/capture",
+    "accepted": true,
+    "bytes": 343181,
+    "sha256": "f12f308a8e47f1831d6a35286ea790c0b257f4671501c1efbf03b9fc92a97f9d"
+  },
+  {
+    "platform": "ios",
+    "name": "devices",
+    "phase": "/settings",
+    "accepted": true,
+    "settings_id": "1d26e358f54248a59fd17708a783149a",
+    "os_settings": {}
+  },
+  {
+    "platform": "ios",
+    "name": "devices",
+    "phase": "/capture",
+    "accepted": true,
+    "bytes": 174505,
+    "sha256": "5813490502e58f5131b85e6580f7ee85bf351df723d7bc47c9875cf37408dddb"
+  },
+  {
+    "platform": "ios",
+    "name": "account-restored",
+    "phase": "/settings",
+    "accepted": true,
+    "settings_id": "533a246b127146dfbaafdc1206ebc16f",
+    "os_settings": {}
+  },
+  {
+    "platform": "ios",
+    "name": "account-restored",
+    "phase": "/capture",
+    "accepted": true,
+    "bytes": 174505,
+    "sha256": "5813490502e58f5131b85e6580f7ee85bf351df723d7bc47c9875cf37408dddb"
+  },
+  {
+    "platform": "ios",
+    "phase": "/stop",
+    "accepted": true
+  }
+]

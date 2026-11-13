@@ -1,0 +1,219 @@
+[
+  {
+    "platform": "android",
+    "name": "login",
+    "phase": "/settings",
+    "accepted": true,
+    "settings_id": "dd6d49e218c64953a753b37860e3d693",
+    "os_settings": {}
+  },
+  {
+    "platform": "android",
+    "name": "login",
+    "phase": "/capture",
+    "accepted": true,
+    "bytes": 97671,
+    "sha256": "ba56c017cd89871202bc20433936f7e167ec1927d46a6936bb4e0279c9f72ea4"
+  },
+  {
+    "platform": "android",
+    "name": "motion-keyboard",
+    "phase": "/settings",
+    "accepted": true,
+    "settings_id": "acad1f9aedf142738262d09d7b3fe43c",
+    "os_settings": {}
+  },
+  {
+    "platform": "android",
+    "name": "motion-keyboard",
+    "phase": "/capture",
+    "accepted": true,
+    "bytes": 198290,
+    "sha256": "3de1030420c32d504ed9afde9a5c41e5b08260663d7f74aec1e7b8848c047c33"
+  },
+  {
+    "platform": "android",
+    "name": "subjects",
+    "phase": "/settings",
+    "accepted": true,
+    "settings_id": "0517134f5b5a4a6f90c472fa46709de0",
+    "os_settings": {}
+  },
+  {
+    "platform": "android",
+    "name": "subjects",
+    "phase": "/capture",
+    "accepted": true,
+    "bytes": 218261,
+    "sha256": "8d7e39553575bcb85e46c1b857db819b2dc8b4320f222554f60b9dd9c68c16c4"
+  },
+  {
+    "platform": "android",
+    "name": "tree",
+    "phase": "/settings",
+    "accepted": true,
+    "settings_id": "043c0fc0a30f4a29817ee1d844280d43",
+    "os_settings": {}
+  },
+  {
+    "platform": "android",
+    "name": "tree",
+    "phase": "/capture",
+    "accepted": true,
+    "bytes": 290743,
+    "sha256": "13fe0301c1d7b6e88e99f5769aac21f796fe1d4ba4cc5b1120af3b5780e70a3f"
+  },
+  {
+    "platform": "android",
+    "name": "navigation-back",
+    "phase": "/settings",
+    "accepted": true,
+    "settings_id": "915d44e142e94bd9b66e61f9b335cd1a",
+    "os_settings": {}
+  },
+  {
+    "platform": "android",
+    "name": "navigation-back",
+    "phase": "/capture",
+    "accepted": true,
+    "bytes": 217773,
+    "sha256": "e1c0a4ea66806cc907a13b12dd77133551e222febbaf0ccb71bb09a278429d77"
+  },
+  {
+    "platform": "android",
+    "name": "review",
+    "phase": "/settings",
+    "accepted": true,
+    "settings_id": "9be0376974584ccc86ec624de92e7a4e",
+    "os_settings": {}
+  },
+  {
+    "platform": "android",
+    "name": "review",
+    "phase": "/capture",
+    "accepted": true,
+    "bytes": 136003,
+    "sha256": "eb818608d412b6a6888c1b03ce9adb6d76b7b63f5212785d431148e562343b01"
+  },
+  {
+    "platform": "android",
+    "name": "account",
+    "phase": "/settings",
+    "accepted": true,
+    "settings_id": "3bf80795811747bcbb7cb0e499143274",
+    "os_settings": {}
+  },
+  {
+    "platform": "android",
+    "name": "account",
+    "phase": "/capture",
+    "accepted": true,
+    "bytes": 230222,
+    "sha256": "fd4c18a86db213f4d0c08aef7bd05c9a291b8e5b1fe8c23909bbe31589c25e85"
+  },
+  {
+    "platform": "android",
+    "name": "dark",
+    "phase": "/settings",
+    "accepted": true,
+    "settings_id": "06507663881d4d669aa78cc301fa4e0b",
+    "os_settings": {
+      "appearance": "night mode: yes",
+      "text_scale": 1.0
+    }
+  },
+  {
+    "platform": "android",
+    "name": "dark",
+    "phase": "/capture",
+    "accepted": true,
+    "bytes": 230038,
+    "sha256": "4da747fc886eaea9e9908ceadfb8cb6025ed6f6d63f009cd965b2ac73a177ad5",
+    "settings_id": "06507663881d4d669aa78cc301fa4e0b",
+    "rendered": {
+      "brightness": "dark",
+      "text_scale": 1.0
+    },
+    "os_settings": {
+      "appearance": "night mode: yes",
+      "text_scale": 1.0
+    }
+  },
+  {
+    "platform": "android",
+    "name": "large-text",
+    "phase": "/settings",
+    "accepted": true,
+    "settings_id": "9207cc44c739422eb45aab3d76cb183b",
+    "os_settings": {
+      "appearance": "night mode: yes",
+      "text_scale": 1.5
+    }
+  },
+  {
+    "platform": "android",
+    "name": "large-text",
+    "phase": "/capture",
+    "accepted": true,
+    "bytes": 257983,
+    "sha256": "1985d7baeb5f1f01eed6ce577978b4fdc7435e0dab8236633489fa08dffdebdf",
+    "settings_id": "9207cc44c739422eb45aab3d76cb183b",
+    "rendered": {
+      "brightness": "dark",
+      "text_scale": 1.5
+    },
+    "os_settings": {
+      "appearance": "night mode: yes",
+      "text_scale": 1.5
+    }
+  },
+  {
+    "platform": "android",
+    "name": "restore",
+    "phase": "/settings",
+    "accepted": true,
+    "settings_id": "541ce138ba464c31a09d5d0ce899bcbb",
+    "os_settings": {
+      "appearance": "night mode: no",
+      "text_scale": 1.0
+    }
+  },
+  {
+    "platform": "android",
+    "name": "restore",
+    "phase": "/capture",
+    "accepted": true,
+    "bytes": 230222,
+    "sha256": "fd4c18a86db213f4d0c08aef7bd05c9a291b8e5b1fe8c23909bbe31589c25e85",
+    "settings_id": "541ce138ba464c31a09d5d0ce899bcbb",
+    "rendered": {
+      "brightness": "light",
+      "text_scale": 1.0
+    },
+    "os_settings": {
+      "appearance": "night mode: no",
+      "text_scale": 1.0
+    }
+  },
+  {
+    "platform": "android",
+    "name": "login",
+    "phase": "/settings",
+    "accepted": true,
+    "settings_id": "b4b52fb43b894bbc82cc41ceb6e990e6",
+    "os_settings": {}
+  },
+  {
+    "platform": "android",
+    "name": "login",
+    "phase": "/capture",
+    "accepted": true,
+    "bytes": 97003,
+    "sha256": "28616d9b97d72c44903addbe47e13677ff7cc7583f8e3316b33fe33ab91e7d1c"
+  },
+  {
+    "platform": "android",
+    "phase": "/stop",
+    "accepted": true
+  }
+]

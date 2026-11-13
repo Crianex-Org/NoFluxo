@@ -1,0 +1,1 @@
+Agora você pode consultar estatísticas dos tópicos em gráficos interativos, comparar a ocorrência nas provas disponíveis e ordenar as unidades por frequência. Segure uma unidade ou toque no botão de estatísticas de uma questão para abrir os detalhes. Também corrigimos a exibição dos concursos e mantivemos as melhorias de carregamento e retomada da sessão.

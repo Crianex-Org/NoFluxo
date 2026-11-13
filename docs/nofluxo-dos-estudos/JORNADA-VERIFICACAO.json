@@ -1,0 +1,193 @@
+{
+  "date": "2026-10-13",
+  "branch": "feat/nofluxo-dos-estudos",
+  "head": "bbba4b1c5a77fb3f8e4e843cd2db19895a773faa",
+  "environment": "enrolled isolated local Supabase Docker project nofluxo-studies-local-20261012; Auth58421/PG58422/API58430",
+  "backend_checks": {
+    "study_suites": 11,
+    "study_tests_passed": 127,
+    "study_tests_skipped": 0,
+    "study_jest_seconds": 44.311,
+    "integration_enabled": true,
+    "typecheck": "passed",
+    "lint_errors": 0,
+    "lint_warnings": 813,
+    "bootstrap_tests_passed": 40,
+    "ci_workflow_guard_tests_passed": 11,
+    "bootstrap_capture_tests_passed": 21,
+    "bootstrap_runtime_versions": [
+      "3.14",
+      "3.11"
+    ],
+    "ci_workflow_guard_seconds": 8.171,
+    "targeted_python_format_lint": "passed, seven files",
+    "bootstrap_runtime_seconds": {
+      "3.14": 0.108,
+      "3.11": 0.098
+    }
+  },
+  "migration_chain": {
+    "fresh_chain": "passed",
+    "migration_count": 12,
+    "private_schema": true,
+    "rollback_requested": true,
+    "rollback_verified": true,
+    "source_sha256": {
+      "202610120001_study_content_foundation.sql": "efc4fc8818be30a5708b861a877dd8a11ddc292bf820a1069e129d9f0b673ed6",
+      "202610120002_study_adoption_scope.sql": "e5e9528900356608eef1257198564e9fef5adafbc753c1fcbe926de0906ec257",
+      "202610120003_study_editorial_workflow.sql": "11832f9340fe991be216d4050a7feb684edac9180f10c5b2f434a3e364f82b9f",
+      "202610120004_study_validation_reconciliation.sql": "437783f2a960e0a7fbdec0c68da20e0dba2cf203b130b7a1f1b9384f3c768c1c",
+      "202610120005_study_development_review.sql": "9b21ab1580f5238c4d52cd95d14bf0c21306073eae296066f364a132d532b98f",
+      "202610120006_study_shared_adoptions.sql": "905cb0ee370e1566143f74381fcfbed222d3c218136b4c8fbed3c3781e12554e",
+      "202610120007_study_learner.sql": "ec3c40adbd9242817d559e56affd5515a3db2670bf6c6e8a137f94441424dd15",
+      "202610120008_study_telemetry.sql": "4c2ec89fc444da13c3309cc6e04f517e5b25057e0b0d7b155998248833900dfc",
+      "202610120009_study_learner_session_scope.sql": "5b006009269b8108ce3e57618116a36520e6cccd0e4200b29a33749002a51f23",
+      "202610120010_study_historical_adoption_guard.sql": "7077fad65eae76554ce8aa1c9bc8013b477ec1afbb9cadabcc01b52999b6f50c",
+      "202610120011_study_attempt_session_index.sql": "97c22231ee5b32453c8b4fdff91a6ce48336bd296231ef66b6ccd511941c5664",
+      "202610120012_study_history_telemetry.sql": "3072b8a1b3eda31d60f57f586c6c141199d8526da82655214648f3ec5f37e2c4"
+    }
+  },
+  "data_preservation": {
+    "original_sha256": "e6f6e05ac75955e5147868bc75ad9dc14b73b9d8c2b221f246e026d6662084f6",
+    "verified_unchanged": true,
+    "development_nodes": 128,
+    "development_questions": 1960,
+    "development_theories": 98
+  },
+  "storage_benchmark": {
+    "membership_representation_ratio": 7.93,
+    "full_snapshot_bytes": 134848512,
+    "shared_version_bytes": 16998400,
+    "subjects": 1000,
+    "questions_per_subject": 20,
+    "releases": 12,
+    "whole_database_or_billing_estimate": false,
+    "related_evidence": "SHARED-ADOPTIONS-SCALE.json"
+  },
+  "native_gate": {
+    "status": "passed-with-documented-limits",
+    "latest_navigation_and_async_correction_regressions_in_progress": false,
+    "actual_ios_tree_topic_theory_observed": true,
+    "complete_ios_android_acceptance": true,
+    "unit_widget_tests_passed": 47,
+    "analyzer_issues": 0,
+    "source_gate_note": "47/47 unit/widget and analyzer0; complete iOS67s/Android89s native journeys, independent covered-motion/stills and real standard-main Android outage/cold-restart passed. No physical/radio/FPS proof.",
+    "standalone_ios_math_chemistry_svg_probe": "passed with public synthetic fixture, >=2 SVG, 6s; does not accept combined journey",
+    "unit_widget_seconds": 4,
+    "analyzer_seconds": 4.3,
+    "ios_native_math_count": "v18 raw2.0/double normalized2; actual equations/choice rendered and tap passed",
+    "ios_dark_header": "v17 corrected header/body/status icons visually passed",
+    "ios_large_text": "v18 scrolled full long title visually passed",
+    "ios_full_journey_passed": true,
+    "ios_full_journey_seconds": 67,
+    "ios_independent_visual_review": "passed fresh v19 tail captures; Android and real API-outage cold restart still pending",
+    "android_capture_tool": "real owned-recorder start/verify/SIGINT/cleanup smoke passed emulator-5554; full Androidv20 currently running",
+    "android_full_journey_passed": true,
+    "android_full_journey_seconds": 89,
+    "android_rendered_settings": {
+      "dark_text_scale": 1.0,
+      "large_text_scale": 1.5,
+      "restored_brightness": "light",
+      "restored_text_scale": 1.0
+    },
+    "android_native_math_count": "2/int; actual math/mhchem/choice rendered",
+    "actual_api_outage_cold_restart": "passed on standard Android main: secure auth/cache and identical queued UUID/body survived force-stop/relaunch, local ACK1/history1/server0→1 after manual sync",
+    "android_independent_visual_review": "accepted fresh v20 stills and decoded covered motion; cold-restart proof still pending",
+    "both_full_journey_visual_reviews_passed": true,
+    "standard_main_builds_installed": {
+      "ios": true,
+      "android": true
+    },
+    "normal_history_visual": "accepted loaded correction/explanation; spinner-only earlier checkpoint rejected",
+    "runtime_blocking_findings": 0,
+    "actual_api_outage_proof": "evidence/normal-main/manifest.json",
+    "standard_build_proof": "evidence/normal-main/standard-build-receipt.json"
+  },
+  "review_reports": [
+    "REVIEW-EDITORIAL-STORAGE.json",
+    "REVIEW-LEARNER.json",
+    "REVIEW-FLUTTER.json",
+    "REVIEW-TELEMETRY-CI.json"
+  ],
+  "source_sha256": {
+    "backend/src/services/studies/editorial.ts": "8ffd6e1fa676e58bc4a889880c0dff874a5c6d2aacd72d85d024fe3a5fe8f62a",
+    "backend/src/services/studies/learner.ts": "20a145890a7483e048c1a295a9ab00f956eab56b2440f6771f30d1c08c0dfd6d",
+    "backend/src/services/studies/learner-router.ts": "43584da12ccd1b1439ddfc9e42dc4083bd6630dc693a33a054fc58c8e774651b",
+    "backend/src/services/studies/telemetry.ts": "50319c4efcfd95a15344180a452edac3afd1a684f7a56b4a6a69516110e97a53",
+    "backend/src/services/studies/telemetry-router.ts": "5d268eb07ec1fe2412e05c699fcf58ed0b1b1b3bc7857ce9760432a08c6f03c5",
+    "backend/src/studies-http.ts": "ab65310f7ca2d95b2538caf9167a0cd3743b5339a1b20ab797e6a1424c1a3767",
+    "backend/tests-ts/studies-learner.test.ts": "b997e39185cbe229aef33eae899e0a6d839114b18290d7014a25b8af79d10659",
+    "backend/tests-ts/studies-review-learner.test.ts": "365f187454ebd52905d90e488a3431af4343c82c8225f2d4e6543d2fe0c23ed9",
+    ".github/workflows/pipelineCI.yml": "9c1647538c9c1c30df6022135a41715e03bfb7d3e9d7fa7e358690a7dceadcb3",
+    "scripts/studies/local_database.py": "3981b147c44097f789b286b685f1d63fc099be596cc1893980fc95e1225be88d",
+    "nofluxo_estudos/test/review_test.dart": "aa60beaaf8f299877feddfb5ad24eb3282ddb5ad27cbc2a2a27bcbf85d7e2d30",
+    "nofluxo_estudos/tool/capture_mobile_evidence.py": "9a1d7911e98466a2f8d60887d60f36d879ea58604249a626e5a2bce7ef29b563",
+    "scripts/studies/test_capture_bootstrap.py": "a6573e2901d0bbef4c4bf846b53ddb4805368bdff8d31e434920ca5bc6728454",
+    "nofluxo_estudos/lib/main.dart": "b4487916279590c595b4c41abd89126b58780a5df4b84c78f311775bcc873e9e",
+    "nofluxo_estudos/lib/ui/reader.dart": "3341e969b7817ab6ab3f8df948bec390473a7ad3cdfe2c451c5e2bc7963bbbbf",
+    "nofluxo_estudos/lib/ui/screens.dart": "251c3235d38db60211f576876505afa2b619caadba19171871b74a9672a828d3",
+    "nofluxo_estudos/lib/ui/common.dart": "9630a3a27d82e11a81eda15b3d8df421212fc229aa43d3cae123df5cf4d30fba",
+    "nofluxo_estudos/lib/ui/theme.dart": "8edc0f878e6ab4e338f4613be70a15ce6a4f9448cebb76f7657d5a73a297d5f7",
+    "nofluxo_estudos/lib/data/auth.dart": "d1df631b54e42adc9f4d0205d1ed2ba4ca742b2cfff1d45191df973c9cd0f4f0",
+    "nofluxo_estudos/lib/data/controller.dart": "7f1f6c81c48a6bca9b366ddb504228769a564dfb27ffa0d4719bc84e105a5712",
+    "nofluxo_estudos/lib/data/store.dart": "3de1e7779cceeed876438063e2d97695b1f1e2138676a6447598df304e82f192",
+    "nofluxo_estudos/lib/data/api.dart": "822a2e5013bf1229fa8d1fe1b24d4b8c7e9bdf8340b27ef5960c005cf76b987e",
+    "nofluxo_estudos/test/study_test.dart": "151e73f9779c520d9c555364b57907199ba8b1363b004162f4e798585b99c818",
+    "backend/tests-ts/studies-review-telemetry.test.ts": "536669a76d173f3d78beb1e4a057ae56997b0e1b27846edadb0b673518b3e1ab",
+    "nofluxo_estudos/test/native_dom_test.dart": "2f5da757ae8f308d83ef4ae405e08ed407848b688f9e335f8b189241c3d38f9e",
+    "nofluxo_estudos/integration_test/math_probe_test.dart": "81e0616f1f766e44782517b149ea901ae9e995be9210433b592226e0e9cac9ac",
+    "nofluxo_estudos/integration_test/journey_test.dart": "3ff395bb8f172d1d7831642fe4d1bc5760b9ca68f11621686a8d01ff573cfd54",
+    "nofluxo_estudos/integration_test/support/native_dom.dart": "02ce8d00c7a53aa7e2d570e97d41c430b50a9d959f5cda3de9e20b3c23345274"
+  },
+  "boundaries": {
+    "paid_provider_calls": 0,
+    "real_claude_validation": "pending by owner instruction",
+    "hosted_db_changes": 0,
+    "push_merge_deploy": false,
+    "actual_github_ci_run": false,
+    "physical_device_performance_verified": false,
+    "whole_product_scale_verified": false
+  },
+  "remaining_product_scope": [
+    "comments/replies/likes/reporting/spoilers",
+    "website superadmin authoring/statistics",
+    "full edital-driven simulation",
+    "Telegram maintenance alerts",
+    "persistent Voyage index",
+    "phase2 RPG"
+  ],
+  "review_report_sha256": {
+    "REVIEW-EDITORIAL-STORAGE.json": "49a00fb8623fee58c6aad395f88d7c0010d83d2a46a9cbe81b56e54f3eb3e89c",
+    "REVIEW-LEARNER.json": "2e6a6dd9d87c4f66ea0dbe09fdcc352ab0ace867a226bc3619ad7cc7564b8d13",
+    "REVIEW-FLUTTER.json": "06b1c0f679ace39f85302d0be32cd422708c096644e16021bffd397a1c74ad0b",
+    "REVIEW-TELEMETRY-CI.json": "f76af21b1ca3e27c92722efdb0bce23346b7b23e5e52bae14d54d3dd88539e20"
+  },
+  "kb_checks": {
+    "initial_protocol_tests_passed": 26,
+    "snapshot_final": "renewed after final source review",
+    "protocol_tests_passed": 26,
+    "protocol_test_seconds": 9.484,
+    "inventory_check": "complete after final native and review freeze",
+    "strict_check": "passed; snapshot current",
+    "source_drift": "none",
+    "snapshot_diff_review": {
+      "dossiers": 7,
+      "unique_changed_sources": 160,
+      "unexpected_changed_sources": 0,
+      "source_files_removed": 0,
+      "same_head": true
+    }
+  },
+  "qa_credentials": {
+    "synthetic_local_QA_passwords_rotated": 4,
+    "old_rejected_new_accepted": 4,
+    "private_configuration_replaced": true,
+    "values_emitted": false,
+    "hosted_calls": 0,
+    "tracked_value_scan": {
+      "tracked_files_checked": 1754,
+      "QA_password_and_local_service_key_matches": 0,
+      "values_emitted": false
+    }
+  }
+}
