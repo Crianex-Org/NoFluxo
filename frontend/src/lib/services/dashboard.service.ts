@@ -65,7 +65,7 @@ export class DashboardService {
 		return data as AiSaldoStatus;
 	}
 
-	/** Registra o saldo visto no painel da Claude ou uma recarga; devolve o status novo. */
+	/** Registra o saldo visto no painel da Maritaca ou uma recarga; devolve o status novo. */
 	async registrarAiSaldo(
 		tipo: AiSaldoTipoRegistro,
 		valor: number,
