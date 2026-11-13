@@ -10,7 +10,8 @@
 <main class="min-h-screen bg-background pb-12">
 	<div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
 		<div class="prose prose-sm sm:prose lg:prose-lg max-w-none">
-			<h1 class="text-3xl font-bold text-foreground mb-8">Política de Privacidade</h1>
+			<h1 class="text-3xl font-bold text-foreground mb-2">Política de Privacidade</h1>
+			<p class="text-sm text-muted-foreground mb-8">Última atualização: 13 de novembro de 2026.</p>
 
 			<p class="text-foreground/80 leading-relaxed mb-8 text-lg">
 				A sua privacidade é importante para nós. É política do NoFluxo UNB respeitar a sua privacidade em
@@ -117,7 +118,19 @@
 						(<a href="https://ai.google.dev/gemini-api/terms" rel="noopener noreferrer">termos da API Gemini</a>).
 					</li>
 					<li>
-						<strong>Maritaca (Sabiá)</strong> (API; usada pela Darcy só no site): o conteúdo é
+						<strong>Anthropic (Claude)</strong> (API comercial; usada pela Darcy só no site): as
+						perguntas e as respostas não são usadas para treinar modelos. A Anthropic apaga esse
+						conteúdo dos seus sistemas em até 30 dias, salvo quando precisa guardá-lo por mais tempo
+						para aplicar a sua política de uso (conteúdo sinalizado por violação pode ficar por até 2
+						anos) ou por obrigação legal. Os dados ficam armazenados nos Estados Unidos e podem ser
+						processados em outros países onde a Anthropic opera, o que é uma transferência
+						internacional de dados
+						(<a href="https://privacy.claude.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data" rel="noopener noreferrer">retenção</a>,
+						<a href="https://privacy.claude.com/en/articles/7996868-is-my-data-used-for-model-training" rel="noopener noreferrer">treinamento</a>,
+						<a href="https://privacy.claude.com/en/articles/7996890-where-are-your-servers-located-do-you-host-your-models-on-eu-servers" rel="noopener noreferrer">localização</a>).
+					</li>
+					<li>
+						<strong>Maritaca (Sabiá)</strong> (API; usada só por rotas antigas da Darcy no site): o conteúdo é
 						descartado logo após a geração da resposta; registros de erro podem guardar dados da
 						requisição por até 30 dias; não é usado para treinar modelos, salvo acordo expresso;
 						registros técnicos ficam por 18 meses; os dados de clientes da API ficam no Brasil
@@ -131,6 +144,47 @@
 						os cookies do site nas configurações do navegador.
 					</li>
 				</ul>
+			</section>
+
+			<section class="mb-8" id="transferencia-internacional">
+				<h2 class="text-2xl font-semibold text-foreground mt-6 mb-4">
+					7. Transferência internacional de dados
+				</h2>
+				<p class="text-foreground/80 leading-relaxed mb-4">
+					Quando você usa a Darcy, o conteúdo da conversa é enviado à Anthropic, empresa sediada nos
+					Estados Unidos que fornece o modelo de linguagem Claude. Isso é uma transferência
+					internacional de dados nos termos da LGPD.
+				</p>
+				<ul class="list-disc pl-6 text-foreground/80 leading-relaxed">
+					<li>
+						<strong>O que é enviado:</strong> o texto das suas mensagens e das respostas da conversa e
+						os dados acadêmicos usados como contexto para responder (curso, disciplinas cursadas e
+						planejadas e carga horária).
+					</li>
+					<li>
+						<strong>Para quê:</strong> apenas para gerar a resposta que você pediu.
+					</li>
+					<li>
+						<strong>Base legal:</strong> a transferência é necessária para prestar o serviço que você
+						solicita ao enviar uma pergunta à Darcy (LGPD, art. 33, IX, combinado com o art. 7º, V).
+					</li>
+					<li>
+						<strong>Garantias:</strong> a Anthropic trata esses dados como operadora, segundo os seus
+						termos comerciais e o seu
+						<a href="https://www.anthropic.com/legal/data-processing-addendum" rel="noopener noreferrer"
+							>adendo de tratamento de dados</a
+						>: não usa o conteúdo para treinar modelos e o apaga nos prazos descritos na seção
+						<a href="#operadores">6</a>.
+					</li>
+					<li>
+						<strong>Sua escolha:</strong> o uso da Darcy é opcional. Se você não enviar perguntas a ela,
+						nenhum dado seu é enviado à Anthropic, e o restante do NoFluxo continua funcionando.
+					</li>
+				</ul>
+				<p class="text-foreground/80 leading-relaxed mt-4">
+					Dúvidas ou pedidos sobre essa transferência podem ser enviados para
+					<a href="mailto:contato@crianex.com">contato@crianex.com</a>.
+				</p>
 			</section>
 		</div>
 	</div>
