@@ -267,7 +267,10 @@ do histórico para permitir reenvio; outros erros produzem resposta amigável.
 `ticketService` usa Supabase, RPCs e Storage para criação, listagem, mensagens,
 anexos assinados, mudança de status, leitura de tickets e aprovação/recusa de
 pedidos Darcy. `dashboardService` consulta métricas administrativas de usuários,
-cursos, tickets, IA/cota/saldo, demanda, scraping e segurança. `systemSettingsService`
+cursos, tickets, IA/cota/saldo, demanda, scraping e segurança. Os gráficos diários
+do dashboard usam `GraficoBarras` (tooltip por hover/toque/setas); a série de cadastros
+é preenchida com zeros por dia de Brasília em `serie-diaria.ts`, e a migration
+`20261105_user_growth_brasilia.sql` faz o mesmo na RPC `get_user_growth`. `systemSettingsService`
 consulta/grava configuração e modo de scraping via RPCs. Autoridade real dessas
 ações depende dos RPCs e políticas no banco, além do bloqueio de tela.
 
@@ -280,7 +283,13 @@ padrão e persistência local. `app.html` antecipa tema/acessibilidade antes do 
 mais forte. O layout possui skip link e foco no conteúdo após navegação SPA.
 `components/a11y/OuvirButton.svelte` (menu de acessibilidade e `/acessibilidade`) é
 só um marcador: leitura em voz alta não existe; o botão fica `aria-disabled` com o
-selo "Em implementação". Isso documenta a implementação; conformidade WCAG integral requer auditoria.
+selo "Em implementação".
+Na navbar do visitante (`components/layout/Navbar.svelte`, variantes floating e
+bar), o centro tem só Fluxogramas e Disciplinas; **Entrar** (`Button` outline) fica
+à direita, logo antes de **Criar conta**, no snippet `visitorActions`. O drawer
+mobile (`navbar/MobileDrawer.svelte`) segue a mesma ordem. Coberto por
+`Navbar.a11y.test.ts`.
+Isso documenta a implementação; conformidade WCAG integral requer auditoria.
 
 ## Source evidence
 
@@ -297,7 +306,7 @@ Os principais pontos para reconferir esta página são:
 | Plano Motor 2 e montador | `services/plano-formatura.service.ts`; `stores/plano-formatura.store.svelte.ts`; `services/grade-pool.service.ts`; `stores/grade.store.svelte.ts::montarAutomatico`; `utils/horario-slots.ts::autoMontarGrade` |
 | Oferta, preferências e notificações | `services/{turmas,oferta-turmas,preferencias-grade,vaga-notificacao}.service.ts`; `routes/(protected)/planejamento/grade/+page.svelte` |
 | Clientes Darcy e cota | `stores/assistente-chat.store.svelte.ts`; `services/{assistente,chat}.service.ts`; `stores/darcy-cota.store.svelte.ts`; `utils/darcy-cota.ts` |
-| Admin/suporte e design | `services/{ticket,dashboard,system-settings}.service.ts`; `stores/{theme,a11y}.ts`; `src/app.css`; `src/app.html` |
+| Admin/suporte e design | `services/{ticket,dashboard,system-settings}.service.ts`; `stores/{theme,a11y}.ts`; `src/app.css`; `src/app.html`; `components/layout/{Navbar.svelte,navbar/MobileDrawer.svelte}` |
 
 Todos os caminhos `src/...` acima são relativos a `frontend/`.
 

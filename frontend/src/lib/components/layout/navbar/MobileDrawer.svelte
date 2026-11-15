@@ -172,7 +172,9 @@
 					<span>Disciplinas</span>
 				</a>
 				<hr class="my-3 border-border" />
-				<a href={ROUTES.LOGIN} class="mobile-nav-item" onclick={onClose}>Entrar</a>
+				<Button href={ROUTES.LOGIN} variant="outline" class="w-full rounded-full" onclick={onClose}>
+					Entrar
+				</Button>
 				<Button href={ROUTES.SIGNUP} class="mt-2 w-full rounded-full" onclick={onClose}>
 					Criar conta
 				</Button>

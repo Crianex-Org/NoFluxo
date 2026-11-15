@@ -1,8 +1,10 @@
 import { SupabaseWrapper } from "../supabase_wrapper";
 import { createControllerLogger } from "../utils/controller_logger";
 import { logAiUsage, type LlmUsage } from "../utils/ai_usage_logger";
-import { MARITACA_URL, MARITACA_MODELS } from "../config/maritaca";
+import Anthropic from "@anthropic-ai/sdk";
+import { CLAUDE_MODELS, isClaudeConfigured } from "../config/claude";
 import { isMaritacaSemCreditos } from "../config/maritaca_errors";
+import { chamarClaudeTexto } from "./llm/claude_chat";
 import type { MateriaInput } from "../types/planejamento";
 
 const logger = createControllerLogger("DificuldadeAgenteService", "avaliar");
@@ -19,9 +21,8 @@ export class DificuldadeAgenteService {
     static async avaliarESalvarDificuldades(materiasFaltantes: MateriaInput[]): Promise<void> {
         if (!materiasFaltantes || materiasFaltantes.length === 0) return;
 
-        const apiKey = process.env.MARITACA_API_KEY;
-        if (!apiKey) {
-            logger.warn("MARITACA_API_KEY não configurada. Pulando avaliação de dificuldade.");
+        if (!isClaudeConfigured()) {
+            logger.warn("ANTHROPIC_API_KEY não configurada. Pulando avaliação de dificuldade.");
             return;
         }
 
@@ -297,40 +298,18 @@ ${listaMaterias}`;
 
             while (maxRetries >= 0 && !success) {
                 try {
-                    const response = await fetch(MARITACA_URL, {
-                        method: "POST",
-                        headers: {
-                            "Content-Type": "application/json",
-                            Authorization: `Key ${apiKey}`,
-                        },
-                        body: JSON.stringify({
-                            model: MARITACA_MODELS.CLASSIFICACAO,
-                            messages: [{ role: "user", content: prompt }],
-                            temperature: 0.2,
-                            max_tokens: 450
-                        }),
+                    // max_tokens folgado: o raciocínio do modelo conta no teto,
+                    // e um corte no meio perderia as últimas matérias do chunk.
+                    const { texto, usage: u } = await chamarClaudeTexto({
+                        model: CLAUDE_MODELS.CLASSIFICACAO,
+                        prompt,
+                        maxTokens: 4000,
                     });
-
-                    if (!response.ok) {
-                        const err = await response.text();
-                        if (response.status === 429 && maxRetries > 0) {
-                            logger.warn(`Rate limit (429) atingido. Aguardando 40s antes de tentar novamente... Detalhes: ${err}`);
-                            await delay(40000);
-                            maxRetries--;
-                            continue;
-                        }
-                        throw new Error(`Maritaca API error: ${response.status} ${err}`);
-                    }
-
-                    const data = (await response.json()) as any;
                     chamouLlm = true;
-                    const u = data.usage;
-                    if (u) {
-                        promptTokensAcc += u.prompt_tokens ?? 0;
-                        completionTokensAcc += u.completion_tokens ?? 0;
-                        totalTokensAcc += u.total_tokens ?? ((u.prompt_tokens ?? 0) + (u.completion_tokens ?? 0));
-                    }
-                    let content = data.choices?.[0]?.message?.content || "";
+                    promptTokensAcc += u.prompt_tokens;
+                    completionTokensAcc += u.completion_tokens;
+                    totalTokensAcc += u.total_tokens;
+                    let content = texto;
 
                     // Limpeza e Parse do formato CODIGO|NOTA|MOTIVO
                     content = content.replace(/```[a-zA-Z]*\n?/g, "").replace(/```/g, "").trim();
@@ -394,7 +373,7 @@ ${listaMaterias}`;
                     }
                     success = true;
                 } catch (error: any) {
-                    if (error.message.includes("429") && maxRetries > 0) {
+                    if (error instanceof Anthropic.RateLimitError && maxRetries > 0) {
                         logger.warn(`Rate limit capturado no catch. Aguardando 40s...`);
                         await delay(40000);
                         maxRetries--;
@@ -414,7 +393,7 @@ ${listaMaterias}`;
         
         if (chamouLlm || erroSemCreditos !== undefined) {
             const usage: LlmUsage[] = [{
-                model: MARITACA_MODELS.CLASSIFICACAO,
+                model: CLAUDE_MODELS.CLASSIFICACAO,
                 prompt_tokens: promptTokensAcc,
                 completion_tokens: completionTokensAcc,
                 total_tokens: totalTokensAcc || (promptTokensAcc + completionTokensAcc),

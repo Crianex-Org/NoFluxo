@@ -1,11 +1,11 @@
 <script lang="ts">
 	import { AlertTriangle, Clock, OctagonAlert } from 'lucide-svelte';
 	import type { AiSaldoStatus } from '$lib/types/dashboard';
-	import { alertasSaldo, URL_PAINEL_MARITACA, type AlertaSaldo, type TomAlerta } from '$lib/utils/ia-saldo';
+	import { alertasSaldo, URL_PAINEL_IA, type AlertaSaldo, type TomAlerta } from '$lib/utils/ia-saldo';
 
 	/**
 	 * Alertas de saldo da IA no topo do dashboard, em ordem de prioridade:
-	 * créditos acabaram (erro real da Maritaca nas últimas 24h), urgente,
+	 * créditos acabaram (erro real da Claude nas últimas 24h), urgente,
 	 * atenção e saldo desatualizado. Os níveis vêm decididos do banco
 	 * (get_ai_saldo_status); aqui só o texto e o tom. Cores só por token.
 	 */
@@ -46,8 +46,8 @@
 					<div>
 						<strong class="block text-card-foreground">{a.titulo}</strong>
 						<span>{a.texto}</span>
-						<a class="link" href={URL_PAINEL_MARITACA} target="_blank" rel="noopener noreferrer">
-							Abrir plataforma.maritaca.ai
+						<a class="link" href={URL_PAINEL_IA} target="_blank" rel="noopener noreferrer">
+							Abrir platform.claude.com
 						</a>
 					</div>
 				</div>
