@@ -8,6 +8,8 @@
 	import IaSaudeLogCard from '$lib/components/admin/dashboard/IaSaudeLogCard.svelte';
 	import IaSemPrecoAlerta from '$lib/components/admin/dashboard/IaSemPrecoAlerta.svelte';
 	import SuporteCard from '$lib/components/admin/dashboard/SuporteCard.svelte';
+	import GraficoBarras from '$lib/components/admin/dashboard/GraficoBarras.svelte';
+	import { preencherDias, resumirDias } from '$lib/components/admin/dashboard/serie-diaria';
 	import { ROUTES } from '$lib/config/routes';
 	import { dashboardService } from '$lib/services/dashboard.service';
 	import { buscarCotacaoDolar, emReais, textoCotacao, type CotacaoDolar } from '$lib/utils/cotacao-dolar';
@@ -64,9 +66,10 @@
 		desconhecido: 'Calendário indisponível'
 	};
 
-	const maxGrowth = $derived(Math.max(1, ...growth.map((g) => g.novos)));
+	const DIAS_CRESCIMENTO = 30;
+	const cadastrosDia = $derived(preencherDias(growth, DIAS_CRESCIMENTO));
+	const resumoCadastros = $derived(resumirDias(cadastrosDia));
 	const maxCurso = $derived(Math.max(1, ...topCursos.map((c) => c.usuarios)));
-	const maxAiDay = $derived(Math.max(1, ...(aiCost?.por_dia ?? []).map((d) => d.custo)));
 	const moedaFmt = $derived((v: number) =>
 		new Intl.NumberFormat('pt-BR', {
 			style: 'currency',
@@ -89,7 +92,7 @@
 		try {
 			const [o, g, t, m, ai, tu, sc, se, pl, du, sd] = await Promise.all([
 				dashboardService.getOverview(),
-				dashboardService.getUserGrowth(30, 'day'),
+				dashboardService.getUserGrowth(DIAS_CRESCIMENTO, 'day'),
 				dashboardService.getTopCursos(8),
 				dashboardService.getTicketMetrics(),
 				dashboardService.getAiCostMetrics(30),
@@ -124,6 +127,14 @@
 	/** Formulário do card de saldo: grava e já mostra o status recalculado. */
 	async function registrarSaldoIa(tipo: AiSaldoTipoRegistro, valor: number, observacao: string | null) {
 		saldoIa = await dashboardService.registrarAiSaldo(tipo, valor, observacao);
+	}
+
+	const plural = (n: number, um: string, varios: string) =>
+		`${n.toLocaleString('pt-BR')} ${n === 1 ? um : varios}`;
+
+	function fmtDiaSemana(iso: string): string {
+		const [a, m, d] = iso.split('-').map(Number);
+		return new Date(a, m - 1, d).toLocaleDateString('pt-BR', { weekday: 'short' }).replace('.', '');
 	}
 
 	function fmtDate(value: string): string {
@@ -215,7 +226,9 @@
 				<Users class="h-5 w-5 text-primary" />
 				<span class="stat-value">{overview.total_users.toLocaleString('pt-BR')}</span>
 				<span class="stat-label">Usuários</span>
-				<span class="stat-sub">+{overview.novos_users_30d} em 30d</span>
+				<span class="stat-sub" title="Mesma contagem do gráfico de novos cadastros (dias de Brasília)">
+					+{resumoCadastros.total.toLocaleString('pt-BR')} em {DIAS_CRESCIMENTO} dias
+				</span>
 			</div>
 			<div class="stat">
 				<FileCheck2 class="h-5 w-5 text-primary" />
@@ -251,7 +264,12 @@
 									: 0}%"
 							></div>
 						</div>
-						<span class="funnel-value">{step.v.toLocaleString('pt-BR')}</span>
+						<span class="funnel-value">
+							{step.v.toLocaleString('pt-BR')}
+							<span class="funnel-pct">
+								{overview.total_users > 0 ? Math.round((step.v / overview.total_users) * 100) : 0}%
+							</span>
+						</span>
 					</div>
 				{/each}
 			</div>
@@ -263,20 +281,35 @@
 				<h2 class="card-title">
 					<TrendingUp class="h-4 w-4" /> Novos cadastros (30 dias)
 				</h2>
-				{#if growth.length === 0}
+				{#if resumoCadastros.total === 0}
 					<p class="empty">Sem cadastros no período.</p>
 				{:else}
-					<div class="bars">
-						{#each growth as g}
-							<div class="bar-col" title={`${fmtDate(g.bucket)}: ${g.novos} novos`}>
-								<div class="bar" style="height: {(g.novos / maxGrowth) * 100}%"></div>
+					<div class="resumo">
+						<div>
+							<span class="resumo-valor">{resumoCadastros.total.toLocaleString('pt-BR')}</span>
+							<span class="resumo-label">no período</span>
+						</div>
+						<div>
+							<span class="resumo-valor">
+								{resumoCadastros.mediaDia.toLocaleString('pt-BR', { maximumFractionDigits: 1 })}
+							</span>
+							<span class="resumo-label">por dia, em média</span>
+						</div>
+						{#if resumoCadastros.pico}
+							<div>
+								<span class="resumo-valor">{resumoCadastros.pico.novos}</span>
+								<span class="resumo-label">pico, em {fmtDataISO(resumoCadastros.pico.dia)}</span>
 							</div>
-						{/each}
+						{/if}
 					</div>
-					<div class="bars-axis">
-						<span>{fmtDate(growth[0].bucket)}</span>
-						<span>{fmtDate(growth[growth.length - 1].bucket)}</span>
-					</div>
+					<GraficoBarras
+						rotuloAria={`Novos cadastros por dia nos últimos ${DIAS_CRESCIMENTO} dias: ${resumoCadastros.total} no total. Use as setas para ver cada dia.`}
+						pontos={cadastrosDia.map((d) => ({
+							rotulo: `${fmtDiaSemana(d.dia)}, ${fmtDataISO(d.dia)}`,
+							valor: d.novos,
+							valorFmt: plural(d.novos, 'cadastro', 'cadastros')
+						}))}
+					/>
 				{/if}
 			</section>
 
@@ -416,15 +449,21 @@
 				{#if aiCost.por_dia.length > 0}
 					<div class="mt-4">
 						<span class="block-title">Custo por dia</span>
-						<div class="bars mt-2">
-							{#each aiCost.por_dia as d}
-								<div
-									class="bar-col"
-									title={`${fmtDate(d.dia)}: ${moedaFmt(d.custo)}${reaisDe(d.custo) ? ` (${reaisDe(d.custo)})` : ''}${d.perguntas !== undefined ? ` · ${d.perguntas} perguntas` : ''}`}
-								>
-									<div class="bar" style="height: {(d.custo / maxAiDay) * 100}%"></div>
-								</div>
-							{/each}
+						<div class="mt-2">
+							<GraficoBarras
+								rotuloAria={`Custo de IA por dia: ${moedaFmt(aiCost.custo_total)} no total. Use as setas para ver cada dia.`}
+								pontos={aiCost.por_dia.map((d) => ({
+									rotulo: `${fmtDiaSemana(d.dia)}, ${fmtDataISO(d.dia)}`,
+									valor: d.custo,
+									valorFmt: reaisDe(d.custo)
+										? `${moedaFmt(d.custo)} (${reaisDe(d.custo)})`
+										: moedaFmt(d.custo),
+									detalhe:
+										d.perguntas !== undefined
+											? `${plural(d.perguntas, 'pergunta', 'perguntas')} · ${plural(d.requisicoes, 'chamada', 'chamadas')}`
+											: plural(d.requisicoes, 'requisição', 'requisições')
+								}))}
+							/>
 						</div>
 					</div>
 				{/if}
@@ -734,7 +773,7 @@
 	}
 	.funnel-row {
 		display: grid;
-		grid-template-columns: 140px 1fr 60px;
+		grid-template-columns: 140px 1fr 96px;
 		align-items: center;
 		gap: 12px;
 	}
@@ -760,31 +799,30 @@
 		color: hsl(var(--foreground));
 		text-align: right;
 	}
-	/* Bars */
-	.bars {
-		display: flex;
-		align-items: flex-end;
-		gap: 3px;
-		height: 140px;
+	.funnel-pct {
+		margin-left: 4px;
+		font-weight: 500;
+		color: hsl(var(--muted-foreground));
 	}
-	.bar-col {
-		flex: 1;
+	/* Resumo do gráfico de cadastros */
+	.resumo {
 		display: flex;
-		align-items: flex-end;
-		height: 100%;
+		flex-wrap: wrap;
+		gap: 6px 20px;
+		margin-bottom: 14px;
 	}
-	.bar {
-		width: 100%;
-		min-height: 2px;
-		background: hsl(var(--primary));
-		border-radius: 3px 3px 0 0;
-		transition: height 400ms ease;
-	}
-	.bars-axis {
+	.resumo > div {
 		display: flex;
-		justify-content: space-between;
-		margin-top: 6px;
-		font-size: 11px;
+		align-items: baseline;
+		gap: 5px;
+	}
+	.resumo-valor {
+		font-size: 18px;
+		font-weight: 700;
+		color: hsl(var(--foreground));
+	}
+	.resumo-label {
+		font-size: 12px;
 		color: hsl(var(--muted-foreground));
 	}
 	/* Rank */

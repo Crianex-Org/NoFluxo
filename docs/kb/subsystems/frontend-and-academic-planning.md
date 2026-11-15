@@ -267,7 +267,10 @@ do histórico para permitir reenvio; outros erros produzem resposta amigável.
 `ticketService` usa Supabase, RPCs e Storage para criação, listagem, mensagens,
 anexos assinados, mudança de status, leitura de tickets e aprovação/recusa de
 pedidos Darcy. `dashboardService` consulta métricas administrativas de usuários,
-cursos, tickets, IA/cota/saldo, demanda, scraping e segurança. `systemSettingsService`
+cursos, tickets, IA/cota/saldo, demanda, scraping e segurança. Os gráficos diários
+do dashboard usam `GraficoBarras` (tooltip por hover/toque/setas); a série de cadastros
+é preenchida com zeros por dia de Brasília em `serie-diaria.ts`, e a migration
+`20261105_user_growth_brasilia.sql` faz o mesmo na RPC `get_user_growth`. `systemSettingsService`
 consulta/grava configuração e modo de scraping via RPCs. Autoridade real dessas
 ações depende dos RPCs e políticas no banco, além do bloqueio de tela.
 
