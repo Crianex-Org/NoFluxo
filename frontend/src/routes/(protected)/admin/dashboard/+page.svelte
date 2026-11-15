@@ -10,6 +10,7 @@
 	import SuporteCard from '$lib/components/admin/dashboard/SuporteCard.svelte';
 	import GraficoBarras from '$lib/components/admin/dashboard/GraficoBarras.svelte';
 	import { preencherDias, resumirDias } from '$lib/components/admin/dashboard/serie-diaria';
+	import { custoModeloAtual } from '$lib/components/admin/dashboard/custo-modelo-atual';
 	import { ROUTES } from '$lib/config/routes';
 	import { dashboardService } from '$lib/services/dashboard.service';
 	import { buscarCotacaoDolar, emReais, textoCotacao, type CotacaoDolar } from '$lib/utils/cotacao-dolar';
@@ -80,6 +81,9 @@
 	// Custos de IA vêm em dólar (Anthropic): a cotação é só para leitura em reais.
 	let cotacao = $state<CotacaoDolar | null>(null);
 	const reaisDe = $derived((v: number | null | undefined) => emReais(v, aiCost?.moeda, cotacao));
+	// Destaque do card de custos: o provedor atual (Claude). Sem modelo claude-* no
+	// período, o destaque volta a ser o total.
+	const custoAtual = $derived(custoModeloAtual(aiCost?.por_modelo));
 
 	onMount(() => {
 		void buscarCotacaoDolar().then((c) => (cotacao = c));
@@ -363,11 +367,71 @@
 				<IaSemPrecoAlerta modelos={aiCost.modelos_sem_preco} />
 				<div class="ticket-grid">
 					<div class="ticket-block">
-						<span class="block-title">Custo total</span>
-						<span class="block-big">{moedaFmt(aiCost.custo_total)}</span>
-						{#if reaisDe(aiCost.custo_total)}
-							<span class="block-sub" data-testid="custo-total-reais">{reaisDe(aiCost.custo_total)}</span>
+						{#if custoAtual}
+							<span class="block-title" data-testid="custo-modelo-atual-titulo">Custo Claude (modelo atual)</span>
+							<span class="block-big" data-testid="custo-modelo-atual">{moedaFmt(custoAtual.custo)}</span>
+							{#if reaisDe(custoAtual.custo)}
+								<span class="block-sub">{reaisDe(custoAtual.custo)}</span>
+							{/if}
+							<span class="block-sub" title={custoAtual.modelos.join(', ')}>
+								{custoAtual.requisicoes.toLocaleString('pt-BR')} chamadas ·
+								{custoAtual.tokens.toLocaleString('pt-BR')} tokens
+							</span>
+							{#if custoAtual.semPreco}
+								<span class="block-sub sem-preco">Modelo sem preço em ai_pricing: custo parcial</span>
+							{/if}
+						{:else}
+							<span class="block-title">Custo total</span>
+							<span class="block-big">{moedaFmt(aiCost.custo_total)}</span>
+							{#if reaisDe(aiCost.custo_total)}
+								<span class="block-sub" data-testid="custo-total-reais">{reaisDe(aiCost.custo_total)}</span>
+							{/if}
 						{/if}
+					</div>
+					<div class="ticket-block">
+						<span class="block-title">Tokens</span>
+						<span class="block-big">{aiCost.total_tokens.toLocaleString('pt-BR')}</span>
+						{#if aiCost.tokens_medios_por_pergunta !== undefined}
+							<span
+								class="block-sub"
+								title="Soma das chamadas ao modelo de cada pergunta; perguntas e chamadas sem tokens (falhas, sem usage) ficam fora da média."
+							>
+								~{aiCost.tokens_medios_por_pergunta.toLocaleString('pt-BR')} por pergunta ·
+								~{aiCost.tokens_medios_por_req.toLocaleString('pt-BR')} por chamada
+							</span>
+						{:else}
+							<span class="block-sub">~{aiCost.tokens_medios_por_req} por requisição</span>
+						{/if}
+					</div>
+					<div class="ticket-block">
+						<span class="block-title">Por modelo</span>
+						{#if custoAtual}
+							<div class="total-modelos" data-testid="custo-total">
+								<span>Total</span>
+								<strong
+									>{moedaFmt(aiCost.custo_total)}{#if reaisDe(aiCost.custo_total)}<span
+											class="em-reais"
+											data-testid="custo-total-reais">{reaisDe(aiCost.custo_total)}</span
+										>{/if}</strong
+								>
+							</div>
+						{/if}
+						<ul class="kv">
+							{#each Object.entries(aiCost.por_modelo) as [model, m]}
+								<li>
+									<span>{model}</span>
+									{#if m.sem_preco}
+										<strong class="sem-preco" title="Sem preço em ai_pricing: custo não calculado">sem preço</strong>
+									{:else}
+										<strong title={reaisDe(m.custo) ?? undefined}
+											>{moedaFmt(m.custo)}{#if reaisDe(m.custo)}<span class="em-reais">{reaisDe(m.custo)}</span>{/if}</strong
+										>
+									{/if}
+								</li>
+							{:else}
+								<li><span>Sem dados</span></li>
+							{/each}
+						</ul>
 						<span
 							class="block-sub"
 							title={aiCost.total_perguntas !== undefined
@@ -393,40 +457,6 @@
 								>Hoje: {moedaFmt(aiCost.custo_hoje)}{reaisDe(aiCost.custo_hoje) ? ` (${reaisDe(aiCost.custo_hoje)})` : ''}</span
 							>
 						{/if}
-					</div>
-					<div class="ticket-block">
-						<span class="block-title">Tokens</span>
-						<span class="block-big">{aiCost.total_tokens.toLocaleString('pt-BR')}</span>
-						{#if aiCost.tokens_medios_por_pergunta !== undefined}
-							<span
-								class="block-sub"
-								title="Soma das chamadas ao modelo de cada pergunta; perguntas e chamadas sem tokens (falhas, sem usage) ficam fora da média."
-							>
-								~{aiCost.tokens_medios_por_pergunta.toLocaleString('pt-BR')} por pergunta ·
-								~{aiCost.tokens_medios_por_req.toLocaleString('pt-BR')} por chamada
-							</span>
-						{:else}
-							<span class="block-sub">~{aiCost.tokens_medios_por_req} por requisição</span>
-						{/if}
-					</div>
-					<div class="ticket-block">
-						<span class="block-title">Por modelo</span>
-						<ul class="kv">
-							{#each Object.entries(aiCost.por_modelo) as [model, m]}
-								<li>
-									<span>{model}</span>
-									{#if m.sem_preco}
-										<strong class="sem-preco" title="Sem preço em ai_pricing: custo não calculado">sem preço</strong>
-									{:else}
-										<strong title={reaisDe(m.custo) ?? undefined}
-											>{moedaFmt(m.custo)}{#if reaisDe(m.custo)}<span class="em-reais">{reaisDe(m.custo)}</span>{/if}</strong
-										>
-									{/if}
-								</li>
-							{:else}
-								<li><span>Sem dados</span></li>
-							{/each}
-						</ul>
 					</div>
 					{#if aiCost.por_endpoint && Object.keys(aiCost.por_endpoint).length > 0}
 						<div class="ticket-block">
@@ -928,8 +958,33 @@
 		line-height: 1.5;
 		color: hsl(var(--muted-foreground));
 	}
-	.kv strong.sem-preco {
+	.kv strong.sem-preco,
+	.block-sub.sem-preco {
 		color: hsl(var(--status-warning));
+	}
+	/* Total geral no topo da lista por modelo, separado das linhas por modelo. */
+	.total-modelos {
+		display: flex;
+		justify-content: space-between;
+		gap: 12px;
+		padding-bottom: 6px;
+		margin-bottom: 2px;
+		border-bottom: 1px solid hsl(var(--border));
+		font-size: 14px;
+		font-weight: 600;
+		color: hsl(var(--foreground));
+	}
+	.total-modelos strong {
+		flex-shrink: 0;
+		text-align: right;
+		white-space: nowrap;
+		font-size: 16px;
+	}
+	.total-modelos .em-reais {
+		display: block;
+		font-weight: 400;
+		font-size: 12px;
+		color: hsl(var(--muted-foreground));
 	}
 	.ticket-link {
 		display: inline-block;

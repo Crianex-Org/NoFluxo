@@ -270,7 +270,10 @@ pedidos Darcy. `dashboardService` consulta métricas administrativas de usuário
 cursos, tickets, IA/cota/saldo, demanda, scraping e segurança. Os gráficos diários
 do dashboard usam `GraficoBarras` (tooltip por hover/toque/setas); a série de cadastros
 é preenchida com zeros por dia de Brasília em `serie-diaria.ts`, e a migration
-`20261105_user_growth_brasilia.sql` faz o mesmo na RPC `get_user_growth`. `systemSettingsService`
+`20261105_user_growth_brasilia.sql` faz o mesmo na RPC `get_user_growth`. No card de custos de IA, o destaque
+à esquerda é o custo do provedor atual (modelos `claude-*` somados em
+`custo-modelo-atual.ts`); o total geral fica no topo da coluna "Por modelo". Sem
+nenhum modelo `claude-*` no período, o destaque volta a ser o total. `systemSettingsService`
 consulta/grava configuração e modo de scraping via RPCs. Autoridade real dessas
 ações depende dos RPCs e políticas no banco, além do bloqueio de tela.
 
