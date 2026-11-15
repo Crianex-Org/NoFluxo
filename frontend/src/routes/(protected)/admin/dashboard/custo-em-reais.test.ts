@@ -17,6 +17,7 @@ describe('dashboard admin: custo de IA em reais', () => {
 
 	it.each([
 		['custo total', 'reaisDe(aiCost.custo_total)'],
+		['custo do modelo atual', 'reaisDe(custoAtual.custo)'],
 		['custo de hoje', 'reaisDe(aiCost.custo_hoje)'],
 		['por modelo', 'reaisDe(m.custo)'],
 		['por rota', 'reaisDe(e.custo)'],
@@ -24,6 +25,18 @@ describe('dashboard admin: custo de IA em reais', () => {
 		['Darcy hoje', 'reaisDe(darcyUso.custo_hoje)']
 	])('mostra o equivalente em reais: %s', (_nome, trecho) => {
 		expect(pagina).toContain(trecho);
+	});
+
+	it('destaca o custo da Claude e põe o total no topo da lista por modelo', () => {
+		expect(pagina).toContain('const custoAtual = $derived(custoModeloAtual(aiCost?.por_modelo));');
+		const destaque = pagina.indexOf('data-testid="custo-modelo-atual"');
+		const porModelo = pagina.indexOf('<span class="block-title">Por modelo</span>');
+		const total = pagina.indexOf('data-testid="custo-total"');
+		const lista = pagina.indexOf('{#each Object.entries(aiCost.por_modelo)');
+		expect(destaque).toBeGreaterThan(-1);
+		expect(destaque).toBeLessThan(porModelo);
+		expect(porModelo).toBeLessThan(total);
+		expect(total).toBeLessThan(lista);
 	});
 
 	it('repassa a cotação ao card de saldo e explica a origem dela', () => {
