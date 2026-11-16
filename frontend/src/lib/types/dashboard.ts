@@ -147,6 +147,38 @@ export interface DarcyUsoMetrics {
 	top_usuarios: DarcyUsoTopUsuario[];
 }
 
+/** Um tema do ranking de perguntas feitas à IA. */
+export interface AiPerguntasTema {
+	tema: string;
+	perguntas: number;
+	/** Quantas vieram de botão do site (texto pronto), não digitadas. */
+	automaticas: number;
+	/** Até 5 trechos recentes (120 caracteres), sem os apagados por dado sensível. */
+	exemplos: string[];
+}
+
+export interface AiPerguntaForaDeEscopo {
+	texto: string;
+	created_at: string;
+	endpoint: string;
+}
+
+/** Temas das perguntas feitas à IA (get_ai_perguntas_metrics, migration 20261116). */
+export interface AiPerguntasMetrics {
+	dias: number;
+	total: number;
+	digitadas: number;
+	automaticas: number;
+	continuacoes: number;
+	fora_de_escopo: number;
+	sensiveis_removidas: number;
+	ultima_classificacao: string | null;
+	/** Perguntas dos últimos 45 dias ainda na fila do job (teto de 200). */
+	pendentes: number;
+	por_tema: AiPerguntasTema[];
+	fora_de_escopo_exemplos: AiPerguntaForaDeEscopo[];
+}
+
 export interface TurmaConcorrida {
 	codigo: string;
 	nome: string;

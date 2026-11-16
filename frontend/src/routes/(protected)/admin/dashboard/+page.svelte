@@ -6,6 +6,7 @@
 	import IaSaldoAlertas from '$lib/components/admin/dashboard/IaSaldoAlertas.svelte';
 	import IaSaldoCard from '$lib/components/admin/dashboard/IaSaldoCard.svelte';
 	import IaSaudeLogCard from '$lib/components/admin/dashboard/IaSaudeLogCard.svelte';
+	import IaPerguntasCard from '$lib/components/admin/dashboard/IaPerguntasCard.svelte';
 	import IaSemPrecoAlerta from '$lib/components/admin/dashboard/IaSemPrecoAlerta.svelte';
 	import SuporteCard from '$lib/components/admin/dashboard/SuporteCard.svelte';
 	import GraficoBarras from '$lib/components/admin/dashboard/GraficoBarras.svelte';
@@ -16,6 +17,7 @@
 	import { buscarCotacaoDolar, emReais, textoCotacao, type CotacaoDolar } from '$lib/utils/cotacao-dolar';
 	import type {
 		AiCostMetrics,
+		AiPerguntasMetrics,
 		AiSaldoStatus,
 		AiSaldoTipoRegistro,
 		DarcyUsoMetrics,
@@ -54,6 +56,7 @@
 	let aiCost = $state<AiCostMetrics | null>(null);
 	let darcyUso = $state<DarcyUsoMetrics | null>(null);
 	let saldoIa = $state<AiSaldoStatus | null>(null);
+	let perguntasIa = $state<AiPerguntasMetrics | null>(null);
 	let turmas = $state<TurmasDemanda | null>(null);
 	let scraping = $state<ScrapingHealth | null>(null);
 	let security = $state<SecurityHealth | null>(null);
@@ -94,7 +97,7 @@
 		loading = true;
 		error = null;
 		try {
-			const [o, g, t, m, ai, tu, sc, se, pl, du, sd] = await Promise.all([
+			const [o, g, t, m, ai, tu, sc, se, pl, du, sd, pi] = await Promise.all([
 				dashboardService.getOverview(),
 				dashboardService.getUserGrowth(DIAS_CRESCIMENTO, 'day'),
 				dashboardService.getTopCursos(8),
@@ -108,7 +111,9 @@
 				// Só existe depois da migration 20260929_darcy_cota.sql
 				dashboardService.getDarcyUsoMetrics().catch(() => null),
 				// Só existe depois da migration 20260930_ai_saldo.sql
-				dashboardService.getAiSaldoStatus().catch(() => null)
+				dashboardService.getAiSaldoStatus().catch(() => null),
+				// Só existe depois da migration 20261116_ia_perguntas_temas.sql
+				dashboardService.getAiPerguntasMetrics(30).catch(() => null)
 			]);
 			overview = o;
 			growth = g;
@@ -121,6 +126,7 @@
 			periodo = pl;
 			darcyUso = du;
 			saldoIa = sd;
+			perguntasIa = pi;
 		} catch (e) {
 			error = e instanceof Error ? e.message : 'Erro ao carregar o dashboard.';
 		} finally {
@@ -506,6 +512,12 @@
 		{#if aiCost?.saude_log}
 			<div class="mt-5">
 				<IaSaudeLogCard saude={aiCost.saude_log} dias={30} />
+			</div>
+		{/if}
+
+		{#if perguntasIa}
+			<div class="mt-5">
+				<IaPerguntasCard metricas={perguntasIa} />
 			</div>
 		{/if}
 
