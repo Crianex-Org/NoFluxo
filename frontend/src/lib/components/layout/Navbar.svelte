@@ -98,13 +98,6 @@
 					>
 						Fluxogramas
 					</a>
-					<a
-						href={ROUTES.DISCIPLINAS}
-						class={navDesktopClass}
-						class:active={isLinkActive(ROUTES.DISCIPLINAS, pathname)}
-					>
-						Disciplinas
-					</a>
 				{/if}
 			</div>
 
@@ -161,13 +154,6 @@
 						class:active={isLinkActive(ROUTES.FLUXOGRAMAS, pathname)}
 					>
 						Fluxogramas
-					</a>
-					<a
-						href={ROUTES.DISCIPLINAS}
-						class={navDesktopClass}
-						class:active={isLinkActive(ROUTES.DISCIPLINAS, pathname)}
-					>
-						Disciplinas
 					</a>
 					<div class="flex items-center gap-1.5">
 						<A11yMenu />
