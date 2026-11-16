@@ -239,7 +239,12 @@ usage logs, backups, or an Auth account are deleted.
 `SupabaseSession.addItems` stores complete agent input items. `logAiUsage` in
 `backend/src/utils/ai_usage_logger.ts` records authenticated user/question IDs,
 token counts, duration/success, and the first 120 characters of `requestExcerpt`.
-The baseline restricts IA usage reads to dashboard admins. Python logs include
+The baseline restricts IA usage reads to dashboard admins. A backend job
+(`backend/src/services/perguntas_temas.service.ts`) sends those excerpts to the
+classification model in batches and stores only a theme per question in
+`ai_pergunta_temas`; excerpts the model flags as carrying personal data are
+overwritten in `ai_usage_log`. The flag is model output, not a guarantee that
+every sensitive excerpt is caught. Python logs include
 search terms and, on the non-stream recommendation path, the raw generated
 response. User-controller logs include email/application user identifiers.
 No evidence here establishes that every log sink redacts personal data.

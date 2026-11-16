@@ -11,7 +11,7 @@
 	<div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
 		<div class="prose prose-sm sm:prose lg:prose-lg max-w-none">
 			<h1 class="text-3xl font-bold text-foreground mb-2">Política de Privacidade</h1>
-			<p class="text-sm text-muted-foreground mb-8">Última atualização: 13 de novembro de 2026.</p>
+			<p class="text-sm text-muted-foreground mb-8">Última atualização: 16 de novembro de 2026.</p>
 
 			<p class="text-foreground/80 leading-relaxed mb-8 text-lg">
 				A sua privacidade é importante para nós. É política do NoFluxo UNB respeitar a sua privacidade em
@@ -106,6 +106,15 @@
 
 			<section class="mb-8" id="operadores">
 				<h2 class="text-2xl font-semibold text-foreground mt-6 mb-4">6. Operadores e uso compartilhado</h2>
+				<p class="text-foreground/80 leading-relaxed mb-4" id="perguntas-darcy">
+					Guardamos o início de cada pergunta feita à Darcy (até 120 caracteres), ligado à sua conta,
+					para medir o uso e o custo da IA. Esses trechos também são classificados por assunto, de forma
+					automática e pelo mesmo provedor que responde à Darcy, para sabermos quais dúvidas são mais
+					comuns e melhorar o site e as respostas (LGPD, art. 7º, IX). Nessa análise aparece o trecho,
+					não quem perguntou. Quando a classificação encontra dado pessoal no trecho (como CPF,
+					telefone ou relato de saúde), o texto é apagado. A exclusão da conta desfaz o vínculo desses
+					registros com você.
+				</p>
 				<ul class="list-disc pl-6 text-foreground/80 leading-relaxed">
 					<li>
 						<strong>Supabase</strong> (hospedagem do banco, da autenticação e do armazenamento de

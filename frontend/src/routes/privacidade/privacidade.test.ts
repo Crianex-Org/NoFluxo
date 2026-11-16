@@ -38,6 +38,12 @@ describe('/privacidade', () => {
 		expect(html).toContain('href="https://www.anthropic.com/legal/data-processing-addendum"');
 	});
 
+	it('explica o registro e a classificação das perguntas à Darcy', () => {
+		expect(t).toContain('Guardamos o início de cada pergunta feita à Darcy (até 120 caracteres)');
+		expect(t).toContain('classificados por assunto');
+		expect(t).toContain('o texto é apagado');
+	});
+
 	it('informa a data da última atualização', () => {
 		expect(t).toMatch(/Última atualização: \d{1,2} de \p{L}+ de \d{4}\./u);
 	});
