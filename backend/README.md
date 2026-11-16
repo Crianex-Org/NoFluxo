@@ -112,8 +112,16 @@ classificação de dificuldade é a **Claude (Anthropic)**, pelo SDK oficial. As
   O custo do dashboard admin é `ai_usage_log × ai_pricing`, em dólar. As ferramentas
   chamadas pelo planejador vão para `ai_tool_calls` (nome, duração, tamanho do
   resultado, vazio/erro; sem argumentos nem conteúdo).
-- **Migrations:** `20261113_ia_claude_precos_saldo.sql` (preços, moeda e saldo) e
-  `20261113b_ia_observabilidade.sql` (colunas de cache e `ai_tool_calls`).
+- **Perguntas mais feitas:** um job
+  ([`perguntas_temas_job.ts`](src/services/perguntas_temas_job.ts), a cada 6 h, fora
+  do caminho da resposta) classifica por tema o trecho já gravado em
+  `ai_usage_log.request_excerpt` e grava só o tema em `ai_pergunta_temas`. Textos de
+  botão do site e respostas curtas são resolvidos sem modelo; o resto vai em lotes de
+  40 para o modelo de classificação (rota `perguntas-temas` no log). Trecho com dado
+  pessoal tem o texto apagado do log. O dashboard admin lê `get_ai_perguntas_metrics`.
+- **Migrations:** `20261113_ia_claude_precos_saldo.sql` (preços, moeda e saldo),
+  `20261113b_ia_observabilidade.sql` (colunas de cache e `ai_tool_calls`) e
+  `20261116_ia_perguntas_temas.sql` (temas das perguntas).
 - **Modelo novo:** precisa de linha em `ai_pricing`, senão entra como custo zero e
   aparece no alerta "sem preço" do dashboard.
 - **E2E com chamadas reais:** `npm run ia:e2e` roda perguntas de aluno pelo
