@@ -46,6 +46,27 @@ describe('IaSaldoAlertas', () => {
 		expect(body).toContain('rel="noopener noreferrer"');
 	});
 
+	it('recusa só da Maritaca: link do painel da Maritaca, não o da Claude', () => {
+		const { body } = render(IaSaldoAlertas, {
+			props: {
+				agora: AGORA,
+				status: statusSaldo({
+					alertas: ['sem_creditos'],
+					sem_creditos: {
+						janela_horas: 24,
+						eventos: 1,
+						ultimo_evento: '2026-09-30T17:00:00Z',
+						por_modelo: { 'sabiazinho-4': { eventos: 1, ultimo_evento: '2026-09-30T17:00:00Z' } }
+					}
+				})
+			}
+		});
+		expect(texto(body)).toContain('Créditos da Maritaca acabaram');
+		expect(texto(body)).toContain('Abrir plataforma.maritaca.ai');
+		expect(body).toContain('href="https://plataforma.maritaca.ai"');
+		expect(body).not.toContain('href="https://platform.claude.com"');
+	});
+
 	it('cor por token de status (danger/warning), nunca cor fixa', () => {
 		const { body } = render(IaSaldoAlertas, {
 			props: { agora: AGORA, status: statusSaldo({ alertas: ['atencao'], saldo_estimado: 20 }) }
