@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { Wallet } from 'lucide-svelte';
 	import type { AiSaldoStatus, AiSaldoTipoRegistro } from '$lib/types/dashboard';
+	import { emReais, textoCotacao, type CotacaoDolar } from '$lib/utils/cotacao-dolar';
 	import {
 		fmtDataHora,
 		fmtMoeda,
@@ -8,23 +9,27 @@
 		textoPrevisao,
 		textoUltimoRegistro,
 		TEXTO_ESTIMATIVA,
-		URL_PAINEL_MARITACA
+		URL_PAINEL_IA,
+		simboloMoeda
 	} from '$lib/utils/ia-saldo';
 
 	/**
-	 * Saldo estimado da Maritaca e o formulário em que o admin informa o saldo
-	 * que vê no painel (a Maritaca não tem API de saldo) ou registra uma
+	 * Saldo estimado da Claude e o formulário em que o admin informa o saldo
+	 * que vê no painel (a chave comum da API não consulta saldo) ou registra uma
 	 * recarga. `onRegistrar` chama a RPC registrar_ai_saldo e devolve o status
 	 * novo — quem guarda o estado é a página.
 	 */
 	let {
 		status,
 		onRegistrar,
-		agora = new Date()
+		agora = new Date(),
+		cotacao = null
 	}: {
 		status: AiSaldoStatus | null;
 		onRegistrar: (tipo: AiSaldoTipoRegistro, valor: number, observacao: string | null) => Promise<void>;
 		agora?: Date;
+		/** Cotação do dólar para mostrar o equivalente em reais (só leitura). */
+		cotacao?: CotacaoDolar | null;
 	} = $props();
 
 	let tipo = $state<AiSaldoTipoRegistro>('saldo_atual');
@@ -77,7 +82,7 @@
 
 <section class="rounded-xl border border-border bg-card px-5 py-4 text-card-foreground">
 	<h2 class="mb-3.5 flex items-center gap-2 text-sm font-bold text-card-foreground">
-		<Wallet class="h-4 w-4" /> Saldo da IA (Maritaca)
+		<Wallet class="h-4 w-4" /> Saldo da IA (Claude)
 	</h2>
 
 	{#if !status}
@@ -91,6 +96,11 @@
 				<span class="text-2xl font-bold {corSaldo}" data-testid="saldo-estimado">
 					{configurado ? fmtMoeda(status.saldo_estimado, status.moeda) : '—'}
 				</span>
+				{#if configurado && emReais(status.saldo_estimado, status.moeda, cotacao)}
+					<span class="text-sm font-semibold text-muted-foreground" data-testid="saldo-estimado-reais">
+						{emReais(status.saldo_estimado, status.moeda, cotacao)}
+					</span>
+				{/if}
 				{#if status.base}
 					<span class="text-xs text-muted-foreground">
 						{fmtMoeda(status.base.valor, status.moeda)} informados em {fmtDataHora(status.base.registrado_em)}
@@ -101,7 +111,7 @@
 						− {fmtMoeda(status.custo_desde_base, status.moeda)} gastos desde então
 					</span>
 				{:else}
-					<span class="text-xs text-muted-foreground">Informe o saldo do painel da Maritaca abaixo.</span>
+					<span class="text-xs text-muted-foreground">Informe o saldo do painel da Claude abaixo.</span>
 				{/if}
 			</div>
 			<div class="flex flex-col gap-1.5">
@@ -131,10 +141,13 @@
 
 		<p class="mt-3 text-xs leading-relaxed text-muted-foreground">
 			{TEXTO_ESTIMATIVA}
-			<a class="link" href={URL_PAINEL_MARITACA} target="_blank" rel="noopener noreferrer">
-				Ver o saldo real em plataforma.maritaca.ai
+			<a class="link" href={URL_PAINEL_IA} target="_blank" rel="noopener noreferrer">
+				Ver o saldo real em platform.claude.com
 			</a>
 		</p>
+		{#if cotacao && status.moeda === 'USD'}
+			<p class="mt-1 text-xs leading-relaxed text-muted-foreground">{textoCotacao(cotacao)}</p>
+		{/if}
 
 		<form class="mt-4 flex flex-col gap-3 border-t border-border pt-4" onsubmit={enviar}>
 			<div class="flex flex-wrap gap-2" role="group" aria-label="O que registrar">
@@ -164,12 +177,12 @@
 			</div>
 			<p class="text-xs text-muted-foreground">
 				{tipo === 'saldo_atual'
-					? 'O valor que o painel da Maritaca mostra agora. Substitui a base da estimativa.'
+					? 'O valor que o painel da Claude mostra agora. Substitui a base da estimativa.'
 					: 'Crédito comprado depois do último saldo informado. Soma à base da estimativa.'}
 			</p>
 			<div class="flex flex-wrap items-end gap-3">
 				<label class="flex flex-col gap-1 text-xs font-semibold text-card-foreground">
-					Valor (R$)
+					Valor ({simboloMoeda(status?.moeda)})
 					<input
 						class="w-36 rounded-md border border-input bg-background px-2.5 py-1.5 text-sm text-foreground"
 						inputmode="decimal"

@@ -1,5 +1,6 @@
 import fs from 'fs';
 import path from 'path';
+import { execFileSync } from 'child_process';
 
 // Guardas estáticas dos workflows do GitHub Actions. Ficam na suíte Jest do
 // backend porque é a que já tem um parser de YAML (js-yaml, vindo do eslint)
@@ -136,5 +137,53 @@ describe('dependabot-auto-merge.yml só mergeia o que passou no CI', () => {
 
     it('mergeia só o SHA testado', () => {
         expect(script).toContain('--match-head-commit');
+    });
+
+    it('pode ler os check-runs que confere (sem checks: read a API dá 403)', () => {
+        expect(script).toContain('/check-runs');
+        expect(wf.permissions.checks).toBe('read');
+    });
+});
+
+describe('dependabot-auto-merge.yml: o que conta como major', () => {
+    const wf = carregar('dependabot-auto-merge.yml');
+    const script = String(wf.jobs.merge.steps.map((s: any) => s.run ?? '').join('\n'));
+    // Roda só as funções de versão do script (numeros, so_dev, quebra), sem a API.
+    const funcoes = script.slice(script.indexOf('def numeros'), script.indexOf('majors = ['));
+    const quebra = (branch: string, de: string, para: string): boolean => {
+        const py = `import re\nBRANCH = ${JSON.stringify(branch)}\n${funcoes}\n` +
+            `print(quebra(${JSON.stringify(de)}, ${JSON.stringify(para)}))`;
+        return execFileSync('python3', ['-c', py], { encoding: 'utf8' }).trim() === 'True';
+    };
+    const PROD = 'dependabot/npm_and_yarn/backend/producao-minor-patch-abc';
+    const DEV = 'dependabot/npm_and_yarn/backend/dev-minor-patch-abc';
+
+    it('em produção, minor de 0.x conta como major', () => {
+        expect(quebra(PROD, '0.13.5', '0.21.0')).toBe(true);
+        expect(quebra(PROD, '0.0.9', '0.0.12')).toBe(true);
+        expect(quebra(PROD, '2.1.0', '2.4.3')).toBe(false);
+        expect(quebra(PROD, '2.1.0', '3.0.0')).toBe(true);
+    });
+
+    it('no grupo de dev, só o primeiro número conta', () => {
+        expect(quebra(DEV, '0.0.9', '0.0.12')).toBe(false);
+        expect(quebra(DEV, '0.3.1', '0.4.0')).toBe(false);
+        expect(quebra(DEV, '0.9.0', '1.0.0')).toBe(true);
+        expect(quebra(DEV, '29.7.0', '30.0.0')).toBe(true);
+    });
+});
+
+describe('dependabot.yml só abre PR que o auto-merge consegue mergear', () => {
+    const cfg = yaml.load(fs.readFileSync(path.join(WORKFLOWS, '..', 'dependabot.yml'), 'utf8'));
+    const ignoraMajor = (u: any) => (u.ignore ?? []).some((i: any) =>
+        i['dependency-name'] === '*' && (i['update-types'] ?? []).includes('version-update:semver-major'));
+
+    it('ignora majors em todos os ecossistemas (exigem migração à mão)', () => {
+        for (const u of cfg.updates) expect([u['package-ecosystem'], ignoraMajor(u)]).toEqual([u['package-ecosystem'], true]);
+    });
+
+    it('as atualizações de segurança continuam agrupadas', () => {
+        const npm = cfg.updates.find((u: any) => u.directory === '/backend');
+        expect(npm.groups.seguranca['applies-to']).toBe('security-updates');
     });
 });

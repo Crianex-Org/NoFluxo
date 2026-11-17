@@ -26,6 +26,14 @@ last_verified: 2026-10-08
 
 # Darcy AI — serviço Python, busca semântica e integração de agentes
 
+Revisão pontual de Estudos em04/11/2026: `theory_lessons.py` usa Claude API para
+autoria e revisão em chamadas separadas, com exemplos recalculados, requisitos
+explícitos e cap compartilhado deUS$20. Não chama Voyage/Jev nem usa textos
+OpenStax como entrada. Pacotes distinguem notas editoriais, trechos normativos
+oficiais e referência bibliográfica; o revisor não pode alegar acesso integral
+aos livros. Um pass precisa cobrir todos os requisitos e não ter issue aberta;
+respostas vazias/truncadas são cobradas e retidas, sem aprovação implícita.
+
 Esta página descreve o código local de `mcp_agent/` e suas fronteiras com o backend. O nome da pasta é histórico: o serviço atual é HTTP/FastAPI, não um servidor MCP via stdin/stdout. A revisão não consultou provedores, banco remoto ou containers publicados. `source-reviewed` confirma leitura do código; a execução local das funções puras está registrada separadamente abaixo.
 
 ## Mapa de implementação
@@ -99,7 +107,8 @@ Nos caminhos `/recomendar(-stream)`, `_buscar_materias_logando` usa termos norma
 
 | Variável | Leitura / finalidade |
 |---|---|
-| `MARITACA_API_KEY` | Cliente OpenAI compatível com `https://chat.maritaca.ai/api`; Python usa `sabiazinho-4` para roteamento e `sabia-4` para geração |
+| `ANTHROPIC_API_KEY` | Backend Node: planejador (`/assistente/chat`, `/planejamento/chat`), classificação de dificuldade e orquestrador `/chat/send` (adaptador `claude_agents_model.ts` para o SDK de agentes), pela Claude. Preços em USD e saldo: migration `20261113_ia_claude_precos_saldo.sql` (fonte; aplicação em produção exige verificação) |
+| `MARITACA_API_KEY` | Ainda usada só pelo serviço Python. Cliente OpenAI compatível com `https://chat.maritaca.ai/api`; Python usa `sabiazinho-4` para roteamento e `sabia-4` para geração |
 | `GOOGLE_API_KEY` | Configuração global do SDK Gemini |
 | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | Cliente de banco servidor; nunca pertencem ao frontend |
 | `MCP_AGENT_API_KEY` | Chave compartilhada backend → FastAPI, carregada no startup |
@@ -499,3 +508,13 @@ de fonte anterior à execução.
 A correção mantém os documentos canônicos de conteúdo e seus hashes, reduzindo o trabalho de consultas em lote e das projeções árvore/progresso. Não há geração, embeddings, chamada de provedor ou reescrita das resoluções. A revisão independente aprovou preservação dos campos, selos e recusas. Os recibos distinguem equivalência local PostgreSQL, aplicação/rollout e HTTP produtivo, sem promover ganho de microbenchmark a resultado de produto.
 
 [Registro focado e recibos](../../nofluxo-dos-estudos/CALCULO1-CARREGAMENTO-20261020.md).
+
+
+## Transcrição de provas — revisão delimitada de 02/11/2026
+
+Piloto separado da Darcy executou Claude API e recolheu resultados de agente direto no mesmo contrato. Oito chamadas custaram US$0,119656 pelo uso informado, sem conciliação de fatura; custo da plataforma dos agentes diretos é desconhecido. Crítica de fidelidade cega não é solver, classificadora de tópicos nem publicador. Ver [desenho e limites](../../nofluxo-dos-estudos/TRANSCRICAO-PROVAS.md) e [recibos do piloto](../../nofluxo-dos-estudos/TRANSCRICAO-PILOTO-20261102.json). A data desta nota não renova a revisão integral do dossier.
+
+
+## Fluxo completo de transcrição — revisão delimitada de 02/11/2026
+
+Consumidor conferido para Voyage Large/Lite 1024, cosseno top60 e grades nativos Jev1.14, conforme fonte atual do Avali-v2. Resposta bruta e uso são persistidos antes de interpretação, no journal cumulativo existente. Ensaios novos são offline/diretos; não houve nova chamada paga nem alteração da Darcy. Ver [implementação, comandos e limites](../../nofluxo-dos-estudos/TRANSCRICAO-FLUXO-COMPLETO.md). A nota não renova a revisão integral do dossier.

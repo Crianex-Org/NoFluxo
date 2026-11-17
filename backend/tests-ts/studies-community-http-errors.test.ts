@@ -10,7 +10,7 @@ describe('exam feedback HTTP preconditions',()=>{
   const app=express();app.use(express.json());
   const service={feedbackExam:async()=>{throw failure;}} as unknown as StudyCommunity;
   app.use('/studies',createCommunityRouter(service,(_req,res,next)=>{res.locals.studyUserId='synthetic-local-user';next();}));
-  await new Promise<void>(resolve=>{server=app.listen(0,'127.0.0.1',resolve);});
+  await new Promise<void>(resolve=>{server=app.listen(0,'127.0.0.1',()=>resolve());});
   const address=server.address();if(!address||typeof address==='string')throw Error('TCP listener required');base=`http://127.0.0.1:${address.port}`;
  });
  afterAll(async()=>{await new Promise<void>((resolve,reject)=>server.close(e=>e?reject(e):resolve()));});

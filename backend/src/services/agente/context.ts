@@ -82,6 +82,8 @@ export interface LlmMessage {
         id: string;
         function: { name: string; arguments: string };
     }>;
+    /** Blocos crus do provedor, repassados no turno seguinte do loop de tools. */
+    provider_content?: unknown;
 }
 
 export type ChamarLlmFn = (

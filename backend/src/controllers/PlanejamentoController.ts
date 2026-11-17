@@ -23,7 +23,7 @@ import { Pair, Utils } from "../utils";
 import { Request, Response } from "express";
 import { SupabaseWrapper } from "../supabase_wrapper";
 import { createControllerLogger } from "../utils/controller_logger";
-import { MARITACA_MODELS } from "../config/maritaca";
+import { CLAUDE_MODELS } from "../config/claude";
 import { executarComContextoIA, logAiUsage, usageParcialDoErro, type ContextoIA, type LlmUsage } from "../utils/ai_usage_logger";
 import { autenticarUsuarioIA, exigirLoginIA, reservarPerguntaIA } from "../utils/ia_acesso";
 import { estadoCota } from "../services/darcy_cota.service";
@@ -794,7 +794,7 @@ export const PlanejamentoController: EndpointController = {
                         success: false,
                         requestExcerpt: excerpt,
                         usage,
-                        modeloPadrao: MARITACA_MODELS.AGENTE,
+                        modeloPadrao: CLAUDE_MODELS.AGENTE,
                         erro,
                         ...ctxIA,
                     });

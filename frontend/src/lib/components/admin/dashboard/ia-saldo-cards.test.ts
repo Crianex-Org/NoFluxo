@@ -41,9 +41,30 @@ describe('IaSaldoAlertas', () => {
 		expect(body).toContain('role="status"');
 		const t = texto(body);
 		expect(t.indexOf('Créditos acabaram')).toBeLessThan(t.indexOf('Urgente: saldo da IA acabando'));
-		expect(t).toContain('Saldo desatualizado — confira em plataforma.maritaca.ai');
-		expect(body).toContain('href="https://plataforma.maritaca.ai"');
+		expect(t).toContain('Saldo desatualizado — confira em platform.claude.com');
+		expect(body).toContain('href="https://platform.claude.com"');
 		expect(body).toContain('rel="noopener noreferrer"');
+	});
+
+	it('recusa só da Maritaca: link do painel da Maritaca, não o da Claude', () => {
+		const { body } = render(IaSaldoAlertas, {
+			props: {
+				agora: AGORA,
+				status: statusSaldo({
+					alertas: ['sem_creditos'],
+					sem_creditos: {
+						janela_horas: 24,
+						eventos: 1,
+						ultimo_evento: '2026-09-30T17:00:00Z',
+						por_modelo: { 'sabiazinho-4': { eventos: 1, ultimo_evento: '2026-09-30T17:00:00Z' } }
+					}
+				})
+			}
+		});
+		expect(texto(body)).toContain('Créditos da Maritaca acabaram');
+		expect(texto(body)).toContain('Abrir plataforma.maritaca.ai');
+		expect(body).toContain('href="https://plataforma.maritaca.ai"');
+		expect(body).not.toContain('href="https://platform.claude.com"');
 	});
 
 	it('cor por token de status (danger/warning), nunca cor fixa', () => {
@@ -89,7 +110,7 @@ describe('IaSaldoCard', () => {
 		expect(t).toContain('Recarga de R$ 50,00 · Ana Admin · há 2 dias');
 		expect(t).toContain('“boleto pago”');
 		expect(t).toContain(
-			'Estimativa. Calculada com preço cheio; a Maritaca dá descontos (noturno, cache), então o saldo real tende a ser um pouco maior.'
+			'Estimativa. Calculada pelos tokens registrados × preço de tabela da Claude; o saldo real está no painel da Anthropic.'
 		);
 		expect(t).toContain('Informar saldo atual');
 		expect(t).toContain('Registrar recarga');
@@ -127,12 +148,25 @@ describe('IaSaldoCard', () => {
 		expect(atencao).toMatch(/class="[^"]*text-status-warning[^"]*" data-testid="saldo-estimado"/);
 	});
 
-	it('modelo da Maritaca sem preço aparece no card', () => {
+	it('modelo da Claude sem preço aparece no card', () => {
 		const t = texto(
 			render(IaSaldoCard, {
 				props: { agora: AGORA, onRegistrar: nada, status: statusSaldo({ modelos_maritaca_sem_preco: ['sabia-5'] }) }
 			}).body
 		);
 		expect(t).toContain('Sem preço em ai_pricing (entram como R$ 0 no gasto): sabia-5.');
+	});
+
+	it('saldo em dólar mostra o equivalente em reais e de onde vem a cotação', () => {
+		const cotacao = { valor: 5.6143, data: '2026-11-12', fonte: 'ptax' as const };
+		const props = { agora: AGORA, onRegistrar: nada, status: statusSaldo({ moeda: 'USD', saldo_estimado: 100 }) };
+		const t = texto(render(IaSaldoCard, { props: { ...props, cotacao } }).body);
+		expect(t).toContain('US$ 100,00');
+		expect(t).toContain('≈ R$ 561,43');
+		expect(t).toContain('PTAX de venda de 12/11/2026 (R$ 5,6143 por dólar), Banco Central');
+		// Sem cotação (ou com o saldo já em reais) nada de conversão aparece.
+		expect(texto(render(IaSaldoCard, { props }).body)).not.toContain('≈');
+		const emReais = { ...props, status: statusSaldo({ saldo_estimado: 100 }), cotacao };
+		expect(texto(render(IaSaldoCard, { props: emReais }).body)).not.toContain('≈');
 	});
 });

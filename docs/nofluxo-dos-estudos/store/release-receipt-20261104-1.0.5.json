@@ -1,0 +1,82 @@
+{
+  "format": "studies-1.0.5-production-receipt-v1",
+  "verified_at_utc": "2026-11-04T10:36:12.553253+00:00",
+  "source_commit": "e553060f952dcb5bbd3ced1747fbe2f505513ba1",
+  "pr": "https://github.com/Crianex-Org/NoFluxo/pull/402",
+  "api": {
+    "mechanism": "scripts/deploy/deploy_local.py studies-api",
+    "image_digest": "sha256:3b6718afbda1c0bf76872b08c40f92b07ee68d079f81ffe55d96c507d7e04a14",
+    "public_origin": "https://no-fluxo-api-estudos.crianex.com",
+    "features": [
+      "study",
+      "telemetry",
+      "comments",
+      "maintainer_preview"
+    ]
+  },
+  "database": {
+    "project_ref": "lijmhbstgdinsukovyfl",
+    "migration": "202610120035",
+    "preserved_existing_content_heads_and_nodes": true,
+    "papers": 3,
+    "mappings": 253,
+    "questions": 182,
+    "ledger_sha256": "4bb762a74e89195846d3e73a2bc5d41d13b4509aec7abaa4b701d350fc149248"
+  },
+  "authenticated_checks": [
+    {
+      "catalog_includes_perito_cgu_calculo": true,
+      "perito_title": "Perito Criminal · Física e Química"
+    },
+    {
+      "historical_questions": 182,
+      "papers": 3,
+      "topics": 60,
+      "partial_related_disclosure": true,
+      "small_sample_withheld": true,
+      "question_and_unit_stats": true
+    }
+  ],
+  "synthetic_account_deleted": true,
+  "apple": {
+    "version": "1.0.5",
+    "build": 26,
+    "state": "WAITING_FOR_REVIEW",
+    "release_type": "AFTER_APPROVAL",
+    "replaced_pending_version": "1.0.4"
+  },
+  "google": {
+    "version": "1.0.5",
+    "build": 26,
+    "production_track": {
+      "track": "production",
+      "releases": [
+        {
+          "name": "26 (1.0.5)",
+          "versionCodes": [
+            "26"
+          ],
+          "releaseNotes": [
+            {
+              "language": "pt-BR",
+              "text": "Agora você pode consultar estatísticas dos tópicos em gráficos interativos, comparar a ocorrência nas provas disponíveis e ordenar as unidades por frequência. Segure uma unidade ou toque no botão de estatísticas de uma questão para abrir os detalhes. Também corrigimos a exibição dos concursos e mantivemos as melhorias de carregamento e retomada da sessão."
+            }
+          ],
+          "status": "completed"
+        }
+      ]
+    },
+    "review_submitted": true,
+    "public_availability_independently_verified": false
+  },
+  "tests": {
+    "flutter_passed": 393,
+    "flutter_skipped": 4,
+    "analyzer": "clean",
+    "backend_passed": 1812,
+    "bootstrap_passed": 79,
+    "statistics_route_regression": "passed"
+  },
+  "merge": "pending final-head CI during GitHub incident",
+  "paid_provider_calls": 0
+}

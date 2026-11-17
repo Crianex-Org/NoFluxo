@@ -1,12 +1,13 @@
 <!-- frontend/src/lib/components/a11y/A11yMenu.svelte -->
 <script lang="ts">
-	import { RotateCcw, SlidersHorizontal } from 'lucide-svelte';
+	import { RotateCcw, SlidersHorizontal, Volume2 } from 'lucide-svelte';
 	import UniversalAccessIcon from './UniversalAccessIcon.svelte';
 	import { Button } from '$lib/components/ui/button';
 	import * as DropdownMenu from '$lib/components/ui/dropdown-menu';
 	import { a11y, a11yActiveCount } from '$lib/stores/a11y';
 	import { A11Y_OPTIONS } from './a11y-options';
 	import A11ySwitch from './A11ySwitch.svelte';
+	import OuvirButton from './OuvirButton.svelte';
 	import { cn } from '$lib/utils';
 	import NavTooltip from '$lib/components/layout/navbar/NavTooltip.svelte';
 
@@ -41,6 +42,7 @@
 				class="p-2.5"
 			/>
 		{/each}
+		<OuvirButton id="a11y-drawer-ouvir" size="sm" class="pt-1" />
 	</section>
 {:else}
 	<DropdownMenu.Root>
@@ -71,7 +73,7 @@
 		</DropdownMenu.Trigger>
 		{/snippet}
 		</NavTooltip>
-		<DropdownMenu.Content {align} class="w-64">
+		<DropdownMenu.Content {align} class="w-72">
 			<DropdownMenu.Label>Acessibilidade</DropdownMenu.Label>
 			<DropdownMenu.Separator />
 			{#each A11Y_OPTIONS as opt (opt.key)}
@@ -85,6 +87,13 @@
 					{opt.label}
 				</DropdownMenu.CheckboxItem>
 			{/each}
+			<DropdownMenu.Item disabled>
+				<Volume2 class="h-4 w-4" />
+				<span class="whitespace-nowrap">Ouvir a página</span>
+				<span class="ml-auto whitespace-nowrap rounded-full bg-status-warning/10 px-1.5 py-0.5 text-[10px] font-semibold text-status-warning">
+					Em implementação
+				</span>
+			</DropdownMenu.Item>
 			<DropdownMenu.Separator />
 			<DropdownMenu.Item onclick={() => a11y.reset()} disabled={$a11yActiveCount === 0}>
 				<RotateCcw class="h-4 w-4" />

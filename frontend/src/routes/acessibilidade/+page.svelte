@@ -5,6 +5,7 @@
 	import { a11y, a11yActiveCount } from '$lib/stores/a11y';
 	import { A11Y_OPTIONS } from '$lib/components/a11y/a11y-options';
 	import A11ySwitch from '$lib/components/a11y/A11ySwitch.svelte';
+	import OuvirButton from '$lib/components/a11y/OuvirButton.svelte';
 	import PageMeta from '$lib/components/seo/PageMeta.svelte';
 </script>
 
@@ -91,6 +92,14 @@
 				</span>
 			</li>
 		</ul>
+	</section>
+
+	<section aria-labelledby="a11y-em-breve" class="mt-6 rounded-2xl border border-border bg-card p-4 md:p-6">
+		<h2 id="a11y-em-breve" class="text-lg font-semibold text-foreground">Em breve</h2>
+		<p class="mt-1 text-sm text-muted-foreground">
+			Ouvir o conteúdo da página em voz alta, sem precisar de um leitor de tela instalado.
+		</p>
+		<OuvirButton id="a11y-page-ouvir" class="mt-4" />
 	</section>
 
 	<footer class="mt-6 text-sm text-muted-foreground">

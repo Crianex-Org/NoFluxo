@@ -2,6 +2,8 @@ import {PoolClient} from 'pg';
 import {verifyTarget} from './database';
 export interface StudyRuntimeTarget {
  universityReviews?:boolean;
+ /** Explicit, sealed maintainer preview; never accepts local_review in production. */
+ maintainerPreviews?:boolean;
  /** Only the enrolled local database sets `study.environment='local'` (editorial triggers). */
  local?:boolean;
  verify(client:PoolClient,user?:string):Promise<void>;
