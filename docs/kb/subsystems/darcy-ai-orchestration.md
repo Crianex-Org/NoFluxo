@@ -108,7 +108,7 @@ Nos caminhos `/recomendar(-stream)`, `_buscar_materias_logando` usa termos norma
 | Variável | Leitura / finalidade |
 |---|---|
 | `ANTHROPIC_API_KEY` | Backend Node: planejador (`/assistente/chat`, `/planejamento/chat`), classificação de dificuldade e orquestrador `/chat/send` (adaptador `claude_agents_model.ts` para o SDK de agentes), pela Claude. Preços em USD e saldo: migration `20261113_ia_claude_precos_saldo.sql` (fonte; aplicação em produção exige verificação) |
-| `MARITACA_API_KEY` | Ainda usada só pelo serviço Python. Cliente OpenAI compatível com `https://chat.maritaca.ai/api`; Python usa `sabiazinho-4` para roteamento e `sabia-4` para geração |
+| `MARITACA_API_KEY` | Serviço Python e, no backend Node, o filtro de escopo da Darcy (`s5-free`, ver [backend](backend-api-and-motor2.md)). Cliente OpenAI compatível com `https://chat.maritaca.ai/api`; Python usa `sabiazinho-4` para roteamento e `sabia-4` para geração |
 | `GOOGLE_API_KEY` | Configuração global do SDK Gemini |
 | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | Cliente de banco servidor; nunca pertencem ao frontend |
 | `MCP_AGENT_API_KEY` | Chave compartilhada backend → FastAPI, carregada no startup |
