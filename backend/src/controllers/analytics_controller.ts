@@ -7,6 +7,7 @@ import {
     CacheTokenUsuario,
     DependenciasAcesso,
     registrarAcesso,
+    statusIndicaTokenInvalido,
     tokenDoHeader,
 } from "../services/analytics/acessos";
 
@@ -33,9 +34,9 @@ function dependencias(): DependenciasAcesso {
         resolverUsuario: async (token) => {
             const { data, error } = await SupabaseWrapper.get().auth.getUser(token);
             if (error) {
-                // 4xx = token inválido/expirado (cacheável); o resto é transitório.
+                // 4xx = token inválido/expirado (cacheável); 429 e o resto são transitórios.
                 const status = (error as { status?: number }).status ?? 0;
-                if (status >= 400 && status < 500) return null;
+                if (statusIndicaTokenInvalido(status)) return null;
                 throw new Error(error.message);
             }
             return data?.user?.id ?? null;

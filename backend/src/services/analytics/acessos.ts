@@ -7,6 +7,7 @@
  * segredo e diferente a cada dia. Nada de IP, user-agent ou payload.
  */
 import { createHmac } from "crypto";
+import { ROTAS_CONHECIDAS } from "./rotas-conhecidas";
 
 /** Mesmo formato do CHECK da tabela: o que não casa vira '/outros'. */
 export const RE_ROTA_ANALYTICS = /^\/[A-Za-z0-9/:_-]{0,80}$/;
@@ -18,7 +19,18 @@ export function validarRotaAnalytics(rota: unknown): string {
     const r = rota.trim();
     if (!RE_ROTA_ANALYTICS.test(r) || r.includes("//")) return ROTA_OUTROS;
     // barra final não cria uma rota nova no ranking
-    return r.length > 1 && r.endsWith("/") ? r.slice(0, -1) : r;
+    const sem = r.length > 1 && r.endsWith("/") ? r.slice(0, -1) : r;
+    // endpoint público: só rotas que existem no app entram no ranking
+    return ROTAS_CONHECIDAS.has(sem) ? sem : ROTA_OUTROS;
+}
+
+/**
+ * Erro do Supabase Auth ao validar o token → o token é inválido (cacheável)?
+ * 429 é limite de taxa do Auth, não um veredito sobre o token: tratar como
+ * inválido tiraria o aluno do DAU por todo o TTL do cache.
+ */
+export function statusIndicaTokenInvalido(status: number): boolean {
+    return status >= 400 && status < 500 && status !== 429;
 }
 
 /** Dia corrente em Brasília (AAAA-MM-DD), o mesmo dia que o banco usa. */

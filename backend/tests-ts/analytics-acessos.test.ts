@@ -11,6 +11,7 @@ import {
     registrarAcesso,
     tokenDoHeader,
     validarRotaAnalytics,
+    statusIndicaTokenInvalido,
 } from "../src/services/analytics/acessos";
 
 // Tokens com formato de JWT (três partes base64url).
@@ -34,6 +35,12 @@ describe("validarRotaAnalytics", () => {
         expect(validarRotaAnalytics("/planejamento/grade/")).toBe("/planejamento/grade");
     });
 
+    it("rota bem formada mas desconhecida vira /outros (endpoint é público)", () => {
+        expect(validarRotaAnalytics("/a1")).toBe("/outros");
+        expect(validarRotaAnalytics("/meu-fluxograma/:outro")).toBe("/outros");
+        expect(validarRotaAnalytics("/admin/dashboard")).toBe("/outros");
+    });
+
     it("rejeita o que pode carregar dado pessoal ou lixo", () => {
         for (const ruim of [
             "/perfil?email=a@b.com",
@@ -50,6 +57,16 @@ describe("validarRotaAnalytics", () => {
         ]) {
             expect(validarRotaAnalytics(ruim)).toBe("/outros");
         }
+    });
+});
+
+describe("statusIndicaTokenInvalido", () => {
+    it("4xx é token inválido, mas 429 (limite do Auth) e 5xx são transitórios", () => {
+        expect(statusIndicaTokenInvalido(401)).toBe(true);
+        expect(statusIndicaTokenInvalido(403)).toBe(true);
+        expect(statusIndicaTokenInvalido(429)).toBe(false);
+        expect(statusIndicaTokenInvalido(500)).toBe(false);
+        expect(statusIndicaTokenInvalido(0)).toBe(false);
     });
 });
 
