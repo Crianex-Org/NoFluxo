@@ -211,12 +211,56 @@ function alertaSemCreditos(s: AiSaldoStatus, agora: Date): Pick<AlertaSaldo, 'ti
 }
 
 /**
+ * True se alguma recusa da janela é do provedor acompanhado no painel
+ * (ai_saldo_config.modelos_maritaca — hoje, os modelos da Claude). Sem
+ * por_modelo não dá para saber quem recusou: vale o que o banco decidiu.
+ */
+export function semCreditosNoPrincipal(s: AiSaldoStatus): boolean {
+	const modelos = Object.keys(s.sem_creditos.por_modelo ?? {});
+	if (modelos.length === 0) return true;
+	return modelos.some((m) => s.modelos_maritaca.includes(m));
+}
+
+/** Nota discreta do topo do dashboard (uma linha, sem tom de alerta). */
+export interface NotaRecusaSecundaria {
+	texto: string;
+	links: LinkPainel[];
+}
+
+/**
+ * Recusa por falta de créditos em provedor que NÃO é o acompanhado no painel
+ * (ex.: Maritaca numa função secundária, com a Darcy na Claude). Não é alerta:
+ * vira uma linha discreta. null se não houve, ou se o alerta do provedor
+ * principal já está no topo (ele cita os demais).
+ */
+export function notaRecusaSecundaria(s: AiSaldoStatus | null | undefined, agora: Date): NotaRecusaSecundaria | null {
+	if (!s) return null;
+	const porModelo = s.sem_creditos.por_modelo ?? {};
+	const secundarios = Object.fromEntries(Object.entries(porModelo).filter(([m]) => !s.modelos_maritaca.includes(m)));
+	if (Object.keys(secundarios).length === 0) return null;
+	if (Object.keys(secundarios).length < Object.keys(porModelo).length) return null;
+	const grupos = recusasPorProvedor({ ...s.sem_creditos, por_modelo: secundarios }) ?? [];
+	const h = s.sem_creditos.janela_horas;
+	const frases = grupos.map((g) => {
+		const quem = g.nome === 'Claude' || g.nome === 'Maritaca' ? `A ${g.nome}` : `O modelo ${g.nome}`;
+		return `${quem} recusou ${plural(g.eventos, 'chamada', 'chamadas')} por falta de créditos nas últimas ${h} h (a última ${haQuanto(g.ultimo_evento, agora)}).`;
+	});
+	return {
+		texto: `${frases.join(' ')} Não é o provedor do chat da Darcy: só as funções que ainda usam essa conta falham.`,
+		links: grupos.some((g) => g.nome === 'Maritaca') ? [PAINEL_MARITACA] : []
+	};
+}
+
+/**
  * Alertas do topo do dashboard, na ordem que o banco devolveu (prioridade:
  * sem créditos, urgente, atenção, desatualizado). `agora` só formata o "há X".
  */
 export function alertasSaldo(s: AiSaldoStatus | null | undefined, agora: Date): AlertaSaldo[] {
 	if (!s) return [];
-	return (s.alertas ?? []).map((nivel): AlertaSaldo => {
+	// Recusa só de provedor secundário não é alerta de topo (banco sem a
+	// migration 20261117 ainda devolve 'sem_creditos' nesse caso).
+	const alertas = (s.alertas ?? []).filter((n) => n !== 'sem_creditos' || semCreditosNoPrincipal(s));
+	return alertas.map((nivel): AlertaSaldo => {
 		const tom = TOM_DO_NIVEL[nivel];
 		switch (nivel) {
 			case 'sem_creditos':
