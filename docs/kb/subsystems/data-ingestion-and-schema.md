@@ -278,6 +278,7 @@ baseline.
 | `20260929_darcy_cota.sql` | Adds AI usage user/question traceability, daily quotas, concessions and reservation/admin RPCs. |
 | `20260929b_dashboard_rastreabilidade.sql` | Extends AI cost/support metrics; requires the quota migration and ticket chat SQL. |
 | `20260930_ai_saldo.sql` | Adds insufficient-credit markers, manually entered balance/recharge records and balance estimate/configuration RPCs; depends on quota and cost-traceability SQL. |
+| `20261116_ai_saldo_sem_creditos_por_modelo.sql` | Re-creates `ai_saldo_status_em` with `sem_creditos.por_modelo` (refusals per model in the window), so the admin alert names Claude or Maritaca instead of assuming Claude; levels and counts unchanged. Requires `20260930_ai_saldo.sql`. |
 | `preferencias_grade.sql` | Defines per-user/per-subject shift/teacher preferences. |
 | `security_scans.sql` | Defines security scan metadata and admin-only health reporting; findings store fingerprints rather than secret values. |
 | `ticket_chat.sql` | Defines ticket messages, permission-checked write/read RPCs, Realtime and retention. |

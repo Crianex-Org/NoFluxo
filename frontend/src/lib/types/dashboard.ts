@@ -298,7 +298,16 @@ export interface AiSaldoStatus {
 		/** null quando não há saldo informado ou não há gasto (sem previsão). */
 		dias_restantes: number | null;
 	};
-	sem_creditos: { janela_horas: number; eventos: number; ultimo_evento: string | null };
+	sem_creditos: {
+		janela_horas: number;
+		eventos: number;
+		ultimo_evento: string | null;
+		/**
+		 * Recusas da janela por modelo (migration 20261116). Ausente enquanto a
+		 * migration não for aplicada — aí não dá para dizer qual provedor recusou.
+		 */
+		por_modelo?: Record<string, { eventos: number; ultimo_evento: string }>;
+	};
 	modelos_maritaca: string[];
 	modelos_maritaca_sem_preco: string[];
 	limiares: AiSaldoLimiares;
