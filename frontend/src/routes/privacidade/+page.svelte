@@ -36,6 +36,19 @@
                 não são compartilhadas com terceiros para fins comerciais. Empregamos medidas de segurança comercialmente
                 aceitáveis para evitar perdas, roubos ou acessos não autorizados.
 				</p>
+				<p id="acessos" class="mt-4 text-foreground/80 leading-relaxed">
+					<strong class="text-foreground">Métricas de uso.</strong> Para saber quantas pessoas usam o NoFluxo
+					por dia e quais telas são mais abertas, registramos, a cada tela aberta, só o tipo da tela (por
+					exemplo, "Meu fluxograma de um curso"), sem o endereço completo, sem o nome do curso, sem
+					parâmetros e sem o que você digitou. Se você estiver logado, também guardamos um código gerado a
+					partir da sua conta e do dia (um dado pseudonimizado), que serve apenas para contar pessoas
+					diferentes naquele dia: sozinho ele não mostra quem você é, muda a cada dia e não permite
+					acompanhar seu uso ao longo do tempo. A chave que gera esse código fica só no nosso servidor.
+					Nesses registros não guardamos IP, navegador nem dispositivo. Os números aparecem somados no
+					painel da equipe e são apagados automaticamente depois de cerca de 13 meses. A base é o legítimo interesse em manter e melhorar o serviço
+					(LGPD, art. 7º, IX). Como o registro não fica ligado à sua conta, excluir a conta não muda esses
+					totais.
+				</p>
 			</section>
 
 			<section class="mb-8">

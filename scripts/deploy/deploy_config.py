@@ -93,6 +93,8 @@ APPS: dict[str, AppConfig] = {
             "GOOGLE_API_KEY",
             # Cifra as conversas da Darcy no banco; sem ela o backend grava em claro
             "CHAT_ENCRYPTION_KEY",
+            # HMAC do DAU no analytics de uso (#353); sem ela o DAU fica em 0
+            "ANALYTICS_HASH_SECRET",
             # muda a cada deploy: força a troca dos pods e identifica a versão
             "GIT_SHA",
         ),

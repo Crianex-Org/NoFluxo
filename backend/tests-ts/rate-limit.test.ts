@@ -16,7 +16,7 @@
 import express from "express";
 import type { AddressInfo } from "net";
 import type { Server } from "http";
-import { applyRateLimits, resolveLimits, resolveTrustProxy, ROTAS_IA_PAGA } from "../src/config/rate_limit";
+import { applyRateLimits, resolveLimits, resolveTrustProxy, ROTAS_ANALYTICS, ROTAS_IA_PAGA } from "../src/config/rate_limit";
 
 function montarApp(env: NodeJS.ProcessEnv = {}) {
     const app = express();
@@ -24,6 +24,7 @@ function montarApp(env: NodeJS.ProcessEnv = {}) {
     app.get("/health", (_req, res) => res.json({ ok: true }));
     app.get("/cursos/all-cursos", (_req, res) => res.json({ ok: true }));
     for (const rota of ROTAS_IA_PAGA) app.post(rota, (_req, res) => res.json({ ok: true }));
+    for (const rota of ROTAS_ANALYTICS) app.post(rota, (_req, res) => res.json({ ok: true }));
     return app;
 }
 
@@ -72,15 +73,15 @@ describe("resolveTrustProxy", () => {
 
 describe("resolveLimits", () => {
     it("padrões: 120/min global e 20/min para IA", () => {
-        expect(resolveLimits({})).toEqual({ globalPorMinuto: 120, iaPorMinuto: 20 });
+        expect(resolveLimits({})).toEqual({ globalPorMinuto: 120, iaPorMinuto: 20, analyticsPorMinuto: 120 });
     });
     it("lê RATE_LIMIT_GLOBAL_PER_MIN e RATE_LIMIT_IA_PER_MIN", () => {
         expect(resolveLimits({ RATE_LIMIT_GLOBAL_PER_MIN: "300", RATE_LIMIT_IA_PER_MIN: "40" }))
-            .toEqual({ globalPorMinuto: 300, iaPorMinuto: 40 });
+            .toEqual({ globalPorMinuto: 300, iaPorMinuto: 40, analyticsPorMinuto: 120 });
     });
     it("valor inválido, zero ou negativo cai no padrão (não desliga o limite)", () => {
         expect(resolveLimits({ RATE_LIMIT_GLOBAL_PER_MIN: "0", RATE_LIMIT_IA_PER_MIN: "abc" }))
-            .toEqual({ globalPorMinuto: 120, iaPorMinuto: 20 });
+            .toEqual({ globalPorMinuto: 120, iaPorMinuto: 20, analyticsPorMinuto: 120 });
         expect(resolveLimits({ RATE_LIMIT_IA_PER_MIN: "-5" }).iaPorMinuto).toBe(20);
     });
 });
@@ -131,6 +132,22 @@ describe("limiter das rotas de IA paga", () => {
     it("estourar a IA não bloqueia o resto do app para o mesmo aluno", async () => {
         await emSequencia(21, () => status("/assistente/chat", "10.7.7.7", "POST"));
         expect(await status("/cursos/all-cursos", "10.7.7.7")).toBe(200);
+    });
+});
+
+describe("limiter do analytics (#353)", () => {
+    beforeEach(() => subir({ RATE_LIMIT_ANALYTICS_PER_MIN: "3" }));
+
+    it("tem balde próprio: abusar do analytics não gasta o limite da API", async () => {
+        const st = await emSequencia(4, () => status("/analytics/acesso", "10.6.6.6", "POST"));
+        expect(st).toEqual([200, 200, 200, 429]);
+        expect(await status("/cursos/all-cursos", "10.6.6.6")).toBe(200);
+    });
+
+    it("navegar muito não leva a API real a 429", async () => {
+        await emSequencia(3, () => status("/analytics/acesso", "10.5.5.5", "POST"));
+        const st = await emSequencia(120, () => status("/cursos/all-cursos", "10.5.5.5"));
+        expect(st.every((s) => s === 200)).toBe(true);
     });
 });
 

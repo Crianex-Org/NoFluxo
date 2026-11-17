@@ -8,12 +8,15 @@
 	import IaSaudeLogCard from '$lib/components/admin/dashboard/IaSaudeLogCard.svelte';
 	import IaSemPrecoAlerta from '$lib/components/admin/dashboard/IaSemPrecoAlerta.svelte';
 	import SuporteCard from '$lib/components/admin/dashboard/SuporteCard.svelte';
+	import AcessosCard from '$lib/components/admin/dashboard/AcessosCard.svelte';
+	import { hojeBrasilia, periodoDoAtalho, type AtalhoPeriodo } from '$lib/utils/analytics-dashboard';
 	import { ROUTES } from '$lib/config/routes';
 	import { dashboardService } from '$lib/services/dashboard.service';
 	import type {
 		AiCostMetrics,
 		AiSaldoStatus,
 		AiSaldoTipoRegistro,
+		AnalyticsAcessos,
 		DarcyUsoMetrics,
 		DashboardOverview,
 		FasePeriodo,
@@ -54,6 +57,11 @@
 	let scraping = $state<ScrapingHealth | null>(null);
 	let security = $state<SecurityHealth | null>(null);
 	let periodo = $state<PeriodoLetivo | null>(null);
+	// Analytics de uso (#353): o card troca de período sem recarregar o resto.
+	let acessos = $state<AnalyticsAcessos | null>(null);
+	let acessosCarregando = $state(false);
+	let acessosErro = $state<string | null>(null);
+	let acessosAtalho = $state<AtalhoPeriodo | null>(30);
 
 	const FASES: Record<FasePeriodo, string> = {
 		pre_matricula: 'Pré-matrícula',
@@ -81,7 +89,7 @@
 		loading = true;
 		error = null;
 		try {
-			const [o, g, t, m, ai, tu, sc, se, pl, du, sd] = await Promise.all([
+			const [o, g, t, m, ai, tu, sc, se, pl, du, sd, ac] = await Promise.all([
 				dashboardService.getOverview(),
 				dashboardService.getUserGrowth(30, 'day'),
 				dashboardService.getTopCursos(8),
@@ -95,7 +103,12 @@
 				// Só existe depois da migration 20260929_darcy_cota.sql
 				dashboardService.getDarcyUsoMetrics().catch(() => null),
 				// Só existe depois da migration 20260930_ai_saldo.sql
-				dashboardService.getAiSaldoStatus().catch(() => null)
+				dashboardService.getAiSaldoStatus().catch(() => null),
+				// Só existe depois da migration 20261117000000_analytics_acessos.sql
+				dashboardService.getAnalyticsAcessos().catch((e: unknown) => {
+					acessosErro = e instanceof Error ? e.message : 'erro desconhecido';
+					return null;
+				})
 			]);
 			overview = o;
 			growth = g;
@@ -108,11 +121,34 @@
 			periodo = pl;
 			darcyUso = du;
 			saldoIa = sd;
+			acessos = ac;
 		} catch (e) {
 			error = e instanceof Error ? e.message : 'Erro ao carregar o dashboard.';
 		} finally {
 			loading = false;
 		}
+	}
+
+	// Troca rápida de período: só a resposta do último pedido vale.
+	let acessosPedido = 0;
+	async function carregarAcessos(inicio: string, fim: string, atalho: AtalhoPeriodo | null) {
+		const pedido = ++acessosPedido;
+		acessosCarregando = true;
+		acessosErro = null;
+		acessosAtalho = atalho;
+		try {
+			const r = await dashboardService.getAnalyticsAcessos(inicio, fim);
+			if (pedido === acessosPedido) acessos = r;
+		} catch (e) {
+			if (pedido === acessosPedido) acessosErro = e instanceof Error ? e.message : 'erro desconhecido';
+		} finally {
+			if (pedido === acessosPedido) acessosCarregando = false;
+		}
+	}
+
+	function acessosPorAtalho(dias: AtalhoPeriodo) {
+		const p = periodoDoAtalho(dias, hojeBrasilia());
+		void carregarAcessos(p.inicio, p.fim, dias);
 	}
 
 	/** Formulário do card de saldo: grava e já mostra o status recalculado. */
@@ -293,6 +329,18 @@
 					</ul>
 				{/if}
 			</section>
+		</div>
+
+		<!-- Uso do app (#353) -->
+		<div class="mt-5">
+			<AcessosCard
+				dados={acessos}
+				carregando={acessosCarregando}
+				erro={acessosErro}
+				atalho={acessosAtalho}
+				onAtalho={acessosPorAtalho}
+				onDatas={(inicio, fim) => carregarAcessos(inicio, fim, null)}
+			/>
 		</div>
 
 		<!-- Tickets -->
