@@ -1,6 +1,7 @@
 import { createSupabaseBrowserClient } from '$lib/supabase/client';
 import type {
 	AiCostMetrics,
+	AnalyticsAcessos,
 	AiSaldoStatus,
 	AiSaldoTipoRegistro,
 	DarcyUsoMetrics,
@@ -106,6 +107,20 @@ export class DashboardService {
 		const { data, error } = await this.supabase.rpc('get_scraping_health');
 		if (error) throw new Error(error.message);
 		return data as ScrapingHealth;
+	}
+
+	/**
+	 * Analytics de uso (#353): DAU por dia e ranking de rotas no período
+	 * (datas AAAA-MM-DD de Brasília; sem datas, os últimos 30 dias). Só existe
+	 * depois da migration 20261117000000_analytics_acessos.sql.
+	 */
+	async getAnalyticsAcessos(inicio: string | null = null, fim: string | null = null): Promise<AnalyticsAcessos> {
+		const { data, error } = await this.supabase.rpc('get_analytics_acessos', {
+			p_inicio: inicio,
+			p_fim: fim
+		});
+		if (error) throw new Error(error.message);
+		return data as AnalyticsAcessos;
 	}
 
 	async getSecurityHealth(): Promise<SecurityHealth> {

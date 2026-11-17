@@ -95,6 +95,8 @@ jobs:
           GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
           # Cifra as conversas da Darcy no banco (backend/src/utils/cripto_chat.ts)
           CHAT_ENCRYPTION_KEY: ${{ secrets.CHAT_ENCRYPTION_KEY }}
+          # HMAC do DAU no analytics de uso (#353); sem ele o DAU fica em 0
+          ANALYTICS_HASH_SECRET: ${{ secrets.ANALYTICS_HASH_SECRET }}
         run: |
           TARGET="${{ github.event.inputs.target || 'all' }}"
           python scripts/deploy/deploy_local.py "$TARGET" \

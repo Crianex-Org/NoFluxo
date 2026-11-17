@@ -22,6 +22,7 @@ import { MateriasController } from './controllers/materias_controller';
 import { AssistenteController } from './controllers/assistente_controller';
 import { PlanejamentoController } from './controllers/PlanejamentoController';
 import { ChatController } from './controllers/chat_controller';
+import { AnalyticsController } from './controllers/analytics_controller';
 import { createReadyHandler, supabaseProbe } from './utils/readiness';
 import { createShutdown } from './utils/shutdown';
 
@@ -61,6 +62,7 @@ const controllers: EndpointController[] = [
     AssistenteController,
     PlanejamentoController,
     ChatController,
+    AnalyticsController,
 ];
 router.get('/', (_req: Request, res: Response) => {
     logger.info(`\b[GET][/]`);

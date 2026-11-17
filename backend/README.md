@@ -38,6 +38,23 @@ npm run lint
   `database_functions.sql`, RLS, triggers), gerados com `npm run export-schema`;
   o baseline de migration gerado vai para `supabase/migrations/` na raiz do repo.
 
+### Analytics de uso (#353)
+
+`POST /analytics/acesso` (`controllers/analytics_controller.ts`,
+`services/analytics/acessos.ts`) recebe `{ rota }` a cada tela aberta no
+frontend e responde `204` antes de gravar. A rota é o padrão do SvelteKit
+(`/meu-fluxograma/:courseName`), nunca a URL. Com Bearer válido, o usuário entra
+no DAU como `HMAC-SHA256(ANALYTICS_HASH_SECRET, "dia:id")`, que muda a cada dia.
+Tem limite por IP próprio (`RATE_LIMIT_ANALYTICS_PER_MIN`, padrão 120), fora do
+global. Os contadores ficam em `analytics_acessos_dia` / `analytics_usuarios_dia`
+(migration `supabase/migrations/20261117000000_analytics_acessos.sql`), e o
+dashboard admin lê pela RPC `get_analytics_acessos`.
+
+- `ANALYTICS_HASH_SECRET` (≥ 32 caracteres) precisa estar no secret do GitHub e
+  chega ao pod pelo `deploy.yml`. Sem ela, os acessos contam por rota, mas o DAU
+  fica em 0.
+- Sem a migration, o backend avisa uma vez no log e descarta os acessos.
+
 O parse de histórico em PDF **não passa pelo backend**: é client-side no frontend
 (`pdfjs-dist`) seguido da RPC `casar_disciplinas` no Supabase. O antigo serviço
 Python `parse-pdf/` e a UI manual `testes-web/` foram removidos na reorganização
