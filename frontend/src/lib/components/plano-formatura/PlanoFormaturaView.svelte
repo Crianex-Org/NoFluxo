@@ -12,22 +12,9 @@
 	import SemestreAtualColumn from './SemestreAtualColumn.svelte';
 	import PlannerChatPanel from './PlannerChatPanel.svelte';
 	import PlannerPrerequisiteConnections from './PlannerPrerequisiteConnections.svelte';
-	import SimuladorIraModal from './SimuladorIraModal.svelte';
-	import { calcularIra, formatarNumeroIra } from '$lib/utils/ira-simulador';
-	import { formatarIraParaExibicao } from '$lib/utils/ira';
-	import {
-		escolhasEfetivas,
-		grupoEmCurso,
-		gruposDoHistorico,
-		gruposDoPlano,
-		historicoParaIra,
-		registrosSimulados,
-		temEscolhaAplicavel,
-		trajetoriaIra,
-		type CenarioIra,
-		type EscolhasIra,
-		type GrupoSimulacao
-	} from '$lib/utils/ira-simulacao';
+	import { iraSimuladorStore } from '$lib/stores/ira-simulador.store.svelte';
+	import { formatarNumeroIra } from '$lib/utils/ira-simulador';
+	import { ROUTES } from '$lib/config/routes';
 	import { fade, scale } from 'svelte/transition';
 	import { backOut, cubicOut } from 'svelte/easing';
 	import {
@@ -313,135 +300,13 @@
 	const semestreAtual = $derived(authState.user?.dadosFluxograma?.semestreAtual ?? 1);
 
 	/** Matérias MATR (em curso) — dados já enriquecidos do backend. */
-	const materiasMATR = $derived.by(() => {
-		if (!planoFormaturaStore.plano) {
-			console.log('[PlanoFormaturaView] No plano in store');
-			return [];
-		}
+	// O PlannerSvelteFlow tipa como MateriaPlano[], mas só lê código/nome/créditos
+	// (antes da extração isto já era `any`).
+	const materiasMATR = $derived(iraSimuladorStore.materiasMATR as any[]);
 
-		// Type guard: verificar se é PlanoFormaturav2 (tem semestreAtual)
-		const planoV2 = planoFormaturaStore.plano as any;
-		if (!('semestreAtual' in planoV2)) {
-			console.log('[PlanoFormaturaView] Plano is not v2 (no semestreAtual)');
-			return [];
-		}
-
-		if (!planoV2.semestreAtual) {
-			console.log('[PlanoFormaturaView] semestreAtual is null/undefined');
-			return [];
-		}
-
-		if (!planoV2.semestreAtual.materias) {
-			console.log('[PlanoFormaturaView] semestreAtual.materias is null/undefined');
-			return [];
-		}
-
-		return planoV2.semestreAtual.materias;
-	});
-
-	// ─── Simulador de IRA (#315) ─────────────────────────────────────────────
-	let simuladorAberto = $state(false);
-	/** Ajustes manuais do aluno (prevalecem sobre o cenário). */
-	let escolhasIra = $state<EscolhasIra>({});
-	let cenarioIra = $state<CenarioIra>('realista');
-	const CENARIOS_VALIDOS: CenarioIra[] = ['nenhum', 'pessimista', 'realista', 'otimista'];
-
-	const RE_PERIODO = /^\d{4}\.\d$/;
-	const dadosUser = $derived(authState.user?.dadosFluxograma ?? null);
-	const historicoIra = $derived(
-		historicoParaIra(dadosUser, fluxogramaStore.state.courseData?.materias ?? [])
-	);
-
-	/** Período das matrículas em curso (MATR) — senão o "ano atual" do histórico. */
-	const periodoEmCurso = $derived.by(() => {
-		for (const sem of dadosUser?.dadosFluxograma ?? []) {
-			for (const m of sem) {
-				const p = String(m.anoPeriodo ?? '').trim();
-				if (String(m.status).toUpperCase() === 'MATR' && RE_PERIODO.test(p)) return p;
-			}
-		}
-		const atual = String(dadosUser?.anoAtual ?? '').trim();
-		return RE_PERIODO.test(atual) ? atual : null;
-	});
-
-	const gruposEmCursoEPlano = $derived.by(() => {
-		const grupos: GrupoSimulacao[] = [];
-		if (materiasMATR.length > 0 && periodoEmCurso) {
-			grupos.push(grupoEmCurso(periodoEmCurso, materiasMATR));
-		}
-		const ultimoHistorico = historicoIra.historico.registros
-			.map((r) => r.anoPeriodo ?? '')
-			.sort()
-			.at(-1);
-		const anterior = materiasMATR.length > 0 ? periodoEmCurso : (ultimoHistorico ?? null);
-		grupos.push(...gruposDoPlano(planoFormaturaStore.plano?.plano ?? [], anterior));
-		return grupos;
-	});
-
-	const gruposIra = $derived([...gruposDoHistorico(historicoIra.historico), ...gruposEmCursoEPlano]);
-	const opcoesIra = $derived({ primeiroPeriodo: historicoIra.historico.primeiroPeriodo });
-
-	// Escolhas ficam no navegador, por usuário — voltar ao plano mantém a simulação.
-	const chaveEscolhas = $derived(
-		authState.user?.idUser != null ? `nofluxo:ira-simulacao:${authState.user.idUser}` : null
-	);
-	let escolhasCarregadasDe: string | null = null;
-	$effect(() => {
-		const chave = chaveEscolhas;
-		if (!chave || escolhasCarregadasDe === chave) return;
-		escolhasCarregadasDe = chave;
-		try {
-			const salvo = localStorage.getItem(chave);
-			escolhasIra = salvo ? JSON.parse(salvo) : {};
-			const cenarioSalvo = localStorage.getItem(`${chave}:cenario`) as CenarioIra | null;
-			cenarioIra = cenarioSalvo && CENARIOS_VALIDOS.includes(cenarioSalvo) ? cenarioSalvo : 'realista';
-		} catch {
-			escolhasIra = {};
-			cenarioIra = 'realista';
-		}
-	});
-	$effect(() => {
-		const chave = chaveEscolhas;
-		const valor = JSON.stringify(escolhasIra);
-		const cenario = cenarioIra;
-		if (!chave || escolhasCarregadasDe !== chave) return;
-		try {
-			localStorage.setItem(chave, valor);
-			localStorage.setItem(`${chave}:cenario`, cenario);
-		} catch {
-			// navegação privada / storage cheio: a simulação só não persiste
-		}
-	});
-
-	/** Cenário automático + ajustes manuais. */
-	const escolhasIraEfetivas = $derived(escolhasEfetivas(gruposIra, cenarioIra, escolhasIra));
-	const simulacaoAtiva = $derived(temEscolhaAplicavel(gruposIra, escolhasIraEfetivas));
-
-	/**
-	 * IRA no cabeçalho de cada coluna do plano: o acumulado ao fim do semestre,
-	 * em todas as colunas (a trajetória não tem buracos). Sem simulação ativa,
-	 * o semestre em curso mostra o IRA atual do histórico.
-	 */
-	const iraColunas = $derived.by(() => {
-		const porPeriodo = new Map(
-			trajetoriaIra(gruposIra, escolhasIraEfetivas, opcoesIra).map((p) => [p.periodo, p.ira])
-		);
-		const rotulo = (g: GrupoSimulacao) => {
-			if (!simulacaoAtiva) return undefined;
-			const v = porPeriodo.get(g.periodo);
-			return v != null ? `IRA simulado ${formatarNumeroIra(v, 2)}` : undefined;
-		};
-		const emCurso = gruposEmCursoEPlano.find((g) => g.tipo === 'em_curso');
-		const iraAtual = formatarIraParaExibicao(dadosUser?.ira, dadosUser?.iraTexto);
-		return {
-			emCurso: (emCurso && rotulo(emCurso)) ?? (iraAtual ? `IRA atual ${iraAtual}` : undefined),
-			plano: gruposEmCursoEPlano.filter((g) => g.tipo === 'plano').map(rotulo)
-		};
-	});
-
-	const iraSimuladoFinal = $derived(
-		simulacaoAtiva ? calcularIra(registrosSimulados(gruposIra, escolhasIraEfetivas), opcoesIra) : null
-	);
+	// Simulador de IRA (#315): o estado mora no store, compartilhado com /simulador-ira.
+	const iraColunas = $derived(iraSimuladorStore.iraColunas);
+	const iraSimuladoFinal = $derived(iraSimuladorStore.iraSimuladoFinal);
 </script>
 
 <div class="flex h-full gap-0 bg-background text-foreground dark:bg-[#090c12]">
@@ -465,11 +330,9 @@
 		</div>
 
 		<div class="flex w-full flex-wrap items-center gap-2 sm:w-auto">
-			<button
-				type="button"
-				onclick={() => (simuladorAberto = true)}
-				disabled={!dadosUser}
-				class="flex flex-1 touch-manipulation items-center justify-center gap-1.5 rounded-lg border border-blue-500/40 bg-blue-600/10 px-3 py-2 text-xs font-semibold text-blue-800 transition-colors hover:border-blue-500/60 hover:bg-blue-600/20 disabled:opacity-40 sm:flex-none sm:py-1.5 dark:text-blue-200"
+			<a
+				href={ROUTES.SIMULADOR_IRA}
+				class="flex flex-1 touch-manipulation items-center justify-center gap-1.5 rounded-lg border border-blue-500/40 bg-blue-600/10 px-3 py-2 text-xs font-semibold text-blue-800 transition-colors hover:border-blue-500/60 hover:bg-blue-600/20 sm:flex-none sm:py-1.5 dark:text-blue-200"
 			>
 				<Calculator class="h-3.5 w-3.5" />
 				Simular IRA
@@ -481,7 +344,7 @@
 						previsto {formatarNumeroIra(iraSimuladoFinal.ira, 2)}
 					</span>
 				{/if}
-			</button>
+			</a>
 			<button
 				type="button"
 				onclick={handleExportPDF}
@@ -732,18 +595,6 @@
 		</div>
 	{/if}
 	</div>
-
-	<SimuladorIraModal
-		open={simuladorAberto}
-		onclose={() => (simuladorAberto = false)}
-		grupos={gruposIra}
-		bind:escolhas={escolhasIra}
-		bind:cenario={cenarioIra}
-		primeiroPeriodo={historicoIra.historico.primeiroPeriodo}
-		iraOficial={dadosUser?.ira ?? null}
-		iraTexto={dadosUser?.iraTexto ?? null}
-		aproximado={historicoIra.aproximado}
-	/>
 
 	<!-- Chat panel (floating fixed) -->
 	{#if isChatOpen}

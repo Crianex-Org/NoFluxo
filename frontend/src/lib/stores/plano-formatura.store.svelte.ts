@@ -342,6 +342,20 @@ function createPlanoFormaturaStore() {
 		},
 
 		/**
+		 * Esquece o plano em memória sem gravar nada no backend — para troca de
+		 * conta na mesma aba, em que o plano carregado é do usuário anterior.
+		 * (`reset()` não serve: ele salva as preferências padrão do usuário atual.)
+		 */
+		limparMemoria(): void {
+			status = 'idle';
+			plano = null;
+			preferencias = { ...DEFAULT_PREFERENCIAS };
+			error = null;
+			showOnboarding = false;
+			restricoes = { adiar: [], priorizar: [] };
+		},
+
+		/**
 		 * Reseta o store para o estado inicial.
 		 */
 		reset(): void {

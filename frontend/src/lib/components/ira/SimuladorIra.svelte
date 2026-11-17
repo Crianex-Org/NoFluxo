@@ -1,47 +1,31 @@
 <script lang="ts">
-	import { RotateCcw, Sigma, ChevronDown, AlertTriangle, Target } from 'lucide-svelte';
-	import ResponsiveSheet from '$lib/components/ui/ResponsiveSheet.svelte';
+	import { RotateCcw, Sigma, AlertTriangle, Target, Loader2 } from 'lucide-svelte';
+	import { ROUTES } from '$lib/config/routes';
 	import { calcularIra, formatarNumeroIra, MENCOES_IRA, type MencaoIra } from '$lib/utils/ira-simulador';
 	import {
 		CENARIOS_IRA,
-		escolhasEfetivas,
 		mencaoDoCenario,
 		mencaoEfetiva,
 		mencaoParaMeta,
 		registrosSimulados,
 		trajetoriaIra,
 		type CenarioIra,
-		type EscolhasIra,
 		type GrupoSimulacao
 	} from '$lib/utils/ira-simulacao';
 	import { formatarIraParaExibicao } from '$lib/utils/ira';
+	import { iraSimuladorStore } from '$lib/stores/ira-simulador.store.svelte';
 	import CalculoIraTex from './CalculoIraTex.svelte';
 
-	interface Props {
-		open: boolean;
-		onclose: () => void;
-		grupos: GrupoSimulacao[];
-		/** Ajustes manuais do aluno; prevalecem sobre o cenário. */
-		escolhas: EscolhasIra;
-		cenario: CenarioIra;
-		primeiroPeriodo: string | null;
-		iraOficial: number | null;
-		iraTexto?: string | null;
-		/** Upload antigo: histórico sem as reprovações superadas. */
-		aproximado: boolean;
-	}
-
-	let {
-		open,
-		onclose,
-		grupos,
-		escolhas = $bindable(),
-		cenario = $bindable(),
-		primeiroPeriodo,
-		iraOficial,
-		iraTexto = null,
-		aproximado
-	}: Props = $props();
+	// Estado compartilhado com o Plano de Formatura (rótulos das colunas).
+	const grupos = $derived(iraSimuladorStore.grupos);
+	/** Ajustes manuais do aluno; prevalecem sobre o cenário. */
+	const escolhas = $derived(iraSimuladorStore.escolhas);
+	const cenario = $derived(iraSimuladorStore.cenario);
+	const opcoes = $derived(iraSimuladorStore.opcoes);
+	const efetivas = $derived(iraSimuladorStore.efetivas);
+	const iraOficial = $derived(iraSimuladorStore.iraOficial);
+	const iraTexto = $derived(iraSimuladorStore.iraTexto);
+	const aproximado = $derived(iraSimuladorStore.aproximado);
 
 	const AUTOMATICO = '__auto';
 	const SEM_MENCAO = '-';
@@ -62,8 +46,6 @@
 	let confirmandoLimpar = $state(false);
 	let metaTexto = $state('');
 
-	const opcoes = $derived({ primeiroPeriodo });
-	const efetivas = $derived(escolhasEfetivas(grupos, cenario, escolhas));
 	const simulado = $derived(calcularIra(registrosSimulados(grupos, efetivas), opcoes));
 	const mencaoCenario = $derived(mencaoDoCenario(grupos, cenario));
 	const nAjustes = $derived(
@@ -111,7 +93,7 @@
 		const novo = { ...escolhas };
 		if (valor === AUTOMATICO) delete novo[chave];
 		else novo[chave] = valor === SEM_MENCAO ? '' : (valor as MencaoIra);
-		escolhas = novo;
+		iraSimuladorStore.escolhas = novo;
 	}
 
 	function aplicarAoGrupo(grupo: GrupoSimulacao, valor: string) {
@@ -121,7 +103,7 @@
 			if (valor === AUTOMATICO) delete novo[l.chave];
 			else novo[l.chave] = valor === SEM_MENCAO ? '' : (valor as MencaoIra);
 		}
-		escolhas = novo;
+		iraSimuladorStore.escolhas = novo;
 	}
 
 	function limparAjustes() {
@@ -129,16 +111,9 @@
 			confirmandoLimpar = true;
 			return;
 		}
-		escolhas = {};
+		iraSimuladorStore.escolhas = {};
 		confirmandoLimpar = false;
 	}
-
-	$effect(() => {
-		if (!open) {
-			mostrarCalculo = false;
-			confirmandoLimpar = false;
-		}
-	});
 </script>
 
 {#snippet seletorTodas(grupo: GrupoSimulacao)}
@@ -187,14 +162,7 @@
 	</ul>
 {/snippet}
 
-<ResponsiveSheet
-	aberto={open}
-	onClose={onclose}
-	titulo="Simulador de IRA"
-	subtitulo="Veja como o IRA evolui nas próximas grades. Nada aqui altera seu histórico."
-	maxWidthClass="sm:max-w-3xl"
->
-	<div class="flex flex-col gap-5 px-5 pb-5">
+<div class="flex flex-col gap-5">
 		<!-- Resumo: de onde parte e aonde chega -->
 		<div class="grid grid-cols-2 gap-3">
 			<div class="rounded-xl border border-border bg-muted/50 px-4 py-3">
@@ -228,14 +196,14 @@
 
 		<!-- Cenário -->
 		<section aria-labelledby="ira-cenario">
-			<h3 id="ira-cenario" class="text-sm font-semibold text-foreground">Como você espera ir nas próximas matérias?</h3>
+			<h2 id="ira-cenario" class="text-sm font-semibold text-foreground">Como você espera ir nas próximas matérias?</h2>
 			<div class="mt-2 grid grid-cols-4 gap-1 rounded-xl bg-muted p-1" role="radiogroup" aria-labelledby="ira-cenario">
 				{#each CENARIOS_IRA as c (c)}
 					<button
 						type="button"
 						role="radio"
 						aria-checked={cenario === c}
-						onclick={() => (cenario = c)}
+						onclick={() => (iraSimuladorStore.cenario = c)}
 						class="min-h-10 touch-manipulation rounded-lg px-2 text-sm font-medium transition-colors
 							{cenario === c ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'}"
 					>
@@ -246,7 +214,7 @@
 					type="button"
 					role="radio"
 					aria-checked={cenario === 'nenhum'}
-					onclick={() => (cenario = 'nenhum')}
+					onclick={() => (iraSimuladorStore.cenario = 'nenhum')}
 					class="min-h-10 touch-manipulation rounded-lg px-2 text-sm font-medium transition-colors
 						{cenario === 'nenhum' ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'}"
 				>
@@ -267,7 +235,7 @@
 		<!-- Trajetória -->
 		{#if trajetoria.length > 1}
 			<section aria-labelledby="ira-trajetoria">
-				<h3 id="ira-trajetoria" class="text-sm font-semibold text-foreground">IRA ao fim de cada semestre <span class="font-normal text-muted-foreground">— toque para ver as matérias e menções</span></h3>
+				<h2 id="ira-trajetoria" class="text-sm font-semibold text-foreground">IRA ao fim de cada semestre <span class="font-normal text-muted-foreground">— toque para ver as matérias e menções</span></h2>
 					<ol class="mt-2 flex gap-2 overflow-x-auto pb-1">
 						{#each trajetoria as ponto, i (i)}
 							{@const aberto = pontoSel != null && chavePonto(ponto) === chavePonto(pontoSel)}
@@ -310,10 +278,10 @@
 					{#if grupoSel}
 						<div class="mt-3 rounded-xl border border-border">
 							<div class="flex items-center justify-between gap-2 px-3 py-2">
-								<h4 class="text-sm font-semibold text-foreground">
+								<h3 class="text-sm font-semibold text-foreground">
 									Matérias de {grupoSel.periodo}
 									<span class="ml-1 rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">{ROTULO_GRUPO[grupoSel.tipo]}</span>
-								</h4>
+								</h3>
 								{@render seletorTodas(grupoSel)}
 							</div>
 							{@render linhasGrupo(grupoSel)}
@@ -321,19 +289,38 @@
 					{/if}
 			</section>
 		{:else}
-			<p class="rounded-xl border border-dashed border-border px-4 py-6 text-center text-sm text-muted-foreground">
-				{temFuturo
-					? 'Escolha um cenário ou ajuste menções abaixo para ver o IRA de cada semestre.'
-					: 'Gere seu plano de formatura para ver como o IRA evolui nos próximos semestres.'}
-			</p>
+			<div class="flex flex-col items-center gap-3 rounded-xl border border-dashed border-border px-4 py-6 text-center text-sm text-muted-foreground">
+				{#if iraSimuladorStore.planoCarregando}
+					<span class="flex items-center gap-2"><Loader2 class="h-4 w-4 animate-spin" /> Gerando os próximos semestres…</span>
+				{:else if temFuturo}
+					<p>Escolha um cenário ou ajuste menções para ver o IRA de cada semestre.</p>
+				{:else if iraSimuladorStore.planoComErro}
+					<p>Não deu para gerar os próximos semestres agora.</p>
+					<button
+						type="button"
+						onclick={() => iraSimuladorStore.garantirPlano()}
+						class="min-h-10 rounded-lg border border-border bg-background px-4 font-medium text-foreground hover:bg-muted"
+					>
+						Tentar de novo
+					</button>
+				{:else}
+					<p>Monte seu plano de formatura para ver como o IRA evolui nos próximos semestres.</p>
+					<a
+						href={ROUTES.PLANO_FORMATURA}
+						class="flex min-h-10 items-center rounded-lg bg-blue-600 px-4 font-semibold text-white hover:bg-blue-700"
+					>
+						Ir para o Plano de Formatura
+					</a>
+				{/if}
+			</div>
 		{/if}
 
 		<!-- Meta -->
 		{#if temFuturo}
 			<section aria-labelledby="ira-meta">
-				<h3 id="ira-meta" class="flex items-center gap-1.5 text-sm font-semibold text-foreground">
+				<h2 id="ira-meta" class="flex items-center gap-1.5 text-sm font-semibold text-foreground">
 					<Target class="h-4 w-4" /> Qual IRA você quer ter?
-				</h3>
+				</h2>
 				<div class="mt-2 flex items-center gap-2">
 					<label class="sr-only" for="ira-meta-input">IRA desejado</label>
 					<input
@@ -428,8 +415,7 @@
 			0001/2020. Como no SIGAA, reprovação por falta (REPF), trancamentos e aproveitamentos não entram.
 			Complementares não recebem menção e ficam fora da simulação automática.
 		</p>
-	</div>
-</ResponsiveSheet>
+</div>
 
 <style>
 	.ira-select {
