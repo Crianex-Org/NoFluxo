@@ -239,6 +239,8 @@ BEGIN
       '15 4 * * *',
       $cron1$ SELECT public.limpar_analytics_acessos(400); $cron1$
     );
+  ELSE
+    RAISE NOTICE 'pg_cron não instalado — habilite em Dashboard → Database → Extensions e reaplique esta migration para agendar o expurgo dos acessos (ou rode SELECT public.limpar_analytics_acessos(400); à mão).';
   END IF;
 END
 $cron$;
