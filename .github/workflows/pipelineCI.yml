@@ -29,6 +29,12 @@ jobs:
     name: Detectar mudanças
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    # O paths-filter lista os arquivos do PR pela API. Sem pull-requests: read
+    # o token restrito dos PRs do Dependabot falha com "Resource not accessible
+    # by integration" e todos os jobs seguintes ficam pulados (#354-#360).
+    permissions:
+      contents: read
+      pull-requests: read
     outputs:
       python: ${{ steps.filter.outputs.python }}
       backend: ${{ steps.filter.outputs.backend }}
