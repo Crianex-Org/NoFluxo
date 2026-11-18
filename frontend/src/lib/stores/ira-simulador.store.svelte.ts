@@ -15,6 +15,7 @@ import type { AuthState } from '$lib/types/auth';
 import type { MateriaSemestreAtual } from '$lib/types/plano-formatura';
 import { calcularIra, formatarNumeroIra } from '$lib/utils/ira-simulador';
 import { formatarIraParaExibicao } from '$lib/utils/ira';
+import { resumirDisciplinas } from '$lib/utils/resumo-perfil';
 import {
 	escolhasEfetivas,
 	grupoEmCurso,
@@ -118,14 +119,15 @@ function createIraSimuladorStore() {
 		return plano.semestreAtual?.materias ?? [];
 	});
 
-	/** Período das matrículas em curso (MATR) — senão o "ano atual" do histórico. */
+	/**
+	 * Período das matrículas em curso (MATR) — senão o "ano atual" do histórico.
+	 * Mesma regra do /perfil (`resumirDisciplinas`): o MAIS RECENTE entre as MATR,
+	 * não a primeira encontrada — uma MATR que sobrou de semestre passado
+	 * escolheria o período errado.
+	 */
 	const periodoEmCurso = $derived.by(() => {
-		for (const sem of dadosUser?.dadosFluxograma ?? []) {
-			for (const m of sem) {
-				const p = String(m.anoPeriodo ?? '').trim();
-				if (String(m.status).toUpperCase() === 'MATR' && RE_PERIODO.test(p)) return p;
-			}
-		}
+		const emCurso = resumirDisciplinas(dadosUser).periodoEmCurso;
+		if (emCurso) return emCurso;
 		const atual = String(dadosUser?.anoAtual ?? '').trim();
 		return RE_PERIODO.test(atual) ? atual : null;
 	});

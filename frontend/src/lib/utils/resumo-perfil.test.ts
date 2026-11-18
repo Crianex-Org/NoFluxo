@@ -90,9 +90,9 @@ describe('resumirDisciplinas', () => {
 			expect(r).toMatchObject({ cursando: 1, periodoEmCurso: '2026.2' });
 		});
 
-		it('só MATR sem período: cursando 0 e periodoEmCurso null', () => {
+		it('só MATR sem período (dado legado): elas são as em curso, sem período definido', () => {
 			const r = resumirDisciplinas(dados([[m('FGA0001', 'MATR'), m('FGA0002', 'MATR', { anoPeriodo: '--' })]]));
-			expect(r).toMatchObject({ cursando: 0, periodoEmCurso: null });
+			expect(r).toMatchObject({ cursando: 2, periodoEmCurso: null });
 		});
 
 		it('MATR mais recente é sobra se um semestre regular posterior já tem menção', () => {

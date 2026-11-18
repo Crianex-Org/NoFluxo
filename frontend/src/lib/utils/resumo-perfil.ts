@@ -68,7 +68,7 @@ const codigosDe = (l: Linha) => (l.equivalente && l.equivalente !== l.codigo ? [
  * "Cursando" é só o período em curso: o mais recente (AAAA.P) entre as MATR.
  * MATR de período anterior (matrícula que ficou sem consolidação no SIGAA — o
  * parser guarda a MATR mais recente POR CÓDIGO, sem olhar o período global) e MATR
- * sem período válido não são matrícula atual; se um semestre regular posterior já
+ * sem período (quando há MATR datada) não são matrícula atual; se um semestre regular posterior já
  * tem menção, nem a MATR mais recente é atual. A mesma disciplina sob dois códigos
  * (código da matriz e `codigoEquivalente`) conta uma vez. Linhas "Disciplina
  * Pendente" (seção de componentes pendentes, inclusive "Matriculado em
@@ -84,10 +84,15 @@ export function resumirDisciplinas(dados: DadosFluxogramaUser | null | undefined
 		else if (l.status.startsWith('REP')) reprovacoes++;
 	}
 
-	const matr = todas.filter((l) => l.status === 'MATR' && l.periodo != null);
+	// MATR sem período só conta quando não há nenhuma MATR datada (dado
+	// legado/mínimo) — mesma regra de `parseFluxograma` no backend, para o perfil
+	// e o plano de formatura enxergarem as mesmas matrículas.
+	const todasMatr = todas.filter((l) => l.status === 'MATR');
+	const datadas = todasMatr.filter((l) => l.periodo != null);
+	const matr = datadas.length > 0 ? datadas : todasMatr;
 	let atual: number | null = null;
 	let periodoEmCurso: string | null = null;
-	for (const l of matr) {
+	for (const l of datadas) {
 		const o = ordemPeriodo(l.periodo)!;
 		if (atual == null || o > atual) {
 			atual = o;
