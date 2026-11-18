@@ -6,7 +6,6 @@ import {
 	MENCOES_IRA,
 	iraAcumuladoPorPeriodo,
 	normalizarMencao,
-	proximoPeriodo,
 	type MencaoIra,
 	type RegistroIra
 } from '$lib/utils/ira-simulador';
@@ -32,11 +31,6 @@ export interface TrajetoriaIra {
 export interface Ritmo {
 	horasPorPeriodo: number;
 	periodos: number;
-}
-
-export interface PrevisaoFormatura {
-	semestresRestantes: number;
-	periodoEstimado: string;
 }
 
 export type TomLead = 'info' | 'alerta' | 'sucesso';
@@ -149,20 +143,6 @@ export function ritmoMedio(registros: RegistroIra[]): Ritmo | null {
 	if (porPeriodo.size === 0) return null;
 	const soma = [...porPeriodo.values()].reduce((a, b) => a + b, 0);
 	return { horasPorPeriodo: soma / porPeriodo.size, periodos: porPeriodo.size };
-}
-
-export function previsaoFormatura(
-	faltamCh: number,
-	ritmo: Ritmo | null,
-	periodoBase: string
-): PrevisaoFormatura | null {
-	if (!ritmo || !(ritmo.horasPorPeriodo > 0)) return null;
-	if (!RE_PERIODO.test(periodoBase)) return null;
-	if (faltamCh <= 0) return { semestresRestantes: 0, periodoEstimado: periodoBase };
-	const n = Math.ceil(faltamCh / ritmo.horasPorPeriodo);
-	let periodo = periodoBase;
-	for (let i = 0; i < n; i++) periodo = proximoPeriodo(periodo);
-	return { semestresRestantes: n, periodoEstimado: periodo };
 }
 
 export function periodoCorrente(data: Date = new Date()): string {

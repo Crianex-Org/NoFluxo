@@ -4,7 +4,6 @@ import {
 	distribuicaoMencoes,
 	gerarLeads,
 	periodoCorrente,
-	previsaoFormatura,
 	registrosDoPerfil,
 	ritmoMedio,
 	taxaAprovacao,
@@ -185,28 +184,6 @@ describe('ritmoMedio', () => {
 
 	it('só verão => null', () => {
 		expect(ritmoMedio([reg('A', 'SS', '2024.3')])).toBeNull();
-	});
-});
-
-describe('previsaoFormatura', () => {
-	const ritmo = { horasPorPeriodo: 360, periodos: 4 };
-
-	it('ritmo ou base inválidos', () => {
-		expect(previsaoFormatura(100, null, '2026.2')).toBeNull();
-		expect(previsaoFormatura(100, { horasPorPeriodo: 0, periodos: 1 }, '2026.2')).toBeNull();
-		expect(previsaoFormatura(100, ritmo, 'abc')).toBeNull();
-	});
-
-	it('nada faltando', () => {
-		expect(previsaoFormatura(0, ritmo, '2026.2')).toEqual({ semestresRestantes: 0, periodoEstimado: '2026.2' });
-	});
-
-	it('arredonda para cima', () => {
-		expect(previsaoFormatura(361, ritmo, '2026.1')).toEqual({ semestresRestantes: 2, periodoEstimado: '2027.1' });
-	});
-
-	it('vira o ano', () => {
-		expect(previsaoFormatura(360, ritmo, '2026.2')).toEqual({ semestresRestantes: 1, periodoEstimado: '2027.1' });
 	});
 });
 

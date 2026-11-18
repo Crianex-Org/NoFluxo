@@ -2,7 +2,9 @@
 	import {
 		ArrowRight,
 		Calculator,
+		CalendarDays,
 		FileUp,
+		Search,
 		GraduationCap,
 		LayoutDashboard,
 		LifeBuoy,
@@ -20,10 +22,12 @@
 	let { temDados, onSair }: Props = $props();
 
 	const atalhosComDados = [
+		{ href: ROUTES.MONTADOR_GRADE, rotulo: 'Minha grade / montar grade', icone: CalendarDays },
+		{ href: ROUTES.BUSCAR_TURMAS, rotulo: 'Buscar turmas', icone: Search },
 		{ href: ROUTES.MEU_FLUXOGRAMA, rotulo: 'Abrir meu fluxograma', icone: LayoutDashboard },
-		{ href: ROUTES.UPLOAD_HISTORICO, rotulo: 'Atualizar histórico', icone: FileUp },
+		{ href: ROUTES.PLANO_FORMATURA, rotulo: 'Plano de formatura', icone: GraduationCap },
 		{ href: ROUTES.SIMULADOR_IRA, rotulo: 'Simulador de IRA', icone: Calculator },
-		{ href: ROUTES.PLANO_FORMATURA, rotulo: 'Plano de formatura', icone: GraduationCap }
+		{ href: ROUTES.UPLOAD_HISTORICO, rotulo: 'Atualizar histórico', icone: FileUp }
 	];
 </script>
 

@@ -1,5 +1,9 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
+	import { fluxogramaStore } from '$lib/stores/fluxograma.store.svelte';
+	import { planoFormaturaStore } from '$lib/stores/plano-formatura.store.svelte';
+	import type { PrevisaoPlano } from '$lib/components/perfil/PrevisaoCard.svelte';
 	import PageMeta from '$lib/components/seo/PageMeta.svelte';
 	import PageBackground from '$lib/components/effects/PageBackground.svelte';
 	import PerfilCard from '$lib/components/perfil/PerfilCard.svelte';
@@ -20,7 +24,6 @@
 		distribuicaoMencoes,
 		gerarLeads,
 		periodoCorrente,
-		previsaoFormatura,
 		registrosDoPerfil,
 		ritmoMedio,
 		taxaAprovacao,
@@ -126,25 +129,45 @@
 	const taxa = $derived(taxaAprovacao(registros));
 	const trajetoria = $derived(trajetoriaIraPerfil(dados));
 	const ritmo = $derived(ritmoMedio(registros));
-	/**
-	 * `previsaoFormatura` avança N períodos a partir da base. As horas em curso
-	 * ainda estão em `faltam`, então o período em curso é o 1º dos N restantes:
-	 * a base tem de ser o anterior a ele. Sem matrícula, `anoAtual` (último
-	 * período do histórico) já é a base certa.
-	 */
-	function periodoAnterior(p: string): string {
-		const [ano, per] = p.split('.').map(Number);
-		return per >= 2 ? `${ano}.1` : `${ano - 1}.2`;
-	}
-	const previsao = $derived(
-		integralizacao && dados
-			? previsaoFormatura(
-					integralizacao.faltam.chTotal,
-					ritmo,
-					resumo.periodoEmCurso ? periodoAnterior(resumo.periodoEmCurso) : dados.anoAtual
-				)
-			: null
-	);
+
+	// ── Previsão de formatura = a do Plano de formatura (Motor 2) ──────
+	// Uma estimativa própria aqui divergia do /plano-formatura. A fonte é a mesma
+	// store e o mesmo fluxo da página do plano: garante courseData, carrega as
+	// preferências e gera — só se o aluno já passou pelo onboarding (sem ele o
+	// plano usaria defaults que ele nunca escolheu). Plano já gerado na sessão é
+	// reaproveitado.
+	let previsaoFalhou = $state(false);
+
+	onMount(async () => {
+		if (isAnonymous || !dados) return;
+		if (planoFormaturaStore.status === 'success' || planoFormaturaStore.status === 'loading') return;
+		try {
+			if (!fluxogramaStore.state.courseData) {
+				const cc = dados.matrizCurricular?.trim();
+				if (!cc) return;
+				await fluxogramaStore.loadCourseDataByCurriculoCompleto(cc);
+			}
+			await planoFormaturaStore.loadPreferencias();
+			if (!planoFormaturaStore.needsOnboarding) await planoFormaturaStore.gerar();
+		} catch (e) {
+			console.error('Erro ao carregar plano de formatura no perfil:', e);
+			previsaoFalhou = true;
+		}
+	});
+
+	const previsao = $derived.by((): PrevisaoPlano => {
+		const s = planoFormaturaStore.status;
+		if (s === 'success') {
+			return {
+				estado: 'ok',
+				formatura: planoFormaturaStore.formaturaEstimada,
+				semestres: planoFormaturaStore.semestresRestantes
+			};
+		}
+		if (s === 'error' || previsaoFalhou) return { estado: 'erro' };
+		if (s === 'idle' && planoFormaturaStore.needsOnboarding) return { estado: 'sem-plano' };
+		return { estado: 'carregando' };
+	});
 
 	const leads = $derived(
 		dados
