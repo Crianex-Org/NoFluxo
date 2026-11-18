@@ -212,6 +212,8 @@ export const AssistenteController: EndpointController = {
                     // Chat embutido no Montador de Grade: recomenda só matérias com turma
                     // ofertada no período ativo. O /assistente comum não manda esse contexto.
                     ctx.apenasComOferta = body.contexto === 'montador';
+                    // Sem planoInput o contexto é leve: as tools de optativas acham a matriz pelo login.
+                    ctx.emailAluno = usuario.email ?? undefined;
 
                     return svc.conversar(historico, ctx);
                 });

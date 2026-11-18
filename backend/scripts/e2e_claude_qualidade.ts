@@ -18,6 +18,13 @@
  *
  * Nada é gravado em ai_usage_log: o script chama o serviço direto, sem o
  * controller. Sai com código 1 se alguma checagem falhar.
+ *
+ * Casos marcados `comAluno` rodam como um aluno real (sem plano no contexto, a
+ * matriz vem do histórico dele, como no /assistente/chat):
+ *
+ *   IA_E2E_ALUNO_EMAIL=aluno@exemplo.com npm run ia:e2e
+ *
+ * Sem a variável esses casos são pulados (aparecem no relatório, sem falhar).
  */
 
 import { mkdirSync, writeFileSync } from "fs";
@@ -26,6 +33,7 @@ import type Anthropic from "@anthropic-ai/sdk";
 import { CLAUDE_MODELS, getClaudeClient, isClaudeConfigured } from "../src/config/claude";
 import { PlanejadorAgenteService } from "../src/services/planejador_agente.service";
 import { criarContextoLeve } from "../src/services/agente/context";
+import { matrizDoAlunoNoServidor } from "../src/services/agente/matriz_optativas";
 import { SupabaseWrapper } from "../src/supabase_wrapper";
 import { tokensDaClaude } from "../src/services/llm/claude_usage";
 
@@ -46,7 +54,14 @@ interface Caso {
      * mcp_agent da busca semântica fora do ar), não o modelo.
      */
     esperaDados?: boolean;
+    /** Roda com o e-mail de IA_E2E_ALUNO_EMAIL no contexto (matriz pelo histórico). */
+    comAluno?: boolean;
+    /** Algum código citado tem que ser optativa da matriz do aluno. */
+    exigeOptativaDaMatriz?: boolean;
 }
+
+/** Recusa por não saber a matriz — o defeito de 17/11/2026. */
+const NAO_SABE_OPTATIVAS = /n[aã]o (me )?informa|n[aã]o (sei|tenho como saber) quais|n[aã]o (consigo|tenho como) (confirmar|verificar) quais/i;
 
 /** Frases de quem não conseguiu o dado. */
 const SEM_DADOS = /n[aã]o (consegui|encontrei|foi poss[ií]vel)|indispon[ií]vel|sem resultados/i;
@@ -86,6 +101,24 @@ const CASOS: Caso[] = [
         tools: ["buscar_materias_unb"],
         contem: [/[A-Z]{3}\d{4}/],
         esperaDados: true,
+    },
+    {
+        id: "optativas-tema-matriz",
+        pergunta: "Me recomenda optativas do meu curso sobre inteligência artificial.",
+        tools: ["buscar_materias_unb", "listar_optativas_do_curso"],
+        naoContem: [NAO_SABE_OPTATIVAS],
+        esperaDados: true,
+        comAluno: true,
+        exigeOptativaDaMatriz: true,
+    },
+    {
+        id: "optativas-sem-tema",
+        pergunta: "Quais optativas eu posso fazer?",
+        tools: ["listar_optativas_do_curso"],
+        naoContem: [NAO_SABE_OPTATIVAS],
+        esperaDados: true,
+        comAluno: true,
+        exigeOptativaDaMatriz: true,
     },
     {
         id: "turmas",
@@ -186,7 +219,18 @@ async function main(): Promise<void> {
     let totalLeitura = 0;
     let totalGravacao = 0;
 
+    const emailAluno = process.env.IA_E2E_ALUNO_EMAIL?.trim() || undefined;
+    const matrizAluno = emailAluno ? await matrizDoAlunoNoServidor(emailAluno) : null;
+    if (emailAluno && !matrizAluno) {
+        console.error(`IA_E2E_ALUNO_EMAIL=${emailAluno} não tem matriz no histórico: os casos comAluno vão falhar.`);
+    }
+
     for (const caso of CASOS) {
+        if (caso.comAluno && !emailAluno) {
+            linhas.push(`## ${caso.id} — PULADO`, "", "Defina IA_E2E_ALUNO_EMAIL para rodar este caso.", "");
+            console.log(`- ${caso.id}: pulado (sem IA_E2E_ALUNO_EMAIL)`);
+            continue;
+        }
         cru = [];
         toolsChamadas = [];
         const inicio = Date.now();
@@ -197,7 +241,7 @@ async function main(): Promise<void> {
         try {
             const r = await new PlanejadorAgenteService().conversar(
                 [{ role: "user", content: caso.pergunta }],
-                criarContextoLeve()
+                caso.comAluno ? { ...criarContextoLeve(), emailAluno } : criarContextoLeve()
             );
             reply = r.reply ?? "";
             for (const u of r.usage ?? []) {
@@ -230,6 +274,12 @@ async function main(): Promise<void> {
         if (caso.esperaDados && SEM_DADOS.test(reply)) problemas.push("não trouxe o dado (busca falhou ou voltou vazia — confira se o mcp_agent está no ar)");
         for (const re of caso.contem ?? []) if (!re.test(reply)) problemas.push(`faltou ${re}`);
         for (const re of caso.naoContem ?? []) if (re.test(reply)) problemas.push(`não devia conter ${re}`);
+        if (caso.exigeOptativaDaMatriz) {
+            const citados = reply.match(/\b[A-Z]{3}\d{4}\b/g) ?? [];
+            if (!citados.some((c) => matrizAluno?.optativas.has(c))) {
+                problemas.push(`nenhum código citado é optativa da matriz do aluno (citou: ${citados.join(", ") || "nenhum"})`);
+            }
+        }
 
         const custo = preco ? (cobrado.entrada / 1000) * preco.entrada + (cobrado.saida / 1000) * preco.saida : null;
         for (const u of cru) {
