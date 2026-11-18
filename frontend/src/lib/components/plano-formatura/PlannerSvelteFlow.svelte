@@ -6,6 +6,10 @@
 	import type { PlanoFormatura } from '$lib/types/plano-formatura';
 	import type { CursoModel } from '$lib/types/curso';
 	import { getCodigosFromExpressaoLogica } from '$lib/utils/expressao-logica';
+	import {
+		calcularIntegralizacaoPorSemestre,
+		type IntegralizacaoSemestre
+	} from '$lib/stores/plano-formatura.store.svelte';
 	import SvelteFlowMateriaNode from './SvelteFlowMateriaNode.svelte';
 	import SvelteFlowHeaderNode from './SvelteFlowHeaderNode.svelte';
 	import type { MateriaPlano } from '$lib/types/plano-formatura';
@@ -103,34 +107,31 @@
 		const offsetSemestre = temMATR ? 1 : 0;
 
 		// Projeção de integralização: acumula as horas da matriz já vencidas e as de
-		// cada coluna, mostrando no cabeçalho quantos % o aluno terá integralizado ao
-		// fim daquele semestre. Slots genéricos (optativa/complementar) contam pelo ch.
-		const integ = 'integralizacao' in plano ? plano.integralizacao : undefined;
-		const horasDoSemestre = (s: (typeof plano.plano)[number]): number =>
-			s._horasInternas ??
-			s.materias.reduce(
-				(acc, m) => acc + ('codigo' in m ? (m.creditos ?? 4) * 15 : m.ch),
-				0
-			);
-		const pctIntegralizado = (horas: number): string | undefined =>
-			integ && integ.horasExigidasTotal > 0
-				? `~${Math.min(100, Math.round((horas / integ.horasExigidasTotal) * 100))}% integralizado`
-				: undefined;
-		let horasAcumuladas = integ?.horasIntegralizadas ?? 0;
+		// cada coluna, mostrando no cabeçalho a carga do semestre, as horas acumuladas
+		// integralizadas (% quando houver matriz) e o IRA ao fim daquele semestre.
+		const integColunas = calcularIntegralizacaoPorSemestre(plano, materiasMATR);
+		const formatarCargaSemestre = (col: IntegralizacaoSemestre | null | undefined): string | undefined => {
+			if (!col) return undefined;
+			return displayUnit === 'horas' ? `${col.horasDoSemestre}h` : `${col.creditosDoSemestre} cr`;
+		};
 		const juntar = (...partes: (string | undefined)[]) => partes.filter(Boolean).join(' · ') || undefined;
 
 		// 1. Renderiza a coluna do semestre ATUAL (materias matriculadas) se houver
 		if (temMATR) {
 			const xPos = START_X + (currentColumnIndex * COLUMN_WIDTH);
+			const colEmCurso = integColunas?.emCurso;
 
-			horasAcumuladas += integ?.horasEmCurso ?? 0;
 			newNodes.push({
 				id: 'header-matr',
 				type: 'header',
 				position: { x: xPos, y: START_Y - 100 },
 				data: {
 					label: `Semestre ${semestreAtual} (Em Curso)`,
-					sublabel: juntar(pctIntegralizado(horasAcumuladas), iraColunas?.emCurso)
+					sublabel: juntar(
+						formatarCargaSemestre(colEmCurso),
+						colEmCurso?.rotuloIntegralizacao,
+						iraColunas?.emCurso
+					)
 				},
 				draggable: false,
 				selectable: false
@@ -172,14 +173,20 @@
 
 			// Renderiza um cabeçalho pro semestre
 			const semestreStr = semestre.semestre ? ` (${semestre.semestre})` : '';
-			horasAcumuladas += horasDoSemestre(semestre);
+			const colSemestre = integColunas?.plano[index];
+			const iraSemestre =
+				iraColunas?.plano?.[index] ?? (!temMATR && index === 0 ? iraColunas?.emCurso : undefined);
 			newNodes.push({
 				id: `header-${semestre.indice}`,
 				type: 'header',
 				position: { x: xPos, y: START_Y - 100 },
 				data: {
 					label: `Semestre ${numeroSemestre}${semestreStr} — ${rotuloTipo}`,
-					sublabel: juntar(pctIntegralizado(horasAcumuladas), iraColunas?.plano?.[index])
+					sublabel: juntar(
+						formatarCargaSemestre(colSemestre),
+						colSemestre?.rotuloIntegralizacao,
+						iraSemestre
+					)
 				},
 				draggable: false,
 				selectable: false

@@ -307,6 +307,7 @@
 	// Simulador de IRA (#315): o estado mora no store, compartilhado com /simulador-ira.
 	const iraColunas = $derived(iraSimuladorStore.iraColunas);
 	const iraSimuladoFinal = $derived(iraSimuladorStore.iraSimuladoFinal);
+	const integralizacaoColunas = $derived(planoFormaturaStore.integralizacaoColunas);
 </script>
 
 <div class="flex h-full gap-0 bg-background text-foreground dark:bg-[#090c12]">
@@ -381,7 +382,7 @@
 
 	<!-- ─── Summary stats ────────────────────────────────────────────────── -->
 	{#if planoFormaturaStore.status === 'success' && planoFormaturaStore.plano}
-		<div class="grid grid-cols-3 gap-2 sm:gap-3" transition:fade={{ duration: 200 }}>
+		<div class="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3" transition:fade={{ duration: 200 }}>
 			<!-- Formatura estimada -->
 			<div class="rounded-xl border border-blue-500/20 bg-blue-600/8 px-2.5 py-2.5 sm:px-4 sm:py-3.5">
 				<p class="text-[10px] font-medium uppercase tracking-wider text-blue-700 dark:text-blue-400/70 sm:text-[11px]">Formatura</p>
@@ -398,6 +399,25 @@
 					{planoFormaturaStore.semestresRestantes ?? '—'}
 				</p>
 				<p class="mt-0.5 text-[10px] leading-tight text-muted-foreground dark:text-foreground/30">restantes até formatura</p>
+			</div>
+
+			<!-- Horas integralizadas ao fim do plano -->
+			<div class="rounded-xl border border-emerald-500/20 bg-emerald-600/8 px-2.5 py-2.5 sm:px-4 sm:py-3.5">
+				<p class="text-[10px] font-medium uppercase tracking-wider text-emerald-800 dark:text-emerald-400/70 sm:text-[11px]">Integralização</p>
+				<p class="mt-1 text-lg font-bold tabular-nums text-emerald-900 dark:text-emerald-200 sm:text-xl">
+					{#if integralizacaoColunas}
+						{integralizacaoColunas.horasExigidasTotal > 0
+							? `${integralizacaoColunas.horasFinais}/${integralizacaoColunas.horasExigidasTotal}h`
+							: `${integralizacaoColunas.horasFinais}h`}
+					{:else}
+						—
+					{/if}
+				</p>
+				<p class="mt-0.5 text-[10px] leading-tight text-emerald-800/80 dark:text-emerald-400/45">
+					{integralizacaoColunas?.percentualFinal != null
+						? `~${integralizacaoColunas.percentualFinal}% ao fim do plano`
+						: 'acumuladas no plano'}
+				</p>
 			</div>
 
 			<!-- Matérias críticas -->

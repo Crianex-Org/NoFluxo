@@ -14,7 +14,8 @@ import type {
 	PreferenciasPlano,
 	PreferenciaModuloLivre,
 	PlannerChatMessage,
-	RestricoesPlano
+	RestricoesPlano,
+	SemestrePlano
 } from '$lib/types/plano-formatura';
 import {
 	DEFAULT_PREFERENCIAS,
@@ -24,6 +25,133 @@ import {
 import type { AuthState } from '$lib/types/auth';
 
 export type PlanoFormaturaStatus = 'idle' | 'loading' | 'success' | 'error';
+
+export interface IntegralizacaoSemestre {
+	/** Carga horária adicionada neste semestre (em horas). */
+	horasDoSemestre: number;
+	/** Total de créditos deste semestre. */
+	creditosDoSemestre: number;
+	/** Horas acumuladas integralizadas ao final deste semestre. */
+	horasAcumuladas: number;
+	/** Total de horas exigidas pela matriz curricular (0 quando indisponível). */
+	horasExigidasTotal: number;
+	/** Percentual integralizado ao fim do semestre (0–100), ou null se horasExigidasTotal <= 0. */
+	percentual: number | null;
+	/** Rótulo de horas integralizadas para o cabeçalho da coluna. */
+	rotuloIntegralizacao: string;
+}
+
+export interface IntegralizacaoColunas {
+	/** Horas já integralizadas antes do semestre em curso / plano. */
+	horasIniciais: number;
+	/** Total de horas exigidas pela matriz curricular. */
+	horasExigidasTotal: number;
+	/** Horas acumuladas ao final de todo o plano. */
+	horasFinais: number;
+	/** Percentual acumulado ao final de todo o plano (0–100), ou null. */
+	percentualFinal: number | null;
+	/** Coluna do semestre em curso (quando há matérias MATR). */
+	emCurso: IntegralizacaoSemestre | null;
+	/** Uma entrada para cada semestre planejado em `plano.plano`. */
+	plano: IntegralizacaoSemestre[];
+}
+
+/** Calcula a carga horária (em horas) de um semestre planejado. */
+export function calcularHorasSemestrePlano(semestre: SemestrePlano): number {
+	if (typeof semestre._horasInternas === 'number' && semestre._horasInternas > 0) {
+		return Math.round(semestre._horasInternas);
+	}
+	const somaItens = (semestre.materias ?? []).reduce(
+		(acc, m) => acc + ('codigo' in m ? (m.creditos ?? 4) * 15 : m.ch),
+		0
+	);
+	if (somaItens > 0) return Math.round(somaItens);
+	return Math.max(0, Math.round((semestre.creditos ?? 0) * 15));
+}
+
+/** Calcula o total de créditos de um semestre planejado. */
+export function calcularCreditosSemestrePlano(semestre: SemestrePlano): number {
+	if (typeof semestre.creditos === 'number' && semestre.creditos > 0) {
+		return semestre.creditos;
+	}
+	return Math.round(calcularHorasSemestrePlano(semestre) / 15);
+}
+
+/**
+ * Calcula a evolução das horas integralizadas por semestre (em curso + cada
+ * semestre futuro do plano).
+ */
+export function calcularIntegralizacaoPorSemestre(
+	plano: PlanoFormatura | null,
+	materiasMATROverride?: { creditos?: number }[]
+): IntegralizacaoColunas | null {
+	if (!plano || !plano.plano) return null;
+
+	const integ = 'integralizacao' in plano ? plano.integralizacao : undefined;
+	const horasIniciais = Math.max(0, Math.round(integ?.horasIntegralizadas ?? 0));
+	const horasExigidasTotal = Math.max(0, Math.round(integ?.horasExigidasTotal ?? 0));
+
+	const listaMatr =
+		materiasMATROverride ??
+		('semestreAtual' in plano && plano.semestreAtual?.materias
+			? plano.semestreAtual.materias
+			: []);
+	const temMATR = listaMatr.length > 0;
+
+	let horasAcumuladas = horasIniciais;
+
+	const criarEntrada = (
+		horasDoSemestre: number,
+		creditosDoSemestre: number
+	): IntegralizacaoSemestre => {
+		horasAcumuladas += horasDoSemestre;
+		const percentual =
+			horasExigidasTotal > 0
+				? Math.min(100, Math.round((horasAcumuladas / horasExigidasTotal) * 100))
+				: null;
+		const rotuloIntegralizacao =
+			horasExigidasTotal > 0
+				? `${horasAcumuladas}/${horasExigidasTotal}h (~${percentual}% integralizado)`
+				: `${horasAcumuladas}h integralizadas`;
+		return {
+			horasDoSemestre,
+			creditosDoSemestre,
+			horasAcumuladas,
+			horasExigidasTotal,
+			percentual,
+			rotuloIntegralizacao
+		};
+	};
+
+	let emCurso: IntegralizacaoSemestre | null = null;
+	if (temMATR) {
+		const creditosEmCurso = listaMatr.reduce((acc, m) => acc + (m.creditos ?? 4), 0);
+		const horasCalculadas = creditosEmCurso * 15;
+		const horasEmCurso =
+			integ?.horasEmCurso && integ.horasEmCurso > 0
+				? Math.round(integ.horasEmCurso)
+				: horasCalculadas;
+		emCurso = criarEntrada(horasEmCurso, creditosEmCurso);
+	}
+
+	const planoCols = plano.plano.map((sem) =>
+		criarEntrada(calcularHorasSemestrePlano(sem), calcularCreditosSemestrePlano(sem))
+	);
+
+	const percentualFinal =
+		horasExigidasTotal > 0
+			? Math.min(100, Math.round((horasAcumuladas / horasExigidasTotal) * 100))
+			: null;
+
+	return {
+		horasIniciais,
+		horasExigidasTotal,
+		horasFinais: horasAcumuladas,
+		percentualFinal,
+		emCurso,
+		plano: planoCols
+	};
+}
 
 export interface PlanoFormaturaStoreState {
 	status: PlanoFormaturaStatus;
@@ -79,6 +207,9 @@ function createPlanoFormaturaStore() {
 	/** true quando o usuário ainda não concluiu o onboarding. */
 	const needsOnboarding = $derived(!preferencias.onboardingConcluido);
 
+	/** Horas integralizadas acumuladas por semestre do plano. */
+	const integralizacaoColunas = $derived(calcularIntegralizacaoPorSemestre(plano));
+
 	// ─── Internal helpers ─────────────────────────────────────────────────────
 
 	function getIdUser(): number | null {
@@ -110,6 +241,7 @@ function createPlanoFormaturaStore() {
 		get semestresRestantes() { return semestresRestantes; },
 		get formaturaEstimada() { return formaturaEstimada; },
 		get needsOnboarding() { return needsOnboarding; },
+		get integralizacaoColunas() { return integralizacaoColunas; },
 		/** Conversa única da Darcy (a mesma das outras telas). */
 		get chatMessages() { return darcyStore.mensagens; },
 		get restricoes() { return restricoes; },

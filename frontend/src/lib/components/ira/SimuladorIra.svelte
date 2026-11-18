@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { RotateCcw, Sigma, AlertTriangle, Target, Loader2 } from 'lucide-svelte';
+	import { RotateCcw, Sigma, AlertTriangle, Target, Loader2, FileDown } from 'lucide-svelte';
 	import { ROUTES } from '$lib/config/routes';
 	import { calcularIra, formatarNumeroIra, MENCOES_IRA, type MencaoIra } from '$lib/utils/ira-simulador';
 	import {
@@ -15,6 +15,7 @@
 	import { formatarIraParaExibicao } from '$lib/utils/ira';
 	import { iraSimuladorStore } from '$lib/stores/ira-simulador.store.svelte';
 	import CalculoIraTex from './CalculoIraTex.svelte';
+	import { baixarArquivo } from '$lib/utils/grade-pdf';
 
 	// Estado compartilhado com o Plano de Formatura (rótulos das colunas).
 	const grupos = $derived(iraSimuladorStore.grupos);
@@ -43,6 +44,27 @@
 	};
 
 	let mostrarCalculo = $state(false);
+	let exportando = $state(false);
+	let erroExportar = $state(false);
+
+	async function exportarPdf() {
+		if (!simulado || exportando) return;
+		exportando = true;
+		erroExportar = false;
+		try {
+			// Import dinâmico: jsPDF só baixa quando o aluno pede o PDF.
+			const { gerarIraPdf, montarModeloIraPdf } = await import('$lib/utils/ira-pdf');
+			const arquivo = await gerarIraPdf(
+				montarModeloIraPdf(simulado, { simulado: cenario !== 'nenhum' || nAjustes > 0 })
+			);
+			baixarArquivo(arquivo);
+		} catch (e) {
+			console.error('Erro ao gerar o PDF do cálculo do IRA:', e);
+			erroExportar = true;
+		} finally {
+			exportando = false;
+		}
+	}
 	let confirmandoLimpar = $state(false);
 	let metaTexto = $state('');
 
@@ -363,7 +385,25 @@
 				<Sigma class="h-4 w-4" />
 				{mostrarCalculo ? 'Esconder o passo a passo' : 'Ver passo a passo do cálculo'}
 			</button>
+			<button
+				type="button"
+				onclick={exportarPdf}
+				disabled={!simulado || exportando}
+				class="flex min-h-10 touch-manipulation items-center gap-1.5 rounded-lg border border-border px-3 text-sm font-semibold text-foreground transition-colors hover:bg-muted disabled:opacity-40"
+			>
+				{#if exportando}
+					<Loader2 class="h-4 w-4 animate-spin" />
+				{:else}
+					<FileDown class="h-4 w-4" />
+				{/if}
+				Exportar cálculo em PDF
+			</button>
 		</div>
+		{#if erroExportar}
+			<p class="text-xs text-red-700 dark:text-red-300" role="alert">
+				Não deu para gerar o PDF. Tente de novo.
+			</p>
+		{/if}
 		{#if mostrarCalculo && simulado}
 			<div class="max-h-96 overflow-auto rounded-xl border border-border p-2">
 				<CalculoIraTex resultado={simulado} />
