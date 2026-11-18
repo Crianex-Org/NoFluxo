@@ -1,0 +1,36 @@
+{
+  "evidence": [
+    {
+      "file": "actual-outage-queued.png",
+      "bytes": 154280,
+      "sha256": "3514b18fd60cecf716fb34b0bd6b10567f3ea3fd36aea2d9934d999b0b1cd507"
+    },
+    {
+      "file": "actual-outage-relaunched-study.png",
+      "bytes": 128271,
+      "sha256": "044d5d3dd4104ec71355a164933691f897f14b11e341ffe4228dacf698c99cf1"
+    },
+    {
+      "file": "actual-outage-after-sync-history.png",
+      "bytes": 298469,
+      "sha256": "93c532bee807abe35d8b34a888817f372e0dec81b5c876307c39d05ce0ae4b1a"
+    },
+    {
+      "file": "cold-proof-receipt.json",
+      "bytes": 868,
+      "sha256": "79b1ce6d6fb88695e22c3a719f96a239d579b7f41a17559337341451d20aae9d"
+    }
+  ],
+  "independent_visual_review": "accepted final actual history, queued/no-spoiler state and authenticated relaunch",
+  "root_server_observation": {
+    "event_id": "65244756-a3c4-40c1-9f90-5b91f45d44d7",
+    "count_while_api_stopped": 0,
+    "count_after_manual_sync": 1,
+    "auth_port58421_remained_open": true,
+    "dedicated_api_port": 58430,
+    "stopped_owned_session": 14722,
+    "restored_owned_session": 79211
+  },
+  "radio_airplane_mode_tested": false,
+  "platform": "explicit emulator-5554; standard lib/main.dart without integration defines"
+}

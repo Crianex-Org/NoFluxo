@@ -1,0 +1,21 @@
+{
+  "fresh_chain": "passed",
+  "migration_count": 12,
+  "private_schema": true,
+  "rollback_requested": true,
+  "rollback_verified": true,
+  "source_sha256": {
+    "202610120001_study_content_foundation.sql": "efc4fc8818be30a5708b861a877dd8a11ddc292bf820a1069e129d9f0b673ed6",
+    "202610120002_study_adoption_scope.sql": "e5e9528900356608eef1257198564e9fef5adafbc753c1fcbe926de0906ec257",
+    "202610120003_study_editorial_workflow.sql": "11832f9340fe991be216d4050a7feb684edac9180f10c5b2f434a3e364f82b9f",
+    "202610120004_study_validation_reconciliation.sql": "437783f2a960e0a7fbdec0c68da20e0dba2cf203b130b7a1f1b9384f3c768c1c",
+    "202610120005_study_development_review.sql": "9b21ab1580f5238c4d52cd95d14bf0c21306073eae296066f364a132d532b98f",
+    "202610120006_study_shared_adoptions.sql": "905cb0ee370e1566143f74381fcfbed222d3c218136b4c8fbed3c3781e12554e",
+    "202610120007_study_learner.sql": "ec3c40adbd9242817d559e56affd5515a3db2670bf6c6e8a137f94441424dd15",
+    "202610120008_study_telemetry.sql": "4c2ec89fc444da13c3309cc6e04f517e5b25057e0b0d7b155998248833900dfc",
+    "202610120009_study_learner_session_scope.sql": "5b006009269b8108ce3e57618116a36520e6cccd0e4200b29a33749002a51f23",
+    "202610120010_study_historical_adoption_guard.sql": "7077fad65eae76554ce8aa1c9bc8013b477ec1afbb9cadabcc01b52999b6f50c",
+    "202610120011_study_attempt_session_index.sql": "97c22231ee5b32453c8b4fdff91a6ce48336bd296231ef66b6ccd511941c5664",
+    "202610120012_study_history_telemetry.sql": "3072b8a1b3eda31d60f57f586c6c141199d8526da82655214648f3ec5f37e2c4"
+  }
+}

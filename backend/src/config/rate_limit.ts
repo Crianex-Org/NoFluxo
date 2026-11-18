@@ -104,11 +104,62 @@ export function createAnalyticsLimiter(opts: RateLimitOptions = {}): RateLimitRe
     });
 }
 
+/**
+ * Exclusão de conta (plano 2026-10-18, §4.3). Janela de 15 min por IP, em memória e por pod (zera a
+ * cada deploy: o limite real é o do banco — 5 pedidos por sujeito em 24 h).
+ */
+export const ROTAS_CONTA = {
+    excluir: "/conta/excluir",
+    resumo: "/conta/exclusao-resumo",
+    status: "/conta/exclusao-status",
+} as const;
+
+export const CONTA_JANELA_MS = 15 * 60 * 1000;
+
+export interface ContaLimits {
+    excluirPor15Min: number;
+    resumoPor15Min: number;
+    statusPor15Min: number;
+}
+
+export function resolveContaLimits(env: NodeJS.ProcessEnv = process.env): ContaLimits {
+    return {
+        excluirPor15Min: inteiroPositivo(env.RATE_LIMIT_CONTA_EXCLUIR_PER_15MIN, 5),
+        resumoPor15Min: inteiroPositivo(env.RATE_LIMIT_CONTA_RESUMO_PER_15MIN, 30),
+        // Generoso: NAT de campus + polling do status (com backoff no cliente).
+        statusPor15Min: inteiroPositivo(env.RATE_LIMIT_CONTA_STATUS_PER_15MIN, 120),
+    };
+}
+
+function contaLimiter(limit: number): RateLimitRequestHandler {
+    return rateLimit({
+        windowMs: CONTA_JANELA_MS,
+        limit,
+        standardHeaders: true,
+        legacyHeaders: false,
+        message: { codigo: "MUITAS_TENTATIVAS", error: "Muitas tentativas. Tente novamente mais tarde." },
+    });
+}
+
+export function createContaExcluirLimiter(limites: ContaLimits = resolveContaLimits({})): RateLimitRequestHandler {
+    return contaLimiter(limites.excluirPor15Min);
+}
+export function createContaResumoLimiter(limites: ContaLimits = resolveContaLimits({})): RateLimitRequestHandler {
+    return contaLimiter(limites.resumoPor15Min);
+}
+export function createContaStatusLimiter(limites: ContaLimits = resolveContaLimits({})): RateLimitRequestHandler {
+    return contaLimiter(limites.statusPor15Min);
+}
+
 /** Aplica trust proxy + limiters. Chamar ANTES de registrar as rotas. */
 export function applyRateLimits(app: Express, env: NodeJS.ProcessEnv = process.env): void {
     const limites = resolveLimits(env);
+    const conta = resolveContaLimits(env);
     app.set("trust proxy", resolveTrustProxy(env));
     app.use(createGlobalLimiter(limites));
     app.use(ROTAS_IA_PAGA, createAiLimiter(limites));
     app.use(ROTAS_ANALYTICS, createAnalyticsLimiter(limites));
+    app.use(ROTAS_CONTA.excluir, createContaExcluirLimiter(conta));
+    app.use(ROTAS_CONTA.resumo, createContaResumoLimiter(conta));
+    app.use(ROTAS_CONTA.status, createContaStatusLimiter(conta));
 }

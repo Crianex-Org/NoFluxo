@@ -16,7 +16,10 @@ on:
 jobs:
   axe:
     name: axe (Vitest + Playwright)
-    runs-on: ubuntu-latest
+    # O Playwright do frontend (1.58) não instala o Chromium no ubuntu-26.04
+    # ("does not support chromium on ubuntu26.04-x64"). Voltar para
+    # ubuntu-latest junto com a atualização do Playwright nos dois lockfiles.
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     continue-on-error: true
     env:
@@ -28,8 +31,8 @@ jobs:
       run:
         working-directory: frontend
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: "20.x"
           cache: "npm"
@@ -44,7 +47,7 @@ jobs:
         run: npm run test:e2e:a11y
       - name: Relatório do Playwright
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: playwright-a11y-report
           path: frontend/playwright-report

@@ -7,7 +7,7 @@
  * atuador certo (agent.asTool()) em vez de responder direto.
  */
 
-process.env.MARITACA_API_KEY = "test-key";
+process.env.ANTHROPIC_API_KEY = "test-key";
 
 import { run, RunContext } from "@openai/agents";
 
@@ -117,9 +117,9 @@ jest.mock("../src/services/sabia.service", () => ({
 // tool, responde com texto final citando esse resultado.
 // ---------------------------------------------------------------------------
 const mockCreate = jest.fn();
-jest.mock("openai", () => ({
-    __esModule: true,
-    default: jest.fn().mockImplementation(() => ({ chat: { completions: { create: mockCreate } } })),
+jest.mock("../src/config/claude", () => ({
+    ...jest.requireActual("../src/config/claude"),
+    getClaudeClient: () => require("./utils/claude_fake").clienteClaudeFake(mockCreate),
 }));
 
 function configurarMockLlmGenerico() {

@@ -13,6 +13,8 @@
  * par status-403 + assinatura textual.
  */
 
+import { isClaudeSemCreditos } from "./claude";
+
 /** Marcador para o caminho do `fetch` manual sinalizar a causa sem carregar o corpo cru adiante. */
 export class MaritacaSemCreditosError extends Error {
     /** Código repassado ao cliente no corpo da resposta HTTP. */
@@ -40,6 +42,10 @@ export const AI_SEM_CREDITOS_BODY = {
  */
 export function isMaritacaSemCreditos(err: unknown): boolean {
     if (err instanceof MaritacaSemCreditosError) return true;
+    // Nome histórico: cobre também a falta de crédito na Claude (planejador e
+    // classificação de dificuldade), para o mesmo 503 amigável e o mesmo evento
+    // 'ai_sem_creditos' no dashboard.
+    if (isClaudeSemCreditos(err)) return true;
 
     const status =
         typeof err === "object" && err !== null && "status" in err

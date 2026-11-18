@@ -1,4 +1,4 @@
-process.env.MARITACA_API_KEY = "test-key";
+process.env.ANTHROPIC_API_KEY = "test-key";
 
 type Row = Record<string, any>;
 const db: { materias: Row[]; turmas: Row[]; users: Row[]; materias_vetorizadas: Row[] } = {
@@ -118,9 +118,9 @@ import { run, OutputGuardrailTripwireTriggered, RunContext } from "@openai/agent
 import { createGradeAgent, runGradeComRevisao, RESPOSTA_ESCALONAMENTO_GRADE } from "../src/services/chat/actuators/grade_actuator";
 
 const mockCreate = jest.fn();
-jest.mock("openai", () => ({
-    __esModule: true,
-    default: jest.fn().mockImplementation(() => ({ chat: { completions: { create: mockCreate } } })),
+jest.mock("../src/config/claude", () => ({
+    ...jest.requireActual("../src/config/claude"),
+    getClaudeClient: () => require("./utils/claude_fake").clienteClaudeFake(mockCreate),
 }));
 
 beforeEach(() => {
@@ -665,6 +665,8 @@ describe("AtuadorGrade — revisor (código citado precisa estar nos candidatos)
         const agente = createGradeAgent("aluno@unb.br", "8117/-2 - 2018.2", freeMaskTotal.toString(), "2026.2");
         const resultado = await run(agente, "tenho um buraco na segunda de manhã, me recomenda algo");
         expect(String(resultado.finalOutput)).toContain("[MONTAR_GRADE|FGA0001]");
+        // 1ª chamada pede a tool, 2ª responde: aprovado de primeira, sem reexecução
+        expect(chamou).toBe(2);
     });
 
     it("reprova e reexecuta quando o código citado NÃO está nos candidatos — runGradeComRevisao corrige", async () => {

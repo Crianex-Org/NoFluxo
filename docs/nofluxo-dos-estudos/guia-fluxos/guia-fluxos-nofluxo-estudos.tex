@@ -1,0 +1,714 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[a4paper,top=18mm,bottom=18mm,left=19mm,right=19mm,headheight=23pt,headsep=5mm,footskip=9mm]{geometry}
+\usepackage{fontspec}
+\setmainfont{texgyreheros}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+\setsansfont{texgyreheros}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+\setmonofont{lmmono10-regular.otf}[Scale=0.86]
+\usepackage[brazil]{babel}
+\usepackage{graphicx,xcolor,booktabs,tabularx,array,enumitem,fancyhdr,tcolorbox,tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage{microtype}
+\definecolor{brand}{HTML}{6B38E5}
+\definecolor{ink}{HTML}{231E31}
+\definecolor{muted}{HTML}{625B70}
+\definecolor{soft}{HTML}{F5F1FD}
+\definecolor{line}{HTML}{DDD5ED}
+\usepackage[colorlinks=true,linkcolor=brand,urlcolor=brand,pdfborder={0 0 0},pdftitle={NoFluxo dos Estudos — Guia dos fluxos implementados},pdfauthor={NoFluxo by Crianex},pdfsubject={Contexto, expansão universitária e histórico acadêmico; jornada do estudante e autoria/administração; 19 de outubro de 2026}]{hyperref}
+\graphicspath{{images/}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{muted}NoFluxo dos Estudos}
+\newcommand{\flowpart}{Contexto e proposta}
+\fancyhead[R]{\small\color{muted}\flowpart\ · revisão 7}
+\fancyfoot[L]{\footnotesize\color{muted}NoFluxo · by Crianex}
+\fancyfoot[R]{\footnotesize\color{muted}\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{line}\leaders\hrule height\headrulewidth\hfill}}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\renewcommand{\arraystretch}{1.25}
+\setlist[itemize]{leftmargin=4mm,itemsep=3pt,topsep=4pt}
+\setlist[enumerate]{leftmargin=5mm,itemsep=3pt,topsep=4pt}
+\color{ink}\emergencystretch=2em
+\newcommand{\chapterpage}[3]{\clearpage\phantomsection\label{#1}\pdfbookmark[1]{#3}{chapter-#1}{\small\color{brand}\MakeUppercase{#2}}\par\vspace{2mm}{\fontsize{24}{28}\selectfont\bfseries\raggedright\hyphenpenalty=10000 #3}\par\vspace{3mm}}
+\newcommand{\lead}[1]{{\large\color{muted}#1}\par\vspace{2mm}}
+\newcommand{\note}[2]{\begin{tcolorbox}[colback=soft,colframe=soft,boxrule=0pt,arc=2mm,left=3mm,right=3mm,top=2mm,bottom=2mm]\textbf{#1}\enspace #2\end{tcolorbox}}
+\newcommand{\shot}[3][122mm]{\begin{minipage}[t]{0.47\textwidth}\centering\includegraphics[height=#1,width=\linewidth,keepaspectratio]{#2}\par\vspace{2mm}{\fontsize{8.5}{11}\selectfont\color{muted}#3}\end{minipage}}
+\newcommand{\pair}[4]{\begin{center}\shot{#1}{#2}\hfill\shot{#3}{#4}\end{center}}
+\newcommand{\wide}[3][78mm]{\begin{center}\includegraphics[width=\textwidth,height=#1,keepaspectratio]{#2}\par{\fontsize{8.5}{11}\selectfont\color{muted}#3}\end{center}}
+\newcommand{\flow}[1]{\begin{tcolorbox}[colback=white,colframe=line,boxrule=0.5pt,arc=2mm,left=3mm,right=3mm,top=3mm,bottom=3mm]{\color{brand}\bfseries #1}\end{tcolorbox}}
+\newcommand{\motionframe}[2]{\begin{minipage}[t]{0.23\textwidth}\centering\includegraphics[height=69mm,width=\linewidth,keepaspectratio]{#1}\par{\fontsize{8}{10}\selectfont\color{muted}#2}\end{minipage}}
+\newcommand{\mapline}[2]{\hyperref[#1]{#2}\hfill\pageref{#1}\par}
+\begin{document}
+\pdfbookmark[0]{Contexto e proposta}{contexto-proposta}
+\thispagestyle{empty}
+\vspace*{8mm}
+{\small\color{brand}\bfseries CONTEXTO, PROPOSTA E FLUXOS ILUSTRADOS}\par
+\vspace{5mm}
+{\fontsize{35}{39}\selectfont\bfseries NoFluxo\par dos Estudos}\par
+\vspace{4mm}
+{\fontsize{18}{23}\selectfont\color{muted}Por que acompanhar o estudante.\par Como o estudo acontece no app.}\par
+\vspace{8mm}
+\pair{ios-subjects}{Início com meta diária e ofensiva · iOS}{ios-unit-path}{Percurso em cartões com setas · iOS}
+\vspace{3mm}
+\textbf{Parte I: jornada do estudante. Parte II: administração e autoria.}\par
+Origem da proposta, expansão nas universidades e acesso pelo histórico acadêmico. Depois, a jornada do estudante e a criação de conteúdo com guias de IA, antes dos fluxos administrativos. Capturas reais do simulador iOS e do painel web, com dados sintéticos locais. Contexto e estado da entrega revisados em 19 de outubro de 2026; as capturas anteriores mantêm suas datas de origem. A explicação em painel inferior tem novas capturas locais de iOS e Android em 19/10.
+\vfill
+{\large\color{brand}\bfseries NoFluxo}\enspace{\color{muted}by Crianex}\hfill{\small 19/10/2026}
+\chapterpage{origem}{Antes dos fluxos · contexto}{Do planejamento à rotina de estudo}
+
+\lead{A proposta do NoFluxo dos Estudos nasceu de uma pergunta sobre como continuar presente na vida do estudante ao longo do semestre.}
+
+\textbf{A conversa que abriu essa discussão.} Em uma reunião da equipe com a diretora do Centro de Tecnologia da Universidade Federal do Rio Grande do Norte (UFRN), algumas perguntas tocaram em pontos importantes sobre o uso atual do NoFluxo. Uma delas sintetizou o desafio:
+
+\begin{tcolorbox}[colback=soft,colframe=soft,boxrule=0pt,arc=2mm,left=4mm,right=4mm,top=4mm,bottom=4mm]
+{\large\color{brand}\bfseries “Qual que era nossa estratégia para manter o estudante na plataforma durante o semestre?”}
+\end{tcolorbox}
+
+O diagnóstico discutido na reunião foi que o NoFluxo tende a ser lembrado principalmente nas mudanças de semestre, quando o estudante organiza as matérias e faz seu planejamento acadêmico. A questão passou a ser como oferecer uma utilidade recorrente também entre esses momentos, acompanhando as necessidades de estudo de cada disciplina.
+
+\textbf{Duas iniciativas que se encontraram.} Ao mesmo tempo, Otavio já desenvolvia um aplicativo de estudos para o concurso da Controladoria-Geral da União (CGU). A ideia foi reunir essa experiência com o NoFluxo em um só aplicativo: apoiar o estudante tanto no planejamento quanto no estudo das matérias e, depois, na preparação para concursos, inclusive após a faculdade.
+
+\textbf{O objetivo é criar continuidade.} Em vez de encerrar a relação com o planejamento do semestre, o NoFluxo passa a propor uma rotina de teoria, prática, correção e revisão. O estudante pode voltar para compreender um conteúdo, resolver questões, entender seus erros e retomar o que precisa consolidar.
+
+A experiência combina \textbf{prática ativa, repetição espaçada e gamificação}. As questões e suas explicações apoiam a compreensão; as revisões distribuídas no tempo ajudam a organizar o retorno aos conteúdos; metas, XP e acompanhamento do progresso buscam incentivar a constância. São recursos a serviço da aprendizagem e da rotina de estudo.
+
+\flow{Planejar o semestre $\rightarrow$ estudar as matérias $\rightarrow$ praticar e revisar $\rightarrow$ acompanhar o progresso $\rightarrow$ preparar os próximos objetivos}
+
+\chapterpage{proposta}{Antes dos fluxos · acesso e sustentabilidade}{Começar gratuito, ampliar o alcance}
+
+\lead{A proposta combina matérias gratuitas para estudantes de universidades parceiras, começando pela UnB, com uma oferta paga para outros públicos e percursos de concursos.}
+
+\textbf{Começar pela UnB e ampliar por parcerias.} A ideia é oferecer gratuitamente as matérias aos estudantes de universidades parceiras, tendo a Universidade de Brasília (UnB) como ponto de partida. O objetivo é tornar o NoFluxo útil durante o semestre, com teoria, questões, explicações e revisões ligadas às disciplinas cursadas. A UnB é o foco inicial da estratégia; esta proposta não anuncia um acordo institucional já firmado.
+
+\textbf{Outras instituições e concursos.} Fora da oferta de parceria ou de um piloto gratuito, os cursos universitários teriam acesso pago. Os percursos de preparação para concursos também compõem a oferta paga, com preços baixos. As referências iniciais são:
+
+\vspace{2mm}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash\bfseries}p{44mm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{34mm}@{}}\toprule
+Público ou objetivo & Acesso proposto & Valor inicial\\\midrule
+Universidades parceiras & Matérias da graduação; início pela UnB & Gratuito ao aluno\\
+Outras universidades & Matérias fora de parceria ou piloto & R\$\,5 por matéria\\
+Preparação para concursos & Acesso ao percurso de um concurso & R\$\,15 por concurso\\\bottomrule
+\end{tabularx}
+\vspace{3mm}
+
+Esses valores são \textbf{referências iniciais para uma oferta futura}. A duração do acesso, a periodicidade de eventual cobrança e os critérios de parceria e gratuidade ainda precisam ser definidos. Pilotos gratuitos em outras universidades seriam uma etapa de expansão, com condições informadas aos participantes.
+
+\textbf{Alcance e sustentabilidade do projeto.} A gratuidade inicial busca facilitar a adoção e ampliar o reconhecimento do NoFluxo. Depois de demonstrar adesão em um campus, a equipe pode negociar com a universidade para que ela custeie a continuidade do acesso dos seus estudantes. A instituição passa a ser a potencial contratante, mantendo o estudo sem cobrança direta aos alunos contemplados. A oferta paga para outros públicos e concursos complementa essa estratégia.
+
+A ambição é construir uma relação que acompanhe diferentes fases: da organização das matérias à rotina de estudo da graduação e à preparação para objetivos profissionais. O crescimento da marca e a geração de receita são objetivos dessa estratégia, a serem avaliados a partir da adesão dos estudantes.
+
+\note{Da proposta à experiência}{Os fluxos a seguir mostram como teoria, prática, explicações, revisões e acompanhamento se conectam no app. A visão de acesso desta abertura é uma proposta de produto; as telas documentam comportamentos implementados, com ambiente e limites identificados.}
+
+\chapterpage{expansao}{Antes dos fluxos · expansão}{Da sala de Cálculo 1 ao campus}
+
+\lead{A expansão pode começar com uma necessidade concreta de estudo e apresentar, no mesmo contato, o aplicativo e o site do NoFluxo.}
+
+\textbf{Apresentar nas salas de Cálculo 1.} A proposta é combinar uma breve visita com os professores responsáveis e mostrar o conteúdo já disponível para a disciplina. A equipe explica que desenvolveu o aplicativo para ajudar os estudantes da universidade em seus estudos, demonstra teoria, questões com explicações e revisões e apresenta como acessar o material.
+
+Esse contato também é uma oportunidade para explicar \textbf{o que é o NoFluxo}: além do estudo no aplicativo, o site ajuda a organizar o histórico acadêmico, visualizar o fluxograma e planejar os próximos semestres. O estudante conhece as duas experiências a partir de uma utilidade imediata, em vez de receber duas divulgações desconectadas.
+
+\note{Mensagem de apresentação}{“Desenvolvemos o NoFluxo dos Estudos para ajudar vocês nas matérias da universidade, começando por Cálculo 1. No aplicativo, há teoria, questões explicadas e revisões. No site do NoFluxo, vocês também podem organizar o histórico, visualizar o fluxograma e planejar os próximos semestres.”}
+
+\textbf{Começar pela UnB.} A universidade seria o primeiro foco das ações em sala e da oferta gratuita de matérias. O uso de Cálculo 1 como porta de entrada permite demonstrar uma solução concreta, ouvir os estudantes e ampliar o acervo a partir das necessidades das disciplinas.
+
+\textbf{Levar a oferta a outros campi.} A equipe também pode apresentar o produto em outras universidades e oferecer um período inicial de acesso gratuito. A ideia é reunir uma base relevante de estudantes da instituição e observar se eles mantêm uma rotina de uso, não apenas se cadastram no dia da apresentação.
+
+\textbf{Negociar a continuidade com a instituição.} Com adesão e uso demonstráveis, a equipe pode propor que a universidade pague para manter o acesso dos seus estudantes. Indicadores agregados de adesão e continuidade ajudam a apresentar o valor da oferta. A gratuidade inicial, as condições do piloto e a proposta de custeio institucional precisam ser comunicadas com clareza desde o início.
+
+\flow{Apresentar em sala $\rightarrow$ experimentar nas matérias $\rightarrow$ conhecer o site $\rightarrow$ manter uso no semestre $\rightarrow$ ampliar no campus $\rightarrow$ negociar custeio institucional}
+
+\note{Estratégia em desenvolvimento}{Visitas, pilotos e contratos institucionais são propostas de expansão. Não representam ações já realizadas, números de adesão comprovados ou parceria assinada. O objetivo é manter o acesso gratuito para os alunos contemplados por uma oferta custeada pela universidade.}
+
+\chapterpage{vinculo-academico}{Antes dos fluxos · vínculo e continuidade}{Um histórico, duas finalidades}
+
+\lead{A proposta é usar o histórico acadêmico para conferir a instituição do estudante e já preparar seus dados para o planejamento no site do NoFluxo.}
+
+\textbf{Confirmar a origem universitária.} Para solicitar o benefício ligado à sua universidade, o estudante enviaria o histórico acadêmico emitido pela instituição. A conferência identificaria a universidade, o curso e os dados de vínculo presentes no documento, conforme os critérios da oferta gratuita.
+
+\textbf{Aproveitar o mesmo envio no site.} Com ciência do estudante, os dados acadêmicos conferidos seriam associados à sua conta NoFluxo. Assim, além de solicitar o acesso às matérias, ele já teria seu histórico preparado para o fluxograma e para o planejamento dos próximos semestres, sem repetir o envio ou cadastrar as disciplinas manualmente.
+
+\begin{enumerate}
+\item \textbf{Entrar na própria conta.} Usar a mesma identidade NoFluxo no percurso de estudo e no site.
+\item \textbf{Conhecer as duas finalidades.} Antes do envio, explicar que o histórico será usado para conferir a instituição e para preparar o perfil acadêmico no site.
+\item \textbf{Enviar o histórico da universidade.} Receber o documento e conferir sua origem, a instituição, o curso e os dados necessários para a elegibilidade.
+\item \textbf{Revisar os dados extraídos.} O estudante confere os dados acadêmicos identificados antes de confirmá-los no próprio perfil.
+\item \textbf{Concluir o vínculo e continuar no NoFluxo.} Se elegível, obter o acesso previsto pela oferta da universidade e seguir para o site com os dados acadêmicos associados à mesma conta.
+\end{enumerate}
+
+\flow{Histórico acadêmico $\rightarrow$ conferência da instituição e do vínculo $\rightarrow$ dados revisados na conta $\rightarrow$ acesso às matérias e planejamento no site}
+
+O benefício conecta as duas experiências: a universidade e o curso identificados ajudam a orientar o acesso aos Estudos, enquanto as disciplinas já cursadas alimentam o planejamento acadêmico. A negociação com a instituição deve utilizar indicadores agregados; o histórico individual permanece ligado ao estudante e não vira material de divulgação.
+
+\note{O que o documento permite conferir}{Um histórico pode registrar períodos anteriores. Identificar a universidade não comprova, por si só, matrícula ativa no semestre atual; se a oferta exigir vínculo vigente, a conferência precisa considerar a data e os dados disponíveis. Os critérios de validade e atualização ainda serão definidos.}
+
+\textbf{Estado desta proposta.} O projeto já possui um fluxo de importação de histórico no site. Integrar esse envio à conferência de gratuidade e à jornada do aplicativo é uma evolução proposta, não uma funcionalidade demonstrada pelas capturas atuais. Nesta página, histórico significa o documento acadêmico da universidade; o histórico de respostas do aplicativo continua sendo um registro separado das sessões de estudo.
+
+\chapterpage{mapa}{Como ler este guia}{Uma visão completa do percurso}
+
+\lead{Depois da abertura, a Parte I mostra a jornada do estudante. A Parte II explica a preparação do conteúdo e reúne, ao final, os fluxos administrativos.}
+\textbf{Abertura:}\enspace\hyperref[origem]{Contexto}\enspace·\enspace\hyperref[proposta]{Acesso}\enspace·\enspace\hyperref[expansao]{Expansão}\enspace·\enspace\hyperref[vinculo-academico]{Histórico acadêmico}\par\vspace{2mm}
+\begin{minipage}[t]{0.48\textwidth}
+\textbf{Parte I · estudante}\hfill\pageref{parte-estudante}\par
+\mapline{entrada}{Entrar e gerenciar a conta}
+\mapline{arvore}{Escolher e navegar pelo conteúdo}
+\mapline{percurso}{Seguir o percurso em cartões}
+\mapline{topico}{Preparar uma sessão de estudo}
+\mapline{teoria}{Ler teoria e concluir a leitura}
+\mapline{pratica}{Responder e entender a correção}
+\mapline{explicacoes}{Ler explicações por alternativa e passo}
+\mapline{explicacoes-formato}{Conceitos, escrita e acessibilidade}
+\mapline{recompensas}{Concluir, ganhar XP e manter a ofensiva}
+\mapline{diagnostico}{Diagnóstico e prática geral}
+\mapline{progresso}{Acompanhar aprendizado e domínio}
+\mapline{estatisticas}{Estatísticas em gráficos}
+\mapline{revisao}{Revisar por repetição espaçada}
+\mapline{offline}{Baixar, estudar offline e sincronizar}
+\mapline{historico}{Respostas e dispositivos}
+\mapline{simulado}{Iniciar o simulado completo}
+\mapline{edicao}{Mudar respostas e controlar o prazo}
+\mapline{resultado}{Resultado e revisão da prova}
+\mapline{comentarios}{Comentários e proteção de spoilers}
+\mapline{design}{Design e acessibilidade}
+\mapline{design-revisao}{Identidade e hierarquia}
+\mapline{navegacao}{Navegação e retorno}
+\mapline{movimento}{Animações em sequência}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\textwidth}
+\textbf{Parte II · administração e autoria}\hfill\pageref{parte-admin}\par
+\mapline{parte-admin}{Como um percurso é criado}
+\mapline{referencias}{Editais e referências da disciplina}
+\mapline{guia-ia}{Autoria e revisão com os guias de IA}
+\mapline{admin}{Painel administrativo}
+\mapline{autoria}{Autoria de questões e teoria}
+\mapline{release}{Preparar, validar e publicar}
+\mapline{mcp-busca}{MCP: localizar conteúdo existente}
+\mapline{mcp-autoria}{MCP: criar e publicar material}
+\mapline{refino}{Refinar a árvore e corrigir conteúdo}
+\mapline{metricas}{Métricas, falhas e retenção}
+\mapline{escopo}{Limites e evidências da entrega}
+\end{minipage}
+\vspace{6mm}
+\flow{Estudante: entrar $\rightarrow$ escolher percurso $\rightarrow$ cartão do conteúdo $\rightarrow$ teoria $\rightarrow$ prática $\rightarrow$ XP e ofensiva $\rightarrow$ revisão}
+\flow{Autoria: encontrar tópico $\rightarrow$ criar material $\rightarrow$ preparar lote $\rightarrow$ validar $\rightarrow$ publicar $\rightarrow$ disponibilizar ao aluno}
+\note{O que as telas comprovam}{São capturas do ambiente local, não uma publicação nas lojas nem dados de adoção real. As ilustrações de sequência nas páginas editoriais são esquemas explicativos, identificados como tal.}
+\textbf{Base local atual:} CGU — Infraestrutura de TI, com 284 nós curriculares, 196 contratos de conteúdo, 3.900 questões e 196 teorias. Os 195 tópicos terminais têm pelo menos 20 questões e uma teoria. Nos conhecimentos básicos e complementares, cada unidade usa o título do edital (por exemplo, “1 Estado e legitimidade”). O acervo foi revisado localmente por Sol; a validação pela API do Claude permanece pendente.
+
+\clearpage
+\renewcommand{\flowpart}{Jornada do estudante}
+\pdfbookmark[0]{Parte I — Jornada do estudante}{parte-estudante-outline}
+\chapterpage{parte-estudante}{Parte I · jornada do estudante}{Estudar, praticar e revisar}
+
+\lead{Esta parte acompanha quem usa o aplicativo para estudar. A criação e a gestão do acervo ficam na Parte II.}
+\pair{ios-subjects}{O estudante escolhe seu percurso e acompanha a rotina}{ios-topic}{Cada conteúdo reúne teoria, prática e revisão}
+\flow{Entrar $\rightarrow$ escolher percurso $\rightarrow$ ler teoria $\rightarrow$ responder $\rightarrow$ entender a explicação $\rightarrow$ revisar $\rightarrow$ acompanhar o progresso}
+
+O estudante acessa o material disponível para sua conta, escolhe o assunto e decide como estudar. As respostas confirmadas revelam a correção e a explicação; o histórico, o progresso e as revisões ajudam a organizar os próximos passos.
+
+As próximas páginas mostram acesso, percurso, leitura, prática, revisões, estudo offline, histórico, simulado e comentários. Ao final desta parte, design, navegação e movimento explicam como a experiência mantém orientação e continuidade.
+\note{Onde termina esta jornada}{O estudante utiliza o conteúdo publicado. Selecionar referências, orientar a IA, revisar o material e liberar uma versão para o app pertencem ao processo editorial descrito depois, na Parte II. A disponibilidade em produção continua qualificada no fechamento do guia.}
+
+\chapterpage{entrada}{01 · acesso}{Entrar e continuar na própria conta}
+
+\lead{O app usa a mesma identidade NoFluxo. O estudo exige uma conta autenticada.}
+\pair{ios-login}{Entrada: campos arredondados e senha com botão de mostrar · iOS}{ios-account}{Conta: nível, XP, ofensiva e a semana de estudo · iOS}
+\textbf{Percurso.} A pessoa informa e-mail e senha, entra e passa às abas Estudar, Revisões e Conta. A sessão é persistida de forma segura no aparelho. Falhas de autenticação e indisponibilidade da rede são tratadas separadamente. O topo roxo tem a base arredondada dos cartões; com texto ampliado, sua escala é limitada para que o formulário continue visível.
+
+Em \textbf{Conta}, o cartão do perfil mostra nível, XP total, ofensiva, recorde e a semana. Abaixo, em cartões: Estudo (chave de Recompensas e meta diária), sessões e simulados salvos, Sincronização e Dados e aparelhos. \textbf{Sair da conta} fica separado, em vermelho, e avisa se a saída falhar. Pendências locais pertencem à conta que as criou: a troca de usuário não reaproveita respostas de outra pessoa.
+\pair{ios-account-sync}{Sessões salvas e Sincronização: aviso de métricas pausadas · iOS}{ios-account-end}{Aparelhos de métricas, dados de uso e saída · iOS}
+\textbf{Sincronização.} O cartão só diz Tudo sincronizado depois de ler a fila. Sem rede, informa Sem conexão. Se o servidor recusar apenas as métricas deste aparelho — por exemplo, porque a conta já tem oito aparelhos ativos —, as respostas já foram enviadas e o cartão mostra um aviso com o atalho Gerenciar aparelhos, em vez de acusar falta de conexão.
+\note{Limite desta tela}{O fluxo implementado é de entrada e saída. Cadastro, recuperação de senha e onboarding próprio do app não aparecem neste guia como fluxos concluídos. O endereço da captura pertence a uma conta sintética local.}
+
+\chapterpage{arvore}{02 · descoberta}{Escolher o percurso e explorar a árvore}
+
+\lead{Cada subject tem seu próprio percurso, com navegação por conteúdos e subconteúdos.}
+\pair{ios-subjects}{Estudar: XP, nível, meta diária e percursos · iOS}{ios-tree}{Raiz do percurso CGU, simulado e ações gerais · iOS}
+\textbf{Percurso.} Na aba Estudar, o aluno vê a ofensiva, o XP acumulado, o nível e a meta do dia; o atalho Continuar retoma o percurso. Ao abrir o objetivo, chega à raiz \textbf{CGU · Infraestrutura de TI}, de onde pode ver o programa, iniciar prática geral, consultar progresso e histórico ou abrir o simulado completo.
+
+A árvore curricular comporta níveis arbitrários. As contagens relacionam teoria e questões ao conteúdo correto. Pré-requisitos orientam a progressão, sem impedir que o aluno navegue por um assunto mais avançado.
+\note{Duas estruturas complementares}{A taxonomia geral organiza áreas como Matemática e Álgebra Linear; a árvore de cada percurso organiza o que é cobrado naquele objetivo. Um contrato pode ser compartilhado entre percursos quando seu escopo pedagógico for realmente equivalente.}
+
+\chapterpage{percurso}{02a · caminho}{Seguir o percurso em cartões}
+
+\lead{Cada disciplina vira um caminho de cartões de matéria, na ordem do programa oficial.}
+\pair{ios-tree-branches}{Conhecimentos básicos: disciplinas com contagem de partes · iOS}{ios-unit-path}{Estado, democracia, direitos e ciência política · iOS}
+\textbf{Percurso.} Os ramos aparecem como cartões de disciplina, com o número de partes e o avanço (por exemplo, 0/16). Dentro da disciplina, cada unidade tem um cabeçalho não interativo com o título do edital e a contagem aprendida, como “1 Estado e legitimidade · 1/1”, sobre uma faixa própria; a seta passa por baixo da faixa. Os conteúdos aparecem como cartões com código (1.1), quantidade de questões e estado: não iniciado, em andamento, aprendido ou dominado.
+
+Setas ortogonais ligam os cartões e indicam a \textbf{ordem do programa}, não pré-requisitos obrigatórios. O cartão marcado como \textbf{Sugerido} é o próximo conteúdo nessa ordem; o aluno pode abrir qualquer outro. Unidades com vários tópicos mostram todos em sequência, como a unidade 8, com 8.1, 8.2 e 8.3.
+\pair{ios-node-card}{Cartão de detalhes: estado, contagens e acertos recentes · iOS}{ios-unit-path-2}{Unidades com vários conteúdos, ligadas pelas setas · iOS}
+Tocar um cartão abre um painel de detalhes com o título completo, quantidade de questões e teorias, acertos recentes e a ação \textbf{Estudar este conteúdo}. Um tópico refinado em subconteúdos mostra o próprio caminho de filhos; a teoria ampla continua no conteúdo pai.
+\note{Fidelidade ao programa}{Nas unidades 1 a 5 de Estado, o edital lista um único item por unidade; por isso cada uma mostra um cartão. Itens longos, unidos por ponto e vírgula, são o texto oficial de um único item numerado e não foram divididos.}
+
+\chapterpage{topico}{03 · sessão}{Escolher como estudar um conteúdo}
+
+\lead{A página do conteúdo reúne teoria, prática, diagnóstico, download e progresso.}
+\pair{ios-topic}{Aprender: teoria, prática com XP estimado e diagnóstico · iOS}{ios-progress}{Progresso por conteúdo · iOS}
+\textbf{Percurso.} O aluno entra no tópico, confere a quantidade de questões e teorias e escolhe a próxima ação. O app recomenda começar pela teoria, mas permite iniciar a prática diretamente. A prática de tópico prepara uma sessão de dez questões e indica o XP máximo que ela pode render. O diagnóstico avalia conhecimento prévio; o download prepara uma sessão autorizada para uso sem conexão.
+
+O botão de progresso mostra os estados registrados para o percurso. Abrir a tela, baixar material ou apenas visualizar uma questão não gera crédito de aprendizado.
+\note{Quando o banco ainda é pequeno}{Tópicos com menos de 20 questões são marcados como precisando de mais material. A prática pode repetir itens para manter o estudo disponível. O diagnóstico exige dez questões distintas e fica indisponível quando esse conjunto não existe.}
+
+\chapterpage{teoria}{04 · leitura}{Ler a teoria, incluindo equações}
+
+\lead{A teoria prepara o contexto antes das questões e pode ser baixada para releitura.}
+\pair{ios-theory}{Texto de teoria e conclusão da leitura · iOS}{ios-math-offline}{Teste local de matemática e química offline · iOS}
+\textbf{Percurso.} A pessoa abre Ler teoria, percorre o texto e aciona Concluir leitura. O app registra um evento idempotente de leitura, depois que o renderizador estiver pronto. Esse registro distingue teoria lida de prática concluída e domínio do conteúdo.
+
+O material utiliza Markdown e renderização local de MathJax com suporte a \texttt{mhchem}. Fórmulas matemáticas e químicas continuam funcionando sem rede quando o material e os recursos locais já estão disponíveis. A segunda captura é um teste técnico de equações, não uma teoria curricular da CGU.
+\note{Comentários da teoria}{O aluno pode acessar a discussão após concluir a leitura. O registro de leitura não garante aprendizado nem libera automaticamente o estado Dominado.}
+
+\chapterpage{pratica}{05 · questões}{Responder, confirmar e entender o erro}
+
+\lead{A correção aparece depois que o servidor aceita a resposta.}
+\pair{ios-explanation-question}{Antes da resposta: enunciado e alternativas, sem explicação · iOS, prévia local de 19/10}{ios-explanation-feedback}{Depois do aceite: correção compacta e ação Ver explicação · iOS, prévia local de 19/10}
+\textbf{Percurso.} O aluno escolhe uma alternativa e confirma. O banco suporta Certo/Errado, ABCD e ABCDE. Na prática comum, cada posição da sessão aceita uma resposta confirmada; a próxima ação leva à questão seguinte.
+
+Antes da confirmação, o app recebe enunciado, opções e dificuldade, sem gabarito nem explicação. O aceite do servidor revela o resultado: alternativas marcadas em verde e vermelho e um painel inferior. No acerto, o painel elogia e mostra o XP da questão; no erro, diz “Vamos rever esta questão” e informa a resposta correta. A ação \textbf{Ver explicação} abre um painel inferior separado, descrito nas próximas páginas. A questão conserva apenas a correção compacta; a resolução longa fica no leitor. Enquanto aguarda o aceite, o painel fica neutro. Reenviar o mesmo evento não cria uma tentativa adicional.
+
+Após errar, \textbf{O que eu errei?} permite classificar a causa: ainda não aprendi, interpretação, cálculo, memória ou dúvida. A classificação é vinculada à tentativa e pode apoiar análise editorial posterior.
+\note{Dificuldade}{A autoria define uma dificuldade inicial de 1 a 5, com justificativa. O feedback e as estatísticas já são armazenados; a recalibração global automática da dificuldade ainda é uma evolução pendente.}
+
+\chapterpage{explicacoes}{05a · explicações}{Uma alternativa, um raciocínio por vez}
+
+\lead{Depois da resposta aceita, o estudante pode entender a resolução e o motivo de cada alternativa em um painel inferior.}
+\pair{ios-explanation-solution}{Resolução em passos, paginação no topo e bloco de conceito · iOS}{ios-explanation-alternative}{Alternativa escolhida, resultado e explicação específica · iOS}
+
+\textbf{Abrir sem sair da questão.} \textbf{Ver explicação} abre o leitor sobre a sessão. \textbf{Resolução} mostra o desenvolvimento correto; \textbf{Alternativas} permite escolher A–E e entender cada opção. A correta usa a resolução; as incorretas explicam seu erro específico. A opção marcada identifica \textbf{Sua resposta}.
+
+\textbf{Avançar por passos.} “Passo 1 de 3” e as barras ficam no topo. As setas mudam o passo; o painel preserva a posição de cada resolução e alternativa enquanto aberto. Textos longos rolam sem esconder a navegação.
+
+\textbf{Fechar e continuar.} Fechar, voltar pelo sistema ou dispensar o painel retorna à mesma questão. Isso não envia outra resposta nem avança a sessão; para avançar, o aluno usa a ação de continuar na questão.
+
+\note{Aceite, histórico e conexão}{Antes do aceite, inclusive com resposta offline pendente, não se libera a explicação. Depois do aceite, o histórico também abre o leitor, com releitura offline do que já foi armazenado. Conteúdo antigo sem refutação individual informa a ausência e oferece a resolução existente.}
+
+{\footnotesize\color{muted}Capturas de 19/10/2026: simulador iOS, fixture sintética local. Demonstram a interface e os fluxos locais; a entrega da API e a distribuição do aplicativo são verificações separadas.}
+
+\chapterpage{explicacoes-formato}{05b · conteúdo e acessibilidade}{Passos que a IA pode escrever}
+
+\lead{Um formato pequeno mantém matemática e Markdown e permite separar o raciocínio em páginas e destacar conceitos.}
+\begin{center}\shot[104mm]{android-explanation-concept}{O mesmo conceito em um painel nativo Android · prévia local}\hfill\shot[104mm]{ios-explanation-large-dark}{Tema escuro e texto 2×: conteúdo rola; setas permanecem acessíveis · iOS}\end{center}
+
+\textbf{Escrita progressiva e controle.} O texto é revelado por palavras depois que as equações estão prontas, sem desmontar as fórmulas. \textbf{Mostrar tudo neste passo} conclui a escrita imediatamente. Com \textbf{Reduzir Movimento}, o passo aparece completo; não se impõe espera para ler ou navegar.
+
+\textbf{Como o autor estrutura a explicação.} Uma linha contendo apenas \texttt{---} separa passos. Um bloco \texttt{:::concept Título} até \texttt{:::} destaca uma ideia-chave; seu corpo aceita o mesmo Markdown e as mesmas fórmulas. Exemplo de texto enviado pela autoria:
+\begin{tcolorbox}[colback=soft,colframe=soft,boxrule=0pt,arc=2mm,left=3mm,right=3mm,top=2mm,bottom=2mm]
+{\small\ttfamily
+\#\# Identifique os termos\\
+Texto do primeiro passo.\\
+:::concept Quadrado de uma diferença\\
+Uma identidade e suas condições de uso.\\
+:::\\
+---\\
+\#\# Desenvolva e confira\\
+Cálculo, conclusão e verificação.
+}
+\end{tcolorbox}
+
+\textbf{Aplicar sem reescrever o acervo.} Cada resolução e refutação admite seus próprios passos e conceitos. Sem marcadores, o texto segue em um passo. Os dois guias incluídos no ZIP orientam autoria e revisão; a conferência matemática continua obrigatória.
+
+{\footnotesize\color{muted}iOS e Android: capturas locais de 19/10/2026 com dados sintéticos. Não representam testes nativos contra produção nem publicação nas lojas.}
+
+\chapterpage{recompensas}{05c · recompensas}{Concluir, ganhar XP e manter a ofensiva}
+
+\lead{A camada de recompensas da fase 1 reconhece o esforço sem alterar as regras de aprendizado.}
+\pair{ios-completion}{Conclusão da sessão: estrelas, acertos, precisão e XP · iOS}{ios-streak}{Ofensiva: dias no fluxo, semana e últimas seis semanas · iOS}
+\textbf{Conclusão.} Ao responder à décima questão, o aluno vê um resumo com estrelas, acertos, precisão e XP ganho. Quando a sessão muda um estado, como Conteúdo aprendido, a tela mostra a mudança e o atalho Ver meu progresso.
+
+\textbf{XP e ofensiva.} O servidor calcula XP e ofensiva a partir das tentativas aceitas (regra \texttt{xp-v1}, \texttt{GET /studies/activity}); o app só antecipa a mesma regra para a sessão aberta. A ofensiva conta dias seguidos de estudo no fuso de Brasília e aparece como uma escada de nós, com uma animação de pulso no dia em que acende (com Reduzir Movimento, apenas o quadro final). A meta diária, escolhida em Conta, completa o anel da página inicial.
+\pair{ios-goal-before}{Meta diária: anel de hoje e quatro intensidades · iOS}{ios-goal-after}{Outra intensidade escolhida: cartão e equivalência atualizados · iOS}
+\textbf{Meta diária.} Em Conta, um anel mostra o XP de hoje contra a meta e quanto falta. Cada intensidade (Leve 20, Regular 50, Sério 80, Intenso 120 XP) é um cartão com uma escada de um a quatro nós. Ao escolher, o cartão ganha o degradê da marca com uma leve mola, os nós acendem um a um, o aparelho vibra discretamente e a linha abaixo troca para a equivalência em acertos (cada acerto vale 10 XP). Com Reduzir Movimento, tudo muda instantaneamente; com texto ampliado, os cartões passam a uma grade 2×2. O seletor Estilo do percurso (teste), visível nas capturas, existe só em builds de depuração.
+\note{Limites desta camada}{Simulados não dão XP. A meta diária e a chave Recompensas valem por conta neste aparelho. Não há bloqueios, vidas ou energia: os estados de aprendizado continuam os da página de progresso. Ranking, mundos e energia ficam para a fase 2.}
+
+\chapterpage{diagnostico}{06 · avaliação}{Diagnóstico e prática geral}
+
+\lead{Diagnóstico e prática geral têm propósitos diferentes.}
+\pair{ios-diagnostic}{Diagnóstico com correção de um item · iOS}{ios-general}{Prática geral com correção · iOS}
+\textbf{Diagnóstico.} O aluno inicia uma sessão de dez questões distintas do conteúdo. Concluir as dez com pelo menos oito acertos válidos marca o tópico como Conhecido. Não basta acertar oito e abandonar os dois itens restantes.
+
+\textbf{Prática geral.} A partir da raiz do percurso, o aluno recebe questões que avaliam pelo menos um conteúdo que já aprendeu. Os tópicos continuam elegíveis mesmo após atingir domínio, permitindo consolidar e combinar conhecimentos.
+
+Uma questão pode avaliar mais de um objetivo. Sua evidência de acurácia alcança os conteúdos associados; a conclusão de prática ou diagnóstico pertence ao tópico explícito da sessão, evitando concluir outros percursos silenciosamente.
+\note{Validade da evidência}{Somente respostas aceitas e ainda compatíveis com o conteúdo vigente contam para aprendizado. Eventos pendentes de sincronização não antecipam esse crédito.}
+
+\chapterpage{progresso}{07 · aprendizado}{Entender o progresso e o domínio}
+
+\lead{O app mantém estados separados para leitura, conclusão, conhecimento e acurácia.}
+\begin{center}\shot[108mm]{ios-progress}{A tela distingue prática concluída de domínio em construção · iOS}\end{center}
+\par\vspace{1mm}
+\begin{tabularx}{\textwidth}{@{}>{\bfseries}p{35mm}X@{}}\toprule
+Teoria lida & Leitura concluída e registrada.\\
+Prática concluída & Dez respostas válidas na sessão do tópico, independentemente dos acertos.\\
+Conhecido & Diagnóstico completo com pelo menos oito acertos em dez itens.\\
+Aprendido & Prática concluída ou diagnóstico conhecido.\\
+Dominado & Pelo menos oito acertos nas últimas dez tentativas válidas daquele conteúdo.\\\bottomrule
+\end{tabularx}\par
+
+\textbf{Questões repetidas contam na janela de domínio}; reenvios do mesmo evento não contam. Respostas posteriores podem reduzir a acurácia e retirar o estado Dominado sem apagar a conclusão da prática. Menos de dez tentativas válidas ainda não permite declarar domínio.
+\note{Correções editoriais}{Uma alteração relevante pode invalidar a evidência afetada. O histórico permanece disponível, com a explicação original; não há transferência automática de aprendizado para um tópico filho recém-criado.}
+
+\chapterpage{estatisticas}{07a · estatísticas}{Ver a própria evolução em gráficos}
+
+\lead{Em Mais, na raiz do percurso, Estatísticas reúne XP, acertos e conteúdos em gráficos animados.}
+\pair{ios-stats-top}{Resumo e XP por dia nos últimos 42 dias, com a meta · iOS}{ios-stats-mid}{Acertos recentes e conteúdos por disciplina · iOS}
+\textbf{Resumo.} XP total em contagem, nível com anel até o próximo, ofensiva com recorde e acerto geral em anel, calculado sobre todas as respostas aceitas.
+
+\textbf{XP por dia.} Barras dos últimos 42 dias crescem em sequência; a linha tracejada é a meta diária e a barra de hoje fica dourada. Tocar uma barra mostra o dia e o XP. O título resume a média nos dias ativos e quantas vezes a meta foi atingida.
+
+\textbf{Acertos recentes.} A linha se desenha com a taxa de acerto de cada dia, a partir das últimas respostas do histórico (até 100). \textbf{Conteúdos.} Um anel mostra quantos conteúdos estão aprendidos, e cada disciplina tem uma barra empilhada: dominados, aprendidos, em andamento e não iniciados.
+\pair{ios-stats-bottom}{Conteúdos por disciplina e contadores · iOS}{ios-stats-dark}{Estatísticas em tema escuro · iOS}
+\note{Fontes e limites}{Os números vêm do servidor (atividade, progresso e histórico). Com Recompensas desligadas, XP, nível e ofensiva somem e ficam acertos e conteúdos. Com Reduzir Movimento, os gráficos aparecem já completos; cada um tem um resumo para leitores de tela.}
+
+\chapterpage{revisao}{08 · repetição espaçada}{Voltar ao conteúdo na hora de revisar}
+
+\lead{A fila de revisão é independente da regra de domínio.}
+\pair{ios-review}{Revisão de uma questão vencida · iOS}{ios-reviews}{Revisões de hoje: 21 questões vencidas · iOS}
+\textbf{Percurso.} Na aba Revisões, o aluno consulta o que precisa revisar e inicia a sessão. O backend seleciona até dez itens distintos vencidos, começando pelos mais atrasados. Uma fila menor gera uma sessão menor; não se repetem itens artificialmente para preencher dez posições.
+
+O agendamento usa FSRS 5.4.2: acerto equivale a Good e erro a Again, com retenção-alvo de 90\%, passos de aprendizado de 1 e 10 minutos e reaprendizado de 10 minutos. O estado do cartão de revisão não substitui o estado Dominado.
+
+A aba destaca o total vencido hoje e o agrupa por percurso; Revisar agora inicia a sessão. Sem itens vencidos, a lista mostra Em dia · nenhuma revisão pendente. Em uma falha de consulta, a interface informa a indisponibilidade em vez de tratar o erro como ausência de revisões.
+\note{Mudança de conteúdo}{Evidência obsoleta pode fazer o item voltar à revisão. A próxima resposta válida reinicia seu cartão, preservando as tentativas anteriores.}
+
+\chapterpage{offline}{09 · conexão}{Baixar, responder offline e sincronizar}
+
+\lead{O trabalho fica salvo no aparelho e só recebe correção nova após sincronizar.}
+\pair{ios-offline-pending}{Resposta local aguardando correção · iOS}{ios-account-sync}{Sincronização em Conta: fila, envio manual e aviso de métricas · iOS}
+\textbf{Antes de sair da rede.} Em um conteúdo, Baixar para estudar offline salva o material e prepara uma sessão autorizada. A pessoa pode ler a teoria e responder às questões dessa sessão sem conexão.
+
+\textbf{Durante o estudo offline.} Cada resposta entra na fila local da conta. A interface informa que a correção ficará disponível após sincronizar. Explicações já confirmadas podem ser relidas; o aparelho não inventa um novo gabarito.
+
+\textbf{Ao reconectar.} A fila envia os eventos em ordem. O servidor confirma cada aceite; retries conservam a identidade do evento e não duplicam progresso. A pessoa também pode acionar Sincronizar agora. Uma resposta a uma revisão antiga conserva sua correção original, mas pode não gerar crédito atual se a evidência mudou.
+\note{Simulados offline}{O prazo contínuo da prova continua correndo. Desligar a rede, fechar o app ou retomar a sessão não reinicia o relógio.}
+
+\chapterpage{historico}{10 · continuidade}{Consultar histórico e gerenciar aparelhos}
+
+\lead{As tentativas pertencem à pessoa; dispositivos de métricas têm uma gestão própria.}
+\pair{ios-history}{Histórico com as respostas mais recentes · iOS}{ios-devices}{Lista de aparelhos de métricas · iOS}
+\textbf{Histórico.} A partir do percurso, o aluno consulta suas respostas, horários e explicações. A paginação limita cada leitura a até 100 registros. A captura mostra respostas da conta sintética usada nas jornadas desta edição.
+
+\textbf{Dispositivos.} Em Conta, o cartão Aparelhos de métricas abre a lista. Há até oito aparelhos ativos por conta. Retirar um aparelho antigo encerra sua participação ativa na telemetria, mantendo uma marca compacta contra reenvios duplicados; o aparelho atual permanece ativo.
+
+Retirar um aparelho de métricas não exclui aprendizado nem revoga remotamente sua sessão de autenticação. Sessões e simulados salvos podem ser retomados pela conta; a prova conserva o prazo original.
+\note{Reset de estudos}{A separação entre zerar dados de estudo e excluir a conta global foi aceita no planejamento. A interface e o endpoint desse reset ainda não estão implementados.}
+
+\chapterpage{simulado}{11 · prova completa}{Iniciar o simulado CGU}
+
+\lead{O preset reproduz a estrutura objetiva do exame no percurso de Infraestrutura de TI.}
+\pair{ios-tree}{Entrada do simulado na raiz · iOS}{ios-exam}{Cabeçalho expandido: relógio, prazo e respondidas · iOS}
+\par\vspace{1mm}
+\begin{tabularx}{\textwidth}{@{}Xrr@{}}\toprule
+\textbf{Bloco} & \textbf{Itens CE} & \textbf{Peso}\\\midrule
+Conhecimentos básicos & 40 & 1\\
+Conhecimentos complementares & 40 & 1\\
+Conhecimentos específicos & 90 & 2\\\bottomrule
+\end{tabularx}\par
+
+\textbf{Percurso.} O aluno inicia o simulado; o servidor valida a disponibilidade de material e prepara os 170 itens. O prazo é de cinco horas contínuas, controlado pelo servidor. A conta pode manter até três simulados abertos. A prova abre com um cabeçalho roxo fixo: relógio grande, aviso de que o prazo continua fora do app e barra de respondidas e em branco. Com 15 minutos restantes o relógio fica dourado; nos últimos 5, pulsa a cada segundo.
+\note{O que “completo” significa aqui}{Completo para a estrutura objetiva de 170 itens, incluindo banco básico e complementar. O material é original de prática, com referências, e não uma reprodução integral de questões oficiais. A prova discursiva permanece para uma etapa posterior.}
+
+\chapterpage{edicao}{12 · execução da prova}{Navegar, alterar e deixar em branco}
+
+\lead{Até finalizar ou alcançar o prazo, o aluno pode mudar e limpar respostas.}
+\begin{center}\shot[100mm]{ios-exam-folded}{Cabeçalho dobrado: relógio em pílula, n/170 e índice · iOS}\hfill\shot[100mm]{ios-exam-index}{Índice: grade por bloco, respondidas, em branco e atual · iOS}\end{center}
+\flow{Escolher item $\rightarrow$ selecionar $\rightarrow$ confirmar $\rightarrow$ voltar e alterar ou limpar $\rightarrow$ finalizar}
+Ao rolar ou mudar de questão, o cabeçalho dobra: o relógio encolhe até uma pílula com o número da questão, e o ícone do índice fica no canto superior direito. Soltar a rolagem no meio completa a dobra ou a abertura. Cada questão entra deslizando no sentido do movimento. O índice abre uma grade numerada por bloco, com respondidas, em branco e a atual. É possível pular uma questão e retornar. Limpar uma resposta deixa o item como omissão: não equivale a erro e não produz evidência de aprendizado.
+
+O app registra revisões ordenadas de resposta. O servidor exige o predecessor correto para evitar que um aparelho sobrescreva silenciosamente uma alteração de outro. Um conflito fica visível para recuperação. A fila offline conserva a ordem dessas revisões.
+
+O cronômetro não pausa ao sair da tela. Nenhum gabarito ou resultado é liberado durante a prova aberta. Ao finalizar ou expirar o prazo, apenas a escolha final não vazia de cada item gera uma tentativa; as edições intermediárias não multiplicam a janela de domínio.
+\note{Diferença para a prática}{A prática comum bloqueia a resposta confirmada daquele slot. O simulado permite edição até o encerramento. As respostas de simulados não alimentam FSRS nesta fase.}
+
+\chapterpage{resultado}{13 · resultado}{Ler a pontuação e revisar a prova}
+
+\lead{O resultado mostra acertos, omissões, nota total e desempenho por bloco.}
+\begin{minipage}[t]{0.39\textwidth}\vspace{0pt}\centering
+\includegraphics[height=145mm,width=\linewidth,keepaspectratio]{ios-exam-result}\par
+{\fontsize{8.5}{11}\selectfont\color{muted}Resultado: pontos, selo de mínimos e acertos, erros e omissões · iOS}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.57\textwidth}\vspace{0pt}
+\textbf{Como a nota é calculada}\par
+Acerto soma o peso do item. Erro subtrai esse peso. Omissão vale zero. A nota máxima é 260 pontos.
+\vspace{2mm}
+\par\vspace{1mm}
+\begin{tabularx}{\linewidth}{@{}Xr@{}}\toprule
+\textbf{Referência objetiva} & \textbf{Mínimo}\\\midrule
+Básicos & 8\\
+Complementares & 12\\
+Específicos & 54\\
+Total & 78\\\bottomrule
+\end{tabularx}\par
+\vspace{3mm}
+\textbf{Percurso.} Após encerrar a prova, o aluno vê os pontos subirem em contagem, o selo de mínimos e os blocos com barra até o máximo e marca do mínimo. Na revisão, filtra Todas, Erradas ou Em branco; cada questão mostra estado, resposta, gabarito e justificativa. Pode classificar a causa de um erro e acessar comentários após cumprir o gate de resposta.
+
+O resultado salvo permanece acessível em Conta. A captura apresenta um ensaio quase todo omitido; não é um exemplo de desempenho real.
+\note{Interpretação}{Os mínimos são referências da etapa objetiva. O app não declara aprovação oficial nem classificação no concurso; a discursiva e outras etapas não estão reproduzidas.}
+\end{minipage}
+
+\pair{ios-exam-result-sections}{Blocos com barra, máximo e mínimo; filtros da revisão · iOS}{ios-exam-result-dark}{Resultado em tema escuro · iOS}
+
+\chapterpage{comentarios}{14 · comunidade}{Comentar, responder e proteger spoilers}
+
+\lead{Cada questão e teoria tem discussão textual com controle de acesso ao conteúdo.}
+\begin{center}\shot[120mm]{ios-comments}{Comentários de teste com spoilers revelados · iOS}\end{center}
+\textbf{Percurso.} Depois de responder à questão daquela versão ou concluir a leitura da teoria, o aluno entra em Comentários. Pode escrever texto, responder a outra pessoa, curtir e denunciar. Comentários com spoiler ficam ocultos até a pessoa optar por revelar; o texto enviado pela interface recebe a marca de spoiler.
+
+Enviar exige conexão. Se houver falha, o texto permanece no formulário para nova tentativa; não existe uma fila geral de postagem offline de comentários. O acesso ao comentário não antecipa a correção de uma questão ainda não respondida.
+
+O estudante pode denunciar um comentário. O tratamento das denúncias pertence à moderação administrativa, apresentada na Parte II.
+\note{Escopo}{Texto, respostas, curtidas, spoilers e denúncias estão implementados. A captura mostra comentários sintéticos usados para verificar o fluxo local.}
+
+\chapterpage{design}{15 · experiência}{Manter a identidade e facilitar a leitura}
+
+\lead{O Flutter usa os tokens do website e componentes adaptados ao sistema móvel.}
+\pair{ios-dark}{Progresso em tema escuro · iOS}{ios-large-text}{Texto ampliado no iOS; a tela continua rolável}
+As cores, superfícies e semântica visual derivam do design system NoFluxo. A interface usa hierarquia tipográfica, espaçamento, ações principais em violeta e controles adequados ao sistema. A navegação por abas separa estudo, revisão e conta; detalhes de conteúdo mantêm retorno previsível.
+
+A revisão de design utilizou referências reais via Appllama e verificou as telas finais no simulador iOS. Foram conferidos contraste no tema escuro, títulos longos, alternativas selecionadas, explicações, índice de prova e resultado. O texto ampliado exige rolagem, sem esconder o restante do conteúdo.
+\note{Alcance da verificação}{Nesta edição, as jornadas locais foram executadas no iOS; o Android não foi recapturado. Houve inspeção de capturas e quadros de movimento. Isso não equivale a benchmark de desempenho em aparelhos físicos, homologação nas lojas ou teste com estudantes reais.}
+
+
+\chapterpage{design-revisao}{15a · identidade e hierarquia}{Mais clareza, menos repetição}
+\lead{Identidade NoFluxo: cartões de matéria, setas do fluxograma e marcas próprias para ofensiva e XP.}
+\pair{before-topic}{Antes: título genérico e instruções repetidas}{ios-topic}{Agora: barra compacta e um único título do conteúdo}
+O wordmark \textbf{NOFLX} usa Permanent Marker, a mesma família do website, sem o qualificador universitário. No acesso, a linha \textbf{dos Estudos} complementa a marca sem repetir NoFluxo. A fonte está incluída no app: a marca permanece disponível sem internet e adapta as cores ao tema. O nome da experiência continua NoFluxo dos Estudos.
+
+As telas de detalhe têm uma barra compacta e um único título de conteúdo. Nas páginas principais do iOS, o título grande cede lugar ao compacto ao rolar. Contagens e badges substituem textos repetidos. A teoria, a prática e o diagnóstico continuam com propósitos distintos.
+
+Os conteúdos usam o “componente da matéria” do website: código, faixa e cor de status, e setas como no fluxograma. A ofensiva usa uma escada de nós e o XP, um token de cartão com conector, sem chamas, raios, escudos ou troféus. Botões principais são pílulas violeta com pressão discreta. Os cartões destacam o percurso com fundo suave e uma ação única. O progresso apresenta conteúdos aprendidos como métrica principal, separando domínio, leitura e conclusão. Após terminar uma atividade, Voltar para estudar permite retornar ao catálogo sem reabrir a sessão concluída.
+
+\chapterpage{navegacao}{15b · orientação}{Entrar, aprofundar e voltar}
+\lead{A navegação preserva a relação entre o percurso, seus conteúdos e as tarefas de estudo.}
+\pair{ios-tree}{Percurso com retorno ao catálogo · iOS}{ios-account}{Conta com o logo, o nível e o XP da pessoa autenticada · iOS}
+\flow{Estudar $\rightarrow$ percurso $\rightarrow$ conteúdo $\rightarrow$ teoria ou prática $\rightarrow$ progresso}
+\textbf{Detalhes.} Abrir um percurso ou conteúdo aprofunda a navegação; voltar retorna à página anterior. No iOS, o gesto pela borda pode ser concluído ou cancelado. No Android, o botão do sistema conserva o destino correto.
+
+\textbf{Abas.} Estudar, Revisões e Conta são áreas paralelas. Trocar de aba não cria um deslize de páginas; cada área conserva sua navegação. \textbf{Tarefas.} Prática e simulado ocupam a tela inteira. Sair da prova não pausa seu prazo contínuo.
+
+\textbf{Encerramento.} Sair da conta encerra o acesso às páginas privadas e descarta as pilhas da sessão anterior. O botão de voltar não devolve a pessoa ao conteúdo protegido. Concluir uma atividade também não reabre a sessão terminada.
+
+\chapterpage{movimento}{15c · movimento}{Animações que explicam a mudança}
+\lead{Quadros reais mostram o retorno pelo gesto de borda no iOS.}
+\begin{center}
+\motionframe{motion-ios-1}{iOS · 3,90 s}\hfill\motionframe{motion-ios-2}{iOS · 4,20 s}\hfill\motionframe{motion-ios-3}{iOS · 4,35 s}\hfill\motionframe{motion-ios-4}{iOS · 4,50 s}
+\end{center}
+{\footnotesize\color{muted}Os tempos são posições nas gravações, não medidas de desempenho. O indicador de toque faz parte do ensaio. Vídeo iOS em \texttt{videos/}; o vídeo Android do pacote é da edição anterior.}
+\par\vspace{2mm}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash\bfseries}p{34mm}>{\raggedright\arraybackslash}X@{}}\toprule
+Toque no percurso & Resposta discreta de pressão, de 120 ms. Uma abertura por vez evita duplicar páginas.\\
+Próxima questão & Fade de 220 ms na entrada e 150 ms na saída. A questão que está saindo deixa de aceitar toques.\\
+Progresso & Interpolação de 220 ms apenas quando o valor real muda. Não antecipa crédito.\\
+Páginas e abas & Transições de página próprias de cada sistema; abas sem deslize horizontal.\\
+Painel de correção & Muda de cor só após o aceite do servidor; antes disso fica neutro, com indicador.\\
+Ofensiva & Pulso da escada de nós uma vez por dia, ao acender o dia ou ao abrir a ofensiva.\\
+Meta diária & Mola de 260 ms no cartão escolhido e nós acesos em sequência (520 ms); a equivalência desliza e esmaece.\\
+Reduzir Movimento & Animações próprias ficam instantâneas; navegação segue a plataforma.\\\bottomrule
+\end{tabularx}
+
+\clearpage
+\renewcommand{\flowpart}{Administração e autoria}
+\pdfbookmark[0]{Parte II — Administração e autoria}{parte-admin-outline}
+\chapterpage{parte-admin}{Parte II · administração e autoria}{Como um percurso vira material de estudo}
+
+\lead{Antes de abrir o painel administrativo, é importante entender de onde vêm os conteúdos e como a IA participa de sua preparação.}
+
+\textbf{O curso começa pelo programa.} A equipe define o percurso, reúne as referências e organiza disciplinas, unidades e tópicos. Para cada tópico, descreve o que será ensinado, o que será avaliado, os pré-requisitos e o que fica fora daquele escopo. Esse contrato orienta tanto a teoria quanto as questões.
+
+\textbf{A IA trabalha com um guia de autoria.} Ela recebe o contrato, os materiais de referência, a teoria e o banco já existente. O guia explica como planejar a cobertura, escrever enunciados, escolher formatos, construir alternativas, justificar a dificuldade e produzir as resoluções. O perfil do material muda conforme o objetivo: concurso e matemática universitária têm exigências próprias.
+
+\begin{enumerate}
+\item \textbf{Reunir referências.} Identificar edital ou ementa e os materiais que orientam conteúdo, linguagem e dificuldade.
+\item \textbf{Organizar o percurso.} Mapear o programa em unidades e tópicos, com objetivos e limites explícitos; conferir o que já existe no banco.
+\item \textbf{Orientar a autoria.} Entregar à IA o guia adequado, os trechos de referência e a quantidade de conteúdos solicitada para cada tópico.
+\item \textbf{Produzir rascunhos.} Criar teoria e questões autorais, com gabarito, explicação para o estudante e justificativa dos distratores quando houver alternativas.
+\item \textbf{Revisar e corrigir.} Conferir conteúdo, resolução, clareza, nível, referências e cobertura; resolver os achados antes de aprovar a versão.
+\item \textbf{Publicar de forma controlada.} Preparar o lote, conferir seu efeito e liberar a versão autorizada para o app, com registro da publicação.
+\end{enumerate}
+
+\flow{Referências $\rightarrow$ programa e objetivos $\rightarrow$ guia de autoria $\rightarrow$ teoria e questões $\rightarrow$ revisão $\rightarrow$ publicação}
+
+As duas páginas seguintes detalham as referências de concursos e universidades e o trabalho da IA. Só depois começam os fluxos operacionais \textbf{A01–A07}: painel, edição, publicação, MCP, manutenção e acompanhamento.
+\note{Papéis diferentes}{O estudante pode fornecer materiais de referência. A equipe editorial organiza o percurso e conduz a autoria; a IA produz rascunhos e apoia a revisão. A publicação depende dos controles e da autorização do ambiente. O envio de referências não torna o aluno um administrador nem publica material automaticamente.}
+
+\chapterpage{referencias}{Antes do painel · referências}{Editais e materiais da disciplina}
+
+\lead{O que deve ser estudado e como as questões devem ser escritas são decisões relacionadas, mas apoiadas por referências diferentes.}
+
+\textbf{Concursos: o edital define o programa.} A equipe obtém o edital no site oficial do órgão ou da banca responsável, confere cargo, área e edição e reúne as retificações aplicáveis. Depois, lê o conteúdo programático e registra a URL, a versão e a localização dos itens relevantes. Disciplinas, unidades e tópicos mantêm correspondência com o programa, sem inventar cobranças ou dividir automaticamente um item oficial em vários conteúdos desconectados.
+
+Questões e provas identificadas da banca ajudam a compreender \textbf{a forma de cobrar}: comandos, estrutura, formato, profundidade e raciocínio esperado. Elas complementam o edital; não substituem seu escopo. Cada concurso precisa de suas próprias referências. As regras calibradas para o perfil CGU não são transferidas automaticamente a outra banca ou seleção.
+
+\textbf{Universidade: a ementa e os materiais dos estudantes orientam o curso.} A ementa e, quando disponível, o plano da disciplina delimitam unidades, objetivos e pré-requisitos. A equipe recebe dos estudantes arquivos ou links com listas de exercícios, provas anteriores, notas de aula, apostilas ou bibliografia para orientar o material. A equipe lê esses documentos e identifica o que eles mostram sobre linguagem, notação, estrutura e dificuldade.
+
+Essas referências ajudam a escrever exercícios compatíveis com a disciplina: comandos como determinar, calcular ou justificar; uso de subitens; representações e condições relevantes; e o trabalho que se espera do aluno. A IA não deve converter toda tarefa universitária em um caso com estilo de concurso.
+
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash\bfseries}p{34mm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}\toprule
+Referência & Concurso & Matéria universitária\\\midrule
+Escopo & Edital oficial e retificações & Ementa e plano da disciplina\\
+Forma e nível & Provas e questões identificadas da banca & Listas, provas e materiais enviados pelos estudantes\\
+Resultado & Percurso fiel ao programa do concurso & Unidades e exercícios coerentes com a disciplina\\\bottomrule
+\end{tabularx}
+\vspace{2mm}
+
+\textbf{Exemplo: Cálculo 1.} A ementa delimita a unidade de Funções. As listas e provas recebidas ajudam a calibrar a escrita e o trabalho matemático esperado. Uma lista de integrais pode orientar o estilo de enunciado, mas não autoriza inserir integrais nessa primeira unidade.
+
+\note{Referências rastreáveis}{A equipe registra documento, página, questão ou item que sustenta cada escolha, além da origem e das condições de uso. Se um arquivo estiver inacessível ou faltar informação, a lacuna é registrada. As referências orientam exercícios autorais; não há promessa de questão oficial ou cópia automática das provas. O recebimento de materiais aqui descreve o processo editorial, não uma tela de upload já disponível no app.}
+
+\chapterpage{guia-ia}{Antes do painel · autoria guiada por IA}{Do guia à questão revisada}
+
+\lead{O guia transforma o pedido de “criar questões” em um procedimento com critérios verificáveis.}
+
+\textbf{1. Escolher o perfil e planejar a cobertura.} O guia geral encaminha para o perfil adequado. A IA lê objetivos, escopo, exclusões, teoria e fontes; confere o banco existente e planeja quais raciocínios ou procedimentos cada item vai exercitar. Quantidade e dificuldade seguem o pedido e as referências, em vez de uma regra única para todas as matérias.
+
+\textbf{2. Escrever o exercício e sua resolução.} Cada questão deve trazer todos os dados necessários, uma resposta correta verificável, dificuldade estimada com motivo e uma explicação específica. Em múltipla escolha, cada alternativa errada precisa representar um erro plausível e ter sua refutação. A teoria prepara os conceitos usados na prática.
+
+\textbf{3. Aplicar as regras do domínio.} No perfil CGU, o guia exige três candidatas completas e a escolha justificada da melhor. Em matemática universitária, o perfil específico exige um exercício completo com resolução e duas alternativas de desenho editorial justificadas. Valoriza fixação, progressão e rigor matemático, sem impor a todo exercício os critérios de novidade do concurso.
+
+O produto aceita Certo/Errado, ABCD e ABCDE. Se a referência pedir uma demonstração ou solução aberta, a adaptação ao formato precisa ser explícita: escolher um resultado não equivale a corrigir os passos escritos pelo estudante.
+
+\textbf{4. Conferir sem olhar o gabarito e revisar com a chave.} Um revisor independente resolve a questão sem receber a resposta pretendida nem a explicação. A conferência posterior compara solução e chave e examina ambiguidade, alternativas, redação, escopo, nível e fidelidade às referências. Erros geram correções e nova conferência dos itens afetados.
+
+\textbf{5. Preparar o feedback que chegará ao aluno.} A resolução precisa mostrar o raciocínio da questão, os passos e as condições relevantes, com conclusão clara. Esse texto faz parte do conteúdo entregue: fica disponível no painel de explicações após a resposta confirmada e permanece no histórico. Cada alternativa incorreta tem sua própria explicação; linhas \texttt{---} dividem passos e blocos \texttt{:::concept} destacam conceitos, conforme os guias e as páginas de explicação deste documento. Antes da tentativa, o app não recebe gabarito nem explicação.
+
+\textbf{6. Vincular a revisão à versão e publicar.} O material revisado é organizado em lote com fontes, objetivos e posições no percurso. A prévia confere seu efeito antes de publicar. O registro de revisão identifica a versão exata; mudar fórmula, hipótese, chave ou alternativa exige nova conferência. Uma publicação autorizada gera recibo e disponibiliza a versão ao estudante.
+
+\note{Guias usados nesta preparação}{\texttt{GUIA-AUTORIA-QUESTOES.md} define o processo geral e o perfil CGU. \texttt{GUIA-AUTORIA-MATEMATICA.md} ajusta esse processo para matemática universitária. Revisão por agente, validação por serviço e publicação são etapas distintas; usar IA não significa aprovação automática.}
+
+\chapterpage{admin}{A01 · administração}{Abrir o painel de Estudos}
+
+\lead{O website concentra operação editorial, cobertura, métricas e moderação.}
+\wide[85mm]{admin-workspace}{Recorte real do painel web de autoria; exemplo sintético local, anterior ao ajuste do rótulo raiz}
+\textbf{Percurso.} Um superadmin autenticado abre a seção administrativa de Estudos, escolhe o percurso e usa as abas Conteúdos, Autoria, Releases, Métricas e Moderação. A permissão é verificada no servidor, não apenas pela visibilidade dos botões.
+\par\vspace{1mm}
+\begin{tabularx}{\textwidth}{@{}>{\bfseries}p{31mm}X@{}}\toprule
+Conteúdos & Árvore, cobertura mínima, inventário de teoria e questões, busca e paginação.\\
+Autoria & Fontes, contratos, enunciados, opções, respostas e teoria.\\
+Releases & Preparação, preview, revisão e histórico de publicação.\\
+Métricas & Tendências de uso, falhas e estatísticas do banco; filtro autorizado por usuário.\\
+Moderação & Denúncias e ações sobre comentários.\\\bottomrule
+\end{tabularx}\par
+\textbf{Moderação.} Superadmins consultam denúncias e podem ocultar ou restaurar comentários. Essa operação tem uma superfície própria; a IA que escreveu uma questão não decide sozinha sobre a discussão.
+\note{Mesmos controles}{O painel e o MCP usam os serviços editoriais do backend. O painel não contorna validação, versões, autorização de fontes oficiais ou regras de publicação.}
+
+\chapterpage{autoria}{A02 · edição}{Cadastrar teoria, fontes e questões}
+
+\lead{O autor associa o material ao conteúdo e ao objetivo que ele ensina ou avalia.}
+\wide[71mm]{admin-source}{Referência e trecho de apoio: recorte do formulário real de autoria web}
+\wide[71mm]{admin-question}{Formato, título, enunciado e preview: recorte do mesmo formulário}
+\textbf{Percurso.} O autor seleciona o nó, indica o objetivo e registra a fonte: título, URL, tipo, trecho, localização e condição de uso. Para teoria, escreve o texto em Markdown. Para questão, escolhe CE, ABCD ou ABCDE, define gabarito, explicação, dificuldade de 1 a 5 e sua justificativa.
+
+Questões de múltipla escolha também têm explicações dos distratores. O preview de MathJax ajuda a conferir matemática e química em ambiente isolado, sem substituir a revisão pedagógica. Novos contratos complexos e relações mais amplas são preparados por manifestos/MCP; nós e relações disponíveis podem ser editados no fluxo administrativo.
+
+\chapterpage{release}{A03 · publicação}{Preparar, revisar e publicar um lote}
+
+\lead{Salvar um rascunho não disponibiliza automaticamente o material ao estudante.}
+\wide[78mm]{admin-release}{Recorte do manifesto, ações de staging e pacote de revisão; exemplo sintético local}
+\flow{Rascunho $\rightarrow$ manifesto canônico $\rightarrow$ preview $\rightarrow$ revisão vinculada ao hash $\rightarrow$ publicação $\rightarrow$ recibo}
+\begin{enumerate}
+\item \textbf{Preparar.} O material vira um lote com fontes, versões, alinhamentos e posições curriculares. O staging é idempotente.
+\item \textbf{Pré-visualizar.} O preview verifica estrutura e efeitos no banco em uma transação com rollback; não publica conteúdo.
+\item \textbf{Revisar.} A aprovação se vincula aos bytes e versões daquele lote. Alterar o manifesto exige uma nova revisão do material afetado.
+\item \textbf{Publicar.} O backend confirma permissões, revisão e predecessor do head. O recibo permite recuperar o resultado se a resposta da requisição se perder.
+\end{enumerate}
+\note{Validação disponível}{O dataset local usa revisão independente Sol, vinculada ao hash, no modo local\_review. A integração para Claude é plugável e tem teto mensal configurado de US\$50, mas a validação real pela API continua pendente. Fontes oficiais exigem capacidade editorial específica.}
+
+\chapterpage{mcp-busca}{A04 · descoberta por IA}{Encontrar o tópico e o material certo}
+
+\lead{O MCP dá aos modelos uma interface controlada para navegar pelo banco.}
+\begin{center}
+\begin{tikzpicture}[node distance=7mm,box/.style={draw=line,fill=soft,rounded corners=2mm,text width=135mm,align=left,inner sep=3mm},arr/.style={-{Latex[length=2mm]},draw=brand}]
+\node[box] (a) {\textbf{1. Escolher contexto}\quad Percurso, área geral e escopo autorizado pela chave.};
+\node[box,below=of a] (b) {\textbf{2. Navegar}\quad Árvore curricular, taxonomia, ancestrais, descendentes e pré-requisitos.};
+\node[box,below=of b] (c) {\textbf{3. Localizar candidatos}\quad Filtros estruturados, termos exatos, busca lexical e similaridade Voyage.};
+\node[box,below=of c] (d) {\textbf{4. Conferir equivalência}\quad Objetivos, escopo, exclusões e contexto normativo do contrato.};
+\node[box,below=of d] (e) {\textbf{5. Consultar inventário}\quad Questões, teorias, formatos, revisões e déficits daquele conteúdo.};
+\draw[arr] (a)--(b);\draw[arr] (b)--(c);\draw[arr] (c)--(d);\draw[arr] (d)--(e);
+\end{tikzpicture}\par
+{\small\color{muted}Esquema do fluxo MCP; não é uma captura de interface}
+\end{center}
+\textbf{Contagens confiáveis.} O banco SQL responde quantas e quais questões existem em um tópico, subárvore ou categoria. A paginação preserva filtros e snapshot. Embeddings ajudam a encontrar material relacionado; não decidem sozinhos se dois conteúdos são iguais e não substituem o inventário exato.
+
+\textbf{Exemplo de navegação.} Matemática $>$ Matemática Discreta $>$ Aritmética Modular $>$ Teorema de Euler ilustra a profundidade suportada; não descreve um acervo de Cálculo já publicado. A busca por Matemática pode incluir os descendentes da categoria quando o filtro solicita essa abrangência.
+\note{Índice atual}{Voyage 4, vetores de 512 dimensões: 4.292 documentos indexados no head local, cobrindo conteúdos e contratos. A indexação incremental reutiliza cache e preserva o controle de escopo e orçamento.}
+
+\chapterpage{mcp-autoria}{A05 · criação por IA}{Produzir material com uma chave editorial}
+
+\lead{Desenvolver o projeto e publicar questões são permissões distintas.}
+\flow{Modelo local $\rightarrow$ MCP autenticado $\rightarrow$ serviço editorial $\rightarrow$ Supabase local $\rightarrow$ API do aluno $\rightarrow$ Flutter}
+\textbf{Acesso.} O adapter MCP opera por stdio, com uma chave privada própria. Escopos separam leitura, staging, validação, publicação e carga de desenvolvimento. A chave pode ter validade, revogação e restrição de percurso. O protocolo não oferece SQL arbitrário nem revela dados privados dos estudantes.
+
+\textbf{Criação.} O modelo primeiro consulta a árvore, o contrato e o inventário. Em seguida, propõe fontes e material, registra quais objetivos cada teoria ensina ou cada questão avalia e associa o conteúdo ao percurso. Uma questão inclui formato, gabarito, justificativa, dificuldade inicial e explicações dos distratores quando aplicáveis.
+
+\textbf{Revisão.} O modelo prepara o lote, inspeciona o preview e solicita validação. A autorização para publicar não elimina esse gate. O conteúdo modificado após revisão precisa ser revisto novamente. Com o mesmo hash aprovado e predecessor válido, a publicação gera um recibo recuperável.
+\par\vspace{1mm}
+\begin{tabularx}{\textwidth}{@{}>{\bfseries}p{37mm}X@{}}\toprule
+Read & Descoberta e inventário autorizados.\\
+Stage & Rascunho e lote preparado, ainda sem entrega ao aluno.\\
+Validate & Resultado vinculado à versão e ao hash.\\
+Publish & Avanço autorizado do head e recibo.\\
+Development & Uso restrito do dataset local revisado por Sol.\\\bottomrule
+\end{tabularx}\par
+\note{Ambiente deste guia}{Os fluxos editoriais e suas capturas desta parte pertencem à stack local autorizada. O acesso local de desenvolvimento não é uma publicação de conteúdo pedagógico validado pela API do Claude nem um endpoint editorial remoto já implantado.}
+
+\chapterpage{refino}{A06 · manutenção do acervo}{Refinar a árvore sem perder o histórico}
+
+\lead{O banco pode ganhar novos níveis à medida que as questões revelam divisões úteis.}
+\flow{Identificar um tópico amplo $\rightarrow$ listar material afetado $\rightarrow$ criar filhos $\rightarrow$ reassociar $\rightarrow$ validar $\rightarrow$ publicar}
+\textbf{Exemplo ilustrativo.} Se “Limites” reunir problemas com objetivos diferentes, o editor ou modelo consulta seu inventário e propõe filhos com escopos claros. Cria os contratos e posições curriculares, relaciona os materiais corretos e revisa o lote afetado. Esse exemplo descreve o mecanismo, não material de Cálculo já disponível.
+
+Reassociar preserva identidade do item, família e proveniência. Versões e alinhamentos mantêm o vínculo entre uma tentativa antiga e o conteúdo efetivamente respondido. Ciclos, órfãos e conflitos de predecessor são recusados. Uma renomeação apenas de navegação não invalida aprendizado; uma mudança relevante de contrato, conteúdo ou mapeamento pode invalidar a evidência correspondente.
+
+Os filhos com menos de 20 questões recebem \texttt{needs\_more\_questions}. O déficit orienta a produção editorial e não bloqueia estudantes que já usam o serviço. Não se transfere silenciosamente a conclusão de um tópico amplo para seus novos filhos.
+\par\vspace{1mm}
+\begin{tabularx}{\textwidth}{@{}>{\bfseries}p{42mm}X@{}}\toprule
+Identidade e histórico & Tentativas e revisões anteriores permanecem imutáveis.\\
+Aprendizado atual & Reavaliado somente para a evidência afetada.\\
+Cobertura & Déficits sinalizados por tópico.\\
+Escala de escrita & Validação do lote afetado limitada a 100 itens; remapeamentos maiores precisam ser divididos.\\\bottomrule
+\end{tabularx}\par
+\note{Avisos editoriais}{A sinalização de falta de questões existe. A conexão do bot de Telegram para avisar o responsável ainda será configurada; não há envio Telegram comprovado nesta implementação.}
+
+\chapterpage{metricas}{A07 · operação}{Entender uso, erros e custo de dados}
+
+\lead{A telemetria compacta ajuda a decidir onde melhorar o produto.}
+\flow{Seção ou falha $\rightarrow$ agregado local $\rightarrow$ fila por conta/aparelho $\rightarrow$ envio periódico $\rightarrow$ aceite sem duplicação $\rightarrow$ painel}
+\textbf{No aparelho.} O app registra seção, código de falha, contagens e durações agregadas, além de plataforma e versão. Os dados ficam salvos localmente e são enviados aproximadamente a cada três minutos quando há conexão, ou por sincronização manual. A coleta de analytics não é opcional nesta versão.
+
+\textbf{No servidor.} A identidade vem da sessão autenticada. Sequência, hash e marcas compactas por aparelho evitam contar o mesmo lote duas vezes. Lotes antigos demais têm perdas contabilizadas. Há visão agregada e dados específicos de usuário para superadmins autorizados, sem transformar a telemetria em uma gravação completa da sessão.
+\par\vspace{1mm}
+\begin{tabularx}{\textwidth}{@{}>{\bfseries}p{48mm}X@{}}\toprule
+Falhas e timeouts & Códigos compactos de rede, timeout, conflito e erro inesperado; retenção de 30 dias.\\
+Uso diário & Contagens, duração total e máxima por seção/código/usuário; retenção de 180 dias.\\
+Perdas de envio & Contadores diários de perda, com retenção de 180 dias; lote com mais de sete dias é descartado e contabilizado.\\
+Banco de questões & Tentativas, acertos, acurácia, alunos distintos, revisão atual e classificações de erro.\\\bottomrule
+\end{tabularx}\par
+
+As estatísticas agregadas de questões refletem a prática comum; sessões de simulado são acompanhadas separadamente, sem afirmar que sua acurácia detalhada já compõe o mesmo agregado.
+\note{Métricas ainda pendentes}{Downloads das lojas e instalações aguardam integrações automatizadas; ranking é da fase 2. O painel explicita esses estados, sem apresentar ausência de integração como zero usuários ou zero downloads.}
+
+\clearpage
+\renewcommand{\flowpart}{Estado e evidências}
+\pdfbookmark[0]{Estado e evidências}{estado-evidencias-outline}
+\chapterpage{escopo}{Fechamento · estado e evidências}{O que está entregue e o que vem depois}
+
+\lead{Este guia distingue a proposta de produto, os fluxos locais e o escopo disponível em produção.}
+\textbf{Entregue localmente.} Entrada autenticada, árvore, teoria, questões CE/ABCD/ABCDE, diagnóstico, progresso, revisão FSRS, percurso em cartões com setas, recompensas da fase 1 (XP, ofensiva, meta diária e conclusão com estrelas), estatísticas em gráficos, download e fila offline, histórico, simulado objetivo completo com edição, comentários, moderação, dispositivos de métricas, autoria administrativa, MCP editorial, publicação controlada e indexação Voyage.
+
+\textbf{Conteúdo publicado em 19/10/2026.} Cálculo 1 completo: 34 tópicos, 1.020 questões e 34 teorias, com preparação opcional antes de Funções, conforme \texttt{CALCULO1-CURSO-PUBLICACAO.md}. As 180 questões e seis teorias iniciais foram preservadas. A API atende ao núcleo de estudo; comentários, simulados e administração ficam fora desse rollout. A API já entrega as explicações por alternativa após o aceite; a interface exige o build atualizado do aplicativo. As novas capturas do leitor são prévias locais, não testes nativos contra produção nem distribuição nas lojas.
+
+\textbf{Ainda pendente.} Validação real pela API do Claude para o acervo CGU; cadastro/onboarding próprio do app; reset de estudos; recalibração automática global de dificuldade; verificação produtiva do envio Telegram; métricas das lojas; cobrança e contratos institucionais; verificação de gratuidade por histórico acadêmico; discursiva; RPG, mundos, energia e ranking da fase 2.
+\par\vspace{1mm}
+\begin{tabularx}{\textwidth}{@{}>{\bfseries}p{49mm}X@{}}\toprule
+Verificação do app & Testes e jornadas das capturas estão registrados em \texttt{verification.json}. A revisão 7 inclui testes do leitor e jornadas nativas locais de iOS e Android; as evidências produtivas têm registro próprio.\\
+Jornadas nativas & iOS 26.2: jornadas de estudo, comunidade/simulado e navegação aprovadas após ajustar os testes ao novo percurso (seleção de folha real, painel de detalhes e resposta correta exibida só no erro). O leitor de explicações foi exercitado em iOS e Android em 19/10; os demais fluxos Android mantêm o registro histórico de captura incompleta.\\
+Capturas deste documento & Novas capturas locais do leitor e da correção em iOS e do conceito em Android. As demais telas preservam suas datas e origem das edições anteriores. O painel web continua identificado como captura histórica de autoria.\\
+Dados do acervo & 3.900 questões, 196 teorias, 284 nós e 4.292 documentos indexados no head local.\\\bottomrule
+\end{tabularx}\par
+\vspace{2mm}
+\textbf{Fontes de referência no repositório}\par
+\begin{itemize}[itemsep=1pt]
+\item \texttt{docs/nofluxo-dos-estudos/PLANO.md} e \texttt{ROTEIRO-CINCO-ETAPAS.md}.
+\item \texttt{ALUNO-BACKEND-LOCAL.md}, \texttt{MCP-EDITORIAL-LOCAL.md} e \texttt{ATIVACAO-CGU-LOCAL.md}.
+\item \texttt{DESIGN-GAMIFICACAO-20261015.md}, \texttt{CALCULO1-CURSO-PUBLICACAO.md} e \texttt{verification.json} desta edição.
+\item Código atual em \texttt{nofluxo\_estudos/}, \texttt{backend/src/services/studies/}, \texttt{backend/src/studies-mcp.ts} e na rota administrativa do frontend.
+\end{itemize}
+\note{Como editar e reproduzir}{A pasta deste guia contém o fonte LaTeX, as imagens, sua proveniência em \texttt{screenshots.json} e instruções de compilação no README. Todas as telas representam dados sintéticos; nenhuma chave privada ou senha compõe o documento.}
+
+\end{document}

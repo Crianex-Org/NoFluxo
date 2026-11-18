@@ -1,0 +1,1 @@
+{"status":"passed","cases":["fully typeset math atoms remain intact","stable layout during reveal","finishes within four seconds","skip mid-animation","skip before readiness","reduced motion","large text bounded DOM","generation cancellation"],"pageErrors":[],"initialAtoms":72,"formulas":8}

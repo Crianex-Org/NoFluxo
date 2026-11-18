@@ -55,6 +55,7 @@ class AppConfig:
     # --- Rollout check (verificar_rollout.py) ---
     # Endpoint público que devolve {"commit": GIT_SHA}; None = não verifica.
     version_path: str | None = None
+    required_features: Sequence[str] = ()
 
     # --- App class (for node scheduling) ---
     app_class: str = "non-business"  # Route to non-business nodes
@@ -65,6 +66,35 @@ class AppConfig:
 # ---------------------------------------------------------------------------
 
 APPS: dict[str, AppConfig] = {
+    "studies-api": AppConfig(
+        key="studies-api",
+        app_name="nofluxo-studies-api",
+        namespace="non-business-apps",
+        image_name="nofluxo-studies-api",
+        dockerfile="k8s.studies-api.Dockerfile",
+        build_context=".",
+        port=3326,
+        replicas=1,
+        health_path="/health",
+        version_path="/health",
+        required_features=("study", "telemetry", "maintainer_preview"),
+        domain="no-fluxo-api-estudos.crianex.com",
+        app_class="non-business",
+        build_arg_keys=("GIT_COMMIT",),
+        deploy_env_keys=(
+            "STUDY_DATABASE_URL",
+            "STUDY_SUPABASE_URL",
+            "STUDY_SUPABASE_ANON_KEY",
+        ),
+        # Comments (UGC) are opt-in: the flag stays off until migration 0027 is applied and
+        # the Telegram moderation alert is configured (see plans/2026-10-19_estudos-comentarios-adendo-producao.md).
+        deploy_env_optional_keys=(
+            "TELEGRAM_BOT_TOKEN",
+            "TELEGRAM_CHAT_IDS",
+            "STUDY_COMMENTS_ENABLED",
+        ),
+        deploy_env_static={"NODE_ENV": "production"},
+    ),
     # ── Backend API ────────────────────────────────────────────────────────
     "backend": AppConfig(
         key="backend",
@@ -89,12 +119,22 @@ APPS: dict[str, AppConfig] = {
             "RAGFLOW_API_KEY",
             "RAGFLOW_BASE_URL",
             "RAGFLOW_AGENT_ID",
+            "ANTHROPIC_API_KEY",
+            "CLAUDE_MODEL_AGENTE",
+            "CLAUDE_MODEL_CLASSIFICACAO",
             "MARITACA_API_KEY",
             "GOOGLE_API_KEY",
             # Cifra as conversas da Darcy no banco; sem ela o backend grava em claro
             "CHAT_ENCRYPTION_KEY",
             # HMAC do DAU no analytics de uso (#353); sem ela o DAU fica em 0
             "ANALYTICS_HASH_SECRET",
+            # Account deletion (plan 2026-10-18): the flag stays off until the SQL migrations are applied.
+            "ACCOUNT_DELETION_ENABLED",
+            "EXCLUSAO_MAX_LOTES",
+            "EXCLUSAO_JWT_EXPIRY_S",
+            "RATE_LIMIT_CONTA_EXCLUIR_PER_15MIN",
+            "RATE_LIMIT_CONTA_RESUMO_PER_15MIN",
+            "RATE_LIMIT_CONTA_STATUS_PER_15MIN",
             # muda a cada deploy: força a troca dos pods e identifica a versão
             "GIT_SHA",
         ),
@@ -127,6 +167,7 @@ APPS: dict[str, AppConfig] = {
         build_arg_optional_keys=("GIT_SHA",),
         build_arg_static={
             "PUBLIC_API_URL": "https://api-nofluxo.crianex.com",
+            "PUBLIC_STUDIES_API_URL": "https://no-fluxo-api-estudos.crianex.com",
             "PUBLIC_REDIRECT_URL": "https://no-fluxo.crianex.com",
             "PUBLIC_ENVIRONMENT": "production",
         },

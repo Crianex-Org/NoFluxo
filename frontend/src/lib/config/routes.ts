@@ -20,6 +20,7 @@ export const ROUTES = {
   SUPORTE: '/suporte',
   PERFIL: '/perfil',
   ADMIN_DASHBOARD: '/admin/dashboard',
+  ADMIN_ESTUDOS: '/admin/estudos',
   ADMIN_TICKETS: '/admin/tickets',
   ADMIN_CONFIGURACOES: '/admin/configuracoes',
 
@@ -43,6 +44,8 @@ export const PUBLIC_ROUTES = [
   '/auth/reset-password',
   '/conheca',
   '/acessibilidade',
+  '/estudos/regras',
+  '/excluir-conta',
 ] as const;
 
 // Protected routes require authentication
@@ -99,4 +102,8 @@ export const AUTH_ROUTES = [
 
 export function isAuthRoute(pathname: string): boolean {
   return AUTH_ROUTES.includes(pathname as any);
+}
+
+export function requiresSuperadmin(pathname: string): boolean {
+ return pathname === ROUTES.ADMIN_ESTUDOS || pathname.startsWith(ROUTES.ADMIN_ESTUDOS + '/');
 }

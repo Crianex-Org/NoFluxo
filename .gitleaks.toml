@@ -18,7 +18,7 @@ description = "Supabase legacy service_role JWT"
 regex = '''eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]*c2VydmljZV9yb2xl[A-Za-z0-9_-]*\.[A-Za-z0-9_-]{10,}'''
 keywords = ["service_role", "eyJ"]
 
-[allowlist]
+[[allowlists]]
 description = "Falsos positivos conhecidos"
 paths = [
     '''node_modules/''',
@@ -38,4 +38,31 @@ regexes = [
     '''sb_publishable_[A-Za-z0-9_-]+''',
     # Placeholders de .env.example e docs
     '''your_[a-z_]+_here''',
+]
+
+# Campos de conteúdo do NoFluxo dos Estudos que a regra generic-api-key confunde
+# com segredo (o nome do campo termina em "key"/"token" e o valor tem entropia
+# alta). Achado a achado, conferidos em 2026-11-03: nenhum é credencial.
+# Vale só para generic-api-key: as regras específicas (AWS, OpenAI, Anthropic,
+# Supabase...) continuam pegando segredo real mesmo nessas linhas.
+[[allowlists]]
+description = "Chaves de conteúdo, hashes e fixtures dos Estudos"
+targetRules = ["generic-api-key"]
+regexTarget = "line"
+regexes = [
+    # Slugs de conteúdo (ementa, idempotência, família de questões, fixtures):
+    # "transparencia-4-2-1", "cgu-infra-redes-1-1-<hex>", "five-steps-2026-1.2; 3.4".
+    # Só minúsculas, dígitos e separadores até a aspa final: um valor com
+    # maiúsculas (sk-proj-AbC..., tokens base64) continua sendo achado.
+    '''"(syllabus_|idempotency_|family_)?key"\s*:\s*"[a-z]+(-[a-z0-9.;, –]+)+"''',
+    # Mapas arquivo -> sha256 dos manifests de evidência
+    '''"[\w./-]+"\s*:\s*"[0-9a-f]{64}"''',
+    # Cabeçalho do arquivo de tokens de design gerado
+    '''// Token SHA256: [0-9a-f]{64}''',
+    # Nome da chave no FlutterSecureStorage, não um segredo
+    '''_deletionKey = 'nofluxo_[a-z0-9_]+';''',
+    # JWT falso dos testes de exclusão de conta ({"sub":"x"}, assinatura inventada)
+    '''eyJ[A-Za-z0-9_-]+\.eyJzdWIiOiJ4In0\.assinaturaassinatura''',
+    # Prosa do PLANO.md ("Auth429, filas/ACKs/troca de conta")
+    '''Auth429, filas/ACKs''',
 ]

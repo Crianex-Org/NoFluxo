@@ -1,0 +1,21 @@
+{
+  "migration006_sha256": "905cb0ee370e1566143f74381fcfbed222d3c218136b4c8fbed3c3781e12554e",
+  "migration006_runtime_copy_matches": true,
+  "fresh_schema_chain001_006": "passed",
+  "rolled_back": true,
+  "identity_repair": "Offline local iteration corrected newly seeded adoption_versions IDs to corresponding unchanged legacy IDs; no content/head/release/legacy table changes.",
+  "original_fingerprint_before": "e6f6e05ac75955e5147868bc75ad9dc14b73b9d8c2b221f246e026d6662084f6",
+  "original_fingerprint_after": "e6f6e05ac75955e5147868bc75ad9dc14b73b9d8c2b221f246e026d6662084f6",
+  "original_unchanged": true,
+  "development_bank": {
+    "theories": 98,
+    "questions": 1960
+  },
+  "synthetic_subjects_remaining": 0,
+  "executed_tests": {
+    "existing_editorial_suites": 49,
+    "shared_adoption_pg_suite": 14,
+    "type_check": "passed"
+  },
+  "no_external_model_API_calls": true
+}

@@ -1,10 +1,10 @@
 /**
  * Serviço do Agente Planejador — Executa ferramentas (tools) e loop de tool calling
- * com a API da Maritaca (compatible com OpenAI). Modelo em config/maritaca.ts.
+ * com a API da Claude (Anthropic). Modelo em config/claude.ts.
  *
  * Responsabilidades:
  *   - Executores das 4 tools: consultar_plano, simular_cenario, ajustar_carga, mover_materia
- *   - Loop de tool calling: chamadas à Maritaca, coleta de resultados, feedback
+ *   - Loop de tool calling: chamadas à Claude, coleta de resultados, feedback
  *   - Guard-rails: máx 5 iterações, histórico truncado em 20 mensagens
  *   - Normalização de códigos (trim + uppercase)
  *
@@ -13,8 +13,8 @@
  */
 
 import { createControllerLogger } from "../utils/controller_logger";
-import { MARITACA_URL, MARITACA_MODELS } from "../config/maritaca";
-import { MaritacaSemCreditosError, isMaritacaSemCreditos } from "../config/maritaca_errors";
+import { CLAUDE_MODELS, isClaudeConfigured } from "../config/claude";
+import { chamarClaudeChat } from "./llm/claude_chat";
 import type { PlanoFormaturav2 } from "../types/planejamento";
 import {
     type MensagemChat,
@@ -23,7 +23,13 @@ import {
     type LlmMessage,
     type ChamarLlmFn,
 } from "./agente/context";
-import { anexarUsageParcial, type LlmUsage } from "../utils/ai_usage_logger";
+import {
+    anexarUsageParcial,
+    classificarResultadoTool,
+    logAiToolCalls,
+    type LlmUsage,
+    type ToolCallLog,
+} from "../utils/ai_usage_logger";
 import { montarSystemPrompt } from "./agente/system_prompt";
 import { consultarTurmasMateria } from "./agente/tools/materia_tools";
 import { defaultRegistry } from "./agente/tools";
@@ -82,85 +88,29 @@ export class PlanejadorAgenteService {
     private chamarLlm: ChamarLlmFn;
     // Uso de tokens acumulado ao longo do loop de tool calling de UMA
     // chamada a conversar() — resetado no início dela (tracking de custo no
-    // dashboard admin). Só é preenchido quando o LLM é o Maritaca de verdade
-    // (this.chamarLlmMaritaca); um chamarLlm injetado (testes) não populariza.
+    // dashboard admin). Só é preenchido quando o LLM é a Claude de verdade
+    // (this.chamarLlmClaude); um chamarLlm injetado (testes) não populariza.
     private usageCalls: LlmUsage[] = [];
+    // Chamadas de ferramenta da conversa em curso (tabela ai_tool_calls).
+    private toolCalls: ToolCallLog[] = [];
 
     constructor(chamarLlm?: ChamarLlmFn) {
-        this.chamarLlm = chamarLlm || this.chamarLlmMaritaca.bind(this);
+        this.chamarLlm = chamarLlm || this.chamarLlmClaude.bind(this);
     }
 
     isAvailable(): boolean {
-        return !!process.env.MARITACA_API_KEY;
+        return isClaudeConfigured();
     }
 
-    private async chamarLlmMaritaca(
-        messages: any[],
-        tools: any[]
-    ): Promise<LlmMessage> {
-        const apiKey = process.env.MARITACA_API_KEY;
-        if (!apiKey) throw new Error("MARITACA_API_KEY não configurada");
-
-        const response = await fetch(MARITACA_URL, {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-                Authorization: `Key ${apiKey}`,
-            },
-            // NÃO enviar web_search: a Maritaca ignora as tools quando ele está
-            // ligado — tool_calls volta null e o modelo inventa que a ferramenta
-            // falhou. As tools são o núcleo deste agente, então elas ganham.
-            body: JSON.stringify({
-                model: MARITACA_MODELS.AGENTE,
-                messages,
-                tools,
-                tool_choice: "auto"
-            }),
+    private chamarLlmClaude(messages: any[], tools: any[]): Promise<LlmMessage> {
+        return chamarClaudeChat({
+            model: CLAUDE_MODELS.AGENTE,
+            messages,
+            tools,
+            // Cada chamada do loop é cobrada à parte: entra no acumulador assim
+            // que responde, para o parcial sobreviver a uma falha posterior.
+            onUsage: (u) => this.usageCalls.push(u),
         });
-
-        if (!response.ok) {
-            const err = await response.text();
-            // Conta sem saldo: erro tratado (503 amigável no controller), não um 500 genérico.
-            if (response.status === 403 && isMaritacaSemCreditos(err)) {
-                throw new MaritacaSemCreditosError(
-                    `Maritaca API error: ${response.status} ${err}`
-                );
-            }
-            throw new Error(
-                `Maritaca API error: ${response.status} ${err}`
-            );
-        }
-
-        const data = (await response.json()) as any;
-        const choice = data.choices?.[0];
-        if (!choice) throw new Error("Nenhuma resposta do LLM");
-
-        const u = data.usage;
-        if (!u) {
-            // Sem `usage` na resposta: registra a chamada mesmo assim, com o
-            // modelo certo (0 tokens), em vez de sumir ou virar 'desconhecido'.
-            logger.warn("Resposta da Maritaca sem `usage` — chamada registrada com 0 tokens");
-            this.usageCalls.push({
-                model: MARITACA_MODELS.AGENTE,
-                prompt_tokens: 0,
-                completion_tokens: 0,
-                total_tokens: 0,
-            });
-        } else {
-            const prompt_tokens = u.prompt_tokens ?? 0;
-            const completion_tokens = u.completion_tokens ?? 0;
-            // Mesma ressalva já vista no agente Sabiá (mcp_agent/api_producao.py):
-            // a Maritaca às vezes não preenche total_tokens — recalcula da soma.
-            const total_tokens = u.total_tokens ?? (prompt_tokens + completion_tokens);
-            this.usageCalls.push({
-                model: MARITACA_MODELS.AGENTE,
-                prompt_tokens,
-                completion_tokens,
-                total_tokens,
-            });
-        }
-
-        return choice.message as LlmMessage;
     }
 
     async conversar(
@@ -169,12 +119,16 @@ export class PlanejadorAgenteService {
     ): Promise<AgenteResultado> {
         // Reseta o acumulador de tokens desta chamada (tracking de custo).
         this.usageCalls = [];
+        this.toolCalls = [];
         try {
             return await this.conversarSemReset(historico, ctx);
         } catch (erro) {
             // O que já foi cobrado antes da falha vai junto do erro: o
             // controller loga com success=false (ver usageParcialDoErro).
             throw anexarUsageParcial(erro, this.usageCalls);
+        } finally {
+            // Com sucesso ou falha: o que as tools devolveram nesta pergunta.
+            logAiToolCalls(this.toolCalls);
         }
     }
 
@@ -218,7 +172,7 @@ export class PlanejadorAgenteService {
         const tools = defaultRegistry.schemasFor(ctx);
 
         // Montar mensagens para o LLM
-        let mensagensLlm: any[] = [
+        const mensagensLlm: any[] = [
             { role: "system", content: systemPrompt },
             ...historicoTruncado.map((m) => ({
                 role: m.role,
@@ -259,6 +213,9 @@ export class PlanejadorAgenteService {
                 mensagensLlm.push({
                     role: "assistant",
                     content: resposta.content,
+                    // Blocos crus da Claude (inclui o raciocínio), devolvidos
+                    // intactos junto dos resultados das tools.
+                    provider_content: resposta.provider_content,
                     tool_calls: resposta.tool_calls.map((tc) => ({
                         id: tc.id,
                         type: "function",
@@ -283,11 +240,21 @@ export class PlanejadorAgenteService {
                         `[Iteração ${iteracao}] Executando tool: ${nome} com args: ${JSON.stringify(args)}`
                     );
 
-                    const { resultado, planoAtualizado: novoPlano } = await executarTool(
-                        nome,
-                        args,
-                        ctx
-                    );
+                    const inicioTool = Date.now();
+                    let execucao: Awaited<ReturnType<typeof executarTool>>;
+                    try {
+                        execucao = await executarTool(nome, args, ctx);
+                    } catch (erroTool) {
+                        this.toolCalls.push({ tool: nome, durationMs: Date.now() - inicioTool, resultadoChars: 0, vazio: false, erro: true });
+                        throw erroTool;
+                    }
+                    const { resultado, planoAtualizado: novoPlano } = execucao;
+                    this.toolCalls.push({
+                        tool: nome,
+                        durationMs: Date.now() - inicioTool,
+                        resultadoChars: resultado.length,
+                        ...classificarResultadoTool(resultado),
+                    });
                     if (novoPlano) {
                         planoAtualizado = novoPlano;
                     }

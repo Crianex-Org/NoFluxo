@@ -24,6 +24,7 @@ on:
           - backend
           - frontend
           - mcp-agent
+          - studies-api
 
 permissions:
   contents: read
@@ -49,11 +50,11 @@ jobs:
     steps:
       # Publica exatamente o commit que passou no CI (no workflow_run o
       # github.sha é o HEAD atual da main, que pode já ser outro commit).
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ github.event.workflow_run.head_sha || github.sha }}
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.11"
 
@@ -61,13 +62,13 @@ jobs:
         run: pip install requests python-dotenv
 
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
+        uses: docker/setup-buildx-action@v4
 
       - name: Set up QEMU (multi-arch support)
-        uses: docker/setup-qemu-action@v3
+        uses: docker/setup-qemu-action@v4
 
       - name: Log in to private registry
-        uses: nick-fields/retry@v3
+        uses: nick-fields/retry@v4
         with:
           timeout_minutes: 2
           max_attempts: 5
@@ -91,12 +92,19 @@ jobs:
           RAGFLOW_API_KEY: ${{ secrets.RAGFLOW_API_KEY }}
           RAGFLOW_BASE_URL: ${{ secrets.RAGFLOW_URL }}
           RAGFLOW_AGENT_ID: ${{ secrets.RAGFLOW_AGENT_ID }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          CLAUDE_MODEL_AGENTE: ${{ vars.CLAUDE_MODEL_AGENTE }}
+          CLAUDE_MODEL_CLASSIFICACAO: ${{ vars.CLAUDE_MODEL_CLASSIFICACAO }}
           MARITACA_API_KEY: ${{ secrets.MARITACA_API_KEY }}
           GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
           # Cifra as conversas da Darcy no banco (backend/src/utils/cripto_chat.ts)
           CHAT_ENCRYPTION_KEY: ${{ secrets.CHAT_ENCRYPTION_KEY }}
           # HMAC do DAU no analytics de uso (#353); sem ele o DAU fica em 0
           ANALYTICS_HASH_SECRET: ${{ secrets.ANALYTICS_HASH_SECRET }}
+          # Exclusão de conta (plano 2026-10-18): só liga com a variável do repositório
+          # ACCOUNT_DELETION_ENABLED=true; vazio = desligada (padrão seguro).
+          ACCOUNT_DELETION_ENABLED: ${{ vars.ACCOUNT_DELETION_ENABLED || 'false' }}
+        if: github.event.inputs.target != 'studies-api'
         run: |
           TARGET="${{ github.event.inputs.target || 'all' }}"
           python scripts/deploy/deploy_local.py "$TARGET" \
@@ -107,8 +115,46 @@ jobs:
       # A Deploy API responde sucesso sem esperar os pods novos (em 06/10/2026 o
       # backend ficou na versão antiga com este workflow verde). Só passa quando
       # cada app responde, no endereço público, com o commit publicado.
+      # API de estudos: alvo separado do "all" (credencial própria study_learner, sem service role;
+      # ver docs/nofluxo-dos-estudos/CALCULO1-PRODUCAO.md). Sem os segredos STUDY_* o passo avisa
+      # e pula, para não bloquear backend/frontend.
+      - name: Deploy studies-api
+        id: studies
+        if: github.event.inputs.target == '' || github.event.inputs.target == 'all' || github.event.inputs.target == 'studies-api'
+        env:
+          GIT_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+          GIT_COMMIT: ${{ github.event.workflow_run.head_sha || github.sha }}
+          DEPLOY_API_URL: ${{ secrets.DEPLOY_API_URL }}
+          DEPLOY_API_KEY: ${{ secrets.DEPLOY_API_KEY }}
+          STUDY_DATABASE_URL: ${{ secrets.STUDY_DATABASE_URL }}
+          STUDY_SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          STUDY_SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_IDS: ${{ secrets.TELEGRAM_CHAT_IDS }}
+          # Comentários já estão ligados em produção; vazio desligaria em silêncio. A API degrada
+          # para desligado sozinha se faltar Telegram ou a migração 0027.
+          STUDY_COMMENTS_ENABLED: ${{ vars.STUDY_COMMENTS_ENABLED || 'true' }}
+        run: |
+          if [ -z "$STUDY_DATABASE_URL" ]; then
+            echo "::warning::STUDY_DATABASE_URL ausente: deploy da studies-api pulado"
+            echo "deployed=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          python scripts/deploy/deploy_local.py studies-api \
+            --platform linux/amd64 \
+            --wait \
+            --stream-logs
+          echo "deployed=true" >> "$GITHUB_OUTPUT"
+
       - name: Verificar rollout
+        if: github.event.inputs.target != 'studies-api'
         run: |
           python scripts/deploy/verificar_rollout.py "${{ github.event.inputs.target || 'all' }}" \
+            --commit "${{ github.event.workflow_run.head_sha || github.sha }}" \
+            --timeout 600
+
+      - name: Verificar rollout (studies-api)
+        if: steps.studies.outputs.deployed == 'true'
+        run: |
+          python scripts/deploy/verificar_rollout.py studies-api \
             --commit "${{ github.event.workflow_run.head_sha || github.sha }}" \
             --timeout 600

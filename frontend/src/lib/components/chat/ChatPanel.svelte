@@ -426,9 +426,8 @@
 			<span class="text-foreground shrink-0 text-[11px] font-bold tracking-[0.16em] uppercase"
 				>{title.toUpperCase()}</span
 			>
-			<span
-				class="text-muted-foreground min-w-0 truncate text-[10.5px] font-normal dark:text-white/40"
-				>Powered by Maritaca AI</span
+			<span class="min-w-0 truncate text-[10.5px] font-normal text-muted-foreground dark:text-white/60"
+				>Powered by Claude</span
 			>
 		</div>
 		{#if cotaAtual || (onNovaConversa && messages.length > 0 && !vendoConversas) || (conversasAnteriores && !precisaLogin)}

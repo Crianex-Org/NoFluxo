@@ -1,0 +1,119 @@
+[
+  {
+    "platform": "ios",
+    "name": "login",
+    "phase": "/settings",
+    "accepted": true,
+    "settings_id": "79a38736b95f4ba987a76a2e2cde1989",
+    "os_settings": {}
+  },
+  {
+    "platform": "ios",
+    "name": "login",
+    "phase": "/capture",
+    "accepted": true,
+    "bytes": 131306,
+    "sha256": "26a161ea3a16a3918959406b5d054f3865120e0625d1103edfa4764903bb1d0d"
+  },
+  {
+    "platform": "ios",
+    "name": "motion-keyboard",
+    "phase": "/settings",
+    "accepted": true,
+    "settings_id": "0143852706fc4511a539a176b0807348",
+    "os_settings": {}
+  },
+  {
+    "platform": "ios",
+    "name": "motion-keyboard",
+    "phase": "/capture",
+    "accepted": true,
+    "bytes": 148845,
+    "sha256": "bbf002b3e11d8cdad4d47a4fe0f1926d321844203066a2087f49ff8b2ab6922a"
+  },
+  {
+    "platform": "ios",
+    "name": "subjects",
+    "phase": "/settings",
+    "accepted": true,
+    "settings_id": "0847e88ed777477daa03a87c84001d87",
+    "os_settings": {}
+  },
+  {
+    "platform": "ios",
+    "name": "subjects",
+    "phase": "/capture",
+    "accepted": true,
+    "bytes": 135145,
+    "sha256": "b36b9164104e55adf2c99af38504b14b2eb85abf42f91a15811f73280804f40c"
+  },
+  {
+    "platform": "ios",
+    "name": "tree",
+    "phase": "/settings",
+    "accepted": true,
+    "settings_id": "774f06436d674e7fb1571f722bf3ae89",
+    "os_settings": {}
+  },
+  {
+    "platform": "ios",
+    "name": "tree",
+    "phase": "/capture",
+    "accepted": true,
+    "bytes": 196313,
+    "sha256": "d82483fb1a4716c9301fb5095d6dd34a0ad68c869ef7e2cd51746291e776b5d3"
+  },
+  {
+    "platform": "ios",
+    "name": "navigation-back",
+    "phase": "/settings",
+    "accepted": true,
+    "settings_id": "7f02373816a042d4a60b743d7e43c733",
+    "os_settings": {}
+  },
+  {
+    "platform": "ios",
+    "name": "navigation-back",
+    "phase": "/capture",
+    "accepted": true,
+    "bytes": 135145,
+    "sha256": "b36b9164104e55adf2c99af38504b14b2eb85abf42f91a15811f73280804f40c"
+  },
+  {
+    "platform": "ios",
+    "name": "account",
+    "phase": "/settings",
+    "accepted": true,
+    "settings_id": "38500df3c47f45da8c46d4b1181f4439",
+    "os_settings": {}
+  },
+  {
+    "platform": "ios",
+    "name": "account",
+    "phase": "/capture",
+    "accepted": true,
+    "bytes": 217912,
+    "sha256": "6ea35d7df3d0815213532a3851b0ab76854c51228c8282628f5b04dcc5c028c8"
+  },
+  {
+    "platform": "ios",
+    "name": "login",
+    "phase": "/settings",
+    "accepted": true,
+    "settings_id": "726b5a00e727473b8ba2e0ce7c6e8c4b",
+    "os_settings": {}
+  },
+  {
+    "platform": "ios",
+    "name": "login",
+    "phase": "/capture",
+    "accepted": true,
+    "bytes": 131633,
+    "sha256": "e4835149aca288029be885a1a8a7ff8c26e06d3f59165abafeddb789c75d54a4"
+  },
+  {
+    "platform": "ios",
+    "phase": "/stop",
+    "accepted": true
+  }
+]

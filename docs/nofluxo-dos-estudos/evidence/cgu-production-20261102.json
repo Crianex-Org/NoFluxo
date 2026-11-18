@@ -1,0 +1,81 @@
+{
+  "checked_at_utc": "2026-11-02T04:17:47.216Z",
+  "repository": "Crianex-Org/NoFluxo",
+  "pull_request": "https://github.com/Crianex-Org/NoFluxo/pull/383",
+  "deployed_source_commit": "8a239f76917946b7132971e4c2e7d4051047adc7",
+  "image_digest": "sha256:77a660e1844e5f9bfc986c03ac25978f96a24f89b5c4cd05d1a029f38e3df382",
+  "deployment": "non-business-apps/nofluxo-studies-api",
+  "merge_performed": false,
+  "scope": "CGU preview content plus Studies API only; no general backend, website, store submission or global audit-retention change",
+  "cgu": {
+    "subject_id": "0794dbc3-08d1-54f7-9c0c-3bd18a56a519",
+    "release_id": "98c43134-66fc-5b0c-bcaf-d913dfea0201",
+    "snapshot_sha256": "55355b05600835b0615d78b04788802780611325899fe30f5362adf92aa5ea86",
+    "release_hash": "2c0e04ee4a9457aa1a563be3897ed44d6edbb0376936f6e1ace3ac856d8bea33",
+    "questions": 3900,
+    "theories": 196,
+    "validation_status": "pending",
+    "semantic_status": "not_run",
+    "notice": "Prévia de CGU: conteúdo disponibilizado antes da conclusão da validação. Confira as informações e os gabaritos nas fontes oficiais.",
+    "audience": "all authenticated accounts"
+  },
+  "runtime": {
+    "health": {
+      "status": "ok",
+      "service": "nofluxo-studies",
+      "project": "lijmhbstgdinsukovyfl",
+      "commit": "8a239f76917946b7132971e4c2e7d4051047adc7",
+      "features": [
+        "study",
+        "telemetry",
+        "comments",
+        "maintainer_preview"
+      ],
+      "moderation_alerts": true
+    },
+    "authenticated_catalog": [
+      {
+        "id": "44815c19-4568-5fee-93fb-29c85b9129d7",
+        "slug": "calculo-1",
+        "title": "Cálculo 1",
+        "kind": "university"
+      },
+      {
+        "id": "0794dbc3-08d1-54f7-9c0c-3bd18a56a519",
+        "slug": "cgu-infra-ti-preview",
+        "title": "CGU · Infraestrutura de TI — Prévia",
+        "kind": "concurso"
+      }
+    ],
+    "catalog_ms": 3109,
+    "tree_ms": 883,
+    "runtime_files_verified": 44
+  },
+  "preservation": {
+    "calculo_release_and_hash_unchanged": true,
+    "existing_taxonomy_unchanged": true,
+    "study_counts_before": {
+      "sessions": "17",
+      "attempts": "17",
+      "theory_reads": "7"
+    },
+    "study_counts_after": {
+      "sessions": "18",
+      "attempts": "18",
+      "theory_reads": "7"
+    },
+    "observed_study_counts_unchanged": false,
+    "no_importer_writes_to_learner_data": true,
+    "concurrent_activity": "One new Cálculo 1 practice and attempt from a different production account during the window; no learner writes by the import or verification",
+    "preexisting_session_and_attempt_counts_preserved": true
+  },
+  "verification": {
+    "required_ci_passed": true,
+    "ci_source_commit": "8a239f76917946b7132971e4c2e7d4051047adc7",
+    "local_http_rls_checks": 19,
+    "migration_ledger_count": 30,
+    "import_max_transaction_ms": 11089,
+    "seal_matches_rehearsals": true
+  },
+  "first_login_ui": "implemented and locally verified on iOS/Android; requires a new store binary; not submitted in this delivery"
+}

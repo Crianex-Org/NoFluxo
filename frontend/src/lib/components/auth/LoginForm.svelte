@@ -9,7 +9,7 @@
 	import GoogleIcon from '$lib/components/icons/GoogleIcon.svelte';
 	import { loginSchema } from '$lib/schemas/auth';
 	import { hasFluxogramaData } from '$lib/types/guards';
-	import { resolvePostLoginRedirect } from '$lib/utils/post-login-redirect';
+	import { resolvePostLoginRedirect, buildGoogleRedirectTo } from '$lib/utils/post-login-redirect';
 
 	const REMEMBER_KEY = 'nofluxo_remember_email';
 
@@ -36,6 +36,13 @@
 		const candidate = page.url?.searchParams?.get('redirect') ?? '';
 		const decoded = candidate ? decodeURIComponent(candidate) : '';
 		return resolvePostLoginRedirect(decoded, hasFluxograma);
+	}
+
+	// O botão Google também honra ?redirect=: sem isso quem veio de /excluir-conta (ou de qualquer
+	// rota protegida) voltava para o destino padrão depois do OAuth. O destino viaja em ?next= do
+	// callback, que o filtra de novo com resolvePostLoginRedirect.
+	function googleRedirectTo(): string | undefined {
+		return buildGoogleRedirectTo(window.location.origin, page.url?.searchParams?.get('redirect') ?? '');
 	}
 
 	let email = $state('');
@@ -121,7 +128,7 @@
 		submitting = true;
 		localError = '';
 		try {
-			await authService.signInWithGoogle();
+			await authService.signInWithGoogle(googleRedirectTo());
 		} catch {
 			localError = 'Erro ao iniciar login com Google';
 			submitting = false;
@@ -243,4 +250,11 @@
 		<span>Não tem conta?</span>
 		<a href="/signup" class="auth-link font-semibold" data-sveltekit-preload-data>Criar conta</a>
 	</footer>
+
+	<p class="mt-4 text-center text-xs leading-relaxed text-muted-foreground">
+		Ao continuar, você concorda com os
+		<a href="/termos" class="auth-link auth-link--inline" target="_blank" rel="noopener">Termos de uso</a>
+		e a
+		<a href="/privacidade" class="auth-link auth-link--inline" target="_blank" rel="noopener">Política de privacidade</a>.
+	</p>
 </form>

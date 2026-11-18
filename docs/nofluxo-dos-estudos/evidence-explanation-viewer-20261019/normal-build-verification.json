@@ -1,0 +1,29 @@
+{
+  "status": "passed",
+  "feature_commit": "7acfca6abbe258b25537efc387f0cadf14013b9f",
+  "target": "lib/main.dart",
+  "qa_defines": false,
+  "public_production_config_keys": [
+    "SUPABASE_URL",
+    "SUPABASE_ANON_KEY",
+    "API_BASE_URL"
+  ],
+  "store_published": false,
+  "physical_device_installed": false,
+  "artifacts": {
+    "android_apk": {
+      "path": "/private/tmp/nofluxo-explanation-viewer-20261019/nofluxo_estudos/build/app/outputs/flutter-apk/app-debug.apk",
+      "sha256": "6be272029a459fc542fedae6e00883f0bcec338451223633e3904d31dd56879a",
+      "bytes": 191609172
+    },
+    "ios_app_executable": {
+      "path": "/private/tmp/nofluxo-explanation-viewer-20261019/nofluxo_estudos/build/ios/iphonesimulator/Runner.app/Runner",
+      "sha256": "07f7b9adad964d8ceabef5b359801850c5b96d58b906c7f147515f1d4e36146f",
+      "bytes": 156032
+    }
+  },
+  "logs": {
+    "/private/tmp/explanation-normal-android-build.log": "be8b52a1d3a7da7d124288e7fae90ca91360c43bd041b1e8b1debe7e6f9a8a8d",
+    "/private/tmp/explanation-normal-ios-build.log": "7f1ff59dea2d109297f8aaa85e18e59f8a4793fc855eb590308aceedffc47083"
+  }
+}

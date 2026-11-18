@@ -4,7 +4,7 @@ import { get } from 'svelte/store';
 import { redirect } from '@sveltejs/kit';
 import { authStore } from '$lib/stores/auth';
 import { authService } from '$lib/services/auth.service';
-import { requiresAdmin, requiredAdminScope } from '$lib/config/routes';
+import { requiresAdmin, requiredAdminScope, requiresSuperadmin } from '$lib/config/routes';
 import { hasAdminScope } from '$lib/types/user';
 import type { AuthState } from '$lib/types/auth';
 
@@ -20,7 +20,14 @@ const PUBLIC_ROUTES_EXACT = [
 	'/termos',
 	'/privacidade',
 	'/conheca',
-	'/acessibilidade'
+	'/acessibilidade',
+	// Linked from the App Store / Google Play listings: must open logged out.
+	'/estudos/privacidade',
+	'/estudos/suporte',
+	'/estudos/regras',
+	// Exclusão de conta (Google Play exige URL acessível deslogado): o próprio componente
+	// trata os estados deslogado/logado.
+	'/excluir-conta'
 ];
 
 /** Rotas públicas por prefixo: qualquer path que comece com um deles é público (ex: /fluxogramas, /meu-fluxograma/Engenharia). */
@@ -66,7 +73,7 @@ export async function checkAuth(path: string): Promise<boolean> {
 	const state = get(authStore);
 
 	// Allow anonymous users
-	if (state.isAnonymous) return true;
+	if (state.isAnonymous && !requiresRealAuth(path)) return true;
 
 	// D9/D10 (Alto, transversal): antes, qualquer rota privada acessada antes do
 	// bootstrap (state.isLoading=true) era liberada implicitamente, expondo a tela
@@ -83,7 +90,7 @@ export async function checkAuth(path: string): Promise<boolean> {
 
 	// Re-leitura do estado após o wait
 	const settled = get(authStore);
-	if (settled.isAnonymous) return true;
+	if (settled.isAnonymous && !requiresRealAuth(path)) return true;
 
 	// Check if authenticated (lê o estado já estabilizado após o wait de isLoading — D9/D10)
 	if (settled.isAuthenticated && settled.user) {
@@ -96,7 +103,7 @@ export async function checkAuth(path: string): Promise<boolean> {
 		// Rotas admin: exige o escopo correspondente (superadmin passa sempre)
 		if (requiresAdmin(path)) {
 			const scope = requiredAdminScope(path);
-			if (!scope || !hasAdminScope(settled.user, scope)) {
+			if ((requiresSuperadmin(path) && settled.user.adminRole !== 'superadmin') || !scope || !hasAdminScope(settled.user, scope)) {
 				await goto('/suporte?error=access_denied');
 				return false;
 			}
@@ -156,7 +163,7 @@ export function decideProtectedRouteAccess(
 
 	if (state.isAuthenticated && state.user && requiresAdmin(pathname)) {
 		const scope = requiredAdminScope(pathname);
-		if (!scope || !hasAdminScope(state.user, scope)) {
+		if ((requiresSuperadmin(pathname) && state.user.adminRole !== 'superadmin') || !scope || !hasAdminScope(state.user, scope)) {
 			return { action: 'redirect', to: '/suporte?error=access_denied' };
 		}
 	}

@@ -1,0 +1,1 @@
+window.MathJax={loader:{load:['[tex]/mhchem']},tex:{packages:['base','ams','mhchem'],inlineMath:[['\\(','\\)'],['$','$']],displayMath:[['\\[','\\]'],['$$','$$']],maxBuffer:20000,maxMacros:1000},options:{enableMenu:false},svg:{fontCache:'local'}};

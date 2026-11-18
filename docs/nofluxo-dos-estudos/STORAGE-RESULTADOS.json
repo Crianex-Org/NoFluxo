@@ -1,0 +1,3204 @@
+{
+  "target": {
+    "container": "supabase_db_nofluxo-studies-local-20261012",
+    "project": "nofluxo-studies-local-20261012",
+    "docker_context": "desktop-linux",
+    "docker_endpoint": "unix:///Users/otaviomaya/.docker/run/docker.sock",
+    "container_id": "4fa5f100763f5c6590862dd707f12d0c73f8f4ed25983456535a7aeea35f81a5"
+  },
+  "methodology": "physical-local-storage-v1",
+  "limitations": [
+    "synthetic repeated fixture templates, not new authored questions",
+    "LIKE copies layout/indexes, not triggers/FKs/RLS; not a publication benchmark",
+    "one revision, library head and actual seeded adoption per item; no attempts/comments/analytics",
+    "indexes/page overhead measured; WAL/backups/dead-history/cloud plans excluded",
+    "vector comparison uses synthetic data, no provider or retrieval quality test"
+  ],
+  "database": {
+    "version": "PostgreSQL 17.6 on aarch64-unknown-linux-gnu, compiled by gcc (GCC) 15.2.0, 64-bit",
+    "database": "postgres",
+    "block_size": "8192",
+    "measured_at": "2026-10-12T17:07:15.165037+00:00",
+    "pgvector_version": "0.8.2"
+  },
+  "study_inventory": {
+    "relations": [
+      {
+        "indexes": [
+          {
+            "name": "adoption_placements_pkey",
+            "bytes": 49152
+          }
+        ],
+        "relation": "study.adoption_placements",
+        "heap_bytes": 40960,
+        "index_bytes": 49152,
+        "total_bytes": 122880,
+        "estimated_rows": 405,
+        "toast_bytes_including_its_indexes": 8192,
+        "table_bytes_including_toast_fsm_vm": 73728
+      },
+      {
+        "indexes": [
+          {
+            "name": "adoption_open_idx",
+            "bytes": 16384
+          },
+          {
+            "name": "adoption_snapshot_idx",
+            "bytes": 16384
+          },
+          {
+            "name": "adoptions_id_curriculum_release_id_key",
+            "bytes": 16384
+          },
+          {
+            "name": "adoptions_pkey",
+            "bytes": 16384
+          }
+        ],
+        "relation": "study.adoptions",
+        "heap_bytes": 24576,
+        "index_bytes": 65536,
+        "total_bytes": 122880,
+        "estimated_rows": 105,
+        "toast_bytes_including_its_indexes": 8192,
+        "table_bytes_including_toast_fsm_vm": 57344
+      },
+      {
+        "indexes": [
+          {
+            "name": "catalog_clock_pkey",
+            "bytes": 16384
+          }
+        ],
+        "relation": "study.catalog_clock",
+        "heap_bytes": 16384,
+        "index_bytes": 16384,
+        "total_bytes": 65536,
+        "estimated_rows": 1,
+        "toast_bytes_including_its_indexes": 0,
+        "table_bytes_including_toast_fsm_vm": 49152
+      },
+      {
+        "indexes": [
+          {
+            "name": "catalog_publications_idempotency_key_key",
+            "bytes": 40960
+          },
+          {
+            "name": "catalog_publications_pkey",
+            "bytes": 16384
+          }
+        ],
+        "relation": "study.catalog_publications",
+        "heap_bytes": 40960,
+        "index_bytes": 57344,
+        "total_bytes": 131072,
+        "estimated_rows": 238,
+        "toast_bytes_including_its_indexes": 8192,
+        "table_bytes_including_toast_fsm_vm": 73728
+      },
+      {
+        "indexes": [
+          {
+            "name": "alignment_topic_idx",
+            "bytes": 49152
+          },
+          {
+            "name": "content_alignments_pkey",
+            "bytes": 40960
+          },
+          {
+            "name": "one_primary_idx",
+            "bytes": 16384
+          }
+        ],
+        "relation": "study.content_alignments",
+        "heap_bytes": 32768,
+        "index_bytes": 106496,
+        "total_bytes": 172032,
+        "estimated_rows": 205,
+        "toast_bytes_including_its_indexes": 8192,
+        "table_bytes_including_toast_fsm_vm": 65536
+      },
+      {
+        "indexes": [
+          {
+            "name": "content_items_id_kind_key",
+            "bytes": 16384
+          },
+          {
+            "name": "content_items_kind_source_identity_key",
+            "bytes": 40960
+          },
+          {
+            "name": "content_items_pkey",
+            "bytes": 16384
+          }
+        ],
+        "relation": "study.content_items",
+        "heap_bytes": 16384,
+        "index_bytes": 73728,
+        "total_bytes": 122880,
+        "estimated_rows": 105,
+        "toast_bytes_including_its_indexes": 8192,
+        "table_bytes_including_toast_fsm_vm": 49152
+      },
+      {
+        "indexes": [
+          {
+            "name": "content_fts_idx",
+            "bytes": 245760
+          },
+          {
+            "name": "content_revisions_item_id_id_key",
+            "bytes": 16384
+          },
+          {
+            "name": "content_revisions_item_id_revision_no_key",
+            "bytes": 16384
+          },
+          {
+            "name": "content_revisions_pkey",
+            "bytes": 16384
+          }
+        ],
+        "relation": "study.content_revisions",
+        "heap_bytes": 360448,
+        "index_bytes": 319488,
+        "total_bytes": 901120,
+        "estimated_rows": 105,
+        "toast_bytes_including_its_indexes": 188416,
+        "table_bytes_including_toast_fsm_vm": 581632
+      },
+      {
+        "indexes": [
+          {
+            "name": "content_sources_pkey",
+            "bytes": 57344
+          }
+        ],
+        "relation": "study.content_sources",
+        "heap_bytes": 32768,
+        "index_bytes": 57344,
+        "total_bytes": 122880,
+        "estimated_rows": 134,
+        "toast_bytes_including_its_indexes": 8192,
+        "table_bytes_including_toast_fsm_vm": 65536
+      },
+      {
+        "indexes": [
+          {
+            "name": "curriculum_nodes_parent_idx",
+            "bytes": 16384
+          },
+          {
+            "name": "curriculum_nodes_pkey",
+            "bytes": 16384
+          },
+          {
+            "name": "curriculum_nodes_topic_idx",
+            "bytes": 16384
+          }
+        ],
+        "relation": "study.curriculum_nodes",
+        "heap_bytes": 8192,
+        "index_bytes": 49152,
+        "total_bytes": 65536,
+        "estimated_rows": -1,
+        "toast_bytes_including_its_indexes": 8192,
+        "table_bytes_including_toast_fsm_vm": 16384
+      },
+      {
+        "indexes": [
+          {
+            "name": "curriculum_prerequisites_pkey",
+            "bytes": 16384
+          }
+        ],
+        "relation": "study.curriculum_prerequisites",
+        "heap_bytes": 8192,
+        "index_bytes": 16384,
+        "total_bytes": 32768,
+        "estimated_rows": -1,
+        "toast_bytes_including_its_indexes": 8192,
+        "table_bytes_including_toast_fsm_vm": 16384
+      },
+      {
+        "indexes": [
+          {
+            "name": "curriculum_releases_pkey",
+            "bytes": 16384
+          },
+          {
+            "name": "curriculum_releases_subject_id_id_key",
+            "bytes": 16384
+          },
+          {
+            "name": "curriculum_releases_subject_id_revision_no_key",
+            "bytes": 16384
+          }
+        ],
+        "relation": "study.curriculum_releases",
+        "heap_bytes": 8192,
+        "index_bytes": 49152,
+        "total_bytes": 65536,
+        "estimated_rows": -1,
+        "toast_bytes_including_its_indexes": 8192,
+        "table_bytes_including_toast_fsm_vm": 16384
+      },
+      {
+        "indexes": [
+          {
+            "name": "editorial_outbox_catalog_seq_event_kind_entity_id_key",
+            "bytes": 16384
+          },
+          {
+            "name": "editorial_outbox_pkey",
+            "bytes": 16384
+          }
+        ],
+        "relation": "study.editorial_outbox",
+        "heap_bytes": 24576,
+        "index_bytes": 32768,
+        "total_bytes": 90112,
+        "estimated_rows": 105,
+        "toast_bytes_including_its_indexes": 8192,
+        "table_bytes_including_toast_fsm_vm": 57344
+      },
+      {
+        "indexes": [
+          {
+            "name": "library_bindings_pkey",
+            "bytes": 16384
+          },
+          {
+            "name": "library_open_idx",
+            "bytes": 16384
+          },
+          {
+            "name": "library_snapshot_idx",
+            "bytes": 16384
+          }
+        ],
+        "relation": "study.library_bindings",
+        "heap_bytes": 16384,
+        "index_bytes": 49152,
+        "total_bytes": 90112,
+        "estimated_rows": 105,
+        "toast_bytes_including_its_indexes": 0,
+        "table_bytes_including_toast_fsm_vm": 40960
+      },
+      {
+        "indexes": [
+          {
+            "name": "question_families_pkey",
+            "bytes": 16384
+          }
+        ],
+        "relation": "study.question_families",
+        "heap_bytes": 16384,
+        "index_bytes": 16384,
+        "total_bytes": 65536,
+        "estimated_rows": 95,
+        "toast_bytes_including_its_indexes": 8192,
+        "table_bytes_including_toast_fsm_vm": 49152
+      },
+      {
+        "indexes": [
+          {
+            "name": "source_revisions_pkey",
+            "bytes": 16384
+          },
+          {
+            "name": "source_revisions_source_id_revision_no_key",
+            "bytes": 16384
+          }
+        ],
+        "relation": "study.source_revisions",
+        "heap_bytes": 16384,
+        "index_bytes": 32768,
+        "total_bytes": 81920,
+        "estimated_rows": -1,
+        "toast_bytes_including_its_indexes": 8192,
+        "table_bytes_including_toast_fsm_vm": 49152
+      },
+      {
+        "indexes": [
+          {
+            "name": "sources_pkey",
+            "bytes": 16384
+          },
+          {
+            "name": "sources_source_key_key",
+            "bytes": 16384
+          }
+        ],
+        "relation": "study.sources",
+        "heap_bytes": 8192,
+        "index_bytes": 32768,
+        "total_bytes": 49152,
+        "estimated_rows": -1,
+        "toast_bytes_including_its_indexes": 8192,
+        "table_bytes_including_toast_fsm_vm": 16384
+      },
+      {
+        "indexes": [
+          {
+            "name": "subjects_pkey",
+            "bytes": 16384
+          },
+          {
+            "name": "subjects_slug_key",
+            "bytes": 16384
+          }
+        ],
+        "relation": "study.subjects",
+        "heap_bytes": 8192,
+        "index_bytes": 32768,
+        "total_bytes": 49152,
+        "estimated_rows": -1,
+        "toast_bytes_including_its_indexes": 8192,
+        "table_bytes_including_toast_fsm_vm": 16384
+      },
+      {
+        "indexes": [
+          {
+            "name": "taxonomy_nodes_parent_idx",
+            "bytes": 16384
+          },
+          {
+            "name": "taxonomy_nodes_pkey",
+            "bytes": 16384
+          },
+          {
+            "name": "taxonomy_nodes_release_id_slug_key",
+            "bytes": 16384
+          }
+        ],
+        "relation": "study.taxonomy_nodes",
+        "heap_bytes": 8192,
+        "index_bytes": 49152,
+        "total_bytes": 65536,
+        "estimated_rows": -1,
+        "toast_bytes_including_its_indexes": 8192,
+        "table_bytes_including_toast_fsm_vm": 16384
+      },
+      {
+        "indexes": [
+          {
+            "name": "taxonomy_releases_pkey",
+            "bytes": 16384
+          },
+          {
+            "name": "taxonomy_releases_revision_no_key",
+            "bytes": 16384
+          }
+        ],
+        "relation": "study.taxonomy_releases",
+        "heap_bytes": 8192,
+        "index_bytes": 32768,
+        "total_bytes": 49152,
+        "estimated_rows": -1,
+        "toast_bytes_including_its_indexes": 8192,
+        "table_bytes_including_toast_fsm_vm": 16384
+      },
+      {
+        "indexes": [
+          {
+            "name": "classifications_category_idx",
+            "bytes": 16384
+          },
+          {
+            "name": "classifications_open_idx",
+            "bytes": 16384
+          },
+          {
+            "name": "classifications_topic_idx",
+            "bytes": 16384
+          },
+          {
+            "name": "topic_classifications_pkey",
+            "bytes": 16384
+          }
+        ],
+        "relation": "study.topic_classifications",
+        "heap_bytes": 8192,
+        "index_bytes": 65536,
+        "total_bytes": 81920,
+        "estimated_rows": -1,
+        "toast_bytes_including_its_indexes": 8192,
+        "table_bytes_including_toast_fsm_vm": 16384
+      },
+      {
+        "indexes": [
+          {
+            "name": "topic_prior_knowledge_pkey",
+            "bytes": 8192
+          }
+        ],
+        "relation": "study.topic_prior_knowledge",
+        "heap_bytes": 0,
+        "index_bytes": 8192,
+        "total_bytes": 16384,
+        "estimated_rows": -1,
+        "toast_bytes_including_its_indexes": 8192,
+        "table_bytes_including_toast_fsm_vm": 8192
+      },
+      {
+        "indexes": [
+          {
+            "name": "topic_revisions_pkey",
+            "bytes": 16384
+          },
+          {
+            "name": "topic_revisions_topic_id_id_key",
+            "bytes": 16384
+          },
+          {
+            "name": "topic_revisions_topic_id_revision_no_key",
+            "bytes": 16384
+          }
+        ],
+        "relation": "study.topic_revisions",
+        "heap_bytes": 24576,
+        "index_bytes": 49152,
+        "total_bytes": 106496,
+        "estimated_rows": -1,
+        "toast_bytes_including_its_indexes": 8192,
+        "table_bytes_including_toast_fsm_vm": 57344
+      },
+      {
+        "indexes": [
+          {
+            "name": "topics_pkey",
+            "bytes": 16384
+          },
+          {
+            "name": "topics_slug_key",
+            "bytes": 16384
+          }
+        ],
+        "relation": "study.topics",
+        "heap_bytes": 8192,
+        "index_bytes": 32768,
+        "total_bytes": 49152,
+        "estimated_rows": -1,
+        "toast_bytes_including_its_indexes": 8192,
+        "table_bytes_including_toast_fsm_vm": 16384
+      },
+      {
+        "indexes": [
+          {
+            "name": "validation_receipts_pkey",
+            "bytes": 16384
+          }
+        ],
+        "relation": "study.validation_receipts",
+        "heap_bytes": 32768,
+        "index_bytes": 16384,
+        "total_bytes": 81920,
+        "estimated_rows": 105,
+        "toast_bytes_including_its_indexes": 8192,
+        "table_bytes_including_toast_fsm_vm": 65536
+      }
+    ],
+    "schema_total_bytes": 2801664
+  },
+  "actual_content_counts": {
+    "theory_items": 5,
+    "question_items": 100,
+    "theory_revisions": 5,
+    "question_revisions": 100
+  },
+  "fixture_inputs": [
+    {
+      "file": "estatistica-descritiva.json",
+      "sha256": "bde4cb766b8fdca1ca1ecdfb54ac5f986cbefa0f0319c49280f5f2c00d20dddf",
+      "bytes": 31665
+    },
+    {
+      "file": "euler-modular.json",
+      "sha256": "92f14aa5b6c9ce803f11b0baa6de3a2c04b3f16a92dcee6778118dbbb3fbbf50",
+      "bytes": 31951
+    },
+    {
+      "file": "limites-laterais.json",
+      "sha256": "67d70744761dc7bb3182f0237e60791fd51a35023882ec79041bcad73ef95300",
+      "bytes": 37555
+    },
+    {
+      "file": "modelos-nuvem.json",
+      "sha256": "60fef5aaeedd664f807290f255cb97557635f68000951e996fb0ab772a956419",
+      "bytes": 39783
+    },
+    {
+      "file": "regra-produto.json",
+      "sha256": "e62c5ee1ca37fb405ce474e11a5aa04e8c7295348d0f2432e9319e80cc81c4c2",
+      "bytes": 37443
+    }
+  ],
+  "fixture_question_templates": 100,
+  "benchmark_levels": [
+    {
+      "relations": [
+        {
+          "indexes": [
+            {
+              "name": "adoption_placements_pkey",
+              "bytes": 352256
+            }
+          ],
+          "relation": "study_benchmark.adoption_placements",
+          "heap_bytes": 352256,
+          "index_bytes": 352256,
+          "total_bytes": 745472,
+          "estimated_rows": 4000,
+          "toast_bytes_including_its_indexes": 8192,
+          "table_bytes_including_toast_fsm_vm": 393216
+        },
+        {
+          "indexes": [
+            {
+              "name": "adoptions_curriculum_release_id_item_id_idx",
+              "bytes": 98304
+            },
+            {
+              "name": "adoptions_curriculum_release_id_item_id_valid_from_seq_vali_idx",
+              "bytes": 114688
+            },
+            {
+              "name": "adoptions_id_curriculum_release_id_key",
+              "bytes": 90112
+            },
+            {
+              "name": "adoptions_pkey",
+              "bytes": 57344
+            }
+          ],
+          "relation": "study_benchmark.adoptions",
+          "heap_bytes": 188416,
+          "index_bytes": 360448,
+          "total_bytes": 589824,
+          "estimated_rows": 1000,
+          "toast_bytes_including_its_indexes": 8192,
+          "table_bytes_including_toast_fsm_vm": 229376
+        },
+        {
+          "indexes": [
+            {
+              "name": "catalog_publications_idempotency_key_key",
+              "bytes": 237568
+            },
+            {
+              "name": "catalog_publications_pkey",
+              "bytes": 90112
+            }
+          ],
+          "relation": "study_benchmark.catalog_publications",
+          "heap_bytes": 344064,
+          "index_bytes": 327680,
+          "total_bytes": 712704,
+          "estimated_rows": 2000,
+          "toast_bytes_including_its_indexes": 8192,
+          "table_bytes_including_toast_fsm_vm": 385024
+        },
+        {
+          "indexes": [
+            {
+              "name": "content_alignments_content_revision_id_idx",
+              "bytes": 57344
+            },
+            {
+              "name": "content_alignments_pkey",
+              "bytes": 172032
+            },
+            {
+              "name": "content_alignments_topic_revision_id_role_content_revision__idx",
+              "bytes": 196608
+            }
+          ],
+          "relation": "study_benchmark.content_alignments",
+          "heap_bytes": 245760,
+          "index_bytes": 425984,
+          "total_bytes": 712704,
+          "estimated_rows": 2000,
+          "toast_bytes_including_its_indexes": 8192,
+          "table_bytes_including_toast_fsm_vm": 286720
+        },
+        {
+          "indexes": [
+            {
+              "name": "content_items_id_kind_key",
+              "bytes": 90112
+            },
+            {
+              "name": "content_items_kind_source_identity_key",
+              "bytes": 204800
+            },
+            {
+              "name": "content_items_pkey",
+              "bytes": 57344
+            }
+          ],
+          "relation": "study_benchmark.content_items",
+          "heap_bytes": 172032,
+          "index_bytes": 352256,
+          "total_bytes": 565248,
+          "estimated_rows": 1000,
+          "toast_bytes_including_its_indexes": 8192,
+          "table_bytes_including_toast_fsm_vm": 212992
+        },
+        {
+          "indexes": [
+            {
+              "name": "content_revisions_item_id_id_key",
+              "bytes": 90112
+            },
+            {
+              "name": "content_revisions_item_id_revision_no_key",
+              "bytes": 65536
+            },
+            {
+              "name": "content_revisions_pkey",
+              "bytes": 57344
+            },
+            {
+              "name": "content_revisions_search_fts_idx",
+              "bytes": 622592
+            }
+          ],
+          "relation": "study_benchmark.content_revisions",
+          "heap_bytes": 1753088,
+          "index_bytes": 860160,
+          "total_bytes": 3088384,
+          "estimated_rows": 1000,
+          "toast_bytes_including_its_indexes": 442368,
+          "table_bytes_including_toast_fsm_vm": 2228224
+        },
+        {
+          "indexes": [
+            {
+              "name": "content_sources_pkey",
+              "bytes": 327680
+            }
+          ],
+          "relation": "study_benchmark.content_sources",
+          "heap_bytes": 237568,
+          "index_bytes": 327680,
+          "total_bytes": 606208,
+          "estimated_rows": 1230,
+          "toast_bytes_including_its_indexes": 8192,
+          "table_bytes_including_toast_fsm_vm": 278528
+        },
+        {
+          "indexes": [
+            {
+              "name": "editorial_outbox_catalog_seq_event_kind_entity_id_key",
+              "bytes": 98304
+            },
+            {
+              "name": "editorial_outbox_pkey",
+              "bytes": 40960
+            }
+          ],
+          "relation": "study_benchmark.editorial_outbox",
+          "heap_bytes": 180224,
+          "index_bytes": 139264,
+          "total_bytes": 360448,
+          "estimated_rows": 1000,
+          "toast_bytes_including_its_indexes": 8192,
+          "table_bytes_including_toast_fsm_vm": 221184
+        },
+        {
+          "indexes": [
+            {
+              "name": "library_bindings_item_id_idx",
+              "bytes": 57344
+            },
+            {
+              "name": "library_bindings_item_id_valid_from_seq_valid_to_seq_idx",
+              "bytes": 90112
+            },
+            {
+              "name": "library_bindings_pkey",
+              "bytes": 57344
+            }
+          ],
+          "relation": "study_benchmark.library_bindings",
+          "heap_bytes": 90112,
+          "index_bytes": 204800,
+          "total_bytes": 327680,
+          "estimated_rows": 1000,
+          "toast_bytes_including_its_indexes": 0,
+          "table_bytes_including_toast_fsm_vm": 122880
+        },
+        {
+          "indexes": [
+            {
+              "name": "question_families_pkey",
+              "bytes": 57344
+            }
+          ],
+          "relation": "study_benchmark.question_families",
+          "heap_bytes": 147456,
+          "index_bytes": 57344,
+          "total_bytes": 245760,
+          "estimated_rows": 950,
+          "toast_bytes_including_its_indexes": 8192,
+          "table_bytes_including_toast_fsm_vm": 188416
+        },
+        {
+          "indexes": [
+            {
+              "name": "rows_pkey",
+              "bytes": 40960
+            }
+          ],
+          "relation": "study_benchmark.rows",
+          "heap_bytes": 90112,
+          "index_bytes": 40960,
+          "total_bytes": 155648,
+          "estimated_rows": -1,
+          "toast_bytes_including_its_indexes": 0,
+          "table_bytes_including_toast_fsm_vm": 114688
+        },
+        {
+          "indexes": [
+            {
+              "name": "seed_templates_pkey",
+              "bytes": 16384
+            }
+          ],
+          "relation": "study_benchmark.seed_templates",
+          "heap_bytes": 163840,
+          "index_bytes": 16384,
+          "total_bytes": 212992,
+          "estimated_rows": -1,
+          "toast_bytes_including_its_indexes": 8192,
+          "table_bytes_including_toast_fsm_vm": 196608
+        },
+        {
+          "indexes": [
+            {
+              "name": "validation_receipts_pkey",
+              "bytes": 57344
+            }
+          ],
+          "relation": "study_benchmark.validation_receipts",
+          "heap_bytes": 286720,
+          "index_bytes": 57344,
+          "total_bytes": 385024,
+          "estimated_rows": 1000,
+          "toast_bytes_including_its_indexes": 8192,
+          "table_bytes_including_toast_fsm_vm": 327680
+        }
+      ],
+      "schema_total_bytes": 8708096,
+      "questions": 1000,
+      "all_benchmark_tables_bytes_per_question": 8708.096,
+      "question_domain_total_bytes": 8339456,
+      "question_domain_bytes_per_question": 8339.456,
+      "payload_distribution": {
+        "fts_avg_bytes": 335.6,
+        "jsonb_avg_bytes": 775.03,
+        "jsonb_max_bytes": 1155,
+        "jsonb_min_bytes": 432,
+        "search_text_avg_utf8_bytes": 274.59
+      },
+      "join_plan": [
+        {
+          "Plan": {
+            "Node Type": "Aggregate",
+            "Strategy": "Plain",
+            "Partial Mode": "Simple",
+            "Parallel Aware": false,
+            "Async Capable": false,
+            "Startup Cost": 97.54,
+            "Total Cost": 97.55,
+            "Plan Rows": 1,
+            "Plan Width": 8,
+            "Actual Startup Time": 1.83,
+            "Actual Total Time": 1.832,
+            "Actual Rows": 1,
+            "Actual Loops": 1,
+            "Shared Hit Blocks": 2038,
+            "Shared Read Blocks": 0,
+            "Shared Dirtied Blocks": 0,
+            "Shared Written Blocks": 0,
+            "Local Hit Blocks": 0,
+            "Local Read Blocks": 0,
+            "Local Dirtied Blocks": 0,
+            "Local Written Blocks": 0,
+            "Temp Read Blocks": 0,
+            "Temp Written Blocks": 0,
+            "Plans": [
+              {
+                "Node Type": "Sort",
+                "Parent Relationship": "Outer",
+                "Parallel Aware": false,
+                "Async Capable": false,
+                "Startup Cost": 97.47,
+                "Total Cost": 97.5,
+                "Plan Rows": 15,
+                "Plan Width": 16,
+                "Actual Startup Time": 1.732,
+                "Actual Total Time": 1.78,
+                "Actual Rows": 1000,
+                "Actual Loops": 1,
+                "Sort Key": [
+                  "b.item_id"
+                ],
+                "Sort Method": "quicksort",
+                "Sort Space Used": 25,
+                "Sort Space Type": "Memory",
+                "Shared Hit Blocks": 2038,
+                "Shared Read Blocks": 0,
+                "Shared Dirtied Blocks": 0,
+                "Shared Written Blocks": 0,
+                "Local Hit Blocks": 0,
+                "Local Read Blocks": 0,
+                "Local Dirtied Blocks": 0,
+                "Local Written Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0,
+                "Plans": [
+                  {
+                    "Node Type": "Nested Loop",
+                    "Parent Relationship": "Outer",
+                    "Parallel Aware": false,
+                    "Async Capable": false,
+                    "Join Type": "Inner",
+                    "Startup Cost": 62.74,
+                    "Total Cost": 97.17,
+                    "Plan Rows": 15,
+                    "Plan Width": 16,
+                    "Actual Startup Time": 0.638,
+                    "Actual Total Time": 1.611,
+                    "Actual Rows": 1000,
+                    "Actual Loops": 1,
+                    "Inner Unique": true,
+                    "Shared Hit Blocks": 2035,
+                    "Shared Read Blocks": 0,
+                    "Shared Dirtied Blocks": 0,
+                    "Shared Written Blocks": 0,
+                    "Local Hit Blocks": 0,
+                    "Local Read Blocks": 0,
+                    "Local Dirtied Blocks": 0,
+                    "Local Written Blocks": 0,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0,
+                    "Plans": [
+                      {
+                        "Node Type": "Hash Join",
+                        "Parent Relationship": "Outer",
+                        "Parallel Aware": false,
+                        "Async Capable": false,
+                        "Join Type": "Inner",
+                        "Startup Cost": 62.47,
+                        "Total Cost": 92.37,
+                        "Plan Rows": 15,
+                        "Plan Width": 48,
+                        "Actual Startup Time": 0.591,
+                        "Actual Total Time": 0.842,
+                        "Actual Rows": 1000,
+                        "Actual Loops": 1,
+                        "Inner Unique": false,
+                        "Hash Cond": "(b.revision_id = a.content_revision_id)",
+                        "Shared Hit Blocks": 34,
+                        "Shared Read Blocks": 0,
+                        "Shared Dirtied Blocks": 0,
+                        "Shared Written Blocks": 0,
+                        "Local Hit Blocks": 0,
+                        "Local Read Blocks": 0,
+                        "Local Dirtied Blocks": 0,
+                        "Local Written Blocks": 0,
+                        "Temp Read Blocks": 0,
+                        "Temp Written Blocks": 0,
+                        "Plans": [
+                          {
+                            "Node Type": "Seq Scan",
+                            "Parent Relationship": "Outer",
+                            "Parallel Aware": false,
+                            "Async Capable": false,
+                            "Relation Name": "library_bindings",
+                            "Alias": "b",
+                            "Startup Cost": 0.0,
+                            "Total Cost": 26.0,
+                            "Plan Rows": 1000,
+                            "Plan Width": 32,
+                            "Actual Startup Time": 0.006,
+                            "Actual Total Time": 0.097,
+                            "Actual Rows": 1000,
+                            "Actual Loops": 1,
+                            "Filter": "((valid_from_seq <= 2000) AND ((valid_to_seq IS NULL) OR (valid_to_seq > 2000)))",
+                            "Rows Removed by Filter": 0,
+                            "Shared Hit Blocks": 11,
+                            "Shared Read Blocks": 0,
+                            "Shared Dirtied Blocks": 0,
+                            "Shared Written Blocks": 0,
+                            "Local Hit Blocks": 0,
+                            "Local Read Blocks": 0,
+                            "Local Dirtied Blocks": 0,
+                            "Local Written Blocks": 0,
+                            "Temp Read Blocks": 0,
+                            "Temp Written Blocks": 0
+                          },
+                          {
+                            "Node Type": "Hash",
+                            "Parent Relationship": "Inner",
+                            "Parallel Aware": false,
+                            "Async Capable": false,
+                            "Startup Cost": 62.28,
+                            "Total Cost": 62.28,
+                            "Plan Rows": 15,
+                            "Plan Width": 16,
+                            "Actual Startup Time": 0.58,
+                            "Actual Total Time": 0.581,
+                            "Actual Rows": 1000,
+                            "Actual Loops": 1,
+                            "Hash Buckets": 1024,
+                            "Original Hash Buckets": 1024,
+                            "Hash Batches": 1,
+                            "Original Hash Batches": 1,
+                            "Peak Memory Usage": 55,
+                            "Shared Hit Blocks": 23,
+                            "Shared Read Blocks": 0,
+                            "Shared Dirtied Blocks": 0,
+                            "Shared Written Blocks": 0,
+                            "Local Hit Blocks": 0,
+                            "Local Read Blocks": 0,
+                            "Local Dirtied Blocks": 0,
+                            "Local Written Blocks": 0,
+                            "Temp Read Blocks": 0,
+                            "Temp Written Blocks": 0,
+                            "Plans": [
+                              {
+                                "Node Type": "Aggregate",
+                                "Strategy": "Hashed",
+                                "Partial Mode": "Simple",
+                                "Parent Relationship": "Outer",
+                                "Parallel Aware": false,
+                                "Async Capable": false,
+                                "Startup Cost": 62.13,
+                                "Total Cost": 62.28,
+                                "Plan Rows": 15,
+                                "Plan Width": 16,
+                                "Actual Startup Time": 0.424,
+                                "Actual Total Time": 0.497,
+                                "Actual Rows": 1000,
+                                "Actual Loops": 1,
+                                "Group Key": [
+                                  "a.content_revision_id"
+                                ],
+                                "Planned Partitions": 0,
+                                "HashAgg Batches": 1,
+                                "Peak Memory Usage": 153,
+                                "Disk Usage": 0,
+                                "Shared Hit Blocks": 23,
+                                "Shared Read Blocks": 0,
+                                "Shared Dirtied Blocks": 0,
+                                "Shared Written Blocks": 0,
+                                "Local Hit Blocks": 0,
+                                "Local Read Blocks": 0,
+                                "Local Dirtied Blocks": 0,
+                                "Local Written Blocks": 0,
+                                "Temp Read Blocks": 0,
+                                "Temp Written Blocks": 0,
+                                "Plans": [
+                                  {
+                                    "Node Type": "Nested Loop",
+                                    "Parent Relationship": "Outer",
+                                    "Parallel Aware": false,
+                                    "Async Capable": false,
+                                    "Join Type": "Inner",
+                                    "Startup Cost": 4.44,
+                                    "Total Cost": 62.09,
+                                    "Plan Rows": 15,
+                                    "Plan Width": 16,
+                                    "Actual Startup Time": 0.029,
+                                    "Actual Total Time": 0.237,
+                                    "Actual Rows": 1000,
+                                    "Actual Loops": 1,
+                                    "Inner Unique": false,
+                                    "Shared Hit Blocks": 23,
+                                    "Shared Read Blocks": 0,
+                                    "Shared Dirtied Blocks": 0,
+                                    "Shared Written Blocks": 0,
+                                    "Local Hit Blocks": 0,
+                                    "Local Read Blocks": 0,
+                                    "Local Dirtied Blocks": 0,
+                                    "Local Written Blocks": 0,
+                                    "Temp Read Blocks": 0,
+                                    "Temp Written Blocks": 0,
+                                    "Plans": [
+                                      {
+                                        "Node Type": "Bitmap Heap Scan",
+                                        "Parent Relationship": "Outer",
+                                        "Parallel Aware": false,
+                                        "Async Capable": false,
+                                        "Relation Name": "topic_classifications",
+                                        "Alias": "c",
+                                        "Startup Cost": 4.16,
+                                        "Total Cost": 11.26,
+                                        "Plan Rows": 3,
+                                        "Plan Width": 16,
+                                        "Actual Startup Time": 0.014,
+                                        "Actual Total Time": 0.014,
+                                        "Actual Rows": 5,
+                                        "Actual Loops": 1,
+                                        "Recheck Cond": "(valid_to_seq IS NULL)",
+                                        "Rows Removed by Index Recheck": 0,
+                                        "Exact Heap Blocks": 1,
+                                        "Lossy Heap Blocks": 0,
+                                        "Shared Hit Blocks": 2,
+                                        "Shared Read Blocks": 0,
+                                        "Shared Dirtied Blocks": 0,
+                                        "Shared Written Blocks": 0,
+                                        "Local Hit Blocks": 0,
+                                        "Local Read Blocks": 0,
+                                        "Local Dirtied Blocks": 0,
+                                        "Local Written Blocks": 0,
+                                        "Temp Read Blocks": 0,
+                                        "Temp Written Blocks": 0,
+                                        "Plans": [
+                                          {
+                                            "Node Type": "Bitmap Index Scan",
+                                            "Parent Relationship": "Outer",
+                                            "Parallel Aware": false,
+                                            "Async Capable": false,
+                                            "Index Name": "classifications_open_idx",
+                                            "Startup Cost": 0.0,
+                                            "Total Cost": 4.16,
+                                            "Plan Rows": 3,
+                                            "Plan Width": 0,
+                                            "Actual Startup Time": 0.002,
+                                            "Actual Total Time": 0.003,
+                                            "Actual Rows": 6,
+                                            "Actual Loops": 1,
+                                            "Shared Hit Blocks": 1,
+                                            "Shared Read Blocks": 0,
+                                            "Shared Dirtied Blocks": 0,
+                                            "Shared Written Blocks": 0,
+                                            "Local Hit Blocks": 0,
+                                            "Local Read Blocks": 0,
+                                            "Local Dirtied Blocks": 0,
+                                            "Local Written Blocks": 0,
+                                            "Temp Read Blocks": 0,
+                                            "Temp Written Blocks": 0
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "Node Type": "Index Only Scan",
+                                        "Parent Relationship": "Inner",
+                                        "Parallel Aware": false,
+                                        "Async Capable": false,
+                                        "Scan Direction": "Forward",
+                                        "Index Name": "content_alignments_topic_revision_id_role_content_revision__idx",
+                                        "Relation Name": "content_alignments",
+                                        "Alias": "a",
+                                        "Startup Cost": 0.28,
+                                        "Total Cost": 14.94,
+                                        "Plan Rows": 200,
+                                        "Plan Width": 32,
+                                        "Actual Startup Time": 0.007,
+                                        "Actual Total Time": 0.026,
+                                        "Actual Rows": 200,
+                                        "Actual Loops": 5,
+                                        "Index Cond": "((topic_revision_id = c.topic_revision_id) AND (role = 'assesses'::text))",
+                                        "Rows Removed by Index Recheck": 0,
+                                        "Heap Fetches": 0,
+                                        "Shared Hit Blocks": 21,
+                                        "Shared Read Blocks": 0,
+                                        "Shared Dirtied Blocks": 0,
+                                        "Shared Written Blocks": 0,
+                                        "Local Hit Blocks": 0,
+                                        "Local Read Blocks": 0,
+                                        "Local Dirtied Blocks": 0,
+                                        "Local Written Blocks": 0,
+                                        "Temp Read Blocks": 0,
+                                        "Temp Written Blocks": 0
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "Node Type": "Index Only Scan",
+                        "Parent Relationship": "Inner",
+                        "Parallel Aware": false,
+                        "Async Capable": false,
+                        "Scan Direction": "Forward",
+                        "Index Name": "content_revisions_pkey",
+                        "Relation Name": "content_revisions",
+                        "Alias": "r",
+                        "Startup Cost": 0.28,
+                        "Total Cost": 0.32,
+                        "Plan Rows": 1,
+                        "Plan Width": 16,
+                        "Actual Startup Time": 0.001,
+                        "Actual Total Time": 0.001,
+                        "Actual Rows": 1,
+                        "Actual Loops": 1000,
+                        "Index Cond": "(id = b.revision_id)",
+                        "Rows Removed by Index Recheck": 0,
+                        "Heap Fetches": 0,
+                        "Shared Hit Blocks": 2001,
+                        "Shared Read Blocks": 0,
+                        "Shared Dirtied Blocks": 0,
+                        "Shared Written Blocks": 0,
+                        "Local Hit Blocks": 0,
+                        "Local Read Blocks": 0,
+                        "Local Dirtied Blocks": 0,
+                        "Local Written Blocks": 0,
+                        "Temp Read Blocks": 0,
+                        "Temp Written Blocks": 0
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "Planning": {
+            "Shared Hit Blocks": 460,
+            "Shared Read Blocks": 0,
+            "Shared Dirtied Blocks": 0,
+            "Shared Written Blocks": 0,
+            "Local Hit Blocks": 0,
+            "Local Read Blocks": 0,
+            "Local Dirtied Blocks": 0,
+            "Local Written Blocks": 0,
+            "Temp Read Blocks": 0,
+            "Temp Written Blocks": 0
+          },
+          "Planning Time": 1.145,
+          "Triggers": [],
+          "Execution Time": 1.918
+        }
+      ]
+    },
+    {
+      "relations": [
+        {
+          "indexes": [
+            {
+              "name": "adoption_placements_pkey",
+              "bytes": 3227648
+            }
+          ],
+          "relation": "study_benchmark.adoption_placements",
+          "heap_bytes": 3489792,
+          "index_bytes": 3227648,
+          "total_bytes": 6758400,
+          "estimated_rows": 40000,
+          "toast_bytes_including_its_indexes": 8192,
+          "table_bytes_including_toast_fsm_vm": 3530752
+        },
+        {
+          "indexes": [
+            {
+              "name": "adoptions_curriculum_release_id_item_id_idx",
+              "bytes": 671744
+            },
+            {
+              "name": "adoptions_curriculum_release_id_item_id_valid_from_seq_vali_idx",
+              "bytes": 966656
+            },
+            {
+              "name": "adoptions_id_curriculum_release_id_key",
+              "bytes": 630784
+            },
+            {
+              "name": "adoptions_pkey",
+              "bytes": 409600
+            }
+          ],
+          "relation": "study_benchmark.adoptions",
+          "heap_bytes": 1826816,
+          "index_bytes": 2678784,
+          "total_bytes": 4546560,
+          "estimated_rows": 10000,
+          "toast_bytes_including_its_indexes": 8192,
+          "table_bytes_including_toast_fsm_vm": 1867776
+        },
+        {
+          "indexes": [
+            {
+              "name": "catalog_publications_idempotency_key_key",
+              "bytes": 2744320
+            },
+            {
+              "name": "catalog_publications_pkey",
+              "bytes": 696320
+            }
+          ],
+          "relation": "study_benchmark.catalog_publications",
+          "heap_bytes": 3407872,
+          "index_bytes": 3440640,
+          "total_bytes": 6889472,
+          "estimated_rows": 20000,
+          "toast_bytes_including_its_indexes": 8192,
+          "table_bytes_including_toast_fsm_vm": 3448832
+        },
+        {
+          "indexes": [
+            {
+              "name": "content_alignments_content_revision_id_idx",
+              "bytes": 434176
+            },
+            {
+              "name": "content_alignments_pkey",
+              "bytes": 1605632
+            },
+            {
+              "name": "content_alignments_topic_revision_id_role_content_revision__idx",
+              "bytes": 1703936
+            }
+          ],
+          "relation": "study_benchmark.content_alignments",
+          "heap_bytes": 2408448,
+          "index_bytes": 3743744,
+          "total_bytes": 6193152,
+          "estimated_rows": 20000,
+          "toast_bytes_including_its_indexes": 8192,
+          "table_bytes_including_toast_fsm_vm": 2449408
+        },
+        {
+          "indexes": [
+            {
+              "name": "content_items_id_kind_key",
+              "bytes": 622592
+            },
+            {
+              "name": "content_items_kind_source_identity_key",
+              "bytes": 2269184
+            },
+            {
+              "name": "content_items_pkey",
+              "bytes": 417792
+            }
+          ],
+          "relation": "study_benchmark.content_items",
+          "heap_bytes": 1687552,
+          "index_bytes": 3309568,
+          "total_bytes": 5038080,
+          "estimated_rows": 10000,
+          "toast_bytes_including_its_indexes": 8192,
+          "table_bytes_including_toast_fsm_vm": 1728512
+        },
+        {
+          "indexes": [
+            {
+              "name": "content_revisions_item_id_id_key",
+              "bytes": 622592
+            },
+            {
+              "name": "content_revisions_item_id_revision_no_key",
+              "bytes": 581632
+            },
+            {
+              "name": "content_revisions_pkey",
+              "bytes": 434176
+            },
+            {
+              "name": "content_revisions_search_fts_idx",
+              "bytes": 5038080
+            }
+          ],
+          "relation": "study_benchmark.content_revisions",
+          "heap_bytes": 17973248,
+          "index_bytes": 6701056,
+          "total_bytes": 28778496,
+          "estimated_rows": 10000,
+          "toast_bytes_including_its_indexes": 4071424,
+          "table_bytes_including_toast_fsm_vm": 22077440
+        },
+        {
+          "indexes": [
+            {
+              "name": "content_sources_pkey",
+              "bytes": 3096576
+            }
+          ],
+          "relation": "study_benchmark.content_sources",
+          "heap_bytes": 2310144,
+          "index_bytes": 3096576,
+          "total_bytes": 5447680,
+          "estimated_rows": 12300,
+          "toast_bytes_including_its_indexes": 8192,
+          "table_bytes_including_toast_fsm_vm": 2351104
+        },
+        {
+          "indexes": [
+            {
+              "name": "editorial_outbox_catalog_seq_event_kind_entity_id_key",
+              "bytes": 622592
+            },
+            {
+              "name": "editorial_outbox_pkey",
+              "bytes": 245760
+            }
+          ],
+          "relation": "study_benchmark.editorial_outbox",
+          "heap_bytes": 1744896,
+          "index_bytes": 868352,
+          "total_bytes": 2654208,
+          "estimated_rows": 10000,
+          "toast_bytes_including_its_indexes": 8192,
+          "table_bytes_including_toast_fsm_vm": 1785856
+        },
+        {
+          "indexes": [
+            {
+              "name": "library_bindings_item_id_idx",
+              "bytes": 417792
+            },
+            {
+              "name": "library_bindings_item_id_valid_from_seq_valid_to_seq_idx",
+              "bytes": 622592
+            },
+            {
+              "name": "library_bindings_pkey",
+              "bytes": 401408
+            }
+          ],
+          "relation": "study_benchmark.library_bindings",
+          "heap_bytes": 851968,
+          "index_bytes": 1441792,
+          "total_bytes": 2326528,
+          "estimated_rows": 10000,
+          "toast_bytes_including_its_indexes": 0,
+          "table_bytes_including_toast_fsm_vm": 884736
+        },
+        {
+          "indexes": [
+            {
+              "name": "question_families_pkey",
+              "bytes": 368640
+            }
+          ],
+          "relation": "study_benchmark.question_families",
+          "heap_bytes": 1417216,
+          "index_bytes": 368640,
+          "total_bytes": 1826816,
+          "estimated_rows": 9500,
+          "toast_bytes_including_its_indexes": 8192,
+          "table_bytes_including_toast_fsm_vm": 1458176
+        },
+        {
+          "indexes": [
+            {
+              "name": "rows_pkey",
+              "bytes": 245760
+            }
+          ],
+          "relation": "study_benchmark.rows",
+          "heap_bytes": 851968,
+          "index_bytes": 245760,
+          "total_bytes": 1122304,
+          "estimated_rows": -1,
+          "toast_bytes_including_its_indexes": 0,
+          "table_bytes_including_toast_fsm_vm": 876544
+        },
+        {
+          "indexes": [
+            {
+              "name": "seed_templates_pkey",
+              "bytes": 16384
+            }
+          ],
+          "relation": "study_benchmark.seed_templates",
+          "heap_bytes": 163840,
+          "index_bytes": 16384,
+          "total_bytes": 212992,
+          "estimated_rows": -1,
+          "toast_bytes_including_its_indexes": 8192,
+          "table_bytes_including_toast_fsm_vm": 196608
+        },
+        {
+          "indexes": [
+            {
+              "name": "validation_receipts_pkey",
+              "bytes": 417792
+            }
+          ],
+          "relation": "study_benchmark.validation_receipts",
+          "heap_bytes": 2826240,
+          "index_bytes": 417792,
+          "total_bytes": 3284992,
+          "estimated_rows": 10000,
+          "toast_bytes_including_its_indexes": 8192,
+          "table_bytes_including_toast_fsm_vm": 2867200
+        }
+      ],
+      "schema_total_bytes": 75079680,
+      "questions": 10000,
+      "all_benchmark_tables_bytes_per_question": 7507.968,
+      "question_domain_total_bytes": 73744384,
+      "question_domain_bytes_per_question": 7374.4384,
+      "payload_distribution": {
+        "fts_avg_bytes": 335.6,
+        "jsonb_avg_bytes": 775.03,
+        "jsonb_max_bytes": 1155,
+        "jsonb_min_bytes": 432,
+        "search_text_avg_utf8_bytes": 274.59
+      },
+      "join_plan": [
+        {
+          "Plan": {
+            "Node Type": "Aggregate",
+            "Strategy": "Plain",
+            "Partial Mode": "Simple",
+            "Parallel Aware": false,
+            "Async Capable": false,
+            "Startup Cost": 763.97,
+            "Total Cost": 763.98,
+            "Plan Rows": 1,
+            "Plan Width": 8,
+            "Actual Startup Time": 18.447,
+            "Actual Total Time": 18.452,
+            "Actual Rows": 1,
+            "Actual Loops": 1,
+            "Shared Hit Blocks": 20230,
+            "Shared Read Blocks": 0,
+            "Shared Dirtied Blocks": 0,
+            "Shared Written Blocks": 0,
+            "Local Hit Blocks": 0,
+            "Local Read Blocks": 0,
+            "Local Dirtied Blocks": 0,
+            "Local Written Blocks": 0,
+            "Temp Read Blocks": 0,
+            "Temp Written Blocks": 0,
+            "Plans": [
+              {
+                "Node Type": "Sort",
+                "Parent Relationship": "Outer",
+                "Parallel Aware": false,
+                "Async Capable": false,
+                "Startup Cost": 763.22,
+                "Total Cost": 763.59,
+                "Plan Rows": 150,
+                "Plan Width": 16,
+                "Actual Startup Time": 17.34,
+                "Actual Total Time": 17.825,
+                "Actual Rows": 10000,
+                "Actual Loops": 1,
+                "Sort Key": [
+                  "b.item_id"
+                ],
+                "Sort Method": "quicksort",
+                "Sort Space Used": 385,
+                "Sort Space Type": "Memory",
+                "Shared Hit Blocks": 20230,
+                "Shared Read Blocks": 0,
+                "Shared Dirtied Blocks": 0,
+                "Shared Written Blocks": 0,
+                "Local Hit Blocks": 0,
+                "Local Read Blocks": 0,
+                "Local Dirtied Blocks": 0,
+                "Local Written Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0,
+                "Plans": [
+                  {
+                    "Node Type": "Nested Loop",
+                    "Parent Relationship": "Outer",
+                    "Parallel Aware": false,
+                    "Async Capable": false,
+                    "Join Type": "Inner",
+                    "Startup Cost": 416.53,
+                    "Total Cost": 757.8,
+                    "Plan Rows": 150,
+                    "Plan Width": 16,
+                    "Actual Startup Time": 5.421,
+                    "Actual Total Time": 15.895,
+                    "Actual Rows": 10000,
+                    "Actual Loops": 1,
+                    "Inner Unique": true,
+                    "Shared Hit Blocks": 20227,
+                    "Shared Read Blocks": 0,
+                    "Shared Dirtied Blocks": 0,
+                    "Shared Written Blocks": 0,
+                    "Local Hit Blocks": 0,
+                    "Local Read Blocks": 0,
+                    "Local Dirtied Blocks": 0,
+                    "Local Written Blocks": 0,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0,
+                    "Plans": [
+                      {
+                        "Node Type": "Hash Join",
+                        "Parent Relationship": "Outer",
+                        "Parallel Aware": false,
+                        "Async Capable": false,
+                        "Join Type": "Inner",
+                        "Startup Cost": 416.25,
+                        "Total Cost": 709.24,
+                        "Plan Rows": 150,
+                        "Plan Width": 48,
+                        "Actual Startup Time": 5.41,
+                        "Actual Total Time": 8.137,
+                        "Actual Rows": 10000,
+                        "Actual Loops": 1,
+                        "Inner Unique": false,
+                        "Hash Cond": "(b.revision_id = a.content_revision_id)",
+                        "Shared Hit Blocks": 226,
+                        "Shared Read Blocks": 0,
+                        "Shared Dirtied Blocks": 0,
+                        "Shared Written Blocks": 0,
+                        "Local Hit Blocks": 0,
+                        "Local Read Blocks": 0,
+                        "Local Dirtied Blocks": 0,
+                        "Local Written Blocks": 0,
+                        "Temp Read Blocks": 0,
+                        "Temp Written Blocks": 0,
+                        "Plans": [
+                          {
+                            "Node Type": "Seq Scan",
+                            "Parent Relationship": "Outer",
+                            "Parallel Aware": false,
+                            "Async Capable": false,
+                            "Relation Name": "library_bindings",
+                            "Alias": "b",
+                            "Startup Cost": 0.0,
+                            "Total Cost": 254.0,
+                            "Plan Rows": 9999,
+                            "Plan Width": 32,
+                            "Actual Startup Time": 0.005,
+                            "Actual Total Time": 0.891,
+                            "Actual Rows": 10000,
+                            "Actual Loops": 1,
+                            "Filter": "((valid_from_seq <= 20000) AND ((valid_to_seq IS NULL) OR (valid_to_seq > 20000)))",
+                            "Rows Removed by Filter": 0,
+                            "Shared Hit Blocks": 104,
+                            "Shared Read Blocks": 0,
+                            "Shared Dirtied Blocks": 0,
+                            "Shared Written Blocks": 0,
+                            "Local Hit Blocks": 0,
+                            "Local Read Blocks": 0,
+                            "Local Dirtied Blocks": 0,
+                            "Local Written Blocks": 0,
+                            "Temp Read Blocks": 0,
+                            "Temp Written Blocks": 0
+                          },
+                          {
+                            "Node Type": "Hash",
+                            "Parent Relationship": "Inner",
+                            "Parallel Aware": false,
+                            "Async Capable": false,
+                            "Startup Cost": 414.37,
+                            "Total Cost": 414.37,
+                            "Plan Rows": 150,
+                            "Plan Width": 16,
+                            "Actual Startup Time": 5.397,
+                            "Actual Total Time": 5.399,
+                            "Actual Rows": 10000,
+                            "Actual Loops": 1,
+                            "Hash Buckets": 16384,
+                            "Original Hash Buckets": 1024,
+                            "Hash Batches": 1,
+                            "Original Hash Batches": 1,
+                            "Peak Memory Usage": 597,
+                            "Shared Hit Blocks": 122,
+                            "Shared Read Blocks": 0,
+                            "Shared Dirtied Blocks": 0,
+                            "Shared Written Blocks": 0,
+                            "Local Hit Blocks": 0,
+                            "Local Read Blocks": 0,
+                            "Local Dirtied Blocks": 0,
+                            "Local Written Blocks": 0,
+                            "Temp Read Blocks": 0,
+                            "Temp Written Blocks": 0,
+                            "Plans": [
+                              {
+                                "Node Type": "Aggregate",
+                                "Strategy": "Hashed",
+                                "Partial Mode": "Simple",
+                                "Parent Relationship": "Outer",
+                                "Parallel Aware": false,
+                                "Async Capable": false,
+                                "Startup Cost": 412.87,
+                                "Total Cost": 414.37,
+                                "Plan Rows": 150,
+                                "Plan Width": 16,
+                                "Actual Startup Time": 3.831,
+                                "Actual Total Time": 4.522,
+                                "Actual Rows": 10000,
+                                "Actual Loops": 1,
+                                "Group Key": [
+                                  "a.content_revision_id"
+                                ],
+                                "Planned Partitions": 0,
+                                "HashAgg Batches": 1,
+                                "Peak Memory Usage": 929,
+                                "Disk Usage": 0,
+                                "Shared Hit Blocks": 122,
+                                "Shared Read Blocks": 0,
+                                "Shared Dirtied Blocks": 0,
+                                "Shared Written Blocks": 0,
+                                "Local Hit Blocks": 0,
+                                "Local Read Blocks": 0,
+                                "Local Dirtied Blocks": 0,
+                                "Local Written Blocks": 0,
+                                "Temp Read Blocks": 0,
+                                "Temp Written Blocks": 0,
+                                "Plans": [
+                                  {
+                                    "Node Type": "Nested Loop",
+                                    "Parent Relationship": "Outer",
+                                    "Parallel Aware": false,
+                                    "Async Capable": false,
+                                    "Join Type": "Inner",
+                                    "Startup Cost": 4.57,
+                                    "Total Cost": 412.5,
+                                    "Plan Rows": 150,
+                                    "Plan Width": 16,
+                                    "Actual Startup Time": 0.031,
+                                    "Actual Total Time": 1.963,
+                                    "Actual Rows": 10000,
+                                    "Actual Loops": 1,
+                                    "Inner Unique": false,
+                                    "Shared Hit Blocks": 122,
+                                    "Shared Read Blocks": 0,
+                                    "Shared Dirtied Blocks": 0,
+                                    "Shared Written Blocks": 0,
+                                    "Local Hit Blocks": 0,
+                                    "Local Read Blocks": 0,
+                                    "Local Dirtied Blocks": 0,
+                                    "Local Written Blocks": 0,
+                                    "Temp Read Blocks": 0,
+                                    "Temp Written Blocks": 0,
+                                    "Plans": [
+                                      {
+                                        "Node Type": "Bitmap Heap Scan",
+                                        "Parent Relationship": "Outer",
+                                        "Parallel Aware": false,
+                                        "Async Capable": false,
+                                        "Relation Name": "topic_classifications",
+                                        "Alias": "c",
+                                        "Startup Cost": 4.16,
+                                        "Total Cost": 11.26,
+                                        "Plan Rows": 3,
+                                        "Plan Width": 16,
+                                        "Actual Startup Time": 0.006,
+                                        "Actual Total Time": 0.009,
+                                        "Actual Rows": 5,
+                                        "Actual Loops": 1,
+                                        "Recheck Cond": "(valid_to_seq IS NULL)",
+                                        "Rows Removed by Index Recheck": 0,
+                                        "Exact Heap Blocks": 1,
+                                        "Lossy Heap Blocks": 0,
+                                        "Shared Hit Blocks": 2,
+                                        "Shared Read Blocks": 0,
+                                        "Shared Dirtied Blocks": 0,
+                                        "Shared Written Blocks": 0,
+                                        "Local Hit Blocks": 0,
+                                        "Local Read Blocks": 0,
+                                        "Local Dirtied Blocks": 0,
+                                        "Local Written Blocks": 0,
+                                        "Temp Read Blocks": 0,
+                                        "Temp Written Blocks": 0,
+                                        "Plans": [
+                                          {
+                                            "Node Type": "Bitmap Index Scan",
+                                            "Parent Relationship": "Outer",
+                                            "Parallel Aware": false,
+                                            "Async Capable": false,
+                                            "Index Name": "classifications_open_idx",
+                                            "Startup Cost": 0.0,
+                                            "Total Cost": 4.16,
+                                            "Plan Rows": 3,
+                                            "Plan Width": 0,
+                                            "Actual Startup Time": 0.002,
+                                            "Actual Total Time": 0.002,
+                                            "Actual Rows": 6,
+                                            "Actual Loops": 1,
+                                            "Shared Hit Blocks": 1,
+                                            "Shared Read Blocks": 0,
+                                            "Shared Dirtied Blocks": 0,
+                                            "Shared Written Blocks": 0,
+                                            "Local Hit Blocks": 0,
+                                            "Local Read Blocks": 0,
+                                            "Local Dirtied Blocks": 0,
+                                            "Local Written Blocks": 0,
+                                            "Temp Read Blocks": 0,
+                                            "Temp Written Blocks": 0
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "Node Type": "Index Only Scan",
+                                        "Parent Relationship": "Inner",
+                                        "Parallel Aware": false,
+                                        "Async Capable": false,
+                                        "Scan Direction": "Forward",
+                                        "Index Name": "content_alignments_topic_revision_id_role_content_revision__idx",
+                                        "Relation Name": "content_alignments",
+                                        "Alias": "a",
+                                        "Startup Cost": 0.41,
+                                        "Total Cost": 113.75,
+                                        "Plan Rows": 2000,
+                                        "Plan Width": 32,
+                                        "Actual Startup Time": 0.01,
+                                        "Actual Total Time": 0.226,
+                                        "Actual Rows": 2000,
+                                        "Actual Loops": 5,
+                                        "Index Cond": "((topic_revision_id = c.topic_revision_id) AND (role = 'assesses'::text))",
+                                        "Rows Removed by Index Recheck": 0,
+                                        "Heap Fetches": 0,
+                                        "Shared Hit Blocks": 120,
+                                        "Shared Read Blocks": 0,
+                                        "Shared Dirtied Blocks": 0,
+                                        "Shared Written Blocks": 0,
+                                        "Local Hit Blocks": 0,
+                                        "Local Read Blocks": 0,
+                                        "Local Dirtied Blocks": 0,
+                                        "Local Written Blocks": 0,
+                                        "Temp Read Blocks": 0,
+                                        "Temp Written Blocks": 0
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "Node Type": "Index Only Scan",
+                        "Parent Relationship": "Inner",
+                        "Parallel Aware": false,
+                        "Async Capable": false,
+                        "Scan Direction": "Forward",
+                        "Index Name": "content_revisions_pkey",
+                        "Relation Name": "content_revisions",
+                        "Alias": "r",
+                        "Startup Cost": 0.29,
+                        "Total Cost": 0.32,
+                        "Plan Rows": 1,
+                        "Plan Width": 16,
+                        "Actual Startup Time": 0.001,
+                        "Actual Total Time": 0.001,
+                        "Actual Rows": 1,
+                        "Actual Loops": 10000,
+                        "Index Cond": "(id = b.revision_id)",
+                        "Rows Removed by Index Recheck": 0,
+                        "Heap Fetches": 0,
+                        "Shared Hit Blocks": 20001,
+                        "Shared Read Blocks": 0,
+                        "Shared Dirtied Blocks": 0,
+                        "Shared Written Blocks": 0,
+                        "Local Hit Blocks": 0,
+                        "Local Read Blocks": 0,
+                        "Local Dirtied Blocks": 0,
+                        "Local Written Blocks": 0,
+                        "Temp Read Blocks": 0,
+                        "Temp Written Blocks": 0
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "Planning": {
+            "Shared Hit Blocks": 470,
+            "Shared Read Blocks": 0,
+            "Shared Dirtied Blocks": 0,
+            "Shared Written Blocks": 0,
+            "Local Hit Blocks": 0,
+            "Local Read Blocks": 0,
+            "Local Dirtied Blocks": 0,
+            "Local Written Blocks": 0,
+            "Temp Read Blocks": 0,
+            "Temp Written Blocks": 0
+          },
+          "Planning Time": 0.98,
+          "Triggers": [],
+          "Execution Time": 18.615
+        }
+      ],
+      "marginal_domain_bytes_per_added_question": 7267.214222222222
+    },
+    {
+      "relations": [
+        {
+          "indexes": [
+            {
+              "name": "adoption_placements_pkey",
+              "bytes": 6307840
+            }
+          ],
+          "relation": "study_benchmark.adoption_placements",
+          "heap_bytes": 6979584,
+          "index_bytes": 6307840,
+          "total_bytes": 13328384,
+          "estimated_rows": 80000,
+          "toast_bytes_including_its_indexes": 8192,
+          "table_bytes_including_toast_fsm_vm": 7020544
+        },
+        {
+          "indexes": [
+            {
+              "name": "adoptions_curriculum_release_id_item_id_idx",
+              "bytes": 1327104
+            },
+            {
+              "name": "adoptions_curriculum_release_id_item_id_valid_from_seq_vali_idx",
+              "bytes": 1875968
+            },
+            {
+              "name": "adoptions_id_curriculum_release_id_key",
+              "bytes": 1261568
+            },
+            {
+              "name": "adoptions_pkey",
+              "bytes": 811008
+            }
+          ],
+          "relation": "study_benchmark.adoptions",
+          "heap_bytes": 3645440,
+          "index_bytes": 5275648,
+          "total_bytes": 8962048,
+          "estimated_rows": 20000,
+          "toast_bytes_including_its_indexes": 8192,
+          "table_bytes_including_toast_fsm_vm": 3686400
+        },
+        {
+          "indexes": [
+            {
+              "name": "catalog_publications_idempotency_key_key",
+              "bytes": 5505024
+            },
+            {
+              "name": "catalog_publications_pkey",
+              "bytes": 1368064
+            }
+          ],
+          "relation": "study_benchmark.catalog_publications",
+          "heap_bytes": 6832128,
+          "index_bytes": 6873088,
+          "total_bytes": 13746176,
+          "estimated_rows": 40000,
+          "toast_bytes_including_its_indexes": 8192,
+          "table_bytes_including_toast_fsm_vm": 6873088
+        },
+        {
+          "indexes": [
+            {
+              "name": "content_alignments_content_revision_id_idx",
+              "bytes": 843776
+            },
+            {
+              "name": "content_alignments_pkey",
+              "bytes": 3309568
+            },
+            {
+              "name": "content_alignments_topic_revision_id_role_content_revision__idx",
+              "bytes": 3391488
+            }
+          ],
+          "relation": "study_benchmark.content_alignments",
+          "heap_bytes": 4816896,
+          "index_bytes": 7544832,
+          "total_bytes": 12402688,
+          "estimated_rows": 40000,
+          "toast_bytes_including_its_indexes": 8192,
+          "table_bytes_including_toast_fsm_vm": 4857856
+        },
+        {
+          "indexes": [
+            {
+              "name": "content_items_id_kind_key",
+              "bytes": 1261568
+            },
+            {
+              "name": "content_items_kind_source_identity_key",
+              "bytes": 4530176
+            },
+            {
+              "name": "content_items_pkey",
+              "bytes": 827392
+            }
+          ],
+          "relation": "study_benchmark.content_items",
+          "heap_bytes": 3399680,
+          "index_bytes": 6619136,
+          "total_bytes": 10059776,
+          "estimated_rows": 20000,
+          "toast_bytes_including_its_indexes": 8192,
+          "table_bytes_including_toast_fsm_vm": 3440640
+        },
+        {
+          "indexes": [
+            {
+              "name": "content_revisions_item_id_id_key",
+              "bytes": 1261568
+            },
+            {
+              "name": "content_revisions_item_id_revision_no_key",
+              "bytes": 1130496
+            },
+            {
+              "name": "content_revisions_pkey",
+              "bytes": 843776
+            },
+            {
+              "name": "content_revisions_search_fts_idx",
+              "bytes": 5865472
+            }
+          ],
+          "relation": "study_benchmark.content_revisions",
+          "heap_bytes": 35192832,
+          "index_bytes": 9125888,
+          "total_bytes": 52617216,
+          "estimated_rows": 20000,
+          "toast_bytes_including_its_indexes": 8257536,
+          "table_bytes_including_toast_fsm_vm": 43491328
+        },
+        {
+          "indexes": [
+            {
+              "name": "content_sources_pkey",
+              "bytes": 6176768
+            }
+          ],
+          "relation": "study_benchmark.content_sources",
+          "heap_bytes": 4612096,
+          "index_bytes": 6176768,
+          "total_bytes": 10829824,
+          "estimated_rows": 24600,
+          "toast_bytes_including_its_indexes": 8192,
+          "table_bytes_including_toast_fsm_vm": 4653056
+        },
+        {
+          "indexes": [
+            {
+              "name": "editorial_outbox_catalog_seq_event_kind_entity_id_key",
+              "bytes": 1204224
+            },
+            {
+              "name": "editorial_outbox_pkey",
+              "bytes": 466944
+            }
+          ],
+          "relation": "study_benchmark.editorial_outbox",
+          "heap_bytes": 3489792,
+          "index_bytes": 1671168,
+          "total_bytes": 5201920,
+          "estimated_rows": 20000,
+          "toast_bytes_including_its_indexes": 8192,
+          "table_bytes_including_toast_fsm_vm": 3530752
+        },
+        {
+          "indexes": [
+            {
+              "name": "library_bindings_item_id_idx",
+              "bytes": 827392
+            },
+            {
+              "name": "library_bindings_item_id_valid_from_seq_valid_to_seq_idx",
+              "bytes": 1261568
+            },
+            {
+              "name": "library_bindings_pkey",
+              "bytes": 761856
+            }
+          ],
+          "relation": "study_benchmark.library_bindings",
+          "heap_bytes": 1695744,
+          "index_bytes": 2850816,
+          "total_bytes": 4579328,
+          "estimated_rows": 20000,
+          "toast_bytes_including_its_indexes": 0,
+          "table_bytes_including_toast_fsm_vm": 1728512
+        },
+        {
+          "indexes": [
+            {
+              "name": "question_families_pkey",
+              "bytes": 720896
+            }
+          ],
+          "relation": "study_benchmark.question_families",
+          "heap_bytes": 2826240,
+          "index_bytes": 720896,
+          "total_bytes": 3588096,
+          "estimated_rows": 19000,
+          "toast_bytes_including_its_indexes": 8192,
+          "table_bytes_including_toast_fsm_vm": 2867200
+        },
+        {
+          "indexes": [
+            {
+              "name": "rows_pkey",
+              "bytes": 466944
+            }
+          ],
+          "relation": "study_benchmark.rows",
+          "heap_bytes": 1695744,
+          "index_bytes": 466944,
+          "total_bytes": 2187264,
+          "estimated_rows": -1,
+          "toast_bytes_including_its_indexes": 0,
+          "table_bytes_including_toast_fsm_vm": 1720320
+        },
+        {
+          "indexes": [
+            {
+              "name": "seed_templates_pkey",
+              "bytes": 16384
+            }
+          ],
+          "relation": "study_benchmark.seed_templates",
+          "heap_bytes": 163840,
+          "index_bytes": 16384,
+          "total_bytes": 212992,
+          "estimated_rows": -1,
+          "toast_bytes_including_its_indexes": 8192,
+          "table_bytes_including_toast_fsm_vm": 196608
+        },
+        {
+          "indexes": [
+            {
+              "name": "validation_receipts_pkey",
+              "bytes": 811008
+            }
+          ],
+          "relation": "study_benchmark.validation_receipts",
+          "heap_bytes": 5652480,
+          "index_bytes": 811008,
+          "total_bytes": 6504448,
+          "estimated_rows": 20000,
+          "toast_bytes_including_its_indexes": 8192,
+          "table_bytes_including_toast_fsm_vm": 5693440
+        }
+      ],
+      "schema_total_bytes": 144220160,
+      "questions": 20000,
+      "all_benchmark_tables_bytes_per_question": 7211.008,
+      "question_domain_total_bytes": 141819904,
+      "question_domain_bytes_per_question": 7090.9952,
+      "payload_distribution": {
+        "fts_avg_bytes": 335.6,
+        "jsonb_avg_bytes": 774.99,
+        "jsonb_max_bytes": 1155,
+        "jsonb_min_bytes": 432,
+        "search_text_avg_utf8_bytes": 274.59
+      },
+      "join_plan": [
+        {
+          "Plan": {
+            "Node Type": "Aggregate",
+            "Strategy": "Plain",
+            "Partial Mode": "Simple",
+            "Parallel Aware": false,
+            "Async Capable": false,
+            "Startup Cost": 1516.88,
+            "Total Cost": 1516.89,
+            "Plan Rows": 1,
+            "Plan Width": 8,
+            "Actual Startup Time": 38.644,
+            "Actual Total Time": 38.648,
+            "Actual Rows": 1,
+            "Actual Loops": 1,
+            "Shared Hit Blocks": 40266,
+            "Shared Read Blocks": 178,
+            "Shared Dirtied Blocks": 0,
+            "Shared Written Blocks": 0,
+            "Local Hit Blocks": 0,
+            "Local Read Blocks": 0,
+            "Local Dirtied Blocks": 0,
+            "Local Written Blocks": 0,
+            "Temp Read Blocks": 0,
+            "Temp Written Blocks": 0,
+            "Plans": [
+              {
+                "Node Type": "Sort",
+                "Parent Relationship": "Outer",
+                "Parallel Aware": false,
+                "Async Capable": false,
+                "Startup Cost": 1515.38,
+                "Total Cost": 1516.13,
+                "Plan Rows": 300,
+                "Plan Width": 16,
+                "Actual Startup Time": 36.534,
+                "Actual Total Time": 37.458,
+                "Actual Rows": 20000,
+                "Actual Loops": 1,
+                "Sort Key": [
+                  "b.item_id"
+                ],
+                "Sort Method": "quicksort",
+                "Sort Space Used": 769,
+                "Sort Space Type": "Memory",
+                "Shared Hit Blocks": 40266,
+                "Shared Read Blocks": 178,
+                "Shared Dirtied Blocks": 0,
+                "Shared Written Blocks": 0,
+                "Local Hit Blocks": 0,
+                "Local Read Blocks": 0,
+                "Local Dirtied Blocks": 0,
+                "Local Written Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0,
+                "Plans": [
+                  {
+                    "Node Type": "Nested Loop",
+                    "Parent Relationship": "Outer",
+                    "Parallel Aware": false,
+                    "Async Capable": false,
+                    "Join Type": "Inner",
+                    "Startup Cost": 820.65,
+                    "Total Cost": 1503.04,
+                    "Plan Rows": 300,
+                    "Plan Width": 16,
+                    "Actual Startup Time": 10.898,
+                    "Actual Total Time": 33.587,
+                    "Actual Rows": 20000,
+                    "Actual Loops": 1,
+                    "Inner Unique": true,
+                    "Shared Hit Blocks": 40263,
+                    "Shared Read Blocks": 178,
+                    "Shared Dirtied Blocks": 0,
+                    "Shared Written Blocks": 0,
+                    "Local Hit Blocks": 0,
+                    "Local Read Blocks": 0,
+                    "Local Dirtied Blocks": 0,
+                    "Local Written Blocks": 0,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0,
+                    "Plans": [
+                      {
+                        "Node Type": "Hash Join",
+                        "Parent Relationship": "Outer",
+                        "Parallel Aware": false,
+                        "Async Capable": false,
+                        "Join Type": "Inner",
+                        "Startup Cost": 820.36,
+                        "Total Cost": 1405.36,
+                        "Plan Rows": 300,
+                        "Plan Width": 48,
+                        "Actual Startup Time": 10.873,
+                        "Actual Total Time": 16.969,
+                        "Actual Rows": 20000,
+                        "Actual Loops": 1,
+                        "Inner Unique": false,
+                        "Hash Cond": "(b.revision_id = a.content_revision_id)",
+                        "Shared Hit Blocks": 315,
+                        "Shared Read Blocks": 125,
+                        "Shared Dirtied Blocks": 0,
+                        "Shared Written Blocks": 0,
+                        "Local Hit Blocks": 0,
+                        "Local Read Blocks": 0,
+                        "Local Dirtied Blocks": 0,
+                        "Local Written Blocks": 0,
+                        "Temp Read Blocks": 0,
+                        "Temp Written Blocks": 0,
+                        "Plans": [
+                          {
+                            "Node Type": "Seq Scan",
+                            "Parent Relationship": "Outer",
+                            "Parallel Aware": false,
+                            "Async Capable": false,
+                            "Relation Name": "library_bindings",
+                            "Alias": "b",
+                            "Startup Cost": 0.0,
+                            "Total Cost": 507.0,
+                            "Plan Rows": 19998,
+                            "Plan Width": 32,
+                            "Actual Startup Time": 0.006,
+                            "Actual Total Time": 1.9,
+                            "Actual Rows": 20000,
+                            "Actual Loops": 1,
+                            "Filter": "((valid_from_seq <= 40000) AND ((valid_to_seq IS NULL) OR (valid_to_seq > 40000)))",
+                            "Rows Removed by Filter": 0,
+                            "Shared Hit Blocks": 207,
+                            "Shared Read Blocks": 0,
+                            "Shared Dirtied Blocks": 0,
+                            "Shared Written Blocks": 0,
+                            "Local Hit Blocks": 0,
+                            "Local Read Blocks": 0,
+                            "Local Dirtied Blocks": 0,
+                            "Local Written Blocks": 0,
+                            "Temp Read Blocks": 0,
+                            "Temp Written Blocks": 0
+                          },
+                          {
+                            "Node Type": "Hash",
+                            "Parent Relationship": "Inner",
+                            "Parallel Aware": false,
+                            "Async Capable": false,
+                            "Startup Cost": 816.61,
+                            "Total Cost": 816.61,
+                            "Plan Rows": 300,
+                            "Plan Width": 16,
+                            "Actual Startup Time": 10.859,
+                            "Actual Total Time": 10.861,
+                            "Actual Rows": 20000,
+                            "Actual Loops": 1,
+                            "Hash Buckets": 32768,
+                            "Original Hash Buckets": 1024,
+                            "Hash Batches": 1,
+                            "Original Hash Batches": 1,
+                            "Peak Memory Usage": 1194,
+                            "Shared Hit Blocks": 108,
+                            "Shared Read Blocks": 125,
+                            "Shared Dirtied Blocks": 0,
+                            "Shared Written Blocks": 0,
+                            "Local Hit Blocks": 0,
+                            "Local Read Blocks": 0,
+                            "Local Dirtied Blocks": 0,
+                            "Local Written Blocks": 0,
+                            "Temp Read Blocks": 0,
+                            "Temp Written Blocks": 0,
+                            "Plans": [
+                              {
+                                "Node Type": "Aggregate",
+                                "Strategy": "Hashed",
+                                "Partial Mode": "Simple",
+                                "Parent Relationship": "Outer",
+                                "Parallel Aware": false,
+                                "Async Capable": false,
+                                "Startup Cost": 813.61,
+                                "Total Cost": 816.61,
+                                "Plan Rows": 300,
+                                "Plan Width": 16,
+                                "Actual Startup Time": 7.236,
+                                "Actual Total Time": 8.895,
+                                "Actual Rows": 20000,
+                                "Actual Loops": 1,
+                                "Group Key": [
+                                  "a.content_revision_id"
+                                ],
+                                "Planned Partitions": 0,
+                                "HashAgg Batches": 1,
+                                "Peak Memory Usage": 1809,
+                                "Disk Usage": 0,
+                                "Shared Hit Blocks": 108,
+                                "Shared Read Blocks": 125,
+                                "Shared Dirtied Blocks": 0,
+                                "Shared Written Blocks": 0,
+                                "Local Hit Blocks": 0,
+                                "Local Read Blocks": 0,
+                                "Local Dirtied Blocks": 0,
+                                "Local Written Blocks": 0,
+                                "Temp Read Blocks": 0,
+                                "Temp Written Blocks": 0,
+                                "Plans": [
+                                  {
+                                    "Node Type": "Nested Loop",
+                                    "Parent Relationship": "Outer",
+                                    "Parallel Aware": false,
+                                    "Async Capable": false,
+                                    "Join Type": "Inner",
+                                    "Startup Cost": 4.57,
+                                    "Total Cost": 812.86,
+                                    "Plan Rows": 300,
+                                    "Plan Width": 16,
+                                    "Actual Startup Time": 0.05,
+                                    "Actual Total Time": 3.936,
+                                    "Actual Rows": 20000,
+                                    "Actual Loops": 1,
+                                    "Inner Unique": false,
+                                    "Shared Hit Blocks": 108,
+                                    "Shared Read Blocks": 125,
+                                    "Shared Dirtied Blocks": 0,
+                                    "Shared Written Blocks": 0,
+                                    "Local Hit Blocks": 0,
+                                    "Local Read Blocks": 0,
+                                    "Local Dirtied Blocks": 0,
+                                    "Local Written Blocks": 0,
+                                    "Temp Read Blocks": 0,
+                                    "Temp Written Blocks": 0,
+                                    "Plans": [
+                                      {
+                                        "Node Type": "Bitmap Heap Scan",
+                                        "Parent Relationship": "Outer",
+                                        "Parallel Aware": false,
+                                        "Async Capable": false,
+                                        "Relation Name": "topic_classifications",
+                                        "Alias": "c",
+                                        "Startup Cost": 4.16,
+                                        "Total Cost": 11.26,
+                                        "Plan Rows": 3,
+                                        "Plan Width": 16,
+                                        "Actual Startup Time": 0.02,
+                                        "Actual Total Time": 0.022,
+                                        "Actual Rows": 5,
+                                        "Actual Loops": 1,
+                                        "Recheck Cond": "(valid_to_seq IS NULL)",
+                                        "Rows Removed by Index Recheck": 0,
+                                        "Exact Heap Blocks": 1,
+                                        "Lossy Heap Blocks": 0,
+                                        "Shared Hit Blocks": 0,
+                                        "Shared Read Blocks": 2,
+                                        "Shared Dirtied Blocks": 0,
+                                        "Shared Written Blocks": 0,
+                                        "Local Hit Blocks": 0,
+                                        "Local Read Blocks": 0,
+                                        "Local Dirtied Blocks": 0,
+                                        "Local Written Blocks": 0,
+                                        "Temp Read Blocks": 0,
+                                        "Temp Written Blocks": 0,
+                                        "Plans": [
+                                          {
+                                            "Node Type": "Bitmap Index Scan",
+                                            "Parent Relationship": "Outer",
+                                            "Parallel Aware": false,
+                                            "Async Capable": false,
+                                            "Index Name": "classifications_open_idx",
+                                            "Startup Cost": 0.0,
+                                            "Total Cost": 4.16,
+                                            "Plan Rows": 3,
+                                            "Plan Width": 0,
+                                            "Actual Startup Time": 0.008,
+                                            "Actual Total Time": 0.008,
+                                            "Actual Rows": 6,
+                                            "Actual Loops": 1,
+                                            "Shared Hit Blocks": 0,
+                                            "Shared Read Blocks": 1,
+                                            "Shared Dirtied Blocks": 0,
+                                            "Shared Written Blocks": 0,
+                                            "Local Hit Blocks": 0,
+                                            "Local Read Blocks": 0,
+                                            "Local Dirtied Blocks": 0,
+                                            "Local Written Blocks": 0,
+                                            "Temp Read Blocks": 0,
+                                            "Temp Written Blocks": 0
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "Node Type": "Index Only Scan",
+                                        "Parent Relationship": "Inner",
+                                        "Parallel Aware": false,
+                                        "Async Capable": false,
+                                        "Scan Direction": "Forward",
+                                        "Index Name": "content_alignments_topic_revision_id_role_content_revision__idx",
+                                        "Relation Name": "content_alignments",
+                                        "Alias": "a",
+                                        "Startup Cost": 0.41,
+                                        "Total Cost": 227.16,
+                                        "Plan Rows": 4004,
+                                        "Plan Width": 32,
+                                        "Actual Startup Time": 0.015,
+                                        "Actual Total Time": 0.476,
+                                        "Actual Rows": 4000,
+                                        "Actual Loops": 5,
+                                        "Index Cond": "((topic_revision_id = c.topic_revision_id) AND (role = 'assesses'::text))",
+                                        "Rows Removed by Index Recheck": 0,
+                                        "Heap Fetches": 0,
+                                        "Shared Hit Blocks": 108,
+                                        "Shared Read Blocks": 123,
+                                        "Shared Dirtied Blocks": 0,
+                                        "Shared Written Blocks": 0,
+                                        "Local Hit Blocks": 0,
+                                        "Local Read Blocks": 0,
+                                        "Local Dirtied Blocks": 0,
+                                        "Local Written Blocks": 0,
+                                        "Temp Read Blocks": 0,
+                                        "Temp Written Blocks": 0
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "Node Type": "Index Only Scan",
+                        "Parent Relationship": "Inner",
+                        "Parallel Aware": false,
+                        "Async Capable": false,
+                        "Scan Direction": "Forward",
+                        "Index Name": "content_revisions_pkey",
+                        "Relation Name": "content_revisions",
+                        "Alias": "r",
+                        "Startup Cost": 0.29,
+                        "Total Cost": 0.33,
+                        "Plan Rows": 1,
+                        "Plan Width": 16,
+                        "Actual Startup Time": 0.001,
+                        "Actual Total Time": 0.001,
+                        "Actual Rows": 1,
+                        "Actual Loops": 20000,
+                        "Index Cond": "(id = b.revision_id)",
+                        "Rows Removed by Index Recheck": 0,
+                        "Heap Fetches": 0,
+                        "Shared Hit Blocks": 39948,
+                        "Shared Read Blocks": 53,
+                        "Shared Dirtied Blocks": 0,
+                        "Shared Written Blocks": 0,
+                        "Local Hit Blocks": 0,
+                        "Local Read Blocks": 0,
+                        "Local Dirtied Blocks": 0,
+                        "Local Written Blocks": 0,
+                        "Temp Read Blocks": 0,
+                        "Temp Written Blocks": 0
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "Planning": {
+            "Shared Hit Blocks": 434,
+            "Shared Read Blocks": 11,
+            "Shared Dirtied Blocks": 0,
+            "Shared Written Blocks": 0,
+            "Local Hit Blocks": 0,
+            "Local Read Blocks": 0,
+            "Local Dirtied Blocks": 0,
+            "Local Written Blocks": 0,
+            "Temp Read Blocks": 0,
+            "Temp Written Blocks": 0
+          },
+          "Planning Time": 0.916,
+          "Triggers": [],
+          "Execution Time": 38.92
+        }
+      ],
+      "marginal_domain_bytes_per_added_question": 6807.552
+    },
+    {
+      "relations": [
+        {
+          "indexes": [
+            {
+              "name": "adoption_placements_pkey",
+              "bytes": 9674752
+            }
+          ],
+          "relation": "study_benchmark.adoption_placements",
+          "heap_bytes": 10461184,
+          "index_bytes": 9674752,
+          "total_bytes": 20176896,
+          "estimated_rows": 120000,
+          "toast_bytes_including_its_indexes": 8192,
+          "table_bytes_including_toast_fsm_vm": 10502144
+        },
+        {
+          "indexes": [
+            {
+              "name": "adoptions_curriculum_release_id_item_id_idx",
+              "bytes": 2023424
+            },
+            {
+              "name": "adoptions_curriculum_release_id_item_id_valid_from_seq_vali_idx",
+              "bytes": 2490368
+            },
+            {
+              "name": "adoptions_id_curriculum_release_id_key",
+              "bytes": 1957888
+            },
+            {
+              "name": "adoptions_pkey",
+              "bytes": 1220608
+            }
+          ],
+          "relation": "study_benchmark.adoptions",
+          "heap_bytes": 5464064,
+          "index_bytes": 7692288,
+          "total_bytes": 13197312,
+          "estimated_rows": 30000,
+          "toast_bytes_including_its_indexes": 8192,
+          "table_bytes_including_toast_fsm_vm": 5505024
+        },
+        {
+          "indexes": [
+            {
+              "name": "catalog_publications_idempotency_key_key",
+              "bytes": 8241152
+            },
+            {
+              "name": "catalog_publications_pkey",
+              "bytes": 2039808
+            }
+          ],
+          "relation": "study_benchmark.catalog_publications",
+          "heap_bytes": 10248192,
+          "index_bytes": 10280960,
+          "total_bytes": 20570112,
+          "estimated_rows": 60000,
+          "toast_bytes_including_its_indexes": 8192,
+          "table_bytes_including_toast_fsm_vm": 10289152
+        },
+        {
+          "indexes": [
+            {
+              "name": "content_alignments_content_revision_id_idx",
+              "bytes": 1220608
+            },
+            {
+              "name": "content_alignments_pkey",
+              "bytes": 4956160
+            },
+            {
+              "name": "content_alignments_topic_revision_id_role_content_revision__idx",
+              "bytes": 5005312
+            }
+          ],
+          "relation": "study_benchmark.content_alignments",
+          "heap_bytes": 7225344,
+          "index_bytes": 11182080,
+          "total_bytes": 18448384,
+          "estimated_rows": 60000,
+          "toast_bytes_including_its_indexes": 8192,
+          "table_bytes_including_toast_fsm_vm": 7266304
+        },
+        {
+          "indexes": [
+            {
+              "name": "content_items_id_kind_key",
+              "bytes": 2080768
+            },
+            {
+              "name": "content_items_kind_source_identity_key",
+              "bytes": 6815744
+            },
+            {
+              "name": "content_items_pkey",
+              "bytes": 1179648
+            }
+          ],
+          "relation": "study_benchmark.content_items",
+          "heap_bytes": 5103616,
+          "index_bytes": 10076160,
+          "total_bytes": 15220736,
+          "estimated_rows": 30000,
+          "toast_bytes_including_its_indexes": 8192,
+          "table_bytes_including_toast_fsm_vm": 5144576
+        },
+        {
+          "indexes": [
+            {
+              "name": "content_revisions_item_id_id_key",
+              "bytes": 2080768
+            },
+            {
+              "name": "content_revisions_item_id_revision_no_key",
+              "bytes": 1540096
+            },
+            {
+              "name": "content_revisions_pkey",
+              "bytes": 1220608
+            },
+            {
+              "name": "content_revisions_search_fts_idx",
+              "bytes": 6873088
+            }
+          ],
+          "relation": "study_benchmark.content_revisions",
+          "heap_bytes": 52600832,
+          "index_bytes": 11739136,
+          "total_bytes": 76824576,
+          "estimated_rows": 30000,
+          "toast_bytes_including_its_indexes": 12443648,
+          "table_bytes_including_toast_fsm_vm": 65085440
+        },
+        {
+          "indexes": [
+            {
+              "name": "content_sources_pkey",
+              "bytes": 9166848
+            }
+          ],
+          "relation": "study_benchmark.content_sources",
+          "heap_bytes": 6914048,
+          "index_bytes": 9166848,
+          "total_bytes": 16121856,
+          "estimated_rows": 36900,
+          "toast_bytes_including_its_indexes": 8192,
+          "table_bytes_including_toast_fsm_vm": 6955008
+        },
+        {
+          "indexes": [
+            {
+              "name": "editorial_outbox_catalog_seq_event_kind_entity_id_key",
+              "bytes": 1794048
+            },
+            {
+              "name": "editorial_outbox_pkey",
+              "bytes": 688128
+            }
+          ],
+          "relation": "study_benchmark.editorial_outbox",
+          "heap_bytes": 5234688,
+          "index_bytes": 2482176,
+          "total_bytes": 7757824,
+          "estimated_rows": 30000,
+          "toast_bytes_including_its_indexes": 8192,
+          "table_bytes_including_toast_fsm_vm": 5275648
+        },
+        {
+          "indexes": [
+            {
+              "name": "library_bindings_item_id_idx",
+              "bytes": 1179648
+            },
+            {
+              "name": "library_bindings_item_id_valid_from_seq_valid_to_seq_idx",
+              "bytes": 2080768
+            },
+            {
+              "name": "library_bindings_pkey",
+              "bytes": 1212416
+            }
+          ],
+          "relation": "study_benchmark.library_bindings",
+          "heap_bytes": 2539520,
+          "index_bytes": 4472832,
+          "total_bytes": 7045120,
+          "estimated_rows": 30000,
+          "toast_bytes_including_its_indexes": 0,
+          "table_bytes_including_toast_fsm_vm": 2572288
+        },
+        {
+          "indexes": [
+            {
+              "name": "question_families_pkey",
+              "bytes": 1187840
+            }
+          ],
+          "relation": "study_benchmark.question_families",
+          "heap_bytes": 4235264,
+          "index_bytes": 1187840,
+          "total_bytes": 5464064,
+          "estimated_rows": 28500,
+          "toast_bytes_including_its_indexes": 8192,
+          "table_bytes_including_toast_fsm_vm": 4276224
+        },
+        {
+          "indexes": [
+            {
+              "name": "rows_pkey",
+              "bytes": 688128
+            }
+          ],
+          "relation": "study_benchmark.rows",
+          "heap_bytes": 2539520,
+          "index_bytes": 688128,
+          "total_bytes": 3252224,
+          "estimated_rows": -1,
+          "toast_bytes_including_its_indexes": 0,
+          "table_bytes_including_toast_fsm_vm": 2564096
+        },
+        {
+          "indexes": [
+            {
+              "name": "seed_templates_pkey",
+              "bytes": 16384
+            }
+          ],
+          "relation": "study_benchmark.seed_templates",
+          "heap_bytes": 163840,
+          "index_bytes": 16384,
+          "total_bytes": 212992,
+          "estimated_rows": -1,
+          "toast_bytes_including_its_indexes": 8192,
+          "table_bytes_including_toast_fsm_vm": 196608
+        },
+        {
+          "indexes": [
+            {
+              "name": "validation_receipts_pkey",
+              "bytes": 1171456
+            }
+          ],
+          "relation": "study_benchmark.validation_receipts",
+          "heap_bytes": 8478720,
+          "index_bytes": 1171456,
+          "total_bytes": 9691136,
+          "estimated_rows": 30000,
+          "toast_bytes_including_its_indexes": 8192,
+          "table_bytes_including_toast_fsm_vm": 8519680
+        }
+      ],
+      "schema_total_bytes": 213983232,
+      "questions": 30000,
+      "all_benchmark_tables_bytes_per_question": 7132.7744,
+      "question_domain_total_bytes": 210518016,
+      "question_domain_bytes_per_question": 7017.2672,
+      "payload_distribution": {
+        "fts_avg_bytes": 335.6,
+        "jsonb_avg_bytes": 774.9766666666667,
+        "jsonb_max_bytes": 1155,
+        "jsonb_min_bytes": 432,
+        "search_text_avg_utf8_bytes": 274.59
+      },
+      "join_plan": [
+        {
+          "Plan": {
+            "Node Type": "Aggregate",
+            "Strategy": "Plain",
+            "Partial Mode": "Simple",
+            "Parallel Aware": false,
+            "Async Capable": false,
+            "Startup Cost": 2247.43,
+            "Total Cost": 2247.44,
+            "Plan Rows": 1,
+            "Plan Width": 8,
+            "Actual Startup Time": 60.28,
+            "Actual Total Time": 60.284,
+            "Actual Rows": 1,
+            "Actual Loops": 1,
+            "Shared Hit Blocks": 60505,
+            "Shared Read Blocks": 152,
+            "Shared Dirtied Blocks": 0,
+            "Shared Written Blocks": 140,
+            "Local Hit Blocks": 0,
+            "Local Read Blocks": 0,
+            "Local Dirtied Blocks": 0,
+            "Local Written Blocks": 0,
+            "Temp Read Blocks": 0,
+            "Temp Written Blocks": 0,
+            "Plans": [
+              {
+                "Node Type": "Sort",
+                "Parent Relationship": "Outer",
+                "Parallel Aware": false,
+                "Async Capable": false,
+                "Startup Cost": 2245.18,
+                "Total Cost": 2246.31,
+                "Plan Rows": 449,
+                "Plan Width": 16,
+                "Actual Startup Time": 57.196,
+                "Actual Total Time": 58.597,
+                "Actual Rows": 30000,
+                "Actual Loops": 1,
+                "Sort Key": [
+                  "b.item_id"
+                ],
+                "Sort Method": "quicksort",
+                "Sort Space Used": 769,
+                "Sort Space Type": "Memory",
+                "Shared Hit Blocks": 60505,
+                "Shared Read Blocks": 152,
+                "Shared Dirtied Blocks": 0,
+                "Shared Written Blocks": 140,
+                "Local Hit Blocks": 0,
+                "Local Read Blocks": 0,
+                "Local Dirtied Blocks": 0,
+                "Local Written Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0,
+                "Plans": [
+                  {
+                    "Node Type": "Nested Loop",
+                    "Parent Relationship": "Outer",
+                    "Parallel Aware": false,
+                    "Async Capable": false,
+                    "Join Type": "Inner",
+                    "Startup Cost": 1202.85,
+                    "Total Cost": 2225.4,
+                    "Plan Rows": 449,
+                    "Plan Width": 16,
+                    "Actual Startup Time": 18.37,
+                    "Actual Total Time": 52.96,
+                    "Actual Rows": 30000,
+                    "Actual Loops": 1,
+                    "Inner Unique": true,
+                    "Shared Hit Blocks": 60502,
+                    "Shared Read Blocks": 152,
+                    "Shared Dirtied Blocks": 0,
+                    "Shared Written Blocks": 140,
+                    "Local Hit Blocks": 0,
+                    "Local Read Blocks": 0,
+                    "Local Dirtied Blocks": 0,
+                    "Local Written Blocks": 0,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0,
+                    "Plans": [
+                      {
+                        "Node Type": "Hash Join",
+                        "Parent Relationship": "Outer",
+                        "Parallel Aware": false,
+                        "Async Capable": false,
+                        "Join Type": "Inner",
+                        "Startup Cost": 1202.56,
+                        "Total Cost": 2079.54,
+                        "Plan Rows": 449,
+                        "Plan Width": 48,
+                        "Actual Startup Time": 18.329,
+                        "Actual Total Time": 28.038,
+                        "Actual Rows": 30000,
+                        "Actual Loops": 1,
+                        "Inner Unique": false,
+                        "Hash Cond": "(b.revision_id = a.content_revision_id)",
+                        "Shared Hit Blocks": 532,
+                        "Shared Read Blocks": 121,
+                        "Shared Dirtied Blocks": 0,
+                        "Shared Written Blocks": 118,
+                        "Local Hit Blocks": 0,
+                        "Local Read Blocks": 0,
+                        "Local Dirtied Blocks": 0,
+                        "Local Written Blocks": 0,
+                        "Temp Read Blocks": 0,
+                        "Temp Written Blocks": 0,
+                        "Plans": [
+                          {
+                            "Node Type": "Seq Scan",
+                            "Parent Relationship": "Outer",
+                            "Parallel Aware": false,
+                            "Async Capable": false,
+                            "Relation Name": "library_bindings",
+                            "Alias": "b",
+                            "Startup Cost": 0.0,
+                            "Total Cost": 760.0,
+                            "Plan Rows": 29997,
+                            "Plan Width": 32,
+                            "Actual Startup Time": 0.009,
+                            "Actual Total Time": 2.617,
+                            "Actual Rows": 30000,
+                            "Actual Loops": 1,
+                            "Filter": "((valid_from_seq <= 60000) AND ((valid_to_seq IS NULL) OR (valid_to_seq > 60000)))",
+                            "Rows Removed by Filter": 0,
+                            "Shared Hit Blocks": 310,
+                            "Shared Read Blocks": 0,
+                            "Shared Dirtied Blocks": 0,
+                            "Shared Written Blocks": 0,
+                            "Local Hit Blocks": 0,
+                            "Local Read Blocks": 0,
+                            "Local Dirtied Blocks": 0,
+                            "Local Written Blocks": 0,
+                            "Temp Read Blocks": 0,
+                            "Temp Written Blocks": 0
+                          },
+                          {
+                            "Node Type": "Hash",
+                            "Parent Relationship": "Inner",
+                            "Parallel Aware": false,
+                            "Async Capable": false,
+                            "Startup Cost": 1196.95,
+                            "Total Cost": 1196.95,
+                            "Plan Rows": 449,
+                            "Plan Width": 16,
+                            "Actual Startup Time": 18.311,
+                            "Actual Total Time": 18.313,
+                            "Actual Rows": 30000,
+                            "Actual Loops": 1,
+                            "Hash Buckets": 32768,
+                            "Original Hash Buckets": 1024,
+                            "Hash Batches": 1,
+                            "Original Hash Batches": 1,
+                            "Peak Memory Usage": 1663,
+                            "Shared Hit Blocks": 222,
+                            "Shared Read Blocks": 121,
+                            "Shared Dirtied Blocks": 0,
+                            "Shared Written Blocks": 118,
+                            "Local Hit Blocks": 0,
+                            "Local Read Blocks": 0,
+                            "Local Dirtied Blocks": 0,
+                            "Local Written Blocks": 0,
+                            "Temp Read Blocks": 0,
+                            "Temp Written Blocks": 0,
+                            "Plans": [
+                              {
+                                "Node Type": "Aggregate",
+                                "Strategy": "Hashed",
+                                "Partial Mode": "Simple",
+                                "Parent Relationship": "Outer",
+                                "Parallel Aware": false,
+                                "Async Capable": false,
+                                "Startup Cost": 1192.46,
+                                "Total Cost": 1196.95,
+                                "Plan Rows": 449,
+                                "Plan Width": 16,
+                                "Actual Startup Time": 12.281,
+                                "Actual Total Time": 15.233,
+                                "Actual Rows": 30000,
+                                "Actual Loops": 1,
+                                "Group Key": [
+                                  "a.content_revision_id"
+                                ],
+                                "Planned Partitions": 0,
+                                "HashAgg Batches": 1,
+                                "Peak Memory Usage": 2833,
+                                "Disk Usage": 0,
+                                "Shared Hit Blocks": 222,
+                                "Shared Read Blocks": 121,
+                                "Shared Dirtied Blocks": 0,
+                                "Shared Written Blocks": 118,
+                                "Local Hit Blocks": 0,
+                                "Local Read Blocks": 0,
+                                "Local Dirtied Blocks": 0,
+                                "Local Written Blocks": 0,
+                                "Temp Read Blocks": 0,
+                                "Temp Written Blocks": 0,
+                                "Plans": [
+                                  {
+                                    "Node Type": "Nested Loop",
+                                    "Parent Relationship": "Outer",
+                                    "Parallel Aware": false,
+                                    "Async Capable": false,
+                                    "Join Type": "Inner",
+                                    "Startup Cost": 4.57,
+                                    "Total Cost": 1191.33,
+                                    "Plan Rows": 449,
+                                    "Plan Width": 16,
+                                    "Actual Startup Time": 0.059,
+                                    "Actual Total Time": 6.213,
+                                    "Actual Rows": 30000,
+                                    "Actual Loops": 1,
+                                    "Inner Unique": false,
+                                    "Shared Hit Blocks": 222,
+                                    "Shared Read Blocks": 121,
+                                    "Shared Dirtied Blocks": 0,
+                                    "Shared Written Blocks": 118,
+                                    "Local Hit Blocks": 0,
+                                    "Local Read Blocks": 0,
+                                    "Local Dirtied Blocks": 0,
+                                    "Local Written Blocks": 0,
+                                    "Temp Read Blocks": 0,
+                                    "Temp Written Blocks": 0,
+                                    "Plans": [
+                                      {
+                                        "Node Type": "Bitmap Heap Scan",
+                                        "Parent Relationship": "Outer",
+                                        "Parallel Aware": false,
+                                        "Async Capable": false,
+                                        "Relation Name": "topic_classifications",
+                                        "Alias": "c",
+                                        "Startup Cost": 4.16,
+                                        "Total Cost": 11.26,
+                                        "Plan Rows": 3,
+                                        "Plan Width": 16,
+                                        "Actual Startup Time": 0.021,
+                                        "Actual Total Time": 0.028,
+                                        "Actual Rows": 5,
+                                        "Actual Loops": 1,
+                                        "Recheck Cond": "(valid_to_seq IS NULL)",
+                                        "Rows Removed by Index Recheck": 0,
+                                        "Exact Heap Blocks": 1,
+                                        "Lossy Heap Blocks": 0,
+                                        "Shared Hit Blocks": 0,
+                                        "Shared Read Blocks": 2,
+                                        "Shared Dirtied Blocks": 0,
+                                        "Shared Written Blocks": 2,
+                                        "Local Hit Blocks": 0,
+                                        "Local Read Blocks": 0,
+                                        "Local Dirtied Blocks": 0,
+                                        "Local Written Blocks": 0,
+                                        "Temp Read Blocks": 0,
+                                        "Temp Written Blocks": 0,
+                                        "Plans": [
+                                          {
+                                            "Node Type": "Bitmap Index Scan",
+                                            "Parent Relationship": "Outer",
+                                            "Parallel Aware": false,
+                                            "Async Capable": false,
+                                            "Index Name": "classifications_open_idx",
+                                            "Startup Cost": 0.0,
+                                            "Total Cost": 4.16,
+                                            "Plan Rows": 3,
+                                            "Plan Width": 0,
+                                            "Actual Startup Time": 0.011,
+                                            "Actual Total Time": 0.011,
+                                            "Actual Rows": 6,
+                                            "Actual Loops": 1,
+                                            "Shared Hit Blocks": 0,
+                                            "Shared Read Blocks": 1,
+                                            "Shared Dirtied Blocks": 0,
+                                            "Shared Written Blocks": 1,
+                                            "Local Hit Blocks": 0,
+                                            "Local Read Blocks": 0,
+                                            "Local Dirtied Blocks": 0,
+                                            "Local Written Blocks": 0,
+                                            "Temp Read Blocks": 0,
+                                            "Temp Written Blocks": 0
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "Node Type": "Index Only Scan",
+                                        "Parent Relationship": "Inner",
+                                        "Parallel Aware": false,
+                                        "Async Capable": false,
+                                        "Scan Direction": "Forward",
+                                        "Index Name": "content_alignments_topic_revision_id_role_content_revision__idx",
+                                        "Relation Name": "content_alignments",
+                                        "Alias": "a",
+                                        "Startup Cost": 0.41,
+                                        "Total Cost": 333.49,
+                                        "Plan Rows": 5987,
+                                        "Plan Width": 32,
+                                        "Actual Startup Time": 0.016,
+                                        "Actual Total Time": 0.777,
+                                        "Actual Rows": 6000,
+                                        "Actual Loops": 5,
+                                        "Index Cond": "((topic_revision_id = c.topic_revision_id) AND (role = 'assesses'::text))",
+                                        "Rows Removed by Index Recheck": 0,
+                                        "Heap Fetches": 0,
+                                        "Shared Hit Blocks": 222,
+                                        "Shared Read Blocks": 119,
+                                        "Shared Dirtied Blocks": 0,
+                                        "Shared Written Blocks": 116,
+                                        "Local Hit Blocks": 0,
+                                        "Local Read Blocks": 0,
+                                        "Local Dirtied Blocks": 0,
+                                        "Local Written Blocks": 0,
+                                        "Temp Read Blocks": 0,
+                                        "Temp Written Blocks": 0
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "Node Type": "Index Only Scan",
+                        "Parent Relationship": "Inner",
+                        "Parallel Aware": false,
+                        "Async Capable": false,
+                        "Scan Direction": "Forward",
+                        "Index Name": "content_revisions_pkey",
+                        "Relation Name": "content_revisions",
+                        "Alias": "r",
+                        "Startup Cost": 0.29,
+                        "Total Cost": 0.32,
+                        "Plan Rows": 1,
+                        "Plan Width": 16,
+                        "Actual Startup Time": 0.001,
+                        "Actual Total Time": 0.001,
+                        "Actual Rows": 1,
+                        "Actual Loops": 30000,
+                        "Index Cond": "(id = b.revision_id)",
+                        "Rows Removed by Index Recheck": 0,
+                        "Heap Fetches": 0,
+                        "Shared Hit Blocks": 59970,
+                        "Shared Read Blocks": 31,
+                        "Shared Dirtied Blocks": 0,
+                        "Shared Written Blocks": 22,
+                        "Local Hit Blocks": 0,
+                        "Local Read Blocks": 0,
+                        "Local Dirtied Blocks": 0,
+                        "Local Written Blocks": 0,
+                        "Temp Read Blocks": 0,
+                        "Temp Written Blocks": 0
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "Planning": {
+            "Shared Hit Blocks": 429,
+            "Shared Read Blocks": 10,
+            "Shared Dirtied Blocks": 0,
+            "Shared Written Blocks": 10,
+            "Local Hit Blocks": 0,
+            "Local Read Blocks": 0,
+            "Local Dirtied Blocks": 0,
+            "Local Written Blocks": 0,
+            "Temp Read Blocks": 0,
+            "Temp Written Blocks": 0
+          },
+          "Planning Time": 1.002,
+          "Triggers": [],
+          "Execution Time": 60.573
+        }
+      ],
+      "marginal_domain_bytes_per_added_question": 6869.8112
+    }
+  ],
+  "vector_storage": [
+    {
+      "dimensions": 512,
+      "rows": 5000,
+      "dtype": "float32",
+      "before_hnsw": {
+        "indexes": [
+          {
+            "name": "vector_512_pkey",
+            "bytes": 131072
+          }
+        ],
+        "relation": "study_benchmark.vector_512",
+        "heap_bytes": 303104,
+        "index_bytes": 131072,
+        "total_bytes": 14401536,
+        "estimated_rows": 5000,
+        "toast_bytes_including_its_indexes": 13934592,
+        "table_bytes_including_toast_fsm_vm": 14270464
+      },
+      "after_hnsw": {
+        "indexes": [
+          {
+            "name": "vector_512_hnsw",
+            "bytes": 13664256
+          },
+          {
+            "name": "vector_512_pkey",
+            "bytes": 131072
+          }
+        ],
+        "relation": "study_benchmark.vector_512",
+        "heap_bytes": 303104,
+        "index_bytes": 13795328,
+        "total_bytes": 28065792,
+        "estimated_rows": 5000,
+        "toast_bytes_including_its_indexes": 13934592,
+        "table_bytes_including_toast_fsm_vm": 14270464
+      },
+      "bytes_per_row_including_pk_hnsw": 5613.1584,
+      "quality": "not_evaluated_synthetic_vectors"
+    },
+    {
+      "dimensions": 1024,
+      "rows": 5000,
+      "dtype": "float32",
+      "before_hnsw": {
+        "indexes": [
+          {
+            "name": "vector_1024_pkey",
+            "bytes": 131072
+          }
+        ],
+        "relation": "study_benchmark.vector_1024",
+        "heap_bytes": 303104,
+        "index_bytes": 131072,
+        "total_bytes": 28164096,
+        "estimated_rows": 5000,
+        "toast_bytes_including_its_indexes": 27697152,
+        "table_bytes_including_toast_fsm_vm": 28033024
+      },
+      "after_hnsw": {
+        "indexes": [
+          {
+            "name": "vector_1024_hnsw",
+            "bytes": 40968192
+          },
+          {
+            "name": "vector_1024_pkey",
+            "bytes": 131072
+          }
+        ],
+        "relation": "study_benchmark.vector_1024",
+        "heap_bytes": 303104,
+        "index_bytes": 41099264,
+        "total_bytes": 69132288,
+        "estimated_rows": 5000,
+        "toast_bytes_including_its_indexes": 27697152,
+        "table_bytes_including_toast_fsm_vm": 28033024
+      },
+      "bytes_per_row_including_pk_hnsw": 13826.4576,
+      "quality": "not_evaluated_synthetic_vectors"
+    }
+  ]
+}

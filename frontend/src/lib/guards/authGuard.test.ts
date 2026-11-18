@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { decideProtectedRouteAccess } from './authGuard';
+import { decideProtectedRouteAccess, isPublicRoute } from './authGuard';
 import type { AuthState } from '$lib/types/auth';
 
 type GuardState = Pick<AuthState, 'isAuthenticated' | 'isAnonymous' | 'user'>;
@@ -104,5 +104,27 @@ describe('decideProtectedRouteAccess', () => {
 		expect(
 			decideProtectedRouteAccess('/admin/tickets', realUser({ isAdmin: true, adminRole: 'superadmin' }))
 		).toEqual({ action: 'allow' });
+	});
+});
+
+describe('superadmin-only studies workspace',()=>{
+ it('rejects regular admin even with studies and dashboard scopes',()=>{expect(decideProtectedRouteAccess('/admin/estudos',realUser({isAdmin:true,adminRole:'admin',adminScopes:['studies','dashboard']})).action).toBe('redirect');});
+ it('allows superadmin and rejects anonymous deep links',()=>{expect(decideProtectedRouteAccess('/admin/estudos/autoria',realUser({isAdmin:true,adminRole:'superadmin'}))).toEqual({action:'allow'});expect(decideProtectedRouteAccess('/admin/estudos',anonymous).action).toBe('redirect');});
+});
+
+describe('isPublicRoute', () => {
+	it('abre sem login as páginas do app ligadas pelas lojas', () => {
+		expect(isPublicRoute('/estudos/privacidade')).toBe(true);
+		expect(isPublicRoute('/estudos/suporte')).toBe(true);
+		expect(isPublicRoute('/estudos/regras')).toBe(true);
+		expect(isPublicRoute('/estudos/regras/')).toBe(true);
+		expect(isPublicRoute('/estudos/suporte/')).toBe(true);
+		expect(isPublicRoute('/estudos/outra')).toBe(false);
+	});
+
+	it('abre /excluir-conta sem login (o Google Play exige URL acessível deslogado)', () => {
+		expect(isPublicRoute('/excluir-conta')).toBe(true);
+		expect(isPublicRoute('/excluir-conta/')).toBe(true);
+		expect(isPublicRoute('/excluir-conta/outra')).toBe(false);
 	});
 });

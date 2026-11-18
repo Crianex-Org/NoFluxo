@@ -1,0 +1,1211 @@
+{
+  "schema_version": 1,
+  "queries": [
+    {
+      "id": "statistics-001",
+      "family_key": "statistics-central",
+      "split": "dev",
+      "stratum": "alias",
+      "search_kind": "topic",
+      "query": "Tendência central e variabilidade de dados numéricos.",
+      "expected_doc_ids": [
+        "topic:medidas-posicao-dispersao"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "Alias frequente da unidade de posição e dispersão."
+    },
+    {
+      "id": "statistics-002",
+      "family_key": "statistics-weighted",
+      "split": "test",
+      "stratum": "paraphrase",
+      "search_kind": "topic",
+      "query": "Em qual tópico aprendo a resumir registros repetidos sem tratar cada valor diferente como um grupo do mesmo tamanho?",
+      "expected_doc_ids": [
+        "topic:medidas-posicao-dispersao"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "Frequências e pesos fazem parte do contrato."
+    },
+    {
+      "id": "statistics-003",
+      "family_key": "statistics-ordering",
+      "split": "dev",
+      "stratum": "paraphrase",
+      "search_kind": "topic",
+      "query": "Procuro a unidade que ensina a achar o centro de uma lista depois de colocá-la em ordem.",
+      "expected_doc_ids": [
+        "topic:medidas-posicao-dispersao"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "cgu-dados"
+      ],
+      "rationale": "Mediana está explicitamente incluída; adoção CGU dados."
+    },
+    {
+      "id": "statistics-004",
+      "family_key": "statistics-multimodal",
+      "split": "test",
+      "stratum": "alias",
+      "search_kind": "topic",
+      "query": "Moda bimodal e contagem de frequências.",
+      "expected_doc_ids": [
+        "topic:medidas-posicao-dispersao"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "O contrato inclui múltiplas modas."
+    },
+    {
+      "id": "statistics-005",
+      "family_key": "statistics-denominator",
+      "split": "dev",
+      "stratum": "formula_conditions",
+      "search_kind": "topic",
+      "query": "Tópico que compara dividir desvios quadráticos por N ou por n menos um.",
+      "expected_doc_ids": [
+        "topic:medidas-posicao-dispersao"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "Discrimina variância populacional e amostral corrigida."
+    },
+    {
+      "id": "statistics-006",
+      "family_key": "statistics-scale",
+      "split": "test",
+      "stratum": "formula_conditions",
+      "search_kind": "topic",
+      "query": "Onde estudar o efeito de y = a x + b sobre o centro e a dispersão?",
+      "expected_doc_ids": [
+        "topic:medidas-posicao-dispersao"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "cgu-dados"
+      ],
+      "rationale": "Transformações afins são cobertas em nível descritivo."
+    },
+    {
+      "id": "statistics-007",
+      "family_key": "statistics-dimensions",
+      "split": "dev",
+      "stratum": "scope",
+      "search_kind": "topic",
+      "query": "Quero um tópico sobre unidades de medida da variância e do desvio padrão, aplicado a tempos.",
+      "expected_doc_ids": [
+        "topic:medidas-posicao-dispersao"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "Interpretação dimensional incluída."
+    },
+    {
+      "id": "statistics-008",
+      "family_key": "statistics-extreme",
+      "split": "test",
+      "stratum": "paraphrase",
+      "search_kind": "topic",
+      "query": "Qual unidade aborda resumos que reagem de maneiras diferentes a um valor muito distante dos demais?",
+      "expected_doc_ids": [
+        "topic:medidas-posicao-dispersao"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "Sensibilidade a extremos sem teste formal de outlier."
+    },
+    {
+      "id": "statistics-009",
+      "family_key": "statistics-descriptive",
+      "split": "dev",
+      "stratum": "alias",
+      "search_kind": "topic",
+      "query": "Estatística descritiva: posição e dispersão.",
+      "expected_doc_ids": [
+        "topic:medidas-posicao-dispersao"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "cgu-dados"
+      ],
+      "rationale": "Nome disciplinar e título conceitual da unidade."
+    },
+    {
+      "id": "statistics-010",
+      "family_key": "statistics-spread",
+      "split": "test",
+      "stratum": "alias",
+      "search_kind": "topic",
+      "query": "Variabilidade, variância e desvio padrão.",
+      "expected_doc_ids": [
+        "topic:medidas-posicao-dispersao"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "Alias de dispersão, com medidas centrais no mesmo tópico."
+    },
+    {
+      "id": "statistics-011",
+      "family_key": "statistics-pooled",
+      "split": "dev",
+      "stratum": "scope",
+      "search_kind": "topic",
+      "query": "No percurso de Ciência de Dados da CGU, quero reunir grupos de tamanhos diferentes e comparar seus resumos.",
+      "expected_doc_ids": [
+        "topic:medidas-posicao-dispersao"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "cgu-dados"
+      ],
+      "rationale": "Currículo amostral adota a unidade e a média conjunta está incluída."
+    },
+    {
+      "id": "statistics-012",
+      "family_key": "statistics-limits-summary",
+      "split": "test",
+      "stratum": "ambiguity",
+      "search_kind": "topic",
+      "query": "Dá para reconstruir observações individuais a partir de um tamanho e uma média? Busco o tópico pertinente.",
+      "expected_doc_ids": [
+        "topic:medidas-posicao-dispersao"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "Limites da informação agregada fazem parte do contrato."
+    },
+    {
+      "id": "statistics-013",
+      "family_key": "statistics-grouped",
+      "split": "dev",
+      "stratum": "scope",
+      "search_kind": "topic",
+      "query": "Localize a unidade que distingue média exata de uma estimativa obtida de classes de uma tabela.",
+      "expected_doc_ids": [
+        "topic:medidas-posicao-dispersao"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "cgu-dados"
+      ],
+      "rationale": "Dados agrupados são tratados apenas para leitura de médias aproximadas."
+    },
+    {
+      "id": "statistics-014",
+      "family_key": "statistics-noninferential",
+      "split": "test",
+      "stratum": "ambiguity",
+      "search_kind": "topic",
+      "query": "Resumo numérico de observações, sem testes de hipótese nem regressão.",
+      "expected_doc_ids": [
+        "topic:medidas-posicao-dispersao"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "Exclusões distinguem o contrato de estatística inferencial."
+    },
+    {
+      "id": "statistics-015",
+      "family_key": "statistics-single-sample",
+      "split": "dev",
+      "stratum": "formula_conditions",
+      "search_kind": "topic",
+      "query": "Preciso entender por que uma fórmula de variância corrigida não funciona com uma observação apenas.",
+      "expected_doc_ids": [
+        "topic:medidas-posicao-dispersao"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "Domínio n≥2 incluído no conteúdo."
+    },
+    {
+      "id": "statistics-016",
+      "family_key": "statistics-constant-data",
+      "split": "test",
+      "stratum": "scope",
+      "search_kind": "topic",
+      "query": "Tema que explica conjuntos sem nenhuma variabilidade e conjuntos de mesmo centro com espalhamentos diferentes.",
+      "expected_doc_ids": [
+        "topic:medidas-posicao-dispersao"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "cgu-dados"
+      ],
+      "rationale": "Variância zero e comparação de dispersões constam da teoria."
+    },
+    {
+      "id": "statistics-017",
+      "family_key": "statistics-central",
+      "split": "dev",
+      "stratum": "alias",
+      "search_kind": "theory",
+      "query": "Material didático sobre centro dos dados e dispersão, com exemplos passo a passo.",
+      "expected_doc_ids": [
+        "theory:medidas-posicao-dispersao"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "Solicita teoria da unidade."
+    },
+    {
+      "id": "statistics-018",
+      "family_key": "statistics-weighted",
+      "split": "test",
+      "stratum": "paraphrase",
+      "search_kind": "theory",
+      "query": "Explique como incorporar o número de repetições de cada valor no cálculo de um resumo.",
+      "expected_doc_ids": [
+        "theory:medidas-posicao-dispersao"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "cgu-dados"
+      ],
+      "rationale": "Teoria contém média ponderada por frequências."
+    },
+    {
+      "id": "statistics-019",
+      "family_key": "statistics-ordering",
+      "split": "dev",
+      "stratum": "paraphrase",
+      "search_kind": "theory",
+      "query": "Quero uma leitura sobre o valor central quando a lista tem quantidade par, e por que ordenar vem antes.",
+      "expected_doc_ids": [
+        "theory:medidas-posicao-dispersao"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "Seção da mediana explicita ordenação e paridade."
+    },
+    {
+      "id": "statistics-020",
+      "family_key": "statistics-multimodal",
+      "split": "test",
+      "stratum": "scope",
+      "search_kind": "theory",
+      "query": "Teoria de frequências máximas empatadas; não quero convenções para conjuntos sem repetições.",
+      "expected_doc_ids": [
+        "theory:medidas-posicao-dispersao"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "Teoria delimita a convenção adotada para moda."
+    },
+    {
+      "id": "statistics-021",
+      "family_key": "statistics-denominator",
+      "split": "dev",
+      "stratum": "formula_conditions",
+      "search_kind": "theory",
+      "query": "Uma explicação do denominador N na população e do denominador n−1 na amostra corrigida.",
+      "expected_doc_ids": [
+        "theory:medidas-posicao-dispersao"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "cgu-dados"
+      ],
+      "rationale": "Seção própria compara os denominadores sem inferência adicional."
+    },
+    {
+      "id": "statistics-022",
+      "family_key": "statistics-scale",
+      "split": "test",
+      "stratum": "formula_conditions",
+      "search_kind": "theory",
+      "query": "Mostre por que multiplicar dados por uma constante negativa muda a escala do desvio padrão sem torná-lo negativo.",
+      "expected_doc_ids": [
+        "theory:medidas-posicao-dispersao"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "Teoria contém fator absoluto e quadrado."
+    },
+    {
+      "id": "statistics-023",
+      "family_key": "statistics-dimensions",
+      "split": "dev",
+      "stratum": "paraphrase",
+      "search_kind": "theory",
+      "query": "Preciso de uma explicação de por que a variância de durações não tem a mesma unidade da duração.",
+      "expected_doc_ids": [
+        "theory:medidas-posicao-dispersao"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "Unidades e raiz quadrada são ensinadas."
+    },
+    {
+      "id": "statistics-024",
+      "family_key": "statistics-extreme",
+      "split": "test",
+      "stratum": "ambiguity",
+      "search_kind": "theory",
+      "query": "Uma leitura para escolher entre média e mediana ao descrever uma lista com um valor enorme, sem assumir que toda alteração preserva a mediana.",
+      "expected_doc_ids": [
+        "theory:medidas-posicao-dispersao"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "cgu-dados"
+      ],
+      "rationale": "Teoria trata resistência localizada sem generalização indevida."
+    },
+    {
+      "id": "statistics-025",
+      "family_key": "statistics-descriptive",
+      "split": "dev",
+      "stratum": "scope",
+      "search_kind": "theory",
+      "query": "Antes de praticar CGU dados, quero revisar resumos descritivos de listas finitas, sem pressupor distribuição normal.",
+      "expected_doc_ids": [
+        "theory:medidas-posicao-dispersao"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "cgu-dados"
+      ],
+      "rationale": "Introdução afasta exigência de normalidade."
+    },
+    {
+      "id": "statistics-026",
+      "family_key": "statistics-spread",
+      "split": "test",
+      "stratum": "alias",
+      "search_kind": "theory",
+      "query": "Aula sobre variância e raiz da variância.",
+      "expected_doc_ids": [
+        "theory:medidas-posicao-dispersao"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "A raiz não negativa é o desvio padrão explicado."
+    },
+    {
+      "id": "statistics-027",
+      "family_key": "statistics-pooled",
+      "split": "dev",
+      "stratum": "paraphrase",
+      "search_kind": "theory",
+      "query": "Material que explique por que a média de dois setores não pode sempre ser obtida dando o mesmo peso a cada setor.",
+      "expected_doc_ids": [
+        "theory:medidas-posicao-dispersao"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "Teoria inclui média conjunta e tamanhos distintos."
+    },
+    {
+      "id": "statistics-028",
+      "family_key": "statistics-limits-summary",
+      "split": "test",
+      "stratum": "scope",
+      "search_kind": "theory",
+      "query": "Explique com um contraexemplo o que não consigo saber só com quantidade e média.",
+      "expected_doc_ids": [
+        "theory:medidas-posicao-dispersao"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "cgu-dados"
+      ],
+      "rationale": "Teoria constrói listas com médias iguais e medianas diferentes."
+    },
+    {
+      "id": "statistics-029",
+      "family_key": "statistics-grouped",
+      "split": "dev",
+      "stratum": "formula_conditions",
+      "search_kind": "theory",
+      "query": "Quero estudar soma de frequência vezes ponto médio dividida pela frequência total, incluindo a limitação desse procedimento.",
+      "expected_doc_ids": [
+        "theory:medidas-posicao-dispersao"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "Teoria classifica o cálculo por classes como estimativa."
+    },
+    {
+      "id": "statistics-030",
+      "family_key": "statistics-noninferential",
+      "split": "test",
+      "stratum": "ambiguity",
+      "search_kind": "theory",
+      "query": "Uma introdução que esclareça por que resumir tempos não prova a causa das diferenças entre atendimentos.",
+      "expected_doc_ids": [
+        "theory:medidas-posicao-dispersao"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "Introdução aborda descrição e causalidade sem ensinar inferência."
+    },
+    {
+      "id": "statistics-031",
+      "family_key": "statistics-single-sample",
+      "split": "dev",
+      "stratum": "scope",
+      "search_kind": "theory",
+      "query": "Texto sobre o limite de aplicação da variância corrigida a amostras muito pequenas.",
+      "expected_doc_ids": [
+        "theory:medidas-posicao-dispersao"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "cgu-dados"
+      ],
+      "rationale": "Exemplo explicita o caso n=1 indefinido."
+    },
+    {
+      "id": "statistics-032",
+      "family_key": "statistics-constant-data",
+      "split": "test",
+      "stratum": "paraphrase",
+      "search_kind": "theory",
+      "query": "Demonstre por que quadrados de desvios não se cancelam e quando sua média é nula.",
+      "expected_doc_ids": [
+        "theory:medidas-posicao-dispersao"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "Teoria usa não negatividade e igualdade de observações."
+    },
+    {
+      "id": "statistics-033",
+      "family_key": "statistics-simple-mean",
+      "split": "dev",
+      "stratum": "paraphrase",
+      "search_kind": "question",
+      "query": "Um exercício de começar com uma pequena lista explícita, somar seus dados e dividir pela quantidade.",
+      "expected_doc_ids": [
+        "question:medidas-posicao-dispersao:media-lista",
+        "question:medidas-posicao-dispersao:centro-extremo"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "Aplicação direta da média simples."
+    },
+    {
+      "id": "statistics-034",
+      "family_key": "statistics-even-median",
+      "split": "test",
+      "stratum": "scope",
+      "search_kind": "question",
+      "query": "Questão sobre ordenar quatro observações e usar as duas posições centrais, sem trabalhar com uma tabela agrupada.",
+      "expected_doc_ids": [
+        "question:medidas-posicao-dispersao:mediana-ordem"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "cgu-dados"
+      ],
+      "rationale": "Mediana par de uma lista originalmente não ordenada."
+    },
+    {
+      "id": "statistics-035",
+      "family_key": "statistics-mode-tie",
+      "split": "dev",
+      "stratum": "alias",
+      "search_kind": "question",
+      "query": "Item de moda com empate de dois valores na frequência máxima.",
+      "expected_doc_ids": [
+        "question:medidas-posicao-dispersao:duas-modas"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "Duas modas são o objeto avaliado."
+    },
+    {
+      "id": "statistics-036",
+      "family_key": "statistics-frequency-weight",
+      "split": "test",
+      "stratum": "paraphrase",
+      "search_kind": "question",
+      "query": "Prática em que um valor ocorre mais vezes que o outro e a média deve refletir essa diferença.",
+      "expected_doc_ids": [
+        "question:medidas-posicao-dispersao:media-frequencias"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "Dados apresentados por frequências de valores."
+    },
+    {
+      "id": "statistics-037",
+      "family_key": "statistics-unequal-groups",
+      "split": "dev",
+      "stratum": "ambiguity",
+      "search_kind": "question",
+      "query": "Quero um julgamento sobre juntar grupos desiguais sem confundir média global com média sem pesos das duas médias.",
+      "expected_doc_ids": [
+        "question:medidas-posicao-dispersao:media-grupos"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "cgu-dados"
+      ],
+      "rationale": "Comparação explícita de tamanho de grupos."
+    },
+    {
+      "id": "statistics-038",
+      "family_key": "statistics-convex-mean",
+      "split": "test",
+      "stratum": "formula_conditions",
+      "search_kind": "question",
+      "query": "Item sobre o intervalo possível de uma média ponderada quando não há pesos negativos e há peso total positivo.",
+      "expected_doc_ids": [
+        "question:medidas-posicao-dispersao:media-intervalo"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "Condições necessárias à combinação convexa estão no enunciado."
+    },
+    {
+      "id": "statistics-039",
+      "family_key": "statistics-cancel-deviations",
+      "split": "dev",
+      "stratum": "formula_conditions",
+      "search_kind": "question",
+      "query": "Questão com a identidade somatório de x menos x barra, sem módulos nem quadrados.",
+      "expected_doc_ids": [
+        "question:medidas-posicao-dispersao:soma-desvios"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "Soma algébrica dos desvios em relação à média."
+    },
+    {
+      "id": "statistics-040",
+      "family_key": "statistics-translation",
+      "split": "test",
+      "stratum": "paraphrase",
+      "search_kind": "question",
+      "query": "Exercício que desloca todos os dados pelo mesmo acréscimo e pergunta o que acontece com média e variância.",
+      "expected_doc_ids": [
+        "question:medidas-posicao-dispersao:adicao-constante"
+      ],
+      "forbidden_doc_ids": [
+        "question:medidas-posicao-dispersao:substituir-extremo"
+      ],
+      "subject_keys": [
+        "cgu-dados"
+      ],
+      "rationale": "Translação de toda a população."
+    },
+    {
+      "id": "statistics-041",
+      "family_key": "statistics-negative-scale",
+      "split": "dev",
+      "stratum": "formula_conditions",
+      "search_kind": "question",
+      "query": "Um julgamento sobre multiplicar toda a população por um fator negativo e interpretar o sinal do desvio padrão.",
+      "expected_doc_ids": [
+        "question:medidas-posicao-dispersao:escala-negativa"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "Fator absoluto no desvio padrão."
+    },
+    {
+      "id": "statistics-042",
+      "family_key": "statistics-population-variance",
+      "split": "test",
+      "stratum": "scope",
+      "search_kind": "question",
+      "query": "Questão de cálculo de variância de uma população completa de três valores; o divisor deve ser o tamanho da população.",
+      "expected_doc_ids": [
+        "question:medidas-posicao-dispersao:variancia-populacao"
+      ],
+      "forbidden_doc_ids": [
+        "question:medidas-posicao-dispersao:variancia-amostral",
+        "question:medidas-posicao-dispersao:amostra-unitaria"
+      ],
+      "subject_keys": [],
+      "rationale": "Variância com divisor N, não estimador corrigido."
+    },
+    {
+      "id": "statistics-043",
+      "family_key": "statistics-sample-variance",
+      "split": "dev",
+      "stratum": "formula_conditions",
+      "search_kind": "question",
+      "query": "Procuro cálculo que use n−1 explicitamente e dê tanto variância como desvio padrão de uma amostra de três valores.",
+      "expected_doc_ids": [
+        "question:medidas-posicao-dispersao:variancia-amostral"
+      ],
+      "forbidden_doc_ids": [
+        "question:medidas-posicao-dispersao:variancia-populacao"
+      ],
+      "subject_keys": [
+        "cgu-dados"
+      ],
+      "rationale": "Ambos os resultados amostrais são avaliados."
+    },
+    {
+      "id": "statistics-044",
+      "family_key": "statistics-sample-singleton",
+      "split": "test",
+      "stratum": "ambiguity",
+      "search_kind": "question",
+      "query": "Item sobre o que ocorre com a variância corrigida quando o tamanho amostral torna o denominador nulo.",
+      "expected_doc_ids": [
+        "question:medidas-posicao-dispersao:amostra-unitaria"
+      ],
+      "forbidden_doc_ids": [
+        "question:medidas-posicao-dispersao:variancia-zero"
+      ],
+      "subject_keys": [],
+      "rationale": "Domínio da fórmula corrigida no singleton."
+    },
+    {
+      "id": "statistics-045",
+      "family_key": "statistics-time-unit",
+      "split": "dev",
+      "stratum": "scope",
+      "search_kind": "question",
+      "query": "Exercício em que durações exigem distinguir a unidade quadrática da variância e a unidade do desvio padrão.",
+      "expected_doc_ids": [
+        "question:medidas-posicao-dispersao:unidades-tempo"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "Análise dimensional aplicada a minutos."
+    },
+    {
+      "id": "statistics-046",
+      "family_key": "statistics-zero-variance",
+      "split": "test",
+      "stratum": "formula_conditions",
+      "search_kind": "question",
+      "query": "Um julgamento bicondicional: dispersão quadrática zero implica observações todas iguais, e vice-versa.",
+      "expected_doc_ids": [
+        "question:medidas-posicao-dispersao:variancia-zero"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "cgu-dados"
+      ],
+      "rationale": "Necessidade e suficiência da constância."
+    },
+    {
+      "id": "statistics-047",
+      "family_key": "statistics-outlier-centers",
+      "split": "dev",
+      "stratum": "paraphrase",
+      "search_kind": "question",
+      "query": "Questão com cinco durações e uma demora muito elevada, pedindo simultaneamente média e mediana.",
+      "expected_doc_ids": [
+        "question:medidas-posicao-dispersao:centro-extremo"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "Cálculo simultâneo de duas posições com extremo."
+    },
+    {
+      "id": "statistics-048",
+      "family_key": "statistics-replace-extreme",
+      "split": "test",
+      "stratum": "paraphrase",
+      "search_kind": "question",
+      "query": "Item sobre trocar somente o maior valor por um muito maior e comparar o aumento da média com a estabilidade da posição central.",
+      "expected_doc_ids": [
+        "question:medidas-posicao-dispersao:substituir-extremo"
+      ],
+      "forbidden_doc_ids": [
+        "question:medidas-posicao-dispersao:adicao-constante"
+      ],
+      "subject_keys": [],
+      "rationale": "Alteração localizada, não translação de todos os dados."
+    },
+    {
+      "id": "statistics-049",
+      "family_key": "statistics-equal-center-spread",
+      "split": "dev",
+      "stratum": "ambiguity",
+      "search_kind": "question",
+      "query": "Prática comparando dois conjuntos de mesmo tamanho e mesma média, um constante e outro espalhado.",
+      "expected_doc_ids": [
+        "question:medidas-posicao-dispersao:mesmo-centro",
+        "question:medidas-posicao-dispersao:resumo-insuficiente"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "cgu-dados"
+      ],
+      "rationale": "Igualdade de posição não determina variância."
+    },
+    {
+      "id": "statistics-050",
+      "family_key": "statistics-absolute-vs-square",
+      "split": "test",
+      "stratum": "formula_conditions",
+      "search_kind": "question",
+      "query": "Um item que confronta média dos módulos dos desvios com raiz da média dos quadrados, usando uma população explícita.",
+      "expected_doc_ids": [
+        "question:medidas-posicao-dispersao:desvio-absoluto"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "As duas operações fornecem medidas distintas."
+    },
+    {
+      "id": "statistics-051",
+      "family_key": "statistics-summary-identification",
+      "split": "dev",
+      "stratum": "scope",
+      "search_kind": "question",
+      "query": "Questão sobre impossibilidade geral de obter mediana conhecendo só média e número de registros.",
+      "expected_doc_ids": [
+        "question:medidas-posicao-dispersao:resumo-insuficiente"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "Insuficiência dos dois resumos."
+    },
+    {
+      "id": "statistics-052",
+      "family_key": "statistics-grouped-estimation",
+      "split": "test",
+      "stratum": "ambiguity",
+      "search_kind": "question",
+      "query": "Um julgamento sobre chamar de exata a média calculada substituindo valores desconhecidos pelos centros das classes.",
+      "expected_doc_ids": [
+        "question:medidas-posicao-dispersao:intervalos-pontos-medios"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "cgu-dados"
+      ],
+      "rationale": "Estimativa por pontos médios sem dados individuais."
+    },
+    {
+      "id": "statistics-053",
+      "family_key": "statistics-simple-mean",
+      "split": "dev",
+      "stratum": "alias",
+      "search_kind": "question",
+      "query": "Calcular a média aritmética diretamente a partir de quatro números, sem pesos externos.",
+      "expected_doc_ids": [
+        "question:medidas-posicao-dispersao:media-lista"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "Apenas média simples de quatro observações."
+    },
+    {
+      "id": "statistics-054",
+      "family_key": "statistics-even-median",
+      "split": "test",
+      "stratum": "paraphrase",
+      "search_kind": "question",
+      "query": "Preciso treinar a mediana de uma lista que ainda não está crescente e cuja quantidade é par.",
+      "expected_doc_ids": [
+        "question:medidas-posicao-dispersao:mediana-ordem"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "Ordenação e seleção das duas posições centrais."
+    },
+    {
+      "id": "statistics-055",
+      "family_key": "statistics-mode-tie",
+      "split": "dev",
+      "stratum": "scope",
+      "search_kind": "question",
+      "query": "No CGU dados, encontre um item em que repetir dois valores igualmente não obriga escolher só um como moda.",
+      "expected_doc_ids": [
+        "question:medidas-posicao-dispersao:duas-modas"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "cgu-dados"
+      ],
+      "rationale": "Bimodalidade explícita."
+    },
+    {
+      "id": "statistics-056",
+      "family_key": "statistics-frequency-weight",
+      "split": "test",
+      "stratum": "formula_conditions",
+      "search_kind": "question",
+      "query": "Questão de média que exige usar frequência vezes valor, somar os produtos e dividir pela frequência total.",
+      "expected_doc_ids": [
+        "question:medidas-posicao-dispersao:media-frequencias"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "Frequências de valores individuais, sem classes."
+    },
+    {
+      "id": "statistics-057",
+      "family_key": "statistics-unequal-groups",
+      "split": "dev",
+      "stratum": "scope",
+      "search_kind": "question",
+      "query": "Exercício com tamanhos de duas equipes e suas médias; deve combinar todos os registros, sem assumir equipes do mesmo tamanho.",
+      "expected_doc_ids": [
+        "question:medidas-posicao-dispersao:media-grupos"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "Média conjunta a partir de somas recuperadas."
+    },
+    {
+      "id": "statistics-058",
+      "family_key": "statistics-convex-mean",
+      "split": "test",
+      "stratum": "paraphrase",
+      "search_kind": "question",
+      "query": "Prática para decidir se uma média ponderada pode escapar dos extremos dos valores quando todos os pesos são válidos e não negativos.",
+      "expected_doc_ids": [
+        "question:medidas-posicao-dispersao:media-intervalo"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "cgu-dados"
+      ],
+      "rationale": "Limites da média, preservando a condição de soma positiva."
+    },
+    {
+      "id": "statistics-059",
+      "family_key": "statistics-cancel-deviations",
+      "split": "dev",
+      "stratum": "ambiguity",
+      "search_kind": "question",
+      "query": "Item que explique por que a soma dos afastamentos com sinal não serve sozinha para representar variabilidade.",
+      "expected_doc_ids": [
+        "question:medidas-posicao-dispersao:soma-desvios"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "Cancelamento dos desvios simples."
+    },
+    {
+      "id": "statistics-060",
+      "family_key": "statistics-translation",
+      "split": "test",
+      "stratum": "formula_conditions",
+      "search_kind": "question",
+      "query": "Questão sobre y_i = x_i + c: o centro muda, mas os desvios em relação ao próprio centro não mudam.",
+      "expected_doc_ids": [
+        "question:medidas-posicao-dispersao:adicao-constante"
+      ],
+      "forbidden_doc_ids": [
+        "question:medidas-posicao-dispersao:substituir-extremo"
+      ],
+      "subject_keys": [],
+      "rationale": "Cancelamento do mesmo deslocamento nos desvios."
+    },
+    {
+      "id": "statistics-061",
+      "family_key": "statistics-negative-scale",
+      "split": "dev",
+      "stratum": "ambiguity",
+      "search_kind": "question",
+      "query": "Quero um item para detectar o erro de atribuir dispersão negativa por ter aplicado uma escala negativa aos dados.",
+      "expected_doc_ids": [
+        "question:medidas-posicao-dispersao:escala-negativa"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "cgu-dados"
+      ],
+      "rationale": "Desvio padrão mantém não negatividade."
+    },
+    {
+      "id": "statistics-062",
+      "family_key": "statistics-population-variance",
+      "split": "test",
+      "stratum": "formula_conditions",
+      "search_kind": "question",
+      "query": "Um cálculo de sigma ao quadrado que divide a soma dos desvios quadráticos por N e declara observadas todas as unidades.",
+      "expected_doc_ids": [
+        "question:medidas-posicao-dispersao:variancia-populacao"
+      ],
+      "forbidden_doc_ids": [
+        "question:medidas-posicao-dispersao:variancia-amostral",
+        "question:medidas-posicao-dispersao:amostra-unitaria"
+      ],
+      "subject_keys": [],
+      "rationale": "População completa e divisor N."
+    },
+    {
+      "id": "statistics-063",
+      "family_key": "statistics-sample-variance",
+      "split": "dev",
+      "stratum": "paraphrase",
+      "search_kind": "question",
+      "query": "Exercício que primeiro calcula a variância corrigida e depois extrai sua raiz para obter o desvio padrão.",
+      "expected_doc_ids": [
+        "question:medidas-posicao-dispersao:variancia-amostral"
+      ],
+      "forbidden_doc_ids": [
+        "question:medidas-posicao-dispersao:variancia-populacao"
+      ],
+      "subject_keys": [],
+      "rationale": "Amostra explicitamente corrigida."
+    },
+    {
+      "id": "statistics-064",
+      "family_key": "statistics-sample-singleton",
+      "split": "test",
+      "stratum": "scope",
+      "search_kind": "question",
+      "query": "Preciso de uma questão que não trate automaticamente variância corrigida de uma única observação como número zero.",
+      "expected_doc_ids": [
+        "question:medidas-posicao-dispersao:amostra-unitaria"
+      ],
+      "forbidden_doc_ids": [
+        "question:medidas-posicao-dispersao:variancia-zero"
+      ],
+      "subject_keys": [
+        "cgu-dados"
+      ],
+      "rationale": "Distingue zero no numerador de expressão indefinida."
+    },
+    {
+      "id": "statistics-065",
+      "family_key": "statistics-time-unit",
+      "split": "dev",
+      "stratum": "alias",
+      "search_kind": "question",
+      "query": "Variância em unidade ao quadrado versus desvio padrão na unidade original, com tempo como variável.",
+      "expected_doc_ids": [
+        "question:medidas-posicao-dispersao:unidades-tempo"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "Unidades são o foco da questão."
+    },
+    {
+      "id": "statistics-066",
+      "family_key": "statistics-zero-variance",
+      "split": "test",
+      "stratum": "paraphrase",
+      "search_kind": "question",
+      "query": "Procuro um item que conecte ausência completa de variabilidade à coincidência de todas as observações.",
+      "expected_doc_ids": [
+        "question:medidas-posicao-dispersao:variancia-zero"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "Caracterização da variância nula."
+    },
+    {
+      "id": "statistics-067",
+      "family_key": "statistics-outlier-centers",
+      "split": "dev",
+      "stratum": "scope",
+      "search_kind": "question",
+      "query": "Localize a questão de múltipla escolha que compara o centro aritmético e o centro por ordenação de tempos muito desiguais.",
+      "expected_doc_ids": [
+        "question:medidas-posicao-dispersao:centro-extremo"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "cgu-dados"
+      ],
+      "rationale": "Formato e domínio distinguem o exercício."
+    },
+    {
+      "id": "statistics-068",
+      "family_key": "statistics-replace-extreme",
+      "split": "test",
+      "stratum": "formula_conditions",
+      "search_kind": "question",
+      "query": "Questão sobre variar a soma por delta ao alterar só um extremo: a média varia delta dividido por n, mas a mediana pode ficar igual.",
+      "expected_doc_ids": [
+        "question:medidas-posicao-dispersao:substituir-extremo"
+      ],
+      "forbidden_doc_ids": [
+        "question:medidas-posicao-dispersao:adicao-constante"
+      ],
+      "subject_keys": [],
+      "rationale": "Mudança de uma observação já extrema."
+    },
+    {
+      "id": "statistics-069",
+      "family_key": "statistics-equal-center-spread",
+      "split": "dev",
+      "stratum": "paraphrase",
+      "search_kind": "question",
+      "query": "Item para mostrar que observar o mesmo valor médio em dois pares numéricos não garante o mesmo espalhamento.",
+      "expected_doc_ids": [
+        "question:medidas-posicao-dispersao:mesmo-centro"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "Comparação entre duas populações de duas observações."
+    },
+    {
+      "id": "statistics-070",
+      "family_key": "statistics-absolute-vs-square",
+      "split": "test",
+      "stratum": "alias",
+      "search_kind": "question",
+      "query": "Desvio médio absoluto não é desvio padrão: quero exercício que compare os dois cálculos.",
+      "expected_doc_ids": [
+        "question:medidas-posicao-dispersao:desvio-absoluto"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "cgu-dados"
+      ],
+      "rationale": "Contraste explícito de medidas."
+    },
+    {
+      "id": "statistics-071",
+      "family_key": "statistics-summary-identification",
+      "split": "dev",
+      "stratum": "ambiguity",
+      "search_kind": "question",
+      "query": "Uma questão de limites da informação agregada: duas listas podem compartilhar tamanho e média, mas diferir no valor central ordenado?",
+      "expected_doc_ids": [
+        "question:medidas-posicao-dispersao:resumo-insuficiente"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "Contraexemplo envolvendo medianas distintas."
+    },
+    {
+      "id": "statistics-072",
+      "family_key": "statistics-grouped-estimation",
+      "split": "test",
+      "stratum": "scope",
+      "search_kind": "question",
+      "query": "Prática com intervalos de uma tabela: a frequência revela quantos valores há, mas não o lugar de cada valor dentro da classe.",
+      "expected_doc_ids": [
+        "question:medidas-posicao-dispersao:intervalos-pontos-medios"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "Incerteza dos valores internos e média aproximada."
+    },
+    {
+      "id": "statistics-073",
+      "family_key": "statistics-unequal-groups",
+      "split": "dev",
+      "stratum": "formula_conditions",
+      "search_kind": "question",
+      "query": "Busca de questão em que se recupera a soma de cada grupo multiplicando sua média por sua quantidade antes de combinar grupos.",
+      "expected_doc_ids": [
+        "question:medidas-posicao-dispersao:media-grupos"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "cgu-dados"
+      ],
+      "rationale": "Procedimento específico da média conjunta."
+    },
+    {
+      "id": "statistics-074",
+      "family_key": "statistics-convex-mean",
+      "split": "test",
+      "stratum": "scope",
+      "search_kind": "question",
+      "query": "Questão teórica sobre pesos arbitrários não negativos, sem restringir esses pesos a frequências inteiras.",
+      "expected_doc_ids": [
+        "question:medidas-posicao-dispersao:media-intervalo"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "Generalidade do enunciado da média ponderada."
+    },
+    {
+      "id": "statistics-075",
+      "family_key": "statistics-cancel-deviations",
+      "split": "dev",
+      "stratum": "paraphrase",
+      "search_kind": "question",
+      "query": "Localize um julgamento que use a definição da média para provar o equilíbrio dos desvios com sinal.",
+      "expected_doc_ids": [
+        "question:medidas-posicao-dispersao:soma-desvios"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "cgu-dados"
+      ],
+      "rationale": "Identidade algébrica de equilíbrio."
+    },
+    {
+      "id": "statistics-076",
+      "family_key": "statistics-negative-scale",
+      "split": "dev",
+      "stratum": "scope",
+      "search_kind": "question",
+      "query": "Quero prática que separe o fator da variância, ao quadrado, do fator do desvio padrão, em módulo.",
+      "expected_doc_ids": [
+        "question:medidas-posicao-dispersao:escala-negativa"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "Questão e resolução tratam ambos os fatores."
+    },
+    {
+      "id": "statistics-077",
+      "family_key": "statistics-sample-singleton",
+      "split": "test",
+      "stratum": "formula_conditions",
+      "search_kind": "question",
+      "query": "Uma questão que exponha 0 dividido por 0 no cálculo amostral corrigido e peça julgar a validade do resultado.",
+      "expected_doc_ids": [
+        "question:medidas-posicao-dispersao:amostra-unitaria"
+      ],
+      "forbidden_doc_ids": [
+        "question:medidas-posicao-dispersao:variancia-zero"
+      ],
+      "subject_keys": [],
+      "rationale": "Expressão indefinida decorrente de n=1."
+    },
+    {
+      "id": "statistics-078",
+      "family_key": "statistics-replace-extreme",
+      "split": "test",
+      "stratum": "ambiguity",
+      "search_kind": "question",
+      "query": "Busco uma comparação localizada de média e mediana após tornar ainda mais extremo o último elemento já ordenado.",
+      "expected_doc_ids": [
+        "question:medidas-posicao-dispersao:substituir-extremo"
+      ],
+      "forbidden_doc_ids": [
+        "question:medidas-posicao-dispersao:adicao-constante"
+      ],
+      "subject_keys": [
+        "cgu-dados"
+      ],
+      "rationale": "Não afirma invariância de mediana sob toda mudança."
+    },
+    {
+      "id": "statistics-079",
+      "family_key": "statistics-equal-center-spread",
+      "split": "dev",
+      "stratum": "formula_conditions",
+      "search_kind": "question",
+      "query": "Questão contrastando desvios quadráticos positivos num par simétrico e desvios nulos num par constante, ambos no mesmo centro.",
+      "expected_doc_ids": [
+        "question:medidas-posicao-dispersao:mesmo-centro"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [],
+      "rationale": "Descreve a construção estatística sem reproduzir valores."
+    },
+    {
+      "id": "statistics-080",
+      "family_key": "statistics-grouped-estimation",
+      "split": "test",
+      "stratum": "paraphrase",
+      "search_kind": "question",
+      "query": "Encontre um item para revisar o erro de considerar uma aproximação por representantes de classes como recuperação exata dos dados.",
+      "expected_doc_ids": [
+        "question:medidas-posicao-dispersao:intervalos-pontos-medios"
+      ],
+      "forbidden_doc_ids": [],
+      "subject_keys": [
+        "cgu-dados"
+      ],
+      "rationale": "Estimativa não reconstrói valores individuais."
+    }
+  ]
+}

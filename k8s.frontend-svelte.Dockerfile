@@ -16,19 +16,26 @@ RUN pnpm install --frozen-lockfile
 
 # Copy source code (adapter-static is already in svelte.config.js)
 COPY frontend/ ./
+# MathJax for the studies reader: prebuild (scripts/copy-study-math.cjs) reads it from
+# <repo>/nofluxo_estudos, which is /nofluxo_estudos here since the app lives in /app.
+COPY nofluxo_estudos/assets/mathjax/ /nofluxo_estudos/assets/mathjax/
 
 # Build-time environment variables (baked into the bundle via $env/static/public)
 ARG PUBLIC_SUPABASE_URL
 ARG PUBLIC_SUPABASE_ANON_KEY
 ARG PUBLIC_API_URL=https://api-nofluxo.crianex.com
+ARG PUBLIC_STUDIES_API_URL=https://no-fluxo-api-estudos.crianex.com
 ARG PUBLIC_REDIRECT_URL=https://no-fluxo.crianex.com
 ARG PUBLIC_ENVIRONMENT=production
 # Commit publicado: vai para /health.json para o workflow confirmar o rollout
 ARG GIT_SHA=
 
 # Build the SvelteKit app (outputs to ./build as static files)
+# O adapter já gerou health.json.gz/.br com o conteúdo antigo e o nginx
+# (gzip_static) os entrega a quem aceita gzip: apagar para todos verem o commit.
 RUN pnpm build \
-    && printf '{"status":"ok","commit":"%s"}\n' "$GIT_SHA" > build/health.json
+    && printf '{"status":"ok","commit":"%s"}\n' "$GIT_SHA" > build/health.json \
+    && rm -f build/health.json.gz build/health.json.br
 
 # ── Production (nginx) ────────────────────────────────────────────────────
 FROM nginx:1.27-alpine

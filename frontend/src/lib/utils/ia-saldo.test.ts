@@ -6,10 +6,13 @@ import {
 	fmtDiasRestantes,
 	fmtMoeda,
 	parseValorReais,
+	simboloMoeda,
 	TEXTO_ESTIMATIVA,
 	textoPrevisao,
 	textoUltimoRegistro,
 	TOM_DO_NIVEL,
+	provedorDoModelo,
+	URL_PAINEL_IA,
 	URL_PAINEL_MARITACA
 } from './ia-saldo';
 
@@ -36,43 +39,113 @@ describe('alertasSaldo', () => {
 		expect(TOM_DO_NIVEL.atencao).toBe('warning');
 	});
 
-	it('créditos acabaram: conta as chamadas recusadas e diz há quanto tempo', () => {
-		const [a] = alertasSaldo(
-			statusSaldo({
-				alertas: ['sem_creditos'],
-				sem_creditos: { janela_horas: 24, eventos: 3, ultimo_evento: '2026-09-30T17:30:00Z' }
-			}),
-			AGORA
-		);
+	const semCreditos = (por_modelo?: Record<string, { eventos: number; ultimo_evento: string }>) => ({
+		janela_horas: 24,
+		eventos: Object.values(por_modelo ?? { x: { eventos: 3 } }).reduce((n, r) => n + r.eventos, 0),
+		ultimo_evento: '2026-09-30T17:30:00Z',
+		...(por_modelo ? { por_modelo } : {})
+	});
+	const hrefs = (a: { links: { href: string }[] }) => a.links.map((l) => l.href);
+
+	it('créditos acabaram sem por_modelo (migration 20261116 não aplicada): não afirma o provedor', () => {
+		const [a] = alertasSaldo(statusSaldo({ alertas: ['sem_creditos'], sem_creditos: semCreditos() }), AGORA);
 		expect(a.titulo).toBe('Créditos acabaram');
-		expect(a.texto).toContain('recusou 3 chamadas por falta de créditos nas últimas 24 h (a última há 30 min)');
+		expect(a.texto).toContain(
+			'Um provedor de IA recusou 3 chamadas por falta de créditos nas últimas 24 h (a última há 30 min)'
+		);
+		expect(a.texto).toContain('Confira no painel da Claude e no da Maritaca');
+		expect(a.texto).not.toContain('Darcy');
+		expect(hrefs(a)).toEqual([URL_PAINEL_IA, URL_PAINEL_MARITACA]);
 	});
 
-	it('créditos acabaram: não promete que registrar a recarga apaga o aviso', () => {
+	it('créditos da Claude: o Darcy cai e não promete que registrar a recarga apaga o aviso', () => {
 		const [a] = alertasSaldo(
 			statusSaldo({
 				alertas: ['sem_creditos'],
-				sem_creditos: { janela_horas: 24, eventos: 1, ultimo_evento: '2026-09-30T17:30:00Z' }
+				sem_creditos: semCreditos({ 'claude-haiku-5-5': { eventos: 1, ultimo_evento: '2026-09-30T17:30:00Z' } })
 			}),
 			AGORA
 		);
+		expect(a.titulo).toBe('Créditos da Claude acabaram');
+		expect(a.texto).toContain('A Claude recusou 1 chamada por falta de créditos nas últimas 24 h (a última há 30 min)');
+		expect(a.texto).toContain('O Darcy fica fora do ar até a recarga em platform.claude.com');
 		expect(a.texto).toContain('registre a recarga aqui para o saldo estimado ficar certo');
 		expect(a.texto).toContain('só some quando passarem 24 h sem novas recusas');
+		expect(hrefs(a)).toEqual([URL_PAINEL_IA]);
 	});
 
-	it('créditos acabaram com recarga já registrada depois da recusa: explica por que o aviso segue', () => {
+	it('créditos da Claude com recarga já registrada depois da recusa: explica por que o aviso segue', () => {
 		const base = statusSaldo();
 		const [a] = alertasSaldo(
 			statusSaldo({
 				alertas: ['sem_creditos'],
-				sem_creditos: { janela_horas: 24, eventos: 1, ultimo_evento: '2026-09-30T17:30:00Z' },
+				sem_creditos: semCreditos({ 'claude-haiku-5-5': { eventos: 1, ultimo_evento: '2026-09-30T17:30:00Z' } }),
 				ultimo_registro: { ...base.ultimo_registro!, tipo: 'recarga', registrado_em: '2026-09-30T17:45:00Z' }
 			}),
 			AGORA
 		);
-		expect(a.texto).toContain('Já há registro de saldo depois da última recusa');
-		expect(a.texto).toContain('some sozinho quando passarem 24 h sem novas recusas');
+		expect(a.texto).toContain('Já há registro de saldo depois da última recusa da Claude');
+		expect(a.texto).toContain('só some quando passarem 24 h sem novas recusas');
 		expect(a.texto).not.toContain('registre a recarga');
+	});
+
+	it('créditos só da Maritaca: o Darcy segue no ar e o link é o da Maritaca', () => {
+		const [a] = alertasSaldo(
+			statusSaldo({
+				alertas: ['sem_creditos'],
+				sem_creditos: semCreditos({ 'sabiazinho-4': { eventos: 1, ultimo_evento: '2026-09-30T17:00:00Z' } })
+			}),
+			AGORA
+		);
+		expect(a.titulo).toBe('Créditos da Maritaca acabaram');
+		expect(a.texto).toContain('A Maritaca recusou 1 chamada por falta de créditos nas últimas 24 h (a última há 1 h)');
+		expect(a.texto).toContain('O Darcy na Claude segue respondendo');
+		expect(a.texto).toContain('recarga em plataforma.maritaca.ai');
+		expect(a.texto).not.toContain('fica fora do ar');
+		expect(a.texto).not.toContain('platform.claude.com');
+		expect(hrefs(a)).toEqual([URL_PAINEL_MARITACA]);
+	});
+
+	it('Claude e Maritaca juntas: soma os modelos de cada conta, Claude primeiro', () => {
+		const [a] = alertasSaldo(
+			statusSaldo({
+				alertas: ['sem_creditos'],
+				sem_creditos: semCreditos({
+					'sabia-4': { eventos: 2, ultimo_evento: '2026-09-30T16:00:00Z' },
+					'sabiazinho-4': { eventos: 1, ultimo_evento: '2026-09-30T17:00:00Z' },
+					'claude-sonnet-5-5': { eventos: 1, ultimo_evento: '2026-09-30T17:30:00Z' }
+				})
+			}),
+			AGORA
+		);
+		expect(a.titulo).toBe('Créditos da Claude e da Maritaca acabaram');
+		expect(a.texto.indexOf('A Claude recusou 1 chamada')).toBeLessThan(
+			a.texto.indexOf('A Maritaca recusou 3 chamadas por falta de créditos nas últimas 24 h (a última há 1 h)')
+		);
+		expect(a.texto).toContain('O Darcy fica fora do ar');
+		expect(a.texto).toContain('A Maritaca também precisa de recarga');
+		expect(hrefs(a)).toEqual([URL_PAINEL_IA, URL_PAINEL_MARITACA]);
+	});
+
+	it('modelo de outra conta: cita o modelo, sem link de painel', () => {
+		const [a] = alertasSaldo(
+			statusSaldo({
+				alertas: ['sem_creditos'],
+				sem_creditos: semCreditos({ 'gemini-embedding-001': { eventos: 1, ultimo_evento: '2026-09-30T17:30:00Z' } })
+			}),
+			AGORA
+		);
+		expect(a.titulo).toBe('Créditos acabaram');
+		expect(a.texto).toContain('O modelo gemini-embedding-001 recusou 1 chamada');
+		expect(a.texto).not.toContain('Darcy');
+		expect(a.links).toEqual([]);
+	});
+
+	it('provedorDoModelo: pelo prefixo do modelo', () => {
+		expect(provedorDoModelo('claude-haiku-5-5')).toBe('Claude');
+		expect(provedorDoModelo('sabia-4')).toBe('Maritaca');
+		expect(provedorDoModelo('sabiazinho-4')).toBe('Maritaca');
+		expect(provedorDoModelo('gemini-embedding-001')).toBeNull();
 	});
 
 	it('urgente por reais: mostra o saldo e o limiar que disparou', () => {
@@ -122,7 +195,7 @@ describe('alertasSaldo', () => {
 			statusSaldo({ alertas: ['desatualizado'], configurado: false, ultimo_registro: null }),
 			AGORA
 		);
-		expect(nunca.titulo).toBe('Saldo desatualizado — confira em plataforma.maritaca.ai');
+		expect(nunca.titulo).toBe('Saldo desatualizado — confira em platform.claude.com');
 		expect(nunca.texto).toContain('nunca foi informado');
 
 		const [velho] = alertasSaldo(
@@ -170,7 +243,7 @@ describe('previsão', () => {
 
 	it('sem gasto: sem previsão absurda', () => {
 		const s = statusSaldo({ previsao: { ...statusSaldo().previsao, media_diaria: 0, dias_restantes: null } });
-		expect(textoPrevisao(s)).toBe('Sem gasto na Maritaca nos últimos 7 dias — sem previsão.');
+		expect(textoPrevisao(s)).toBe('Sem gasto na Claude nos últimos 7 dias — sem previsão.');
 		expect(textoPrevisao(s)).not.toMatch(/Infinity|NaN/);
 	});
 
@@ -178,7 +251,7 @@ describe('previsão', () => {
 		const s = statusSaldo({
 			previsao: { ...statusSaldo().previsao, dias_considerados: 0, media_diaria: null, dias_restantes: null }
 		});
-		expect(textoPrevisao(s)).toBe('Sem uso da Maritaca registrado ainda — sem previsão.');
+		expect(textoPrevisao(s)).toBe('Sem uso da Claude registrado ainda — sem previsão.');
 	});
 
 	it('gasto sem saldo informado: só a média', () => {
@@ -204,6 +277,12 @@ describe('formatação', () => {
 		expect(fmtMoeda(-3).replace(/\s/g, ' ')).toBe('-R$ 3,00');
 	});
 
+	it('saldo em dólar (moeda do ai_pricing depois da troca para a Claude)', () => {
+		expect(fmtMoeda(87.4, 'USD').replace(/\s/g, ' ')).toBe('US$ 87,40');
+		expect(simboloMoeda('USD')).toBe('US$');
+		expect(simboloMoeda()).toBe('R$');
+	});
+
 	it('data e hora de Brasília', () => {
 		expect(fmtDataHora('2026-09-28T13:00:00Z')).toBe('28/09/2026, 10:00');
 		expect(fmtDataHora(null)).toBe('—');
@@ -220,9 +299,9 @@ describe('formatação', () => {
 
 	it('texto honesto sobre o preço cheio e link para o painel', () => {
 		expect(TEXTO_ESTIMATIVA).toBe(
-			'Estimativa. Calculada com preço cheio; a Maritaca dá descontos (noturno, cache), então o saldo real tende a ser um pouco maior.'
+			'Estimativa. Calculada pelos tokens registrados × preço de tabela da Claude; o saldo real está no painel da Anthropic.'
 		);
-		expect(URL_PAINEL_MARITACA).toBe('https://plataforma.maritaca.ai');
+		expect(URL_PAINEL_IA).toBe('https://platform.claude.com');
 	});
 });
 
@@ -231,6 +310,7 @@ describe('parseValorReais', () => {
 		['123,45', 123.45],
 		['1.234,56', 1234.56],
 		['R$ 50', 50],
+		['US$ 100', 100],
 		['1234.5', 1234.5],
 		['0', 0],
 		['  10,0 ', 10]

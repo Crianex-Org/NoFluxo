@@ -1,0 +1,13 @@
+'use strict';
+const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),crypto=require('node:crypto');
+process.env.CALCULO_STEPS_LIVE_DIR=fs.mkdtempSync('/private/tmp/calculo-steps-live-unit-');
+const {fixtureOwned,bindResolvedIdentities,noSpoilers,checkFeedback}=require('./check_calculo1_steps_live.cjs');
+const tag='calculo-correct-steps-live-20261019';
+function fixture(){const nonce=crypto.randomUUID();return{tag,nonce,users:['a','b'].map(suffix=>({id:null,create_started:false,suffix,email:`calculo-steps-qa-${nonce}-${suffix}@example.invalid`}))};}
+test('planned synthetic accounts are attributable before creation',()=>{assert.equal(fixtureOwned(fixture()).users.length,2);});
+test('foreign fixture tag cannot authorize cleanup',()=>{const f=fixture();f.tag='foreign';assert.throws(()=>fixtureOwned(f),/UNRECOGNIZED_FIXTURE/);});
+test('uncertain started creation retains the fixture',()=>{const f=fixture();f.users[0].create_started=true;assert.throws(()=>bindResolvedIdentities(f,[]),/UNCERTAIN_AUTH_CREATE_RETAIN_FIXTURE/);});
+test('exact planned identity and ownership bind a response',()=>{const f=fixture(),id=crypto.randomUUID();f.users[0].create_started=true;bindResolvedIdentities(f,[{id,email:f.users[0].email,raw_user_meta_data:{synthetic_verification:tag,fixture_nonce:f.nonce}}]);assert.equal(f.users[0].id,id);});
+test('foreign metadata and unplanned email fail closed',()=>{const f=fixture();assert.throws(()=>bindResolvedIdentities(f,[{id:crypto.randomUUID(),email:f.users[0].email,raw_user_meta_data:{synthetic_verification:'foreign'}}]),/OWNERSHIP/);assert.throws(()=>bindResolvedIdentities(f,[{id:crypto.randomUUID(),email:'someone@example.invalid'}]),/SCOPE/);});
+test('recursive preanswer spoiler detection covers concept text and wrong explanations',()=>{noSpoilers({stem:'question',options:[{id:'A',text:'option'}]});assert.throws(()=>noSpoilers({nested:{explanation:'answer'}}),/SPOILER/);assert.throws(()=>noSpoilers({distractor_explanations:{B:'why'}}),/SPOILER/);});
+test('feedback requires exact structured correct text and unchanged wrong texts',()=>{const p={format:'ABCDE',correct_option_id:'A',options:'ABCDE'.split('').map(id=>({id})),explanation:'### Work\nSolution',distractor_explanations:{B:'b',C:'c',D:'d',E:'e'}};const ack={explanation:p.explanation,correct_answer:'A',distractor_explanations:{...p.distractor_explanations}};checkFeedback(ack,p);assert.throws(()=>checkFeedback({...ack,explanation:'changed'},p),/EXPLANATION/);assert.throws(()=>checkFeedback({...ack,distractor_explanations:{...p.distractor_explanations,B:'changed'}},p),/WRONG_OPTION/);});

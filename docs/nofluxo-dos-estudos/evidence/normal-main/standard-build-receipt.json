@@ -1,0 +1,6 @@
+{
+  "android_standard_main_built_installed": true,
+  "ios_standard_main_built_installed": true,
+  "integration_define_keys_absent": true,
+  "qa_raw_values_absent_from_both_builds": true
+}

@@ -2,6 +2,7 @@ import { createSupabaseBrowserClient } from '$lib/supabase/client';
 import type {
 	AiCostMetrics,
 	AnalyticsAcessos,
+	AiPerguntasMetrics,
 	AiSaldoStatus,
 	AiSaldoTipoRegistro,
 	DarcyUsoMetrics,
@@ -50,6 +51,13 @@ export class DashboardService {
 		const { data, error } = await this.supabase.rpc('get_ai_cost_metrics', { p_days: days });
 		if (error) throw new Error(error.message);
 		return data as AiCostMetrics;
+	}
+
+	/** Temas das perguntas feitas à IA (migration 20261116_ia_perguntas_temas.sql). */
+	async getAiPerguntasMetrics(days = 30): Promise<AiPerguntasMetrics> {
+		const { data, error } = await this.supabase.rpc('get_ai_perguntas_metrics', { p_days: days });
+		if (error) throw new Error(error.message);
+		return data as AiPerguntasMetrics;
 	}
 
 	/** Uso das cotas do Darcy hoje (migration 20260929_darcy_cota.sql). */

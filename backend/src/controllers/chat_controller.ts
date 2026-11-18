@@ -50,7 +50,7 @@ import { apagarMemoria, consolidarMemoria, lerMemoria } from "../services/chat/m
 import { parseCorpoChat } from "../services/chat/superficie";
 import { codigoDoAtalhoTurmas, responderAtalhoTurmas, itensDaTroca } from "../services/chat/atalhos";
 import { canonicalizarResposta } from "../services/chat/marcadores";
-import { MARITACA_MODELS } from "../config/maritaca";
+import { CLAUDE_MODELS } from "../config/claude";
 import { AI_SEM_CREDITOS_BODY, isMaritacaSemCreditos } from "../config/maritaca_errors";
 
 type Autenticado = { authId: string; email: string };
@@ -171,7 +171,7 @@ export const ChatController: EndpointController = {
                     durationMs: Date.now() - startTime,
                     success: true,
                     requestExcerpt: corpo.message,
-                    usage: usageDoAgente(resultado.state?.usage ?? contextoRun.usage, MARITACA_MODELS.AGENTE),
+                    usage: usageDoAgente(resultado.state?.usage ?? contextoRun.usage, CLAUDE_MODELS.AGENTE),
                     ...ctxIA,
                 });
 
@@ -221,8 +221,8 @@ export const ChatController: EndpointController = {
                     durationMs: Date.now() - startTime,
                     success: false,
                     requestExcerpt: corpo.message,
-                    usage: usageDoAgente(contextoRun.usage, MARITACA_MODELS.AGENTE),
-                    modeloPadrao: MARITACA_MODELS.AGENTE,
+                    usage: usageDoAgente(contextoRun.usage, CLAUDE_MODELS.AGENTE),
+                    modeloPadrao: CLAUDE_MODELS.AGENTE,
                     erro: error,
                     ...ctxIA,
                 });

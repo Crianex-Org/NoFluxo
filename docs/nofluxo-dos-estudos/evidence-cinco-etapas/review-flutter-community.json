@@ -1,0 +1,257 @@
+{
+  "reviewer": "/root/review_flutter",
+  "updated_at": "2026-10-14T04:05:26.493316+00:00",
+  "scope": "Independent source/regression review of editable/clearable exam responses, community account boundaries, SQLite1→2 preserving upgrade and currency rendering. No SDK/device/database/provider actions by reviewer.",
+  "status": "pass_with_documented_limits",
+  "findings": [
+    {
+      "id": "EXAM-FLUTTER-001",
+      "priority": "P2",
+      "file": "nofluxo_estudos/lib/ui/community.dart",
+      "line": 323,
+      "problem": "Queued answer is written into slot.answer and the modified remote response is cached. Subsequent offline reload of a rejected edit retains this optimistic choice as the apparent server answer.",
+      "reproduction": "Server choice true, local queued edit false. Offline ExamScreen.load overlays false and caches result. Mark edit rejected; refresh while offline. Expected selection true; current source keeps false.",
+      "test": "rejected edit after offline reload restores server choice rather than cached optimistic choice",
+      "evidence": "Source issue found and fixed before first corresponding execution; root67PASS/analyzer0 logs read by reviewer. No pre-fixRED claim.",
+      "status": "resolved",
+      "fix": "Persist server choices before applying a temporary local queue overlay. Offline reload of a rejected edit reconstructs the confirmed choice from the raw server cache.",
+      "fix_location": {
+        "file": "nofluxo_estudos/lib/ui/community.dart",
+        "line": 317
+      }
+    },
+    {
+      "id": "EXAM-FLUTTER-002",
+      "priority": "P2",
+      "file": "nofluxo_estudos/lib/ui/community.dart",
+      "line": 452,
+      "problem": "examFeedback sync may reject an operation without throwing, but feedback callback unconditionally sets classification and hides the retry action.",
+      "reproduction": "Finalized wrong-answer card; feedback POST409. Controller archives rejected row, callback assigns classification, hides feedback button although server did not accept.",
+      "test": "rejected exam feedback remains retryable instead of looking confirmed",
+      "evidence": "Source issue found and fixed before first corresponding execution; root67PASS/analyzer0 logs read by reviewer. No pre-fixRED claim.",
+      "status": "resolved",
+      "fix": "StudyStore.forEvent reads the exact owner/event operation; examFeedback requires an ACKed row after sync. UI catches rejection/pending state without setting classification or hiding retry.",
+      "fix_location": {
+        "file": "nofluxo_estudos/lib/data/controller.dart",
+        "line": 276
+      }
+    },
+    {
+      "id": "EXAM-FLUTTER-003",
+      "priority": "P2",
+      "file": "nofluxo_estudos/lib/ui/reader.dart",
+      "line": 16,
+      "problem": "Unconditional R$ currency replacement also consumes closing dollar delimiter of terminal-R formulas such as $V=IR$ and $R$, splitting valid TeX into ignored currency span.",
+      "reproduction": "safeMarkdown with R$30 and $V=IR$: currency protection matches R$ inside formula, so original TeX delimiters no longer contiguous.",
+      "test": "terminal R TeX survives beside literal Brazilian monetary amounts",
+      "status": "resolved",
+      "evidence": "Source observation and pure terminal-R regression in accepted68 suite. No pre-fix test execution by reviewer.",
+      "fix_plan": "Root restricts BRL marker to whitespace/optional minus then digit; matches web preview too.",
+      "fix": "Root restricts the BRL marker to R$ followed by whitespace, an optional sign and a digit, preserving terminal-R TeX. Corresponding web preview was also fixed by root.",
+      "fix_location": {
+        "file": "nofluxo_estudos/lib/ui/reader.dart",
+        "line": 16
+      }
+    },
+    {
+      "id": "EXAM-FLUTTER-004",
+      "priority": "P2",
+      "file": "nofluxo_estudos/lib/ui/community.dart",
+      "line": 467,
+      "problem": "The result reused the question scroll position and clipped the new score summary under the collapsed navigation bar.",
+      "reproduction": "Current actual iOS exam-result.png starts with clipped score pixels followed20omissões; questioncards visible but headline acertos not readable.",
+      "fix": "Root supplied StudyPage ValueKey(exam-id/done) to recreate scroll state on final-result transition.",
+      "status": "resolved",
+      "evidence": "Reviewer inspected the clipped old iOS frame. The nonzero-scroll widget guard passed; fresh iOS and Android stills and sampled motion show full 0/20 acertos and 20 omissões.",
+      "fix_location": {
+        "file": "nofluxo_estudos/lib/ui/community.dart",
+        "line": 490
+      }
+    },
+    {
+      "id": "EXAM-CAPTURE-005",
+      "priority": "P2",
+      "file": "nofluxo_estudos/tool/capture_mobile_evidence.py",
+      "line": 512,
+      "problem": "This community journey never captures progress. A progress-only stop left recording active after NoFluxo exited, producing a video containing unrelated app frames.",
+      "evidence": "Old 179.67 second artifact rejected. Root removed its video; reviewer removed all four generated contact sheets and stopped foreign-frame inspection.",
+      "fix": "Root stops at account-restored and provides a strict /stop route used in the native test finally block. Stop completes before a successful capture/stop acknowledgement.",
+      "regressions": "Three added production Python mock regressions coverIOSstop beforeHTTP200, exactAndroidPID/pull/remove and failedcleanup503 with owner retained/no accepted trace.",
+      "executed": "Reviewer executed 27 mocked Python cases in 0.099 seconds, including six new final-checkpoint and HTTP /stop cases. Fresh bounded clips were independently sampled and accepted. Source was fixed before these tests; no pre-fix RED claim.",
+      "status": "resolved",
+      "fix_location": {
+        "file": "nofluxo_estudos/tool/capture_mobile_evidence.py",
+        "line": 512
+      }
+    },
+    {
+      "id": "EXAM-FLUTTER-006",
+      "priority": "P2",
+      "file": "nofluxo_estudos/lib/ui/community.dart",
+      "line": 538,
+      "problem": "MCQ options lacked IDs, while the result showed only an answer-key letter and no corresponding option text.",
+      "evidence": "Observed in native stills. The approved actual MCQ widget case checks choice IDs, no key before finish and answer-key mapping to original option text after finish.",
+      "fix": "Root labels MCQ choices and renders labeled original options in results. CE remains Certo/Errado.",
+      "fix_location": {
+        "file": "nofluxo_estudos/lib/ui/community.dart",
+        "line": 642
+      },
+      "status": "resolved",
+      "proof_level": "Accepted68 widget/source evidence. Fresh final2 native captures precede this final text addition; no native post-text-fix claim."
+    }
+  ],
+  "tests": {
+    "file": "nofluxo_estudos/test/exam_revision_review_test.dart",
+    "count": 11,
+    "status": "The root executed the accepted full suite: 68/68 passed in 5 seconds, analyzer zero issues in 3.1 seconds. Reviewer independently read both logs; reviewer did not run the SDK.",
+    "cases": [
+      "Actual SQLite1 upgrade preserves all five tables, attempts/ACKs, owner caches, device ID and telemetry watermarks; practice remains single answer while exams permit revisions.",
+      "Lost server ACK, offline edit and clear, real SQLite close/reopen, then ordered CAS replay with three unique server acceptances.",
+      "A newer remote event supplies the CAS base even when the old locally ACKed choice is equal.",
+      "Rejected cached optimistic edit restores the previously confirmed server choice.",
+      "Offline clear leaves neither choice selected when revisiting the question.",
+      "Rejected exam feedback remains retryable.",
+      "Accepted exam feedback hides the prompt only after matching persisted ACK.",
+      "Changing account A to B during delayed slot overlay cannot render A exam or cache it under B.",
+      "Finish takes score and omissions only from server; starts at nonzero scroll, makes score visible and persists final server result under owner A.",
+      "Terminal-R TeX formulas survive beside Brazilian monetary amounts.",
+      "Actual MCQ choices show IDs and the result maps its answer key to the original correct option text; key remains absent before finish."
+    ],
+    "root_test_log": "/private/tmp/nofluxo-five-stages/stage5-flutter-accepted.log",
+    "root_analyzer_log": "/private/tmp/nofluxo-five-stages/stage5-analyze-accepted-final.log"
+  },
+  "source_observations": [
+    "Operations are ordered by sequence; latest slot lookup uses descending sequence. Offline exam revisions chain expected_event_id, while a fresh remote event takes precedence over an old ACK.",
+    "SQLite2 rebuild preserves sequences, bodies and ACKs while relaxing slot uniqueness only for exam operations. Actual upgrade fixture passed; cache, meta, counters and telemetry stayed unchanged.",
+    "API/controller enforce account and epoch checks; StudyApp recreates its router on epoch change. A delayed overlay test passed without showing prior-owner data.",
+    "Only server score enables final grading; local queued answers cannot supply a score. Final result cache is owner bound and server derived.",
+    "Currency protection now preserves terminal-R math and remains behind authored-HTML sanitization. Root separately reports actual iOS math and sandboxed web render/XSS checks."
+  ],
+  "native_status": "Core revised native journey passed: Android 37 seconds, iOS 23 seconds, reported by root. Reviewer accepted fresh stills and bounded sampled motion. Final MCQ text addition is verified by accepted68 widgets and comes after those captures.",
+  "hashes": {
+    "nofluxo_estudos/lib/data/store.dart": "b31eafd497fee00aa28cb913888c47a336dbea9334a927fb89129e7f02b79329",
+    "nofluxo_estudos/lib/data/controller.dart": "389985e21993e0bea6f279960c80c06e89bfa656c3406370a423a823141a34d8",
+    "nofluxo_estudos/lib/ui/community.dart": "1e25b0edc9234d5f249b01b79b1e89fb927f95a2738bcb7a72a7efbac920dbb5",
+    "nofluxo_estudos/lib/ui/reader.dart": "1c2537708c581a8d014d64c847e23d5dddf493414172bce8fc54e2b90a514257",
+    "nofluxo_estudos/test/exam_revision_review_test.dart": "66661c9e9b29f71a9dcc64332a8a47e6db5235daa4eb1b4a9179b325a6a8abb7",
+    "scripts/studies/test_capture_bootstrap.py": "545bd3163fd3eb8fa5643665a34f7c3b41047855f4a36354f0fb91c9a0e0e1b1",
+    "nofluxo_estudos/tool/capture_mobile_evidence.py": "43674bdf9ea5617dcbc6f1fc8e800486fc74fd8bc0eabd0139d71d73154744e2",
+    "nofluxo_estudos/lib/main.dart": "10c9fbe5e6971cb7c4489d045098d23ae680cfa79cfa6c3ed5f4925f1ad50ca7",
+    "nofluxo_estudos/lib/data/api.dart": "822a2e5013bf1229fa8d1fe1b24d4b8c7e9bdf8340b27ef5960c005cf76b987e",
+    "nofluxo_estudos/lib/data/auth.dart": "d1df631b54e42adc9f4d0205d1ed2ba4ca742b2cfff1d45191df973c9cd0f4f0",
+    "nofluxo_estudos/lib/ui/common.dart": "765f94bdb42a8487103aead349ce3fff806bf7da737c7e2f2948e9d47dec9ae6",
+    "nofluxo_estudos/lib/ui/theme.dart": "7b511fa17044617aae7216b8a7f6e35906da3374230c33c232eca5bba03cde87",
+    "nofluxo_estudos/pubspec.yaml": "b858f9b896416d8414fea68345fd2a0f6adff1d984c42f9efbcf089bbe23bd97",
+    "nofluxo_estudos/assets/mathjax/tex-svg-full.js": "a4354ff94fd868aea0cc6eaaa79a57fda0588646fc46ee3700a349ee0a11cbe6"
+  },
+  "no_unauthorized_actions": true,
+  "test_harness_note": "Memory store copies JSON at cache/query boundaries, matching SQLite serialization rather than aliasing returned maps. Feedback widget uses forEvent exact owner/event lookup and both positive/negative control cases.",
+  "visual_review": {
+    "path": "/private/tmp/nofluxo-five-stages/stage5-native-final/ios",
+    "inspected": [
+      "comments.png",
+      "exam.png",
+      "exam-result.png",
+      "devices.png"
+    ],
+    "assessment": "Comments spoiler switch/owned comment/actions/input readable. Exam clock/options readable and no correctness leaked. Result score clipped: rejected until refreshed fixed frame. Devices rows readable, but all8rows showRetirar and noEsteaparelho, so current-device marker/protection not proved by this still.",
+    "hashes": {
+      "comments.png": "7ea2558884318bf22124781322a8ba1be2ea68f0e115ef98f0117a28e9635bec",
+      "exam.png": "eabac2c24718bc92d26811d7951707ccdd2eaab5f83e068b0e025264b7db88c5",
+      "exam-result.png": "7f73edee677202b8a4edc200848b78b7ba8cc7d313d03b76bbed3f181b1e442b",
+      "devices.png": "05f77c9cd929d69eadbc50c6019f2da2623b8e2b54baafd4425997d2ed969e9b"
+    },
+    "fresh_path": "/private/tmp/nofluxo-five-stages/stage5-native-final2",
+    "fresh_assessment": "Both score summaries fully visible. Comments, spoiler switch, actions, input, deadlines and choices readable. Devices lists are readable, but no Este aparelho marker appears; those stills do not prove current-device protection. MCQ label/result-option text addition follows these captures.",
+    "fresh_hashes": {
+      "/private/tmp/nofluxo-five-stages/stage5-native-final2/ios/comments.png": "4436c14e3e9f6c45833668f76bc69703fe41bda8e3931a59cb650fb59a416dc6",
+      "/private/tmp/nofluxo-five-stages/stage5-native-final2/ios/exam.png": "3a708721e18790f62dee7c819d044e207cda7072b634ec772a5ae4a3b6edd521",
+      "/private/tmp/nofluxo-five-stages/stage5-native-final2/ios/exam-result.png": "eb7eb686ed497fa5e2ba5706d11fdd8cf79d3ac9856d58b2f0849a380f362c4f",
+      "/private/tmp/nofluxo-five-stages/stage5-native-final2/ios/devices.png": "1df6e3fbc02fd8128c263e9528598f65c0e01d3c19ad7195886f0e62f9f6eebd",
+      "/private/tmp/nofluxo-five-stages/stage5-native-final2/android/comments.png": "5c2e1c835ba51feaf5ad44ce2fdc8d26fc785904527488e74f70ec593523da80",
+      "/private/tmp/nofluxo-five-stages/stage5-native-final2/android/exam.png": "feb11ce7adc025396096b5cc6b4e393245b858dfbe425ae83fee5ac42abfd14d",
+      "/private/tmp/nofluxo-five-stages/stage5-native-final2/android/exam-result.png": "2a04a56f09ac46283c9f515e1d994ad18ec2df44cec4e55d5c547174d09f89d3",
+      "/private/tmp/nofluxo-five-stages/stage5-native-final2/android/devices.png": "4dd39b3d427d11e9fb1861b2e6eb1179a5246fd9e34cb625ec8fa66bed5def1d"
+    }
+  },
+  "motion_review": {
+    "artifact": "/private/tmp/nofluxo-five-stages/stage5-native-final/ios/flow.mp4",
+    "duration_seconds": 179.671667,
+    "dimensions": "1206x2622",
+    "method": "Decoded representative8-second samples in4private contact sheets. Stopped inspection once unrelated app frames found.",
+    "status": "Old contaminated artifact rejected and removed; fresh bounded clips accepted for sampled visual continuity.",
+    "assessment": "Only initialrough0–12seconds show NoFluxo practice/exam. LaterSpringBoard and unrelated Runterlogin/profile/notificationflows occupymostclip. Fullclip must not be treated/published as NoFluxojourneyproof. Independentstills remain separatelyreviewed. No UI-performance inference.",
+    "privacy": "No further unrelated-app inspection or copying. Reviewer controlled no app UI; only task files were read and scoped samples generated.",
+    "generated_sheets_status": "All4reviewer-generated sheets deleted on root cue; no furtherforeignframeinspection/copy.",
+    "artifact_status": "Root reports original contaminated video removed; new bounded outputstage5-native-accepted recording awaits inspection.",
+    "fresh": {
+      "ios": {
+        "artifact": "/private/tmp/nofluxo-five-stages/stage5-native-final2/ios/flow.mp4",
+        "sha256": "1cd6865c563255eb4450655eefd7981a5cb8446e09222c2c16feb60d7b887135",
+        "duration_seconds": 19.2,
+        "dimensions": "1206x2622",
+        "assessment": "Accepted representative samples every 2 seconds: NoFluxo only, tree/topic, practice, comments, exam edit/clear, score/result and devices. Black sidebars and unused trailing cells are letterbox/tiler padding.",
+        "samples": [
+          "/private/tmp/nofluxo-five-stages/reviewer-motion-final2/ios-01.png",
+          "/private/tmp/nofluxo-five-stages/reviewer-motion-final2/ios-02.png"
+        ]
+      },
+      "android": {
+        "artifact": "/private/tmp/nofluxo-five-stages/stage5-native-final2/android/flow.mp4",
+        "sha256": "d5633c0a6acf530b1e9d3d189d39aefb5c41cbf3e8df8575cdfd0451eb56e36e",
+        "duration_seconds": 30.435344,
+        "dimensions": "720x1280",
+        "assessment": "Accepted representative samples every 2 seconds: NoFluxo only, tree/topic, practice, comments, exam edit/clear, score/result and devices. Black sidebars and unused trailing cells are letterbox/tiler padding.",
+        "samples": [
+          "/private/tmp/nofluxo-five-stages/reviewer-motion-final2/android-01.png",
+          "/private/tmp/nofluxo-five-stages/reviewer-motion-final2/android-02.png",
+          "/private/tmp/nofluxo-five-stages/reviewer-motion-final2/android-03.png"
+        ]
+      }
+    }
+  },
+  "root_reported_checks": {
+    "backend": "195 passed, reported by root; reviewer did not run DB tests.",
+    "native_core": {
+      "ios_seconds": 23,
+      "android_seconds": 37,
+      "status": "Passed, reported by root; final cache assertion included."
+    },
+    "math": "Actual iOS math probe passed in 4 seconds; sandboxed Svelte math/currency/XSS rendering passed, reported by root.",
+    "flutter": "Accepted68/68 passed in 5 seconds and analyzer zero issues in 3.1 seconds, logs independently read.",
+    "standard_main": "Both normal main builds passed and Android installation succeeded, reported by root. iOS installation remained pending tool completion at last cue; not promoted to confirmed here."
+  },
+  "root_contributed_fix": {
+    "problem": "Root found an empty finish-cache block introduced during its earlier cache repair.",
+    "fix": "Root restored final server-result persistence; reviewer added owner A cache assertions to the finish case.",
+    "status": "resolved",
+    "evidence": "Accepted68 suite verifies persisted score and server answer, as well as visible score.",
+    "attribution": "Discovered and fixed by root; independently guarded by reviewer."
+  },
+  "capture_regressions": {
+    "file": "scripts/studies/test_capture_bootstrap.py",
+    "added": 6,
+    "total_passed": 27,
+    "duration_seconds": 0.099,
+    "execution": "Reviewer ran only mocked Python tests, without sockets, devices, SDK, database or provider calls.",
+    "formatter_status": "Root reported Black and Flake8 clean; reviewer read quality log showing three files unchanged. Default reviewer Conda runtime lacks these modules; no package installed.",
+    "prototype_note": "Initial private prototype referred to nonexistent Recorder.timer and failed as a fixture error. Durable tests use coordinator.timers and passed; this was not a product RED reproduction.",
+    "quality_log": "/private/tmp/nofluxo-five-stages/python-quality-accepted.log",
+    "http_stop_scope": "Idempotence on both platforms, other platform ownership preserved, exact Android PID and owned pull/remove, cleanup failure without success ACK, strict final body/local Host/no Origin/literal path."
+  },
+  "blocking_findings_remaining": 0,
+  "documented_limits": [
+    "Root owns Flutter/native SDK, device UI, API and PostgreSQL execution. Reviewer ran mocked Python capture tests and reviewed source, logs, stills and decoded samples.",
+    "Native exam journey uses a controlled local 20-question/30-minute fixture; this is not complete production 170-item CGU exam acceptance.",
+    "Final MCQ label/result-option text addition is covered by the actual widget case in accepted68; final2 native captures precede that text change.",
+    "Motion was sampled every 2 seconds, not reviewed at full rate. No measured 60fps, release performance or physical-device claim.",
+    "Exam restart recovery is tested with real SQLite FFI close/reopen and CAS replay. No new normal-main real API outage/OS restart was performed for these exams; the prior study outage proof is a separate layer.",
+    "Devices stills do not show Este aparelho and do not establish current-device marker/protection.",
+    "Staged bank validation, publication state and real Claude calls are root-owned outside this Flutter review. Reviewer made no provider/API/spend/publication action."
+  ],
+  "accepted_log_hashes": {
+    "/private/tmp/nofluxo-five-stages/stage5-flutter-accepted.log": "f1431c9e73fe9c4e1b1c65ddebebbd779a41b0906ef61bdddbb9fd10a38a9d1a",
+    "/private/tmp/nofluxo-five-stages/stage5-analyze-accepted-final.log": "52ba89f583c55822e1a1d6a7980dfe637815f19f1661eb4df67d2e8b7c28a004",
+    "/private/tmp/nofluxo-five-stages/python-quality-accepted.log": "45a468fa6205768496f23f1716ebb7575e9b723449d2099b88bf2afef60b721f"
+  }
+}

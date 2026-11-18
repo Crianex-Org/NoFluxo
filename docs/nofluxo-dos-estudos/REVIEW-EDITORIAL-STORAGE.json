@@ -1,0 +1,169 @@
+{
+  "date": "2026-10-13",
+  "reviewer": "independent editorial/storage adversarial subagent",
+  "scope": "Source and regression review of question/topic foundation, editorial MCP and shared membership storage. Does not re-solve already-reviewed questions.",
+  "environment": "local feature worktree feat/nofluxo-dos-estudos",
+  "production_capacity_verified": false,
+  "provider_calls": 0,
+  "findings": [
+    {
+      "id": "EDITORIAL-001",
+      "priority": "P1",
+      "status": "fixed-and-regression-verified-local",
+      "introduced_surface": "editorial validation dispatch/recovery",
+      "file": "backend/src/services/studies/editorial.ts",
+      "line": 426,
+      "finding": "Only inflight jobs block another validation dispatch. Repeating studies_validate_batch after unknown delivery creates a new provider request without operator reconciliation or an explicit retry flag.",
+      "reproduction": "Synthetic validator throws after dispatch. Recovery records unknown. A second validate call must reject VALIDATION_OUTCOME_UNKNOWN and keep dispatch count1. Current source sends another call.",
+      "implication": "Caller replay can duplicate billed validation while the earlier request might still be running; held budget is preserved, but recovery rule does not gate dispatch.",
+      "regression": "unknown delivery blocks repeated validator dispatch until explicit reconciliation",
+      "fix": {
+        "file": "backend/src/services/studies/editorial.ts",
+        "line": 439,
+        "behavior": "Any unknown validation job blocks repeated dispatch with VALIDATION_OUTCOME_UNKNOWN. Explicit audited reconciliation to settled enables a new job."
+      }
+    },
+    {
+      "id": "EDITORIAL-002",
+      "priority": "P2",
+      "status": "fixed-and-regression-verified-local",
+      "introduced_surface": "shared adoption compatibility fallback",
+      "file": "supabase/migrations/202610120006_study_shared_adoptions.sql",
+      "line": 148,
+      "finding": "The unseeded release fallback calls adopt_content_legacy before historical immutability is checked. Pre-shared historical releases can acquire changed effective memberships after a newer active head.",
+      "reproduction": "Create synthetic releases1/2; adopt on1; activate2 and seed epoch2 only; call wrapper on1 with its existing revision CAS and changed placement. Must reject HISTORICAL_ADOPTION_IMMUTABLE.",
+      "implication": "Historical release identity no longer preserves an immutable effective inventory at later catalog times, although earlier pinned catalog snapshots survive.",
+      "regression": "unseeded pre-shared historical release cannot mutate through the legacy fallback",
+      "fix": {
+        "file": "supabase/migrations/202610120010_study_historical_adoption_guard.sql",
+        "line": 10,
+        "behavior": "Additive wrapper guard rejects an unseeded legacy release if a newer published release exists for the same subject. Direct legacy helper EXECUTE remains revoked from service_role. Existing applied001–006 bytes preserved."
+      }
+    },
+    {
+      "id": "EDITORIAL-003",
+      "priority": "P2",
+      "status": "fixed-and-regression-verified-local",
+      "introduced_surface": "taxonomy navigation",
+      "file": "backend/src/services/studies/editorial.ts",
+      "line": 415,
+      "finding": "Taxonomy children are silently limited to500 with no cursor or truncation marker. More than500 sibling categories cannot all be discovered through the MCP.",
+      "reproduction": "Create published synthetic taxonomy with501 siblings under one parent; studies_taxonomy returns500 and no continuation.",
+      "implication": "Descendant inventory queries still work given exact IDs, but navigation silently loses discoverability at wider future taxonomy scale.",
+      "regression": "signed taxonomy pagination discovers501siblings, pins release and rejects wrong key, parent and tampering",
+      "fix": {
+        "file": "backend/src/services/studies/editorial.ts",
+        "line": 408,
+        "adapter_file": "backend/src/studies-mcp.ts",
+        "adapter_line": 62,
+        "behavior": "Signed taxonomy keyset pages default/max500; token pins effective release, key, parent, expiry and last(position,id). Continuation survives a new latest release. Explicit mismatched release, tampering, expiry and key revocation reject."
+      }
+    }
+  ],
+  "executed_checks": [
+    {
+      "command": "Readonly Python author/review SHA256, index, answer and record binding audit",
+      "result": "pass",
+      "authors": 98,
+      "questions": 1960,
+      "approved_manifests": 33,
+      "review_binding_errors": 0,
+      "evidence_class": "independent_agent_review_not_API_semantic_receipt"
+    },
+    {
+      "command": "node20 backend/node_modules/jest/bin/jest.js --config backend/package.json --runInBand --runTestsByPath backend/tests-ts/studies-review-editorial.test.ts",
+      "result": "suite loads; integration disabled;2 tests skipped",
+      "integration_tests_executed": 0
+    },
+    {
+      "command": "STUDY_INTEGRATION=1 node20 backend/node_modules/jest/bin/jest.js --config backend/package.json --runInBand --runTestsByPath backend/tests-ts/studies-review-editorial.test.ts --testNamePattern=\"unknown delivery|unseeded pre-shared\"",
+      "result": "2 expected regression failures reproduced before fixes;taxonomy skipped",
+      "environment": "enrolled local PostgreSQL58422",
+      "unknown_repeat_observation": "second request reaches throwing validator and returns VALIDATOR_UNAVAILABLE_RESERVATION_HELD",
+      "historical_observation": "wrapper accepted changed placement and resolved newadoption UUID; entire transaction rolled back",
+      "integration_tests_executed": 2
+    },
+    {
+      "command": "node20 backend/node_modules/jest/bin/jest.js --config backend/package.json --runInBand --runTestsByPath backend/tests-ts/studies-agent-review.test.ts backend/tests-ts/studies-validator.test.ts backend/tests-ts/studies-development-guards.test.ts",
+      "result": "2suites passed19tests;1integration suite skipped4tests;noAPIcalls"
+    },
+    {
+      "command": "Readonly parseManifest/digest plus current AgentReviewValidator.validate over approved development manifests and stored preview01–33",
+      "result": "33of33 replayed pass;1960questions and98theories;zero provider calls;mode local_review;cost0"
+    },
+    {
+      "command": "STUDY_INTEGRATION=1 node20 backend/node_modules/jest/bin/jest.js --config backend/package.json --runInBand --runTestsByPath backend/tests-ts/studies-review-editorial.test.ts",
+      "result": "pass",
+      "suites_passed": 1,
+      "tests_passed": 3,
+      "elapsed_seconds": 3.54,
+      "environment": "enrolled local PostgreSQL58422 after source fixes and additive010 applied by coordinator",
+      "fixture_scope": "Unknown-delivery test creates only new synthetic subject/key/batch and revokes its key. Historical and taxonomy tests fully rollback, including501siblings, extra release, keys and clock."
+    },
+    {
+      "command": "git diff --check -- backend/tests-ts/studies-review-editorial.test.ts docs/nofluxo-dos-estudos/REVIEW-EDITORIAL-STORAGE.json",
+      "result": "pass"
+    },
+    {
+      "command": "npm run kb:query -- \"NoFluxo dos Estudos editorial banco questões releases armazenamento segurança\"",
+      "result": "pass after coordinator corrected DEC-STUDY-009 metadata;initial invalid decision fields resolved"
+    }
+  ],
+  "membership_benchmark_boundary": {
+    "physical_scenario": "1000 subjects x20 questions x12 releases",
+    "measured_reduction_factor_claim": 7.93,
+    "excluded": [
+      "core content",
+      "historical legacy rows",
+      "editorial manifests/receipts",
+      "catalog/audit",
+      "curriculum nodes",
+      "learner attempts"
+    ],
+    "limits": "Actual1000 subject baselines plus one helper transition each;12 actual releases on one subject. Physical12-release cohort is constructed separately. Warm direct count timings do not establish MCP/concurrency/cold/production capacity."
+  },
+  "source_sha256": {
+    "backend/src/services/studies/contracts.ts": "ced4e340664a2c2796016cb9d87792a93ed356e12d18d4b6bfb6ce2cd164a4b5",
+    "backend/src/services/studies/database.ts": "29463f58dc322eb760063e0422aa83382ac5e81cb01aef70c9d0014fcfe9c231",
+    "backend/src/services/studies/editorial.ts": "6e7f8033a241d50cb451ce34f88f7295b16e3886918fb9b24a3ca8e7d89b3180",
+    "backend/src/services/studies/validator.ts": "33bb26fe2f2bde06ee896307563d7199736344942ca0ccde207e99b5fc12a1a1",
+    "backend/src/services/studies/agent-review.ts": "d84e2d23fa0160e8576d99adda967ef015554a7a9ca7fcb81469996a184284af",
+    "backend/src/studies-mcp.ts": "f9010e2db35a8ac398d063c1fdc1735586687baed6a9522ac2993f7ca33e77f7",
+    "supabase/migrations/202610120001_study_content_foundation.sql": "efc4fc8818be30a5708b861a877dd8a11ddc292bf820a1069e129d9f0b673ed6",
+    "supabase/migrations/202610120002_study_adoption_scope.sql": "e5e9528900356608eef1257198564e9fef5adafbc753c1fcbe926de0906ec257",
+    "supabase/migrations/202610120003_study_editorial_workflow.sql": "11832f9340fe991be216d4050a7feb684edac9180f10c5b2f434a3e364f82b9f",
+    "supabase/migrations/202610120004_study_validation_reconciliation.sql": "437783f2a960e0a7fbdec0c68da20e0dba2cf203b130b7a1f1b9384f3c768c1c",
+    "supabase/migrations/202610120005_study_development_review.sql": "9b21ab1580f5238c4d52cd95d14bf0c21306073eae296066f364a132d532b98f",
+    "supabase/migrations/202610120006_study_shared_adoptions.sql": "905cb0ee370e1566143f74381fcfbed222d3c218136b4c8fbed3c3781e12554e",
+    "scripts/studies/stage_cgu_drafts.cjs": "4945713906b6fa30fe3871b8f50889deb5dba53a645af5f678bc810ce22e7a5f",
+    "scripts/studies/cgu_development.cjs": "b52428fbfbf24c37e2655c3a88397706c46bec16ef4b7ec507f7c713db030dca",
+    "scripts/studies/refine_cgu_development.cjs": "bbaa18c55f0ba37cece5b2e1e3e89bd21eb12b7acb390200f5aa3a2cf673afe1",
+    "scripts/studies/scale_shared_adoptions.cjs": "1a52e4dd9cfb90f42203dfbd6fdc96acf5a5bf6166a1940b2e9abe8b52a7a382",
+    "scripts/studies/setup_editorial.py": "a78311bddd669699a57f13c71fdca86aa5670579eef2f46ebc1eb58a9054d8dc"
+  },
+  "test_file": "backend/tests-ts/studies-review-editorial.test.ts",
+  "remaining": "No unresolved finding in this assigned source/regression scope. Coordinator owns canonical full integration run, final KBsnapshot/docs reconciliation and original fixture fingerprint. Production, real Claude API validation, admin/native acceptance, full-storage/learner concurrency capacity remain separate gates.",
+  "post_fix_source_sha256": {
+    "backend/src/services/studies/contracts.ts": "ced4e340664a2c2796016cb9d87792a93ed356e12d18d4b6bfb6ce2cd164a4b5",
+    "backend/src/services/studies/database.ts": "29463f58dc322eb760063e0422aa83382ac5e81cb01aef70c9d0014fcfe9c231",
+    "backend/src/services/studies/editorial.ts": "8ffd6e1fa676e58bc4a889880c0dff874a5c6d2aacd72d85d024fe3a5fe8f62a",
+    "backend/src/services/studies/validator.ts": "33bb26fe2f2bde06ee896307563d7199736344942ca0ccde207e99b5fc12a1a1",
+    "backend/src/services/studies/agent-review.ts": "d84e2d23fa0160e8576d99adda967ef015554a7a9ca7fcb81469996a184284af",
+    "backend/src/studies-mcp.ts": "046b413e25368050745d583987d6d4acff7ec73e8b8d4a40c80b7f6c0c44edc2",
+    "supabase/migrations/202610120001_study_content_foundation.sql": "efc4fc8818be30a5708b861a877dd8a11ddc292bf820a1069e129d9f0b673ed6",
+    "supabase/migrations/202610120002_study_adoption_scope.sql": "e5e9528900356608eef1257198564e9fef5adafbc753c1fcbe926de0906ec257",
+    "supabase/migrations/202610120003_study_editorial_workflow.sql": "11832f9340fe991be216d4050a7feb684edac9180f10c5b2f434a3e364f82b9f",
+    "supabase/migrations/202610120004_study_validation_reconciliation.sql": "437783f2a960e0a7fbdec0c68da20e0dba2cf203b130b7a1f1b9384f3c768c1c",
+    "supabase/migrations/202610120005_study_development_review.sql": "9b21ab1580f5238c4d52cd95d14bf0c21306073eae296066f364a132d532b98f",
+    "supabase/migrations/202610120006_study_shared_adoptions.sql": "905cb0ee370e1566143f74381fcfbed222d3c218136b4c8fbed3c3781e12554e",
+    "scripts/studies/stage_cgu_drafts.cjs": "4945713906b6fa30fe3871b8f50889deb5dba53a645af5f678bc810ce22e7a5f",
+    "scripts/studies/cgu_development.cjs": "b52428fbfbf24c37e2655c3a88397706c46bec16ef4b7ec507f7c713db030dca",
+    "scripts/studies/refine_cgu_development.cjs": "bbaa18c55f0ba37cece5b2e1e3e89bd21eb12b7acb390200f5aa3a2cf673afe1",
+    "scripts/studies/scale_shared_adoptions.cjs": "1a52e4dd9cfb90f42203dfbd6fdc96acf5a5bf6166a1940b2e9abe8b52a7a382",
+    "scripts/studies/setup_editorial.py": "a78311bddd669699a57f13c71fdca86aa5670579eef2f46ebc1eb58a9054d8dc",
+    "supabase/migrations/202610120010_study_historical_adoption_guard.sql": "7077fad65eae76554ce8aa1c9bc8013b477ec1afbb9cadabcc01b52999b6f50c",
+    "backend/tests-ts/studies-review-editorial.test.ts": "cb8e725f892251db8f40d5ce8434e1e4b26c8c87d569b288c5c8c4e4c62e6db3"
+  },
+  "applied_foundation_001_006_bytes_preserved": true,
+  "test_readiness": "Three real-PG regressioncases implemented and executed green after fixes; integrated by canonical studies-.* Jest pattern."
+}

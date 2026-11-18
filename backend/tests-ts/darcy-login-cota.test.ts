@@ -761,13 +761,13 @@ describe("falhas também entram no custo (success=false)", () => {
         ]);
     });
 
-    it("/assistente/chat sem nenhuma resposta do modelo: registra a falha com 0 tokens no sabia-4", async () => {
+    it("/assistente/chat sem nenhuma resposta do modelo: registra a falha com 0 tokens no modelo do agente", async () => {
         bancoCom();
         mockConversar.mockRejectedValue(new Error("fetch failed"));
         const { req, res } = mockReqRes({ body: MSG, token: TOKEN });
         await assistente("chat")(req, res);
         expect(logDe("assistente-chat")).toEqual([
-            expect.objectContaining({ success: false, usage: [], modeloPadrao: "sabia-4" }),
+            expect.objectContaining({ success: false, usage: [], modeloPadrao: "claude-haiku-5-5" }),
         ]);
     });
 
@@ -799,7 +799,7 @@ describe("falhas também entram no custo (success=false)", () => {
         expect(estado.usadas).toBe(5);
         const linhas = logDe("planejamento-chat");
         expect(linhas).toHaveLength(1);
-        expect(linhas[0]).toMatchObject({ success: false, userId: ALUNO.id, modeloPadrao: "sabia-4" });
+        expect(linhas[0]).toMatchObject({ success: false, userId: ALUNO.id, modeloPadrao: "claude-haiku-5-5" });
     });
 
     it("/chat/send: o usage acumulado até o erro (orquestrador + atuadores) vai ao log", async () => {
@@ -818,7 +818,7 @@ describe("falhas também entram no custo (success=false)", () => {
             expect.objectContaining({
                 success: false,
                 userId: ALUNO.id,
-                usage: [{ model: "sabia-4", prompt_tokens: 300, completion_tokens: 20, total_tokens: 320 }],
+                usage: [{ model: "claude-haiku-5-5", prompt_tokens: 300, completion_tokens: 20, total_tokens: 320 }],
             }),
         ]);
     });

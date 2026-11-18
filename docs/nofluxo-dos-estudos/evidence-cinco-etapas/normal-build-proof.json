@@ -1,0 +1,7 @@
+{
+  "normal_main_builds": true,
+  "qa_defines_omitted": true,
+  "private_credential_byte_matches": 0,
+  "scanned_artifact_files": 32,
+  "scope": "known private key/QA values in Flutter artifacts; no user app-data scan"
+}

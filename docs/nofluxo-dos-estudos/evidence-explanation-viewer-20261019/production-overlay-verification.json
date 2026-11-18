@@ -1,0 +1,29 @@
+{
+  "status": "passed",
+  "read_only_local_image_inspection": true,
+  "image_started": false,
+  "base_image": "registry.kubernetes.crianex.com/nofluxo-studies-api@sha256:6d1c053bebd94a0e24475061ce393db11cdc0aae64532e999e5de5591b0c8066",
+  "overlay_image": "registry.kubernetes.crianex.com/nofluxo-studies-api@sha256:6f3482961566623141db3ac65de29d447921a9d1b56d5e865018cb65022e843f",
+  "platform": "linux/arm64",
+  "base_layer_count": 9,
+  "overlay_layer_count": 10,
+  "base_layers_exact_prefix": true,
+  "configuration_except_git_commit_identical": true,
+  "base_git_commit": "4b4266d8efd9-worktree",
+  "overlay_git_commit": "7acfca6abbe258b25537efc387f0cadf14013b9f",
+  "added_layer": {
+    "archive_blob": "blobs/sha256/9e80e4440a639e66cfddf90f1968a13afe347bcd1ed03d46b71f9ecbc6bb29cf",
+    "regular_files": [
+      "app/dist/services/studies/learner.js"
+    ],
+    "directory_entries": [
+      "app",
+      "app/dist",
+      "app/dist/services",
+      "app/dist/services/studies"
+    ],
+    "learner_sha256": "f1cfca0b7dfbc088521a43ea98140e6fc941b520053f08a069998a5fd94401eb"
+  },
+  "source_verification": "learner.js previously verified byte-exact transpile of committed7acf source; originalimagelearner byte-exact4b source",
+  "no_production_mutations": true
+}

@@ -1,0 +1,310 @@
+[
+  {
+    "platform": "ios",
+    "name": "subjects",
+    "phase": "/settings",
+    "accepted": true,
+    "settings_id": "474a14859cb84b268719c293742cd9cd",
+    "os_settings": {}
+  },
+  {
+    "platform": "ios",
+    "name": "subjects",
+    "phase": "/capture",
+    "accepted": true,
+    "bytes": 134518,
+    "sha256": "aecd3ae35ef0dc74c0792237443615986269c32f8da829789d2070028a121d48"
+  },
+  {
+    "platform": "ios",
+    "name": "tree",
+    "phase": "/settings",
+    "accepted": true,
+    "settings_id": "413f310588b94ebba1af57000fc893d5",
+    "os_settings": {}
+  },
+  {
+    "platform": "ios",
+    "name": "tree",
+    "phase": "/capture",
+    "accepted": true,
+    "bytes": 195754,
+    "sha256": "1033b09e0a60fe232f72217ff25df7cf6afdd4e684c5d6b414b93d2a5c275f39"
+  },
+  {
+    "platform": "ios",
+    "name": "topic",
+    "phase": "/settings",
+    "accepted": true,
+    "settings_id": "833bab02ceb44bd9a31e5ad940f8d6d2",
+    "os_settings": {}
+  },
+  {
+    "platform": "ios",
+    "name": "topic",
+    "phase": "/capture",
+    "accepted": true,
+    "bytes": 220650,
+    "sha256": "68f3d389a057e18db069a77f2a711cd17c8821a4a6ca98b7bc8f2de02a4972d8"
+  },
+  {
+    "platform": "ios",
+    "name": "theory",
+    "phase": "/settings",
+    "accepted": true,
+    "settings_id": "05dd83bd40fe46cab964a43d9fe4bedb",
+    "os_settings": {}
+  },
+  {
+    "platform": "ios",
+    "name": "theory",
+    "phase": "/capture",
+    "accepted": true,
+    "bytes": 330048,
+    "sha256": "5800c5e894cac26441ec2e423e59a7515036823f0339b133c735a7c1d5f1fc7d"
+  },
+  {
+    "platform": "ios",
+    "name": "after-read",
+    "phase": "/settings",
+    "accepted": true,
+    "settings_id": "bed8faf24c0649cfbf5d62149922442a",
+    "os_settings": {}
+  },
+  {
+    "platform": "ios",
+    "name": "after-read",
+    "phase": "/capture",
+    "accepted": true,
+    "bytes": 220650,
+    "sha256": "68f3d389a057e18db069a77f2a711cd17c8821a4a6ca98b7bc8f2de02a4972d8"
+  },
+  {
+    "platform": "ios",
+    "name": "question",
+    "phase": "/settings",
+    "accepted": true,
+    "settings_id": "5804f29776a945098aef8468f9048c57",
+    "os_settings": {}
+  },
+  {
+    "platform": "ios",
+    "name": "question",
+    "phase": "/capture",
+    "accepted": true,
+    "bytes": 271852,
+    "sha256": "8d6d12416a0c2c643f2d75b42d6bc86937fbed8b2ccee5484f6d54266175829a"
+  },
+  {
+    "platform": "ios",
+    "name": "result",
+    "phase": "/settings",
+    "accepted": true,
+    "settings_id": "29dd476a1c1249be93f7634361d4bbad",
+    "os_settings": {}
+  },
+  {
+    "platform": "ios",
+    "name": "result",
+    "phase": "/capture",
+    "accepted": true,
+    "bytes": 263344,
+    "sha256": "3a2ff669505e7e4234db605587dc9a0f8c9b8177de4693be5106651a77cdd65b"
+  },
+  {
+    "platform": "ios",
+    "name": "progress",
+    "phase": "/settings",
+    "accepted": true,
+    "settings_id": "49d6de38b3634c5caab6cfe814f050de",
+    "os_settings": {}
+  },
+  {
+    "platform": "ios",
+    "name": "progress",
+    "phase": "/capture",
+    "accepted": true,
+    "bytes": 288583,
+    "sha256": "a2a1bf427a9155024a712635a09e4c2f7b089f4065f9e21dffea516185b4a6cc"
+  },
+  {
+    "platform": "ios",
+    "name": "dark",
+    "phase": "/settings",
+    "accepted": true,
+    "settings_id": "3b63b7b6817543fa833f78f50147b76e",
+    "os_settings": {
+      "appearance": "dark",
+      "content_size": "large"
+    }
+  },
+  {
+    "platform": "ios",
+    "name": "dark",
+    "phase": "/capture",
+    "accepted": true,
+    "bytes": 283696,
+    "sha256": "9f4a9dfb2d05efaa70cc071afd10661a5f5b8dee0205f954e92f4d07ec5ffc3f",
+    "settings_id": "3b63b7b6817543fa833f78f50147b76e",
+    "rendered": {
+      "brightness": "dark",
+      "text_scale": 1.0
+    },
+    "os_settings": {
+      "appearance": "dark",
+      "content_size": "large"
+    }
+  },
+  {
+    "platform": "ios",
+    "name": "large-text",
+    "phase": "/settings",
+    "accepted": true,
+    "settings_id": "e6daa9fdc9e647c69cc38204e820d880",
+    "os_settings": {
+      "appearance": "dark",
+      "content_size": "accessibility-extra-extra-extra-large"
+    }
+  },
+  {
+    "platform": "ios",
+    "name": "large-text",
+    "phase": "/capture",
+    "accepted": true,
+    "bytes": 234013,
+    "sha256": "7da558a944aed72630ec6c95cbdce898e09247b1b97ce6281d4ece7dd1c22b6e",
+    "settings_id": "e6daa9fdc9e647c69cc38204e820d880",
+    "rendered": {
+      "brightness": "dark",
+      "text_scale": 3.1176470588235294
+    },
+    "os_settings": {
+      "appearance": "dark",
+      "content_size": "accessibility-extra-extra-extra-large"
+    }
+  },
+  {
+    "platform": "ios",
+    "name": "restore",
+    "phase": "/settings",
+    "accepted": true,
+    "settings_id": "5b44a2be754947528126ed9a8ccb12c8",
+    "os_settings": {
+      "appearance": "light",
+      "content_size": "large"
+    }
+  },
+  {
+    "platform": "ios",
+    "name": "restore",
+    "phase": "/capture",
+    "accepted": true,
+    "bytes": 360746,
+    "sha256": "58a4f2dae2264330163e96e439c6a641ea7f85b29720c5de9a328d649edc7ec1",
+    "settings_id": "5b44a2be754947528126ed9a8ccb12c8",
+    "rendered": {
+      "brightness": "light",
+      "text_scale": 1.0
+    },
+    "os_settings": {
+      "appearance": "light",
+      "content_size": "large"
+    }
+  },
+  {
+    "platform": "ios",
+    "name": "math-offline",
+    "phase": "/settings",
+    "accepted": true,
+    "settings_id": "2784659c49784aaf838507c9c362a7e2",
+    "os_settings": {}
+  },
+  {
+    "platform": "ios",
+    "name": "math-offline",
+    "phase": "/capture",
+    "accepted": true,
+    "bytes": 115084,
+    "sha256": "e94c991f083b7ab7d680bb8f62f4e50f56d894b15c53ae781ea652190e5feb49"
+  },
+  {
+    "platform": "ios",
+    "name": "offline-pending",
+    "phase": "/settings",
+    "accepted": true,
+    "settings_id": "f48b305e6dc3474b9bb8173704eb54a5",
+    "os_settings": {}
+  },
+  {
+    "platform": "ios",
+    "name": "offline-pending",
+    "phase": "/capture",
+    "accepted": true,
+    "bytes": 201922,
+    "sha256": "5cc03943f4e36026c61d0215a6bc7f67f7266ed290a9170920b0e189da177b6d"
+  },
+  {
+    "platform": "ios",
+    "name": "account-restored",
+    "phase": "/settings",
+    "accepted": true,
+    "settings_id": "385744bd855f4c0188abcca04610c782",
+    "os_settings": {}
+  },
+  {
+    "platform": "ios",
+    "name": "account-restored",
+    "phase": "/capture",
+    "accepted": true,
+    "bytes": 134419,
+    "sha256": "d0cbdb89c37d0bd4e669c556a61f154a2b0dabaa8688975e32e2c8a31dd189dc"
+  },
+  {
+    "platform": "ios",
+    "name": "general",
+    "phase": "/settings",
+    "accepted": true,
+    "settings_id": "3e9224cccf3341559c525d7cfe3e6488",
+    "os_settings": {}
+  },
+  {
+    "platform": "ios",
+    "name": "general",
+    "phase": "/capture",
+    "accepted": true,
+    "bytes": 239574,
+    "sha256": "7c2f9a0ce350781facb35ec3e3cd07992de3178711d4530816a8f0bbf13a431d"
+  },
+  {
+    "platform": "ios",
+    "name": "diagnostic",
+    "phase": "/settings",
+    "accepted": true,
+    "settings_id": "dfa536efa5274d849eb86629d8a48e0b",
+    "os_settings": {}
+  },
+  {
+    "platform": "ios",
+    "name": "diagnostic",
+    "phase": "/capture",
+    "accepted": true,
+    "bytes": 227807,
+    "sha256": "0047598ba0414af4bc23b4430337ebeabae36f52954ab62fa454118cdd3fd5ec"
+  },
+  {
+    "platform": "ios",
+    "name": "review",
+    "phase": "/settings",
+    "accepted": true,
+    "settings_id": "90bf2aef3d77434f88c944c0e7fd4cae",
+    "os_settings": {}
+  },
+  {
+    "platform": "ios",
+    "name": "review",
+    "phase": "/capture",
+    "accepted": true,
+    "bytes": 278163,
+    "sha256": "6c1d4fdf2b8467d4cae2b950236c8f263f44183c3f6e5c8e4742b1fa021596af"
+  }
+]

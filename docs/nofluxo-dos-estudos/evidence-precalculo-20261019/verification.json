@@ -1,0 +1,175 @@
+{
+  "date": "2026-10-19",
+  "scope": "optional_precalculus_navigation_synthetic_only",
+  "production_changed": false,
+  "paid_api_calls": 0,
+  "private_credentials_used": false,
+  "native": {
+    "ios": {
+      "device": "iPhone 17",
+      "os": "iOS 26.2",
+      "status": "passed",
+      "test_seconds": 35,
+      "video_seconds": 33.118333,
+      "final_source_regression": {
+        "status": "passed",
+        "test_seconds": 31,
+        "capture": false,
+        "includes_final_review_fixes": true
+      }
+    },
+    "android": {
+      "device": "Pixel 6 Pro AVD",
+      "os": "API 35",
+      "status": "passed",
+      "test_seconds": 37,
+      "video_seconds": 32.807689,
+      "framebuffer": "1440x3120",
+      "missing_cosmetic_skin_bypassed_without_avd_config_change": true
+    }
+  },
+  "checks": {
+    "flutter_full": {
+      "passed": 226,
+      "note": "before final independent-review regressions; includes concurrent comment-filter tests"
+    },
+    "preparation_focused_final": {
+      "passed": 7
+    },
+    "backend_learner_and_optional_metadata": {
+      "passed": 20,
+      "skipped_optional_db_integration": 23
+    },
+    "typescript_no_emit": "passed",
+    "flutter_analyze": "passed"
+  },
+  "review": {
+    "reference": "existing NoFluxo design conventions and documented 94-screen Appllama study",
+    "visual": "all saved native screenshots plus full journey sampled at 2fps; iOS diagnostic transition scrubbed at60fps",
+    "findings_fixed": [
+      "existing suggestion auto-scroll hid optional entry choices",
+      "skip rapid-tap guard",
+      "strict client metadata ID validation",
+      "account epoch clears tree progress and rejects late A-to-B-to-A projections"
+    ],
+    "limits": [
+      "synthetic routes demonstrate navigation and projection, not live diagnostic grading or new production content",
+      "no physical-device frame-rate claim",
+      "review fixes have focused unit/widget coverage and no visual composition change"
+    ],
+    "independent_agent": "calculo_api_budget",
+    "independent_status": "passed_no_blocking_findings"
+  },
+  "files": [
+    {
+      "path": "android-confirmed-topic.png",
+      "bytes": 363966,
+      "sha256": "f2ecca10a862c1ca4754c6873e30b6c389b33bc02590f95e5e0f1413c2676c48"
+    },
+    {
+      "path": "android-contact.png",
+      "bytes": 367171,
+      "sha256": "6693d2acfb310f774a1636bc2abeea0c8ef44c1b8b64448750b34caf8c38b84e"
+    },
+    {
+      "path": "android-course-after-skip.png",
+      "bytes": 64809,
+      "sha256": "2ec09b35f44ed23d2335869cf06f2522ce24088b28a741e4cca985544f0e74ed"
+    },
+    {
+      "path": "android-diagnostic-route.png",
+      "bytes": 82687,
+      "sha256": "c1f94c378aeb3ab79e4e320d97f2d8b7ec4df12fdd2fe70b6a838381f0a410c8"
+    },
+    {
+      "path": "android-diagnostics-light.png",
+      "bytes": 286391,
+      "sha256": "108ba15c1f1702f8c585c615492d6d6de52e82b08234aec4a23e36137a50f718"
+    },
+    {
+      "path": "android-entry-light.png",
+      "bytes": 285171,
+      "sha256": "83cf0cf87baef43ba3c6c01bea238243b68f79dc80c0728737cb3af19dfbc281"
+    },
+    {
+      "path": "android-journey.mp4",
+      "bytes": 4555074,
+      "sha256": "182fc6b96713f16a60305e7782f2f6ebda0fbafc0e9d30282037b00a7978ba1d"
+    },
+    {
+      "path": "android-large-text.png",
+      "bytes": 333663,
+      "sha256": "5556e283e20cb04f1c6fd5e2b4a254526de096853a1ad78caa354b5568f50ac1"
+    },
+    {
+      "path": "android-restored-dark.png",
+      "bytes": 355207,
+      "sha256": "da5124127b3a14c6ef1688aa8400cefcdba10c92dc784f9153c5e2051aed03c7"
+    },
+    {
+      "path": "android-review-route.png",
+      "bytes": 338060,
+      "sha256": "d85b7b5d76ade7e6556d3cc1bd6d9fc7c666f608f4dbecf4f695ce82c5a7e76d"
+    },
+    {
+      "path": "android-skipped-dark.png",
+      "bytes": 333202,
+      "sha256": "354a9309e71aad5719d7e41e4e5d91f6435539720dd4eaf3e47cb683303f50d4"
+    },
+    {
+      "path": "ios-confirmed-topic.png",
+      "bytes": 317102,
+      "sha256": "d0d311ef257321106d63e17329bf4ffcefa4316ab2e32fa61f9c07888851625b"
+    },
+    {
+      "path": "ios-contact.png",
+      "bytes": 338678,
+      "sha256": "0ea97c4b2a06abad252bb95995a087a1005949736351a3fa8e0727b8318dc3f7"
+    },
+    {
+      "path": "ios-course-after-skip.png",
+      "bytes": 107155,
+      "sha256": "ba173a043b2ee5521d2b6fe924f54e418461d7fd265f79c5301f722f5455917d"
+    },
+    {
+      "path": "ios-diagnostic-route.png",
+      "bytes": 122062,
+      "sha256": "e9eb01c133c374121cd1595adebdb848b767511e32c29c0be8285e138eabec90"
+    },
+    {
+      "path": "ios-diagnostics-light.png",
+      "bytes": 302936,
+      "sha256": "9f45385cf6ef7d0c1f27709a178ec6d10b53fcc698fbf91170cad63725dadd1f"
+    },
+    {
+      "path": "ios-entry-light.png",
+      "bytes": 300017,
+      "sha256": "a9390b41dbecbe88ee619aa60ccdb327f018b42357a20328c1df3a5c3f8974a8"
+    },
+    {
+      "path": "ios-journey.mov",
+      "bytes": 9083505,
+      "sha256": "a97a33b983daf9c9eb98da9abf777ba91e569b2cd84bf0b1823a56380fd72bb4"
+    },
+    {
+      "path": "ios-large-text.png",
+      "bytes": 328629,
+      "sha256": "53eaf85409f0346df7810e55151a360f53dd61462d4b41e127ab295ef34cffe6"
+    },
+    {
+      "path": "ios-restored-dark.png",
+      "bytes": 307722,
+      "sha256": "8a6905d829cb25f3530701e08376c6d8f8f08dc8bf6e2c5b486048b86b376b7f"
+    },
+    {
+      "path": "ios-review-route.png",
+      "bytes": 333358,
+      "sha256": "39373c24990822c9528bd750f45238d67df6dc0c260d8c3d9c03e60afed0d555"
+    },
+    {
+      "path": "ios-skipped-dark.png",
+      "bytes": 289362,
+      "sha256": "88818818005d78c32a2a44e68b6820a7dc0d9b933d1e6ea62d21c6c0be4d0d33"
+    }
+  ]
+}
