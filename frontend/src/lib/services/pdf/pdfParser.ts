@@ -35,6 +35,7 @@ import {
 } from './pdfDataExtractor';
 import { extractDisciplinasFromPositions } from './pdfPositionExtractor';
 import { REGEX_IRA_HISTORICO, iraStringParaNumero } from '$lib/utils/ira';
+import { normalizarMencao, type HistoricoIra } from '$lib/utils/ira-simulador';
 
 const LOG_PREFIX = '[PDF-Parser]';
 
@@ -54,6 +55,11 @@ export interface ParsedPdfResult {
 	semestre_atual: string | null;
 	numero_semestre: number | null;
 	suspensoes: string[];
+	/**
+	 * Todas as tentativas com menção, ANTES da consolidação — reprovações já
+	 * superadas também entram no IRA (Resolução CEG 0001/2020).
+	 */
+	historico_ira: HistoricoIra;
 	/** CH integralizada (obrigatória, optativa, complementar) da tabela "Carga Horária Integralizada/Pendente" */
 	carga_horaria_integralizada: {
 		obrigatoria: number;
@@ -147,6 +153,33 @@ function consolidarDisciplinasRegularesParaPersistencia(
 
 	// Ordem original do extrato — estável para o RPC e para os snapshots.
 	return out.sort((a, b) => a.index - b.index).map((w) => w.item);
+}
+
+/**
+ * Tentativas que entram no IRA: menção de SS a SR e período. Ficam fora os
+ * aproveitamentos (CUMP/DISP: não cursados com menção na UnB) e a reprovação
+ * por falta (REPF), que o SIGAA não soma — sem essa exclusão o IRA recalculado
+ * não fecha com o impresso no histórico (#315).
+ */
+export function extrairHistoricoIra(disciplinas: DisciplinaExtraida[]): HistoricoIra {
+	const FORA = new Set(['CUMP', 'DISP', 'REPF']);
+	const periodos = disciplinas
+		.map((d) => String(d.ano_periodo ?? '').trim())
+		.filter((p) => /^\d{4}\.\d$/.test(p))
+		.sort();
+	const registros = disciplinas
+		.filter(
+			(d) =>
+				!FORA.has(String(d.status ?? '').trim().toUpperCase()) && normalizarMencao(d.mencao) !== null
+		)
+		.map((d) => ({
+			codigo: String(d.codigo ?? '').trim().toUpperCase(),
+			nome: d.nome?.trim() || null,
+			mencao: normalizarMencao(d.mencao)!,
+			creditos: Number(d.creditos) || 0,
+			anoPeriodo: String(d.ano_periodo ?? '').trim() || null
+		}));
+	return { primeiroPeriodo: periodos[0] ?? null, registros };
 }
 
 // ─── Regex-based extractors for non-discipline data ───
@@ -248,6 +281,7 @@ export async function parsePdf(file: File): Promise<ParsedPdfResult> {
 		disciplinas = extractDisciplinasFromPositions(positionedPages);
 		console.log(`${LOG_PREFIX} Position-based extraction — ${disciplinas.length} disciplines`);
 	}
+	const historicoIra = extrairHistoricoIra(disciplinas);
 	disciplinas = consolidarDisciplinasRegularesParaPersistencia(disciplinas);
 	console.timeEnd(`${LOG_PREFIX} disciplineExtraction`);
 
@@ -397,6 +431,7 @@ export async function parsePdf(file: File): Promise<ParsedPdfResult> {
 		semestre_atual: semestreAtual,
 		numero_semestre: numeroSemestre,
 		suspensoes,
+		historico_ira: historicoIra,
 		carga_horaria_integralizada: cargaHorariaIntegralizada
 	};
 }

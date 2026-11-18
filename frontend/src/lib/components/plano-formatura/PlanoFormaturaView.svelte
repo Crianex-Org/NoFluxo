@@ -12,6 +12,9 @@
 	import SemestreAtualColumn from './SemestreAtualColumn.svelte';
 	import PlannerChatPanel from './PlannerChatPanel.svelte';
 	import PlannerPrerequisiteConnections from './PlannerPrerequisiteConnections.svelte';
+	import { iraSimuladorStore } from '$lib/stores/ira-simulador.store.svelte';
+	import { formatarNumeroIra } from '$lib/utils/ira-simulador';
+	import { ROUTES } from '$lib/config/routes';
 	import { fade, scale } from 'svelte/transition';
 	import { backOut, cubicOut } from 'svelte/easing';
 	import {
@@ -25,7 +28,8 @@
 		Bot,
 		Download,
 		Sparkles,
-		Minus
+		Minus,
+		Calculator
 	} from 'lucide-svelte';
 	import html2canvas from 'html2canvas-pro';
 
@@ -296,32 +300,14 @@
 	const semestreAtual = $derived(authState.user?.dadosFluxograma?.semestreAtual ?? 1);
 
 	/** Matérias MATR (em curso) — dados já enriquecidos do backend. */
-	const materiasMATR = $derived.by(() => {
-		if (!planoFormaturaStore.plano) {
-			console.log('[PlanoFormaturaView] No plano in store');
-			return [];
-		}
+	// O PlannerSvelteFlow tipa como MateriaPlano[], mas só lê código/nome/créditos
+	// (antes da extração isto já era `any`).
+	const materiasMATR = $derived(iraSimuladorStore.materiasMATR as any[]);
 
-		// Type guard: verificar se é PlanoFormaturav2 (tem semestreAtual)
-		const planoV2 = planoFormaturaStore.plano as any;
-		if (!('semestreAtual' in planoV2)) {
-			console.log('[PlanoFormaturaView] Plano is not v2 (no semestreAtual)');
-			return [];
-		}
-
-		if (!planoV2.semestreAtual) {
-			console.log('[PlanoFormaturaView] semestreAtual is null/undefined');
-			return [];
-		}
-
-		if (!planoV2.semestreAtual.materias) {
-			console.log('[PlanoFormaturaView] semestreAtual.materias is null/undefined');
-			return [];
-		}
-
-		console.log(`[PlanoFormaturaView] Found ${planoV2.semestreAtual.materias.length} MATR disciplines`, planoV2.semestreAtual.materias);
-		return planoV2.semestreAtual.materias;
-	});
+	// Simulador de IRA (#315): o estado mora no store, compartilhado com /simulador-ira.
+	const iraColunas = $derived(iraSimuladorStore.iraColunas);
+	const iraSimuladoFinal = $derived(iraSimuladorStore.iraSimuladoFinal);
+	const integralizacaoColunas = $derived(planoFormaturaStore.integralizacaoColunas);
 </script>
 
 <div class="flex h-full gap-0 bg-background text-foreground dark:bg-[#090c12]">
@@ -344,7 +330,22 @@
 			</p>
 		</div>
 
-		<div class="flex w-full items-center gap-2 sm:w-auto">
+		<div class="flex w-full flex-wrap items-center gap-2 sm:w-auto">
+			<a
+				href={ROUTES.SIMULADOR_IRA}
+				class="flex flex-1 touch-manipulation items-center justify-center gap-1.5 rounded-lg border border-blue-500/40 bg-blue-600/10 px-3 py-2 text-xs font-semibold text-blue-800 transition-colors hover:border-blue-500/60 hover:bg-blue-600/20 sm:flex-none sm:py-1.5 dark:text-blue-200"
+			>
+				<Calculator class="h-3.5 w-3.5" />
+				Simular IRA
+				{#if iraSimuladoFinal}
+					<span
+						class="rounded bg-blue-600/20 px-1.5 tabular-nums"
+						title="IRA estimado ao fim do plano, no cenário escolhido no simulador"
+					>
+						previsto {formatarNumeroIra(iraSimuladoFinal.ira, 2)}
+					</span>
+				{/if}
+			</a>
 			<button
 				type="button"
 				onclick={handleExportPDF}
@@ -381,7 +382,7 @@
 
 	<!-- ─── Summary stats ────────────────────────────────────────────────── -->
 	{#if planoFormaturaStore.status === 'success' && planoFormaturaStore.plano}
-		<div class="grid grid-cols-3 gap-2 sm:gap-3" transition:fade={{ duration: 200 }}>
+		<div class="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3" transition:fade={{ duration: 200 }}>
 			<!-- Formatura estimada -->
 			<div class="rounded-xl border border-blue-500/20 bg-blue-600/8 px-2.5 py-2.5 sm:px-4 sm:py-3.5">
 				<p class="text-[10px] font-medium uppercase tracking-wider text-blue-700 dark:text-blue-400/70 sm:text-[11px]">Formatura</p>
@@ -398,6 +399,25 @@
 					{planoFormaturaStore.semestresRestantes ?? '—'}
 				</p>
 				<p class="mt-0.5 text-[10px] leading-tight text-muted-foreground dark:text-foreground/30">restantes até formatura</p>
+			</div>
+
+			<!-- Horas integralizadas ao fim do plano -->
+			<div class="rounded-xl border border-emerald-500/20 bg-emerald-600/8 px-2.5 py-2.5 sm:px-4 sm:py-3.5">
+				<p class="text-[10px] font-medium uppercase tracking-wider text-emerald-800 dark:text-emerald-400/70 sm:text-[11px]">Integralização</p>
+				<p class="mt-1 text-lg font-bold tabular-nums text-emerald-900 dark:text-emerald-200 sm:text-xl">
+					{#if integralizacaoColunas}
+						{integralizacaoColunas.horasExigidasTotal > 0
+							? `${integralizacaoColunas.horasFinais}/${integralizacaoColunas.horasExigidasTotal}h`
+							: `${integralizacaoColunas.horasFinais}h`}
+					{:else}
+						—
+					{/if}
+				</p>
+				<p class="mt-0.5 text-[10px] leading-tight text-emerald-800/80 dark:text-emerald-400/45">
+					{integralizacaoColunas?.percentualFinal != null
+						? `~${integralizacaoColunas.percentualFinal}% ao fim do plano`
+						: 'acumuladas no plano'}
+				</p>
 			</div>
 
 			<!-- Matérias críticas -->
@@ -581,6 +601,7 @@
 				{semestreAtual}
 				onChatAction={handleChatAction}
 				{displayUnit}
+				{iraColunas}
 			/>
 
 			{#if planoFormaturaStore.plano.plano.length === 0 && materiasMATR.length === 0}

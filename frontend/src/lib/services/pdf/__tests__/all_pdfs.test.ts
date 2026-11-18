@@ -7,6 +7,7 @@ import { fileFromPath, listarHistoricosReais, silenciarLogsDoParser, HISTORICOS_
 vi.mock('pdfjs-dist', async () => (await import('./harness')).pdfjsNode());
 
 import { parsePdf } from '../pdfParser';
+import { calcularIra } from '$lib/utils/ira-simulador';
 
 /**
  * Regressão com históricos REAIS do SIGAA (pré-mortem 27/09/2026).
@@ -55,5 +56,16 @@ describe.skipIf(PDFS.length === 0)(`históricos reais (${HISTORICOS_REAIS_DIR})`
 
 		// matriz nunca é uma data dd/mm (R12)
 		if (r.matriz_curricular) expect(r.matriz_curricular).toMatch(/^\d{3,}\/-?\d+/);
+	});
+
+	// Resolução CEG 0001/2020: o IRA recalculado a partir de todas as tentativas
+	// com menção bate com o impresso no histórico (#315).
+	test.each(PDFS.map((p) => [path.basename(p), p]))('%s: IRA recalculado = IRA do histórico', async (_nome, p) => {
+		const r = await parsePdf(fileFromPath(p));
+		const iraPdf = r.extracted_data.find((d) => d.tipo_dado === 'IRA')?.valor;
+		if (iraPdf == null) return;
+		const calculado = calcularIra(r.historico_ira.registros, r.historico_ira);
+		expect(calculado).not.toBeNull();
+		expect(calculado!.ira).toBeCloseTo(iraPdf, 3);
 	});
 });

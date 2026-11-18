@@ -1,5 +1,5 @@
 // frontend/src/lib/components/layout/navbar/nav-config.ts
-import { LayoutDashboard, Bot, Upload, GitBranch, BookOpen, GraduationCap, CalendarDays } from 'lucide-svelte';
+import { LayoutDashboard, Bot, Upload, GitBranch, BookOpen, GraduationCap, CalendarDays, Calculator } from 'lucide-svelte';
 import { ROUTES } from '$lib/config/routes';
 
 /** Tipo de um ícone lucide-svelte (componente Svelte). */
@@ -51,6 +51,7 @@ export function buildNavEntries(args: {
 					label: 'Montador de Grade',
 					icon: CalendarDays
 				},
+				{ href: ROUTES.SIMULADOR_IRA, label: 'Simulador de IRA', icon: Calculator },
 				{ href: ROUTES.ASSISTENTE, label: 'Assistente IA', icon: Bot }
 			]
 		},
