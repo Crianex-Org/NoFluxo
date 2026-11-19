@@ -46,6 +46,7 @@ import {
     salvarEstadoGrade,
     validarEstadoGrade,
 } from "../services/grade/grade_estado.service";
+import { RESPOSTA_FORA_DE_ESCOPO, avaliarEscopo, ultimaRespostaDoHistorico } from "../services/chat/escopo_gate";
 import { DificuldadeAgenteService } from "../services/dificuldade_agente.service";
 import type {
     MateriaInput,
@@ -825,6 +826,7 @@ export const PlanejamentoController: EndpointController = {
                 let pergunta: Awaited<ReturnType<typeof reservarPerguntaIA>> = null;
                 let ctxIA: ContextoIA = {};
                 let excerpt = "";
+                let usageEscopo: LlmUsage[] = [];
                 // Pergunta reservada que falhou: entra no log como falha, com o
                 // que o modelo já tiver cobrado (0 tokens se nem chegou a ele).
                 const logarFalha = (usage: LlmUsage[], erro?: unknown) =>
@@ -899,13 +901,32 @@ export const PlanejamentoController: EndpointController = {
                     ctxIA = { userId: usuario.id, perguntaId: pergunta?.perguntaId };
                     excerpt = historico.slice().reverse().find((m) => m.role === "user")?.content ?? "";
 
+                    // ========== FILTRO DE ESCOPO (escopo_gate.ts) ==========
+                    // Antes de montar o contexto: fora do escopo não monta plano nem chama o agente.
+                    if (pergunta) {
+                        const escopo = await avaliarEscopo(excerpt, ultimaRespostaDoHistorico(historico.slice(0, -1)));
+                        usageEscopo = escopo.usage;
+                        if (!escopo.dentro) {
+                            logAiUsage({
+                                endpoint: "planejamento-chat",
+                                durationMs: Date.now() - startTime,
+                                success: true,
+                                requestExcerpt: excerpt,
+                                usage: usageEscopo,
+                                ...ctxIA,
+                            });
+                            if (pergunta.clienteSaiu()) return;
+                            return res.status(200).json({ reply: RESPOSTA_FORA_DE_ESCOPO, cota: pergunta.cota, foraDeEscopo: true });
+                        }
+                    }
+
                     // ========== MONTAR CONTEXTO DO AGENTE (com plano) ==========
                     const { ctx, status: statusErr, error: erroMontagem } = await executarComContextoIA(ctxIA, () =>
                         montarContextoAgente(id_user as string, body.planoInput, body.restricoes)
                     );
                     if (erroMontagem || !ctx) {
                         await pergunta?.estornar();
-                        if (pergunta) logarFalha([]);
+                        if (pergunta) logarFalha(usageEscopo);
                         logger.warn(`Erro ao montar contexto: ${erroMontagem}`);
                         return res.status(statusErr || 500).json({ error: erroMontagem || "Erro interno ao montar contexto" });
                     }
@@ -922,7 +943,7 @@ export const PlanejamentoController: EndpointController = {
                             durationMs: Date.now() - startTime,
                             success: true,
                             requestExcerpt: excerpt,
-                            usage: resultado.usage,
+                            usage: [...usageEscopo, ...(resultado.usage ?? [])],
                             ...ctxIA,
                         });
                     }
@@ -943,7 +964,7 @@ export const PlanejamentoController: EndpointController = {
                     await pergunta?.estornar();
                     // Custo do que o modelo já respondeu antes da falha (a
                     // pergunta continua estornada). Comando direto não tem pergunta.
-                    if (pergunta) logarFalha(usageParcialDoErro(err), err);
+                    if (pergunta) logarFalha([...usageEscopo, ...usageParcialDoErro(err)], err);
                     if (isMaritacaSemCreditos(err)) {
                         logger.error("Chat do planejador: Maritaca sem créditos ativos");
                         return res.status(503).json(AI_SEM_CREDITOS_BODY);

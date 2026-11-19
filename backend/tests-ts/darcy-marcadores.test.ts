@@ -4,7 +4,9 @@
  * a partir da opcaoGrade, gravado na sessão como texto final.
  */
 
-process.env.MARITACA_API_KEY = "test-key";
+process.env.ANTHROPIC_API_KEY = "test-key";
+// Filtro de escopo fora deste arquivo (ver escopo-gate.test.ts).
+process.env.DARCY_FILTRO_ESCOPO = "false";
 
 // ---------------------------------------------------------------------------
 // Fake Supabase mínimo: select/eq/order/limit/single/maybeSingle + insert/update/

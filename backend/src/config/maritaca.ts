@@ -22,4 +22,5 @@ export const MARITACA_MODELS = {
      * estrito. Modelo pequeno — baixo custo e boa precisão.
      */
     CLASSIFICACAO: "sabiazinho-4",
+
 } as const;

@@ -22,6 +22,10 @@ export const CLAUDE_MODELS = {
 
     /** Classificação de alto volume com saída em formato estrito. */
     CLASSIFICACAO: process.env.CLAUDE_MODEL_CLASSIFICACAO || "claude-haiku-5-5",
+
+    /** Filtro de escopo da Darcy (escopo_gate.ts): uma resposta de 1 dígito por pergunta. */
+    FILTRO_ESCOPO:
+        process.env.CLAUDE_MODEL_FILTRO_ESCOPO || process.env.CLAUDE_MODEL_CLASSIFICACAO || "claude-haiku-5-5",
 } as const;
 
 export function isClaudeConfigured(): boolean {

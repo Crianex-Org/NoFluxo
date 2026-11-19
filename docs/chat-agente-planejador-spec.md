@@ -5,6 +5,8 @@ O caminho legado `POST /planejamento/chat` usa `PlanejadorAgenteService` e
 `POST /chat/send` usa o SDK de agentes, `createOrquestradorAgent` e `SupabaseSession`.
 São protocolos coexistentes: histórico enviado pelo cliente versus sessão persistida
 com identidade derivada da autenticação. Não descrever todos como uma única migração concluída.
+Os três passam pelo mesmo [filtro de escopo](darcy-filtro-de-escopo.md) depois da cota
+e antes do agente.
 
 A configuração Node de modelo está em `backend/src/config/maritaca.ts`; não repetir
 nomes antigos nem inferir disponibilidade no provedor. Comandos diretos, ferramentas,

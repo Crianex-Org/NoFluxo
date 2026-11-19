@@ -24,6 +24,11 @@
  * válido → 401 LOGIN_NECESSARIO antes de qualquer chamada ao modelo; a pergunta
  * é estornada se o orquestrador falhar.
  *
+ * Filtro de escopo (services/chat/escopo_gate.ts): depois da cota e antes do
+ * orquestrador, uma chamada curta decide se a mensagem é acadêmica. Fora do
+ * escopo, responde a recusa padrão sem rodar o orquestrador; a pergunta conta
+ * na cota (o filtro foi cobrado).
+ *
  * Isolado do Darcy legado (PlanejadorAgenteService / /assistente/chat /
  * /planejamento/chat) — esta rota não toca nesses arquivos.
  */
@@ -33,7 +38,7 @@ import { Pair } from "../utils";
 import { Request, Response } from "express";
 import { run, RunContext } from "@openai/agents";
 import { createControllerLogger } from "../utils/controller_logger";
-import { executarComContextoIA, logAiUsage, usageDoAgente } from "../utils/ai_usage_logger";
+import { executarComContextoIA, logAiUsage, usageDoAgente, type LlmUsage } from "../utils/ai_usage_logger";
 import { exigirLoginIA, reservarPerguntaIA } from "../utils/ia_acesso";
 import { SupabaseWrapper } from "../supabase_wrapper";
 import { SupabaseSession } from "../services/chat/supabase_session";
@@ -50,6 +55,12 @@ import { apagarMemoria, consolidarMemoria, lerMemoria } from "../services/chat/m
 import { parseCorpoChat } from "../services/chat/superficie";
 import { codigoDoAtalhoTurmas, responderAtalhoTurmas, itensDaTroca } from "../services/chat/atalhos";
 import { canonicalizarResposta } from "../services/chat/marcadores";
+import {
+    RESPOSTA_FORA_DE_ESCOPO,
+    avaliarEscopo,
+    filtroEscopoLigado,
+    ultimaRespostaDosItens,
+} from "../services/chat/escopo_gate";
 import { CLAUDE_MODELS } from "../config/claude";
 import { AI_SEM_CREDITOS_BODY, isMaritacaSemCreditos } from "../config/maritaca_errors";
 
@@ -97,6 +108,15 @@ async function persistirRestricoes(idUser: string, restricoes: RestricoesDevolvi
     invalidarPerfilAluno(idUser);
 }
 
+/** Última resposta da Darcy na sessão, como contexto do filtro; sem ela o filtro segue sozinho. */
+async function ultimaRespostaDaSessao(session: SupabaseSession): Promise<string | undefined> {
+    try {
+        return ultimaRespostaDosItens(await session.getItems(6));
+    } catch {
+        return undefined;
+    }
+}
+
 export const ChatController: EndpointController = {
     name: "chat",
     routes: {
@@ -129,9 +149,27 @@ export const ChatController: EndpointController = {
             if (!pergunta) return;
             const ctxIA = { userId: usuario.id, perguntaId: pergunta.perguntaId };
             const contextoRun = new RunContext<unknown>();
+            let usageEscopo: LlmUsage[] = [];
 
             try {
                 const session = new SupabaseSession(usuario.id);
+
+                if (filtroEscopoLigado()) {
+                    const escopo = await avaliarEscopo(corpo.message, await ultimaRespostaDaSessao(session));
+                    usageEscopo = escopo.usage;
+                    if (!escopo.dentro) {
+                        logAiUsage({
+                            endpoint: "chat-send",
+                            durationMs: Date.now() - startTime,
+                            success: true,
+                            requestExcerpt: corpo.message,
+                            usage: usageEscopo,
+                            ...ctxIA,
+                        });
+                        if (pergunta.clienteSaiu()) return;
+                        return res.status(200).json({ reply: RESPOSTA_FORA_DE_ESCOPO, cota: pergunta.cota, foraDeEscopo: true });
+                    }
+                }
 
                 // Perfil falhando não derruba o chat: a Darcy responde sem ele e as
                 // tools continuam buscando o que precisam. A memória (em cache) vem junto.
@@ -171,7 +209,7 @@ export const ChatController: EndpointController = {
                     durationMs: Date.now() - startTime,
                     success: true,
                     requestExcerpt: corpo.message,
-                    usage: usageDoAgente(resultado.state?.usage ?? contextoRun.usage, CLAUDE_MODELS.AGENTE),
+                    usage: [...usageEscopo, ...usageDoAgente(resultado.state?.usage ?? contextoRun.usage, CLAUDE_MODELS.AGENTE)],
                     ...ctxIA,
                 });
 
@@ -221,7 +259,7 @@ export const ChatController: EndpointController = {
                     durationMs: Date.now() - startTime,
                     success: false,
                     requestExcerpt: corpo.message,
-                    usage: usageDoAgente(contextoRun.usage, CLAUDE_MODELS.AGENTE),
+                    usage: [...usageEscopo, ...usageDoAgente(contextoRun.usage, CLAUDE_MODELS.AGENTE)],
                     modeloPadrao: CLAUDE_MODELS.AGENTE,
                     erro: error,
                     ...ctxIA,
