@@ -50,11 +50,26 @@ Prefixo `/studies`, todas autenticadas:
 | POST attempts/:eventId/feedback | Classificação fixa após erro |
 | GET subjects/:id/progress | Leitura/aprendizado/conhecido/domínio separados |
 | GET subjects/:id/reviews | Itens vencidos ou evidência obsoleta |
+| GET review-counts | Contagem por percurso visível; zero para percursos sem cards |
 | GET subjects/:id/history | Histórico próprio, limit≤100, cursor accepted_seq |
 | POST theory-reads | Evento idempotente de leitura |
 | GET activity | XP/ofensiva/meta próprios (`xp-v1`, DEC-STUDY-013): soma de eventos aceitos, 42 dias e ofensiva; somente leitura, sem migration |
 
 Histórico aplica cursor/ordem/limite≤100 no SQL antes de ler ACKs; a projeção de progressão lê somente dados pequenos de identidade, sessão, acerto e fingerprint, sem explicações/ACKs/respostas. A projeção ainda varre o histórico pequeno de evidência do usuário naquele subject para conservar conclusões antigas válidas; agregação SQL incremental é otimização posterior.
+
+As contagens de revisão são agrupadas no PostgreSQL, com a mesma adoção e
+evidência da fila por percurso. A projeção de progresso pula os fingerprints
+das questões em percursos sem respostas e das teorias ainda não lidas. O preparo de uma
+sessão grava os slots em lote. Essas consultas não exigem migration ou RPC
+novo.
+
+No Studies API de produção, o evento de log `study_request` registra rotas
+do aluno que terminaram com HTTP 5xx ou levaram pelo menos 750 ms. O campo
+`duration_ms` inclui autenticação; `handler_ms` mede o processamento após a
+autenticação, incluindo espera e consultas ao banco. O log contém o molde da
+rota, sem IDs, query string, credenciais ou conteúdo. Use os logs do
+deployment `nofluxo-studies-api` para investigar requisições; os logs do
+serviço Deploy API registram a operação de publicação.
 
 A API usa JSON limitado, rate limit e erros com códigos fixos sem SQL/token/body. Ainda não é deploy hosted. Downloads não permitem correção nova sem conexão: questões podem ser respondidas offline a partir de sessão previamente autorizada, depois corrigidas no servidor. Explicações anteriormente confirmadas podem ser relidas offline.
 

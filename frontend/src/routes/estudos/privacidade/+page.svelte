@@ -6,19 +6,19 @@
 </script>
 
 <PageMeta
-	title="Política de privacidade — NoFluxo dos Estudos"
-	description="Como o app NoFluxo dos Estudos trata seus dados: conta, estudo, comentários e métricas de uso."
+	title="Política de privacidade — Project Agave"
+	description="Como o app Project Agave trata seus dados: conta, estudo, comentários e métricas de uso."
 />
 
 <div class="bg-background min-h-screen pb-16">
 	<div class="mx-auto max-w-3xl px-4 pt-10 sm:px-6 lg:px-8">
 		<article class="estudos-doc">
-			<p class="eyebrow">NoFluxo dos Estudos · app para iOS e Android</p>
+			<p class="eyebrow">Project Agave · app para iOS e Android</p>
 			<h1>Política de privacidade</h1>
 			<p class="lead">
-				Esta política explica quais dados o aplicativo <strong>NoFluxo dos Estudos</strong> trata,
-				para quê, com quem são compartilhados, por quanto tempo ficam guardados e como você exerce
-				seus direitos. Ela vale para o app. O site NoFluxo tem
+				Esta política explica quais dados o aplicativo <strong>Project Agave</strong> trata, para
+				quê, com quem são compartilhados, por quanto tempo ficam guardados e como você exerce seus
+				direitos. Ela vale para o app. O site acadêmico da Crianex tem
 				<a href="/privacidade">política própria</a>.
 			</p>
 			<p class="meta">Versão de {versao}.</p>
@@ -26,11 +26,11 @@
 			<section>
 				<h2>1. Quem é o responsável</h2>
 				<p>
-					O NoFluxo dos Estudos é desenvolvido e publicado por
+					O Project Agave é desenvolvido e publicado por
 					<strong>Otavio Oliveira de Maya Viana</strong>, nome que aparece como desenvolvedor na App
-					Store e no Google Play, sob a marca <strong>Crianex</strong> (NoFluxo, by Crianex). Ele é
-					o controlador dos seus dados, nos termos da Lei Geral de Proteção de Dados (LGPD, Lei nº
-					13.709/2018). Como agente de tratamento de pequeno porte, não indicamos encarregado
+					Store e no Google Play, sob a marca <strong>Crianex</strong> (Project Agave, by Crianex).
+					Ele é o controlador dos seus dados, nos termos da Lei Geral de Proteção de Dados (LGPD,
+					Lei nº 13.709/2018). Como agente de tratamento de pequeno porte, não indicamos encarregado
 					(Resolução CD/ANPD nº 2/2022); o canal para qualquer assunto de privacidade é
 					<a href="mailto:{contato}">{contato}</a>.
 				</p>
@@ -40,9 +40,10 @@
 				<h2>2. Dados que tratamos</h2>
 				<h3>Conta e acessos</h3>
 				<p>
-					O app usa a mesma conta do NoFluxo, criada no site. Para entrar, você informa email e
-					senha. A senha é enviada apenas ao serviço de autenticação e não é guardada pelo app.
-					Guardamos seu
+					O app usa a conta compartilhada com o serviço de planejamento acadêmico da Crianex. Você
+					pode criar o cadastro no app ou usar um existente. Para entrar com email, você informa
+					email e senha. A senha é enviada apenas ao serviço de autenticação e não é guardada pelo
+					app. Guardamos seu
 					<strong>email</strong> e um <strong>identificador da conta</strong>. Ao entrar e usar o
 					app, o serviço de autenticação e nossos servidores registram endereço IP, data e hora dos
 					acessos. O app não pede nome, telefone, data de nascimento nem documentos.
@@ -65,22 +66,22 @@
 					você fizer. Comentários são vistos por outros alunos que já responderam ou leram o mesmo
 					conteúdo e pela moderação. Seu nome e seu email não aparecem para outros alunos: o autor é
 					exibido como “Participante”. Ainda assim, o texto em si é visível, então evite escrever
-					dados pessoais. Todo comentário é publicado como spoiler (fica oculto até o leitor escolher
-					mostrá-lo).
+					dados pessoais. Todo comentário é publicado como spoiler (fica oculto até o leitor
+					escolher mostrá-lo).
 				</p>
 				<p>
 					Para ver e escrever comentários, você aceita as
-					<a href="/estudos/regras">Regras da comunidade</a>; guardamos a versão aceita e a data. Antes
-					da publicação, um filtro automático — feito com listas de palavras e padrões, sem
+					<a href="/estudos/regras">Regras da comunidade</a>; guardamos a versão aceita e a data.
+					Antes da publicação, um filtro automático — feito com listas de palavras e padrões, sem
 					inteligência artificial — recusa textos com ofensas, email, telefone, CPF ou links fora de
 					sites oficiais. O texto recusado não é guardado.
 				</p>
 				<p>
 					Você pode apagar um comentário seu pelo app: o texto é removido na hora, e fica só um
-					registro mínimo (data e item). Você também pode denunciar comentários e bloquear autores. Ao
-					bloquear um autor, todos os comentários dele somem para você — por isso você pode perceber
-					quais comentários são da mesma pessoa. O autor não é avisado. A moderação vê o comentário
-					que motivou o bloqueio.
+					registro mínimo (data e item). Você também pode denunciar comentários e bloquear autores.
+					Ao bloquear um autor, todos os comentários dele somem para você — por isso você pode
+					perceber quais comentários são da mesma pessoa. O autor não é avisado. A moderação vê o
+					comentário que motivou o bloqueio.
 				</p>
 				<p>
 					Uma denúncia de abuso, ou três denúncias por outros motivos, oculta o comentário
@@ -90,9 +91,9 @@
 					regras.
 				</p>
 				<p>
-					Ao excluir a conta, seus comentários (inclusive os denunciados ou ocultados) e as denúncias
-					que você fez são apagados. Respostas de outras pessoas a seus comentários continuam visíveis,
-					sem o comentário original.
+					Ao excluir a conta, seus comentários (inclusive os denunciados ou ocultados) e as
+					denúncias que você fez são apagados. Respostas de outras pessoas a seus comentários
+					continuam visíveis, sem o comentário original.
 				</p>
 
 				<h3>Métricas de uso e de falhas</h3>
@@ -117,10 +118,10 @@
 					todas as respostas e leituras feitas neste aparelho — enviadas ou não — e suas
 					preferências (como meta diária e recompensas). A sessão de login fica no armazenamento
 					seguro do sistema (Keychain no iOS, Keystore no Android) e é apagada ao sair da conta. A
-					cópia local permanece até você desinstalar o app ou limpar os dados do app nas configurações
-					do sistema. As cópias locais de comentários são apagadas
-					do aparelho quando você bloqueia ou desbloqueia um autor, denuncia ou apaga um comentário ou
-					aceita as regras. A lista de autores bloqueados não é guardada no aparelho.
+					cópia local permanece até você desinstalar o app ou limpar os dados do app nas
+					configurações do sistema. As cópias locais de comentários são apagadas do aparelho quando
+					você bloqueia ou desbloqueia um autor, denuncia ou apaga um comentário ou aceita as
+					regras. A lista de autores bloqueados não é guardada no aparelho.
 				</p>
 
 				<h3>O que não coletamos</h3>
@@ -172,10 +173,10 @@
 					obrigação legal ou ordem judicial.
 				</p>
 				<p>
-					A Darcy, assistente de inteligência artificial, é um recurso do site NoFluxo, e não do app.
-					O que você pergunta a ela no site segue a
-					<a href="/privacidade">política do site</a>, que lista os provedores de IA. O app não envia
-					seus dados a serviços de inteligência artificial.
+					A Darcy, assistente de inteligência artificial, é um recurso do site acadêmico da Crianex,
+					e não do app. O que você pergunta a ela no site segue a
+					<a href="/privacidade">política do site</a>, que lista os provedores de IA. O app não
+					envia seus dados a serviços de inteligência artificial.
 				</p>
 			</section>
 
@@ -192,37 +193,40 @@
 						fez são apagadas ao excluir a conta.
 					</li>
 					<li>
-						Comentário apagado por você: o texto sai na hora; fica um registro mínimo (data e item) até
-						a exclusão da conta.
+						Comentário apagado por você: o texto sai na hora; fica um registro mínimo (data e item)
+						até a exclusão da conta.
 					</li>
 					<li>Contagens diárias de uso e de envios perdidos: até 180 dias.</li>
 					<li>
-						Registros de acesso (IP, data e hora) e eventos de login (incluindo email e IP): 6 meses,
-						como exige o Marco Civil da Internet (Lei nº 12.965/2014, art. 15).
+						Registros de acesso (IP, data e hora) e eventos de login (incluindo email e IP): 6
+						meses, como exige o Marco Civil da Internet (Lei nº 12.965/2014, art. 15).
 					</li>
 					<li>
 						Ao excluir a conta em
-						<a href="https://no-fluxo.crianex.com/excluir-conta">no-fluxo.crianex.com/excluir-conta</a>,
-						os dados da conta, do estudo, os comentários e as métricas são apagados na hora. Dados
-						gravados por um aparelho ainda conectado no momento da exclusão são apagados em até cerca
-						de 1 h 10 min.
+						<a href="https://no-fluxo.crianex.com/excluir-conta"
+							>no-fluxo.crianex.com/excluir-conta</a
+						>, os dados da conta, do estudo, os comentários e as métricas são apagados na hora.
+						Dados gravados por um aparelho ainda conectado no momento da exclusão são apagados em
+						até cerca de 1 h 10 min.
 					</li>
 					<li>
-						Registro do pedido de exclusão (protocolo, datas, situação, contagens e um código derivado
-						do identificador da conta, sem email nem nome): 5 anos após a conclusão, como prova do
-						atendimento (LGPD, art. 7º, II e VI, e art. 16, I; Código de Defesa do Consumidor, art.
-						27). Pedidos que não tiveram efeito: 6 meses.
+						Registro do pedido de exclusão (protocolo, datas, situação, contagens e um código
+						derivado do identificador da conta, sem email nem nome): 5 anos após a conclusão, como
+						prova do atendimento (LGPD, art. 7º, II e VI, e art. 16, I; Código de Defesa do
+						Consumidor, art. 27). Pedidos que não tiveram efeito: 6 meses.
 					</li>
 					<li>
-						Cópias de segurança (backups) diárias do banco, mantidas pelo provedor (Supabase) por até 7 dias; dados apagados podem permanecer nelas até esse prazo.
+						Cópias de segurança (backups) diárias do banco, mantidas pelo provedor (Supabase) por
+						até 7 dias; dados apagados podem permanecer nelas até esse prazo.
 					</li>
 					<li>
 						Registro de cada aparelho de métricas (identificador aleatório e data do último envio):
 						enquanto a conta existir, para evitar contagens duplicadas.
 					</li>
 					<li>
-						Conta, atividade de estudo, simulados e comentários: enquanto sua conta existir. Ao excluir
-						a conta, são apagados na hora, ressalvadas as hipóteses de guarda previstas em lei.
+						Conta, atividade de estudo, simulados e comentários: enquanto sua conta existir. Ao
+						excluir a conta, são apagados na hora, ressalvadas as hipóteses de guarda previstas em
+						lei.
 					</li>
 				</ul>
 			</section>
@@ -250,13 +254,13 @@
 				</p>
 				<p>
 					Para <strong>excluir sua conta</strong>, use a página
-					<a href="https://no-fluxo.crianex.com/excluir-conta">no-fluxo.crianex.com/excluir-conta</a>:
-					entre com a conta, confirme sua identidade e confirme a exclusão. Ela vale para o site e
-					para o app, que usam a mesma conta. Para exercer outros direitos, para excluir só os dados
-					do app, ou se a página não funcionar (por exemplo, se você nunca confirmou o email),
-					escreva para <a href="mailto:{contato}">{contato}</a> a partir do email da sua conta, com o
-					assunto “Privacidade — NoFluxo dos Estudos”. Podemos pedir uma confirmação para ter certeza
-					de que o pedido é seu. Respondemos em até 15 dias, informando o que foi feito ou o motivo
+					<a href="https://no-fluxo.crianex.com/excluir-conta">no-fluxo.crianex.com/excluir-conta</a
+					>: entre com a conta, confirme sua identidade e confirme a exclusão. Ela vale para o site
+					e para o app, que usam a mesma conta. Para exercer outros direitos, para excluir só os
+					dados do app, ou se a página não funcionar (por exemplo, se você nunca confirmou o email),
+					escreva para <a href="mailto:{contato}">{contato}</a> a partir do email da sua conta, com
+					o assunto “Privacidade — Project Agave”. Podemos pedir uma confirmação para ter certeza de
+					que o pedido é seu. Respondemos em até 15 dias, informando o que foi feito ou o motivo
 					legal que impeça o atendimento. O passo a passo está na
 					<a href="/estudos/suporte#excluir-conta">página de suporte</a>.
 				</p>
@@ -295,6 +299,7 @@
 		line-height: 1.65;
 	}
 	.estudos-doc :global(a) {
+		overflow-wrap: anywhere;
 		color: hsl(var(--primary));
 		text-decoration: underline;
 		text-underline-offset: 2px;

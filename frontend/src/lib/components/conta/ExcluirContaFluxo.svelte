@@ -561,7 +561,7 @@
 			<p>
 				<strong>Não consegue entrar?</strong> Se você nunca confirmou o email ou perdeu o acesso,
 				peça a exclusão por email, com resposta em até 15 dias:
-				<a href="mailto:{CONTATO}?subject=Privacidade%20%E2%80%94%20NoFluxo%20dos%20Estudos"
+				<a href="mailto:{CONTATO}?subject=Privacidade%20%E2%80%94%20Project%20Agave"
 					>{CONTATO}</a
 				>.
 			</p>
@@ -721,7 +721,7 @@
 				todos os aparelhos.
 			</p>
 			<p>
-				No celular: desinstale o app NoFluxo dos Estudos ou limpe os dados do app para apagar a
+				No celular: desinstale o app Project Agave ou limpe os dados do app para apagar a
 				cópia local.
 			</p>
 		{:else if resultado.tipo === 'nada_apagado'}

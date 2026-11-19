@@ -3,18 +3,18 @@
 	import ExcluirContaFluxo from '$lib/components/conta/ExcluirContaFluxo.svelte';
 
 	const contato = 'contato@crianex.com';
-	const assuntoPrivacidade = 'Privacidade%20%E2%80%94%20NoFluxo%20dos%20Estudos';
+	const assuntoPrivacidade = 'Privacidade%20%E2%80%94%20Project%20Agave';
 </script>
 
 <PageMeta
-	title="Excluir sua conta — NoFluxo e NoFluxo dos Estudos"
-	description="Como excluir sua conta NoFluxo e NoFluxo dos Estudos e os dados dela: entre, confirme sua identidade e digite EXCLUIR."
+	title="Excluir sua conta — NoFluxo e Project Agave"
+	description="Como excluir sua conta NoFluxo e Project Agave e os dados dela: entre, confirme sua identidade e digite EXCLUIR."
 />
 
 <div class="bg-background min-h-screen pb-16">
 	<div class="mx-auto max-w-3xl px-4 pt-10 sm:px-6 lg:px-8">
 		<article class="estudos-doc">
-			<h1>Excluir sua conta — NoFluxo e NoFluxo dos Estudos</h1>
+			<h1>Excluir sua conta — NoFluxo e Project Agave</h1>
 
 			<h2 class="passos-titulo">Como excluir</h2>
 			<ol class="passos">
@@ -29,7 +29,7 @@
 			<section id="apagado">
 				<h2>O que é apagado</h2>
 				<p><strong>No site NoFluxo:</strong> email e acesso à conta; dados do perfil; histórico escolar e fluxograma salvos; conversas com a Darcy; chamados de suporte e seus anexos; notificações e avisos de vagas; preferências de grade.</p>
-				<p><strong>No app NoFluxo dos Estudos:</strong> atividade de estudo (respostas, teorias lidas, revisões, simulados e notas); seus comentários (inclusive os denunciados), curtidas e as denúncias que você fez; bloqueios e o aceite das regras; métricas de uso e registros de aparelhos.</p>
+				<p><strong>No app Project Agave:</strong> atividade de estudo (respostas, teorias lidas, revisões, simulados e notas); seus comentários (inclusive os denunciados), curtidas e as denúncias que você fez; bloqueios e o aceite das regras; métricas de uso e registros de aparelhos.</p>
 				<p>Respostas de outras pessoas a seus comentários continuam visíveis, sem o comentário original. Dados gravados por um aparelho ainda conectado no momento da exclusão são apagados em até cerca de 1 h 10 min.</p>
 			</section>
 

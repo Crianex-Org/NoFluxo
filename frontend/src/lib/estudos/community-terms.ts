@@ -1,5 +1,5 @@
 /**
- * Versão vigente das Regras da comunidade do NoFluxo dos Estudos.
+ * Versão vigente das Regras da comunidade do Project Agave.
  * Mostrada em /estudos/regras e comparada pelo backend/app com o aceite do usuário.
  * Ao mudar o texto das regras, atualize esta data.
  */

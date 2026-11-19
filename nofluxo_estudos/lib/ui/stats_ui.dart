@@ -164,7 +164,7 @@ class _StatsScreenState extends State<StatsScreen> {
       reveal(() => widget.c.activity(), (v) => activity = v),
       reveal(() => widget.c.get('subjects/$s/progress'), (v) => progress = v),
       reveal(() => widget.c.get('subjects/$s/tree'), (v) => tree = v),
-      reveal(() => widget.c.history(s), (v) => history = v),
+      reveal(() => widget.c.accuracy(s), (v) => history = v),
     ]);
   }
 

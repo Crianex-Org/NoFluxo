@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Store screenshots for NoFluxo dos Estudos.
+"""Store screenshots for Project Agave.
 
 Composes real simulator captures (status bar overridden to 9:41) into
 marketing screenshots: purple brand gradient, a two-line headline with one
@@ -121,7 +121,7 @@ p {{ margin: {30*u}px 0 0; font-size: {46*u}px; line-height: 1.3; font-weight: 5
   </g>
 </svg>
 <div class="top">
-  <div class="brand">NOFLX<span>dos Estudos</span></div>
+  <div class="brand">PROJECT AGAVE<span>Estudos</span></div>
   <h1>{headline_html(head)}</h1>
   <p>{html.escape(sub)}</p>
 </div>
@@ -148,7 +148,7 @@ p {{ margin:18px 0 0; font-size:22px; line-height:1.35; color: rgba(255,255,255,
   box-shadow: 0 30px 80px rgba(15,4,48,.6); }}
 .ph img {{ width:100%; height:100%; object-fit:cover; object-position: top; border-radius:33px; display:block; }}
 </style></head><body>
-<div class="t"><div class="b">NOFLX</div><h1>NoFluxo dos <span>Estudos</span></h1>
+<div class="t"><div class="b">PROJECT AGAVE</div><h1>Seu próximo <span>passo nos estudos</span></h1>
 <p>Teoria, questões, revisões e simulados no fluxo do edital.</p></div>
 <div class="ph"><img src="{shot}"></div>
 </body></html>"""

@@ -608,3 +608,25 @@ substituiu a revisão 1.0.4 por 1.0.5/build26 (`WAITING_FOR_REVIEW`, liberação
 após aprovação); Google aceitou a submissão produtiva build26. Fonte, API/SQL,
 loja pública e merge são evidências distintas; esta nota não renova outras áreas.
 [Recibo e limites](../../nofluxo-dos-estudos/CONCURSOS-ESTATISTICAS.md#pós-voo-produtivo--04112026).
+
+## Estudos — projeções menores no fluxo de questões (06/11/2026)
+
+`LearnerService.roster` limita no SQL os itens, o tipo e as associações do tópico
+quando o consumidor já conhece esse recorte. Correção de resposta, leitura de
+teoria, validação de sessões e histórico pedem somente as evidências dos itens
+envolvidos. A seleção de prática carrega evidências antes de buscar os textos
+dos slots, e o download recebe conteúdo do tópico solicitado. A resolução
+canônica de adoções, os filtros de publicação, o hash de evidência e o ACK da
+revisão original continuam compartilhados. A mudança é de consulta e projeção,
+sem migration.
+
+### Leituras compactas e curtidas
+
+O endpoint de download mantém a resposta completa por padrão. Os modos
+`view=summary` e `view=lesson` selecionam o resumo do tópico ou a aula
+autorizada. Histórico oferece `view=list` paginado, `view=accuracy` com
+data e acerto da amostra recente e filtro `slot` para o detalhe aceito
+pelo próprio usuário. `GET /studies/review-counts` retorna contagens dos
+percursos visíveis, incluindo cartões com evidência desatualizada. Curtidas
+mantêm os filtros da comunidade e acrescentam estado e contagem ao ACK.
+Não há migration de servidor para essas projeções.

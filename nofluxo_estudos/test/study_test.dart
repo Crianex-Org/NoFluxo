@@ -131,6 +131,7 @@ void main() {
         {'id': 'exam-slot'},
         true,
       );
+      await controller!.syncAnswers();
       expect(operation['state'], 'queued');
       final event = operation['event_id'];
       expect((await store.pending('A')).single['kind'], 'exam');
@@ -139,6 +140,7 @@ void main() {
         {'id': 'exam-slot'},
         false,
       );
+      await controller!.syncAnswers();
       expect(revised['body']['expected_event_id'], event);
       expect((await store.pending('A')).length, 2);
       controller!.dispose();
@@ -194,9 +196,12 @@ void main() {
         {'id': 'late-slot'},
         true,
       );
-      expect(row['state'], 'rejected');
-      expect(row['body']['answer'], true);
-      expect(row['ack']['code'], 'EXAM_DEADLINE');
+      expect(row['state'], 'queued');
+      await controller!.syncAnswers();
+      final rejected = (await store.forEvent('A', row['event_id']))!;
+      expect(rejected['state'], 'rejected');
+      expect(rejected['body']['answer'], true);
+      expect(rejected['ack']['code'], 'EXAM_DEADLINE');
       expect(await store.pending('A'), isEmpty);
     },
   );
@@ -215,21 +220,110 @@ void main() {
       StudyApi(Uri.parse('http://localhost:58430'), auth, client: client),
       store,
     );
-    final future = controller!.answerExam(
+    final local = await controller!.answerExam(
       {'id': 'owned-paper'},
       {'id': 'owned-slot'},
       true,
     );
+    expect(local['state'], 'queued');
     await entered.future;
+    final oldFlight = controller!.syncAnswers();
     auth.change('B');
-    final rejected = expectLater(future, throwsA(isA<AccountChanged>()));
     waiting.complete(
       http.Response('{"event_id":"ignored","accepted":true}', 200),
     );
-    await rejected;
+    await oldFlight;
+    await controller!.sync();
     expect((await store.forSlot('A', 'owned-slot'))!['state'], 'queued');
     expect(await store.pending('B'), isEmpty);
   });
+  test('practice writes drain in order while telemetry is stalled', () async {
+    final telemetryEntered = Completer<void>();
+    final telemetry = Completer<http.Response>();
+    final firstEntered = Completer<void>();
+    final firstAck = Completer<http.Response>();
+    final sent = <String>[];
+    final reads = <String, int>{};
+    final c = controller = StudyController(
+      auth,
+      StudyApi(
+        Uri.parse('http://127.0.0.1'),
+        auth,
+        client: MockClient((request) async {
+          final path = request.url.path;
+          if (request.method == 'GET') {
+            reads.update(path, (n) => n + 1, ifAbsent: () => 1);
+            return http.Response('{}', 200);
+          }
+          final body = jsonDecode(request.body) as Json;
+          if (path.endsWith('/telemetry/batches')) {
+            telemetryEntered.complete();
+            return telemetry.future;
+          }
+          sent.add(body['event_id'] as String);
+          if (sent.length == 1) {
+            firstEntered.complete();
+            return firstAck.future;
+          }
+          return http.Response(
+            jsonEncode({
+              'event_id': body['event_id'],
+              'correct': true,
+              'explanation': 'Confirmed',
+            }),
+            200,
+          );
+        }),
+      ),
+      store,
+    );
+    await store.record('A', 'subjects', 'open');
+    await c.get('subjects/s/tree');
+    await c.get('subjects/s/topics/t/download');
+    await c.get('subjects/s/topic-statistics?item_id=q');
+    await c.get('subjects/s/progress');
+    final full = c.sync();
+    await telemetryEntered.future;
+    final first = await c.answer({'id': 'session'}, {'id': 'first'}, 'A');
+    expect(first['state'], 'queued');
+    await firstEntered.future;
+    final second = await c.answer({'id': 'session'}, {'id': 'second'}, 'B');
+    expect(second['state'], 'queued');
+    expect((await store.pending('A')).map((r) => r['event_id']), [
+      first['event_id'],
+      second['event_id'],
+    ]);
+    expect(sent, [first['event_id']]);
+    final answers = c.syncAnswers();
+    firstAck.complete(
+      http.Response(
+        jsonEncode({
+          'event_id': first['event_id'],
+          'correct': false,
+          'explanation': 'Confirmed',
+        }),
+        200,
+      ),
+    );
+    await answers;
+    expect(await store.pending('A'), isEmpty);
+    expect(sent, [first['event_id'], second['event_id']]);
+    expect(telemetry.isCompleted, isFalse);
+
+    await c.get('subjects/s/tree');
+    await c.get('subjects/s/topics/t/download');
+    await c.get('subjects/s/topic-statistics?item_id=q');
+    await c.get('subjects/s/progress');
+    expect(reads, {
+      '/studies/subjects/s/tree': 1,
+      '/studies/subjects/s/topics/t/download': 1,
+      '/studies/subjects/s/topic-statistics': 1,
+      '/studies/subjects/s/progress': 2,
+    });
+    telemetry.complete(http.Response('{"error":"DEVICE_LIMIT"}', 409));
+    await full;
+  });
+
   test(
     'attempt persisted before transport, survives SQLite reopen and retains ACK',
     () async {

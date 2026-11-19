@@ -831,3 +831,24 @@ Complemento aceito em 04/11/2026 para DEC-STUDY-030: acrescentar gráficos útei
 para comparação de tópicos e provas, preservando os nomes curtos das abas,
 a origem dos dados e os limites da amostra. Implementação local; publicação
 continua separada.
+
+
+### DEC-STUDY-031 — Project Agave com o design system atual
+
+Decision status: effective
+Implementation status: verified-local
+Evidence class: owner-confirmed
+Accepted by: pedido explícito de nome Project Agave e preservação do design system
+Accepted at: 2026-11-04
+Supersedes: none
+Amends: none
+
+- **Estado:** aceito pelo mantenedor em 04/11/2026; implementação local.
+- **Decisão:** o app de estudos passa a se chamar **Project Agave**, com atualização
+  das referências visíveis e dos materiais de distribuição. Preservar o design
+  system atual: cores, tipografia, componentes, formas, ícone e movimento.
+- **Compatibilidade:** manter IDs de instalação, autenticação e persistência para
+  preservar contas e progresso. O produto acadêmico web NoFluxo conserva sua
+  identidade; páginas compartilhadas identificam os dois serviços corretamente.
+- **Evidência e distribuição:** ver [escopo e verificação](docs/nofluxo-dos-estudos/PROJECT-AGAVE.md).
+  Fonte e testes locais não equivalem a alteração de nome nas lojas ou em OAuth.

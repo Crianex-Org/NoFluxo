@@ -38,6 +38,21 @@ class FakePlay:
 
 
 class StoreWorkflowSafety(unittest.TestCase):
+    def test_ipa_selection_handles_brand_rename_without_guessing_among_builds(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            for name in ("NoFluxo dos Estudos.ipa", "Project Agave.ipa"):
+                artifact = folder / name
+                artifact.touch()
+                self.assertEqual(stores.ipa_artifact(folder), artifact)
+                artifact.unlink()
+            with self.assertRaises(ValueError):
+                stores.ipa_artifact(folder)
+            for name in ("old.ipa", "new.ipa"):
+                (folder / name).touch()
+            with self.assertRaises(ValueError):
+                stores.ipa_artifact(folder)
+
     def identity(self):
         return {
             "platform": "android",
