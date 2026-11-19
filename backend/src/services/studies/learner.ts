@@ -5,7 +5,7 @@ import { Pool, PoolClient } from 'pg';
 import { z } from 'zod';
 import { createEmptyCard, fsrs, generatorParameters, Rating } from 'ts-fsrs';
 import { digest, requireCondition, uuid } from './contracts';
-import {LOCAL_STUDY_TARGET,StudyRuntimeTarget} from './runtime-target';
+import {LOCAL_STUDY_TARGET,StudyRuntimeTarget,subjectKindGate} from './runtime-target';
 
 export const SCHEDULER_VERSION='ts-fsrs@5.4.2';
 export const SCHEDULER_PARAMETERS=generatorParameters({request_retention:0.9,maximum_interval:36500,enable_fuzz:false,
@@ -83,7 +83,7 @@ export class LearnerService {
  private async context(c:PoolClient,subject:string):Promise<any> {
   requireCondition(uuid.safeParse(subject).success,'INVALID_REQUEST');
   const s=(await c.query(`SELECT s.id,s.slug,coalesce(s.context->>'display_title',s.title) AS title,s.title AS canonical_title,s.kind,s.context,h.release_id FROM study.subjects s
-   JOIN study.subject_heads h ON h.subject_id=s.id WHERE s.id=$1`,[subject])).rows[0];
+   JOIN study.subject_heads h ON h.subject_id=s.id WHERE s.id=$1${subjectKindGate(this.target)}`,[subject])).rows[0];
   requireCondition(s&&(!s.context.test_fixture||this.allowSyntheticFixtures),'NOT_FOUND');return s;
  }
  private eligibleRosterSql(release:string,localReview:string,universityGate=`(SELECT study.university_release_is_reviewed(${release}))`):string {
@@ -137,7 +137,7 @@ export class LearnerService {
    ($1::boolean AND s.slug LIKE 'cgu-infra-dev-%' AND s.context @> '{"local_development_dataset":true}'::jsonb AND m.mode='local_review')`;
   const modes=`FROM study.resolve_adoptions(h.release_id) a
    JOIN study.editorial_publication_modes m ON m.revision_id=a.revision_id`;
-  const fixtureGate=`($2::boolean OR NOT (s.context @> '{"test_fixture":true}'::jsonb))`;
+  const fixtureGate=`($2::boolean OR NOT (s.context @> '{"test_fixture":true}'::jsonb))${subjectKindGate(this.target)}`;
   if(!this.target.universityReviews&&!this.target.maintainerPreviews){
    return `${fixtureGate} AND EXISTS(SELECT 1 ${modes} WHERE ${approved})`;
   }

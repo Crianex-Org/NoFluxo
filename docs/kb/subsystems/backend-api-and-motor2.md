@@ -630,3 +630,14 @@ pelo próprio usuário. `GET /studies/review-counts` retorna contagens dos
 percursos visíveis, incluindo cartões com evidência desatualizada. Curtidas
 mantêm os filtros da comunidade e acrescentam estado e contagem ao ACK.
 Não há migration de servidor para essas projeções.
+
+### Somente faculdade (DEC-STUDY-032) — 19/11/2026
+
+`StudyRuntimeTarget.universityOnly` (definido em `PRODUCTION_STUDY_TARGET`) acrescenta
+`s.kind='university'` via `subjectKindGate` em `catalogVisibilitySql` (catálogo,
+`/review-counts`, atividade) e nos dois `context()` (`LearnerService`, `StudyCommunity`).
+Uma matéria `concurso` com head publicado responde `NOT_FOUND` em árvore, download,
+estatísticas, progresso, revisões, histórico, sessão e comentários; o runtime local
+não define a flag. Teste: `backend/tests-ts/studies-university-only.test.ts`.
+Simulados continuam desmontados em produção; o código de exames e o caminho local
+`cgu-infra-dev`/`local_review` permanecem para a ferramenta editorial.
