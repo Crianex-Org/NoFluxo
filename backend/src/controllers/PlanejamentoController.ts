@@ -855,10 +855,10 @@ export const PlanejamentoController: EndpointController = {
 
                     logger.info(`Chat agente planejador para usuário: ${id_user}`);
 
-                    // ========== VERIFICAR DISPONIBILIDADE DO MARITACA ==========
+                    // ========== VERIFICAR DISPONIBILIDADE DO PROVEDOR (CLAUDE) ==========
                     const svc = new PlanejadorAgenteService();
                     if (!svc.isAvailable()) {
-                        logger.warn("Maritaca API não disponível");
+                        logger.warn("Provedor de IA (Claude) não disponível");
                         return res.status(503).json({
                             error: "Serviço de agente temporariamente indisponível",
                         });

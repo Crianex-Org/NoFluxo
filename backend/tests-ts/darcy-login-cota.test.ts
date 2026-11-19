@@ -850,7 +850,7 @@ describe("falhas também entram no custo (success=false)", () => {
         const { req, res } = mockReqRes({ body: { materia: "IA" }, token: TOKEN });
         await assistente("analyze-sabia-stream")(req, res);
         expect(logDe("analyze-sabia-stream")).toEqual([
-            expect.objectContaining({ success: false, userId: ALUNO.id, modeloPadrao: "sabia-4" }),
+            expect.objectContaining({ success: false, userId: ALUNO.id, modeloPadrao: "claude-haiku-5-5" }),
         ]);
     });
 });
