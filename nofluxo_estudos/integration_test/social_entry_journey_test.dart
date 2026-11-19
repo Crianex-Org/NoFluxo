@@ -11,6 +11,7 @@ import 'package:nofluxo_estudos/data/auth.dart';
 import 'package:nofluxo_estudos/data/controller.dart';
 import 'package:nofluxo_estudos/data/store.dart';
 import 'package:nofluxo_estudos/main.dart';
+import 'package:nofluxo_estudos/ui/common.dart';
 
 /// Native navigation/layout fixture only. No real provider, account or production request.
 class FixtureSocialAuth extends AuthGateway {
@@ -118,7 +119,7 @@ void main() {
     }
 
     Future<void> consent({required bool accept}) async {
-      expect(find.text('Continuar no NoFluxo'), findsOneWidget);
+      expect(find.text('Continuar no Project Agave'), findsOneWidget);
       if (!accept) {
         await tester.tap(find.text('Cancelar'));
         await settle();
@@ -141,6 +142,8 @@ void main() {
       await tester.pump();
     }
     await settle();
+    expect(find.byType(ProjectAgaveWordmark), findsOneWidget);
+    expect(find.text('NOFLX'), findsNothing);
     await shot('login-light');
     await tap('google-sign-in');
     await shot('consent');
@@ -192,6 +195,16 @@ void main() {
     expect(await Navigator.of(context).maybePop(), false);
     await settle();
     expect(find.byKey(const Key('login-email')), findsNothing);
+    GoRouter.of(context).go('/account');
+    await settle();
+    expect(find.byKey(const Key('account-wordmark')), findsOneWidget);
+    expect(find.byType(ProjectAgaveWordmark), findsOneWidget);
+    await shot('account-dark');
+    tester.platformDispatcher.platformBrightnessTestValue = Brightness.light;
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    await settle();
+    await shot('account-light-large');
+    tester.platformDispatcher.textScaleFactorTestValue = 1;
     await auth.logout();
     await settle();
     expect(find.byKey(const Key('login-email')), findsOneWidget);

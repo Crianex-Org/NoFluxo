@@ -278,7 +278,7 @@
 <svelte:head><title>Estudos · Administração NoFluxo</title></svelte:head>
 <div class="workspace">
 	<header>
-		<p class="eyebrow">NOFLUXO DOS ESTUDOS</p>
+		<p class="eyebrow">PROJECT AGAVE</p>
 		<h1>Banco de conteúdos</h1>
 		<p>Árvore, autoria e acompanhamento do estudo.</p>
 		<AdminNav />

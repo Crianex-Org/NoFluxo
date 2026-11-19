@@ -42,12 +42,13 @@ export function createProductionStudyApp(pool:Pool,env:NodeJS.ProcessEnv=process
  res.set('Cache-Control','no-store').json({status:'ok',service:'nofluxo-studies',project:PRODUCTION_PROJECT,commit:env.GIT_COMMIT??'unknown',features:['study','telemetry',...(comments.enabled?['comments']:[]),...(target.maintainerPreviews?['maintainer_preview']:[])],moderation_alerts:comments.alerts,...(comments.degraded?{comments_degraded:comments.degraded}:{})});
  }catch{if(c)await c.query('ROLLBACK').catch(()=>{});res.status(503).json({status:'unavailable'});}finally{c?.release();}});
  // Authentication and per-user rate limiting run once for everything under /studies; routers carry no auth of their own.
+ app.use('/studies',(_req,res,next)=>{res.locals.studyReceivedAt=performance.now();next();});
  app.use(express.json({limit:'128kb'}));app.use('/studies',auth);
  app.use('/studies/telemetry',createTelemetryRouter(telemetry));
  app.use('/studies',createCommunityStatusRouter(comments.enabled));
  if(comments.enabled)app.use('/studies',createCommentsRouter(community));
  else app.use('/studies',(req,res,next)=>COMMENT_PATHS.test(req.path)?void res.status(404).json({error:'COMMENTS_DISABLED'}):next());
- app.use('/studies',createLearnerRouter(new LearnerService(pool,false,false,target)));
+ app.use('/studies',createLearnerRouter(new LearnerService(pool,false,false,target),undefined,log));
  // Simulados (exams), editorial and admin endpoints remain unmounted in production.
  app.use((_req,res)=>res.status(404).json({error:'NOT_FOUND'}));
  app.use((error:unknown,_req:express.Request,res:express.Response,_next:express.NextFunction)=>res.status(error instanceof SyntaxError?400:413).json({error:'INVALID_REQUEST'}));

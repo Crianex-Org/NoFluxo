@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""NoFluxo store production workflow. Read/plan by default; mutations need --execute."""
+"""Project Agave store production workflow. Read/plan by default; mutations need --execute."""
 from __future__ import annotations
 import argparse
 import fcntl
@@ -435,6 +435,15 @@ def apple_submit(api, version, path):
     )
 
 
+def ipa_artifact(folder):
+    """Use the validated artifact regardless of its display-name-derived filename."""
+    candidates = sorted(folder.glob("*.ipa"))
+    release.require(
+        len(candidates) == 1, "Expected exactly one exported IPA in release folder"
+    )
+    return candidates[0]
+
+
 def ios_flow(api, args, store, notes, path):
     versions = api.versions()
     version = next(
@@ -458,13 +467,8 @@ def ios_flow(api, args, store, notes, path):
         }
     build = api.build(args.build_number, args.version)
     if build is None:
-        artifact = (
-            args.artifact
-            or release.APP
-            / ".releases"
-            / f"{args.version}+{args.build_number}"
-            / "ios"
-            / "NoFluxo dos Estudos.ipa"
+        artifact = args.artifact or ipa_artifact(
+            release.APP / ".releases" / f"{args.version}+{args.build_number}" / "ios"
         )
         identity = release.ipa_identity(artifact)
         release.require(
@@ -662,7 +666,7 @@ def main(argv=None):
             except StoreError as e:
                 if e.status == 403:
                     raise ValueError(
-                        "Google production permission missing. Grant this existing service account Release to production (CAN_MANAGE_PUBLIC_APKS) for NoFluxo only. This script never grants access."
+                        "Google production permission missing. Grant this existing service account Release to production (CAN_MANAGE_PUBLIC_APKS) for Project Agave only. This script never grants access."
                     ) from None
                 raise
         print(

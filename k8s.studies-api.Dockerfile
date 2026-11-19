@@ -10,7 +10,7 @@ WORKDIR /app
 RUN adduser -D -u 1001 appuser
 COPY --from=builder --chown=appuser:appuser /app/node_modules ./node_modules
 COPY --from=builder --chown=appuser:appuser /app/dist ./dist
-COPY backend/certs ./certs
+COPY --chown=appuser:appuser backend/certs ./certs
 ARG GIT_COMMIT=unknown
 ENV NODE_ENV=production GIT_COMMIT=$GIT_COMMIT
 USER appuser

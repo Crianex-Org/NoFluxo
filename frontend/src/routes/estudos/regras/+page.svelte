@@ -6,26 +6,27 @@
 	} from '$lib/estudos/community-terms';
 
 	const contato = 'contato@crianex.com';
-	const assuntoDenuncia = 'Den%C3%BAncia%20%E2%80%94%20NoFluxo%20dos%20Estudos';
+	const assuntoDenuncia = 'Den%C3%BAncia%20%E2%80%94%20Project%20Agave';
 	const versao = formatCommunityTermsVersion(COMMUNITY_TERMS_VERSION);
 </script>
 
 <PageMeta
-	title="Regras da comunidade — NoFluxo dos Estudos"
-	description="Regras dos comentários do app NoFluxo dos Estudos: conduta, denúncia, bloqueio, moderação e filtro automático."
+	title="Regras da comunidade — Project Agave"
+	description="Regras dos comentários do app Project Agave: conduta, denúncia, bloqueio, moderação e filtro automático."
 />
 
 <div class="bg-background min-h-screen pb-16">
 	<div class="mx-auto max-w-3xl px-4 pt-10 sm:px-6 lg:px-8">
 		<article class="estudos-doc">
-			<p class="eyebrow">NoFluxo dos Estudos · app para iOS e Android</p>
+			<p class="eyebrow">Project Agave · app para iOS e Android</p>
 			<h1>Regras da comunidade</h1>
 			<p class="lead">
-				Os comentários do <strong>NoFluxo dos Estudos</strong> existem para tirar dúvidas e ajudar
-				outros alunos a estudar. Para ver e escrever comentários, você concorda com estas regras.
+				Os comentários do <strong>Project Agave</strong> existem para tirar dúvidas e ajudar outros alunos
+				a estudar. Para ver e escrever comentários, você concorda com estas regras.
 			</p>
 			<p class="meta">
-				Versão <span data-testid="versao-regras">{versao}</span> (<code>{COMMUNITY_TERMS_VERSION}</code
+				Versão <span data-testid="versao-regras">{versao}</span> (<code
+					>{COMMUNITY_TERMS_VERSION}</code
 				>).
 			</p>
 
@@ -47,7 +48,9 @@
 					<li>conteúdo violento e ameaças;</li>
 					<li>assédio e perseguição de outras pessoas;</li>
 					<li>spam e propaganda;</li>
-					<li>dados pessoais seus ou de outras pessoas (email, telefone, CPF, endereço e similares).</li>
+					<li>
+						dados pessoais seus ou de outras pessoas (email, telefone, CPF, endereço e similares).
+					</li>
 				</ul>
 			</section>
 
@@ -55,8 +58,8 @@
 				<h2>3. Consequências</h2>
 				<p>
 					Comentários que violam estas regras são removidos. Quem os escreve pode ser suspenso e
-					perder o acesso aos comentários, sem aviso prévio nos casos graves ou repetidos. O restante
-					do app continua funcionando.
+					perder o acesso aos comentários, sem aviso prévio nos casos graves ou repetidos. O
+					restante do app continua funcionando.
 				</p>
 			</section>
 
@@ -70,10 +73,10 @@
 					por email também são analisadas em até 24 horas.
 				</p>
 				<p>
-					<strong>Bloquear:</strong> no comentário, toque em ⋯ → Bloquear autor. Para desbloquear:
-					Conta → Comunidade → Autores bloqueados. Ao bloquear um autor, todos os comentários dele
-					somem para você — por isso você pode perceber quais comentários são da mesma pessoa. O
-					autor não é avisado. A moderação vê o comentário que motivou o bloqueio.
+					<strong>Bloquear:</strong> no comentário, toque em ⋯ → Bloquear autor. Para desbloquear: Conta
+					→ Comunidade → Autores bloqueados. Ao bloquear um autor, todos os comentários dele somem para
+					você — por isso você pode perceber quais comentários são da mesma pessoa. O autor não é avisado.
+					A moderação vê o comentário que motivou o bloqueio.
 				</p>
 			</section>
 
@@ -96,7 +99,8 @@
 					Antes da publicação, um filtro automático confere o texto. Ele é feito com listas de
 					palavras e padrões, <strong>sem inteligência artificial</strong>, e recusa textos com
 					ofensas, email, telefone, CPF ou links. Os únicos links aceitos são de sites oficiais:
-					gov.br, jus.br, leg.br e cebraspe.org.br. O texto recusado <strong>não é guardado</strong>.
+					gov.br, jus.br, leg.br e cebraspe.org.br. O texto recusado
+					<strong>não é guardado</strong>.
 				</p>
 				<p>
 					O filtro pode errar. Se um comentário legítimo foi recusado, reescreva-o ou escreva para
@@ -124,7 +128,7 @@
 			</section>
 
 			<p class="footer">
-				NoFluxo dos Estudos · desenvolvido por Otavio Oliveira de Maya Viana (Crianex).
+				Project Agave · desenvolvido por Otavio Oliveira de Maya Viana (Crianex).
 			</p>
 		</article>
 	</div>
@@ -136,6 +140,7 @@
 		line-height: 1.65;
 	}
 	.estudos-doc :global(a) {
+		overflow-wrap: anywhere;
 		color: hsl(var(--primary));
 		text-decoration: underline;
 		text-underline-offset: 2px;
