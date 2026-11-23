@@ -107,6 +107,7 @@ jest.mock("../src/services/sabia.service", () => ({
 }));
 
 import { buscarOptativas, filtrarJaCursadas } from "../src/services/chat/actuators/optativas_actuator";
+import { optativasDaMatriz } from "../src/services/agente/matriz_optativas";
 
 /** Fluxograma com CIC0004 aprovada, no formato que parseFluxograma espera. */
 const FLUXOGRAMA_COM_CIC0004 = JSON.stringify({
@@ -288,6 +289,17 @@ describe("buscarOptativas — filtro por matriz do aluno (curriculoCompleto)", (
             await buscarOptativas(["tema"], false, undefined, "8117/-2 - 2018.2")
         );
         expect(out.materias.map((m: any) => m.codigo)).toEqual(["FGA0009"]);
+    });
+
+    it("usa a mesma lista de optativas da matriz que as tools do planejador (matriz_optativas)", async () => {
+        mockBuscarMaterias.mockResolvedValue([
+            { codigo: "FGA0009", nome: "É OPTATIVA DA MATRIZ", similaridade: 0.9 },
+            { codigo: "FGA0124", nome: "NÃO É OPTATIVA DA MATRIZ", similaridade: 0.8 },
+        ]);
+
+        const out = JSON.parse(await buscarOptativas(["tema"], false, undefined, "8117/-2 - 2018.2"));
+        const daMatriz = await optativasDaMatriz(7);
+        expect(out.materias.map((m: any) => m.codigo)).toEqual([...daMatriz!]);
     });
 
     it("resolve a matriz por fallback de prefixo quando não há match exato", async () => {

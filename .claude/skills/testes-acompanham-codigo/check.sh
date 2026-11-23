@@ -66,6 +66,11 @@ while read -r f; do
   stem="$(basename "$f")"; stem="${stem%.*}"
   # Escapa metacaracteres de regex: rotas SvelteKit (+page, +layout) têm "+" no nome.
   stem="$(printf '%s' "$stem" | sed 's/[][\.*^$+?(){}|]/\\&/g')"
+  # index.ts também é importado pela pasta ("../agente/tools"), sem o nome do arquivo.
+  if [ "$stem" = "index" ]; then
+    pasta="$(basename "$(dirname "$f")" | sed 's/[][\.*^$+?(){}|]/\\&/g')"
+    stem="(index|${pasta})"
+  fi
   # Testes que IMPORTAM o módulo: último segmento do caminho == nome do arquivo (TS) ou import/from (Python).
   # Python: "from mod import", "import mod", "from pkg.mod import", "import a, mod".
   PAT="/${stem}(\.(js|ts|svelte))?['\"]|^[[:space:]]*(import|from)[[:space:]]+([^#]*[[:space:].,])?${stem}([[:space:],]|$)"

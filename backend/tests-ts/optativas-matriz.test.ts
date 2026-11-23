@@ -256,3 +256,51 @@ describe("listar_optativas_do_curso", () => {
         expect(r.horas_optativas_faltantes_no_curriculo).toBeUndefined();
     });
 });
+
+describe("matriz_optativas: helpers compartilhados com o atuador de optativas", () => {
+    // Importados direto: o atuador do /chat/send (optativas_actuator) e as tools do
+    // planejador usam os mesmos helpers desde o #432.
+    const { resolveIdMatriz, optativasDaMatriz } = jest.requireActual("../src/services/agente/matriz_optativas");
+
+    beforeEach(() => {
+        db.matrizes.push({ id_matriz: 7, curriculo_completo: "8117/-2 - 2018.2" });
+        db.materias_por_curso.push({ id_materia: 500, id_matriz: 7, tipo_natureza: 1 });
+        db.materias_por_curso.push({ id_materia: 501, id_matriz: 7, tipo_natureza: 0 });
+        db.materias.push({ id_materia: 500, codigo_materia: "fga0009 " });
+        db.materias.push({ id_materia: 501, codigo_materia: "FGA0124" });
+    });
+
+    it("resolveIdMatriz acha a matriz pelo currículo exato e devolve null sem currículo", async () => {
+        await expect(resolveIdMatriz("8117/-2 - 2018.2")).resolves.toBe(7);
+        await expect(resolveIdMatriz("   ")).resolves.toBeNull();
+    });
+
+    it("optativasDaMatriz devolve só as optativas (tipo_natureza 1), com o código normalizado", async () => {
+        const optativas = await optativasDaMatriz(7);
+        expect([...optativas]).toEqual(["FGA0009"]);
+    });
+
+    it("matriz sem optativa cadastrada é um conjunto vazio, não null", async () => {
+        const optativas = await optativasDaMatriz(99);
+        expect(optativas).toBeInstanceOf(Set);
+        expect(optativas.size).toBe(0);
+    });
+});
+
+describe("system prompt do planejador ensina a tool de optativas da matriz", () => {
+    const { montarSystemPrompt } = jest.requireActual("../src/services/agente/system_prompt");
+
+    it("com plano: lista listar_optativas_do_curso e diz que o sistema sabe as optativas da matriz", () => {
+        const prompt = montarSystemPrompt(ctxComPlano());
+        expect(prompt).toContain("**listar_optativas_do_curso**");
+        expect(prompt).toContain("o sistema SABE quais são as optativas da matriz do aluno");
+        expect(prompt).toContain("'outras_disciplinas_modulo_livre' NÃO são optativas do curso");
+    });
+
+    it("sem plano: oferece a tool e pede o histórico quando a matriz não está disponível", () => {
+        const prompt = montarSystemPrompt(criarContextoLeve("7"));
+        expect(prompt).toContain("**listar_optativas_do_curso**");
+        expect(prompt).toContain("OPTATIVAS DO CURSO");
+        expect(prompt).toContain("peça para o aluno enviar o histórico");
+    });
+});
