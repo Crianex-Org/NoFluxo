@@ -29,7 +29,7 @@ export function marcadorTurma(t: {
     codigo: string;
     idTurma: number | string | null | undefined;
 }): string {
-    const campo = (v: unknown) => String(v ?? "").replace(/[|\]\[\n\r]/g, " ").trim();
+    const campo = (v: unknown) => String(v ?? "").replace(/[|\][\n\r]/g, " ").trim();
     return `[TURMA|${[
         t.turma,
         t.docente,
