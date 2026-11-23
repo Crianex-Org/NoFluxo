@@ -18,8 +18,9 @@
  */
 
 import { SupabaseWrapper } from "../../supabase_wrapper";
-import { MARITACA_MODELS, MARITACA_URL } from "../../config/maritaca";
-import { logAiUsage } from "../../utils/ai_usage_logger";
+import { CLAUDE_MODELS } from "../../config/claude";
+import { chamarClaudeTexto } from "../llm/claude_chat";
+import { logAiUsage, type LlmUsage } from "../../utils/ai_usage_logger";
 import {
     TURNOS_NA_JANELA,
     decifrarLinhas,
@@ -183,31 +184,23 @@ export function normalizarMemoria(texto: string): string | null {
     return escolhidas.length > 0 ? escolhidas.join("\n") : null;
 }
 
+/**
+ * Consolida pela Claude (modelo de classificação). Até 11/2026 era a Maritaca,
+ * descontinuada (#430). O uso vai para o `ai_usage_log` como `chat-memoria`.
+ */
 async function chamarModelo(prompt: string, sessionId: string): Promise<string> {
-    const apiKey = process.env.MARITACA_API_KEY;
-    if (!apiKey) throw new Error("MARITACA_API_KEY não configurada");
+    const modelo = CLAUDE_MODELS.CLASSIFICACAO;
     const inicio = Date.now();
     let sucesso = false;
-    let usage: { prompt_tokens?: number; completion_tokens?: number; total_tokens?: number } | undefined;
+    let usage: LlmUsage | undefined;
     let erro: unknown;
     try {
-        const response = await fetch(MARITACA_URL, {
-            method: "POST",
-            headers: { "Content-Type": "application/json", Authorization: `Key ${apiKey}` },
-            body: JSON.stringify({
-                model: MARITACA_MODELS.CLASSIFICACAO,
-                messages: [{ role: "user", content: prompt }],
-                temperature: 0.2,
-                max_tokens: 700,
-            }),
-        });
-        if (!response.ok) {
-            throw new Error(`Maritaca API error: ${response.status} ${await response.text()}`);
-        }
-        const data = (await response.json()) as any;
-        usage = data?.usage;
+        // Teto folgado: o raciocínio do modelo conta no limite de saída, e o
+        // resumo em si é curto (TETO_MEMORIA_CARACTERES corta o que passar).
+        const resposta = await chamarClaudeTexto({ model: modelo, prompt, maxTokens: 2000 });
+        usage = resposta.usage;
         sucesso = true;
-        return String(data?.choices?.[0]?.message?.content ?? "");
+        return resposta.texto;
     } catch (e) {
         erro = e;
         throw e;
@@ -218,18 +211,8 @@ async function chamarModelo(prompt: string, sessionId: string): Promise<string> 
             success: sucesso,
             requestExcerpt: "consolidar memória",
             userId: sessionId,
-            usage: usage
-                ? [
-                      {
-                          model: MARITACA_MODELS.CLASSIFICACAO,
-                          prompt_tokens: usage.prompt_tokens ?? 0,
-                          completion_tokens: usage.completion_tokens ?? 0,
-                          total_tokens:
-                              usage.total_tokens ?? (usage.prompt_tokens ?? 0) + (usage.completion_tokens ?? 0),
-                      },
-                  ]
-                : undefined,
-            modeloPadrao: MARITACA_MODELS.CLASSIFICACAO,
+            usage: usage ? [usage] : undefined,
+            modeloPadrao: modelo,
             erro,
         });
     }

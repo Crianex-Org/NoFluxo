@@ -13,6 +13,7 @@ const GENERICAS = [
     "consultar_informacoes_materia",
     "consultar_turmas_materia",
     "buscar_materias_unb",
+    "listar_optativas_do_curso",
     "buscar_materias_por_local",
     "consultar_opinioes_disciplina",
 ];

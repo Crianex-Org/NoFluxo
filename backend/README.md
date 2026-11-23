@@ -100,6 +100,16 @@ classificação de dificuldade é a **Claude (Anthropic)**, pelo SDK oficial. As
   Modelos em [`config/claude.ts`](src/config/claude.ts): padrão `claude-haiku-5-5`
   para agente e classificação, trocáveis por `CLAUDE_MODEL_AGENTE` e
   `CLAUDE_MODEL_CLASSIFICACAO`. Sem a chave, as rotas de chat respondem 503.
+- **Filtro de escopo:** nos três chats (`/chat/send`, `/assistente/chat`,
+  `/planejamento/chat`), depois da cota e antes do agente, a Claude
+  (`CLAUDE_MODELS.FILTRO_ESCOPO`, Haiku com esforço baixo; `CLAUDE_MODEL_FILTRO_ESCOPO`
+  troca) responde só `0` (acadêmico) ou `1` (fora). Precisa de `ANTHROPIC_API_KEY`. Fora do escopo a
+  rota devolve a recusa padrão com `foraDeEscopo: true`, sem montar contexto nem
+  chamar o agente; a pergunta conta na cota. Falha do filtro deixa seguir
+  (fail-open). `DARCY_FILTRO_ESCOPO=false` desliga.
+- **Memória do chat:** a consolidação de `chat_sessions.memoria`
+  ([`chat/memoria_aluno.ts`](src/services/chat/memoria_aluno.ts), rota `chat-memoria`
+  no log) também usa a Claude (`CLAUDE_MODELS.CLASSIFICACAO`) desde 19/11/2026.
 - **Código:** [`llm/claude_chat.ts`](src/services/llm/claude_chat.ts) (planejador e
   classificação) e [`chat/claude_agents_model.ts`](src/services/chat/claude_agents_model.ts)
   (adaptador para o SDK `@openai/agents`).

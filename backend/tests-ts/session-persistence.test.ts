@@ -13,6 +13,8 @@
  */
 
 process.env.ANTHROPIC_API_KEY = "test-key";
+// O filtro de escopo (escopo_gate.ts, Maritaca) tem teste próprio; aqui só o orquestrador.
+process.env.DARCY_FILTRO_ESCOPO = "false";
 
 import { Request, Response } from "express";
 import type { AgentInputItem } from "@openai/agents";

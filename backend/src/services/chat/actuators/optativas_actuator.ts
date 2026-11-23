@@ -20,6 +20,7 @@ import { candidatosJaCumpridos, cumpridasDoAluno, filtrarJaCursadas } from "./ja
 
 // Reexportada: os testes deste atuador a importam daqui.
 export { filtrarJaCursadas };
+import { optativasDaMatriz, resolveIdMatriz } from "../../agente/matriz_optativas";
 
 type MateriaBusca = { codigo: string; nome: string; similaridade: number };
 
@@ -57,71 +58,8 @@ export async function filtrarPorOfertaAtiva(materias: MateriaBusca[]): Promise<M
     });
 }
 
-/**
- * Resolve id_matriz a partir do curriculo_completo do aluno. Self-contained, reimplementado
- * aqui espelhando resolveMatriz em PlanejamentoController.ts (~linhas 562-606) — só que aqui
- * só precisamos do id_matriz, não da linha inteira. Não reexportado de lá pra não acoplar
- * este atuador a mudanças no controller. Nunca lança; degrada pra null em qualquer
- * erro/ausência (chamador trata null como "não filtra por matriz").
- */
-async function resolveIdMatriz(curriculoCompleto: string): Promise<number | null> {
-    const cc = curriculoCompleto.trim();
-    if (!cc) return null;
-    try {
-        const supabase = SupabaseWrapper.get();
-
-        // Tenta match exato primeiro.
-        const { data: exato } = await supabase
-            .from("matrizes")
-            .select("id_matriz")
-            .eq("curriculo_completo", cc)
-            .maybeSingle();
-        if (exato?.id_matriz != null) return Number(exato.id_matriz);
-
-        // Fallback: prefixo (ex: "8117/-2" -> "8117/-2 - 2018.2").
-        if (cc.includes("/")) {
-            const prefix = cc.split(" - ")[0]?.trim() ?? cc;
-            const { data: rows } = await supabase
-                .from("matrizes")
-                .select("id_matriz, curriculo_completo")
-                .like("curriculo_completo", prefix + "%")
-                .order("curriculo_completo")
-                .limit(1);
-            if (rows && rows.length > 0) return Number(rows[0].id_matriz);
-        }
-    } catch {
-        // Degrada: matriz não resolvida, busca segue sem restrição.
-    }
-    return null;
-}
-
-/**
- * Códigos das optativas (tipo_natureza = 1) cadastradas na matriz do aluno. Dois passos,
- * igual ao padrão de filtrarPorOfertaAtiva acima: id_materia em materias_por_curso,
- * depois codigo_materia em materias. Degrada pra null (= "não filtra") em qualquer erro —
- * nunca derruba a busca. Set vazio (matriz sem optativa cadastrada) é um resultado válido,
- * diferente de null — quem decide se isso conta como "dado incompleto" é o chamador.
- */
-async function optativasDaMatriz(idMatriz: number): Promise<Set<string> | null> {
-    try {
-        const supabase = SupabaseWrapper.get();
-        const { data: mpc } = await supabase
-            .from("materias_por_curso")
-            .select("id_materia")
-            .eq("id_matriz", idMatriz)
-            .eq("tipo_natureza", 1);
-        const ids = (mpc ?? []).map((m: any) => Number(m.id_materia));
-        if (ids.length === 0) return new Set<string>();
-
-        const { data: mats } = await supabase
-            .from("materias")
-            .select("codigo_materia")
-            .in("id_materia", ids);
-        return new Set<string>((mats ?? []).map((m: any) => norm(m.codigo_materia)));
-    } catch {
-        return null;
-    }
-}
+// resolveIdMatriz e optativasDaMatriz vivem em agente/matriz_optativas.ts,
+// compartilhados com as tools de optativas do planejador.
 
 export async function buscarOptativas(
     termosBusca: string[],

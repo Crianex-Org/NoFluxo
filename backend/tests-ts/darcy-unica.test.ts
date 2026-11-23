@@ -3,7 +3,9 @@
  * do plano, janela da sessão, compatibilidade do body antigo e o atalho /turmas.
  */
 
-process.env.MARITACA_API_KEY = "test-key";
+process.env.ANTHROPIC_API_KEY = "test-key";
+// Filtro de escopo fora deste arquivo (ver escopo-gate.test.ts).
+process.env.DARCY_FILTRO_ESCOPO = "false";
 
 import { run } from "@openai/agents";
 import { randomUUID } from "crypto";
@@ -116,10 +118,18 @@ jest.mock("../src/services/agente/tools/materia_tools", () => {
     return { ...real, consultarTurmasMateria: (...args: any[]) => consultarTurmasMock(...args) };
 });
 
+// Roteiros em formato de Chat Completions; o fake traduz para a Messages API da Claude.
 const mockCreate = jest.fn();
-jest.mock("openai", () => ({
-    __esModule: true,
-    default: jest.fn().mockImplementation(() => ({ chat: { completions: { create: mockCreate } } })),
+jest.mock("../src/config/claude", () => ({
+    ...jest.requireActual("../src/config/claude"),
+    getClaudeClient: () => require("./utils/claude_fake").clienteClaudeFake(mockCreate),
+}));
+// Consolidação da memória roda em segundo plano: sem modelo, para não consumir os roteiros.
+jest.mock("../src/services/llm/claude_chat", () => ({
+    ...jest.requireActual("../src/services/llm/claude_chat"),
+    chamarClaudeTexto: jest.fn(async () => {
+        throw new Error("sem modelo no teste");
+    }),
 }));
 
 import { montarPerfilAluno, renderizarPerfil, limparCachePerfis, type PerfilAluno } from "../src/services/chat/perfil_aluno";

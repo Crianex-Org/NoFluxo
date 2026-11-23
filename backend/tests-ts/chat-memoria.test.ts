@@ -248,3 +248,59 @@ describe("leitura, prompt e esquecer", () => {
         expect(r.split("\n").every((l) => /^- fato \d+$/.test(l))).toBe(true);
     });
 });
+
+describe("consolidarMemoria: provedor", () => {
+    const { logAiUsage } = jest.requireMock("../src/utils/ai_usage_logger") as { logAiUsage: jest.Mock };
+    const envOriginal = { ...process.env };
+
+    beforeEach(() => {
+        process.env = { ...envOriginal, ANTHROPIC_API_KEY: "test-key" };
+        delete process.env.CLAUDE_MODEL_CLASSIFICACAO;
+        logAiUsage.mockClear();
+    });
+    afterEach(() => {
+        jest.restoreAllMocks();
+        process.env = envOriginal;
+    });
+
+    it("resume pela Claude (não pela Maritaca, descontinuada) e loga o uso em chat-memoria", async () => {
+        const { getClaudeClient } = jest.requireActual("../src/config/claude");
+        const create = jest.spyOn(getClaudeClient().messages, "create").mockResolvedValue({
+            stop_reason: "end_turn",
+            content: [{ type: "text", text: "- prefere aulas de manhã" }],
+            usage: { input_tokens: 900, output_tokens: 20 },
+        } as any);
+        const fetchSpy = jest.spyOn(global, "fetch");
+        conversar(5, "antigo");
+        conversar(TURNOS_NA_JANELA, "recente");
+
+        await consolidarMemoria(SID);
+
+        expect(fetchSpy).not.toHaveBeenCalled();
+        expect(create).toHaveBeenCalledTimes(1);
+        expect(create.mock.calls[0][0]).toMatchObject({ model: "claude-haiku-5-5" });
+        expect(db.sessions[0].memoria).toBe("- prefere aulas de manhã");
+        expect(logAiUsage).toHaveBeenCalledWith(
+            expect.objectContaining({
+                endpoint: "chat-memoria",
+                success: true,
+                modeloPadrao: "claude-haiku-5-5",
+                usage: [expect.objectContaining({ model: "claude-haiku-5-5", prompt_tokens: 900, completion_tokens: 20 })],
+            })
+        );
+    });
+
+    it("falha da Claude vira linha de falha no log e não grava memória", async () => {
+        const { getClaudeClient } = jest.requireActual("../src/config/claude");
+        jest.spyOn(getClaudeClient().messages, "create").mockRejectedValue(new Error("Request timed out."));
+        conversar(5, "antigo");
+        conversar(TURNOS_NA_JANELA, "recente");
+
+        await consolidarMemoria(SID);
+
+        expect(db.sessions[0].memoria).toBeNull();
+        expect(logAiUsage).toHaveBeenCalledWith(
+            expect.objectContaining({ endpoint: "chat-memoria", success: false, modeloPadrao: "claude-haiku-5-5" })
+        );
+    });
+});

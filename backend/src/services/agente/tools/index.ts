@@ -10,6 +10,7 @@ import {
     consultarInformacoesMateriaTool,
     consultarTurmasMateriaTool,
     buscarMateriasUnbTool,
+    listarOptativasDoCursoTool,
     buscarMateriasPorLocalTool,
     consultarOpinioesDisciplinaTool,
 } from "./materia_tools";
@@ -31,6 +32,7 @@ export function createDefaultRegistry(): ToolRegistry {
         .register(consultarInformacoesMateriaTool)
         .register(consultarTurmasMateriaTool)
         .register(buscarMateriasUnbTool)
+        .register(listarOptativasDoCursoTool)
         .register(buscarMateriasPorLocalTool)
         .register(consultarOpinioesDisciplinaTool)
         .register(consultarHistoricoAlunoTool)

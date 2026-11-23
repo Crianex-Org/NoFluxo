@@ -188,13 +188,17 @@ APPS: dict[str, AppConfig] = {
         domain="darcy-nofluxo.crianex.com",
         app_class="non-business",
         deploy_env_keys=(
-            "MARITACA_API_KEY",
+            "ANTHROPIC_API_KEY",
             "GOOGLE_API_KEY",
             "SUPABASE_URL",
             "SUPABASE_SERVICE_ROLE_KEY",
             "MCP_AGENT_API_KEY",
         ),
-        deploy_env_optional_keys=("GIT_SHA",),
+        deploy_env_optional_keys=(
+            "CLAUDE_MODEL_AGENTE",
+            "CLAUDE_MODEL_CLASSIFICACAO",
+            "GIT_SHA",
+        ),
         deploy_env_static={
             "ALLOWED_ORIGINS": "https://no-fluxo.crianex.com,https://api-nofluxo.crianex.com",
         },

@@ -2,7 +2,7 @@
 id: SUB-ai
 title: Darcy AI — serviço Python, busca semântica e integração de agentes
 aliases:
-  - Darcy Sabiá Maritaca Gemini
+  - Darcy Sabiá Claude Gemini
   - orquestrador embeddings pgvector RAG
 watches:
   - backend/src/services/studies/**
@@ -41,7 +41,7 @@ Esta página descreve o código local de `mcp_agent/` e suas fronteiras com o ba
 | Fonte | Símbolos / responsabilidade atual |
 |---|---|
 | [`mcp_agent/api_producao.py`](../../../mcp_agent/api_producao.py) | `app`, `verificar_api_key`, `Consulta`, `BuscaMaterias`; rotas HTTP, clientes globais, seleção de ferramenta, consultas Supabase e streaming SSE |
-| [`mcp_agent/sabia_utils.py`](../../../mcp_agent/sabia_utils.py) | `normalizar_termos_busca`, `parse_resposta_sabia`, `codigos_validos_de`, `linha_uso_embeddings`, `maritaca_client_kwargs`; funções testáveis sem importar os clientes globais |
+| [`mcp_agent/sabia_utils.py`](../../../mcp_agent/sabia_utils.py) | `normalizar_termos_busca`, `parse_resposta_sabia`, `codigos_validos_de`, `linha_uso_embeddings`, `claude_client_kwargs`, `linha_uso_claude`, `tools_para_claude`; funções testáveis sem importar os clientes globais |
 | [`mcp_agent/tool_call_utils.py`](../../../mcp_agent/tool_call_utils.py) | `extrair_tool_call_texto`, `termo_materia`; recuperação de chamadas que o modelo devolve como texto |
 | [`mcp_agent/jobs/databaseScript_gemini.py`](../../../mcp_agent/jobs/databaseScript_gemini.py) | Job manual de reconstrução dos embeddings Gemini da tabela `materias_vetorizadas` |
 | [`mcp_agent/jobs/databaseScript.py`](../../../mcp_agent/jobs/databaseScript.py) | Job legado com `SentenceTransformer("all-MiniLM-L6-v2")`; não é a busca usada pela API atual |
@@ -52,9 +52,11 @@ Esta página descreve o código local de `mcp_agent/` e suas fronteiras com o ba
 
 O Python expõe uma recomendação completa em `/recomendar` e `/recomendar-stream`: Sabiázinho escolhe uma ferramenta, a ferramenta lê o banco e Sabiá produz a resposta. O backend chama essas rotas por `SabiaService.analyzarInteresse` e pelo método de streaming do mesmo serviço.
 
+No frontend, os métodos que chamam `/assistente/analyze-sabia(-stream)` (`sendMessageToSabia`, `streamMessageFromSabia` em `assistente.service.ts`) e `lib/actions/chatActions.ts` não têm chamadores desde que a página `/assistente` passou para o planejador (`/assistente/chat`); por isso a tool Python `buscar_optativas_curso` não atende mais o chat. A recomendação de optativas pela matriz no planejador está no [dossier backend](backend-api-and-motor2.md).
+
 O backend também pode fazer a geração e a orquestração em TypeScript. Nesse caminho, `SabiaService.buscarMaterias` chama apenas `/buscar-materias`, que gera embeddings e consulta o RPC sem chamar um LLM Python. A busca é consumida pelo Darcy legado em [`services/agente/tools/materia_tools.ts`](../../../backend/src/services/agente/tools/materia_tools.ts) e pelos atuadores do orquestrador em [`services/chat/`](../../../backend/src/services/chat/). Não atribuir ao Python a persistência de conversa, as cotas do usuário ou o planejamento de formatura: essas responsabilidades estão no backend.
 
-O caminho `POST /chat/send`, implementado por [`ChatController`](../../../backend/src/controllers/chat_controller.ts), usa `SupabaseSession` com identidade extraída do usuário autenticado e `createOrquestradorAgent`. O provider [`createMaritacaModel`](../../../backend/src/services/chat/model_provider.ts) usa `OpenAIChatCompletionsModel` do SDK `@openai/agents` e o modelo `MARITACA_MODELS.AGENTE` definido em [`config/maritaca.ts`](../../../backend/src/config/maritaca.ts). O modelo atual dessa configuração é `sabia-4`.
+O caminho `POST /chat/send`, implementado por [`ChatController`](../../../backend/src/controllers/chat_controller.ts), usa `SupabaseSession` com identidade extraída do usuário autenticado e `createOrquestradorAgent`. O provider [`createMaritacaModel`](../../../backend/src/services/chat/model_provider.ts) (nome mantido por compatibilidade) devolve um `ClaudeAgentsModel` com `CLAUDE_MODELS.AGENTE`, definido em [`config/claude.ts`](../../../backend/src/config/claude.ts) (padrão `claude-haiku-5-5`).
 
 Em [`orquestrador_agent.ts`](../../../backend/src/services/chat/orquestrador_agent.ts), integralização e optativas são ferramentas do orquestrador. Grade/horário livre e módulo livre também existem no código, registrados somente quando há `apenasComOferta && curriculoCompleto && horarioLivre`. A integralização e a grade passam por wrappers de revisão; o orquestrador conserva a resposta final, usando agentes como ferramentas. As restrições acadêmicas e o protocolo textual `MONTAR_GRADE` estão nas instruções do modelo. Esse panorama representa implementação local, não comprovação de ativação nem de qualidade das respostas em produção.
 
@@ -64,12 +66,12 @@ Todas as rotas POST abaixo usam `Depends(verificar_api_key)`. O backend deve env
 
 | Rota | Corpo / retorno | Comportamento e limites |
 |---|---|---|
-| `GET /health` | `{status, service, version, commit}` | Sem autenticação. Retorna `healthy`, `Darcy AI`, versão `2.0` e `GIT_SHA`; não testa Gemini, Maritaca, Supabase ou validade da chave compartilhada |
+| `GET /health` | `{status, service, version, commit}` | Sem autenticação. Retorna `healthy`, `Darcy AI`, versão `2.0` e `GIT_SHA`; não testa Gemini, Claude, Supabase ou validade da chave compartilhada |
 | `POST /buscar-materias` | `BuscaMaterias`: `termos_busca: list[str]`, `user_id?`, `pergunta_id?`; retorna `{materias}` | Busca vetorial pura. Sem termo não vazio: HTTP 400. Falha engolida na ferramenta normalmente resulta em lista vazia, não em erro HTTP |
 | `POST /recomendar` | `Consulta`: `interesse: str`, `matriz_curricular = ""`, `user_id?`, `pergunta_id?`; retorna `{success, disciplinas, resposta_completa, usage}` | Interesse vazio: HTTP 400. Optativas sem matriz: `success: false` e mensagem `Envie o historico academico`. Exceção no processamento: HTTP 500 com `detail=str(e)` |
 | `POST /recomendar-stream` | Mesmo `Consulta`; resposta `text/event-stream` | Eventos JSON no campo `stage`; erro após início do stream é evento `error`, não necessariamente status HTTP de erro |
 
-`verificar_api_key` usa `hmac.compare_digest`. Se a chave do servidor não estiver configurada, a dependência retorna 503; chave ausente/incorreta retorna 401. Os outros clientes são criados no import do módulo: configuração inválida do Supabase/Maritaca pode impedir a subida antes que qualquer rota responda. O fail-closed da chave não equivale a uma garantia de startup para toda combinação de variáveis ausentes.
+`verificar_api_key` usa `hmac.compare_digest`. Se a chave do servidor não estiver configurada, a dependência retorna 503; chave ausente/incorreta retorna 401. Os outros clientes são criados no import do módulo: configuração inválida do Supabase/Claude pode impedir a subida antes que qualquer rota responda. O fail-closed da chave não equivale a uma garantia de startup para toda combinação de variáveis ausentes.
 
 O fluxo SSE em `recomendar_materias_stream` emite `thinking`, `searching`, `generating`, zero ou mais `disciplina`, `usage` e `done`/`error`. `disciplina.data` contém `{codigo, nome, nota, justificativa}`; `done.resultado` contém a resposta completa. `_fim` envia `usage` antes de todo término, inclusive resposta direta sem ferramenta, matriz ausente e exceção. A geração solicita `stream_options={"include_usage": True}` e trata o chunk de uso sem `choices`.
 
@@ -101,14 +103,14 @@ O RPC registrado em [`supabase/migrations/latest_init_from_export.sql`](../../..
 
 `_log_ai_usage_embeddings` faz insert best-effort em `ai_usage_log`. `linha_uso_embeddings` estima tokens por `ceil(len(" ".join(termos))/4)`, mínimo 1, pois o retorno de embeddings não fornece contagem de tokens nesse código. Registra modelo, endpoint, duração, sucesso, trecho dos termos de até 120 caracteres e UUIDs válidos de usuário/pergunta. IDs inválidos tornam-se `None`. Nos caminhos executados com contexto de IA, o backend manda esses IDs para agrupar busca e geração na mesma pergunta. A busca autenticada independente em `/planejamento/modulo-livre-sugestoes` não cria esse contexto nem reserva pergunta/verifica teto diário; suas embeddings podem ser registradas sem IDs. A [KB de segurança](auth-security-and-privacy.md) descreve esse limite de cobertura dos controles.
 
-Nos caminhos `/recomendar(-stream)`, `_buscar_materias_logando` usa termos normalizados e registra o indicador de falha da ferramenta. Em `/buscar-materias`, a rota chama a ferramenta sem `estado` e grava `success=True` mesmo se ela tiver engolido uma falha; também passa os termos pré-normalização final ao logger. Uma linha de uso desse endpoint não comprova sucesso da busca nem contagem exata de embeddings. As chamadas Maritaca retornam `usage` por modelo; `total_tokens` ausente/zero é recalculado como prompt + completion. A persistência do uso Maritaca ocorre no backend consumidor, enquanto o Python registra diretamente o uso Gemini.
+Nos caminhos `/recomendar(-stream)`, `_buscar_materias_logando` usa termos normalizados e registra o indicador de falha da ferramenta. Em `/buscar-materias`, a rota chama a ferramenta sem `estado` e grava `success=True` mesmo se ela tiver engolido uma falha; também passa os termos pré-normalização final ao logger. Uma linha de uso desse endpoint não comprova sucesso da busca nem contagem exata de embeddings. As chamadas à Claude retornam `usage` por modelo, convertido por `linha_uso_claude` na mesma conta do backend (`claude_usage.ts`): prompt = entrada equivalente a preço cheio, completion = saída, total = tokens reais; no stream o uso vem de `get_final_message()`. A persistência desse uso ocorre no backend consumidor, enquanto o Python registra diretamente o uso Gemini.
 
 ## Configuração, execução e observabilidade
 
 | Variável | Leitura / finalidade |
 |---|---|
 | `ANTHROPIC_API_KEY` | Backend Node: planejador (`/assistente/chat`, `/planejamento/chat`), classificação de dificuldade e orquestrador `/chat/send` (adaptador `claude_agents_model.ts` para o SDK de agentes), pela Claude. Preços em USD e saldo: migration `20261113_ia_claude_precos_saldo.sql` (fonte; aplicação em produção exige verificação) |
-| `MARITACA_API_KEY` | Ainda usada só pelo serviço Python. Cliente OpenAI compatível com `https://chat.maritaca.ai/api`; Python usa `sabiazinho-4` para roteamento e `sabia-4` para geração |
+| `ANTHROPIC_API_KEY` | Serviço Python (SDK `anthropic`, desde 19/11/2026; antes Maritaca, descontinuada, #430) e backend Node. No Python, `CLAUDE_MODEL_CLASSIFICACAO` escolhe o modelo do roteamento e `CLAUDE_MODEL_AGENTE` o da geração (padrão `claude-haiku-5-5` nos dois). O backend só considera a Sabiá disponível com a chave definida |
 | `GOOGLE_API_KEY` | Configuração global do SDK Gemini |
 | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | Cliente de banco servidor; nunca pertencem ao frontend |
 | `MCP_AGENT_API_KEY` | Chave compartilhada backend → FastAPI, carregada no startup |
@@ -123,7 +125,7 @@ Nos caminhos `/recomendar(-stream)`, `_buscar_materias_logando` usa termos norma
 
 `start_api.sh` e equivalente Windows usam `../venv` e Uvicorn na porta 8000 com reload. `start_api_production.sh` usa quatro workers e `--no-access-log`. O Dockerfile usa dois workers, não quatro; copia os módulos Python do topo, sem incluir os jobs no runtime. O healthcheck do container consulta `/health`; sucesso comprova resposta HTTP da aplicação, não acesso aos provedores.
 
-Em `sabia_utils.py`, o timeout Maritaca de conexão é 10 s, sem retries; roteamento não streaming usa 60 s, geração não streaming usa 240 s e geração streaming usa 90 s de leitura/inatividade. O limite de 240 s não governa `/recomendar-stream`. No backend, `SABIA_TIMEOUT_MS=360_000`, `SABIA_BUSCA_TIMEOUT_MS=15_000` e `SABIA_STREAM_IDLE_TIMEOUT_MS=120_000` delimitam a espera HTTP. A soma de 320 s calculada por `pior_caso_recomendar_s` cobre apenas roteamento/geração e conexões, não estabelece limite global para Gemini/RPC.
+Em `sabia_utils.py`, o timeout de conexão com a Claude é 10 s, sem retries; roteamento não streaming usa 60 s, geração não streaming usa 240 s e geração streaming usa 90 s de leitura/inatividade. O limite de 240 s não governa `/recomendar-stream`. No backend, `SABIA_TIMEOUT_MS=360_000`, `SABIA_BUSCA_TIMEOUT_MS=15_000` e `SABIA_STREAM_IDLE_TIMEOUT_MS=120_000` delimitam a espera HTTP. A soma de 320 s calculada por `pior_caso_recomendar_s` cobre apenas roteamento/geração e conexões, não estabelece limite global para Gemini/RPC.
 
 ## Evidência de testes e limites da revisão
 
