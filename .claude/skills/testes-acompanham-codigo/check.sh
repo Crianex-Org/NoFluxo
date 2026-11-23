@@ -67,7 +67,8 @@ while read -r f; do
   # Escapa metacaracteres de regex: rotas SvelteKit (+page, +layout) têm "+" no nome.
   stem="$(printf '%s' "$stem" | sed 's/[][\.*^$+?(){}|]/\\&/g')"
   # Testes que IMPORTAM o módulo: último segmento do caminho == nome do arquivo (TS) ou import/from (Python).
-  PAT="/${stem}(\.(js|ts|svelte))?['\"]|^[[:space:]]*(import|from)[[:space:]].*[[:space:]\.]${stem}([[:space:]]|$)"
+  # Python: "from mod import", "import mod", "from pkg.mod import", "import a, mod".
+  PAT="/${stem}(\.(js|ts|svelte))?['\"]|^[[:space:]]*(import|from)[[:space:]]+([^#]*[[:space:].,])?${stem}([[:space:],]|$)"
   if [ -n "$REF" ]; then
     RAW="$(git grep -l -E "$PAT" "$REF" -- backend/tests-ts frontend/src frontend/tests-e2e DBA/tests mcp_agent 2>/dev/null | sed "s|^$REF:||")"
   else
