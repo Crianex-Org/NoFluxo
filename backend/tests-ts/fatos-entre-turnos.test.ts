@@ -46,12 +46,25 @@ describe("fatos — funções puras", () => {
         expect(f.args).toBe('{"codigo":"MAT0026"}');
         expect(f.resumo).not.toContain("COPIE");
         expect(f.resumo).toContain("MAT0026");
-        expect(resumirResultadoTool("x", {}, "a".repeat(5000)).resumo.length).toBeLessThanOrEqual(400);
+        const cortado = resumirResultadoTool("x", {}, "a".repeat(5000)).resumo;
+        expect(cortado.length).toBeLessThanOrEqual(900);
+        expect(cortado.endsWith("(resumo cortado)")).toBe(true);
+    });
+
+    it("itens de matéria ficam só com o que a resposta cita (e cabem todos)", () => {
+        const optativas = Array.from({ length: 6 }, (_, i) => ({
+            codigo: `CIC028${i}`, nome: `OPTATIVA ${i}`, similaridade: 0.8, carga_horaria: 60,
+            departamento: "DEPTO CIÊNCIAS DA COMPUTAÇÃO", tem_turma_no_periodo: i === 0,
+        }));
+        const f = resumirResultadoTool("buscar_materias_unb", {}, JSON.stringify({ matriz_considerada: true, optativas_do_curso: optativas }));
+        expect(f.resumo).not.toContain("similaridade");
+        expect(f.resumo).not.toContain("(resumo cortado)");
+        expect(JSON.parse(f.resumo).optativas_do_curso[5]).toEqual({ codigo: "CIC0285", nome: "OPTATIVA 5", tem_turma_no_periodo: false });
     });
 
     it("limita o total e valida o que vem do cliente", () => {
-        const grande = { tool: "t", resumo: "r".repeat(400) };
-        expect(limitarFatos(Array(10).fill(grande)).length).toBe(3);
+        const grande = { tool: "t", resumo: "r".repeat(900) };
+        expect(limitarFatos(Array(10).fill(grande)).length).toBe(2);
         expect(validarFatos("lixo")).toBeUndefined();
         expect(validarFatos([{ tool: 1, resumo: "x" }, { tool: "ok", resumo: "y", extra: "ignorado" }]))
             .toEqual([{ tool: "ok", resumo: "y" }]);

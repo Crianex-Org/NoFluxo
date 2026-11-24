@@ -26,14 +26,36 @@ export interface FatoConsultado {
 const MAX_FATOS = 8;
 const MAX_TOOL = 60;
 const MAX_ARGS = 200;
-const MAX_RESUMO = 400;
-const MAX_TOTAL = 1500;
+const MAX_RESUMO = 900;
+const MAX_TOTAL = 2500;
+/** Marca de corte: o prompt (regra 10) diz que resumo cortado não contradiz nada. */
+const CORTE = "… (resumo cortado)";
 
 /** Campos que só servem à resposta do próprio turno e pesam no histórico. */
 const CAMPOS_DESCARTADOS = new Set(["instrucao_llm", "ementa", "planoAtualizado", "dificuldade_escala", "carga_atividades_escala"]);
 
-function cortar(texto: string, max: number): string {
-    return texto.length <= max ? texto : `${texto.slice(0, max - 1)}…`;
+/**
+ * Num item com código (matéria), só o que a resposta costuma citar. O resto
+ * (similaridade, carga, departamento…) enchia o resumo e fazia o corte comer a
+ * informação que importa: com só o JSON cru cortado, o modelo via
+ * `tem_turma_no_periodo` da 1ª optativa e "corrigia" o que disse das outras.
+ */
+const CAMPOS_DO_ITEM = ["codigo", "nome", "tem_turma_no_periodo", "situacao", "situacao_aluno", "status", "motivo", "equivale_a"];
+
+function compactar(valor: unknown): unknown {
+    if (Array.isArray(valor)) return valor.map(compactar);
+    if (!valor || typeof valor !== "object") return valor;
+    const obj = valor as Record<string, unknown>;
+    if (typeof obj.codigo === "string" && ("nome" in obj || "similaridade" in obj)) {
+        return Object.fromEntries(CAMPOS_DO_ITEM.filter((k) => k in obj).map((k) => [k, obj[k]]));
+    }
+    return Object.fromEntries(
+        Object.entries(obj).filter(([k]) => !CAMPOS_DESCARTADOS.has(k)).map(([k, v]) => [k, compactar(v)])
+    );
+}
+
+function cortar(texto: string, max: number, marca = "…"): string {
+    return texto.length <= max ? texto : `${texto.slice(0, max - marca.length)}${marca}`;
 }
 
 /** Resumo de UM resultado de tool. Função pura. */
@@ -41,10 +63,7 @@ export function resumirResultadoTool(tool: string, args: Record<string, unknown>
     let resumo = resultado;
     try {
         const v = JSON.parse(resultado);
-        if (v && typeof v === "object" && !Array.isArray(v)) {
-            const enxuto = Object.fromEntries(Object.entries(v).filter(([k]) => !CAMPOS_DESCARTADOS.has(k)));
-            resumo = JSON.stringify(enxuto);
-        }
+        if (v && typeof v === "object") resumo = JSON.stringify(compactar(v));
     } catch {
         // Texto livre: vai como está (cortado).
     }
@@ -52,7 +71,7 @@ export function resumirResultadoTool(tool: string, args: Record<string, unknown>
     return {
         tool: cortar(tool, MAX_TOOL),
         ...(argsTexto ? { args: cortar(argsTexto, MAX_ARGS) } : {}),
-        resumo: cortar(resumo, MAX_RESUMO),
+        resumo: cortar(resumo, MAX_RESUMO, CORTE),
     };
 }
 
