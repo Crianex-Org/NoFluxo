@@ -17,6 +17,7 @@ const db: Record<string, Row[]> = {
     historicos_usuarios: [],
     matrizes: [],
     materias_por_curso: [],
+    pre_requisitos: [],
 };
 
 function makeTable(rows: Row[]) {
@@ -141,6 +142,30 @@ describe("buscar_materias_unb com a matriz no plano", () => {
         expect(porCodigo.NEW0003).toMatchObject({ equivale_a: "OPT0003", tem_turma_no_periodo: false });
         // Não veio da busca semântica: entrou pelo nome da optativa da matriz.
         expect(porCodigo.OPT0004).toMatchObject({ similaridade: 0, tem_turma_no_periodo: true });
+    });
+
+    it("marca a optativa cujo pré-requisito o aluno não cumpre (bateria de 24/11/2026)", async () => {
+        db.materias.push(
+            { id_materia: 1, codigo_materia: "OPT0001" },
+            { id_materia: 3, codigo_materia: "OPT0003" },
+            { id_materia: 4, codigo_materia: "OPT0004" }
+        );
+        db.pre_requisitos.push(
+            { id_materia: 1, expressao_logica: "OPT0002" }, // concluída
+            { id_materia: 3, expressao_logica: "OPT0006" }, // em curso
+            { id_materia: 4, expressao_logica: "OPT0001" } // não cursada
+        );
+        const busca = await executar("buscar_materias_unb", { termos_busca: ["inteligencia artificial"] }, ctxComPlano());
+        const porCodigo = Object.fromEntries(busca.optativas_do_curso.map((m: any) => [m.codigo, m]));
+        expect(porCodigo.OPT0004.pre_requisito_pendente).toBe("OPT0001");
+        expect(porCodigo.OPT0001.pre_requisito_pendente).toBeUndefined();
+        // Equivalente (NEW0003) usa o pré-requisito da optativa da matriz (OPT0003).
+        expect(porCodigo.NEW0003.pre_requisito_pendente).toBeUndefined();
+
+        const lista = await executar("listar_optativas_do_curso", {}, ctxComPlano());
+        const naLista = Object.fromEntries(lista.optativas.map((m: any) => [m.codigo, m]));
+        expect(naLista.OPT0004.pre_requisito_pendente).toBe("OPT0001");
+        expect(naLista.OPT0001.pre_requisito_pendente).toBeUndefined();
     });
 
     it("sem optativa da matriz no resultado, avisa e sugere listar", async () => {

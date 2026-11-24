@@ -86,3 +86,54 @@ export async function descreverPreRequisitos(
         ...(historico ? { aluno_cumpre: satisfazExpressaoLogica(expr, historico.concluidas) } : {}),
     };
 }
+
+/**
+ * Pré-requisito que o aluno ainda não tem, por código, para várias matérias de
+ * uma vez (duas consultas). Matéria em curso conta como cumprida: a recomendação
+ * é para o próximo semestre. Só entram no mapa as que têm pré-requisito
+ * pendente; o valor é a expressão legível ("CIC0286"). Nunca lança: sem os
+ * dados, o mapa volta vazio e a recomendação segue como antes.
+ *
+ * Antes a Darcy indicava CIC0287 como "a melhor opção" para quem não fez
+ * CIC0286, e o "Adicionar" não cabia em nenhum semestre (bateria de 24/11/2026).
+ */
+export async function preRequisitosPendentes(
+    codigos: string[],
+    historico: { concluidas: Set<string>; emCurso: Set<string> }
+): Promise<Map<string, string>> {
+    const pendentes = new Map<string, string>();
+    const unicos = [...new Set(codigos.map(norm).filter(Boolean))];
+    if (unicos.length === 0) return pendentes;
+    try {
+        const supabase = SupabaseWrapper.get();
+        const { data: mats } = await supabase
+            .from("materias")
+            .select("id_materia, codigo_materia")
+            .in("codigo_materia", unicos);
+        const codigoPorId = new Map<number, string>(
+            ((mats ?? []) as any[]).map((m) => [Number(m.id_materia), norm(m.codigo_materia)])
+        );
+        if (codigoPorId.size === 0) return pendentes;
+
+        const { data: linhas } = await supabase
+            .from("pre_requisitos")
+            .select("id_materia, expressao_logica")
+            .in("id_materia", [...codigoPorId.keys()]);
+        const expressoesPorCodigo = new Map<string, ExpressaoLogicaRecursiva[]>();
+        for (const l of (linhas ?? []) as any[]) {
+            const codigo = codigoPorId.get(Number(l.id_materia));
+            const expr = parseExpressaoLogicaFromDb(l.expressao_logica);
+            if (!codigo || !expr) continue;
+            expressoesPorCodigo.set(codigo, [...(expressoesPorCodigo.get(codigo) ?? []), expr]);
+        }
+
+        const cumpridas = new Set([...historico.concluidas, ...historico.emCurso].map(norm));
+        for (const [codigo, exprs] of expressoesPorCodigo) {
+            const expr: ExpressaoLogicaRecursiva = exprs.length === 1 ? exprs[0] : { operador: "E", condicoes: exprs };
+            if (!satisfazExpressaoLogica(expr, cumpridas)) pendentes.set(codigo, expressaoParaTexto(expr));
+        }
+    } catch {
+        // Degrada: sem a informação de pré-requisito.
+    }
+    return pendentes;
+}

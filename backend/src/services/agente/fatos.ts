@@ -40,7 +40,7 @@ const CAMPOS_DESCARTADOS = new Set(["instrucao_llm", "ementa", "planoAtualizado"
  * informação que importa: com só o JSON cru cortado, o modelo via
  * `tem_turma_no_periodo` da 1ª optativa e "corrigia" o que disse das outras.
  */
-const CAMPOS_DO_ITEM = ["codigo", "nome", "tem_turma_no_periodo", "situacao", "situacao_aluno", "status", "motivo", "equivale_a"];
+const CAMPOS_DO_ITEM = ["codigo", "nome", "tem_turma_no_periodo", "situacao", "situacao_aluno", "status", "motivo", "equivale_a", "pre_requisito_pendente"];
 
 function compactar(valor: unknown): unknown {
     if (Array.isArray(valor)) return valor.map(compactar);

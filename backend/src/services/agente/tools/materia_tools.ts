@@ -11,7 +11,7 @@ import { obterMatrizDoAluno } from "../matriz_optativas";
 import { removeAccents } from "../../../utils/text.utils";
 import type { AgentTool } from "../tool_registry";
 import { resolverMateria, PROPRIEDADES_CODIGO_OU_NOME } from "../resolver_materia";
-import { descreverPreRequisitos } from "../prerequisitos";
+import { descreverPreRequisitos, preRequisitosPendentes } from "../prerequisitos";
 
 /**
  * Executor de tool que aceita `codigo` OU `nome`: resolve o código antes (ver
@@ -366,6 +366,15 @@ async function buscarMateriasUnb(args: Record<string, unknown>, ctx: AgenteConte
         }
     }
 
+    const semPreRequisito = await preRequisitosPendentes(
+        optativasDoCurso.map((o) => String(o.equivale_a ?? o.codigo)),
+        matriz
+    );
+    for (const o of optativasDoCurso) {
+        const falta = semPreRequisito.get(norm(String(o.equivale_a ?? o.codigo)));
+        if (falta) o.pre_requisito_pendente = falta;
+    }
+
     return JSON.stringify({
         matriz_considerada: true,
         optativas_do_curso: optativasDoCurso,
@@ -457,6 +466,9 @@ async function listarOptativasDoCurso(args: Record<string, unknown>, ctx: Agente
             Number(!!comOferta?.has(b.codigo)) - Number(!!comOferta?.has(a.codigo)) || a.codigo.localeCompare(b.codigo)
         );
 
+    const mostradas = lista.slice(0, limite);
+    const semPreRequisito = await preRequisitosPendentes(mostradas.map((o) => o.codigo), matriz);
+
     // Horas de optativa que faltam no currículo (dado oficial, só com plano).
     const horasFaltantes = hasPlanoContext(ctx)
         ? Math.max(0, Number(ctx.exigidaMatriz?.optativa || 0) - Number(ctx.cargaHorariaIntegralizada?.optativa || 0))
@@ -469,13 +481,14 @@ async function listarOptativasDoCurso(args: Record<string, unknown>, ctx: Agente
         total_encontradas: lista.length,
         mostrando: Math.min(lista.length, limite),
         horas_optativas_faltantes_no_curriculo: horasFaltantes,
-        optativas: lista.slice(0, limite).map((o) => ({
+        optativas: mostradas.map((o) => ({
             codigo: o.codigo,
             nome: o.nome,
             carga_horaria: o.cargaHoraria,
             departamento: o.departamento,
             tem_turma_no_periodo: comOferta ? comOferta.has(o.codigo) : undefined,
             dificuldade_estimada: o.dificuldadeEstimada,
+            pre_requisito_pendente: semPreRequisito.get(o.codigo),
         })),
         aviso:
             lista.length === 0

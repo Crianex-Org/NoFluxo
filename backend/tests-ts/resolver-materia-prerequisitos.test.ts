@@ -52,7 +52,7 @@ jest.mock("../src/services/agente/matriz_optativas", () => ({
 
 import { criarContextoLeve } from "../src/services/agente/context";
 import { normalizarNomeMateria, padroesIlikeDoNome, resolverMateria } from "../src/services/agente/resolver_materia";
-import { descreverPreRequisitos, expressaoParaTexto } from "../src/services/agente/prerequisitos";
+import { descreverPreRequisitos, expressaoParaTexto, preRequisitosPendentes } from "../src/services/agente/prerequisitos";
 import { preRequisitosForaDoPlano } from "../src/services/agente/tools/plano_tools";
 
 function matriz(obrigatorias: string[], concluidas: string[] = []) {
@@ -133,6 +133,38 @@ describe("pré-requisitos", () => {
 
     it("sem linha em pre_requisitos: não tem pré-requisito", async () => {
         expect(await descreverPreRequisitos([])).toEqual({ tem_pre_requisito: false });
+    });
+});
+
+describe("preRequisitosPendentes (recomendação de optativas, bateria de 24/11/2026)", () => {
+    afterEach(() => {
+        tabelas.materias = tabelas.materias.filter((m) => m.id_materia < 7);
+        delete tabelas.pre_requisitos;
+    });
+
+    it("marca só as que têm pré-requisito não cumprido; em curso conta como cumprido", async () => {
+        tabelas.materias.push(
+            { id_materia: 7, codigo_materia: "CIC0287", nome_materia: "REDES NEURAIS" },
+            { id_materia: 8, codigo_materia: "CIC0193", nome_materia: "SISTEMAS INTELIGENTES" },
+            { id_materia: 9, codigo_materia: "CIC0290", nome_materia: "VISÃO COMPUTACIONAL" },
+            { id_materia: 10, codigo_materia: "CIC0300", nome_materia: "TÓPICOS" }
+        );
+        tabelas.pre_requisitos = [
+            { id_materia: 7, expressao_logica: "CIC0286" },
+            { id_materia: 9, expressao_logica: { operador: "OU", condicoes: ["MAT0025", "MAT0024"] } },
+            { id_materia: 10, expressao_logica: "CIC0093" },
+        ];
+        const r = await preRequisitosPendentes(["cic0287", "CIC0193", "CIC0290", "CIC0300", "ZZZ9999"], {
+            concluidas: new Set(["MAT0025"]),
+            emCurso: new Set(["CIC0093"]),
+        });
+        expect([...r.entries()]).toEqual([["CIC0287", "CIC0286"]]);
+    });
+
+    it("sem códigos ou sem dados, devolve vazio", async () => {
+        const historico = { concluidas: new Set<string>(), emCurso: new Set<string>() };
+        expect((await preRequisitosPendentes([], historico)).size).toBe(0);
+        expect((await preRequisitosPendentes(["ZZZ9999"], historico)).size).toBe(0);
     });
 });
 
