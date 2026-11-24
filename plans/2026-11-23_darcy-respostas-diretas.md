@@ -1,6 +1,6 @@
 # Plano — Darcy mais direta, sem respostas erradas nem "correções" falsas
 
-Data: 23/11/2026, revisado em 24/11/2026 · Estado: proposto, revisado após testes no processo (23/11) e pelo servidor HTTP local (24/11); nada implementado · Área: backend, agente planejador e orquestrador
+Data: 23/11/2026, revisado em 24/11/2026 · Estado: fases 0 a 7 implementadas em 24/11/2026 na branch `correcao_darcyAI` (commits locais, sem push nem deploy; ver seção 7) · Área: backend, frontend (stores do chat), agente planejador e orquestrador
 
 ## 1. Problema
 
@@ -526,3 +526,45 @@ ou menos.
 | 5 Contrato de resultado | Telemetria | Médio | Muda a série `erro` | Não |
 | 6 Menos sondagem | Custo/latência | Médio | Contrato de tool compatível | Não |
 | 7 KB | — | Pequeno | Nenhum | Não |
+
+## 7. Execução (24/11/2026)
+
+Branch `correcao_darcyAI`. Um commit por fase ou correção, sem push.
+
+| Fase | Commit | Resultado |
+|---|---|---|
+| 1A.1 Ordem da sessão do `/chat/send` | `209b50a0` | O fake do teste agora imita o Postgres. 2ª mensagem sem 500 |
+| 1A.2 Dificuldade repetida | `259fd66e` | Sem chamada extra de dificuldade por mensagem |
+| 1A.3 `mover_materia` | `d8fa8888` | Concluída ou em curso → `situacao`, sem confirmar o adiamento |
+| Plano | `f65338f9` | Este documento |
+| 0 Harness | `465cec61` | `npm run ia:conversas` (processo e `--http`). Linha de base: 13 de 23 OK |
+| 1B Tools incompletas | `c783e5f1`, `d75d05f3` | Pré-requisitos, busca por nome, motivo do não-encaixe, aviso de obrigatórias no orquestrador |
+| 2a Fatos entre turnos | `ee65de85`, `fcb43de3` | Sem autocorreção falsa (3 de 3). O resumo é por campo, porque o corte do JSON cru recriava o problema |
+| 2b Histórico do `/chat/send` | `a7be2396` | 10 turnos, corte no começo de um turno |
+| 3 Prompt | `abb78d49` | −51% de caracteres, 21 de 23 OK |
+| 4 Effort | `e3998790` | `CLAUDE_EFFORT_CHAT`, padrão `low`. `ia:e2e` 13 de 13 |
+| 5 Contrato | `b7ee2276` | `erro` / `erro_de_uso` / `situacao` + `maybeSingle` |
+| 6 Menos sondagem | `535e8fcb` | O revisor de integralização reprovava toda resposta ("2.130"); corrigido. Integralização: 6 → 3 chamadas. Tool de opiniões e `ai_tool_calls` no orquestrador. Turmas em lote |
+| 7 KB e docs | (commit de docs) | Dossiers da Darcy e do backend, `docs/chatbot-orquestrador.md`, `.env.example` |
+
+**Medição final** (`ia:conversas`, processo, aluno de teste id_user 20):
+
+| Métrica | Antes | Depois |
+|---|---|---|
+| Turnos OK | 13 de 23 | 23 de 23 |
+| Caracteres | 8.322 | 4.271 |
+| Tokens de saída | 13.191 | 6.885 |
+| Chamadas ao modelo | 56 | 46 |
+| Tempo | 96 s | 55 s |
+
+**Desvios em relação ao plano:**
+- A fase 1B usa ILIKE de palavra inteira (4 padrões em paralelo). Um curinga simples casaria meia base.
+- A fase 6 achou e corrigiu o falso positivo do revisor numérico, que não estava no diagnóstico.
+- O 2a ganhou o resumo por campo depois de a autocorreção reaparecer com o prompt novo.
+- A fase 6 ficou num commit só, porque os mesmos arquivos misturam as partes.
+
+**Pendências:**
+- **Snapshot da KB.** `npm run kb:snapshot` não foi rodado. Este checkout está com CRLF no disco (o repositório guarda LF), e o snapshot hasheia os bytes crus, então gravaria hashes errados. Rodar num checkout LF depois do merge. O `kb:check` também tem erros anteriores: links de `nofluxo-dos-estudos`, tamanhos divergentes por CRLF e os planos de 19/10 em diante (este incluído) fora de `document-inventory.csv`/`plan-disposition.csv`.
+- **Teste HTTP do `/chat/send` em 2 turnos** com o backend reiniciado, para o aceite do 1A.1 (o servidor que estava rodando é anterior às correções).
+- **Telemetria pós-deploy** (seção 4.3), a cargo do mantenedor.
+

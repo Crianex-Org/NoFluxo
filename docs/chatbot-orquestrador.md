@@ -7,6 +7,14 @@ Integralização e optativas estão registradas; grade e módulo livre são regi
 quando `apenasComOferta && curriculoCompleto && horarioLivre`. Revisores/wrappers
 checados na fonte têm escopos específicos e não provam eficácia geral do modelo.
 
+Desde 24/11/2026 (local, [plano](../plans/2026-11-23_darcy-respostas-diretas.md)):
+- a sessão devolve os itens em ordem de `created_at` e `id`, com no máximo 10 turnos;
+- a resposta revisada do atuador de integralização vai direto ao aluno (`stopAtToolNames`);
+- há a tool `consultar_opinioes_disciplina`;
+- as tools dos atuadores gravam `ai_tool_calls`.
+
+O modelo é a Claude (`CLAUDE_MODELS.AGENTE`), com `effort` de `CLAUDE_EFFORT_CHAT`.
+
 Antes do orquestrador, o [filtro de escopo](darcy-filtro-de-escopo.md) (Maritaca
 `s5-free`, resposta `0`/`1`) barra perguntas fora do escopo acadêmico sem rodar o
 agente; ele também vale para `/assistente/chat` e `/planejamento/chat`.
