@@ -352,7 +352,8 @@ function avaliar(
     const problemas: string[] = [];
     const texto = semBlocosTurma(resposta);
     const c = caso.checar?.[i] ?? {};
-    if (!texto) problemas.push("resposta vazia");
+    // Só os cartões [TURMA|…], sem frase, é resposta válida ("quais turmas de X?").
+    if (!resposta.trim()) problemas.push("resposta vazia");
     if (resposta.startsWith("EXCEÇÃO")) problemas.push("exceção");
     if (VAZAMENTO.test(resposta)) problemas.push("vazou tag interna");
     for (const [nome, re] of SINAIS) if (re.test(resposta)) problemas.push(`sinal: ${nome}`);
