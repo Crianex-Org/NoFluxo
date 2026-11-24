@@ -10,7 +10,8 @@
  * Claude vão em `providerData.claude_content` do primeiro function_call e
  * voltam intactos na chamada seguinte, junto dos resultados — como a API
  * exige. Sem esse dado (ex.: item antigo da sessão), o turno é remontado só
- * com os tool_use.
+ * com os tool_use. Nos turnos anteriores ao atual o `thinking` é retirado: a
+ * assinatura dele não sobrevive ao corte do histórico da sessão.
  */
 
 import Anthropic from "@anthropic-ai/sdk";
@@ -69,7 +70,16 @@ export function paraRequisicaoClaude(request: Pick<ModelRequest, "systemInstruct
         else messages.push({ role, content: blocos });
     };
 
-    for (const item of request.input as Item[]) {
+    const itens = request.input as Item[];
+    // Começo do turno atual: a última mensagem do aluno. Só os function_call daqui
+    // em diante levam o `thinking` cru; ver comentário no ramo de function_call.
+    let inicioTurnoAtual = 0;
+    itens.forEach((item, i) => {
+        const tipo = item.type ?? (typeof item.role === "string" ? "message" : undefined);
+        if (tipo === "message" && item.role === "user") inicioTurnoAtual = i;
+    });
+
+    for (const [indice, item] of itens.entries()) {
         const tipo = item.type ?? (typeof item.role === "string" ? "message" : undefined);
         if (tipo === "message") {
             const texto = textoDoConteudo(item.content);
@@ -78,7 +88,17 @@ export function paraRequisicaoClaude(request: Pick<ModelRequest, "systemInstruct
             else empurrar(item.role === "assistant" ? "assistant" : "user", [{ type: "text", text: texto }]);
         } else if (tipo === "function_call") {
             if (jaEmitidos.has(item.callId)) continue;
-            const cru = item.providerData?.claude_content;
+            // A assinatura de um bloco `thinking` vale só para o começo exato da
+            // conversa em que ele nasceu. A sessão do /chat/send corta os turnos mais
+            // antigos (MAX_TURNOS_HISTORICO), e aí todo `thinking` guardado aponta
+            // para um começo que não existe mais: a API recusa com 400 ("bound to a
+            // different conversation") e o chat quebra da 12ª mensagem em diante. A
+            // API só exige o `thinking` no laço de tools em andamento, então os
+            // turnos anteriores vão sem ele (o texto e os tool_use ficam).
+            const cruGuardado = item.providerData?.claude_content;
+            const cru = Array.isArray(cruGuardado) && indice < inicioTurnoAtual
+                ? cruGuardado.filter((b: Item) => b?.type !== "thinking" && b?.type !== "redacted_thinking")
+                : cruGuardado;
             if (Array.isArray(cru)) {
                 for (const b of cru) if (b?.type === "tool_use") jaEmitidos.add(b.id);
                 messages.push({ role: "assistant", content: cru as Anthropic.ContentBlockParam[] });
