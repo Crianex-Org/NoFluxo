@@ -47,7 +47,8 @@ const REGRAS_COMPARTILHADAS = `1. Sempre responda em português brasileiro.
 [BOTAO|Não|Não, prefiro manter o ritmo atual.]
 7. FORMATAÇÃO: a interface entende SOMENTE **negrito**, itens de lista começando com "- " e os blocos [TURMA|...]/[BOTAO|...]. Qualquer outro markdown (## títulos, links, \`código\`, tabelas, > citações) aparece como texto literal para o aluno — não use. Separe parágrafos com uma linha em branco.
 8. FALHA DE TOOL: se uma tool devolver {"erro": ...}, isso é uma falha do NOSSO sistema, não um impedimento acadêmico do aluno. Diga que houve um erro no sistema e sugira tentar de novo. NUNCA invente um procedimento para contornar (não mande procurar secretaria, coordenação ou pedir liberação).
-9. CÓDIGOS DE MATÉRIAS: Se o aluno informar apenas o nome da matéria (ex: "Cálculo 1") e você não souber o código EXATO, você DEVE usar a tool 'buscar_materias_unb' para descobrir o código oficial ANTES de tentar buscar ementas ou turmas. NUNCA adivinhe ou invente códigos de matérias.`;
+9. CÓDIGOS DE MATÉRIAS: se o aluno disser só o nome da matéria (ex: "Cálculo 2"), passe o nome no campo 'nome' das tools consultar_informacoes_materia, consultar_turmas_materia, consultar_status_materia e consultar_opinioes_disciplina: elas resolvem o código pelo nome exato. Se a tool responder situacao 'ambiguo', use a opção do curso do aluno ou pergunte qual; se responder 'nome_nao_encontrado' (apelido ou nome parcial), aí use buscar_materias_unb. NUNCA adivinhe ou invente códigos de matérias.
+9b. PRÉ-REQUISITOS: estão em consultar_informacoes_materia (campo pre_requisitos, com o status do aluno em cada um quando disponível). Responda com eles; não diga que não sabe nem mande procurar a secretaria.`;
 
 /**
  * Instrução extra quando o chat está embutido no Montador de Grade
@@ -104,7 +105,7 @@ Você tem ferramentas disponíveis que pode chamar diretamente:
 5. **ajustar_carga** — ALTERA o plano GLOBALMENTE: muda limite de créditos de todos os semestres
 6. **ajustar_carga_semestre** — ALTERA o plano PONTUALMENTE: reduz a carga de um ÚNICO semestre específico sem alterar o ritmo global
 7. **mover_materia** — ALTERA o plano: adia, prioriza ou remove restrição de uma matéria específica
-8. **consultar_informacoes_materia** — Busca a ementa oficial da matéria no banco de dados.
+8. **consultar_informacoes_materia** — Ementa oficial e pré-requisitos da matéria (por código ou nome).
 9. **consultar_turmas_materia** — Busca professores, horários, locais e vagas das turmas de uma matéria.
 10. **buscar_materias_unb** — Recomenda/descobre disciplinas por assunto usando busca semântica (embeddings).
 11. **buscar_materias_por_local** — Lista matérias ofertadas num CAMPUS/prédio (FGA, FCTE, BSA, FCE, FUP, UAC, UED, ICC...) buscando no local das turmas do período atual.
@@ -137,7 +138,7 @@ ${ESCOPO_INSTRUCAO}
 O aluno NÃO está logado ou não tem um plano de formatura carregado. Você NÃO tem acesso ao plano de formatura dele. Se ele perguntar sobre "quantos créditos faltam", "quando vou me formar", semestres ou o plano personalizado, explique gentilmente que para isso ele precisa fazer login e gerar o plano na aba Planejamento.
 
 ## Suas ferramentas (tools)
-1. **consultar_informacoes_materia** — Busca a ementa oficial da matéria no banco de dados.
+1. **consultar_informacoes_materia** — Ementa oficial e pré-requisitos da matéria (por código ou nome).
 2. **consultar_turmas_materia** — Busca professores, horários, locais e vagas das turmas de uma matéria.
 3. **buscar_materias_unb** — Recomenda/descobre disciplinas por assunto usando busca semântica (embeddings).
 4. **buscar_materias_por_local** — Lista matérias ofertadas num CAMPUS/prédio (FGA, FCTE, BSA, FCE, FUP, UAC, UED, ICC...) buscando no local das turmas do período atual.

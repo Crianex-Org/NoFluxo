@@ -13,6 +13,36 @@ import type { AgentTool, ToolResult } from "../tool_registry";
 import type { MateriaPlano } from "../../../types/planejamento";
 import { parseFluxograma } from "../../plano_formatura.service";
 import { SupabaseWrapper } from "../../../supabase_wrapper";
+import { getCodigosFromExpressaoLogica, parseExpressaoLogicaFromDb } from "../../../utils/expressao_logica";
+import { nomesDasMaterias } from "../prerequisitos";
+
+/**
+ * Por que uma optativa recém-adicionada não coube no plano: os códigos do
+ * pré-requisito dela que o aluno não concluiu, não está cursando e que também
+ * não estão em nenhum semestre do plano. Vazio = motivo desconhecido.
+ */
+export async function preRequisitosForaDoPlano(
+    codigo: string,
+    ctx: AgenteContexto,
+    plano: { plano: Array<{ materias: unknown[] }> }
+): Promise<Array<{ codigo: string; nome: string | null }>> {
+    const materia = ctx.materias.find((m) => norm(m.codigo) === codigo);
+    const expr = parseExpressaoLogicaFromDb(materia?.preRequisitos ?? null);
+    const codigos = [...new Set(getCodigosFromExpressaoLogica(expr))];
+    if (codigos.length === 0) return [];
+
+    const { completed, currentSemester } = parseFluxograma(ctx.fluxogramaAtual);
+    const noPlano = new Set<string>();
+    for (const s of plano.plano) {
+        for (const m of s.materias) {
+            if (m && typeof m === "object" && "codigo" in m) noPlano.add(norm(String((m as MateriaPlano).codigo)));
+        }
+    }
+    const emCurso = new Set(currentSemester.map((m) => norm(m.codigo)));
+    const faltando = codigos.filter((c) => !completed.has(c) && !emCurso.has(c) && !noPlano.has(c));
+    const nomes = await nomesDasMaterias(faltando);
+    return faltando.map((c) => ({ codigo: c, nome: nomes.get(c) ?? null }));
+}
 
 function consultarPlano(args: Record<string, unknown>, ctx: AgenteContexto): string {
     const plano = gerarPlanoDoContexto(ctx);
@@ -267,6 +297,9 @@ async function adicionarOptativa(
     );
     const pediuIndice = Number.isFinite(semestreIndice) && semestreIndice >= 0;
     const caiuOndePediu = !pediuIndice || semDestino?.indice === Math.floor(semestreIndice);
+    // Sem encaixe: diz QUAL pré-requisito falta, em vez de um "provável" sem nome.
+    const preFaltando = semDestino ? [] : await preRequisitosForaDoPlano(codigo, ctx, plano);
+    const listaPre = preFaltando.map((p) => (p.nome ? `${p.codigo} (${p.nome})` : p.codigo)).join(", ");
     return {
         resultado: JSON.stringify({
             mensagem: semDestino
@@ -274,7 +307,10 @@ async function adicionarOptativa(
                   (caiuOndePediu
                       ? ""
                       : " Não foi possível usar o semestre pedido (só dá para escolher um semestre IGUAL ou POSTERIOR ao mais cedo em que ela cabe) — explique isso ao aluno.")
-                : `Optativa ${codigo} registrada, mas o alocador não conseguiu encaixá-la (provável pré-requisito pendente) — avise o aluno.`,
+                : preFaltando.length > 0
+                  ? `Optativa ${codigo} registrada, mas não coube em nenhum semestre: o pré-requisito ${listaPre} não foi cursado e não está no plano. Diga isso ao aluno e ofereça adicionar o pré-requisito também.`
+                  : `Optativa ${codigo} registrada, mas o alocador não conseguiu encaixá-la em nenhum semestre (os pré-requisitos dela estão cumpridos ou no plano; o limite de créditos pode não comportar). Avise o aluno.`,
+            ...(preFaltando.length > 0 ? { prerequisitos_fora_do_plano: preFaltando } : {}),
             chOptativaFaltante: plano.chOptativaFaltante,
             planoAtualizado: resumoDoPlano(plano, ctx),
         }),

@@ -10,6 +10,22 @@ import { hasPlanoContext, norm, type AgenteContexto } from "../context";
 import { obterMatrizDoAluno } from "../matriz_optativas";
 import { removeAccents } from "../../../utils/text.utils";
 import type { AgentTool } from "../tool_registry";
+import { resolverMateria, PROPRIEDADES_CODIGO_OU_NOME } from "../resolver_materia";
+import { descreverPreRequisitos } from "../prerequisitos";
+
+/**
+ * Executor de tool que aceita `codigo` OU `nome`: resolve o código antes (ver
+ * resolver_materia.ts) e só então chama a consulta.
+ */
+function porCodigoOuNome(
+    consulta: (codigo: string, ctx: AgenteContexto) => Promise<string>
+): AgentTool["execute"] {
+    return async (args, ctx) => {
+        const r = await resolverMateria(args, ctx);
+        if ("resultado" in r) return { resultado: r.resultado };
+        return { resultado: await consulta(r.codigo, ctx) };
+    };
+}
 
 // Instância única do proxy para o agente Python (busca semântica por embeddings).
 const sabia = new SabiaService();
@@ -78,7 +94,7 @@ export async function consultarTurmasMateria(args: Record<string, unknown>): Pro
     }
 }
 
-async function consultarInformacoesMateria(args: Record<string, unknown>): Promise<string> {
+export async function consultarInformacoesMateria(args: Record<string, unknown>, ctx?: AgenteContexto): Promise<string> {
     const codigo = typeof args.codigo === "string" ? norm(args.codigo) : "";
     if (!codigo) return JSON.stringify({ erro: "Código da matéria não fornecido." });
 
@@ -86,7 +102,7 @@ async function consultarInformacoesMateria(args: Record<string, unknown>): Promi
         const supabase = SupabaseWrapper.get();
         const { data, error } = await supabase
             .from("materias")
-            .select("nome_materia, ementa, departamento, carga_horaria")
+            .select("id_materia, nome_materia, ementa, departamento, carga_horaria")
             .eq("codigo_materia", codigo)
             .single();
 
@@ -94,11 +110,26 @@ async function consultarInformacoesMateria(args: Record<string, unknown>): Promi
             return JSON.stringify({ erro: `Matéria ${codigo} não encontrada no banco de dados oficial.` });
         }
 
+        // Pré-requisitos com o status do aluno quando o histórico é conhecido
+        // (plano carregado ou matriz achada pelo login).
+        const { data: preRows } = await supabase
+            .from("pre_requisitos")
+            .select("expressao_logica")
+            .eq("id_materia", data.id_materia);
+        const matriz = ctx ? await obterMatrizDoAluno(ctx) : null;
+        const preRequisitos = await descreverPreRequisitos(
+            (preRows ?? []) as Array<{ expressao_logica: unknown }>,
+            matriz ? { concluidas: matriz.concluidas, emCurso: matriz.emCurso } : undefined
+        );
+
         return JSON.stringify({
             codigo,
             nome_materia: data.nome_materia,
             departamento: data.departamento,
             carga_horaria: data.carga_horaria,
+            pre_requisitos: preRequisitos.tem_pre_requisito
+                ? preRequisitos
+                : { tem_pre_requisito: false, mensagem: "Nenhum pré-requisito cadastrado para esta matéria." },
             ementa: data.ementa || "Não cadastrada.",
             aviso: "Para dificuldade percebida ou recomendação de outros alunos, use a tool consultar_opinioes_disciplina.",
         });
@@ -115,20 +146,14 @@ export const consultarInformacoesMateriaTool: AgentTool = {
         function: {
             name: "consultar_informacoes_materia",
             description:
-                "Busca a ementa oficial da matéria no banco de dados. (Para nível de dificuldade percebida ou recomendação de outros alunos, use a tool consultar_opinioes_disciplina).",
+                "Busca a ementa oficial e os PRÉ-REQUISITOS da matéria (com o status do aluno em cada um, quando o histórico é conhecido). Aceita o código ou o nome da matéria. (Para dificuldade percebida ou recomendação de outros alunos, use consultar_opinioes_disciplina).",
             parameters: {
                 type: "object",
-                properties: {
-                    codigo: {
-                        type: "string",
-                        description: "Código da matéria (ex: FGA0211). Obrigatório.",
-                    },
-                },
-                required: ["codigo"],
+                properties: { ...PROPRIEDADES_CODIGO_OU_NOME },
             },
         },
     },
-    execute: async (args) => ({ resultado: await consultarInformacoesMateria(args) }),
+    execute: porCodigoOuNome((codigo, ctx) => consultarInformacoesMateria({ codigo }, ctx)),
 };
 
 /**
@@ -206,20 +231,14 @@ export const consultarOpinioesDisciplinaTool: AgentTool = {
         function: {
             name: "consultar_opinioes_disciplina",
             description:
-                "Busca agregados estatísticos de avaliações reais de alunos sobre uma disciplina: dificuldade percebida, % que recomendaria, carga de atividades e qualidade do material. Use quando o aluno perguntar 'o que acham de X', dificuldade, se vale a pena cursar, etc. Nunca traz dado por professor.",
+                "Busca agregados estatísticos de avaliações reais de alunos sobre uma disciplina: dificuldade percebida, % que recomendaria, carga de atividades e qualidade do material. Use quando o aluno perguntar 'o que acham de X', dificuldade, se vale a pena cursar, etc. Aceita o código ou o nome da matéria. Nunca traz dado por professor.",
             parameters: {
                 type: "object",
-                properties: {
-                    codigo: {
-                        type: "string",
-                        description: "Código da matéria (ex: MAT0025). Obrigatório.",
-                    },
-                },
-                required: ["codigo"],
+                properties: { ...PROPRIEDADES_CODIGO_OU_NOME },
             },
         },
     },
-    execute: async (args) => ({ resultado: await consultarOpinioesDisciplina(args) }),
+    execute: porCodigoOuNome((codigo) => consultarOpinioesDisciplina({ codigo })),
 };
 
 type MateriaBusca = { codigo: string; nome: string; similaridade: number };
@@ -595,18 +614,12 @@ export const consultarTurmasMateriaTool: AgentTool = {
         type: "function",
         function: {
             name: "consultar_turmas_materia",
-            description: "Busca as turmas ofertadas de uma matéria: Professores, horários, locais e vagas.",
+            description: "Busca as turmas ofertadas de uma matéria: professores, horários, locais e vagas. Aceita o código ou o nome da matéria.",
             parameters: {
                 type: "object",
-                properties: {
-                    codigo: {
-                        type: "string",
-                        description: "Código da matéria (ex: MAT0026). Obrigatório.",
-                    },
-                },
-                required: ["codigo"],
+                properties: { ...PROPRIEDADES_CODIGO_OU_NOME },
             },
         },
     },
-    execute: async (args) => ({ resultado: await consultarTurmasMateria(args) }),
+    execute: porCodigoOuNome((codigo) => consultarTurmasMateria({ codigo })),
 };
