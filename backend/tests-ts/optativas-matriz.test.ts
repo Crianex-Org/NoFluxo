@@ -18,6 +18,7 @@ const db: Record<string, Row[]> = {
     matrizes: [],
     materias_por_curso: [],
     pre_requisitos: [],
+    equivalencias: [],
 };
 
 function makeTable(rows: Row[]) {
@@ -31,6 +32,7 @@ function makeTable(rows: Row[]) {
                 in(col: string, vals: any[]) { filtrosIn.push([col, vals]); return builder; },
                 eq(col: string, val: any) { filtrosEq.push([col, val]); return builder; },
                 like() { return builder; },
+                or() { return builder; },
                 order() { return builder; },
                 limit(n: number) { limitN = n; return builder; },
                 maybeSingle() { single = true; return builder; },
@@ -343,5 +345,75 @@ describe("buscar_optativas do orquestrador (/chat/send)", () => {
         mockBuscarMaterias.mockResolvedValue([]);
         const vazio = JSON.parse(await buscarOptativas(["calculo"], false, undefined, "1856/3 - 2025.1"));
         expect(vazio.materias.map((m: any) => m.codigo)).toEqual(["MAT0027"]);
+    });
+});
+
+describe("mesmas regras no Montador e no planejador sem plano (24/11/2026)", () => {
+    /** Aluno logado sem plano: matriz 328 com OPT0001 (exige OPT0009) e a substituta NEW0001. */
+    function alunoSemPlano() {
+        db.users.push({ email: "aluno@unb.br", id_user: 42 });
+        db.historicos_usuarios.push({ id_user: 42, matriz_curricular: "1856/3 - 2025.1" });
+        db.matrizes.push({ id_matriz: 328, id_curso: 7, curriculo_completo: "1856/3 - 2025.1" });
+        db.materias_por_curso.push({
+            id_matriz: 328,
+            id_materia: 1,
+            tipo_natureza: 1,
+            materias: { codigo_materia: "OPT0001", nome_materia: "APRENDIZADO DE MAQUINA", carga_horaria: 60 },
+        });
+        db.materias.push({ id_materia: 1, codigo_materia: "OPT0001", nome_materia: "APRENDIZADO DE MAQUINA" });
+        db.equivalencias.push({ id_materia: 1, expressao_logica: { operador: "OU", condicoes: ["NEW0001"] } });
+        db.pre_requisitos.push({ id_materia: 1, expressao_logica: "OPT0009" });
+        db.dados_users.push({ id_user: 42, fluxograma_atual: JSON.stringify({ dados_fluxograma: [[]] }) });
+    }
+
+    it("planejador sem plano reconhece a optativa substituta (equivale_a)", async () => {
+        alunoSemPlano();
+        mockBuscarMaterias.mockResolvedValue([{ codigo: "NEW0001", nome: "APRENDIZADO DE MAQUINA NOVA", similaridade: 0.9 }]);
+        const r = await executar("buscar_materias_unb", { termos_busca: ["ia"] }, { ...criarContextoLeve(), emailAluno: "aluno@unb.br" });
+
+        expect(r.optativas_do_curso).toEqual([
+            expect.objectContaining({ codigo: "NEW0001", equivale_a: "OPT0001", pre_requisito_pendente: "OPT0009" }),
+        ]);
+    });
+
+    it("Montador: aceita a substituta e marca o pré-requisito pendente", async () => {
+        alunoSemPlano();
+        mockBuscarMaterias.mockResolvedValue([
+            { codigo: "OPT0001", nome: "APRENDIZADO DE MAQUINA", similaridade: 0.9 },
+            { codigo: "NEW0001", nome: "APRENDIZADO DE MAQUINA NOVA", similaridade: 0.8 },
+            { codigo: "OUT0001", nome: "IA PARA BIOLOGIA", similaridade: 0.7 },
+        ]);
+        const { buscarOptativas } = await import("../src/services/chat/actuators/optativas_actuator");
+
+        const r = JSON.parse(await buscarOptativas(["ia"], false, "aluno@unb.br", "1856/3 - 2025.1"));
+        expect(r.materias).toEqual([
+            { codigo: "OPT0001", nome: "APRENDIZADO DE MAQUINA", similaridade: 0.9, pre_requisito_pendente: "OPT0009" },
+            { codigo: "NEW0001", nome: "APRENDIZADO DE MAQUINA NOVA", similaridade: 0.8, equivale_a: "OPT0001", pre_requisito_pendente: "OPT0009" },
+        ]);
+    });
+
+    it("Montador: substituta de optativa já cursada não é recomendada", async () => {
+        alunoSemPlano();
+        db.dados_users[0].fluxograma_atual = JSON.stringify({ dados_fluxograma: [[{ codigo: "OPT0001", status: "APR" }]] });
+        mockBuscarMaterias.mockResolvedValue([{ codigo: "NEW0001", nome: "APRENDIZADO DE MAQUINA NOVA", similaridade: 0.8 }]);
+        const { buscarOptativas } = await import("../src/services/chat/actuators/optativas_actuator");
+
+        const r = JSON.parse(await buscarOptativas(["ia"], false, "aluno@unb.br", "1856/3 - 2025.1"));
+        expect(r.materias).toEqual([]);
+        expect(String(r.aviso)).toMatch(/já cursou/);
+    });
+
+    it("Montador: listar_optativas_do_curso lista as optativas da matriz sem tema", async () => {
+        alunoSemPlano();
+        process.env.ANTHROPIC_API_KEY ??= "test-key";
+        const { createOrquestradorAgent } = await import("../src/services/chat/orquestrador_agent");
+        const { RunContext } = await import("@openai/agents");
+        const orquestrador = createOrquestradorAgent("aluno@unb.br", false, "1856/3 - 2025.1");
+        const listar = ((orquestrador as any).tools as any[]).find((t) => t.name === "listar_optativas_do_curso");
+
+        const r = JSON.parse(await listar.invoke(new RunContext({}), JSON.stringify({ filtro: null })));
+        expect(r.optativas).toEqual([
+            expect.objectContaining({ codigo: "OPT0001", tem_turma_no_periodo: false, pre_requisito_pendente: "OPT0009" }),
+        ]);
     });
 });

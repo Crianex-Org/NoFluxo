@@ -22,14 +22,24 @@ import {
     obrigatoriasDaMatriz,
     optativasDaMatrizComNome,
     resolveIdMatriz,
+    substitutosDasOptativas,
 } from "../../agente/matriz_optativas";
+import { preRequisitosPendentes } from "../../agente/prerequisitos";
 import { removeAccents } from "../../../utils/text.utils";
 import {
     parseExpressaoLogicaFromDb,
     satisfazExpressaoLogica,
 } from "../../../utils/expressao_logica";
 
-type MateriaBusca = { codigo: string; nome: string; similaridade: number };
+type MateriaBusca = {
+    codigo: string;
+    nome: string;
+    similaridade: number;
+    /** Optativa da matriz que este código substitui (equivalência). */
+    equivale_a?: string;
+    /** Pré-requisito que o aluno ainda não tem (ex: "CIC0286"). */
+    pre_requisito_pendente?: string;
+};
 
 const sabia = new SabiaService();
 
@@ -73,18 +83,6 @@ export function filtrarJaCursadas(
     if (jaCumpridas.size === 0) return materias;
     const cumpridas = new Set([...jaCumpridas].map((c) => norm(c)));
     return materias.filter((m) => !cumpridas.has(norm(m.codigo)));
-}
-
-/**
- * O que o aluno já cursou: aprovadas/dispensadas ∪ em curso (MATR).
- *
- * MATR entra porque estará concluída antes do semestre que ele vai cursar — mesma
- * regra do AtuadorGrade e do Motor 2. Degrada pra conjunto vazio (nenhum filtro) se
- * o aluno não tiver cadastro ou fluxograma: a busca continua funcionando.
- */
-async function cumpridasDoAluno(email: string): Promise<Set<string>> {
-    const { concluidas, emCurso } = await cumpridasDoAlunoPorFluxograma(email);
-    return new Set<string>([...concluidas, ...emCurso]);
 }
 
 /**
@@ -160,11 +158,14 @@ export async function buscarOptativas(
         return JSON.stringify({ erro: "Informe ao menos um termo de busca." });
     }
 
-    let materias = await sabia.buscarMaterias(termosBusca);
+    let materias: MateriaBusca[] = await sabia.buscarMaterias(termosBusca);
 
     // Matriz do aluno resolvida uma vez: serve ao complemento por nome e ao filtro.
     const idMatriz = curriculoCompleto ? await resolveIdMatriz(curriculoCompleto) : null;
     const optativasDaMatriz = idMatriz != null ? await optativasDaMatrizComNome(idMatriz) : null;
+    // Código novo que substitui uma optativa da matriz conta como ela, como no
+    // planejador (equivale_a). Antes era descartado como "de outro curso".
+    const equivaleA = idMatriz != null ? await substitutosDasOptativas(idMatriz) : new Map<string, string>();
 
     // A busca semântica varre o catálogo inteiro e devolve até 25. Para um termo
     // genérico ("cálculo") as 25 eram variações de Cálculo 1 de vários
@@ -198,7 +199,12 @@ export async function buscarOptativas(
     let obrigatoriasDoTema: MateriaBusca[] = [];
     if (idMatriz != null && optativasDaMatriz && optativasDaMatriz.size > 0 && materias.length > 0) {
         const antes = materias;
-        materias = materias.filter((m) => optativasDaMatriz.has(norm(m.codigo)));
+        materias = materias.flatMap((m) => {
+            const cod = norm(m.codigo);
+            if (optativasDaMatriz.has(cod)) return [m];
+            const alvo = equivaleA.get(cod);
+            return alvo ? [{ ...m, equivale_a: alvo }] : [];
+        });
         filtrouPorMatriz = materias.length < antes.length;
         if (materias.length === 0) {
             const obrigatorias = await obrigatoriasDaMatriz(idMatriz);
@@ -207,17 +213,34 @@ export async function buscarOptativas(
     }
 
     let filtrouPorHistorico = false;
-    if (email && materias.length > 0) {
-        const cumpridas = await cumpridasDoAluno(email);
+    const historico = email && materias.length > 0 ? await cumpridasDoAlunoPorFluxograma(email) : null;
+    if (historico && materias.length > 0) {
+        // MATR conta como cumprida: estará concluída antes do semestre que o aluno vai
+        // cursar (mesma regra do AtuadorGrade e do Motor 2). Sem cadastro ou
+        // fluxograma, o conjunto vem vazio e a busca segue sem filtrar.
+        const cumpridas = new Set<string>([...historico.concluidas, ...historico.emCurso]);
         const jaCumpridos = await candidatosJaCumpridos(
             materias.map((m) => m.codigo),
             cumpridas
         );
+        // Substituta de optativa que o aluno já cumpriu também sai.
+        for (const m of materias) if (m.equivale_a && cumpridas.has(m.equivale_a)) jaCumpridos.add(norm(m.codigo));
         if (jaCumpridos.size > 0) {
             const antes = materias.length;
             materias = filtrarJaCursadas(materias, jaCumpridos);
             filtrouPorHistorico = materias.length < antes;
         }
+    }
+
+    // Pré-requisito pendente, com a mesma regra do planejador (preRequisitosPendentes):
+    // o Montador recomendava CIC0287 para quem não fez CIC0286, e no semestre que se
+    // monta ali o aluno nem consegue se matricular nela.
+    if (historico && materias.length > 0) {
+        const pendentes = await preRequisitosPendentes(materias.map((m) => m.equivale_a ?? m.codigo), historico);
+        materias = materias.map((m) => {
+            const falta = pendentes.get(norm(m.equivale_a ?? m.codigo));
+            return falta ? { ...m, pre_requisito_pendente: falta } : m;
+        });
     }
 
     if (materias.length === 0) {
@@ -270,7 +293,9 @@ export function createOptativasAgent(
             "Sempre use a tool buscar_optativas. Responda em português brasileiro, listando código e nome das " +
             "disciplinas encontradas. A tool já exclui o que o aluno cursou — nunca reintroduza um código que " +
             "não veio dela, e se vier só o campo 'aviso', repasse o aviso sem inventar sugestão. Se vier " +
-            "'obrigatorias_do_tema', diga que essas matérias do tema são obrigatórias do curso do aluno (não optativas).",
+            "'obrigatorias_do_tema', diga que essas matérias do tema são obrigatórias do curso do aluno (não optativas). " +
+            "Matéria com 'pre_requisito_pendente' o aluno ainda não pode cursar: não a indique como a melhor opção; " +
+            "se citá-la, diga qual pré-requisito falta. 'equivale_a' é a optativa da matriz que o código substitui.",
         model: createMaritacaModel(),
         tools: [buscarOptativasTool],
     });

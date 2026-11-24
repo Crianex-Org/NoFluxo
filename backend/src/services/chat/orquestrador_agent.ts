@@ -16,7 +16,8 @@ import { createOptativasAgent } from "./actuators/optativas_actuator";
 import { createGradeAgent, runGradeComRevisao } from "./actuators/grade_actuator";
 import { createModuloLivreAgent } from "./actuators/modulo_livre_actuator";
 import { RESPOSTA_FORA_DE_ESCOPO } from "./escopo_gate";
-import { consultarOpinioesDisciplina, consultarTurmasMateria } from "../agente/tools/materia_tools";
+import { consultarOpinioesDisciplina, consultarTurmasMateria, listarOptativasDoCurso } from "../agente/tools/materia_tools";
+import { criarContextoLeve } from "../agente/context";
 import { medirTool } from "../../utils/ai_usage_logger";
 
 const INSTRUCOES = `Você é o Darcy, orquestrador de planejamento acadêmico do No Fluxo (UnB).
@@ -27,6 +28,10 @@ disciplinas — você DELEGA para o atuador certo:
   pendentes: delegue para a tool "consultar_integralizacao".
 - Perguntas pedindo pra buscar/sugerir disciplinas optativas por tema ou assunto:
   delegue para a tool "buscar_optativas".
+- Pedido de optativas SEM tema (ex: "quais optativas eu posso fazer?"): use
+  "listar_optativas_do_curso". Se forem muitas, cite até 5 (as com turma primeiro) e
+  pergunte a área de interesse. Optativa com pre_requisito_pendente: não indique como
+  a melhor opção; se citar, diga qual pré-requisito falta.
 - Perguntas sobre dificuldade, carga ou opinião de alunos sobre uma disciplina (ex:
   "qual delas é a mais fácil?"): use "consultar_opinioes_disciplina" com o código de
   cada matéria citada na conversa. São agregados de avaliações reais; diga quantas
@@ -141,10 +146,30 @@ export function createOrquestradorAgent(
             }),
     });
 
+    // Optativas da matriz sem tema ("quais optativas eu posso fazer?"), com o mesmo
+    // executor do planejador. Sem ela o Montador jogava um termo genérico na busca
+    // semântica e respondia que as encontradas eram de outros cursos (24/11/2026).
+    const listarOptativasTool = tool({
+        name: "listar_optativas_do_curso",
+        description:
+            "Lista as optativas PENDENTES da matriz do aluno, sem precisar de tema (ex: 'quais optativas eu posso fazer?'). Traz se há turma no período e pre_requisito_pendente. Para busca por assunto, use buscar_optativas.",
+        parameters: z.object({
+            filtro: z.string().nullable().describe("Texto opcional para filtrar por código, nome ou departamento; null para todas."),
+        }),
+        execute: async ({ filtro }) =>
+            medirTool("listar_optativas_do_curso", () =>
+                listarOptativasDoCurso(
+                    { ...(filtro ? { filtro } : {}), limite: 15, apenas_com_oferta: apenasComOferta },
+                    { ...criarContextoLeve(), emailAluno: email, apenasComOferta }
+                )
+            ),
+    });
+
     const tools = [
         consultarIntegralizacaoTool,
         opinioesTool,
         turmasTool,
+        listarOptativasTool,
         optativas.asTool({
             toolName: "buscar_optativas",
             toolDescription: "Delega para o atuador de busca de disciplinas optativas por tema.",

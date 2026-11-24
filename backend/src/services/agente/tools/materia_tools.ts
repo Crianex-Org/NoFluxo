@@ -331,10 +331,12 @@ async function buscarMateriasUnb(args: Record<string, unknown>, ctx: AgenteConte
     // Busca semântica é no catálogo inteiro e devolve até 25: completa com as
     // optativas da matriz cujo nome contém algum termo (recall barato, sem I/O).
     const vistos = new Set(materias.map((m) => norm(m.codigo)));
-    const porNome = [...matriz.optativas.values()]
+    let porNome: MateriaBusca[] = [...matriz.optativas.values()]
         .filter((o) => !vistos.has(o.codigo) && termos.some((t) => removeAccents(o.nome).toUpperCase().includes(t)))
         .slice(0, 10)
         .map((o) => ({ codigo: o.codigo, nome: o.nome, similaridade: 0 }));
+    // As da busca semântica já passaram pelo filtro de oferta; as achadas pelo nome não.
+    if (ctx.apenasComOferta && porNome.length > 0) porNome = await filtrarPorOfertaAtiva(porNome);
 
     const optativasDoCurso: Array<Record<string, unknown>> = [];
     const foraDaMatriz: MateriaBusca[] = [];
@@ -422,7 +424,7 @@ const LIMITE_MAX_OPTATIVAS = 60;
  * Optativas pendentes da matriz do aluno, sem tema — "quais optativas eu posso
  * fazer?". Com plano, tudo vem do contexto; sem plano, da matriz achada pelo login.
  */
-async function listarOptativasDoCurso(args: Record<string, unknown>, ctx: AgenteContexto): Promise<string> {
+export async function listarOptativasDoCurso(args: Record<string, unknown>, ctx: AgenteContexto): Promise<string> {
     const matriz = await obterMatrizDoAluno(ctx);
     if (!matriz) {
         return JSON.stringify({

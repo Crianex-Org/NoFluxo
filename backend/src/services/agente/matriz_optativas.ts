@@ -39,7 +39,8 @@ export interface MatrizDoAluno {
     noPlano: Set<string>;
     /**
      * Código fora da matriz → optativa da matriz que ele substitui (equivalência).
-     * Só na origem plano, onde as equivalências já vêm carregadas.
+     * Origem plano: das equivalências do contexto; origem servidor: de
+     * substitutosDasOptativas.
      */
     equivaleA: Map<string, string>;
     /** Optativas com turma no período (origem plano: ctx.codigosComOferta). Ausente = desconhecido. */
@@ -249,7 +250,10 @@ export async function matrizDoAlunoNoServidor(email: string): Promise<MatrizDoAl
             }
         }
 
-        const { concluidas, emCurso } = await cumpridasDoAluno(email);
+        const [{ concluidas, emCurso }, equivaleA] = await Promise.all([
+            cumpridasDoAluno(email),
+            substitutosDasOptativas(idMatriz),
+        ]);
         return {
             origem: "servidor",
             curriculoCompleto,
@@ -258,11 +262,49 @@ export async function matrizDoAlunoNoServidor(email: string): Promise<MatrizDoAl
             concluidas,
             emCurso,
             noPlano: new Set<string>(),
-            equivaleA: new Map<string, string>(),
+            equivaleA,
         };
     } catch {
         return null;
     }
+}
+
+/**
+ * Código que substitui uma optativa da matriz → a optativa (equivalência), com o
+ * mesmo escopo de curso do plano (equivalência geral ou do curso da matriz).
+ * Antes só o contexto com plano tinha isso: sem plano (Montador e Assistente sem
+ * planoInput) a substituta era descartada como "de outro curso". Nunca lança.
+ */
+export async function substitutosDasOptativas(idMatriz: number): Promise<Map<string, string>> {
+    const equivaleA = new Map<string, string>();
+    try {
+        const supabase = SupabaseWrapper.get();
+        const { data: matriz } = await supabase.from("matrizes").select("id_curso").eq("id_matriz", idMatriz).maybeSingle();
+        const { data: mpc } = await supabase
+            .from("materias_por_curso")
+            .select("id_materia")
+            .eq("id_matriz", idMatriz)
+            .eq("tipo_natureza", 1);
+        const ids = (mpc ?? []).map((m: any) => Number(m.id_materia));
+        if (ids.length === 0) return equivaleA;
+
+        const { data: mats } = await supabase.from("materias").select("id_materia, codigo_materia").in("id_materia", ids);
+        let consulta = supabase.from("equivalencias").select("id_materia, expressao_logica").in("id_materia", ids);
+        if (matriz?.id_curso != null) consulta = consulta.or(`id_curso.is.null,id_curso.eq.${matriz.id_curso}`);
+        const { data: equivs } = await consulta;
+
+        const porId = new Map<number, { codigo: string; equivalencias: unknown[] }>();
+        for (const m of (mats ?? []) as any[]) porId.set(Number(m.id_materia), { codigo: norm(m.codigo_materia), equivalencias: [] });
+        for (const e of (equivs ?? []) as any[]) {
+            if (e.expressao_logica != null) porId.get(Number(e.id_materia))?.equivalencias.push(e.expressao_logica);
+        }
+        for (const [cod, substitutos] of construirSubstitutosPorCodigo([...porId.values()] as any)) {
+            for (const s of substitutos) if (!equivaleA.has(norm(s))) equivaleA.set(norm(s), cod);
+        }
+    } catch {
+        // Degrada: sem equivalências, como antes.
+    }
+    return equivaleA;
 }
 
 // Uma resolução por contexto (= por pergunta): as duas tools podem pedir a matriz.
