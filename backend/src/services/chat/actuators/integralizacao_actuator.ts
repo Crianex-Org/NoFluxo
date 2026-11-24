@@ -16,6 +16,7 @@ import { runSubAgente } from "../sub_run";
 import { SupabaseWrapper } from "../../../supabase_wrapper";
 import { createMaritacaModel } from "../model_provider";
 import { medirTool } from "../../../utils/ai_usage_logger";
+import { calcularIntegralizacao, type CargaHorariaIntegralizada } from "../../integralizacao.service";
 
 async function resolveIdUserPorEmail(email: string): Promise<string | null> {
     const { data, error } = await SupabaseWrapper.get()
@@ -37,7 +38,7 @@ export async function consultarIntegralizacao(email: string): Promise<string> {
     const { data, error } = await SupabaseWrapper.get()
         .from("historicos_usuarios")
         .select(
-            "percentual_conclusao, carga_horaria_integralizada, total_obrigatorias, total_obrigatorias_concluidas, total_obrigatorias_pendentes"
+            "matriz_curricular, percentual_conclusao, carga_horaria_integralizada, total_obrigatorias, total_obrigatorias_concluidas, total_obrigatorias_pendentes"
         )
         .eq("id_user", idUser)
         .order("created_at", { ascending: false })
@@ -51,15 +52,48 @@ export async function consultarIntegralizacao(email: string): Promise<string> {
         return JSON.stringify({ aviso: "Nenhum histórico encontrado para este aluno ainda." });
     }
 
+    // Horas exigidas pela matriz, com o mesmo cálculo da tela do Fluxograma. Sem
+    // isso a resposta era "não consigo dizer quantas horas faltam", enquanto o
+    // Plano de Formatura respondia o número (bateria manual de 24/11/2026).
+    // Matriz não resolvida ou falha na consulta: segue só com o histórico.
+    let cargaHoraria: Record<string, unknown> | null = null;
+    try {
+        const r = await calcularIntegralizacao(
+            String(data.matriz_curricular ?? ""),
+            (data.carga_horaria_integralizada as CargaHorariaIntegralizada | null) ?? null
+        );
+        if (r) {
+            cargaHoraria = {
+                exigida: horas(r.exigido),
+                integralizada: horas(r.realizado),
+                faltam: horas(r.faltam),
+                faltamCreditos: Math.round(r.faltam.chTotal / 15),
+                percentualPorHoras: r.pctTotal,
+            };
+        }
+    } catch {
+        cargaHoraria = null;
+    }
+
     return JSON.stringify({
-        percentualConclusao: data.percentual_conclusao ?? null,
-        cargaHorariaIntegralizada: data.carga_horaria_integralizada ?? null,
+        // percentual_conclusao do histórico é por CONTAGEM de obrigatórias
+        // (concluídas ÷ total), não por horas: o nome antigo, percentualConclusao,
+        // fazia a resposta dizer "68,57% da integralização".
+        percentualObrigatoriasConcluidas: data.percentual_conclusao ?? null,
         obrigatorias: {
             total: data.total_obrigatorias ?? null,
             concluidas: data.total_obrigatorias_concluidas ?? null,
             pendentes: data.total_obrigatorias_pendentes ?? null,
         },
+        cargaHoraria: cargaHoraria ?? { integralizada: data.carga_horaria_integralizada ?? null, exigida: null },
+        nota:
+            "percentualObrigatoriasConcluidas conta disciplinas obrigatórias; cargaHoraria.percentualPorHoras é o progresso em horas. " +
+            "Ao citar um percentual, diga a base. faltam não desconta as matérias em curso (1 crédito = 15 h).",
     });
+}
+
+function horas(c: { chObrigatoria: number; chOptativa: number; chComplementar: number; chTotal: number }) {
+    return { total: c.chTotal, obrigatoria: c.chObrigatoria, optativa: c.chOptativa, complementar: c.chComplementar };
 }
 
 /**
@@ -130,6 +164,7 @@ export function createIntegralizacaoAgent(email: string): Agent {
         instructions:
             "Você responde SOMENTE perguntas sobre integralização, créditos, carga horária ou progresso do aluno. " +
             "Chame a tool consultar_integralizacao UMA vez antes de responder — nunca invente números. " +
+            "Para \"quanto falta\", use cargaHoraria.faltam (horas) e faltamCreditos. Ao citar um percentual, diga se é por horas ou por obrigatórias. " +
             "Responda em português brasileiro, direto e conciso.",
         model: createMaritacaModel(),
         tools: [consultarIntegralizacaoTool],

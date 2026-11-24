@@ -17,11 +17,12 @@ import { run, RunContext } from "@openai/agents";
 // limit/maybeSingle, o suficiente pros dois atuadores.
 // ---------------------------------------------------------------------------
 type Row = Record<string, any>;
-const db: { users: Row[]; historicos_usuarios: Row[]; materias: Row[]; turmas: Row[] } = {
+const db: { users: Row[]; historicos_usuarios: Row[]; materias: Row[]; turmas: Row[]; matrizes: Row[] } = {
     users: [],
     historicos_usuarios: [],
     materias: [],
     turmas: [],
+    matrizes: [],
 };
 let periodoLetivoAtual: string | null = "2026.2";
 
@@ -179,7 +180,7 @@ function configurarMockLlmGenerico() {
     });
 }
 
-import { createIntegralizacaoAgent } from "../src/services/chat/actuators/integralizacao_actuator";
+import { createIntegralizacaoAgent, consultarIntegralizacao } from "../src/services/chat/actuators/integralizacao_actuator";
 import { createOptativasAgent, filtrarPorOfertaAtiva } from "../src/services/chat/actuators/optativas_actuator";
 import { createOrquestradorAgent } from "../src/services/chat/orquestrador_agent";
 
@@ -189,6 +190,7 @@ beforeEach(() => {
     db.historicos_usuarios.length = 0;
     db.materias.length = 0;
     db.turmas.length = 0;
+    db.matrizes.length = 0;
     periodoLetivoAtual = "2026.2";
 });
 
@@ -210,8 +212,57 @@ describe("Fase 2 — Atuador de Integralização (isolado)", () => {
         const agente = createIntegralizacaoAgent("aluno@unb.br");
         const resultado = await run(agente, "Quantos créditos me faltam?");
 
-        expect(String(resultado.finalOutput)).toContain('"percentualConclusao":65');
+        expect(String(resultado.finalOutput)).toContain('"percentualObrigatoriasConcluidas":65');
         expect(String(resultado.finalOutput)).toContain('"pendentes":8');
+    });
+
+    it("traz as horas exigidas pela matriz e quanto falta (bateria manual de 24/11/2026)", async () => {
+        db.users.push({ email: "aluno@unb.br", id_user: 42 });
+        db.historicos_usuarios.push({
+            id_user: 42,
+            created_at: "2026-06-01T00:00:00.000Z",
+            matriz_curricular: "8117/-2 - 2018.2",
+            percentual_conclusao: 68.57,
+            carga_horaria_integralizada: { total: 2130, obrigatoria: 1440, optativa: 690, complementar: 0 },
+            total_obrigatorias: 35,
+            total_obrigatorias_concluidas: 24,
+            total_obrigatorias_pendentes: 11,
+        });
+        db.matrizes.push({
+            id_matriz: 9,
+            id_curso: 1,
+            curriculo_completo: "8117/-2 - 2018.2",
+            ch_total_exigida: 3210,
+            ch_obrigatoria_exigida: 2100,
+            ch_optativa_exigida: 1110,
+            ch_complementar_exigida: 0,
+        });
+
+        const dados = JSON.parse(await consultarIntegralizacao("aluno@unb.br"));
+        expect(dados.cargaHoraria).toEqual({
+            exigida: { total: 3210, obrigatoria: 2100, optativa: 1110, complementar: 0 },
+            integralizada: { total: 2130, obrigatoria: 1440, optativa: 690, complementar: 0 },
+            faltam: { total: 1080, obrigatoria: 660, optativa: 420, complementar: 0 },
+            faltamCreditos: 72,
+            percentualPorHoras: 66,
+        });
+        expect(dados.percentualObrigatoriasConcluidas).toBe(68.57);
+    });
+
+    it("sem a matriz cadastrada, segue só com o histórico", async () => {
+        db.users.push({ email: "aluno@unb.br", id_user: 42 });
+        db.historicos_usuarios.push({
+            id_user: 42,
+            created_at: "2026-06-01T00:00:00.000Z",
+            matriz_curricular: "9999/1 - 2020.1",
+            percentual_conclusao: 50,
+            carga_horaria_integralizada: { total: 100, obrigatoria: 100, optativa: 0, complementar: 0 },
+        });
+        const dados = JSON.parse(await consultarIntegralizacao("aluno@unb.br"));
+        expect(dados.cargaHoraria).toEqual({
+            integralizada: { total: 100, obrigatoria: 100, optativa: 0, complementar: 0 },
+            exigida: null,
+        });
     });
 
     it("avisa quando não encontra histórico do aluno, em vez de inventar", async () => {
