@@ -24,6 +24,24 @@ export const CLAUDE_MODELS = {
     CLASSIFICACAO: process.env.CLAUDE_MODEL_CLASSIFICACAO || "claude-haiku-5-5",
 } as const;
 
+export type EsforcoClaude = "low" | "medium" | "high";
+const ESFORCOS: readonly EsforcoClaude[] = ["low", "medium", "high"];
+
+/**
+ * `output_config.effort` das conversas com tools (planejador e orquestrador).
+ * O Haiku 5.5 não aceita temperature/top_p: effort é a alavanca de quanto o
+ * modelo raciocina, quantas tools chama e quanto preâmbulo escreve.
+ *
+ * Padrão "low" desde 24/11/2026 (plans/2026-11-23_darcy-respostas-diretas.md,
+ * fase 4): no ia:conversas, contra "medium", 22 x 21 turnos OK, -13%
+ * caracteres, -22% tokens de saída e -20% tempo. Volta a "medium" sem deploy
+ * de código com CLAUDE_EFFORT_CHAT=medium. Valor inválido cai no padrão.
+ */
+export function esforcoDoChat(): EsforcoClaude {
+    const v = (process.env.CLAUDE_EFFORT_CHAT ?? "").trim().toLowerCase();
+    return (ESFORCOS as readonly string[]).includes(v) ? (v as EsforcoClaude) : "low";
+}
+
 export function isClaudeConfigured(): boolean {
     return !!process.env.ANTHROPIC_API_KEY;
 }

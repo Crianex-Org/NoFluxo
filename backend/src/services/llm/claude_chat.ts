@@ -11,7 +11,7 @@
  */
 
 import Anthropic from "@anthropic-ai/sdk";
-import { getClaudeClient } from "../../config/claude";
+import { esforcoDoChat, getClaudeClient } from "../../config/claude";
 import type { LlmMessage } from "../agente/context";
 import type { LlmUsage } from "../../utils/ai_usage_logger";
 import { CACHE_EFEMERO, comCacheNaUltimaTool, systemComCache, tokensDaClaude } from "./claude_usage";
@@ -118,8 +118,8 @@ export async function chamarClaudeChat(params: {
     const resposta = await getClaudeClient().messages.create({
         model: params.model,
         max_tokens: MAX_TOKENS,
-        // Chat com tools: esforço médio equilibra custo e qualidade das chamadas.
-        output_config: { effort: "medium" },
+        // Chat com tools: esforço configurável (config/claude.ts, padrão "low").
+        output_config: { effort: esforcoDoChat() },
         // Cache de prompt em três pontos: fim das tools (igual para todos os
         // alunos do mesmo contexto), fim das instruções e, pelo marcador de
         // topo, fim da conversa — a 2ª e a 3ª chamada do loop de tools releem

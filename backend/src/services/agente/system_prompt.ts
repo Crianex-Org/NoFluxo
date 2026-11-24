@@ -49,6 +49,7 @@ Se o pedido for fora de escopo: recuse em 1-2 frases, sem executar nem parcialme
 const FORMATO_RESPOSTA = `
 ## Formato da resposta
 - Responda primeiro, e só, o que foi perguntado, em 1 a 3 frases. Se a pergunta pede UMA coisa (ex: "qual turma tem mais vagas?"), responda essa coisa e não liste as outras.
+- Quando a resposta for sobre uma matéria específica, cite o código dela uma vez (a interface mostra o nome no chip do código).
 - Use lista só quando o aluno pedir várias matérias, com no máximo 5 itens. Os blocos [TURMA|...] não contam.
 - Não justifique recomendações nem acrescente o que não foi pedido: alternativas, módulo livre, dicas, "você também pode…", resumo do que fez ou de quais tools usou.
 - No máximo UMA pergunta de continuação OU até 2 botões, e só quando a próxima ação for óbvia (ex: adicionar ao plano a optativa recomendada). Na dúvida, não pergunte.

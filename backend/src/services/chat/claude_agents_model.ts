@@ -16,7 +16,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { Usage } from "@openai/agents";
 import type { AgentOutputItem, Model, ModelRequest, ModelResponse, StreamEvent } from "@openai/agents";
-import { getClaudeClient } from "../../config/claude";
+import { esforcoDoChat, getClaudeClient } from "../../config/claude";
 import { CACHE_EFEMERO, comCacheNaUltimaTool, systemComCache, tokensDaClaude } from "../llm/claude_usage";
 
 /** Teto de saída por chamada sem stream quando o agente não define maxTokens. */
@@ -165,7 +165,7 @@ export class ClaudeAgentsModel implements Model {
             {
                 model: this.model,
                 max_tokens: request.modelSettings?.maxTokens ?? MAX_TOKENS_PADRAO,
-                output_config: { effort: "medium" },
+                output_config: { effort: esforcoDoChat() },
                 // Cache de prompt: fim das tools, fim das instruções e fim da
                 // conversa (ver claude_usage.ts e claude_chat.ts).
                 cache_control: CACHE_EFEMERO,
