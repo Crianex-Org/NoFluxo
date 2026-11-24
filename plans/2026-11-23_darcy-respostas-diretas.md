@@ -533,7 +533,7 @@ Branch `correcao_darcyAI`. Um commit por fase ou correção, sem push.
 
 | Fase | Commit | Resultado |
 |---|---|---|
-| 1A.1 Ordem da sessão do `/chat/send` | `209b50a0` | O fake do teste agora imita o Postgres. 2ª mensagem sem 500 |
+| 1A.1 Ordem da sessão do `/chat/send` | `209b50a0` | O fake do teste agora imita o Postgres. 2ª mensagem sem 500 (aceite manual em 24/11: 2 mensagens seguidas pela interface, com o backend reiniciado) |
 | 1A.2 Dificuldade repetida | `259fd66e` | Sem chamada extra de dificuldade por mensagem |
 | 1A.3 `mover_materia` | `d8fa8888` | Concluída ou em curso → `situacao`, sem confirmar o adiamento |
 | Plano | `f65338f9` | Este documento |
@@ -565,6 +565,5 @@ Branch `correcao_darcyAI`. Um commit por fase ou correção, sem push.
 
 **Pendências:**
 - **Snapshot da KB.** `npm run kb:snapshot` não foi rodado. Este checkout está com CRLF no disco (o repositório guarda LF), e o snapshot hasheia os bytes crus, então gravaria hashes errados. Rodar num checkout LF depois do merge. O `kb:check` também tem erros anteriores: links de `nofluxo-dos-estudos`, tamanhos divergentes por CRLF e os planos de 19/10 em diante (este incluído) fora de `document-inventory.csv`/`plan-disposition.csv`.
-- **Teste HTTP do `/chat/send` em 2 turnos** com o backend reiniciado, para o aceite do 1A.1 (o servidor que estava rodando é anterior às correções).
 - **Telemetria pós-deploy** (seção 4.3), a cargo do mantenedor.
 
