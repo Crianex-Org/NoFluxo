@@ -84,14 +84,23 @@ export async function resolveIdMatriz(curriculoCompleto: string): Promise<number
  * Códigos das optativas (tipo_natureza = 1) cadastradas na matriz. null = erro
  * (não filtra); Set vazio = matriz sem optativa cadastrada — o chamador decide.
  */
-export async function optativasDaMatriz(idMatriz: number): Promise<Set<string> | null> {
+export function optativasDaMatriz(idMatriz: number): Promise<Set<string> | null> {
+    return codigosDaMatrizPorNatureza(idMatriz, 1);
+}
+
+/** Códigos das obrigatórias (tipo_natureza = 0) da matriz. null = erro. */
+export function obrigatoriasDaMatriz(idMatriz: number): Promise<Set<string> | null> {
+    return codigosDaMatrizPorNatureza(idMatriz, 0);
+}
+
+async function codigosDaMatrizPorNatureza(idMatriz: number, natureza: 0 | 1): Promise<Set<string> | null> {
     try {
         const supabase = SupabaseWrapper.get();
         const { data: mpc } = await supabase
             .from("materias_por_curso")
             .select("id_materia")
             .eq("id_matriz", idMatriz)
-            .eq("tipo_natureza", 1);
+            .eq("tipo_natureza", natureza);
         const ids = (mpc ?? []).map((m: any) => Number(m.id_materia));
         if (ids.length === 0) return new Set<string>();
 

@@ -256,3 +256,39 @@ describe("listar_optativas_do_curso", () => {
         expect(r.horas_optativas_faltantes_no_curriculo).toBeUndefined();
     });
 });
+
+describe("buscar_optativas do orquestrador (/chat/send)", () => {
+    // Caso real (24/11/2026): "optativas de banco de dados" para aluno de
+    // Computação respondia "não fazem parte da sua matriz", sendo CIC0097
+    // (Bancos de Dados) obrigatória dele.
+    it("quando o tema só tem obrigatórias na matriz, diz que são obrigatórias", async () => {
+        db.matrizes.push({ id_matriz: 9, curriculo_completo: "1856/3 - 2025.1" });
+        db.materias_por_curso.push(
+            { id_matriz: 9, id_materia: 1, tipo_natureza: 0 },
+            { id_matriz: 9, id_materia: 2, tipo_natureza: 1 }
+        );
+        db.materias.push({ id_materia: 1, codigo_materia: "CIC0097" }, { id_materia: 2, codigo_materia: "OPT0001" });
+        mockBuscarMaterias.mockResolvedValue([
+            { codigo: "CIC0097", nome: "BANCOS DE DADOS", similaridade: 0.9 },
+            { codigo: "FGA0135", nome: "SISTEMAS DE BANCOS DE DADOS", similaridade: 0.8 },
+        ]);
+        const { buscarOptativas } = await import("../src/services/chat/actuators/optativas_actuator");
+
+        const r = JSON.parse(await buscarOptativas(["banco de dados"], false, undefined, "1856/3 - 2025.1"));
+        expect(r.materias).toEqual([]);
+        expect(r.obrigatorias_do_tema).toEqual([{ codigo: "CIC0097", nome: "BANCOS DE DADOS" }]);
+        expect(r.aviso).toMatch(/OBRIGATÓRIAS/);
+    });
+
+    it("sem obrigatória do tema, diz que são de outros cursos", async () => {
+        db.matrizes.push({ id_matriz: 9, curriculo_completo: "1856/3 - 2025.1" });
+        db.materias_por_curso.push({ id_matriz: 9, id_materia: 2, tipo_natureza: 1 });
+        db.materias.push({ id_materia: 2, codigo_materia: "OPT0001" });
+        mockBuscarMaterias.mockResolvedValue([{ codigo: "FGA0135", nome: "SISTEMAS DE BANCOS DE DADOS", similaridade: 0.8 }]);
+        const { buscarOptativas } = await import("../src/services/chat/actuators/optativas_actuator");
+
+        const r = JSON.parse(await buscarOptativas(["banco de dados"], false, undefined, "1856/3 - 2025.1"));
+        expect(r.obrigatorias_do_tema).toBeUndefined();
+        expect(r.aviso).toMatch(/outros cursos/);
+    });
+});

@@ -18,6 +18,7 @@ import { norm } from "../../agente/context";
 import { createMaritacaModel } from "../model_provider";
 import {
     cumpridasDoAluno as cumpridasDoAlunoPorFluxograma,
+    obrigatoriasDaMatriz,
     optativasDaMatriz,
     resolveIdMatriz,
 } from "../../agente/matriz_optativas";
@@ -170,14 +171,22 @@ export async function buscarOptativas(
     // apenasComOferta já ocupa hoje) pra que, se o de já-cursadas for o que esvaziar o
     // que sobrou, o aviso dele continue prevalecendo naturalmente.
     let filtrouPorMatriz = false;
+    // Obrigatórias da matriz que a busca achou e o filtro tirou: sem isso o aviso
+    // dizia "não fazem parte da sua matriz" para Bancos de Dados (CIC0097), que é
+    // obrigatória do aluno de Computação.
+    let obrigatoriasDoTema: MateriaBusca[] = [];
     if (curriculoCompleto && materias.length > 0) {
         const idMatriz = await resolveIdMatriz(curriculoCompleto);
         if (idMatriz != null) {
             const optativasSet = await optativasDaMatriz(idMatriz);
             if (optativasSet && optativasSet.size > 0) {
-                const antes = materias.length;
+                const antes = materias;
                 materias = materias.filter((m) => optativasSet.has(norm(m.codigo)));
-                filtrouPorMatriz = materias.length < antes;
+                filtrouPorMatriz = materias.length < antes.length;
+                if (materias.length === 0) {
+                    const obrigatorias = await obrigatoriasDaMatriz(idMatriz);
+                    obrigatoriasDoTema = antes.filter((m) => obrigatorias?.has(norm(m.codigo)));
+                }
             }
         }
     }
@@ -197,11 +206,19 @@ export async function buscarOptativas(
     }
 
     if (materias.length === 0) {
+        if (!filtrouPorHistorico && obrigatoriasDoTema.length > 0) {
+            return JSON.stringify({
+                aviso:
+                    "Nenhuma OPTATIVA da matriz do aluno sobre esse tema. As matérias desse tema que estão na matriz dele são OBRIGATÓRIAS (listadas em obrigatorias_do_tema); as demais encontradas são de outros cursos e só valeriam como módulo livre.",
+                obrigatorias_do_tema: obrigatoriasDoTema.map((m) => ({ codigo: m.codigo, nome: m.nome })),
+                materias: [],
+            });
+        }
         return JSON.stringify({
             aviso: filtrouPorHistorico
                 ? "As optativas encontradas sobre esse tema você já cursou (ou está cursando)."
                 : filtrouPorMatriz
-                  ? "As optativas encontradas sobre esse tema não fazem parte da sua matriz."
+                  ? "As matérias encontradas sobre esse tema não estão na matriz do aluno (são de outros cursos; só valeriam como módulo livre)."
                   : apenasComOferta
                     ? "Nenhuma optativa sobre esse tema tem turma ofertada no período atual."
                     : "Nenhuma optativa encontrada para esse tema.",
@@ -237,7 +254,8 @@ export function createOptativasAgent(
             "Você responde SOMENTE perguntas sobre buscar/sugerir disciplinas optativas por tema ou assunto. " +
             "Sempre use a tool buscar_optativas. Responda em português brasileiro, listando código e nome das " +
             "disciplinas encontradas. A tool já exclui o que o aluno cursou — nunca reintroduza um código que " +
-            "não veio dela, e se vier só o campo 'aviso', repasse o aviso sem inventar sugestão.",
+            "não veio dela, e se vier só o campo 'aviso', repasse o aviso sem inventar sugestão. Se vier " +
+            "'obrigatorias_do_tema', diga que essas matérias do tema são obrigatórias do curso do aluno (não optativas).",
         model: createMaritacaModel(),
         tools: [buscarOptativasTool],
     });
