@@ -563,6 +563,14 @@ Branch `correcao_darcyAI`. Um commit por fase ou correção, sem push.
 - O 2a ganhou o resumo por campo depois de a autocorreção reaparecer com o prompt novo.
 - A fase 6 ficou num commit só, porque os mesmos arquivos misturam as partes.
 
+**Bateria manual de 24/11** (roteiro em `docs/darcy-bateria-testes-manuais.md`, rodado em modo processo com a conta do mantenedor). Achou um bug causado pelo 2b e três falhas que já existiam. Os quatro foram corrigidos:
+- `4c9c83c3`: o `/chat/send` dava 400 da 12ª mensagem em diante. O corte de 10 turnos invalidava a assinatura dos blocos `thinking` guardados na sessão; agora eles só vão no turno atual.
+- `0c402aab`: o Montador consulta turmas pelo código (`consultar_turmas_materia` no orquestrador).
+- `209f2928`: a integralização do Montador traz as horas exigidas e o que falta; o percentual do histórico foi renomeado para deixar claro que é por contagem de obrigatórias.
+- `701595c9`: optativa com pré-requisito pendente sai da recomendação (`pre_requisito_pendente`).
+
+Na repetição, as 12 mensagens do Montador responderam. O `ia:conversas` deu 22 de 23. A falha era do script, que acusava "vazia" a resposta só com cartões de turma; corrigido em `97d926d7`.
+
 **Pendências:**
 - **Snapshot da KB.** `npm run kb:snapshot` não foi rodado. Este checkout está com CRLF no disco (o repositório guarda LF), e o snapshot hasheia os bytes crus, então gravaria hashes errados. Rodar num checkout LF depois do merge. O `kb:check` também tem erros anteriores: links de `nofluxo-dos-estudos`, tamanhos divergentes por CRLF e os planos de 19/10 em diante (este incluído) fora de `document-inventory.csv`/`plan-disposition.csv`.
 - **Telemetria pós-deploy** (seção 4.3), a cargo do mantenedor.

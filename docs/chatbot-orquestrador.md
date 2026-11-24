@@ -10,7 +10,9 @@ checados na fonte têm escopos específicos e não provam eficácia geral do mod
 Desde 24/11/2026 (local, [plano](../plans/2026-11-23_darcy-respostas-diretas.md)):
 - a sessão devolve os itens em ordem de `created_at` e `id`, com no máximo 10 turnos;
 - a resposta revisada do atuador de integralização vai direto ao aluno (`stopAtToolNames`);
-- há a tool `consultar_opinioes_disciplina`;
+- há as tools `consultar_opinioes_disciplina` e `consultar_turmas_materia` (por código, até 8);
+- a integralização traz horas exigidas e que faltam, com o mesmo cálculo da tela do Fluxograma;
+- o adaptador da Claude reenvia o `thinking` só no turno atual (senão o corte de 10 turnos dava 400);
 - as tools dos atuadores gravam `ai_tool_calls`.
 
 O modelo é a Claude (`CLAUDE_MODELS.AGENTE`), com `effort` de `CLAUDE_EFFORT_CHAT`.
