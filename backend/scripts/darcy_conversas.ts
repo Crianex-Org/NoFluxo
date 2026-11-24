@@ -191,6 +191,8 @@ let chamadas: Array<{ saida: number }> = [];
 let tools: Array<{ tool: string; erro: boolean; vazio: boolean }> = [];
 const resultadosVistos = new Set<string>();
 const nomePorId = new Map<string, string>();
+/** No orquestrador as tools não passam pelo registry: lê os resultados das mensagens. */
+let lerResultadosDasMensagens = false;
 
 function instrumentar(effort: string | undefined): void {
     const client = getClaudeClient();
@@ -206,7 +208,7 @@ function instrumentar(effort: string | undefined): void {
                 if (b.type === "tool_result" && !resultadosVistos.has(b.tool_use_id)) {
                     resultadosVistos.add(b.tool_use_id);
                     const nome = nomePorId.get(b.tool_use_id);
-                    if (nome && !defaultRegistry.get(nome)) {
+                    if (nome && lerResultadosDasMensagens) {
                         const texto = typeof b.content === "string" ? b.content : JSON.stringify(b.content);
                         tools.push({ tool: nome, ...classificarResultadoTool(texto) });
                     }
@@ -251,6 +253,7 @@ async function rodarProcesso(casos: Caso[], aluno: Aluno, effort: string | undef
         for (const [i, pergunta] of caso.turnos.entries()) {
             chamadas = [];
             tools = [];
+            lerResultadosDasMensagens = caso.rota === "orquestrador";
             const inicio = Date.now();
             let resposta = "";
             try {

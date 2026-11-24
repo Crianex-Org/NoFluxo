@@ -69,3 +69,32 @@ describe("consultar_turmas_materia — contrato erro x situacao", () => {
         expect(JSON.parse(await consultarTurmasMateria({})).erro_de_uso).toBeDefined();
     });
 });
+
+describe("consultar_turmas_materia — lote", () => {
+    it("vários códigos numa chamada só, cada um com o seu resultado", async () => {
+        const { consultarTurmasMateriaTool } = await import("../src/services/agente/tools/materia_tools");
+        const { criarContextoLeve } = await import("../src/services/agente/context");
+        const r = await consultarTurmasMateriaTool.execute({ codigos: ["CIC0004", "deg0200", "CIC0004", 7] }, criarContextoLeve());
+        const { resultados } = JSON.parse(r.resultado);
+        expect(resultados).toHaveLength(2);
+        expect(resultados[0].turmas_recentes).toHaveLength(1);
+        expect(resultados[1].situacao).toBe("sem_turmas");
+    });
+});
+
+describe("medirTool", () => {
+    it("anota a chamada na lista do contexto da pergunta, inclusive quando lança", async () => {
+        const { executarComContextoIA, medirTool } = await import("../src/utils/ai_usage_logger");
+        const toolCalls: any[] = [];
+        await executarComContextoIA({ perguntaId: "p1", toolCalls }, async () => {
+            await medirTool("buscar_optativas", async () => '{"materias":[]}');
+            await expect(medirTool("consultar_integralizacao", async () => { throw new Error("x"); })).rejects.toThrow("x");
+        });
+        expect(toolCalls).toMatchObject([
+            { tool: "buscar_optativas", vazio: true, erro: false },
+            { tool: "consultar_integralizacao", erro: true },
+        ]);
+        // Fora de contexto: só executa.
+        expect(await medirTool("t", async () => "ok")).toBe("ok");
+    });
+});

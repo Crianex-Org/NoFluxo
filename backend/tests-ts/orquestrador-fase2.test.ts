@@ -407,11 +407,13 @@ describe("custo do run do orquestrador inclui as sub-execuções dos atuadores",
         const contexto = new RunContext<unknown>();
         const resultado = await run(createOrquestradorAgent("aluno@unb.br"), "quantos créditos me faltam?", { context: contexto });
 
-        // orquestrador (tool call + final) + atuador (tool call + final) = 4 chamadas.
-        expect(mockCreate).toHaveBeenCalledTimes(4);
-        expect(resultado.state.usage.requests).toBe(4);
-        expect(resultado.state.usage.inputTokens).toBe(40);
-        expect(resultado.state.usage.outputTokens).toBe(30);
+        // orquestrador (tool call) + atuador (tool call + final) = 3 chamadas: a
+        // resposta revisada do atuador é a final (stopAtToolNames), o orquestrador
+        // não a reescreve.
+        expect(mockCreate).toHaveBeenCalledTimes(3);
+        expect(resultado.state.usage.requests).toBe(3);
+        expect(resultado.state.usage.inputTokens).toBe(30);
+        expect(resultado.state.usage.outputTokens).toBe(20);
     });
 
     it("buscar_optativas (asTool) já compartilhava o usage — continua somando", async () => {

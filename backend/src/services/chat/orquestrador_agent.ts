@@ -16,6 +16,8 @@ import { createOptativasAgent } from "./actuators/optativas_actuator";
 import { createGradeAgent, runGradeComRevisao } from "./actuators/grade_actuator";
 import { createModuloLivreAgent } from "./actuators/modulo_livre_actuator";
 import { RESPOSTA_FORA_DE_ESCOPO } from "./escopo_gate";
+import { consultarOpinioesDisciplina } from "../agente/tools/materia_tools";
+import { medirTool } from "../../utils/ai_usage_logger";
 
 const INSTRUCOES = `Você é o Darcy, orquestrador de planejamento acadêmico do No Fluxo (UnB).
 
@@ -25,6 +27,10 @@ disciplinas — você DELEGA para o atuador certo:
   pendentes: delegue para a tool "consultar_integralizacao".
 - Perguntas pedindo pra buscar/sugerir disciplinas optativas por tema ou assunto:
   delegue para a tool "buscar_optativas".
+- Perguntas sobre dificuldade, carga ou opinião de alunos sobre uma disciplina (ex:
+  "qual delas é a mais fácil?"): use "consultar_opinioes_disciplina" com o código de
+  cada matéria citada na conversa. São agregados de avaliações reais; diga quantas
+  avaliações há e nunca fale de professor.
 
 Para outras perguntas DENTRO do escopo acadêmico (saudações, dúvidas gerais sobre o
 curso, funcionamento do app, navegação), responda diretamente, em português brasileiro.
@@ -100,8 +106,20 @@ export function createOrquestradorAgent(
         execute: async ({ input }, contexto) => runIntegralizacaoComRevisao(integralizacao, input, contexto),
     });
 
+    // Agregados de avaliações (o mesmo dado do planejador): sem ela o orquestrador
+    // respondia "não tenho dados sobre dificuldade" (teste de 23/11/2026).
+    const opinioesTool = tool({
+        name: "consultar_opinioes_disciplina",
+        description:
+            "Agregados reais de avaliações de alunos sobre UMA disciplina (dificuldade, % que recomendaria, carga). Nunca traz dado por professor.",
+        parameters: z.object({ codigo: z.string().describe("Código da matéria (ex: CIC0097).") }),
+        execute: async ({ codigo }) =>
+            medirTool("consultar_opinioes_disciplina", () => consultarOpinioesDisciplina({ codigo })),
+    });
+
     const tools = [
         consultarIntegralizacaoTool,
+        opinioesTool,
         optativas.asTool({
             toolName: "buscar_optativas",
             toolDescription: "Delega para o atuador de busca de disciplinas optativas por tema.",
@@ -147,5 +165,10 @@ export function createOrquestradorAgent(
         instructions: montarInstrucoes(apenasComOferta),
         model: createMaritacaModel(),
         tools,
+        // A resposta do atuador de integralização já passou pelo revisor numérico:
+        // vai direto ao aluno, sem o orquestrador reescrevê-la (reescrever custava
+        // mais uma chamada e podia trocar os números revisados). Se o modelo chamar
+        // essa tool junto com outra no mesmo turno, vale a resposta dela.
+        toolUseBehavior: { stopAtToolNames: ["consultar_integralizacao"] },
     });
 }

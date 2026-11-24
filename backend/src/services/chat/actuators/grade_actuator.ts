@@ -36,6 +36,7 @@ import {
 } from "../../../utils/expressao_logica";
 import { slotMaskFromHorario } from "../../../utils/horario_slots";
 import { createMaritacaModel } from "../model_provider";
+import { medirTool } from "../../../utils/ai_usage_logger";
 import type { PlanoInput } from "../../../types/planejamento";
 
 export interface CandidatoGrade {
@@ -484,11 +485,12 @@ export function createGradeAgent(
         name: "recomendar_por_horario_livre",
         description: "Lista matérias (obrigatórias pendentes e optativas com oferta) cuja turma cabe inteira no horário livre atual do aluno, já com pré-requisitos cumpridos, ordenadas por afinidade com o que ele já cursou.",
         parameters: z.object({}),
-        execute: async () => {
-            const resultado = await recomendarPorHorarioLivre(email, curriculoCompleto, freeMaskStr, periodoAtivo, codigosNaGrade);
-            ultimosCandidatos = "candidatos" in resultado ? resultado.candidatos : [];
-            return JSON.stringify(resultado);
-        },
+        execute: async () =>
+            medirTool("recomendar_por_horario_livre", async () => {
+                const resultado = await recomendarPorHorarioLivre(email, curriculoCompleto, freeMaskStr, periodoAtivo, codigosNaGrade);
+                ultimosCandidatos = "candidatos" in resultado ? resultado.candidatos : [];
+                return JSON.stringify(resultado);
+            }),
     });
 
     return new Agent({

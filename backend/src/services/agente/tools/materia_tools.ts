@@ -170,7 +170,7 @@ export const consultarInformacoesMateriaTool: AgentTool = {
  * professor); não consulta a tabela crua `avaliacoes_disciplinas` em hipótese
  * alguma, para não expor feedback verbatim nem dado ligado a professor.
  */
-async function consultarOpinioesDisciplina(args: Record<string, unknown>): Promise<string> {
+export async function consultarOpinioesDisciplina(args: Record<string, unknown>): Promise<string> {
     const codigo = typeof args.codigo === "string" ? norm(args.codigo) : "";
     if (!codigo) return JSON.stringify({ erro_de_uso: "Código da matéria não fornecido." });
 
@@ -388,7 +388,7 @@ export const buscarMateriasUnbTool: AgentTool = {
         function: {
             name: "buscar_materias_unb",
             description:
-                "Descobre/recomenda disciplinas da UnB sobre um assunto ou interesse usando busca semântica (embeddings). Use quando o aluno quiser explorar matérias por tema (ex: 'quero aprender sobre redes'). Quando a matriz do aluno é conhecida, separa 'optativas_do_curso' (optativas da matriz dele, confirmadas pelo sistema) de 'outras_disciplinas_modulo_livre' e 'nao_recomendaveis'.",
+                "Descobre/recomenda disciplinas da UnB sobre um assunto ou interesse usando busca semântica (embeddings). Use quando o aluno quiser explorar matérias por tema (ex: 'quero aprender sobre redes'). Quando a matriz do aluno é conhecida, separa 'optativas_do_curso' (optativas da matriz dele, confirmadas pelo sistema) de 'outras_disciplinas_modulo_livre' e 'nao_recomendaveis'. Cada optativa já traz tem_turma_no_periodo: não consulte turmas só para saber se há oferta.",
             parameters: {
                 type: "object",
                 properties: {
@@ -623,12 +623,31 @@ export const consultarTurmasMateriaTool: AgentTool = {
         type: "function",
         function: {
             name: "consultar_turmas_materia",
-            description: "Busca as turmas ofertadas de uma matéria: professores, horários, locais e vagas. Aceita o código ou o nome da matéria.",
+            description: "Busca as turmas ofertadas de uma matéria: professores, horários, locais e vagas. Aceita o código ou o nome da matéria; para VÁRIAS matérias, chame UMA vez com 'codigos'. Para saber só se há oferta, use tem_turma_no_periodo de buscar_materias_unb/listar_optativas_do_curso.",
             parameters: {
                 type: "object",
-                properties: { ...PROPRIEDADES_CODIGO_OU_NOME },
+                properties: {
+                    ...PROPRIEDADES_CODIGO_OU_NOME,
+                    codigos: {
+                        type: "array",
+                        items: { type: "string" },
+                        maxItems: 8,
+                        description: "Vários códigos de uma vez (até 8), em vez de uma chamada por matéria.",
+                    },
+                },
             },
         },
     },
-    execute: porCodigoOuNome((codigo) => consultarTurmasMateria({ codigo })),
+    execute: async (args, ctx) => {
+        // Lote: uma chamada de tool em vez de N (31 de 52 perguntas com turmas
+        // chamavam a tool 3+ vezes, uma chegou a 19 — telemetria de 10-23/11/2026).
+        const codigos = Array.isArray(args.codigos)
+            ? [...new Set(args.codigos.filter((c): c is string => typeof c === "string").map(norm).filter(Boolean))].slice(0, 8)
+            : [];
+        if (codigos.length > 0) {
+            const resultados = await Promise.all(codigos.map((codigo) => consultarTurmasMateria({ codigo })));
+            return { resultado: JSON.stringify({ resultados: resultados.map((r) => JSON.parse(r)) }) };
+        }
+        return porCodigoOuNome((codigo) => consultarTurmasMateria({ codigo }))(args, ctx);
+    },
 };

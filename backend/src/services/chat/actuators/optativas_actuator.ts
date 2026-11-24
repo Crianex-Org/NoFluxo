@@ -16,6 +16,7 @@ import { SupabaseWrapper } from "../../../supabase_wrapper";
 import { SabiaService } from "../../sabia.service";
 import { norm } from "../../agente/context";
 import { createMaritacaModel } from "../model_provider";
+import { medirTool } from "../../../utils/ai_usage_logger";
 import {
     cumpridasDoAluno as cumpridasDoAlunoPorFluxograma,
     obrigatoriasDaMatriz,
@@ -245,7 +246,7 @@ export function createOptativasAgent(
                 .describe("1 a 4 termos sobre o assunto (termo principal + sinônimos)."),
         }),
         execute: async ({ termos_busca }) =>
-            buscarOptativas(termos_busca, apenasComOferta, email, curriculoCompleto),
+            medirTool("buscar_optativas", () => buscarOptativas(termos_busca, apenasComOferta, email, curriculoCompleto)),
     });
 
     return new Agent({

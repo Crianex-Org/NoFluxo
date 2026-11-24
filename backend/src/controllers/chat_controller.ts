@@ -29,7 +29,7 @@ import { Pair } from "../utils";
 import { Request, Response } from "express";
 import { run, RunContext } from "@openai/agents";
 import { createControllerLogger } from "../utils/controller_logger";
-import { executarComContextoIA, logAiUsage, usageDoAgente, type LlmUsage } from "../utils/ai_usage_logger";
+import { executarComContextoIA, logAiToolCalls, logAiUsage, usageDoAgente, type LlmUsage, type ToolCallLog } from "../utils/ai_usage_logger";
 import { exigirLoginIA, reservarPerguntaIA } from "../utils/ia_acesso";
 import { SupabaseWrapper } from "../supabase_wrapper";
 import { SupabaseSession } from "../services/chat/supabase_session";
@@ -84,6 +84,8 @@ export const ChatController: EndpointController = {
             const pergunta = await reservarPerguntaIA(res, usuario);
             if (!pergunta) return;
             const ctxIA = { userId: usuario.id, perguntaId: pergunta.perguntaId };
+            // Tools dos atuadores (medirTool): vão para ai_tool_calls, como no planejador.
+            const toolCalls: ToolCallLog[] = [];
             // RunContext criado aqui (e não pelo run) para o usage acumulado —
             // orquestrador + atuadores + sub-execuções com revisor — continuar
             // acessível se o run lançar no meio.
@@ -136,7 +138,7 @@ export const ChatController: EndpointController = {
                     typeof curriculoCompleto === "string" ? curriculoCompleto : undefined,
                     horarioLivreResolvido
                 );
-                const resultado = await executarComContextoIA(ctxIA, () =>
+                const resultado = await executarComContextoIA({ ...ctxIA, toolCalls }, () =>
                     run(orquestrador, message, { session, context: contextoRun })
                 );
 
@@ -176,6 +178,8 @@ export const ChatController: EndpointController = {
                 const msg = error instanceof Error ? error.message : String(error);
                 logger.error(`Erro no chat: ${msg}`);
                 return res.status(500).json({ error: `Erro interno no servidor: ${msg}` });
+            } finally {
+                logAiToolCalls(toolCalls, ctxIA.perguntaId);
             }
         }),
     },

@@ -15,6 +15,7 @@ import type { OutputGuardrail, RunContext } from "@openai/agents";
 import { runSubAgente } from "../sub_run";
 import { SupabaseWrapper } from "../../../supabase_wrapper";
 import { createMaritacaModel } from "../model_provider";
+import { medirTool } from "../../../utils/ai_usage_logger";
 
 async function resolveIdUserPorEmail(email: string): Promise<string | null> {
     const { data, error } = await SupabaseWrapper.get()
@@ -69,6 +70,19 @@ export async function consultarIntegralizacao(email: string): Promise<string> {
  * aparecer literalmente nos dados consultados; senão, é tratado como possível
  * alucinação e o guardrail dispara.
  */
+/**
+ * Números citados num texto, como inteiros. Junta o separador de milhar do
+ * português ("2.130" → 2130): sem isso "2.130 horas" virava 2 e 130, nenhum dos
+ * dois nos dados, e o revisor reprovava TODA resposta de integralização
+ * (reexecução cobrada e, na 2ª reprovação, a resposta de escalonamento no lugar
+ * dos números certos). Decimais ("68,57" ou "68.57") continuam virando 68 e 57,
+ * dos dois lados. Função pura.
+ */
+export function numerosDoTexto(texto: string): Set<number> {
+    const semMilhar = texto.replace(/\b\d{1,3}(?:\.\d{3})+(?!\d|[.,]\d)/g, (m) => m.replace(/\./g, ""));
+    return new Set((semMilhar.match(/\d+/g) ?? []).map(Number));
+}
+
 function criarRevisorNumerico(getUltimoResultadoTool: () => string | null): OutputGuardrail {
     return {
         name: "revisor_numerico_integralizacao",
@@ -79,8 +93,8 @@ function criarRevisorNumerico(getUltimoResultadoTool: () => string | null): Outp
             }
 
             const texto = typeof agentOutput === "string" ? agentOutput : JSON.stringify(agentOutput);
-            const numerosNaResposta = new Set((texto.match(/\d+/g) ?? []).map(Number));
-            const numerosNosDados = new Set((ultimoResultadoTool.match(/\d+/g) ?? []).map(Number));
+            const numerosNaResposta = numerosDoTexto(texto);
+            const numerosNosDados = numerosDoTexto(ultimoResultadoTool);
 
             const numeroInventado = [...numerosNaResposta].find((n) => n > 1 && !numerosNosDados.has(n));
             if (numeroInventado !== undefined) {
@@ -105,7 +119,7 @@ export function createIntegralizacaoAgent(email: string): Agent {
             "Consulta o progresso de integralização REAL do aluno autenticado: percentual concluído, carga horária integralizada e obrigatórias pendentes.",
         parameters: z.object({}),
         execute: async () => {
-            const resultado = await consultarIntegralizacao(email);
+            const resultado = await medirTool("consultar_integralizacao", () => consultarIntegralizacao(email));
             ultimoResultadoTool = resultado;
             return resultado;
         },
@@ -115,7 +129,7 @@ export function createIntegralizacaoAgent(email: string): Agent {
         name: "AtuadorIntegralizacao",
         instructions:
             "Você responde SOMENTE perguntas sobre integralização, créditos, carga horária ou progresso do aluno. " +
-            "Sempre use a tool consultar_integralizacao antes de responder — nunca invente números. " +
+            "Chame a tool consultar_integralizacao UMA vez antes de responder — nunca invente números. " +
             "Responda em português brasileiro, direto e conciso.",
         model: createMaritacaModel(),
         tools: [consultarIntegralizacaoTool],

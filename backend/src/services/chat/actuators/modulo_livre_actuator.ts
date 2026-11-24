@@ -22,6 +22,7 @@ import { Agent, tool } from "@openai/agents";
 import { SupabaseWrapper } from "../../../supabase_wrapper";
 import { SabiaService } from "../../sabia.service";
 import { createMaritacaModel } from "../model_provider";
+import { medirTool } from "../../../utils/ai_usage_logger";
 import { parseFluxograma } from "../../plano_formatura.service";
 import {
     parseExpressaoLogicaFromDb,
@@ -358,7 +359,7 @@ export function createModuloLivreAgent(
                 .describe("1 a 4 termos sobre a área de interesse (termo principal + sinônimos)."),
         }),
         execute: async ({ termos_busca }) =>
-            buscarModuloLivre(termos_busca, apenasComOferta, email, curriculoCompleto),
+            medirTool("buscar_modulo_livre", () => buscarModuloLivre(termos_busca, apenasComOferta, email, curriculoCompleto)),
     });
 
     return new Agent({
