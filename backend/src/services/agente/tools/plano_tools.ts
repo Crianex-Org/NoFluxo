@@ -134,6 +134,31 @@ function moverMateria(args: Record<string, unknown>, ctx: AgenteContexto): ToolR
         };
     }
 
+    // ctx.materias é a matriz INTEIRA, não só o que falta: sem esta checagem a tool
+    // "adiava" matéria já concluída ou em curso e o modelo confirmava ao aluno
+    // ("CIC0004 foi adiada") sem nada mudar no plano. remover_restricao continua
+    // valendo para limpar uma restrição antiga.
+    if (acao !== "remover_restricao") {
+        const { completed, currentSemester } = parseFluxograma(ctx.fluxogramaAtual);
+        const verbo = acao === "adiar" ? "adiar" : "priorizar";
+        if (completed.has(codigo)) {
+            return {
+                resultado: JSON.stringify({
+                    situacao: "ja_concluida",
+                    mensagem: `${codigo} já foi concluída pelo aluno: não há o que ${verbo}. O plano não mudou.`,
+                }),
+            };
+        }
+        if (currentSemester.some((m) => norm(m.codigo) === codigo)) {
+            return {
+                resultado: JSON.stringify({
+                    situacao: "em_curso",
+                    mensagem: `${codigo} está em curso neste semestre: não entra no plano futuro, então não há o que ${verbo}. O plano não mudou.`,
+                }),
+            };
+        }
+    }
+
     // Listas mutuamente exclusivas: entrar numa remove da outra.
     ctx.restricoes.adiar = ctx.restricoes.adiar.filter((c) => c !== codigo);
     ctx.restricoes.priorizar = ctx.restricoes.priorizar.filter((c) => c !== codigo);

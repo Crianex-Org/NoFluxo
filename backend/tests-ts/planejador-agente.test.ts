@@ -186,6 +186,34 @@ describe("planejador_agente — Executores de Tools", () => {
         expect(ctx.restricoes.priorizar).not.toContain("AAA0001");
     });
 
+    test("mover_materia não adia nem prioriza matéria concluída ou em curso", async () => {
+        const ctx = ctxBase();
+        ctx.fluxogramaAtual = JSON.stringify({
+            dados_fluxograma: [[
+                { codigo: "AAA0001", status: "APR" },
+                { codigo: "BBB0002", status: "MATR" },
+            ]],
+        });
+
+        const concluida = await executarTool("mover_materia", { codigo: "AAA0001", acao: "adiar" }, ctx);
+        expect(JSON.parse(concluida.resultado).situacao).toBe("ja_concluida");
+        expect(concluida.planoAtualizado).toBeUndefined();
+
+        const emCurso = await executarTool("mover_materia", { codigo: "BBB0002", acao: "priorizar" }, ctx);
+        expect(JSON.parse(emCurso.resultado).situacao).toBe("em_curso");
+
+        expect(ctx.restricoes.adiar).toEqual([]);
+        expect(ctx.restricoes.priorizar).toEqual([]);
+    });
+
+    test("mover_materia remover_restricao vale mesmo para matéria já concluída", async () => {
+        const ctx = ctxBase();
+        ctx.restricoes.adiar = ["AAA0001"];
+        ctx.fluxogramaAtual = JSON.stringify({ dados_fluxograma: [[{ codigo: "AAA0001", status: "APR" }]] });
+        await executarTool("mover_materia", { codigo: "AAA0001", acao: "remover_restricao" }, ctx);
+        expect(ctx.restricoes.adiar).not.toContain("AAA0001");
+    });
+
     test("mover_materia com código inexistente retorna erro", async () => {
         const ctx = ctxBase();
         const r = await executarTool(
