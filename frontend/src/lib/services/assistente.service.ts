@@ -30,6 +30,8 @@ export interface AssistentePlanoInput {
 
 export interface AssistenteChatResponse {
 	reply: string;
+	/** Consultas do turno: guardar na mensagem do assistente e reenviar (ver FatoConsultado). */
+	fatos?: import('$lib/types/plano-formatura').FatoConsultado[];
 	plano?: unknown;
 	restricoes?: unknown;
 	/** Cota diária do aluno já contando esta pergunta (rodinha do chat). */

@@ -313,7 +313,11 @@ function createPlanoFormaturaStore() {
 				);
 
 				// Atualiza chat com resposta do agente
-				chatMessages = [...chatMessages, { role: 'assistant', content: resposta.reply }];
+				// fatos: o que as tools consultaram; volta no histórico do próximo turno.
+				chatMessages = [
+					...chatMessages,
+					{ role: 'assistant', content: resposta.reply, ...(resposta.fatos?.length ? { fatos: resposta.fatos } : {}) }
+				];
 				darcyCotaStore.atualizar(resposta.cota);
 
 				// Se o agente retornar um plano atualizado, usa-o

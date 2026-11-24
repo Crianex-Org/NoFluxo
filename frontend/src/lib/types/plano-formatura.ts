@@ -22,13 +22,28 @@ export interface RestricoesPlano {
 
 export type PlannerChatRole = 'user' | 'assistant';
 
+/**
+ * O que as tools do Darcy consultaram para produzir uma resposta. O backend
+ * devolve junto do `reply`; guardamos na mensagem do assistente e reenviamos no
+ * histórico, para o modelo não achar que inventou a resposta anterior.
+ * Conteúdo opaco para o frontend: só é guardado e reenviado.
+ */
+export interface FatoConsultado {
+	tool: string;
+	args?: string;
+	resumo: string;
+}
+
 export interface PlannerChatMessage {
 	role: PlannerChatRole;
 	content: string;
+	/** Só em mensagens do assistente (ver FatoConsultado). */
+	fatos?: FatoConsultado[];
 }
 
 export interface PlannerChatResponse {
 	reply: string;
+	fatos?: FatoConsultado[];
 	plano?: PlanoFormaturav2;
 	restricoes: RestricoesPlano;
 	/** Cota diária do Darcy já contando esta pergunta (rodinha do chat). */

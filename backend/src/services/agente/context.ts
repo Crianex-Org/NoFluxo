@@ -8,6 +8,7 @@
  * Design: docs/chat-agente-planejador-spec.md
  */
 
+import type { FatoConsultado } from "./fatos";
 import { gerarPlanoCompletov2 } from "../plano_formatura.service";
 import type {
     MateriaInput,
@@ -24,6 +25,11 @@ import type { LlmUsage } from "../../utils/ai_usage_logger";
 export interface MensagemChat {
     role: "user" | "assistant";
     content: string;
+    /**
+     * Só em mensagem do assistente: o que as tools devolveram naquele turno
+     * (ver agente/fatos.ts). Vem do cliente, já validado pelo controller.
+     */
+    fatos?: FatoConsultado[];
 }
 
 export interface RestricoesPlanoInternas {
@@ -69,6 +75,8 @@ export interface AgenteContexto {
 
 export interface AgenteResultado {
     reply: string;
+    /** Resumo do que as tools devolveram neste turno; o cliente reenvia no histórico. */
+    fatos?: FatoConsultado[];
     plano?: PlanoFormaturav2;
     restricoes: RestricoesPlanoInternas;
     /** Uso de tokens por chamada ao LLM (tracking de custo no dashboard admin). */

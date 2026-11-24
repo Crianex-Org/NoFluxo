@@ -111,6 +111,7 @@ function createAssistenteChatStore() {
 
 			try {
 				let reply: string;
+				let fatos: PlannerChatMessage['fatos'];
 				if (opts?.contexto === 'montador') {
 					// Montador de Grade já migrou pro pipeline novo (orquestrador + atuadores).
 					const resposta = await chatService.enviarMensagem(mensagem, {
@@ -126,9 +127,10 @@ function createAssistenteChatStore() {
 					const planoInput = await buildPlanoInput();
 					const resposta = await service.chatAgente(chatMessages, planoInput, undefined, opts?.contexto);
 					reply = resposta.reply;
+					fatos = resposta.fatos;
 					darcyCotaStore.atualizar(resposta.cota);
 				}
-				chatMessages = [...chatMessages, { role: 'assistant', content: reply }];
+				chatMessages = [...chatMessages, { role: 'assistant', content: reply, ...(fatos?.length ? { fatos } : {}) }];
 			} catch (err) {
 				// Login (401), cota (429) e teto global (503) viram modal/card, não
 				// bolha de erro — a pergunta volta pro aluno reenviar depois.
