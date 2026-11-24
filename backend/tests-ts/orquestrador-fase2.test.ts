@@ -372,6 +372,32 @@ describe("Fase 2 (extensão) — Orquestrador delega módulo livre pro AtuadorMo
     });
 });
 
+describe("Orquestrador consulta turmas por código (bateria manual de 24/11/2026)", () => {
+    it("a tool existe dentro e fora do Montador e consulta vários códigos numa chamada", async () => {
+        db.materias.push(
+            { id_materia: 1, codigo_materia: "CIC0004", nome_materia: "APC" },
+            { id_materia: 2, codigo_materia: "MAT0026", nome_materia: "Cálculo 2" }
+        );
+        db.turmas.push(
+            { id_materia: 1, turma: "01", docente: "Prof A", horario: "235M12", local: "PJC", vagas_ofertadas: 48, vagas_ocupadas: 41, ano_periodo: "2026.2" },
+            { id_materia: 2, turma: "03", docente: "Prof B", horario: "246T23", local: "ICC", vagas_ofertadas: 65, vagas_ocupadas: 47, ano_periodo: "2026.2" }
+        );
+        const foraDoMontador = createOrquestradorAgent("aluno@unb.br", false);
+        expect(((foraDoMontador as any).tools as any[]).map((t) => t.name)).toContain("consultar_turmas_materia");
+
+        const montador = createOrquestradorAgent("aluno@unb.br", true, "8117/-2 - 2018.2", {
+            freeMaskStr: ((1n << 96n) - 1n).toString(),
+            periodoAtivo: "2026.2",
+        });
+        const turmas = ((montador as any).tools as any[]).find((t) => t.name === "consultar_turmas_materia");
+        const umCodigo = JSON.parse(await turmas.invoke(new RunContext({}), JSON.stringify({ codigos: ["cic0004"] })));
+        expect(umCodigo.turmas_recentes).toEqual(["[TURMA|01|Prof A|235M12|PJC|41/48|2026.2]"]);
+
+        const lote = JSON.parse(await turmas.invoke(new RunContext({}), JSON.stringify({ codigos: ["CIC0004", "MAT0026", "ZZZ9999"] })));
+        expect(lote.resultados.map((r: any) => r.codigo ?? r.situacao)).toEqual(["CIC0004", "MAT0026", "materia_inexistente"]);
+    });
+});
+
 describe("Guardrail de escopo do orquestrador (issue #154)", () => {
     it("restringe o domínio a planejamento acadêmico no system prompt", () => {
         const orquestrador = createOrquestradorAgent("aluno@unb.br", false);

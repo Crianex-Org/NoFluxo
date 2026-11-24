@@ -16,7 +16,7 @@ import { createOptativasAgent } from "./actuators/optativas_actuator";
 import { createGradeAgent, runGradeComRevisao } from "./actuators/grade_actuator";
 import { createModuloLivreAgent } from "./actuators/modulo_livre_actuator";
 import { RESPOSTA_FORA_DE_ESCOPO } from "./escopo_gate";
-import { consultarOpinioesDisciplina } from "../agente/tools/materia_tools";
+import { consultarOpinioesDisciplina, consultarTurmasMateria } from "../agente/tools/materia_tools";
 import { medirTool } from "../../utils/ai_usage_logger";
 
 const INSTRUCOES = `Você é o Darcy, orquestrador de planejamento acadêmico do No Fluxo (UnB).
@@ -31,6 +31,10 @@ disciplinas — você DELEGA para o atuador certo:
   "qual delas é a mais fácil?"): use "consultar_opinioes_disciplina" com o código de
   cada matéria citada na conversa. São agregados de avaliações reais; diga quantas
   avaliações há e nunca fale de professor.
+- Perguntas sobre turmas, horários, professores ou vagas de matérias específicas (ex:
+  "tem turma de CIC0004?"): use "consultar_turmas_materia" com os códigos, todos numa
+  chamada só. Copie os blocos [TURMA|...] exatamente como vieram; a tela desenha cada
+  um como cartão. Não use buscar_optativas para isso: ela só busca por tema.
 
 Para outras perguntas DENTRO do escopo acadêmico (saudações, dúvidas gerais sobre o
 curso, funcionamento do app, navegação), responda diretamente, em português brasileiro.
@@ -117,9 +121,30 @@ export function createOrquestradorAgent(
             medirTool("consultar_opinioes_disciplina", () => consultarOpinioesDisciplina({ codigo })),
     });
 
+    // Turmas por código (o mesmo executor do planejador e do `/turmas`). Sem ela o
+    // Montador tentava buscar_optativas, que só busca por tema: 3-4 chamadas e
+    // "a busca só funciona por tema" (bateria manual de 24/11/2026).
+    const turmasTool = tool({
+        name: "consultar_turmas_materia",
+        description:
+            "Turmas ofertadas de matérias específicas: professores, horários, locais e vagas (ocupadas/ofertadas). Recebe os CÓDIGOS (até 8 numa chamada só).",
+        parameters: z.object({
+            codigos: z.array(z.string()).min(1).max(8).describe("Códigos das matérias (ex: [\"CIC0004\"])."),
+        }),
+        execute: async ({ codigos }) =>
+            medirTool("consultar_turmas_materia", async () => {
+                const unicos = [...new Set(codigos.map((c) => c.trim().toUpperCase()).filter(Boolean))].slice(0, 8);
+                const resultados = await Promise.all(unicos.map((codigo) => consultarTurmasMateria({ codigo })));
+                return resultados.length === 1
+                    ? resultados[0]
+                    : JSON.stringify({ resultados: resultados.map((r) => JSON.parse(r)) });
+            }),
+    });
+
     const tools = [
         consultarIntegralizacaoTool,
         opinioesTool,
+        turmasTool,
         optativas.asTool({
             toolName: "buscar_optativas",
             toolDescription: "Delega para o atuador de busca de disciplinas optativas por tema.",
