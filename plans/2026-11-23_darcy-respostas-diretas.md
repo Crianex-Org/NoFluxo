@@ -571,6 +571,13 @@ Branch `correcao_darcyAI`. Um commit por fase ou correção, sem push.
 
 Na repetição, as 12 mensagens do Montador responderam. O `ia:conversas` deu 22 de 23. A falha era do script, que acusava "vazia" a resposta só com cartões de turma; corrigido em `97d926d7`.
 
+**Busca de optativas do Montador alinhada à do planejador (24/11).** O Montador (`buscar_optativas`) e o planejador (`buscar_materias_unb`) eram duas implementações. Três diferenças davam resposta errada no Montador:
+- recomendava optativa com pré-requisito pendente (CIC0287 sem a CIC0286);
+- descartava a optativa substituta (código novo que vale pela da matriz);
+- não tinha lista sem tema ("quais optativas eu posso fazer?" respondia que as encontradas eram de outros cursos).
+
+Antes disso, "optativas de cálculo" não achava a MAT0027 (`1cb22f9c`). As duas buscas continuam separadas, porque o formato da resposta e o filtro de oferta do Montador diferem. As regras passaram a vir dos mesmos helpers: `preRequisitosPendentes`, `substitutosDasOptativas` e `listarOptativasDoCurso`. Com os dados reais, as três respostas ficaram certas. O `ia:conversas` deu 23 de 23.
+
 **Pendências:**
 - **Snapshot da KB.** `npm run kb:snapshot` não foi rodado. Este checkout está com CRLF no disco (o repositório guarda LF), e o snapshot hasheia os bytes crus, então gravaria hashes errados. Rodar num checkout LF depois do merge. O `kb:check` também tem erros anteriores: links de `nofluxo-dos-estudos`, tamanhos divergentes por CRLF e os planos de 19/10 em diante (este incluído) fora de `document-inventory.csv`/`plan-disposition.csv`.
 - **Telemetria pós-deploy** (seção 4.3), a cargo do mantenedor.

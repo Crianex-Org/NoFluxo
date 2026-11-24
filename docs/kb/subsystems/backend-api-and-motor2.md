@@ -166,7 +166,9 @@ Mudanças locais do plano [`2026-11-23_darcy-respostas-diretas.md`](../../../pla
   - as tools de informação, turmas, status e opiniões aceitam `nome`, resolvido por nome exato em [resolver_materia.ts](../../../backend/src/services/agente/resolver_materia.ts) (sem acento/caixa, romano = arábico, ILIKE de palavra inteira, homônimo resolvido pela matriz ou devolvido como `ambiguo`);
   - `consultar_turmas_materia` aceita `codigos` (até 8);
   - `adicionar_optativa` sem encaixe diz qual pré-requisito não foi cursado nem está no plano (`prerequisitos_fora_do_plano`);
-  - `buscar_materias_unb` e `listar_optativas_do_curso` marcam `pre_requisito_pendente` na optativa que o aluno ainda não pode cursar (`preRequisitosPendentes`; em curso conta como cumprida). A regra 9 do prompt proíbe indicá-la como a melhor opção ou oferecer botão para ela.
+  - `buscar_materias_unb` e `listar_optativas_do_curso` marcam `pre_requisito_pendente` na optativa que o aluno ainda não pode cursar (`preRequisitosPendentes`; em curso conta como cumprida). A regra 9 do prompt proíbe indicá-la como a melhor opção ou oferecer botão para ela;
+  - sem plano, a matriz montada no servidor (`matrizDoAlunoNoServidor`) carrega `equivaleA` por `substitutosDasOptativas`, com o mesmo escopo de curso do plano. Antes vinha vazio, e a optativa substituta era tratada como de outro curso;
+  - com `apenasComOferta`, as optativas achadas pelo nome em `buscar_materias_unb` também passam pelo filtro de oferta.
 - **Prompt** ([system_prompt.ts](../../../backend/src/services/agente/system_prompt.ts)): seção "Formato da resposta" (1 a 3 frases, só o perguntado, sem extras, no máximo uma pergunta ou 2 botões, cita o código da matéria uma vez); regras renumeradas (1-23); explicações de percentual, horas reservadas e amostra só quando o assunto aparece; contexto do aluno no fim.
 - **Medição:**
   - `npm run ia:conversas` ([darcy_conversas.ts](../../../backend/scripts/darcy_conversas.ts); `--http` passa pelo backend local e gasta cota) foi de 13 para 23 de 23 turnos OK, de 8.322 para 4.271 caracteres e de 13.191 para 6.885 tokens de saída;
