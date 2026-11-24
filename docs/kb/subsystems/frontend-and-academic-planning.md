@@ -153,12 +153,23 @@ cumprida; abaixo dela limita a 99. O serviço
 `mudanca-curso-requisitos.service.ts` suporta comparação/simulação de outro curso.
 `dupla-diplomacao-requisitos.service.ts` calcula o indicativo de dupla diplomação;
 os banners usam `RequisitosBanner.svelte` para apresentar os requisitos.
+A análise de dupla diplomação distingue o curso atual do segundo curso e explica
+os requisitos de provável formando, IRA e a exceção de verão a conferir no edital.
+`dupla-diplomacao-planejamento.ts::planejarDisciplinasPara70` informa as horas
+faltantes para os 70% e o menor número de disciplinas entre as pendentes conhecidas,
+com uma combinação expansível. Usa as cargas reais, deduplica códigos, exclui as
+concluídas/equivalentes, os estágios e as atividades complementares obrigatórias
+identificadas por nome, e respeita os saldos de obrigatórias e optativas. Não avalia
+oferta nem pré-requisitos. Sem carga suficiente na grade, mantém a quantidade
+indeterminada; não estima por carga média. A identificação de estágio/complementar
+por nome continua dependente da qualidade dos dados da matriz.
 `ProgressToolsSection.svelte` mantém acesso às duas simulações. Na branch
 `feat/requisitos-mobile`, essas ações ficam no cabeçalho por `simulationActions`;
 a análise de requisitos também é apresentada ali, sem repetir os banners no rodapé. A página
 `meu-fluxograma/[courseName]/+page.svelte` usa `escolherCargaFluxograma` no
 carregamento inicial e na tentativa após erro, preservando a escolha da matriz
-e o modo de conexões adaptado ao dispositivo.
+e iniciando as conexões no modo `direct` em qualquer dispositivo. A seleção de
+`chain`, `all` ou `off` continua disponível nos controles do fluxograma.
 
 Alterações de optativas e disciplinas manuais podem ficar locais no app:
 `historicoManualPendenteSalvar` sinaliza a necessidade de “Salvar no perfil”.

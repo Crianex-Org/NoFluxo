@@ -3,9 +3,19 @@ import type { IntegralizacaoResult } from '$lib/types/matriz';
 import type { DadosFluxogramaUser, DadosMateria } from '$lib/types/user';
 import type { MateriaModel } from '$lib/types/materia';
 
-let matrizOrigemMock: { idMatriz: number; chTotalExigida: number } | null = { idMatriz: 1, chTotalExigida: 1000 };
-let gradeOrigemMock: Array<{ codigoMateria: string; cargaHoraria: number; categoria: 'obrigatoria' | 'optativa' | 'complementar' }> = [];
-let cursoOrigemMock: { materias: MateriaModel[]; equivalencias: unknown[] } = { materias: [], equivalencias: [] };
+let matrizOrigemMock: { idMatriz: number; chTotalExigida: number } | null = {
+	idMatriz: 1,
+	chTotalExigida: 1000
+};
+let gradeOrigemMock: Array<{
+	codigoMateria: string;
+	cargaHoraria: number;
+	categoria: 'obrigatoria' | 'optativa' | 'complementar';
+}> = [];
+let cursoOrigemMock: { materias: MateriaModel[]; equivalencias: unknown[] } = {
+	materias: [],
+	equivalencias: []
+};
 
 vi.mock('$lib/services/supabase-data.service', () => ({
 	supabaseDataService: {
@@ -116,11 +126,17 @@ describe('calcularIntegralizacaoDupla', () => {
 			codigosConcluidos: []
 		};
 		const comExcedente = calcularIntegralizacaoDupla(
-			integralizacao({ ...base, realizado: { chObrigatoria: 700, chOptativa: 300, chComplementar: 0, chTotal: 1000 } }),
+			integralizacao({
+				...base,
+				realizado: { chObrigatoria: 700, chOptativa: 300, chComplementar: 0, chTotal: 1000 }
+			}),
 			[]
 		);
 		const semExcedente = calcularIntegralizacaoDupla(
-			integralizacao({ ...base, realizado: { chObrigatoria: 700, chOptativa: 100, chComplementar: 0, chTotal: 800 } }),
+			integralizacao({
+				...base,
+				realizado: { chObrigatoria: 700, chOptativa: 100, chComplementar: 0, chTotal: 800 }
+			}),
 			[]
 		);
 		expect(comExcedente.pctIntegralizacaoDupla).toBeCloseTo(semExcedente.pctIntegralizacaoDupla, 6);
@@ -233,6 +249,37 @@ describe('avaliarRequisitosDuplaDiplomacao', () => {
 		expect(resultado?.formando.atendeProvavelFormando).toBeNull();
 		expect(resultado?.elegivel).toBe(false);
 		matrizOrigemMock = { idMatriz: 1, chTotalExigida: 1000 };
+	});
+});
+
+describe('planejamento integrado ao requisito dos 70%', () => {
+	it('usa a mesma base sem estágio e complementares para a meta e a sugestão', () => {
+		const resultado = calcularIntegralizacaoDupla(
+			integralizacao({
+				exigido: { chObrigatoria: 900, chOptativa: 100, chComplementar: 100, chTotal: 1100 },
+				realizado: { chObrigatoria: 500, chOptativa: 0, chComplementar: 100, chTotal: 600 },
+				codigosConcluidos: ['EST']
+			}),
+			[
+				materia({ codigoMateria: 'EST', nomeMateria: 'ESTÁGIO SUPERVISIONADO', creditos: 10 }),
+				materia({ codigoMateria: 'A', nomeMateria: 'Disciplina A', creditos: 12 }),
+				materia({ codigoMateria: 'B', nomeMateria: 'Disciplina B', creditos: 6 })
+			]
+		);
+		// Base: 1100 - 100 - 150 = 850 h. Realizadas: 500 - 150 = 350 h.
+		expect(resultado.podeAvaliar).toBe(true);
+		expect(resultado.planoPara70).toMatchObject({
+			horasMeta: 595,
+			horasFaltantes: 245,
+			quantidadeMinima: 2
+		});
+		expect(resultado.planoPara70.disciplinas.map((m) => m.codigo)).toEqual(['A', 'B']);
+	});
+
+	it('não interpreta uma base de carga horária vazia como requisito atendido', () => {
+		const resultado = calcularIntegralizacaoDupla(integralizacao({}), []);
+		expect(resultado.podeAvaliar).toBe(false);
+		expect(resultado.planoPara70.quantidadeMinima).toBeNull();
 	});
 });
 

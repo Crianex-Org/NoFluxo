@@ -1,10 +1,20 @@
 <script lang="ts">
-	import { LoaderCircle, GraduationCap, Scale, Check, X, Minus, ChevronDown } from 'lucide-svelte';
+	import {
+		LoaderCircle,
+		GraduationCap,
+		Scale,
+		Check,
+		X,
+		CircleX,
+		Minus,
+		ChevronDown
+	} from 'lucide-svelte';
 	import * as Dialog from '$lib/components/ui/dialog';
 	import { untrack, onDestroy, onMount, tick } from 'svelte';
 	import { toast } from 'svelte-sonner';
 	import AnaliseRequisitosDica from './AnaliseRequisitosDica.svelte';
 	import type { Requisito, StatusRequisito } from './requisitos-banner';
+	import type { Snippet } from 'svelte';
 
 	type Tom = 'roxo' | 'verde' | 'laranja' | 'azul' | 'vermelho';
 	type Props = {
@@ -14,6 +24,7 @@
 		carregando: boolean;
 		temIntegralizacao: boolean;
 		erro?: string | null;
+		complemento?: Snippet;
 	};
 	let {
 		tipo,
@@ -21,7 +32,8 @@
 		avaliacaoPronta,
 		carregando,
 		temIntegralizacao,
-		erro = null
+		erro = null,
+		complemento
 	}: Props = $props();
 	let aberto = $state(false);
 	let botaoAnalise = $state<HTMLButtonElement | null>(null);
@@ -154,6 +166,15 @@
 		naoCumpridos.length > 0 ? 'nao-apto' : aConferir.length > 0 ? 'incompleto' : 'apto'
 	);
 	let veredito = $derived(vereditos[status]);
+	let tituloResultado = $derived(
+		tipo === 'dupla'
+			? {
+					apto: 'Requisitos verificados atendidos',
+					'nao-apto': 'Ainda faltam requisitos',
+					incompleto: 'Precisamos de mais dados'
+				}[status]
+			: veredito.texto
+	);
 	const tons: Record<Tom, { card: string; texto: string }> = {
 		roxo: {
 			card: 'border-[#2a2142] bg-[#1d1630]',
@@ -176,6 +197,16 @@
 			texto: 'text-[#ff6b7a]'
 		}
 	};
+	const destaqueResultado = {
+		apto: 'border-emerald-400/70 bg-[#12382e]',
+		'nao-apto': 'border-rose-400/80 bg-[#4a1928]',
+		incompleto: 'border-sky-400/70 bg-[#12344a]'
+	};
+	let resultadoClasses = $derived(
+		tipo === 'dupla'
+			? `border-l-4 shadow-lg shadow-black/30 ${destaqueResultado[status]}`
+			: tons[veredito.tom].card
+	);
 </script>
 
 {#snippet lista(itens: Requisito[])}
@@ -194,6 +225,46 @@
 			</li>
 		{/each}
 	</ul>
+{/snippet}
+
+{#snippet checklistDupla()}
+	<section
+		aria-label="Requisitos de dupla diplomação"
+		class="rounded-xl border border-white/10 px-4"
+	>
+		<ul class="divide-y divide-white/10">
+			{#each requisitos.filter((requisito) => requisito.status !== 'manual') as requisito (requisito.id)}
+				<li class="flex gap-3 py-3">
+					<span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center">
+						{#if requisito.status === 'ok'}
+							<Check class="h-4 w-4 text-emerald-400" aria-hidden="true" /><span class="sr-only"
+								>Atendido</span
+							>
+						{:else if requisito.status === 'fail'}
+							<CircleX class="h-5 w-5 text-red-400" strokeWidth={2.5} aria-hidden="true" /><span
+								class="sr-only">Não atendido</span
+							>
+						{:else}
+							<Minus class="h-4 w-4 text-blue-400" aria-hidden="true" /><span class="sr-only"
+								>Dados a conferir</span
+							>
+						{/if}
+					</span>
+					<div class="min-w-0 flex-1">
+						<div class="flex items-start justify-between gap-3 text-sm">
+							<p class="font-medium text-white/90">{requisito.titulo}</p>
+							{#if requisito.valor}<span class="shrink-0 text-white/70 tabular-nums"
+									>{requisito.valor}</span
+								>{/if}
+						</div>
+						{#if requisito.status !== 'ok' && (requisito.id !== 'integ70' || requisito.status === 'unknown')}
+							<p class="mt-1 text-xs leading-relaxed text-white/60">{requisito.detalhe}</p>
+						{/if}
+					</div>
+				</li>
+			{/each}
+		</ul>
+	</section>
 {/snippet}
 
 {#snippet grupo(titulo: string, itens: Requisito[], tom: Tom)}
@@ -251,7 +322,11 @@
 					Análise de {config.titulo.toLowerCase()}
 				</Dialog.Title>
 				<Dialog.Description class="mt-1 text-sm text-white/60">
-					Simulação com base no seu histórico acadêmico.
+					{#if tipo === 'dupla'}
+						Confira os 3 requisitos para solicitar o segundo curso.
+					{:else}
+						Simulação com base no seu histórico acadêmico.
+					{/if}
 				</Dialog.Description>
 			</div>
 			<Dialog.Close
@@ -281,43 +356,73 @@
 					Carregue a integralização para ver o indicativo de elegibilidade.
 				</p>
 			{:else if avaliacaoPronta}
-				<div class="rounded-xl border p-4 {tons[veredito.tom].card}">
-					<p class="flex items-center gap-2 text-sm font-semibold {tons[veredito.tom].texto}">
-						<veredito.Icone class="h-4 w-4 shrink-0" />
-						{veredito.texto}
-					</p>
-					<p class="mt-2 text-sm font-medium text-white/90">
-						{#if status === 'nao-apto'}
-							Você ainda não atende a todos os requisitos verificados.
-						{:else if status === 'incompleto'}
-							Faltam dados para concluir a análise.
+				<div class="rounded-xl border p-4 {resultadoClasses}">
+					<p
+						class="flex items-center gap-2 {tipo === 'dupla'
+							? 'text-base font-bold text-white'
+							: `text-sm font-semibold ${tons[veredito.tom].texto}`}"
+					>
+						{#if tipo === 'dupla' && status === 'nao-apto'}
+							<CircleX class="h-5 w-5 shrink-0 text-rose-200" strokeWidth={2.5} />
 						{:else}
-							Você atende a todos os requisitos verificados.
+							<veredito.Icone class="h-4 w-4 shrink-0" />
 						{/if}
+						{tituloResultado}
 					</p>
-					<p class="mt-1 text-xs text-white/60">
+					{#if tipo !== 'dupla'}
+						<p class="mt-2 text-sm font-medium text-white/90">
+							{#if status === 'nao-apto'}
+								Você ainda não atende a todos os requisitos verificados.
+							{:else if status === 'incompleto'}
+								Faltam dados para concluir a análise.
+							{:else}
+								Você atende a todos os requisitos verificados.
+							{/if}
+						</p>
+					{/if}
+					<p
+						class="mt-1 {tipo === 'dupla'
+							? 'text-sm font-medium text-white/90'
+							: 'text-xs text-white/60'}"
+					>
 						{cumpridos.length} de {totalVerificaveis} requisitos verificados atendidos.
 					</p>
 				</div>
 
-				{@render grupo('O que falta', naoCumpridos, 'laranja')}
-				{@render grupo('Dados a conferir', aConferir, 'azul')}
-				{@render grupo('Condições a conferir no edital', doEdital, 'roxo')}
-				{#if cumpridos.length}
-					<details class="group rounded-xl border {tons.verde.card}">
+				{@render complemento?.()}
+
+				{#if tipo === 'dupla'}
+					{@render checklistDupla()}
+					<details class="group rounded-xl border border-white/10">
 						<summary
-							class="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 p-4 text-sm font-semibold text-emerald-400 [&::-webkit-details-marker]:hidden"
+							class="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-sm text-white/70 [&::-webkit-details-marker]:hidden"
 						>
-							Requisitos atendidos ({cumpridos.length})
-							<ChevronDown class="h-4 w-4 shrink-0 transition-transform group-open:rotate-180" />
+							Requisitos a conferir no edital
+							<ChevronDown class="h-4 w-4 transition-transform group-open:rotate-180" />
 						</summary>
-						<div class="border-t border-white/10 p-4">{@render lista(cumpridos)}</div>
+						<div class="border-t border-white/10 p-4">{@render lista(doEdital)}</div>
 					</details>
+					<p class="text-xs text-white/50">Simulação indicativa. Confirme as regras no edital.</p>
+				{:else}
+					{@render grupo('O que falta', naoCumpridos, 'laranja')}
+					{@render grupo('Dados a conferir', aConferir, 'azul')}
+					{@render grupo('Condições a conferir no edital', doEdital, 'roxo')}
+					{#if cumpridos.length}
+						<details class="group rounded-xl border {tons.verde.card}">
+							<summary
+								class="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 p-4 text-sm font-semibold text-emerald-400 [&::-webkit-details-marker]:hidden"
+							>
+								Requisitos atendidos ({cumpridos.length})
+								<ChevronDown class="h-4 w-4 shrink-0 transition-transform group-open:rotate-180" />
+							</summary>
+							<div class="border-t border-white/10 p-4">{@render lista(cumpridos)}</div>
+						</details>
+					{/if}
+					<p class="text-xs leading-relaxed text-white/50">
+						Este resultado é indicativo. A decisão oficial depende das regras institucionais, do
+						histórico no SIGAA e do edital vigente.
+					</p>
 				{/if}
-				<p class="text-xs leading-relaxed text-white/50">
-					Este resultado é indicativo. A decisão oficial depende das regras institucionais, do
-					histórico no SIGAA e do edital vigente.
-				</p>
 			{:else}
 				<p class="py-4 text-sm text-white/70" role="status">Preparando a análise…</p>
 			{/if}

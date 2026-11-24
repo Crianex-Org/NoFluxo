@@ -1,11 +1,11 @@
 {
   "version": 1,
-  "head": "2e98148696f7bc805c5ab9624b5516e7b5be665e",
+  "head": "f624847ac3ae4e37efa46d8a015d4d467ca7f0af",
   "dossiers": [
     {
       "id": "SUB-ai",
       "sourceFile": "docs/kb/subsystems/darcy-ai-orchestration.md",
-      "dossier_sha256": "1db1dcbc4577fb7fadfefed30e4075174b4ec592083ddda2ba5813241434872b",
+      "dossier_sha256": "9568ec88e728fb2cc12f4e8df9864f19452b2859b694fba53b5f599496af8f59",
       "files": [
         {
           "path": "backend/src/services/chat/actuators/grade_actuator.ts",
@@ -61,11 +61,11 @@
         },
         {
           "path": "mcp_agent/jobs/databaseScript.py",
-          "content_sha256": "373c2da0d836c15aa7579a2808de1d69efdcb165e114f9a4dd210e3e3340666c"
+          "content_sha256": "0343990ae1d30e3620b9712d06149ffd51c1152d2b4e403bc54e31b1209812d3"
         },
         {
           "path": "mcp_agent/jobs/databaseScript_gemini.py",
-          "content_sha256": "4f971f0454a88f65a6a11aa74f081d4580b77e7250e9ebfc6d030370697b27a6"
+          "content_sha256": "e5f979bec86a6578cc0f3df4764796d4574fc16d8b0269251eda56fc6b16a97b"
         },
         {
           "path": "mcp_agent/requirements.txt",
@@ -126,6 +126,10 @@
         {
           "path": "supabase/migrations/20260930_ai_saldo.sql",
           "content_sha256": "f287e8da01c8e6d5ae4a512f3bede3b2b04b1058be0f05e7a1015b9dbdef192f"
+        },
+        {
+          "path": "supabase/migrations/20261014_rls_vetorizadas_preferencias.sql",
+          "content_sha256": "9850272fcd169a3612843f7bb32e1c6f4cb4e37786f4b49bc49c31a4649c7362"
         },
         {
           "path": "supabase/migrations/casar_disciplinas_function.sql",
@@ -232,11 +236,11 @@
         },
         {
           "path": "backend/package-lock.json",
-          "content_sha256": "68514d65571cf63463fb6c64e1e813e04aeab0eb3d96e59fe4d7361443eb6a91"
+          "content_sha256": "29a3e10b0cb73731c073ecedfe64096bd429e5dc0443ce2eed1fc45dfe611f6c"
         },
         {
           "path": "backend/package.json",
-          "content_sha256": "0c431f548062c885361716118f22a2cdc655cd7f8c8fecd63fbfcc60ea16d715"
+          "content_sha256": "6d14836e4c380f08a923b119a16520822d636869eeda12b4a6609a3738beb8b2"
         },
         {
           "path": "backend/pdf_parser_port.json",
@@ -296,7 +300,7 @@
         },
         {
           "path": "backend/src/config/cors.ts",
-          "content_sha256": "f45e98b811a0cc8ddcf9fd8c6fd9de7b2c4a9ec1c3534c912561036a08c10ed0"
+          "content_sha256": "99b304224282bfb71e238822f021cfdfce1c1096ad21fe8d261c4b8ae7095572"
         },
         {
           "path": "backend/src/config/maritaca.ts",
@@ -572,7 +576,7 @@
         },
         {
           "path": "backend/tests-ts/cors-origins.test.ts",
-          "content_sha256": "989c6e8ff73dd38aaa94cf0f6b358a86d9e8009b8a4daf27e9888b03ef6f646e"
+          "content_sha256": "a10878f31e21ebb7cdc87f331bd47e86e8d69fda7484b6082c83b9247e996c85"
         },
         {
           "path": "backend/tests-ts/cursos_controller.test.ts",
@@ -592,7 +596,7 @@
         },
         {
           "path": "backend/tests-ts/db/catalogo.pglite.test.ts",
-          "content_sha256": "0c3c13aa737674765f8af9553585e52c04249f89eddcc1dc2051f4aa9bb5a638"
+          "content_sha256": "e7887349685cd7729d09eca51fab06342c1a6dc97f644a768946f003b02fb1e4"
         },
         {
           "path": "backend/tests-ts/db/darcy-cota.pglite.test.ts",
@@ -609,6 +613,10 @@
         {
           "path": "backend/tests-ts/db/pglite_supabase.ts",
           "content_sha256": "d7ccf4c146a2e6734b2b2b8c55270de9a329b4f1e23a50f42d73daab66e0fea7"
+        },
+        {
+          "path": "backend/tests-ts/db/rls-vetorizadas-preferencias.pglite.test.ts",
+          "content_sha256": "87948dc54247c13f585178fc5a34a6bbacf126156251e0fb358f6ef82c6de631"
         },
         {
           "path": "backend/tests-ts/distribuir-slots-fix.test.ts",
@@ -784,11 +792,11 @@
         },
         {
           "path": "mcp_agent/jobs/databaseScript.py",
-          "content_sha256": "373c2da0d836c15aa7579a2808de1d69efdcb165e114f9a4dd210e3e3340666c"
+          "content_sha256": "0343990ae1d30e3620b9712d06149ffd51c1152d2b4e403bc54e31b1209812d3"
         },
         {
           "path": "mcp_agent/jobs/databaseScript_gemini.py",
-          "content_sha256": "4f971f0454a88f65a6a11aa74f081d4580b77e7250e9ebfc6d030370697b27a6"
+          "content_sha256": "e5f979bec86a6578cc0f3df4764796d4574fc16d8b0269251eda56fc6b16a97b"
         },
         {
           "path": "mcp_agent/requirements.txt",
@@ -849,6 +857,10 @@
         {
           "path": "supabase/migrations/20260930_ai_saldo.sql",
           "content_sha256": "f287e8da01c8e6d5ae4a512f3bede3b2b04b1058be0f05e7a1015b9dbdef192f"
+        },
+        {
+          "path": "supabase/migrations/20261014_rls_vetorizadas_preferencias.sql",
+          "content_sha256": "9850272fcd169a3612843f7bb32e1c6f4cb4e37786f4b49bc49c31a4649c7362"
         },
         {
           "path": "supabase/migrations/casar_disciplinas_function.sql",
@@ -1326,6 +1338,10 @@
           "content_sha256": "f287e8da01c8e6d5ae4a512f3bede3b2b04b1058be0f05e7a1015b9dbdef192f"
         },
         {
+          "path": "supabase/migrations/20261014_rls_vetorizadas_preferencias.sql",
+          "content_sha256": "9850272fcd169a3612843f7bb32e1c6f4cb4e37786f4b49bc49c31a4649c7362"
+        },
+        {
           "path": "supabase/migrations/casar_disciplinas_function.sql",
           "content_sha256": "e18b0e2849165042544d2c8ffbd102d701be80c7fc0f0514b02c7e750819e754"
         },
@@ -1354,7 +1370,7 @@
     {
       "id": "SUB-frontend",
       "sourceFile": "docs/kb/subsystems/frontend-and-academic-planning.md",
-      "dossier_sha256": "002a3aa476f02e0a9d4fa11a48c949334bf59bf55addc9ed43bb0aa509b0af29",
+      "dossier_sha256": "f8dc35f4b673e53e40fa11a1c96655030303873288233399b35f0249088f0d66",
       "files": [
         {
           "path": ".claude/skills/motor2-e2e-test/SKILL.md",
@@ -1674,11 +1690,15 @@
         },
         {
           "path": "frontend/src/lib/components/fluxograma/controls/RequisitosBanner.svelte",
-          "content_sha256": "6cf278546f4dd1dbc87239351b311115b37ba1af2cb7fbacd4c34feef1cfae26"
+          "content_sha256": "edf0697160a0e870dcc167d05ed90c20e5d3a41c73e2f52ef3e41c8c069c9b8a"
+        },
+        {
+          "path": "frontend/src/lib/components/fluxograma/controls/RequisitosDuplaDiplomacaoBanner.a11y.test.ts",
+          "content_sha256": "85c7ab31d5cb388f627477978317968361004a072ca4ad61e30c8d9d4e3ec460"
         },
         {
           "path": "frontend/src/lib/components/fluxograma/controls/RequisitosDuplaDiplomacaoBanner.svelte",
-          "content_sha256": "03687ddeb7176b638990821688c7c6144a5060152e68de15578fab69ce618b4f"
+          "content_sha256": "5382e0c1e56462339e972a595f99280d86f963255d8c351d839195854fcb92e2"
         },
         {
           "path": "frontend/src/lib/components/fluxograma/controls/RequisitosMudancaCursoBanner.svelte",
@@ -2445,12 +2465,20 @@
           "content_sha256": "3548a390995a64b961330d4aad8e7e6c095fcf12d6436f533a6b25a557b6f8ce"
         },
         {
+          "path": "frontend/src/lib/services/dupla-diplomacao-planejamento.test.ts",
+          "content_sha256": "443799cbecd712a2b127738fcae9a2d58cdf65caa33d316ac47a3d50251f0147"
+        },
+        {
+          "path": "frontend/src/lib/services/dupla-diplomacao-planejamento.ts",
+          "content_sha256": "6afb6dc833156904b54f896e252f15ef2d97c1e8b4b916f295ad811aa0285cbd"
+        },
+        {
           "path": "frontend/src/lib/services/dupla-diplomacao-requisitos.service.ts",
-          "content_sha256": "9a87189fac66b7e0b11ea4868d9a11dfa658a95c8e64dfd6c970641a47a3af36"
+          "content_sha256": "538160ac01331696d9994b688d526fef63b813052755efa3a6b00d573702da4b"
         },
         {
           "path": "frontend/src/lib/services/dupla-diplomacao-requisitos.test.ts",
-          "content_sha256": "31002640f5e7acb28781af81370320eb21dee3851804d557666fd4f389cd39da"
+          "content_sha256": "aad570574c3c4e4ca5879c9dea852331bd5d6d10be18b15e3b5f24a3577dff87"
         },
         {
           "path": "frontend/src/lib/services/fluxograma.service.ts",
@@ -3246,7 +3274,7 @@
         },
         {
           "path": "frontend/src/routes/meu-fluxograma/[courseName]/+page.svelte",
-          "content_sha256": "9f0e893167ef71258112180123ddfa7aa3af0e358b3174be4d566d3473e7db18"
+          "content_sha256": "4c0a25953e8f13360806be6cde4ae61538ae8e7444c1f8210ffba5ea6ed508ad"
         },
         {
           "path": "frontend/src/routes/password-recovery/+page.svelte",
@@ -3485,11 +3513,11 @@
         },
         {
           "path": ".github/workflows/a11y.yml",
-          "content_sha256": "1f37dba306030dd8bd0fa06c66a4fbfa94ce01fbeb1e57c63eeafadfe643c815"
+          "content_sha256": "bb270c6b7b2b99dfe39921ee29b80b12efedc1e8548ec73db97142756181e4bc"
         },
         {
           "path": ".github/workflows/ci.yml",
-          "content_sha256": "fa231aeadef3e0a88a03b4832c43b225c0bacd6d5d15ba49258408d06ff12455"
+          "content_sha256": "8cd103a6c6f5c96d540c640558d647b33404ddd852b1147fc465cdafc6a06c39"
         },
         {
           "path": ".github/workflows/deploy-auto-retry.yml",
@@ -3497,35 +3525,35 @@
         },
         {
           "path": ".github/workflows/deploy.yml",
-          "content_sha256": "04dc44c8925e85e01bcddfe6f942d1689583d73162c7e4385b6010635885e346"
+          "content_sha256": "da9101af9cd3dca83678f66f8a739576e63518f8d37994e2f17999b9aeb12c09"
         },
         {
           "path": ".github/workflows/pipelineCI.yml",
-          "content_sha256": "c4b98418122a4678ff54639259b459e10fa81fec33e2cc6cf2d0312e240f5e16"
+          "content_sha256": "c02dad40748d04a0fbff2fecc68b3dc8281cc77462782418c9693f14530bb18d"
         },
         {
           "path": ".github/workflows/scrape_calendario.yml",
-          "content_sha256": "951ad3ed5adbfc3fa49e47718790ce8d1b43bbbf80f1dd634cdcfd0eb163a615"
+          "content_sha256": "54f421bbd84ccadb80e7c1335e91a5adce573a7d0ec34be2f6d5e5cfa99a122c"
         },
         {
           "path": ".github/workflows/scrape_ementa.yml",
-          "content_sha256": "8e9111a0098a81a868ff4711b519fa8dd4307a0fb9f92357cd14718fee267ead"
+          "content_sha256": "f99f75afab73b769172fdae7a64a11581317d09efd81bd3b46977670a004dbaa"
         },
         {
           "path": ".github/workflows/scrape_equivalencias.yml",
-          "content_sha256": "bac7ce63c38af9221e2a0125e2c5997804aee630e7344cfa0094634024ef9973"
+          "content_sha256": "11650d2a74bba755982f33ddb1baafc4f13d032d9600f53ed5faf8d058c31a08"
         },
         {
           "path": ".github/workflows/scrape_turmas_lite.yml",
-          "content_sha256": "a1d77680f499b0b370ab2e6321882b1fece6f065e22efd98f3098e0b67b711bb"
+          "content_sha256": "7f3c2f66ddc9bb0c48561b88879ee83349cb58b51db6b774b02205a2e8e89ec1"
         },
         {
           "path": ".github/workflows/security-and-quality.yml",
-          "content_sha256": "be4a72b42c80f7d38c1f32c50cfbd707df9241fe6f1577eebfedf7d81a05f202"
+          "content_sha256": "785ccf75b394716e8d552061dde35acd57f4f8d6e120dd0f6c865637c8a9d7a3"
         },
         {
           "path": ".github/workflows/security_scan.yml",
-          "content_sha256": "103a2f3eada27a399173b91725ce685dee368d631f9b1583a3d11beabe7179e9"
+          "content_sha256": "7dbe01ca0a349641b9c72dba340a00ef5fea34820f4ffd349f9381994e828e62"
         },
         {
           "path": "CONTRIBUTING.md",
@@ -3537,7 +3565,7 @@
         },
         {
           "path": "backend/package.json",
-          "content_sha256": "0c431f548062c885361716118f22a2cdc655cd7f8c8fecd63fbfcc60ea16d715"
+          "content_sha256": "6d14836e4c380f08a923b119a16520822d636869eeda12b4a6609a3738beb8b2"
         },
         {
           "path": "frontend/package.json",
@@ -3748,11 +3776,11 @@
         },
         {
           "path": ".github/workflows/a11y.yml",
-          "content_sha256": "1f37dba306030dd8bd0fa06c66a4fbfa94ce01fbeb1e57c63eeafadfe643c815"
+          "content_sha256": "bb270c6b7b2b99dfe39921ee29b80b12efedc1e8548ec73db97142756181e4bc"
         },
         {
           "path": ".github/workflows/ci.yml",
-          "content_sha256": "fa231aeadef3e0a88a03b4832c43b225c0bacd6d5d15ba49258408d06ff12455"
+          "content_sha256": "8cd103a6c6f5c96d540c640558d647b33404ddd852b1147fc465cdafc6a06c39"
         },
         {
           "path": ".github/workflows/deploy-auto-retry.yml",
@@ -3760,35 +3788,35 @@
         },
         {
           "path": ".github/workflows/deploy.yml",
-          "content_sha256": "04dc44c8925e85e01bcddfe6f942d1689583d73162c7e4385b6010635885e346"
+          "content_sha256": "da9101af9cd3dca83678f66f8a739576e63518f8d37994e2f17999b9aeb12c09"
         },
         {
           "path": ".github/workflows/pipelineCI.yml",
-          "content_sha256": "c4b98418122a4678ff54639259b459e10fa81fec33e2cc6cf2d0312e240f5e16"
+          "content_sha256": "c02dad40748d04a0fbff2fecc68b3dc8281cc77462782418c9693f14530bb18d"
         },
         {
           "path": ".github/workflows/scrape_calendario.yml",
-          "content_sha256": "951ad3ed5adbfc3fa49e47718790ce8d1b43bbbf80f1dd634cdcfd0eb163a615"
+          "content_sha256": "54f421bbd84ccadb80e7c1335e91a5adce573a7d0ec34be2f6d5e5cfa99a122c"
         },
         {
           "path": ".github/workflows/scrape_ementa.yml",
-          "content_sha256": "8e9111a0098a81a868ff4711b519fa8dd4307a0fb9f92357cd14718fee267ead"
+          "content_sha256": "f99f75afab73b769172fdae7a64a11581317d09efd81bd3b46977670a004dbaa"
         },
         {
           "path": ".github/workflows/scrape_equivalencias.yml",
-          "content_sha256": "bac7ce63c38af9221e2a0125e2c5997804aee630e7344cfa0094634024ef9973"
+          "content_sha256": "11650d2a74bba755982f33ddb1baafc4f13d032d9600f53ed5faf8d058c31a08"
         },
         {
           "path": ".github/workflows/scrape_turmas_lite.yml",
-          "content_sha256": "a1d77680f499b0b370ab2e6321882b1fece6f065e22efd98f3098e0b67b711bb"
+          "content_sha256": "7f3c2f66ddc9bb0c48561b88879ee83349cb58b51db6b774b02205a2e8e89ec1"
         },
         {
           "path": ".github/workflows/security-and-quality.yml",
-          "content_sha256": "be4a72b42c80f7d38c1f32c50cfbd707df9241fe6f1577eebfedf7d81a05f202"
+          "content_sha256": "785ccf75b394716e8d552061dde35acd57f4f8d6e120dd0f6c865637c8a9d7a3"
         },
         {
           "path": ".github/workflows/security_scan.yml",
-          "content_sha256": "103a2f3eada27a399173b91725ce685dee368d631f9b1583a3d11beabe7179e9"
+          "content_sha256": "7dbe01ca0a349641b9c72dba340a00ef5fea34820f4ffd349f9381994e828e62"
         },
         {
           "path": "AGENTS.md",
@@ -4272,11 +4300,11 @@
         },
         {
           "path": "backend/package-lock.json",
-          "content_sha256": "68514d65571cf63463fb6c64e1e813e04aeab0eb3d96e59fe4d7361443eb6a91"
+          "content_sha256": "29a3e10b0cb73731c073ecedfe64096bd429e5dc0443ce2eed1fc45dfe611f6c"
         },
         {
           "path": "backend/package.json",
-          "content_sha256": "0c431f548062c885361716118f22a2cdc655cd7f8c8fecd63fbfcc60ea16d715"
+          "content_sha256": "6d14836e4c380f08a923b119a16520822d636869eeda12b4a6609a3738beb8b2"
         },
         {
           "path": "backend/pdf_parser_port.json",
@@ -4336,7 +4364,7 @@
         },
         {
           "path": "backend/src/config/cors.ts",
-          "content_sha256": "f45e98b811a0cc8ddcf9fd8c6fd9de7b2c4a9ec1c3534c912561036a08c10ed0"
+          "content_sha256": "99b304224282bfb71e238822f021cfdfce1c1096ad21fe8d261c4b8ae7095572"
         },
         {
           "path": "backend/src/config/maritaca.ts",
@@ -4612,7 +4640,7 @@
         },
         {
           "path": "backend/tests-ts/cors-origins.test.ts",
-          "content_sha256": "989c6e8ff73dd38aaa94cf0f6b358a86d9e8009b8a4daf27e9888b03ef6f646e"
+          "content_sha256": "a10878f31e21ebb7cdc87f331bd47e86e8d69fda7484b6082c83b9247e996c85"
         },
         {
           "path": "backend/tests-ts/cursos_controller.test.ts",
@@ -4632,7 +4660,7 @@
         },
         {
           "path": "backend/tests-ts/db/catalogo.pglite.test.ts",
-          "content_sha256": "0c3c13aa737674765f8af9553585e52c04249f89eddcc1dc2051f4aa9bb5a638"
+          "content_sha256": "e7887349685cd7729d09eca51fab06342c1a6dc97f644a768946f003b02fb1e4"
         },
         {
           "path": "backend/tests-ts/db/darcy-cota.pglite.test.ts",
@@ -4649,6 +4677,10 @@
         {
           "path": "backend/tests-ts/db/pglite_supabase.ts",
           "content_sha256": "d7ccf4c146a2e6734b2b2b8c55270de9a329b4f1e23a50f42d73daab66e0fea7"
+        },
+        {
+          "path": "backend/tests-ts/db/rls-vetorizadas-preferencias.pglite.test.ts",
+          "content_sha256": "87948dc54247c13f585178fc5a34a6bbacf126156251e0fb358f6ef82c6de631"
         },
         {
           "path": "backend/tests-ts/distribuir-slots-fix.test.ts",
@@ -4829,6 +4861,10 @@
         {
           "path": "docs/design-system.md",
           "content_sha256": "813c628be3d874c82ae6d3ab9a127ec6f5f746b63a5ee98b00b324867b705099"
+        },
+        {
+          "path": "docs/dupla-diplomacao-plano.md",
+          "content_sha256": "fa7a4b2d5f1ae66a671f6babf9d0ca24ef0faabd706b96d6d0c95b763e83285e"
         },
         {
           "path": "docs/investigacoes/2026-09-diagnostico-dados-ml.md",
@@ -5232,7 +5268,7 @@
         },
         {
           "path": "docs/unb-domain.md",
-          "content_sha256": "aaa1352ade4772ea3feee043bed3ab09f7c67d1de39b1743bd03928ddd61da6b"
+          "content_sha256": "cbefc5ef98896851e91ae8ceb7c61044a623382049669175fa8144253160a2a9"
         },
         {
           "path": "documentacao/PBB.md",
@@ -5408,7 +5444,7 @@
         },
         {
           "path": "documentacao/index.md",
-          "content_sha256": "d37e5dcf28655aba2ada4fbe9f694b23b5345802081da36cfd2928526605c451"
+          "content_sha256": "3dab6aa326e0cff97646b52c25591957cc8871465b96aa94e5acc630cec1037d"
         },
         {
           "path": "documentacao/planejamento/Requivitos/requisitos.md",
@@ -5556,7 +5592,7 @@
         },
         {
           "path": "frontend/src/app.css",
-          "content_sha256": "984d4e408b56b57508fc3e4f779733c282cf7e6e7390a55aba23d34853a8a8fa"
+          "content_sha256": "4da3a2e4eb86def1e9d1a87310cc8882bb8aec2f70a61c73c9df5056a7b0c39f"
         },
         {
           "path": "frontend/src/app.d.ts",
@@ -5648,7 +5684,7 @@
         },
         {
           "path": "frontend/src/lib/components/auth/LoginForm.svelte",
-          "content_sha256": "594deb8ce1af9ccc0be69e6d3b4dd7b5e9cce031942e8e3d8c8a2bbb6273879a"
+          "content_sha256": "adf804b8fa23f47237922299c895f68d54a56e0d9601aac344162d3961758fe1"
         },
         {
           "path": "frontend/src/lib/components/auth/PasswordRecovery.svelte",
@@ -5656,7 +5692,7 @@
         },
         {
           "path": "frontend/src/lib/components/auth/SignupForm.svelte",
-          "content_sha256": "3b8edd46f48befc2d248a0e909e80c53e864fd03d4067d95c667eb438a30b001"
+          "content_sha256": "9ea725cc507d6320672117c2e69da40ec14c13773586da2e58d7c587d21f6d58"
         },
         {
           "path": "frontend/src/lib/components/brand/CrianexWordmark.svelte",
@@ -5672,7 +5708,7 @@
         },
         {
           "path": "frontend/src/lib/components/chat/ChatPanel.svelte",
-          "content_sha256": "5238837681985fdcf2bc2890051fc3cd75985e4f2e8a50623d51dc17deddf488"
+          "content_sha256": "a03863ff1d418e6fe3393dc9c232dcf712322886a36ae4c172c37b9bc12c9bae"
         },
         {
           "path": "frontend/src/lib/components/chat/ChatWrapper.svelte",
@@ -5735,6 +5771,10 @@
           "content_sha256": "bdd90b6adab40f5b0e53c0db1ea91b3e1c372aa7dc02108f3334bcfde9f8052d"
         },
         {
+          "path": "frontend/src/lib/components/fluxograma/controls/AnaliseRequisitosDica.svelte",
+          "content_sha256": "a884576c325816f95607e58a57da089b4bfbb99c96530a41a5e547842a9f6309"
+        },
+        {
           "path": "frontend/src/lib/components/fluxograma/controls/FluxogramViewMenu.svelte",
           "content_sha256": "17ba5fa060b9348c0b2a576da00547a9fac0b43ee28f012d58528a46d57c9fff"
         },
@@ -5759,8 +5799,28 @@
           "content_sha256": "9e7395952b80058f50f717d4731f8971fc502c2ceb63ba99f993f522813ca46e"
         },
         {
+          "path": "frontend/src/lib/components/fluxograma/controls/MudancaCursoPopup.svelte",
+          "content_sha256": "b8085982a46435da8cca704307ec9a1612e8dd1b3033effa9fbcd4003550f691"
+        },
+        {
+          "path": "frontend/src/lib/components/fluxograma/controls/RequisitosBanner.svelte",
+          "content_sha256": "edf0697160a0e870dcc167d05ed90c20e5d3a41c73e2f52ef3e41c8c069c9b8a"
+        },
+        {
+          "path": "frontend/src/lib/components/fluxograma/controls/RequisitosDuplaDiplomacaoBanner.a11y.test.ts",
+          "content_sha256": "85c7ab31d5cb388f627477978317968361004a072ca4ad61e30c8d9d4e3ec460"
+        },
+        {
+          "path": "frontend/src/lib/components/fluxograma/controls/RequisitosDuplaDiplomacaoBanner.svelte",
+          "content_sha256": "5382e0c1e56462339e972a595f99280d86f963255d8c351d839195854fcb92e2"
+        },
+        {
           "path": "frontend/src/lib/components/fluxograma/controls/RequisitosMudancaCursoBanner.svelte",
-          "content_sha256": "c52db2e09a32ca7aa0e9a36cf4f45b64d99132a36726d605b257f0df99eb1779"
+          "content_sha256": "d7294466b5bae4e3659d0efa284acb00e618a11b527cccf30408a100e7b01609"
+        },
+        {
+          "path": "frontend/src/lib/components/fluxograma/controls/requisitos-banner.ts",
+          "content_sha256": "68b8b9bf8f806e59af0236d83cdd750c405f2222d4db501127bd52dec07a647b"
         },
         {
           "path": "frontend/src/lib/components/fluxograma/dashboard/CargaHorariaDashboard.svelte",
@@ -5784,7 +5844,7 @@
         },
         {
           "path": "frontend/src/lib/components/fluxograma/dashboard/ProgressToolsSection.svelte",
-          "content_sha256": "76cee48bc2233ffe7d3e36567d6ed1ec211fcc4cbfdc3ddf1ad0fc58b4eb5efd"
+          "content_sha256": "5124bb65972fee442bd6d874764170cffcc3b0430436cf9d510663dfb20f25c5"
         },
         {
           "path": "frontend/src/lib/components/fluxograma/layout/FluxogramContainer.svelte",
@@ -5807,6 +5867,10 @@
           "content_sha256": "c81e889b413142bbee317ebfa3bb254784508cff16c4cdb1104a34f59ef664f1"
         },
         {
+          "path": "frontend/src/lib/components/fluxograma/modal/DuplaDiplomacaoModal.svelte",
+          "content_sha256": "fee028a1515d099655d074050f74063db10c127daef7d5c38e0bfeb1d12027a9"
+        },
+        {
           "path": "frontend/src/lib/components/fluxograma/modal/ManualStatusEditor.svelte",
           "content_sha256": "bd4302ad76d4ca91f8d712b2dba22eaf9da5375ff464f230cfb45ed8595b922b"
         },
@@ -5821,6 +5885,10 @@
         {
           "path": "frontend/src/lib/components/fluxograma/modal/PrerequisiteChainDialog.svelte",
           "content_sha256": "56e02673ed286589b1736b70b125c183ab6bfbe80299186c843bb6ab80ba34cb"
+        },
+        {
+          "path": "frontend/src/lib/components/fluxograma/modal/RequisitosMudancaCursoModal.svelte",
+          "content_sha256": "ae22df41fecc2b00f659942384f4e8a22c0dec126022ef96e7a8cc4df78d4010"
         },
         {
           "path": "frontend/src/lib/components/fluxograma/modal/ScreenshotChoiceModal.svelte",
@@ -5852,7 +5920,7 @@
         },
         {
           "path": "frontend/src/lib/components/home/HomeFooter.svelte",
-          "content_sha256": "a587ad023ef0f7aa89e65303f77657f7f05935800b7b52abede9989d9cd4e7bd"
+          "content_sha256": "59ef5f3d94dd0333c4b1713dcfcb43f027dc25f319bcf18ccdd3dfcac3808bf1"
         },
         {
           "path": "frontend/src/lib/components/home/MemberCard.svelte",
@@ -5864,7 +5932,7 @@
         },
         {
           "path": "frontend/src/lib/components/home/SobreNosSection.svelte",
-          "content_sha256": "0f4f75701c4210fa8f72819d7079c8ade37a60fe270583fe03dd7011fd4bc811"
+          "content_sha256": "86850430be85a2587ea35de7be815868b1df8a9bd3baae0db8b38b54526c8921"
         },
         {
           "path": "frontend/src/lib/components/icons/GoogleIcon.svelte",
@@ -6004,7 +6072,7 @@
         },
         {
           "path": "frontend/src/lib/components/plano-formatura/PlanoFormaturaView.svelte",
-          "content_sha256": "435c40ec7bdd3784402e1f6620eb48dc88de9a1d2658b970b358a70481756b04"
+          "content_sha256": "2c293f9ee77ce974dec94c8e1e7d6612d0073f7705273e7e47ccc39cc7a0669c"
         },
         {
           "path": "frontend/src/lib/components/plano-formatura/RestricoesChips.svelte",
@@ -6029,6 +6097,14 @@
         {
           "path": "frontend/src/lib/components/plano-formatura/SvelteFlowMateriaNode.svelte",
           "content_sha256": "3edad5d47d2c879990e8b07e4cf6e99d085566296630426a57bd403e8a95fbca"
+        },
+        {
+          "path": "frontend/src/lib/components/plano-formatura/creditos-slider.svelte.test.ts",
+          "content_sha256": "d2ca299de0ac2953532d3297dfbecd4041897be73e006cff7ccf711de66d99b6"
+        },
+        {
+          "path": "frontend/src/lib/components/plano-formatura/creditos-slider.svelte.ts",
+          "content_sha256": "d2f3dc7d69c159ba00d005ffe343814cd3887bf9f370bf20ffaae6e8b982bfb5"
         },
         {
           "path": "frontend/src/lib/components/seo/JsonLd.svelte",
@@ -6408,7 +6484,7 @@
         },
         {
           "path": "frontend/src/lib/components/upload/UploadSuccess.svelte",
-          "content_sha256": "3e7aec666433f6afaf2d14a25681398afe66e8898ad1fdfc82131d2960b671e3"
+          "content_sha256": "d5a1fc51f6019ebe6ecfc593031b76d5e7b805bdd229dabf0a04d3136a4fe264"
         },
         {
           "path": "frontend/src/lib/components/upload/uploadTema.contrast.test.ts",
@@ -6503,6 +6579,22 @@
           "content_sha256": "3548a390995a64b961330d4aad8e7e6c095fcf12d6436f533a6b25a557b6f8ce"
         },
         {
+          "path": "frontend/src/lib/services/dupla-diplomacao-planejamento.test.ts",
+          "content_sha256": "443799cbecd712a2b127738fcae9a2d58cdf65caa33d316ac47a3d50251f0147"
+        },
+        {
+          "path": "frontend/src/lib/services/dupla-diplomacao-planejamento.ts",
+          "content_sha256": "6afb6dc833156904b54f896e252f15ef2d97c1e8b4b916f295ad811aa0285cbd"
+        },
+        {
+          "path": "frontend/src/lib/services/dupla-diplomacao-requisitos.service.ts",
+          "content_sha256": "538160ac01331696d9994b688d526fef63b813052755efa3a6b00d573702da4b"
+        },
+        {
+          "path": "frontend/src/lib/services/dupla-diplomacao-requisitos.test.ts",
+          "content_sha256": "aad570574c3c4e4ca5879c9dea852331bd5d6d10be18b15e3b5f24a3577dff87"
+        },
+        {
           "path": "frontend/src/lib/services/fluxograma.service.ts",
           "content_sha256": "c5a905a6db8bcc8b91936fb00febe1b5fe7032dc5296979704f6bdd5e6aa7591"
         },
@@ -6560,7 +6652,11 @@
         },
         {
           "path": "frontend/src/lib/services/mudanca-curso-requisitos.service.ts",
-          "content_sha256": "fb19e525e17cdd8cb0cf0cafd893d543235b2a15b9b76bd57f9fa3e9c362f752"
+          "content_sha256": "5f731e32c135e37236aa97c9096609c9c9074cf7b37eda6fa90cc1e6c82b0ad0"
+        },
+        {
+          "path": "frontend/src/lib/services/mudanca-curso-requisitos.test.ts",
+          "content_sha256": "07d34d59516788689f1272e60f85328b0fa4f70aaaa5697182c43bc2c533ac1e"
         },
         {
           "path": "frontend/src/lib/services/oferta-turmas.service.ts",
@@ -6636,7 +6732,7 @@
         },
         {
           "path": "frontend/src/lib/services/supabase-data.service.ts",
-          "content_sha256": "b7ead736e6824d60348cec562bbd0d65f03efc8972eeae1c1bf9eeb05fd4e31a"
+          "content_sha256": "1709f519afd66bb0d94cb2f4e6356bc04198379ceef6b6076bed144e53582fd7"
         },
         {
           "path": "frontend/src/lib/services/system-settings.service.ts",
@@ -6700,7 +6796,7 @@
         },
         {
           "path": "frontend/src/lib/stores/fluxograma-cabecalho.store.svelte.ts",
-          "content_sha256": "bca2142475ea6873f118f8b97f2102f83e3343900fb048e32f9261239a3f20e2"
+          "content_sha256": "6dbce304e3d95854f078f7ce0efc51f46095f2bd610be061de4f95803be5a6b4"
         },
         {
           "path": "frontend/src/lib/stores/fluxograma.store.race.test.ts",
@@ -6708,7 +6804,7 @@
         },
         {
           "path": "frontend/src/lib/stores/fluxograma.store.svelte.ts",
-          "content_sha256": "8bced37861ca0c1f79b3499a151f1c4addf71e63c688deacb6d3179cfcc6dddb"
+          "content_sha256": "9252c60af15024e6c1eda7648a08971c485a358b693eeca7dadc1ada368752f6"
         },
         {
           "path": "frontend/src/lib/stores/grade.store.ajustarParaLimite.test.ts",
@@ -6880,7 +6976,7 @@
         },
         {
           "path": "frontend/src/lib/types/matriz.ts",
-          "content_sha256": "b13e0636cd9b6fa7747cdb890490b865b949e64a6d5f849723e92afdaf6ed221"
+          "content_sha256": "4d504e79badb97525c0103f9283f08124307ddecacc0281045963e604dce1c77"
         },
         {
           "path": "frontend/src/lib/types/notificacao.ts",
@@ -6900,7 +6996,7 @@
         },
         {
           "path": "frontend/src/lib/types/user.ts",
-          "content_sha256": "551c9c67c5a52b1680174a981a01ef43634f8a935937ce84f8c16004de8a1d30"
+          "content_sha256": "ae31dee8150f056e40fc912ff403bb5f1e00cc2678eff45cfa9bbde727a4c21d"
         },
         {
           "path": "frontend/src/lib/utils.ts",
@@ -6965,6 +7061,26 @@
         {
           "path": "frontend/src/lib/utils/dashboard-admin.ts",
           "content_sha256": "e89547b67b2263b4b4a1036489db860383f53bf511d71be5889792dbdd011c70"
+        },
+        {
+          "path": "frontend/src/lib/utils/estagio-obrigatorio.test.ts",
+          "content_sha256": "fddc5e863d79395e78d85fff430bb133177dd7c1db4de4b501264e88b4574861"
+        },
+        {
+          "path": "frontend/src/lib/utils/estagio-obrigatorio.ts",
+          "content_sha256": "37d0a1d8d8e88035666f5ef65ea972244407ae529efc400c9b67b966c70b1bf9"
+        },
+        {
+          "path": "frontend/src/lib/utils/export-conexoes-dom.ts",
+          "content_sha256": "7e6990235d0aa2907d3ef819ae78b1eab26ae50fb58f216383289dd0b7da70cf"
+        },
+        {
+          "path": "frontend/src/lib/utils/export-conexoes.test.ts",
+          "content_sha256": "383050d14e0e50ef11276785351b61620b85629c39a2054de29a6c58fc5b6c73"
+        },
+        {
+          "path": "frontend/src/lib/utils/export-conexoes.ts",
+          "content_sha256": "1bfd040de878058485700d8e9d7135e16e36cb5949c3eb7f92b2030488a0b56c"
         },
         {
           "path": "frontend/src/lib/utils/expressao-logica.codigo-unico.test.ts",
@@ -7083,8 +7199,12 @@
           "content_sha256": "bda1b66227b57581505681a242cad554d469e9493102af17bf65095d374c0e17"
         },
         {
+          "path": "frontend/src/lib/utils/screenshot.test.ts",
+          "content_sha256": "a26a8cddbdd93812cda5684f83a936589451594b1ea8f274eae114c95150feca"
+        },
+        {
           "path": "frontend/src/lib/utils/screenshot.ts",
-          "content_sha256": "c4a1ef39c8744591f78a9e0421c8df711cdd31682ca808f2814c02b84d6becf4"
+          "content_sha256": "3408a2ef9419b23b1503df4734b40b8e5679f2eae6705ad110474d85b4d06067"
         },
         {
           "path": "frontend/src/lib/utils/sigaa.test.ts",
@@ -7203,6 +7323,14 @@
           "content_sha256": "30eec0a0e67c08341a51c51fa019afb5f4815eec5a183501f2e39d5da1c4e67d"
         },
         {
+          "path": "frontend/src/routes/dev/chat/+page.svelte",
+          "content_sha256": "a0fd295322f763c1655366aeac32daeae9736180eebd8acef27e89028d4a4525"
+        },
+        {
+          "path": "frontend/src/routes/dev/chat/+page.ts",
+          "content_sha256": "737f8e97be7c61d03fdfdf3aa84bc7b27f41f35911eab42ad46696a5ae68f53c"
+        },
+        {
           "path": "frontend/src/routes/dev/grade-mobile/+page.svelte",
           "content_sha256": "f92346556ed722697ad4654a3bd284f24797cef6320558f92f13524bf4e0484c"
         },
@@ -7252,7 +7380,7 @@
         },
         {
           "path": "frontend/src/routes/meu-fluxograma/+page.svelte",
-          "content_sha256": "5466821f383822079cf6fdab1b41c9aa52a7e56d29cf770274009430a1f7faec"
+          "content_sha256": "503d2bf8543c070956e79110dced5aa57869de9d066a56ec8556699fa12d8a1d"
         },
         {
           "path": "frontend/src/routes/meu-fluxograma/+page.ts",
@@ -7260,7 +7388,7 @@
         },
         {
           "path": "frontend/src/routes/meu-fluxograma/[courseName]/+page.svelte",
-          "content_sha256": "b420f3ae8af330b21d61d7f640f987462e3609d418de1bc539cc60462f619709"
+          "content_sha256": "4c0a25953e8f13360806be6cde4ae61538ae8e7444c1f8210ffba5ea6ed508ad"
         },
         {
           "path": "frontend/src/routes/password-recovery/+page.svelte",
@@ -7347,6 +7475,10 @@
           "content_sha256": "789cdb17ecd1fe1d555d827855bb78e14b56f743294cb1f62526de8d0e2682a9"
         },
         {
+          "path": "frontend/static/team/otavio-maya.webp",
+          "content_sha256": "3c0ce6e316dbecadb1373f09ec9e5de1a1f1cf17973a5cf5bc15f26111844e20"
+        },
+        {
           "path": "frontend/static/team/vitor-marconi.webp",
           "content_sha256": "ba5b928eff00e952e6ee02ba9aad3a2aaed66bf66e691798a3801b7b5f26bed3"
         },
@@ -7360,7 +7492,7 @@
         },
         {
           "path": "frontend/tests-e2e/a11y.spec.ts",
-          "content_sha256": "aaa3e92c3c2b7994080adcc5aed39d395cb60cc826512dd965d61fc98a738a62"
+          "content_sha256": "bca88644d972db5d121ec32388c6d740304f3d41cc76dd80c79c35babfde9adf"
         },
         {
           "path": "frontend/tests-e2e/assistente-ia.exploratorio.spec.ts",
@@ -7420,11 +7552,11 @@
         },
         {
           "path": "mcp_agent/jobs/databaseScript.py",
-          "content_sha256": "373c2da0d836c15aa7579a2808de1d69efdcb165e114f9a4dd210e3e3340666c"
+          "content_sha256": "0343990ae1d30e3620b9712d06149ffd51c1152d2b4e403bc54e31b1209812d3"
         },
         {
           "path": "mcp_agent/jobs/databaseScript_gemini.py",
-          "content_sha256": "4f971f0454a88f65a6a11aa74f081d4580b77e7250e9ebfc6d030370697b27a6"
+          "content_sha256": "e5f979bec86a6578cc0f3df4764796d4574fc16d8b0269251eda56fc6b16a97b"
         },
         {
           "path": "mcp_agent/requirements.txt",
@@ -7517,6 +7649,10 @@
         {
           "path": "supabase/migrations/20260930_ai_saldo.sql",
           "content_sha256": "f287e8da01c8e6d5ae4a512f3bede3b2b04b1058be0f05e7a1015b9dbdef192f"
+        },
+        {
+          "path": "supabase/migrations/20261014_rls_vetorizadas_preferencias.sql",
+          "content_sha256": "9850272fcd169a3612843f7bb32e1c6f4cb4e37786f4b49bc49c31a4649c7362"
         },
         {
           "path": "supabase/migrations/casar_disciplinas_function.sql",
@@ -7651,11 +7787,11 @@
         },
         {
           "path": "backend/package-lock.json",
-          "content_sha256": "68514d65571cf63463fb6c64e1e813e04aeab0eb3d96e59fe4d7361443eb6a91"
+          "content_sha256": "29a3e10b0cb73731c073ecedfe64096bd429e5dc0443ce2eed1fc45dfe611f6c"
         },
         {
           "path": "backend/package.json",
-          "content_sha256": "0c431f548062c885361716118f22a2cdc655cd7f8c8fecd63fbfcc60ea16d715"
+          "content_sha256": "6d14836e4c380f08a923b119a16520822d636869eeda12b4a6609a3738beb8b2"
         },
         {
           "path": "backend/pdf_parser_port.json",
@@ -7715,7 +7851,7 @@
         },
         {
           "path": "backend/src/config/cors.ts",
-          "content_sha256": "f45e98b811a0cc8ddcf9fd8c6fd9de7b2c4a9ec1c3534c912561036a08c10ed0"
+          "content_sha256": "99b304224282bfb71e238822f021cfdfce1c1096ad21fe8d261c4b8ae7095572"
         },
         {
           "path": "backend/src/config/maritaca.ts",
@@ -7991,7 +8127,7 @@
         },
         {
           "path": "backend/tests-ts/cors-origins.test.ts",
-          "content_sha256": "989c6e8ff73dd38aaa94cf0f6b358a86d9e8009b8a4daf27e9888b03ef6f646e"
+          "content_sha256": "a10878f31e21ebb7cdc87f331bd47e86e8d69fda7484b6082c83b9247e996c85"
         },
         {
           "path": "backend/tests-ts/cursos_controller.test.ts",
@@ -8011,7 +8147,7 @@
         },
         {
           "path": "backend/tests-ts/db/catalogo.pglite.test.ts",
-          "content_sha256": "0c3c13aa737674765f8af9553585e52c04249f89eddcc1dc2051f4aa9bb5a638"
+          "content_sha256": "e7887349685cd7729d09eca51fab06342c1a6dc97f644a768946f003b02fb1e4"
         },
         {
           "path": "backend/tests-ts/db/darcy-cota.pglite.test.ts",
@@ -8028,6 +8164,10 @@
         {
           "path": "backend/tests-ts/db/pglite_supabase.ts",
           "content_sha256": "d7ccf4c146a2e6734b2b2b8c55270de9a329b4f1e23a50f42d73daab66e0fea7"
+        },
+        {
+          "path": "backend/tests-ts/db/rls-vetorizadas-preferencias.pglite.test.ts",
+          "content_sha256": "87948dc54247c13f585178fc5a34a6bbacf126156251e0fb358f6ef82c6de631"
         },
         {
           "path": "backend/tests-ts/distribuir-slots-fix.test.ts",
@@ -8255,7 +8395,7 @@
         },
         {
           "path": "frontend/src/app.css",
-          "content_sha256": "984d4e408b56b57508fc3e4f779733c282cf7e6e7390a55aba23d34853a8a8fa"
+          "content_sha256": "4da3a2e4eb86def1e9d1a87310cc8882bb8aec2f70a61c73c9df5056a7b0c39f"
         },
         {
           "path": "frontend/src/app.d.ts",
@@ -8347,7 +8487,7 @@
         },
         {
           "path": "frontend/src/lib/components/auth/LoginForm.svelte",
-          "content_sha256": "594deb8ce1af9ccc0be69e6d3b4dd7b5e9cce031942e8e3d8c8a2bbb6273879a"
+          "content_sha256": "adf804b8fa23f47237922299c895f68d54a56e0d9601aac344162d3961758fe1"
         },
         {
           "path": "frontend/src/lib/components/auth/PasswordRecovery.svelte",
@@ -8355,7 +8495,7 @@
         },
         {
           "path": "frontend/src/lib/components/auth/SignupForm.svelte",
-          "content_sha256": "3b8edd46f48befc2d248a0e909e80c53e864fd03d4067d95c667eb438a30b001"
+          "content_sha256": "9ea725cc507d6320672117c2e69da40ec14c13773586da2e58d7c587d21f6d58"
         },
         {
           "path": "frontend/src/lib/components/brand/CrianexWordmark.svelte",
@@ -8371,7 +8511,7 @@
         },
         {
           "path": "frontend/src/lib/components/chat/ChatPanel.svelte",
-          "content_sha256": "5238837681985fdcf2bc2890051fc3cd75985e4f2e8a50623d51dc17deddf488"
+          "content_sha256": "a03863ff1d418e6fe3393dc9c232dcf712322886a36ae4c172c37b9bc12c9bae"
         },
         {
           "path": "frontend/src/lib/components/chat/ChatWrapper.svelte",
@@ -8434,6 +8574,10 @@
           "content_sha256": "bdd90b6adab40f5b0e53c0db1ea91b3e1c372aa7dc02108f3334bcfde9f8052d"
         },
         {
+          "path": "frontend/src/lib/components/fluxograma/controls/AnaliseRequisitosDica.svelte",
+          "content_sha256": "a884576c325816f95607e58a57da089b4bfbb99c96530a41a5e547842a9f6309"
+        },
+        {
           "path": "frontend/src/lib/components/fluxograma/controls/FluxogramViewMenu.svelte",
           "content_sha256": "17ba5fa060b9348c0b2a576da00547a9fac0b43ee28f012d58528a46d57c9fff"
         },
@@ -8458,8 +8602,28 @@
           "content_sha256": "9e7395952b80058f50f717d4731f8971fc502c2ceb63ba99f993f522813ca46e"
         },
         {
+          "path": "frontend/src/lib/components/fluxograma/controls/MudancaCursoPopup.svelte",
+          "content_sha256": "b8085982a46435da8cca704307ec9a1612e8dd1b3033effa9fbcd4003550f691"
+        },
+        {
+          "path": "frontend/src/lib/components/fluxograma/controls/RequisitosBanner.svelte",
+          "content_sha256": "edf0697160a0e870dcc167d05ed90c20e5d3a41c73e2f52ef3e41c8c069c9b8a"
+        },
+        {
+          "path": "frontend/src/lib/components/fluxograma/controls/RequisitosDuplaDiplomacaoBanner.a11y.test.ts",
+          "content_sha256": "85c7ab31d5cb388f627477978317968361004a072ca4ad61e30c8d9d4e3ec460"
+        },
+        {
+          "path": "frontend/src/lib/components/fluxograma/controls/RequisitosDuplaDiplomacaoBanner.svelte",
+          "content_sha256": "5382e0c1e56462339e972a595f99280d86f963255d8c351d839195854fcb92e2"
+        },
+        {
           "path": "frontend/src/lib/components/fluxograma/controls/RequisitosMudancaCursoBanner.svelte",
-          "content_sha256": "c52db2e09a32ca7aa0e9a36cf4f45b64d99132a36726d605b257f0df99eb1779"
+          "content_sha256": "d7294466b5bae4e3659d0efa284acb00e618a11b527cccf30408a100e7b01609"
+        },
+        {
+          "path": "frontend/src/lib/components/fluxograma/controls/requisitos-banner.ts",
+          "content_sha256": "68b8b9bf8f806e59af0236d83cdd750c405f2222d4db501127bd52dec07a647b"
         },
         {
           "path": "frontend/src/lib/components/fluxograma/dashboard/CargaHorariaDashboard.svelte",
@@ -8483,7 +8647,7 @@
         },
         {
           "path": "frontend/src/lib/components/fluxograma/dashboard/ProgressToolsSection.svelte",
-          "content_sha256": "76cee48bc2233ffe7d3e36567d6ed1ec211fcc4cbfdc3ddf1ad0fc58b4eb5efd"
+          "content_sha256": "5124bb65972fee442bd6d874764170cffcc3b0430436cf9d510663dfb20f25c5"
         },
         {
           "path": "frontend/src/lib/components/fluxograma/layout/FluxogramContainer.svelte",
@@ -8506,6 +8670,10 @@
           "content_sha256": "c81e889b413142bbee317ebfa3bb254784508cff16c4cdb1104a34f59ef664f1"
         },
         {
+          "path": "frontend/src/lib/components/fluxograma/modal/DuplaDiplomacaoModal.svelte",
+          "content_sha256": "fee028a1515d099655d074050f74063db10c127daef7d5c38e0bfeb1d12027a9"
+        },
+        {
           "path": "frontend/src/lib/components/fluxograma/modal/ManualStatusEditor.svelte",
           "content_sha256": "bd4302ad76d4ca91f8d712b2dba22eaf9da5375ff464f230cfb45ed8595b922b"
         },
@@ -8520,6 +8688,10 @@
         {
           "path": "frontend/src/lib/components/fluxograma/modal/PrerequisiteChainDialog.svelte",
           "content_sha256": "56e02673ed286589b1736b70b125c183ab6bfbe80299186c843bb6ab80ba34cb"
+        },
+        {
+          "path": "frontend/src/lib/components/fluxograma/modal/RequisitosMudancaCursoModal.svelte",
+          "content_sha256": "ae22df41fecc2b00f659942384f4e8a22c0dec126022ef96e7a8cc4df78d4010"
         },
         {
           "path": "frontend/src/lib/components/fluxograma/modal/ScreenshotChoiceModal.svelte",
@@ -8551,7 +8723,7 @@
         },
         {
           "path": "frontend/src/lib/components/home/HomeFooter.svelte",
-          "content_sha256": "a587ad023ef0f7aa89e65303f77657f7f05935800b7b52abede9989d9cd4e7bd"
+          "content_sha256": "59ef5f3d94dd0333c4b1713dcfcb43f027dc25f319bcf18ccdd3dfcac3808bf1"
         },
         {
           "path": "frontend/src/lib/components/home/MemberCard.svelte",
@@ -8563,7 +8735,7 @@
         },
         {
           "path": "frontend/src/lib/components/home/SobreNosSection.svelte",
-          "content_sha256": "0f4f75701c4210fa8f72819d7079c8ade37a60fe270583fe03dd7011fd4bc811"
+          "content_sha256": "86850430be85a2587ea35de7be815868b1df8a9bd3baae0db8b38b54526c8921"
         },
         {
           "path": "frontend/src/lib/components/icons/GoogleIcon.svelte",
@@ -8703,7 +8875,7 @@
         },
         {
           "path": "frontend/src/lib/components/plano-formatura/PlanoFormaturaView.svelte",
-          "content_sha256": "435c40ec7bdd3784402e1f6620eb48dc88de9a1d2658b970b358a70481756b04"
+          "content_sha256": "2c293f9ee77ce974dec94c8e1e7d6612d0073f7705273e7e47ccc39cc7a0669c"
         },
         {
           "path": "frontend/src/lib/components/plano-formatura/RestricoesChips.svelte",
@@ -8728,6 +8900,14 @@
         {
           "path": "frontend/src/lib/components/plano-formatura/SvelteFlowMateriaNode.svelte",
           "content_sha256": "3edad5d47d2c879990e8b07e4cf6e99d085566296630426a57bd403e8a95fbca"
+        },
+        {
+          "path": "frontend/src/lib/components/plano-formatura/creditos-slider.svelte.test.ts",
+          "content_sha256": "d2ca299de0ac2953532d3297dfbecd4041897be73e006cff7ccf711de66d99b6"
+        },
+        {
+          "path": "frontend/src/lib/components/plano-formatura/creditos-slider.svelte.ts",
+          "content_sha256": "d2f3dc7d69c159ba00d005ffe343814cd3887bf9f370bf20ffaae6e8b982bfb5"
         },
         {
           "path": "frontend/src/lib/components/seo/JsonLd.svelte",
@@ -9107,7 +9287,7 @@
         },
         {
           "path": "frontend/src/lib/components/upload/UploadSuccess.svelte",
-          "content_sha256": "3e7aec666433f6afaf2d14a25681398afe66e8898ad1fdfc82131d2960b671e3"
+          "content_sha256": "d5a1fc51f6019ebe6ecfc593031b76d5e7b805bdd229dabf0a04d3136a4fe264"
         },
         {
           "path": "frontend/src/lib/components/upload/uploadTema.contrast.test.ts",
@@ -9202,6 +9382,22 @@
           "content_sha256": "3548a390995a64b961330d4aad8e7e6c095fcf12d6436f533a6b25a557b6f8ce"
         },
         {
+          "path": "frontend/src/lib/services/dupla-diplomacao-planejamento.test.ts",
+          "content_sha256": "443799cbecd712a2b127738fcae9a2d58cdf65caa33d316ac47a3d50251f0147"
+        },
+        {
+          "path": "frontend/src/lib/services/dupla-diplomacao-planejamento.ts",
+          "content_sha256": "6afb6dc833156904b54f896e252f15ef2d97c1e8b4b916f295ad811aa0285cbd"
+        },
+        {
+          "path": "frontend/src/lib/services/dupla-diplomacao-requisitos.service.ts",
+          "content_sha256": "538160ac01331696d9994b688d526fef63b813052755efa3a6b00d573702da4b"
+        },
+        {
+          "path": "frontend/src/lib/services/dupla-diplomacao-requisitos.test.ts",
+          "content_sha256": "aad570574c3c4e4ca5879c9dea852331bd5d6d10be18b15e3b5f24a3577dff87"
+        },
+        {
           "path": "frontend/src/lib/services/fluxograma.service.ts",
           "content_sha256": "c5a905a6db8bcc8b91936fb00febe1b5fe7032dc5296979704f6bdd5e6aa7591"
         },
@@ -9259,7 +9455,11 @@
         },
         {
           "path": "frontend/src/lib/services/mudanca-curso-requisitos.service.ts",
-          "content_sha256": "fb19e525e17cdd8cb0cf0cafd893d543235b2a15b9b76bd57f9fa3e9c362f752"
+          "content_sha256": "5f731e32c135e37236aa97c9096609c9c9074cf7b37eda6fa90cc1e6c82b0ad0"
+        },
+        {
+          "path": "frontend/src/lib/services/mudanca-curso-requisitos.test.ts",
+          "content_sha256": "07d34d59516788689f1272e60f85328b0fa4f70aaaa5697182c43bc2c533ac1e"
         },
         {
           "path": "frontend/src/lib/services/oferta-turmas.service.ts",
@@ -9335,7 +9535,7 @@
         },
         {
           "path": "frontend/src/lib/services/supabase-data.service.ts",
-          "content_sha256": "b7ead736e6824d60348cec562bbd0d65f03efc8972eeae1c1bf9eeb05fd4e31a"
+          "content_sha256": "1709f519afd66bb0d94cb2f4e6356bc04198379ceef6b6076bed144e53582fd7"
         },
         {
           "path": "frontend/src/lib/services/system-settings.service.ts",
@@ -9399,7 +9599,7 @@
         },
         {
           "path": "frontend/src/lib/stores/fluxograma-cabecalho.store.svelte.ts",
-          "content_sha256": "bca2142475ea6873f118f8b97f2102f83e3343900fb048e32f9261239a3f20e2"
+          "content_sha256": "6dbce304e3d95854f078f7ce0efc51f46095f2bd610be061de4f95803be5a6b4"
         },
         {
           "path": "frontend/src/lib/stores/fluxograma.store.race.test.ts",
@@ -9407,7 +9607,7 @@
         },
         {
           "path": "frontend/src/lib/stores/fluxograma.store.svelte.ts",
-          "content_sha256": "8bced37861ca0c1f79b3499a151f1c4addf71e63c688deacb6d3179cfcc6dddb"
+          "content_sha256": "9252c60af15024e6c1eda7648a08971c485a358b693eeca7dadc1ada368752f6"
         },
         {
           "path": "frontend/src/lib/stores/grade.store.ajustarParaLimite.test.ts",
@@ -9579,7 +9779,7 @@
         },
         {
           "path": "frontend/src/lib/types/matriz.ts",
-          "content_sha256": "b13e0636cd9b6fa7747cdb890490b865b949e64a6d5f849723e92afdaf6ed221"
+          "content_sha256": "4d504e79badb97525c0103f9283f08124307ddecacc0281045963e604dce1c77"
         },
         {
           "path": "frontend/src/lib/types/notificacao.ts",
@@ -9599,7 +9799,7 @@
         },
         {
           "path": "frontend/src/lib/types/user.ts",
-          "content_sha256": "551c9c67c5a52b1680174a981a01ef43634f8a935937ce84f8c16004de8a1d30"
+          "content_sha256": "ae31dee8150f056e40fc912ff403bb5f1e00cc2678eff45cfa9bbde727a4c21d"
         },
         {
           "path": "frontend/src/lib/utils.ts",
@@ -9664,6 +9864,26 @@
         {
           "path": "frontend/src/lib/utils/dashboard-admin.ts",
           "content_sha256": "e89547b67b2263b4b4a1036489db860383f53bf511d71be5889792dbdd011c70"
+        },
+        {
+          "path": "frontend/src/lib/utils/estagio-obrigatorio.test.ts",
+          "content_sha256": "fddc5e863d79395e78d85fff430bb133177dd7c1db4de4b501264e88b4574861"
+        },
+        {
+          "path": "frontend/src/lib/utils/estagio-obrigatorio.ts",
+          "content_sha256": "37d0a1d8d8e88035666f5ef65ea972244407ae529efc400c9b67b966c70b1bf9"
+        },
+        {
+          "path": "frontend/src/lib/utils/export-conexoes-dom.ts",
+          "content_sha256": "7e6990235d0aa2907d3ef819ae78b1eab26ae50fb58f216383289dd0b7da70cf"
+        },
+        {
+          "path": "frontend/src/lib/utils/export-conexoes.test.ts",
+          "content_sha256": "383050d14e0e50ef11276785351b61620b85629c39a2054de29a6c58fc5b6c73"
+        },
+        {
+          "path": "frontend/src/lib/utils/export-conexoes.ts",
+          "content_sha256": "1bfd040de878058485700d8e9d7135e16e36cb5949c3eb7f92b2030488a0b56c"
         },
         {
           "path": "frontend/src/lib/utils/expressao-logica.codigo-unico.test.ts",
@@ -9782,8 +10002,12 @@
           "content_sha256": "bda1b66227b57581505681a242cad554d469e9493102af17bf65095d374c0e17"
         },
         {
+          "path": "frontend/src/lib/utils/screenshot.test.ts",
+          "content_sha256": "a26a8cddbdd93812cda5684f83a936589451594b1ea8f274eae114c95150feca"
+        },
+        {
           "path": "frontend/src/lib/utils/screenshot.ts",
-          "content_sha256": "c4a1ef39c8744591f78a9e0421c8df711cdd31682ca808f2814c02b84d6becf4"
+          "content_sha256": "3408a2ef9419b23b1503df4734b40b8e5679f2eae6705ad110474d85b4d06067"
         },
         {
           "path": "frontend/src/lib/utils/sigaa.test.ts",
@@ -9902,6 +10126,14 @@
           "content_sha256": "30eec0a0e67c08341a51c51fa019afb5f4815eec5a183501f2e39d5da1c4e67d"
         },
         {
+          "path": "frontend/src/routes/dev/chat/+page.svelte",
+          "content_sha256": "a0fd295322f763c1655366aeac32daeae9736180eebd8acef27e89028d4a4525"
+        },
+        {
+          "path": "frontend/src/routes/dev/chat/+page.ts",
+          "content_sha256": "737f8e97be7c61d03fdfdf3aa84bc7b27f41f35911eab42ad46696a5ae68f53c"
+        },
+        {
           "path": "frontend/src/routes/dev/grade-mobile/+page.svelte",
           "content_sha256": "f92346556ed722697ad4654a3bd284f24797cef6320558f92f13524bf4e0484c"
         },
@@ -9951,7 +10183,7 @@
         },
         {
           "path": "frontend/src/routes/meu-fluxograma/+page.svelte",
-          "content_sha256": "5466821f383822079cf6fdab1b41c9aa52a7e56d29cf770274009430a1f7faec"
+          "content_sha256": "503d2bf8543c070956e79110dced5aa57869de9d066a56ec8556699fa12d8a1d"
         },
         {
           "path": "frontend/src/routes/meu-fluxograma/+page.ts",
@@ -9959,7 +10191,7 @@
         },
         {
           "path": "frontend/src/routes/meu-fluxograma/[courseName]/+page.svelte",
-          "content_sha256": "b420f3ae8af330b21d61d7f640f987462e3609d418de1bc539cc60462f619709"
+          "content_sha256": "4c0a25953e8f13360806be6cde4ae61538ae8e7444c1f8210ffba5ea6ed508ad"
         },
         {
           "path": "frontend/src/routes/password-recovery/+page.svelte",
@@ -10046,6 +10278,10 @@
           "content_sha256": "789cdb17ecd1fe1d555d827855bb78e14b56f743294cb1f62526de8d0e2682a9"
         },
         {
+          "path": "frontend/static/team/otavio-maya.webp",
+          "content_sha256": "3c0ce6e316dbecadb1373f09ec9e5de1a1f1cf17973a5cf5bc15f26111844e20"
+        },
+        {
           "path": "frontend/static/team/vitor-marconi.webp",
           "content_sha256": "ba5b928eff00e952e6ee02ba9aad3a2aaed66bf66e691798a3801b7b5f26bed3"
         },
@@ -10059,7 +10295,7 @@
         },
         {
           "path": "frontend/tests-e2e/a11y.spec.ts",
-          "content_sha256": "aaa3e92c3c2b7994080adcc5aed39d395cb60cc826512dd965d61fc98a738a62"
+          "content_sha256": "bca88644d972db5d121ec32388c6d740304f3d41cc76dd80c79c35babfde9adf"
         },
         {
           "path": "frontend/tests-e2e/assistente-ia.exploratorio.spec.ts",
@@ -10119,11 +10355,11 @@
         },
         {
           "path": "mcp_agent/jobs/databaseScript.py",
-          "content_sha256": "373c2da0d836c15aa7579a2808de1d69efdcb165e114f9a4dd210e3e3340666c"
+          "content_sha256": "0343990ae1d30e3620b9712d06149ffd51c1152d2b4e403bc54e31b1209812d3"
         },
         {
           "path": "mcp_agent/jobs/databaseScript_gemini.py",
-          "content_sha256": "4f971f0454a88f65a6a11aa74f081d4580b77e7250e9ebfc6d030370697b27a6"
+          "content_sha256": "e5f979bec86a6578cc0f3df4764796d4574fc16d8b0269251eda56fc6b16a97b"
         },
         {
           "path": "mcp_agent/requirements.txt",
@@ -10184,6 +10420,10 @@
         {
           "path": "supabase/migrations/20260930_ai_saldo.sql",
           "content_sha256": "f287e8da01c8e6d5ae4a512f3bede3b2b04b1058be0f05e7a1015b9dbdef192f"
+        },
+        {
+          "path": "supabase/migrations/20261014_rls_vetorizadas_preferencias.sql",
+          "content_sha256": "9850272fcd169a3612843f7bb32e1c6f4cb4e37786f4b49bc49c31a4649c7362"
         },
         {
           "path": "supabase/migrations/casar_disciplinas_function.sql",

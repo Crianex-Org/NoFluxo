@@ -10,8 +10,8 @@
  * - Integralizar ≥ 70% da CH do curso pretendido, via X = (T - P) / (T - C - E).
  * - IRA ≥ 3,0.
  * - CH optativa considerada é limitada ao exigido no curso pretendido.
- * - Complementares (módulo livre) não contam para o 70%; estágio obrigatório é
- *   excluído do denominador (mas conta como obrigatória realizada no numerador).
+ * - Complementares não contam para o 70%; estágio obrigatório é excluído
+ *   tanto da carga considerada quanto das horas concluídas usadas no cálculo.
  * - "Não ter ingressado no curso atual por dupla diplomação" fica a critério do
  *   próprio aluno conferir — não é verificável pelos dados do NoFluxo.
  */
@@ -22,7 +22,11 @@ import type { IntegralizacaoResult } from '$lib/types/matriz';
 import type { CargaHorariaIntegralizada, DadosFluxogramaUser } from '$lib/types/user';
 import { isMateriaCurrent } from '$lib/types/user';
 import type { MateriaModel } from '$lib/types/materia';
-import { getChEstagioObrigatorio, getCodigosEstagioObrigatorio } from '$lib/utils/estagio-obrigatorio';
+import {
+	getChEstagioObrigatorio,
+	getCodigosEstagioObrigatorio
+} from '$lib/utils/estagio-obrigatorio';
+import { planejarDisciplinasPara70, type PlanoPara70 } from './dupla-diplomacao-planejamento';
 
 /** IRA mínimo exigido para dupla diplomação. */
 export const IRA_MINIMO_DUPLA_DIPLOMACAO = 3.0;
@@ -44,6 +48,8 @@ export type AvaliacaoFormandoOrigem = {
 };
 
 export type AvaliacaoIntegralizacaoDuplaDiplomacao = {
+	podeAvaliar: boolean;
+	planoPara70: PlanoPara70;
 	/** CH total exigida pelo curso pretendido. */
 	T: number;
 	/** CH de atividades complementares exigidas pelo curso pretendido. */
@@ -102,7 +108,9 @@ export async function avaliarRequisitosDuplaDiplomacao(
 	const formando = await avaliarFormandoOrigem(dadosFluxograma, cargaHorariaIntegralizadaOrigem);
 
 	const elegivel =
-		formando.atendeProvavelFormando === true && integralizacao.atende70porcento && avaliacaoIra.atendeIra;
+		formando.atendeProvavelFormando === true &&
+		integralizacao.atende70porcento &&
+		avaliacaoIra.atendeIra;
 
 	return { formando, integralizacao, ira: avaliacaoIra, elegivel };
 }
@@ -119,15 +127,24 @@ export function calcularIntegralizacaoDupla(
 	const E = getChEstagioObrigatorio(materiasDestino);
 
 	const codigosEstagio = getCodigosEstagioObrigatorio(materiasDestino);
-	const concluidosNorm = new Set(codigosConcluidos.map((c) => String(c ?? '').trim().toUpperCase()));
+	const concluidosNorm = new Set(
+		codigosConcluidos.map((c) =>
+			String(c ?? '')
+				.trim()
+				.toUpperCase()
+		)
+	);
 	const estagioConcluidoPorCodigo = new Map<string, MateriaModel>();
 	for (const m of materiasDestino) {
-		const codigo = String(m.codigoMateria ?? '').trim().toUpperCase();
+		const codigo = String(m.codigoMateria ?? '')
+			.trim()
+			.toUpperCase();
 		if (!codigosEstagio.has(codigo) || !concluidosNorm.has(codigo)) continue;
 		if (!estagioConcluidoPorCodigo.has(codigo)) estagioConcluidoPorCodigo.set(codigo, m);
 	}
 	let chEstagioRealizado = 0;
-	for (const m of estagioConcluidoPorCodigo.values()) chEstagioRealizado += (Number(m.creditos) || 0) * 15;
+	for (const m of estagioConcluidoPorCodigo.values())
+		chEstagioRealizado += (Number(m.creditos) || 0) * 15;
 
 	const chObrigatoriaSemEstagio = Math.max(0, (realizado.chObrigatoria ?? 0) - chEstagioRealizado);
 	const chOptativaClamped = Math.min(realizado.chOptativa ?? 0, exigido.chOptativa ?? 0);
@@ -136,9 +153,17 @@ export function calcularIntegralizacaoDupla(
 	const P = Math.max(0, Math.round((T - realizadoNucleo) * 10) / 10);
 
 	const denominador = T - C - E;
-	const pctIntegralizacaoDupla = denominador > 0 ? (T - P) / denominador : 0;
+	const podeAvaliar = Number.isFinite(denominador) && denominador > 0;
+	const pctIntegralizacaoDupla = podeAvaliar ? (T - P) / denominador : 0;
 
 	return {
+		podeAvaliar,
+		planoPara70: planejarDisciplinasPara70(
+			integralizacaoDestino,
+			materiasDestino,
+			realizadoNucleo,
+			podeAvaliar ? denominador : 0
+		),
 		T,
 		C,
 		E,
@@ -191,7 +216,9 @@ async function avaliarFormandoOrigem(
 		// ignorando matérias fora da matriz/sem crédito válido).
 		const chPorCodigo = new Map<string, number>();
 		for (const m of cursoOrigem.materias) {
-			const codigo = String(m.codigoMateria ?? '').trim().toUpperCase();
+			const codigo = String(m.codigoMateria ?? '')
+				.trim()
+				.toUpperCase();
 			if (!codigo) continue;
 			const creditos = Number(m.creditos);
 			if (!(creditos > 0)) continue;
@@ -202,13 +229,16 @@ async function avaliarFormandoOrigem(
 		for (const semestre of dadosFluxograma.dadosFluxograma ?? []) {
 			for (const materia of semestre) {
 				if (!isMateriaCurrent(materia)) continue;
-				const codigo = String(materia.codigoMateria ?? '').trim().toUpperCase();
+				const codigo = String(materia.codigoMateria ?? '')
+					.trim()
+					.toUpperCase();
 				chMatriculadaAtual += chPorCodigo.get(codigo) ?? 0;
 			}
 		}
 
 		const chFaltanteOrigem = Math.max(0, chTotalExigidaOrigem - horasIntegralizadas);
-		const pctIntegralizacaoSeConcluir = (horasIntegralizadas + chMatriculadaAtual) / chTotalExigidaOrigem;
+		const pctIntegralizacaoSeConcluir =
+			(horasIntegralizadas + chMatriculadaAtual) / chTotalExigidaOrigem;
 
 		return {
 			podeAvaliar: true,
