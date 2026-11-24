@@ -207,6 +207,10 @@ export async function resolverPeriodoAtivo(supabase: any): Promise<string> {
  * não estão na matriz do curso: busca nome/carga/pré-requisitos na tabela
  * global de matérias e as inclui como optativa (nivel 0). Degrada em silêncio —
  * sem os dados, a optativa apenas não entra no plano.
+ *
+ * A dificuldade já salva vai junto: sem ela o lazy load de montarDadosPlano
+ * achava que a optativa nunca tinha sido avaliada e chamava o LLM de dificuldade
+ * de novo em TODA mensagem do chat (o valor já estava no banco).
  */
 export async function injetarOptativasAdicionadas(
     pool: MateriaInput[],
@@ -220,7 +224,7 @@ export async function injetarOptativasAdicionadas(
 
     const { data, error } = await SupabaseWrapper.get()
         .from("materias")
-        .select("id_materia, codigo_materia, nome_materia, carga_horaria")
+        .select("id_materia, codigo_materia, nome_materia, carga_horaria, dificuldade_estimada, motivo_dificuldade")
         .in("codigo_materia", faltando);
     if (error || !data) return;
 
@@ -248,6 +252,8 @@ export async function injetarOptativasAdicionadas(
             obrigatoria: false,
             tipo_natureza: 1,
             carga_horaria: carga,
+            dificuldadeEstimada: r.dificuldade_estimada || undefined,
+            motivoDificuldade: r.motivo_dificuldade || undefined,
             preRequisitos: preByMateria.get(r.id_materia) ?? null,
             coRequisitos: null,
         });
