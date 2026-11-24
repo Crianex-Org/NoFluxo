@@ -12,7 +12,9 @@
  *    mockado.
  */
 
-process.env.MARITACA_API_KEY = "test-key";
+process.env.ANTHROPIC_API_KEY = "test-key";
+// O filtro de escopo (escopo_gate.ts, Maritaca) tem teste próprio; aqui só o orquestrador.
+process.env.DARCY_FILTRO_ESCOPO = "false";
 
 import { Request, Response } from "express";
 import type { AgentInputItem } from "@openai/agents";
@@ -43,6 +45,10 @@ jest.mock("../src/supabase_wrapper", () => {
                         filtros.push([col, val]);
                         return builder;
                     },
+                    is(col: string, val: any) {
+                        filtros.push([col, val]);
+                        return builder;
+                    },
                     order(col: string, opts: { ascending: boolean }) {
                         ordenacao = { col, ascending: opts.ascending };
                         return builder;
@@ -56,11 +62,11 @@ jest.mock("../src/supabase_wrapper", () => {
                         return builder;
                     },
                     then(resolve: (v: any) => any) {
-                        let resultado = rows.filter((r) => filtros.every(([c, v]) => r[c] === v));
+                        let resultado = rows.filter((r) => filtros.every(([c, v]) => (r[c] ?? null) === v));
                         if (ordenacao) {
                             const { col, ascending } = ordenacao;
                             resultado = [...resultado].sort((a, b) => {
-                                const cmp = String(a[col]).localeCompare(String(b[col]));
+                                const cmp = typeof a[col] === "number" && typeof b[col] === "number" ? a[col] - b[col] : String(a[col]).localeCompare(String(b[col]));
                                 return ascending ? cmp : -cmp;
                             });
                         }
@@ -98,9 +104,13 @@ jest.mock("../src/supabase_wrapper", () => {
                         filtros.push([col, val]);
                         return builder;
                     },
+                    is(col: string, val: any) {
+                        filtros.push([col, val]);
+                        return builder;
+                    },
                     then(resolve: (v: any) => any) {
                         rows.forEach((r) => {
-                            if (filtros.every(([c, v]) => r[c] === v)) Object.assign(r, payload);
+                            if (filtros.every(([c, v]) => (r[c] ?? null) === v)) Object.assign(r, payload);
                         });
                         return resolve({ data: null, error: null });
                     },
@@ -114,8 +124,12 @@ jest.mock("../src/supabase_wrapper", () => {
                         filtros.push([col, val]);
                         return builder;
                     },
+                    is(col: string, val: any) {
+                        filtros.push([col, val]);
+                        return builder;
+                    },
                     then(resolve: (v: any) => any) {
-                        const restantes = rows.filter((r) => !filtros.every(([c, v]) => r[c] === v));
+                        const restantes = rows.filter((r) => !filtros.every(([c, v]) => (r[c] ?? null) === v));
                         rows.length = 0;
                         rows.push(...restantes);
                         return resolve({ data: null, error: null });
@@ -152,14 +166,10 @@ const mockCreate = jest.fn();
 
 // Login/cota fora do escopo deste arquivo (ver darcy-login-cota.test.ts).
 jest.mock("../src/utils/ia_acesso", () => require("./utils/ia_acesso_liberado").iaAcessoLiberado());
-jest.mock("openai", () => {
-    return {
-        __esModule: true,
-        default: jest.fn().mockImplementation(() => ({
-            chat: { completions: { create: mockCreate } },
-        })),
-    };
-});
+jest.mock("../src/config/claude", () => ({
+    ...jest.requireActual("../src/config/claude"),
+    getClaudeClient: () => require("./utils/claude_fake").clienteClaudeFake(mockCreate),
+}));
 
 import { SupabaseSession } from "../src/services/chat/supabase_session";
 

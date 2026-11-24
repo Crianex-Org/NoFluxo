@@ -466,6 +466,15 @@ export class AuthService {
 
 	/**
 	 * Listen to auth state changes
+	 *
+	 * GUARDA ANTI-DEADLOCK (regra do auth-js): o callback que o auth-js recebe AQUI precisa
+	 * continuar SÍNCRONO e NÃO pode devolver a promise do callback do usuário. O auth-js
+	 * aguarda o retorno do callback dentro do seu lock interno; se ele devolvesse a promise de
+	 * um callback `async` que faz `await getSession()/getUser()/...`, essas chamadas pediriam o
+	 * mesmo lock e travariam (todo getSession/refresh/signOut seguinte ficaria pendurado e o
+	 * app preso no "Carregando…"). Por isso o corpo usa chaves e descarta o retorno:
+	 * `{ callback(...); }` — NUNCA `=> callback(...)`. Há um teste unitário que trava isso
+	 * (auth.service.test.ts). A página /excluir-conta não registra listener nenhum.
 	 */
 	onAuthStateChange(callback: (event: string, session: Session | null) => void) {
 		return this.supabase.auth.onAuthStateChange((event, session) => {

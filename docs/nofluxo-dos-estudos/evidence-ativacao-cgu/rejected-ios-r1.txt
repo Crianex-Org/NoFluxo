@@ -1,0 +1,342 @@
+Resolving dependencies...
+Downloading packages...
+  app_links 7.0.0 (7.2.2 available)
+  app_links_linux 1.0.3 (1.0.4 available)
+  app_links_platform_interface 2.0.2 (2.0.4 available)
+  app_links_web 1.0.4 (1.0.5 available)
+  clock 1.1.2 (1.1.3 available)
+  code_assets 1.2.1 (2.1.0 available)
+  cupertino_icons 1.0.8 (2.0.0 available)
+  flutter_dotenv 5.2.1 (6.0.1 available)
+  flutter_secure_storage 10.0.0 (11.2.0 available)
+  flutter_secure_storage_darwin 0.2.0 (0.4.3 available)
+  functions_client 2.6.4 (2.7.1 available)
+  go_router 17.2.3 (18.0.2 available)
+  gotrue 2.25.0 (2.27.3 available)
+  hooks 2.0.2 (2.2.0 available)
+  html 0.15.6 (0.15.7 available)
+  intl 0.20.2 (0.20.3 available)
+  matcher 0.12.19 (0.12.20 available)
+  material_color_utilities 0.13.0 (0.13.1 available)
+  meta 1.17.0 (1.19.0 available)
+  objective_c 9.5.0 (9.6.2 available)
+  platform 3.1.6 (3.2.0 available)
+  postgrest 2.8.0 (2.9.1 available)
+  realtime_client 2.10.0 (2.13.2 available)
+  record_use 0.6.0 (1.1.1 available)
+  shared_preferences_android 2.4.23 (2.4.28 available)
+  sqflite 2.4.2+1 (2.4.4+2 available)
+  sqflite_android 2.4.2+3 (2.4.4+1 available)
+  sqflite_common 2.5.8 (2.5.14 available)
+  sqflite_common_ffi 2.3.6 (2.4.4 available)
+  sqflite_darwin 2.4.2 (2.4.4+1 available)
+  sqflite_platform_interface 2.4.0 (2.4.2 available)
+  sqlite3 2.9.4 (3.7.1 available)
+  stack_trace 1.12.1 (1.12.2 available)
+  storage_client 2.6.0 (2.8.1 available)
+  supabase 2.13.4 (2.16.5 available)
+  supabase_flutter 2.15.4 (2.18.3 available)
+  synchronized 3.4.0+1 (3.5.0 available)
+  test_api 0.7.10 (0.7.15 available)
+  url_launcher_android 6.3.30 (6.3.33 available)
+  uuid 4.5.3 (4.6.0 available)
+  vector_math 2.2.0 (2.4.3 available)
+  webview_flutter 4.13.1 (4.14.1 available)
+  webview_flutter_android 4.12.0 (4.14.1 available)
+  webview_flutter_wkwebview 3.25.1 (3.27.0 available)
+Got dependencies!
+44 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+Running Xcode build...
+Xcode build done.                                           36.7s
+VMServiceFlutterDriver: Connecting to Flutter application at http://127.0.0.1:60831/DxK5-XXLIhg=/
+VMServiceFlutterDriver: Isolate found with number: 8372414647246259
+VMServiceFlutterDriver: Isolate 8372414647246259 is runnable.
+VMServiceFlutterDriver: Isolate is paused at start.
+VMServiceFlutterDriver: Attempting to resume isolate
+flutter: 00:00 +0: real local comments, durable timed exam and device journey
+VMServiceFlutterDriver: Connected to Flutter application.
+flutter: supabase.supabase_flutter: INFO: ***** Supabase init completed *****
+flutter: supabase.auth: INFO: Signing out user with scope: local
+flutter:
+flutter: Warning: A call to drag() with finder "Found 1 widget with type "Scrollable" (ignoring all but first): [
+flutter:   Scrollable(axisDirection: down, physics: AlwaysScrollableScrollPhysics, restorationId: null, dependencies: [InheritedCupertinoTheme, MediaQuery, ScrollConfiguration, UnmanagedRestorationScope, _InheritedTheme, _LocalizationsScope-[GlobalKey#ce425]], state: ScrollableState#2187f(tickers: tracking 1 ticker, position: ScrollPositionWithSingleContext#f05b5(offset: 120.1, range: 0.0..20.0, viewport: 874.0, ScrollableState, AlwaysScrollableScrollPhysics -> BouncingScrollPhysics -> RangeMaintainingScrollPhysics, BallisticScrollActivity#b89b5(AnimationController#2da2b(▶ 120.090; for BallisticScrollActivity)), ScrollDirection.reverse), effective physics: AlwaysScrollableScrollPhysics -> BouncingScrollPhysics -> RangeMaintainingScrollPhysics)),
+flutter: ]" derived an Offset (Offset(201.0, 437.0)) that would not hit test on the specified widget.
+flutter: Maybe the widget is actually off-screen, or another widget is obscuring it, or the widget cannot receive pointer events.
+flutter: The finder corresponds to this RenderBox: _RenderScrollSemantics#15135 relayoutBoundary=up1
+flutter: The hit test result at that offset is: HitTestResult(RenderMouseRegion#b0035@Offset(201.0, 437.0), RenderSemanticsAnnotations#21f3a@Offset(201.0, 437.0), RenderPointerListener#624d1@Offset(201.0, 437.0), RenderSemanticsGestureHandler#f0245@Offset(201.0, 437.0), RenderExcludeSemantics#fc21a@Offset(201.0, 437.0), RenderBlockSemantics#79800@Offset(201.0, 437.0), RenderIgnorePointer#05963@Offset(201.0, 437.0), _RenderTheater#27415@Offset(201.0, 437.0), RenderAbsorbPointer#39786@Offset(201.0, 437.0), RenderPointerListener#0d5f6@Offset(201.0, 437.0), RenderSemanticsAnnotations#2125f@Offset(201.0, 437.0), RenderSemanticsAnnotations#f9216@Offset(201.0, 437.0), RenderSemanticsAnnotations#91cc7@Offset(201.0, 437.0), RenderTapRegionSurface#de8b6@Offset(201.0, 437.0), RenderSemanticsAnnotations#341b3@Offset(201.0, 437.0), RenderSemanticsAnnotations#92480@Offset(201.0, 437.0), RenderSemanticsAnnotations#f0a9b@Offset(201.0, 437.0), HitTestEntry<HitTestTarget>#4b835(_ReusableRenderView#21617 NEEDS-PAINT), <…>
+flutter: #0      WidgetController._getElementPoint (package:flutter_test/src/controller.dart:2158:25)
+flutter: #1      WidgetController.getCenter (package:flutter_test/src/controller.dart:1942:12)
+flutter: #2      WidgetController.drag (package:flutter_test/src/controller.dart:1599:7)
+flutter: #3      WidgetController.dragUntilVisible.<anonymous closure> (package:flutter_test/src/controller.dart:2469:17)
+flutter: <asynchronous suspension>
+flutter: #4      TestAsyncUtils.guard.<anonymous closure> (package:flutter_test/src/test_async_utils.dart:130:27)
+flutter: <asynchronous suspension>
+flutter: #5      WidgetController.scrollUntilVisible.<anonymous closure> (package:flutter_test/src/controller.dart:2432:7)
+flutter: <asynchronous suspension>
+flutter: #6      TestAsyncUtils.guard.<anonymous closure> (package:flutter_test/src/test_async_utils.dart:130:27)
+flutter: <asynchronous suspension>
+flutter: #7      main.<anonymous closure>.<anonymous closure>.tap (file:///Users/otaviomaya/.codex/worktrees/nofluxo-dos-estudos/2025-1-NoFluxoUNB/nofluxo_estudos/integration_test/community_journey_test.dart:46:13)
+flutter: <asynchronous suspension>
+flutter: #8      main.<anonymous closure>.<anonymous closure> (file:///Users/otaviomaya/.codex/worktrees/nofluxo-dos-estudos/2025-1-NoFluxoUNB/nofluxo_estudos/integration_test/community_journey_test.dart:102:9)
+flutter: <asynchronous suspension>
+flutter: #9      LiveTestWidgetsFlutterBinding.runAsync (package:flutter_test/src/binding.dart:2734:14)
+flutter: <asynchronous suspension>
+flutter: #10     main.<anonymous closure> (file:///Users/otaviomaya/.codex/worktrees/nofluxo-dos-estudos/2025-1-NoFluxoUNB/nofluxo_estudos/integration_test/community_journey_test.dart:31:5)
+flutter: <asynchronous suspension>
+flutter: #11     testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+flutter: <asynchronous suspension>
+flutter: #12     TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1682:5)
+flutter: <asynchronous suspension>
+flutter: #13     TestWidgetsFlutterBinding._createTestCompletionHandler.<anonymous closure> (package:flutter_test/src/binding.dart:1437:12)
+flutter: <asynchronous suspension>
+flutter: To silence this warning, pass "warnIfMissed: false" to "drag()".
+flutter: To make this warning fatal, set WidgetController.hitTestWarningShouldBeFatal to true.
+flutter:
+flutter:
+flutter: Warning: A call to drag() with finder "Found 1 widget with type "Scrollable" (ignoring all but first): [
+flutter:   Scrollable(axisDirection: down, physics: AlwaysScrollableScrollPhysics, restorationId: null, dependencies: [InheritedCupertinoTheme, MediaQuery, ScrollConfiguration, UnmanagedRestorationScope, _InheritedTheme, _LocalizationsScope-[GlobalKey#ce425]], state: ScrollableState#2187f(tickers: tracking 1 ticker, position: ScrollPositionWithSingleContext#f05b5(offset: 62.9, range: 0.0..20.0, viewport: 874.0, ScrollableState, AlwaysScrollableScrollPhysics -> BouncingScrollPhysics -> RangeMaintainingScrollPhysics, BallisticScrollActivity#b89b5(AnimationController#2da2b(▶ 62.926; for BallisticScrollActivity)), ScrollDirection.reverse), effective physics: AlwaysScrollableScrollPhysics -> BouncingScrollPhysics -> RangeMaintainingScrollPhysics)),
+flutter: ]" derived an Offset (Offset(201.0, 437.0)) that would not hit test on the specified widget.
+flutter: Maybe the widget is actually off-screen, or another widget is obscuring it, or the widget cannot receive pointer events.
+flutter: The finder corresponds to this RenderBox: _RenderScrollSemantics#15135 relayoutBoundary=up1
+flutter: The hit test result at that offset is: HitTestResult(RenderPointerListener#f89a4@Offset(177.0, 0.6), RenderSemanticsAnnotations#7fc03@Offset(177.0, 0.6), RenderMouseRegion#c9c32@Offset(177.0, 0.6), RenderSemanticsAnnotations#73c0e@Offset(177.0, 0.6), _RenderInkFeatures#0393c@Offset(177.0, 0.6), RenderCustomPaint#de778@Offset(177.0, 0.6), RenderPhysicalShape#91420@Offset(177.0, 0.6), RenderConstrainedBox#1bc80@Offset(177.0, 0.6), _RenderInputPadding#67a3a@Offset(177.0, 0.6), RenderSemanticsAnnotations#91b9f@Offset(177.0, 0.6), RenderPadding#15fce@Offset(177.0, 0.6), RenderRepaintBoundary#3290c@Offset(177.0, 0.6), RenderIndexedSemantics#61542@Offset(177.0, 0.6), RenderSliverList@(mainAxis: 164.57132567167287, crossAxis: 177.0), RenderSliverPadding@(mainAxis: 188.57132567167287, crossAxis: 201.0), RenderViewport#c20bd@Offset(201.0, 188.6), RenderIgnorePointer#f6803@Offset(201.0, 188.6), RenderSemanticsAnnotations#205af@Offset(201.0, 188.6), RenderPointerListener#b8972@Offset(201.0, 188.6), Rend<…>
+flutter: #0      WidgetController._getElementPoint (package:flutter_test/src/controller.dart:2158:25)
+flutter: #1      WidgetController.getCenter (package:flutter_test/src/controller.dart:1942:12)
+flutter: #2      WidgetController.drag (package:flutter_test/src/controller.dart:1599:7)
+flutter: #3      WidgetController.dragUntilVisible.<anonymous closure> (package:flutter_test/src/controller.dart:2469:17)
+flutter: <asynchronous suspension>
+flutter: #4      TestAsyncUtils.guard.<anonymous closure> (package:flutter_test/src/test_async_utils.dart:130:27)
+flutter: <asynchronous suspension>
+flutter: #5      WidgetController.scrollUntilVisible.<anonymous closure> (package:flutter_test/src/controller.dart:2432:7)
+flutter: <asynchronous suspension>
+flutter: #6      TestAsyncUtils.guard.<anonymous closure> (package:flutter_test/src/test_async_utils.dart:130:27)
+flutter: <asynchronous suspension>
+flutter: #7      main.<anonymous closure>.<anonymous closure>.tap (file:///Users/otaviomaya/.codex/worktrees/nofluxo-dos-estudos/2025-1-NoFluxoUNB/nofluxo_estudos/integration_test/community_journey_test.dart:46:13)
+flutter: <asynchronous suspension>
+flutter: #8      main.<anonymous closure>.<anonymous closure> (file:///Users/otaviomaya/.codex/worktrees/nofluxo-dos-estudos/2025-1-NoFluxoUNB/nofluxo_estudos/integration_test/community_journey_test.dart:102:9)
+flutter: <asynchronous suspension>
+flutter: #9      LiveTestWidgetsFlutterBinding.runAsync (package:flutter_test/src/binding.dart:2734:14)
+flutter: <asynchronous suspension>
+flutter: #10     main.<anonymous closure> (file:///Users/otaviomaya/.codex/worktrees/nofluxo-dos-estudos/2025-1-NoFluxoUNB/nofluxo_estudos/integration_test/community_journey_test.dart:31:5)
+flutter: <asynchronous suspension>
+flutter: #11     testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+flutter: <asynchronous suspension>
+flutter: #12     TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1682:5)
+flutter: <asynchronous suspension>
+flutter: #13     TestWidgetsFlutterBinding._createTestCompletionHandler.<anonymous closure> (package:flutter_test/src/binding.dart:1437:12)
+flutter: <asynchronous suspension>
+flutter: To silence this warning, pass "warnIfMissed: false" to "drag()".
+flutter: To make this warning fatal, set WidgetController.hitTestWarningShouldBeFatal to true.
+flutter:
+flutter:
+flutter: Warning: A call to drag() with finder "Found 1 widget with type "Scrollable" (ignoring all but first): [
+flutter:   Scrollable(axisDirection: down, physics: AlwaysScrollableScrollPhysics, restorationId: null, dependencies: [InheritedCupertinoTheme, MediaQuery, ScrollConfiguration, UnmanagedRestorationScope, _InheritedTheme, _LocalizationsScope-[GlobalKey#ce425]], state: ScrollableState#2187f(tickers: tracking 1 ticker, position: ScrollPositionWithSingleContext#f05b5(offset: 43.9, range: 0.0..20.0, viewport: 874.0, ScrollableState, AlwaysScrollableScrollPhysics -> BouncingScrollPhysics -> RangeMaintainingScrollPhysics, BallisticScrollActivity#b89b5(AnimationController#2da2b(▶ 43.872; for BallisticScrollActivity)), ScrollDirection.reverse), effective physics: AlwaysScrollableScrollPhysics -> BouncingScrollPhysics -> RangeMaintainingScrollPhysics)),
+flutter: ]" derived an Offset (Offset(201.0, 437.0)) that would not hit test on the specified widget.
+flutter: Maybe the widget is actually off-screen, or another widget is obscuring it, or the widget cannot receive pointer events.
+flutter: The finder corresponds to this RenderBox: _RenderScrollSemantics#15135 relayoutBoundary=up1
+flutter: The hit test result at that offset is: HitTestResult(RenderPointerListener#b8972@Offset(201.0, 262.2), RenderSemanticsGestureHandler#a21fc@Offset(201.0, 262.2), RenderPointerListener#6ffa0@Offset(201.0, 262.2), _RenderScrollSemantics#afb2a@Offset(201.0, 262.2), RenderCustomMultiChildLayoutBox#f1fd8@Offset(201.0, 380.2), _RenderInkFeatures#7f529@Offset(201.0, 380.2), RenderPhysicalModel#ee37a@Offset(201.0, 380.2), RenderSemanticsAnnotations#7facb@Offset(201.0, 380.2), RenderRepaintBoundary#aa54a@Offset(201.0, 380.2), RenderIgnorePointer#78045@Offset(201.0, 380.2), RenderRepaintBoundary#7e9b7@Offset(201.0, 437.0), RenderSemanticsAnnotations#5de32@Offset(201.0, 437.0), RenderOffstage#5a312@Offset(201.0, 437.0), RenderSemanticsAnnotations#3d693@Offset(201.0, 437.0), _RenderTheater#27415@Offset(201.0, 437.0), RenderAbsorbPointer#39786@Offset(201.0, 437.0), RenderPointerListener#0d5f6@Offset(201.0, 437.0), RenderSemanticsAnnotations#2125f@Offset(201.0, 437.0), RenderSemanticsAnnotations#f9216@Offs<…>
+flutter: #0      WidgetController._getElementPoint (package:flutter_test/src/controller.dart:2158:25)
+flutter: #1      WidgetController.getCenter (package:flutter_test/src/controller.dart:1942:12)
+flutter: #2      WidgetController.drag (package:flutter_test/src/controller.dart:1599:7)
+flutter: #3      WidgetController.dragUntilVisible.<anonymous closure> (package:flutter_test/src/controller.dart:2469:17)
+flutter: <asynchronous suspension>
+flutter: #4      TestAsyncUtils.guard.<anonymous closure> (package:flutter_test/src/test_async_utils.dart:130:27)
+flutter: <asynchronous suspension>
+flutter: #5      WidgetController.scrollUntilVisible.<anonymous closure> (package:flutter_test/src/controller.dart:2432:7)
+flutter: <asynchronous suspension>
+flutter: #6      TestAsyncUtils.guard.<anonymous closure> (package:flutter_test/src/test_async_utils.dart:130:27)
+flutter: <asynchronous suspension>
+flutter: #7      main.<anonymous closure>.<anonymous closure>.tap (file:///Users/otaviomaya/.codex/worktrees/nofluxo-dos-estudos/2025-1-NoFluxoUNB/nofluxo_estudos/integration_test/community_journey_test.dart:46:13)
+flutter: <asynchronous suspension>
+flutter: #8      main.<anonymous closure>.<anonymous closure> (file:///Users/otaviomaya/.codex/worktrees/nofluxo-dos-estudos/2025-1-NoFluxoUNB/nofluxo_estudos/integration_test/community_journey_test.dart:102:9)
+flutter: <asynchronous suspension>
+flutter: #9      LiveTestWidgetsFlutterBinding.runAsync (package:flutter_test/src/binding.dart:2734:14)
+flutter: <asynchronous suspension>
+flutter: #10     main.<anonymous closure> (file:///Users/otaviomaya/.codex/worktrees/nofluxo-dos-estudos/2025-1-NoFluxoUNB/nofluxo_estudos/integration_test/community_journey_test.dart:31:5)
+flutter: <asynchronous suspension>
+flutter: #11     testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+flutter: <asynchronous suspension>
+flutter: #12     TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1682:5)
+flutter: <asynchronous suspension>
+flutter: #13     TestWidgetsFlutterBinding._createTestCompletionHandler.<anonymous closure> (package:flutter_test/src/binding.dart:1437:12)
+flutter: <asynchronous suspension>
+flutter: To silence this warning, pass "warnIfMissed: false" to "drag()".
+flutter: To make this warning fatal, set WidgetController.hitTestWarningShouldBeFatal to true.
+flutter:
+flutter:
+flutter: Warning: A call to drag() with finder "Found 1 widget with type "Scrollable" (ignoring all but first): [
+flutter:   Scrollable(axisDirection: down, physics: AlwaysScrollableScrollPhysics, restorationId: null, dependencies: [InheritedCupertinoTheme, MediaQuery, ScrollConfiguration, UnmanagedRestorationScope, _InheritedTheme, _LocalizationsScope-[GlobalKey#ce425]], state: ScrollableState#2187f(tickers: tracking 1 ticker, position: ScrollPositionWithSingleContext#f05b5(offset: 33.1, range: 0.0..20.0, viewport: 874.0, ScrollableState, AlwaysScrollableScrollPhysics -> BouncingScrollPhysics -> RangeMaintainingScrollPhysics, BallisticScrollActivity#b89b5(AnimationController#2da2b(▶ 33.134; for BallisticScrollActivity)), ScrollDirection.reverse), effective physics: AlwaysScrollableScrollPhysics -> BouncingScrollPhysics -> RangeMaintainingScrollPhysics)),
+flutter: ]" derived an Offset (Offset(201.0, 437.0)) that would not hit test on the specified widget.
+flutter: Maybe the widget is actually off-screen, or another widget is obscuring it, or the widget cannot receive pointer events.
+flutter: The finder corresponds to this RenderBox: _RenderScrollSemantics#15135 relayoutBoundary=up1
+flutter: The hit test result at that offset is: HitTestResult(RenderPointerListener#b8972@Offset(201.0, 293.4), RenderSemanticsGestureHandler#a21fc@Offset(201.0, 293.4), RenderPointerListener#6ffa0@Offset(201.0, 293.4), _RenderScrollSemantics#afb2a@Offset(201.0, 293.4), RenderCustomMultiChildLayoutBox#f1fd8@Offset(201.0, 411.4), _RenderInkFeatures#7f529@Offset(201.0, 411.4), RenderPhysicalModel#ee37a@Offset(201.0, 411.4), RenderSemanticsAnnotations#7facb@Offset(201.0, 411.4), RenderRepaintBoundary#aa54a@Offset(201.0, 411.4), RenderIgnorePointer#78045@Offset(201.0, 411.4), RenderRepaintBoundary#7e9b7@Offset(201.0, 437.0), RenderSemanticsAnnotations#5de32@Offset(201.0, 437.0), RenderOffstage#5a312@Offset(201.0, 437.0), RenderSemanticsAnnotations#3d693@Offset(201.0, 437.0), _RenderTheater#27415@Offset(201.0, 437.0), RenderAbsorbPointer#39786@Offset(201.0, 437.0), RenderPointerListener#0d5f6@Offset(201.0, 437.0), RenderSemanticsAnnotations#2125f@Offset(201.0, 437.0), RenderSemanticsAnnotations#f9216@Offs<…>
+flutter: #0      WidgetController._getElementPoint (package:flutter_test/src/controller.dart:2158:25)
+flutter: #1      WidgetController.getCenter (package:flutter_test/src/controller.dart:1942:12)
+flutter: #2      WidgetController.drag (package:flutter_test/src/controller.dart:1599:7)
+flutter: #3      WidgetController.dragUntilVisible.<anonymous closure> (package:flutter_test/src/controller.dart:2469:17)
+flutter: <asynchronous suspension>
+flutter: #4      TestAsyncUtils.guard.<anonymous closure> (package:flutter_test/src/test_async_utils.dart:130:27)
+flutter: <asynchronous suspension>
+flutter: #5      WidgetController.scrollUntilVisible.<anonymous closure> (package:flutter_test/src/controller.dart:2432:7)
+flutter: <asynchronous suspension>
+flutter: #6      TestAsyncUtils.guard.<anonymous closure> (package:flutter_test/src/test_async_utils.dart:130:27)
+flutter: <asynchronous suspension>
+flutter: #7      main.<anonymous closure>.<anonymous closure>.tap (file:///Users/otaviomaya/.codex/worktrees/nofluxo-dos-estudos/2025-1-NoFluxoUNB/nofluxo_estudos/integration_test/community_journey_test.dart:46:13)
+flutter: <asynchronous suspension>
+flutter: #8      main.<anonymous closure>.<anonymous closure> (file:///Users/otaviomaya/.codex/worktrees/nofluxo-dos-estudos/2025-1-NoFluxoUNB/nofluxo_estudos/integration_test/community_journey_test.dart:102:9)
+flutter: <asynchronous suspension>
+flutter: #9      LiveTestWidgetsFlutterBinding.runAsync (package:flutter_test/src/binding.dart:2734:14)
+flutter: <asynchronous suspension>
+flutter: #10     main.<anonymous closure> (file:///Users/otaviomaya/.codex/worktrees/nofluxo-dos-estudos/2025-1-NoFluxoUNB/nofluxo_estudos/integration_test/community_journey_test.dart:31:5)
+flutter: <asynchronous suspension>
+flutter: #11     testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+flutter: <asynchronous suspension>
+flutter: #12     TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1682:5)
+flutter: <asynchronous suspension>
+flutter: #13     TestWidgetsFlutterBinding._createTestCompletionHandler.<anonymous closure> (package:flutter_test/src/binding.dart:1437:12)
+flutter: <asynchronous suspension>
+flutter: To silence this warning, pass "warnIfMissed: false" to "drag()".
+flutter: To make this warning fatal, set WidgetController.hitTestWarningShouldBeFatal to true.
+flutter:
+flutter:
+flutter: Warning: A call to drag() with finder "Found 1 widget with type "Scrollable" (ignoring all but first): [
+flutter:   Scrollable(axisDirection: down, physics: AlwaysScrollableScrollPhysics, restorationId: null, dependencies: [InheritedCupertinoTheme, MediaQuery, ScrollConfiguration, UnmanagedRestorationScope, _InheritedTheme, _LocalizationsScope-[GlobalKey#ce425]], state: ScrollableState#2187f(tickers: tracking 1 ticker, position: ScrollPositionWithSingleContext#f05b5(offset: 27.2, range: 0.0..20.0, viewport: 874.0, ScrollableState, AlwaysScrollableScrollPhysics -> BouncingScrollPhysics -> RangeMaintainingScrollPhysics, BallisticScrollActivity#b89b5(AnimationController#2da2b(▶ 27.195; for BallisticScrollActivity)), ScrollDirection.reverse), effective physics: AlwaysScrollableScrollPhysics -> BouncingScrollPhysics -> RangeMaintainingScrollPhysics)),
+flutter: ]" derived an Offset (Offset(201.0, 437.0)) that would not hit test on the specified widget.
+flutter: Maybe the widget is actually off-screen, or another widget is obscuring it, or the widget cannot receive pointer events.
+flutter: The finder corresponds to this RenderBox: _RenderScrollSemantics#15135 relayoutBoundary=up1
+flutter: The hit test result at that offset is: HitTestResult(RenderPointerListener#b8972@Offset(201.0, 308.3), RenderSemanticsGestureHandler#a21fc@Offset(201.0, 308.3), RenderPointerListener#6ffa0@Offset(201.0, 308.3), _RenderScrollSemantics#afb2a@Offset(201.0, 308.3), RenderCustomMultiChildLayoutBox#f1fd8@Offset(201.0, 426.3), _RenderInkFeatures#7f529@Offset(201.0, 426.3), RenderPhysicalModel#ee37a@Offset(201.0, 426.3), RenderSemanticsAnnotations#7facb@Offset(201.0, 426.3), RenderRepaintBoundary#aa54a@Offset(201.0, 426.3), RenderIgnorePointer#78045@Offset(201.0, 426.3), RenderRepaintBoundary#7e9b7@Offset(201.0, 437.0), RenderSemanticsAnnotations#5de32@Offset(201.0, 437.0), RenderOffstage#5a312@Offset(201.0, 437.0), RenderSemanticsAnnotations#3d693@Offset(201.0, 437.0), _RenderTheater#27415@Offset(201.0, 437.0), RenderAbsorbPointer#39786@Offset(201.0, 437.0), RenderPointerListener#0d5f6@Offset(201.0, 437.0), RenderSemanticsAnnotations#2125f@Offset(201.0, 437.0), RenderSemanticsAnnotations#f9216@Offs<…>
+flutter: #0      WidgetController._getElementPoint (package:flutter_test/src/controller.dart:2158:25)
+flutter: #1      WidgetController.getCenter (package:flutter_test/src/controller.dart:1942:12)
+flutter: #2      WidgetController.drag (package:flutter_test/src/controller.dart:1599:7)
+flutter: #3      WidgetController.dragUntilVisible.<anonymous closure> (package:flutter_test/src/controller.dart:2469:17)
+flutter: <asynchronous suspension>
+flutter: #4      TestAsyncUtils.guard.<anonymous closure> (package:flutter_test/src/test_async_utils.dart:130:27)
+flutter: <asynchronous suspension>
+flutter: #5      WidgetController.scrollUntilVisible.<anonymous closure> (package:flutter_test/src/controller.dart:2432:7)
+flutter: <asynchronous suspension>
+flutter: #6      TestAsyncUtils.guard.<anonymous closure> (package:flutter_test/src/test_async_utils.dart:130:27)
+flutter: <asynchronous suspension>
+flutter: #7      main.<anonymous closure>.<anonymous closure>.tap (file:///Users/otaviomaya/.codex/worktrees/nofluxo-dos-estudos/2025-1-NoFluxoUNB/nofluxo_estudos/integration_test/community_journey_test.dart:46:13)
+flutter: <asynchronous suspension>
+flutter: #8      main.<anonymous closure>.<anonymous closure> (file:///Users/otaviomaya/.codex/worktrees/nofluxo-dos-estudos/2025-1-NoFluxoUNB/nofluxo_estudos/integration_test/community_journey_test.dart:102:9)
+flutter: <asynchronous suspension>
+flutter: #9      LiveTestWidgetsFlutterBinding.runAsync (package:flutter_test/src/binding.dart:2734:14)
+flutter: <asynchronous suspension>
+flutter: #10     main.<anonymous closure> (file:///Users/otaviomaya/.codex/worktrees/nofluxo-dos-estudos/2025-1-NoFluxoUNB/nofluxo_estudos/integration_test/community_journey_test.dart:31:5)
+flutter: <asynchronous suspension>
+flutter: #11     testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+flutter: <asynchronous suspension>
+flutter: #12     TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1682:5)
+flutter: <asynchronous suspension>
+flutter: #13     TestWidgetsFlutterBinding._createTestCompletionHandler.<anonymous closure> (package:flutter_test/src/binding.dart:1437:12)
+flutter: <asynchronous suspension>
+flutter: To silence this warning, pass "warnIfMissed: false" to "drag()".
+flutter: To make this warning fatal, set WidgetController.hitTestWarningShouldBeFatal to true.
+flutter:
+flutter:
+flutter: Warning: A call to drag() with finder "Found 1 widget with type "Scrollable" (ignoring all but first): [
+flutter:   Scrollable(axisDirection: down, physics: AlwaysScrollableScrollPhysics, restorationId: null, dependencies: [InheritedCupertinoTheme, MediaQuery, ScrollConfiguration, UnmanagedRestorationScope, _InheritedTheme, _LocalizationsScope-[GlobalKey#ce425]], state: ScrollableState#2187f(tickers: tracking 1 ticker, position: ScrollPositionWithSingleContext#f05b5(offset: 23.9, range: 0.0..20.0, viewport: 874.0, ScrollableState, AlwaysScrollableScrollPhysics -> BouncingScrollPhysics -> RangeMaintainingScrollPhysics, BallisticScrollActivity#b89b5(AnimationController#2da2b(▶ 23.934; for BallisticScrollActivity)), ScrollDirection.reverse), effective physics: AlwaysScrollableScrollPhysics -> BouncingScrollPhysics -> RangeMaintainingScrollPhysics)),
+flutter: ]" derived an Offset (Offset(201.0, 437.0)) that would not hit test on the specified widget.
+flutter: Maybe the widget is actually off-screen, or another widget is obscuring it, or the widget cannot receive pointer events.
+flutter: The finder corresponds to this RenderBox: _RenderScrollSemantics#15135 relayoutBoundary=up1
+flutter: The hit test result at that offset is: HitTestResult(RenderPointerListener#b8972@Offset(201.0, 316.2), RenderSemanticsGestureHandler#a21fc@Offset(201.0, 316.2), RenderPointerListener#6ffa0@Offset(201.0, 316.2), _RenderScrollSemantics#afb2a@Offset(201.0, 316.2), RenderCustomMultiChildLayoutBox#f1fd8@Offset(201.0, 434.2), _RenderInkFeatures#7f529@Offset(201.0, 434.2), RenderPhysicalModel#ee37a@Offset(201.0, 434.2), RenderSemanticsAnnotations#7facb@Offset(201.0, 434.2), RenderRepaintBoundary#aa54a@Offset(201.0, 434.2), RenderIgnorePointer#78045@Offset(201.0, 434.2), RenderRepaintBoundary#7e9b7@Offset(201.0, 437.0), RenderSemanticsAnnotations#5de32@Offset(201.0, 437.0), RenderOffstage#5a312@Offset(201.0, 437.0), RenderSemanticsAnnotations#3d693@Offset(201.0, 437.0), _RenderTheater#27415@Offset(201.0, 437.0), RenderAbsorbPointer#39786@Offset(201.0, 437.0), RenderPointerListener#0d5f6@Offset(201.0, 437.0), RenderSemanticsAnnotations#2125f@Offset(201.0, 437.0), RenderSemanticsAnnotations#f9216@Offs<…>
+flutter: #0      WidgetController._getElementPoint (package:flutter_test/src/controller.dart:2158:25)
+flutter: #1      WidgetController.getCenter (package:flutter_test/src/controller.dart:1942:12)
+flutter: #2      WidgetController.drag (package:flutter_test/src/controller.dart:1599:7)
+flutter: #3      WidgetController.dragUntilVisible.<anonymous closure> (package:flutter_test/src/controller.dart:2469:17)
+flutter: <asynchronous suspension>
+flutter: #4      TestAsyncUtils.guard.<anonymous closure> (package:flutter_test/src/test_async_utils.dart:130:27)
+flutter: <asynchronous suspension>
+flutter: #5      WidgetController.scrollUntilVisible.<anonymous closure> (package:flutter_test/src/controller.dart:2432:7)
+flutter: <asynchronous suspension>
+flutter: #6      TestAsyncUtils.guard.<anonymous closure> (package:flutter_test/src/test_async_utils.dart:130:27)
+flutter: <asynchronous suspension>
+flutter: #7      main.<anonymous closure>.<anonymous closure>.tap (file:///Users/otaviomaya/.codex/worktrees/nofluxo-dos-estudos/2025-1-NoFluxoUNB/nofluxo_estudos/integration_test/community_journey_test.dart:46:13)
+flutter: <asynchronous suspension>
+flutter: #8      main.<anonymous closure>.<anonymous closure> (file:///Users/otaviomaya/.codex/worktrees/nofluxo-dos-estudos/2025-1-NoFluxoUNB/nofluxo_estudos/integration_test/community_journey_test.dart:102:9)
+flutter: <asynchronous suspension>
+flutter: #9      LiveTestWidgetsFlutterBinding.runAsync (package:flutter_test/src/binding.dart:2734:14)
+flutter: <asynchronous suspension>
+flutter: #10     main.<anonymous closure> (file:///Users/otaviomaya/.codex/worktrees/nofluxo-dos-estudos/2025-1-NoFluxoUNB/nofluxo_estudos/integration_test/community_journey_test.dart:31:5)
+flutter: <asynchronous suspension>
+flutter: #11     testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+flutter: <asynchronous suspension>
+flutter: #12     TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1682:5)
+flutter: <asynchronous suspension>
+flutter: #13     TestWidgetsFlutterBinding._createTestCompletionHandler.<anonymous closure> (package:flutter_test/src/binding.dart:1437:12)
+flutter: <asynchronous suspension>
+flutter: To silence this warning, pass "warnIfMissed: false" to "drag()".
+flutter: To make this warning fatal, set WidgetController.hitTestWarningShouldBeFatal to true.
+flutter:
+flutter: supabase.auth: INFO: Signing out user with scope: local
+flutter: ══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+flutter: The following StateError was thrown while running async test code:
+flutter: Bad state: No element
+flutter:
+flutter: When the exception was thrown, this was the stack:
+flutter: #0      Iterable.single (dart:core/iterable.dart:694:25)
+flutter: #1      WidgetController.element (package:flutter_test/src/controller.dart:883:30)
+flutter: #2      WidgetController.dragUntilVisible.<anonymous closure> (package:flutter_test/src/controller.dart:2475:38)
+flutter: <asynchronous suspension>
+flutter: #3      TestAsyncUtils.guard.<anonymous closure> (package:flutter_test/src/test_async_utils.dart:130:27)
+flutter: <asynchronous suspension>
+flutter: #4      WidgetController.scrollUntilVisible.<anonymous closure> (package:flutter_test/src/controller.dart:2432:7)
+flutter: <asynchronous suspension>
+flutter: #5      TestAsyncUtils.guard.<anonymous closure> (package:flutter_test/src/test_async_utils.dart:130:27)
+flutter: <asynchronous suspension>
+flutter: #6      main.<anonymous closure>.<anonymous closure>.tap (file:///Users/otaviomaya/.codex/worktrees/nofluxo-dos-estudos/2025-1-NoFluxoUNB/nofluxo_estudos/integration_test/community_journey_test.dart:46:13)
+flutter: <asynchronous suspension>
+flutter: #7      main.<anonymous closure>.<anonymous closure> (file:///Users/otaviomaya/.codex/worktrees/nofluxo-dos-estudos/2025-1-NoFluxoUNB/nofluxo_estudos/integration_test/community_journey_test.dart:102:9)
+flutter: <asynchronous suspension>
+flutter: #8      LiveTestWidgetsFlutterBinding.runAsync (package:flutter_test/src/binding.dart:2734:14)
+flutter: <asynchronous suspension>
+flutter: #9      main.<anonymous closure> (file:///Users/otaviomaya/.codex/worktrees/nofluxo-dos-estudos/2025-1-NoFluxoUNB/nofluxo_estudos/integration_test/community_journey_test.dart:31:5)
+flutter: <asynchronous suspension>
+flutter: #10     testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+flutter: <asynchronous suspension>
+flutter: #11     TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1682:5)
+flutter: <asynchronous suspension>
+flutter: #12     TestWidgetsFlutterBinding._createTestCompletionHandler.<anonymous closure> (package:flutter_test/src/binding.dart:1437:12)
+flutter: <asynchronous suspension>
+flutter: ════════════════════════════════════════════════════════════════════════════════════════════════════
+flutter: 00:15 +0: real local comments, durable timed exam and device journey [E]
+flutter:   Test failed. See exception logs above.
+  The test description was: real local comments, durable timed exam and device journey
+flutter:
+flutter: 00:15 +0 -1: (tearDownAll)
+flutter: 00:15 +1 -1: Some tests failed.
+Failure Details:
+Failure in method: real local comments, durable timed exam and device journey
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞═════════════════
+The following StateError was thrown while running async test
+code:
+Bad state: No element
+
+When the exception was thrown, this was the stack:
+#0      Iterable.single (dart:core/iterable.dart:694:25)
+#1      WidgetController.element (package:flutter_test/src/controller.dart:883:30)
+#2      WidgetController.dragUntilVisible.<anonymous closure> (package:flutter_test/src/controller.dart:2475:38)
+<asynchronous suspension>
+#3      TestAsyncUtils.guard.<anonymous closure> (package:flutter_test/src/test_async_utils.dart:130:27)
+<asynchronous suspension>
+#4      WidgetController.scrollUntilVisible.<anonymous closure> (package:flutter_test/src/controller.dart:2432:7)
+<asynchronous suspension>
+#5      TestAsyncUtils.guard.<anonymous closure> (package:flutter_test/src/test_async_utils.dart:130:27)
+<asynchronous suspension>
+#6      main.<anonymous closure>.<anonymous closure>.tap (file:///Users/otaviomaya/.codex/worktrees/nofluxo-dos-estudos/2025-1-NoFluxoUNB/nofluxo_estudos/integration_test/community_journey_test.dart:46:13)
+<asynchronous suspension>
+#7      main.<anonymous closure>.<anonymous closure> (file:///Users/otaviomaya/.codex/worktrees/nofluxo-dos-estudos/2025-1-NoFluxoUNB/nofluxo_estudos/integration_test/community_journey_test.dart:102:9)
+<asynchronous suspension>
+#8      LiveTestWidgetsFlutterBinding.runAsync (package:flutter_test/src/binding.dart:2734:14)
+<asynchronous suspension>
+#9      main.<anonymous closure> (file:///Users/otaviomaya/.codex/worktrees/nofluxo-dos-estudos/2025-1-NoFluxoUNB/nofluxo_estudos/integration_test/community_journey_test.dart:31:5)
+<asynchronous suspension>
+#10     testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#11     TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1682:5)
+<asynchronous suspension>
+#12     TestWidgetsFlutterBinding._createTestCompletionHandler.<anonymous closure> (package:flutter_test/src/binding.dart:1437:12)
+<asynchronous suspension>
+═════════════════════════════════════════════════════════════════
+
+end of failure 1

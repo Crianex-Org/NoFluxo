@@ -1,0 +1,47 @@
+{
+  "environment": "local",
+  "project": "nofluxo-studies-local-20261012",
+  "synthetic_rows_rolled_back": true,
+  "actual_helper_execution": {
+    "subjects": 1000,
+    "shared_versions": 21000,
+    "old_items": 20000,
+    "new_items": 20000,
+    "copied_legacy_rows": 0,
+    "repeated_refinement_release_count": 12,
+    "repeated_subject_versions": 31,
+    "deepest_tree": 256,
+    "current_questions_per_subject": 20,
+    "query_samples": 15,
+    "count_query_median_ms": 0.9237089999987802,
+    "count_query_p95_ms": 1.8175000000010186,
+    "elapsed_ms": 26030.375750000003
+  },
+  "membership_physical_comparison": {
+    "subjects": 1000,
+    "questions_per_subject": 20,
+    "releases_per_subject": 12,
+    "one_item_changed_per_release": true,
+    "relations": [
+      {
+        "layout": "legacy_full_snapshot",
+        "bytes": 134848512,
+        "memberships": 240000
+      },
+      {
+        "layout": "shared_versions",
+        "bytes": 16998400,
+        "memberships": 31000
+      }
+    ],
+    "bytes_reduction_factor": 7.933012048192771
+  },
+  "limitations": [
+    "This is a rollback-only synthetic membership benchmark using existing editorial question references, not new production content or learner data.",
+    "Physical temporary clones retain column/check/index definitions but exclude FKs/triggers/RLS/ACL; raw allocated pages before VACUUM, not hosted billing.",
+    "Core content, historical legacy tables, editorial manifests/receipts, catalog/audit and nodes excluded from membership comparison.",
+    "Curriculum nodes still use full snapshots; this change targets adoption and placement amplification only.",
+    "1000 subject baselines and one real sparse transition per subject; 12 real releases and depth256 on one subject. Physical 12-release-per-subject scenario constructed separately.",
+    "Query timings are direct warm-process local SQL count roundtrips, not real MCP, concurrency, cold cache or production SLA."
+  ]
+}

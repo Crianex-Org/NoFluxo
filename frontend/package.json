@@ -19,7 +19,9 @@
     "test:integration": "playwright test",
     "test:coverage": "vitest run --coverage",
     "test:a11y": "vitest run src/lib/stores/a11y.test.ts src/lib/components/a11y",
-    "test:e2e:a11y": "playwright test tests-e2e/a11y.spec.ts"
+    "test:e2e:a11y": "playwright test tests-e2e/a11y.spec.ts",
+    "predev": "node scripts/copy-study-math.cjs",
+    "prebuild": "node scripts/copy-study-math.cjs"
   },
   "keywords": [
     "sveltekit",
@@ -34,7 +36,7 @@
   "devDependencies": {
     "@axe-core/playwright": "^4.13.0",
     "@internationalized/date": "^3.11.0",
-    "@playwright/test": "^1.58.2",
+    "@playwright/test": "^1.65.1",
     "@sveltejs/adapter-static": "^3.0.10",
     "@sveltejs/kit": "^2.52.0",
     "@sveltejs/vite-plugin-svelte": "^6.2.4",
@@ -76,6 +78,8 @@
     "bits-ui": "^2.15.5",
     "clsx": "^2.1.1",
     "html2canvas-pro": "^2.0.2",
+    "jspdf": "^4.2.1",
+    "jspdf-autotable": "^5.0.8",
     "lucide-svelte": "^0.564.0",
     "pdfjs-dist": "~5.4.624",
     "svelte-sonner": "^1.0.7",

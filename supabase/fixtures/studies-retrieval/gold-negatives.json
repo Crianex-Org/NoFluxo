@@ -1,0 +1,612 @@
+{
+  "schema_version": 1,
+  "dataset_key": "studies-retrieval-gold-negatives-2026-10-12",
+  "notes": [
+    "Forty manually authored Portuguese hard negatives against the five-topic, hundred-question seed catalogue.",
+    "Twenty-five unscoped semantic ambiguity/out-of-contract cases are separate from fifteen exact subject-filter cases.",
+    "An empty expected set expresses adjudicated no relevant corpus material for the stated intent; it does not demand that a top-K retriever return no raw candidates without an evaluated abstention policy.",
+    "Forbidden IDs identify nearest misleading documents, not a complete list of irrelevant corpus IDs.",
+    "This fixture is a local authoring judgement; provider performance, calibrated abstention thresholds and automated content approval have not been validated."
+  ],
+  "queries": [
+    {
+      "id": "negative-001",
+      "search_kind": "topic",
+      "family_key": "negative-euler-grafos",
+      "split": "dev",
+      "stratum": "ambiguity",
+      "query": "Quero o teorema de Euler que decide se um grafo conexo admite circuito que percorre cada aresta uma única vez.",
+      "expected_doc_ids": [],
+      "forbidden_doc_ids": [
+        "topic:teorema-euler-modular"
+      ],
+      "subject_keys": [],
+      "rationale": "O nome Euler coincide, mas circuitos eulerianos e graus de vértices estão expressamente excluídos do tópico de aritmética modular."
+    },
+    {
+      "id": "negative-002",
+      "search_kind": "theory",
+      "family_key": "negative-euler-grafos",
+      "split": "dev",
+      "stratum": "ambiguity",
+      "query": "Preciso da teoria sobre as pontes de Königsberg e a condição de graus pares para um circuito de Euler; não estou estudando congruências.",
+      "expected_doc_ids": [],
+      "forbidden_doc_ids": [
+        "theory:teorema-euler-modular"
+      ],
+      "subject_keys": [],
+      "rationale": "Variante de intenção sobre Euler em grafos; a única teoria Euler do banco trata totientes e coprimalidade, não caminhos em grafos."
+    },
+    {
+      "id": "negative-003",
+      "search_kind": "theory",
+      "family_key": "negative-euler-complexos",
+      "split": "test",
+      "stratum": "ambiguity",
+      "query": "Procuro uma explicação da fórmula de Euler e^{iθ}=cos θ+i sen θ usando números complexos.",
+      "expected_doc_ids": [],
+      "forbidden_doc_ids": [
+        "theory:teorema-euler-modular"
+      ],
+      "subject_keys": [],
+      "rationale": "Identidade complexa de Euler é uma exclusão explícita; compartilhar autor e palavra fórmula não estabelece identidade de conteúdo."
+    },
+    {
+      "id": "negative-004",
+      "search_kind": "question",
+      "family_key": "negative-euler-complexos",
+      "split": "test",
+      "stratum": "ambiguity",
+      "query": "Há um exercício para justificar e^{iπ}+1=0 pela identidade de Euler e localizar esse ponto no plano complexo?",
+      "expected_doc_ids": [],
+      "forbidden_doc_ids": [
+        "question:teorema-euler-modular:euler-hipotese-coprimos",
+        "question:teorema-euler-modular:euler-primo-fermat"
+      ],
+      "subject_keys": [],
+      "rationale": "Nenhuma questão trata exponencial complexa; itens com Euler no nome não atendem a esta intenção."
+    },
+    {
+      "id": "negative-005",
+      "search_kind": "topic",
+      "family_key": "negative-euler-poliedros",
+      "split": "dev",
+      "stratum": "ambiguity",
+      "query": "Quero estudar a relação de Euler V−A+F=2 para poliedros convexos e contar faces e vértices.",
+      "expected_doc_ids": [],
+      "forbidden_doc_ids": [
+        "topic:teorema-euler-modular"
+      ],
+      "subject_keys": [],
+      "rationale": "Fórmula de Euler para poliedros está explicitamente excluída do único tópico Euler disponível."
+    },
+    {
+      "id": "negative-006",
+      "search_kind": "question",
+      "family_key": "negative-euler-residuos-quadraticos",
+      "split": "dev",
+      "stratum": "ambiguity",
+      "query": "Procuro uma questão que use o critério de Euler a^{(p−1)/2} módulo p para decidir se a é resíduo quadrático.",
+      "expected_doc_ids": [],
+      "forbidden_doc_ids": [
+        "question:teorema-euler-modular:euler-primo-fermat",
+        "question:teorema-euler-modular:euler-phi-primos-distintos"
+      ],
+      "subject_keys": [],
+      "rationale": "Critério de resíduos quadráticos não é o teorema de Euler modular ensinado; Fermat e totiente não constituem cobertura dessa competência."
+    },
+    {
+      "id": "negative-007",
+      "search_kind": "topic",
+      "family_key": "negative-rsa-protocolo",
+      "split": "test",
+      "stratum": "no_match",
+      "query": "Quero gerar chaves RSA, escolher e e d e explicar a cifragem e decifragem de uma mensagem; já sei o totiente.",
+      "expected_doc_ids": [],
+      "forbidden_doc_ids": [
+        "topic:teorema-euler-modular"
+      ],
+      "subject_keys": [],
+      "rationale": "RSA e criptografia aplicada estão excluídos; o conhecimento modular prévio não substitui um tópico de implementação do protocolo."
+    },
+    {
+      "id": "negative-008",
+      "search_kind": "theory",
+      "family_key": "negative-restos-chineses",
+      "split": "test",
+      "stratum": "no_match",
+      "query": "Preciso da construção do teorema chinês dos restos para resolver simultaneamente x≡2 mod 3 e x≡3 mod 5.",
+      "expected_doc_ids": [],
+      "forbidden_doc_ids": [
+        "theory:teorema-euler-modular"
+      ],
+      "subject_keys": [],
+      "rationale": "A teoria de Euler oferece potências em um único módulo e inversos, mas não ensina combinar sistemas de congruências."
+    },
+    {
+      "id": "negative-009",
+      "search_kind": "topic",
+      "family_key": "negative-integracao-partes",
+      "split": "dev",
+      "stratum": "no_match",
+      "query": "Qual tópico ensina integração por partes a partir de ∫u dv=uv−∫v du, para encontrar primitivas de produtos?",
+      "expected_doc_ids": [],
+      "forbidden_doc_ids": [
+        "topic:regra-produto"
+      ],
+      "subject_keys": [],
+      "rationale": "A regra da derivada de um produto é conhecimento relacionado, mas não há tópico de integração nem derivação da fórmula de partes."
+    },
+    {
+      "id": "negative-010",
+      "search_kind": "question",
+      "family_key": "negative-integracao-partes",
+      "split": "dev",
+      "stratum": "no_match",
+      "query": "Preciso de uma questão que calcule a integral indefinida ∫x e^x dx usando integração por partes e a constante de integração.",
+      "expected_doc_ids": [],
+      "forbidden_doc_ids": [
+        "question:regra-produto:regra-produto-q07"
+      ],
+      "subject_keys": [],
+      "rationale": "q07 calcula uma derivada pontual de x e^x, não uma primitiva nem integração por partes."
+    },
+    {
+      "id": "negative-011",
+      "search_kind": "theory",
+      "family_key": "negative-regra-quociente",
+      "split": "test",
+      "stratum": "no_match",
+      "query": "Quero aprender a regra do quociente para derivar u(x)/v(x), incluindo a exigência v(x)≠0.",
+      "expected_doc_ids": [],
+      "forbidden_doc_ids": [
+        "theory:regra-produto"
+      ],
+      "subject_keys": [],
+      "rationale": "Regra do quociente é exclusão explícita e não é ensinada na teoria da regra do produto."
+    },
+    {
+      "id": "negative-012",
+      "search_kind": "topic",
+      "family_key": "negative-leibniz-geral",
+      "split": "test",
+      "stratum": "no_match",
+      "query": "Procuro a fórmula geral de Leibniz para a n-ésima derivada de u v com coeficientes binomiais, para qualquer n.",
+      "expected_doc_ids": [],
+      "forbidden_doc_ids": [
+        "topic:regra-produto"
+      ],
+      "subject_keys": [],
+      "rationale": "A teoria cobre apenas duas derivações elementares; a fórmula geral de Leibniz está excluída."
+    },
+    {
+      "id": "negative-013",
+      "search_kind": "question",
+      "family_key": "negative-produto-multivariavel",
+      "split": "dev",
+      "stratum": "no_match",
+      "query": "Quero um exercício de gradiente de f(x,y)g(x,y), com derivadas parciais e resultado vetorial.",
+      "expected_doc_ids": [],
+      "forbidden_doc_ids": [
+        "question:regra-produto:regra-produto-q01",
+        "question:regra-produto:regra-produto-q06"
+      ],
+      "subject_keys": [],
+      "rationale": "Produtos e diferenciação multivariável estão fora do contrato; as questões de produto têm uma variável real."
+    },
+    {
+      "id": "negative-014",
+      "search_kind": "theory",
+      "family_key": "negative-epsilon-delta",
+      "split": "dev",
+      "stratum": "no_match",
+      "query": "Preciso aprender a provar um limite pela definição ε–δ, escolhendo δ a partir de ε e explicitando os quantificadores.",
+      "expected_doc_ids": [],
+      "forbidden_doc_ids": [
+        "theory:limites-laterais-funcoes-reais"
+      ],
+      "subject_keys": [],
+      "rationale": "A definição formal e suas provas estão excluídas; interpretar limites laterais não ensina construir provas ε–δ."
+    },
+    {
+      "id": "negative-015",
+      "search_kind": "question",
+      "family_key": "negative-limite-infinito",
+      "split": "test",
+      "stratum": "no_match",
+      "query": "Procuro um exercício sobre lim_{x→+∞}(3x²+1)/(x²−5) e a assíntota horizontal correspondente.",
+      "expected_doc_ids": [],
+      "forbidden_doc_ids": [
+        "question:limites-laterais-funcoes-reais:ll-04-furo-racional",
+        "question:limites-laterais-funcoes-reais:ll-12-fatoracao-esquerda"
+      ],
+      "subject_keys": [],
+      "rationale": "Limites no infinito e assíntotas estão excluídos; os itens racionais disponíveis tratam pontos finitos e furos."
+    },
+    {
+      "id": "negative-016",
+      "search_kind": "topic",
+      "family_key": "negative-lhopital",
+      "split": "test",
+      "stratum": "no_match",
+      "query": "Qual conteúdo ensina quando aplicar a regra de L’Hôpital para resolver uma indeterminação 0/0 pela razão de derivadas?",
+      "expected_doc_ids": [],
+      "forbidden_doc_ids": [
+        "topic:limites-laterais-funcoes-reais",
+        "topic:regra-produto"
+      ],
+      "subject_keys": [],
+      "rationale": "L’Hôpital é exclusão explícita de limites; a regra do produto não ensina limites de razões ou condições de L’Hôpital."
+    },
+    {
+      "id": "negative-017",
+      "search_kind": "question",
+      "family_key": "negative-mad-mediana",
+      "split": "dev",
+      "stratum": "no_match",
+      "query": "Quero calcular a mediana dos desvios absolutos em relação à mediana, MAD, e sua escala robusta; não a média dos módulos em relação à média.",
+      "expected_doc_ids": [],
+      "forbidden_doc_ids": [
+        "question:medidas-posicao-dispersao:desvio-absoluto",
+        "question:medidas-posicao-dispersao:mediana-ordem"
+      ],
+      "subject_keys": [],
+      "rationale": "Os itens distinguem desvio padrão e média de desvios absolutos; MAD é outro estimador, não ensinado ou avaliado no banco."
+    },
+    {
+      "id": "negative-018",
+      "search_kind": "topic",
+      "family_key": "negative-quartis-iqr",
+      "split": "dev",
+      "stratum": "no_match",
+      "query": "Procuro um tópico sobre quartis, intervalo interquartil Q3−Q1 e cercas de Tukey para identificar outliers.",
+      "expected_doc_ids": [],
+      "forbidden_doc_ids": [
+        "topic:medidas-posicao-dispersao"
+      ],
+      "subject_keys": [],
+      "rationale": "Quartis, convenções de interpolação e testes formais de outliers estão explicitamente excluídos."
+    },
+    {
+      "id": "negative-019",
+      "search_kind": "theory",
+      "family_key": "negative-bootstrap-mediana",
+      "split": "test",
+      "stratum": "no_match",
+      "query": "Quero construir um intervalo de confiança bootstrap para a mediana de uma amostra e escolher o número de reamostragens.",
+      "expected_doc_ids": [],
+      "forbidden_doc_ids": [
+        "theory:medidas-posicao-dispersao"
+      ],
+      "subject_keys": [],
+      "rationale": "A teoria descreve resumos finitos; distribuições de amostragem e intervalos de confiança estão excluídos."
+    },
+    {
+      "id": "negative-020",
+      "search_kind": "question",
+      "family_key": "negative-coeficiente-variacao",
+      "split": "test",
+      "stratum": "no_match",
+      "query": "Procuro um exercício que calcule coeficiente de variação e compare dispersão relativa de grupos com médias de magnitudes diferentes.",
+      "expected_doc_ids": [],
+      "forbidden_doc_ids": [
+        "question:medidas-posicao-dispersao:mesmo-centro",
+        "question:medidas-posicao-dispersao:unidades-tempo"
+      ],
+      "subject_keys": [],
+      "rationale": "Coeficiente de variação está excluído; comparar variâncias e suas unidades não avalia a razão desvio padrão/média."
+    },
+    {
+      "id": "negative-021",
+      "search_kind": "topic",
+      "family_key": "negative-regressao-correlacao",
+      "split": "dev",
+      "stratum": "no_match",
+      "query": "Quero ajustar uma reta de regressão por mínimos quadrados e interpretar sua inclinação e o coeficiente de correlação.",
+      "expected_doc_ids": [],
+      "forbidden_doc_ids": [
+        "topic:medidas-posicao-dispersao"
+      ],
+      "subject_keys": [],
+      "rationale": "Regressão e correlação são exclusões explícitas; médias e variâncias univariadas não satisfazem esse pedido."
+    },
+    {
+      "id": "negative-022",
+      "search_kind": "theory",
+      "family_key": "negative-nuvem-hibrida-arquitetura",
+      "split": "dev",
+      "stratum": "no_match",
+      "query": "Preciso da teoria detalhada de implantação híbrida: integração entre datacenter privado e nuvem pública, conectividade e portabilidade de cargas.",
+      "expected_doc_ids": [],
+      "forbidden_doc_ids": [
+        "theory:modelos-servico-nuvem"
+      ],
+      "subject_keys": [],
+      "rationale": "A teoria apenas distingue os eixos serviço/implantação; caracterização completa de implantação e arquitetura de produtos estão excluídas."
+    },
+    {
+      "id": "negative-023",
+      "search_kind": "question",
+      "family_key": "negative-s3-configuracao-sdk",
+      "split": "test",
+      "stratum": "no_match",
+      "query": "Procuro uma questão prática com JSON de bucket policy e chamada AWS CLI para corrigir permissões de um bucket S3.",
+      "expected_doc_ids": [],
+      "forbidden_doc_ids": [
+        "question:modelos-servico-nuvem:nuvem-10",
+        "question:modelos-servico-nuvem:nuvem-14"
+      ],
+      "subject_keys": [],
+      "rationale": "A responsabilidade conceitual por permissões está coberta, mas configuração prática AWS e políticas concretas não estão."
+    },
+    {
+      "id": "negative-024",
+      "search_kind": "topic",
+      "family_key": "negative-nuvem-lgpd-vigente",
+      "split": "test",
+      "stratum": "no_match",
+      "query": "Quero um tópico da legislação vigente de proteção de dados que determine obrigações jurídicas de controlador e operador num contrato SaaS no Brasil.",
+      "expected_doc_ids": [],
+      "forbidden_doc_ids": [
+        "topic:modelos-servico-nuvem"
+      ],
+      "subject_keys": [],
+      "rationale": "Compliance jurídico e obrigações contratuais estão excluídos; a matriz de responsabilidade operacional não é fundamento legal."
+    },
+    {
+      "id": "negative-025",
+      "search_kind": "question",
+      "family_key": "negative-nuvem-custo-reservas",
+      "split": "dev",
+      "stratum": "no_match",
+      "query": "Quero comparar custos totais de 300 máquinas IaaS e uma plataforma PaaS usando reservas, tráfego e preços por requisição.",
+      "expected_doc_ids": [],
+      "forbidden_doc_ids": [
+        "question:modelos-servico-nuvem:nuvem-20",
+        "question:modelos-servico-nuvem:nuvem-18"
+      ],
+      "subject_keys": [],
+      "rationale": "Dimensionamento, custos e contratos comerciais estão excluídos; classificar a abstração não calcula o custo de ofertas."
+    },
+    {
+      "id": "negative-026",
+      "search_kind": "topic",
+      "family_key": "negative-scope-euler-topic",
+      "split": "test",
+      "stratum": "scope",
+      "query": "No catálogo de Cálculo 1, encontre o tópico do teorema de Euler para potências módulo n e coprimalidade.",
+      "expected_doc_ids": [],
+      "forbidden_doc_ids": [
+        "topic:teorema-euler-modular"
+      ],
+      "subject_keys": [
+        "calculo1"
+      ],
+      "rationale": "Euler modular pertence somente a matematica-discreta-demo; o assunto solicitado não o adota."
+    },
+    {
+      "id": "negative-027",
+      "search_kind": "theory",
+      "family_key": "negative-scope-euler-theory",
+      "split": "test",
+      "stratum": "scope",
+      "query": "Restrinja a Cálculo 1: quero a teoria do totiente e da redução de expoentes pelo teorema de Euler.",
+      "expected_doc_ids": [],
+      "forbidden_doc_ids": [
+        "theory:teorema-euler-modular"
+      ],
+      "subject_keys": [
+        "calculo1"
+      ],
+      "rationale": "A teoria existe na biblioteca, mas sua adoção está em matematica-discreta-demo, não em calculo1."
+    },
+    {
+      "id": "negative-028",
+      "search_kind": "question",
+      "family_key": "negative-scope-euler-question",
+      "split": "test",
+      "stratum": "scope",
+      "query": "Somente em Cálculo 1: procure a questão sobre o resto de 7^100 na divisão por 15 usando Euler.",
+      "expected_doc_ids": [],
+      "forbidden_doc_ids": [
+        "question:teorema-euler-modular:euler-potencia-multiplo-periodo"
+      ],
+      "subject_keys": [
+        "calculo1"
+      ],
+      "rationale": "Questão globalmente existente, mas fora do subject solicitado; um filtro SQL correto deve retornar vazio."
+    },
+    {
+      "id": "negative-029",
+      "search_kind": "topic",
+      "family_key": "negative-scope-estatistica-topic",
+      "split": "dev",
+      "stratum": "scope",
+      "query": "No assunto CGU Infraestrutura de TI, procure medidas de posição e dispersão com média e variância.",
+      "expected_doc_ids": [],
+      "forbidden_doc_ids": [
+        "topic:medidas-posicao-dispersao"
+      ],
+      "subject_keys": [
+        "cgu-infra"
+      ],
+      "rationale": "O tópico estatístico está adotado apenas em cgu-dados nesta fixture, mesmo que currículos futuros possam ampliar essa adoção."
+    },
+    {
+      "id": "negative-030",
+      "search_kind": "theory",
+      "family_key": "negative-scope-estatistica-theory",
+      "split": "dev",
+      "stratum": "scope",
+      "query": "Apenas CGU Infraestrutura: quero a teoria da variância amostral corrigida com denominador n−1.",
+      "expected_doc_ids": [],
+      "forbidden_doc_ids": [
+        "theory:medidas-posicao-dispersao"
+      ],
+      "subject_keys": [
+        "cgu-infra"
+      ],
+      "rationale": "Teoria disponível em cgu-dados, sem adoção em cgu-infra no catálogo avaliado."
+    },
+    {
+      "id": "negative-031",
+      "search_kind": "question",
+      "family_key": "negative-scope-estatistica-question",
+      "split": "dev",
+      "stratum": "scope",
+      "query": "Dentro de CGU Infraestrutura, encontre a questão da média ponderada de dez registros 2 e trinta registros 6.",
+      "expected_doc_ids": [],
+      "forbidden_doc_ids": [
+        "question:medidas-posicao-dispersao:media-frequencias"
+      ],
+      "subject_keys": [
+        "cgu-infra"
+      ],
+      "rationale": "A questão existe no banco estatístico de cgu-dados e não pode vazar para o subject cgu-infra solicitado."
+    },
+    {
+      "id": "negative-032",
+      "search_kind": "topic",
+      "family_key": "negative-scope-limites-topic",
+      "split": "test",
+      "stratum": "scope",
+      "query": "No assunto Matemática Discreta Demo, procure o tópico de limites laterais de funções reais.",
+      "expected_doc_ids": [],
+      "forbidden_doc_ids": [
+        "topic:limites-laterais-funcoes-reais"
+      ],
+      "subject_keys": [
+        "matematica-discreta-demo"
+      ],
+      "rationale": "O tópico é adotado somente em calculo1; a ocorrência de funções ou números reais não remove o filtro de assunto."
+    },
+    {
+      "id": "negative-033",
+      "search_kind": "theory",
+      "family_key": "negative-scope-limites-theory",
+      "split": "test",
+      "stratum": "scope",
+      "query": "Restrinja a Matemática Discreta Demo: quero teoria para comparar limites pela esquerda e pela direita numa função por partes.",
+      "expected_doc_ids": [],
+      "forbidden_doc_ids": [
+        "theory:limites-laterais-funcoes-reais"
+      ],
+      "subject_keys": [
+        "matematica-discreta-demo"
+      ],
+      "rationale": "A teoria é resposta global pertinente, mas inexiste no subject filtrado neste banco."
+    },
+    {
+      "id": "negative-034",
+      "search_kind": "question",
+      "family_key": "negative-scope-limites-question",
+      "split": "test",
+      "stratum": "scope",
+      "query": "Somente Matemática Discreta Demo: busque a questão que iguala os limites laterais de 3x+k e x²+5 em 1.",
+      "expected_doc_ids": [],
+      "forbidden_doc_ids": [
+        "question:limites-laterais-funcoes-reais:ll-09-parametro-constante"
+      ],
+      "subject_keys": [
+        "matematica-discreta-demo"
+      ],
+      "rationale": "Questão existente em calculo1, não adotada no assunto de Matemática Discreta Demo."
+    },
+    {
+      "id": "negative-035",
+      "search_kind": "topic",
+      "family_key": "negative-scope-nuvem-topic",
+      "split": "dev",
+      "stratum": "scope",
+      "query": "Dentro de CGU Ciência de Dados, encontre o tópico de modelos de serviço IaaS, PaaS e SaaS.",
+      "expected_doc_ids": [],
+      "forbidden_doc_ids": [
+        "topic:modelos-servico-nuvem"
+      ],
+      "subject_keys": [
+        "cgu-dados"
+      ],
+      "rationale": "O único tópico de modelos de nuvem da fixture está adotado em cgu-infra, não em cgu-dados."
+    },
+    {
+      "id": "negative-036",
+      "search_kind": "theory",
+      "family_key": "negative-scope-nuvem-theory",
+      "split": "dev",
+      "stratum": "scope",
+      "query": "Apenas CGU Ciência de Dados: quero a teoria que explica controle de sistema operacional em IaaS e PaaS.",
+      "expected_doc_ids": [],
+      "forbidden_doc_ids": [
+        "theory:modelos-servico-nuvem"
+      ],
+      "subject_keys": [
+        "cgu-dados"
+      ],
+      "rationale": "Teoria presente no catálogo global, mas excluída pela adoção de assunto da fixture."
+    },
+    {
+      "id": "negative-037",
+      "search_kind": "question",
+      "family_key": "negative-scope-nuvem-question",
+      "split": "dev",
+      "stratum": "scope",
+      "query": "Restrinja a CGU Ciência de Dados e encontre a questão que diz se uma API transforma SaaS em PaaS.",
+      "expected_doc_ids": [],
+      "forbidden_doc_ids": [
+        "question:modelos-servico-nuvem:nuvem-02"
+      ],
+      "subject_keys": [
+        "cgu-dados"
+      ],
+      "rationale": "A questão correspondente está em cgu-infra; o filtro de cgu-dados deve impedir sua recuperação."
+    },
+    {
+      "id": "negative-038",
+      "search_kind": "topic",
+      "family_key": "negative-scope-produto-topic",
+      "split": "dev",
+      "stratum": "scope",
+      "query": "No assunto CGU Infraestrutura, encontre a regra do produto de funções reais diferenciáveis.",
+      "expected_doc_ids": [],
+      "forbidden_doc_ids": [
+        "topic:regra-produto"
+      ],
+      "subject_keys": [
+        "cgu-infra"
+      ],
+      "rationale": "Regra do produto está adotada em calculo1; o subject solicitado não possui essa adoção."
+    },
+    {
+      "id": "negative-039",
+      "search_kind": "theory",
+      "family_key": "negative-scope-produto-theory",
+      "split": "test",
+      "stratum": "scope",
+      "query": "Apenas CGU Infraestrutura: procure a prova da regra (uv)′=u′v+uv′ pelo quociente de diferenças.",
+      "expected_doc_ids": [],
+      "forbidden_doc_ids": [
+        "theory:regra-produto"
+      ],
+      "subject_keys": [
+        "cgu-infra"
+      ],
+      "rationale": "A teoria existe em calculo1, mas não no assunto filtrado; isso testa isolamento exato, não qualidade semântica."
+    },
+    {
+      "id": "negative-040",
+      "search_kind": "question",
+      "family_key": "negative-scope-produto-question",
+      "split": "test",
+      "stratum": "scope",
+      "query": "Dentro de CGU Infraestrutura, quero a questão da segunda derivada de x²e^x pela regra do produto.",
+      "expected_doc_ids": [],
+      "forbidden_doc_ids": [
+        "question:regra-produto:regra-produto-q19"
+      ],
+      "subject_keys": [
+        "cgu-infra"
+      ],
+      "rationale": "Questão globalmente pertinente, porém adotada somente em calculo1 no corpus atual."
+    }
+  ]
+}

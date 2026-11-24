@@ -56,7 +56,8 @@ export const RELEASE_EVENTO: {
 };
 
 /** Aviso curto de algo em construção (sem link). Deixe vazio para ocultar. */
-export const RELEASE_EM_CONSTRUCAO = 'App do NoFluxo para celular: em construção. Em breve contamos mais.';
+export const RELEASE_EM_CONSTRUCAO =
+	'Em construção: o app do NoFluxo para celular e o botão "Ouvir a página", que vai ler o conteúdo em voz alta (ele já aparece no menu de acessibilidade). Em breve contamos mais.';
 
 /**
  * Nota da equipe exibida no fim do modal. Trechos entre **asteriscos** viram

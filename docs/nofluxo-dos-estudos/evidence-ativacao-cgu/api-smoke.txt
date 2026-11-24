@@ -1,0 +1,1 @@
+{"result":"pass","evidence":"/Users/otaviomaya/.codex/worktrees/nofluxo-dos-estudos/2025-1-NoFluxoUNB/supabase/study-content/cgu-activation-20261014/full-exam-api-smoke.json","exam_sessions":2}

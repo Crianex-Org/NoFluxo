@@ -1,0 +1,80 @@
+{
+  "date": "2026-10-13",
+  "target": {
+    "project_id": "nofluxo-studies-local-20261012",
+    "database_port": 58422,
+    "environment": "local"
+  },
+  "migrations_applied": [
+    "202610120001",
+    "202610120002",
+    "202610120003",
+    "202610120004"
+  ],
+  "mcp": {
+    "transport": "stdio",
+    "tools": [
+      "studies_subjects",
+      "studies_tree",
+      "studies_search_topics",
+      "studies_topic",
+      "studies_taxonomy",
+      "studies_inventory",
+      "studies_content",
+      "studies_new_ids",
+      "studies_prepare_batch",
+      "studies_prepare_revision",
+      "studies_stage_batch",
+      "studies_replace_batch",
+      "studies_preview_batch",
+      "studies_validate_batch",
+      "studies_publish_batch",
+      "studies_recover_batch"
+    ],
+    "guide_verified": true,
+    "provided_config_verified": true
+  },
+  "cgu": {
+    "subject_id": "11e87ecc-bd99-59e1-b5fc-9e9b8bb933d2",
+    "release_id": "a5a1a942-c10e-5e9c-9b19-17229fd86917",
+    "adopted_total": 21,
+    "questions": 20,
+    "theories": 1
+  },
+  "synthetic_example": {
+    "batch_id": "f251d1a6-6b8d-42c4-813a-4d54ffb91648",
+    "status": "staged",
+    "manifest_version": 1,
+    "changed_revisions": 2,
+    "grounding_bytes_verified": true,
+    "unchanged_published_count": true,
+    "semantic_validation": "not_run",
+    "publication": "not_run"
+  },
+  "provider_calls": {
+    "anthropic": 0,
+    "voyage": 0,
+    "google": 0
+  },
+  "paid_spend_usd": 0,
+  "limitations": [
+    "Claude credential/evaluation pending",
+    "Original 21 CGU fixtures are legacy_structural",
+    "No hosted/HTTP/admin/Flutter/embedding-index deployment"
+  ],
+  "verification": {
+    "focused_editorial_tests": {
+      "suites_passed": 2,
+      "tests_passed": 30,
+      "integration": "actual isolated local PostgreSQL; mocked semantic provider"
+    },
+    "backend_without_pglite": {
+      "suites_passed": 51,
+      "tests_passed": 676,
+      "command": "STUDY_INTEGRATION=1 npm --prefix backend test -- --runInBand --testPathIgnorePatterns tests-ts/db/",
+      "excluded": "existing tests-ts/db/PGlite harness stalled; full run stopped; no full-suite success claimed"
+    },
+    "backend_type_check": "passed",
+    "real_claude_validation": "pending at explicit user request"
+  }
+}

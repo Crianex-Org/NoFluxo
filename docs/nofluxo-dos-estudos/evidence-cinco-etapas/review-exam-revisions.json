@@ -1,0 +1,63 @@
+{
+  "reviewer": "independent Sol content/revision agent",
+  "reviewed_at": "2026-10-14",
+  "status": "source_audit_and_tests_authored_execution_reserved_for_root",
+  "scope": [
+    "immutable answer versions",
+    "CAS across devices",
+    "idempotent old/new retries",
+    "latest final nonblank score/mastery",
+    "clear gates",
+    "deadline at durable receipt",
+    "ownership",
+    "weighted score"
+  ],
+  "sources_sha256": {
+    "backend/src/services/studies/community.ts": "6e1ea1d18c8b199ca72a6c9f7c50102d04b4b042439980f58b3c1271394ce5fb",
+    "backend/src/services/studies/learner.ts": "15bd3ea90d1f237490604249bc7ef2516518457949797701787e91daf362dbea",
+    "backend/src/services/studies/exam-blueprint.ts": "e61692041cfe0f67178dac59b2fb841f61bc7f39d0c69be148b5825281371569",
+    "backend/src/services/studies/database.ts": "29463f58dc322eb760063e0422aa83382ac5e81cb01aef70c9d0014fcfe9c231"
+  },
+  "test_file": "/Users/otaviomaya/.codex/worktrees/nofluxo-dos-estudos/2025-1-NoFluxoUNB/backend/tests-ts/studies-review-exam-revisions.test.ts",
+  "test_file_sha256": "15964c41f79f184bfd56717d5d4b2ba5c8b93bc2a1f71540c34b354d9b1cefa9",
+  "test_cases": 8,
+  "syntax_transpile_errors": 0,
+  "database_tests_executed": false,
+  "findings": [
+    {
+      "id": "EXAM-REV-P1-001",
+      "priority": "P1",
+      "status": "source_confirmed_reproduction_test_not_yet_executed",
+      "file": "backend/src/services/studies/community.ts",
+      "line": 8,
+      "related_file": "backend/src/services/studies/database.ts",
+      "related_symbol": "transaction",
+      "problem": "Community starts REPEATABLE READ; enrollment SELECT establishes snapshot before the user advisory lock. Queueing two revisions with the same predecessor can hide the first committed answer from the second transaction, allowing both CAS checks to pass and both rows to supersede the same predecessor.",
+      "reproduction": "Hold advisory lock hashtextextended(user,812041) externally. Start two answerExam calls for the same slot/expected_event_id. ObservedPool barrier waits until both transactions reach that lock, then release it. Require one accepted revision and one EXAM_ANSWER_CONFLICT; current source can accept both because no slot uniqueness remains.",
+      "suggested_fix": "Root should use READ COMMITTED for community runtime and read predecessor after serializing the user, matching learner.run behavior; then execute the authored concurrency regression."
+    }
+  ],
+  "nonblocking_observations": [
+    {
+      "file": "supabase/migrations/202610120018_study_exam_answer_revisions.sql",
+      "note": "Migration018 FK supersedes_event_id preserves predecessor existence but does not itself require same slot/owner. API supplies latest same-slot predecessor and private-role restrictions bound exposure. No new DB graph invariant mandated by this review."
+    }
+  ],
+  "tests": [
+    "two queued remote-device CAS revisions",
+    "legacy and versioned historical replay after clear/finish",
+    "twenty versions contribute ten final choices",
+    "cleared tenth choice excluded from mastery/comments/feedback",
+    "latest expired mistake feedback and historical/other owner rejection",
+    "deadline crosses between initial validation and INSERT",
+    "cross-owner/session/slot/predecessor/event fencing",
+    "170-slot synthetic weighted-score projection with final clears"
+  ],
+  "limits": [
+    "No full suite, Flutter SDK, competing DB tests or migration application executed.",
+    "Only new test file and this temporary review JSON written.",
+    "Auth rows in tests are new synthetic local fixtures via enrolled transaction; no Auth HTTP, real userdata, hosted DB or provider API.",
+    "Weighted170 fixture seeds pinned rules solely to test projection; not a real CGU selection, coverage claim or publication.",
+    "Root owns source fixes and serialized execution."
+  ]
+}

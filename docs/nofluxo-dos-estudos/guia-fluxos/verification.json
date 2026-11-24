@@ -1,0 +1,630 @@
+{
+  "date": "2026-10-19",
+  "revision": 7,
+  "scope": "Separate per-option explanation drawer with step pagination, writing, concept syntax and accessibility;6new local native screenshots;business opening/admin separation preserved.",
+  "base_design_commit": "7acfca6abbe258b25537efc387f0cadf14013b9f",
+  "design_note": "Current explanation captures use local synthetic fixtures on committed source; old assets retain their historical provenance.",
+  "pdf": {
+    "pages": 46,
+    "size_bytes": 13695300,
+    "sha256": "b28a2c1dd0c6b6b27b56fc9fe3b7fbc0fa631fef93005c2192119243e946b6c9",
+    "compiler": "XeLaTeX;no shell escape;two passes after final content edits",
+    "compiler_warnings": 0,
+    "overfull_underfull": 0
+  },
+  "source": {
+    "sha256": "21da6326256fd2f4515f98c7188464a86911e6bd72a55f04021d6ea45826287f",
+    "image_assets": 63,
+    "referenced_images": 53,
+    "referenced": [
+      "admin-question",
+      "admin-release",
+      "admin-source",
+      "admin-workspace",
+      "android-explanation-concept",
+      "before-topic",
+      "ios-account",
+      "ios-account-end",
+      "ios-account-sync",
+      "ios-comments",
+      "ios-completion",
+      "ios-dark",
+      "ios-devices",
+      "ios-diagnostic",
+      "ios-exam",
+      "ios-exam-folded",
+      "ios-exam-index",
+      "ios-exam-result",
+      "ios-exam-result-dark",
+      "ios-exam-result-sections",
+      "ios-explanation-alternative",
+      "ios-explanation-feedback",
+      "ios-explanation-large-dark",
+      "ios-explanation-question",
+      "ios-explanation-solution",
+      "ios-general",
+      "ios-goal-after",
+      "ios-goal-before",
+      "ios-history",
+      "ios-large-text",
+      "ios-login",
+      "ios-math-offline",
+      "ios-node-card",
+      "ios-offline-pending",
+      "ios-progress",
+      "ios-review",
+      "ios-reviews",
+      "ios-stats-bottom",
+      "ios-stats-dark",
+      "ios-stats-mid",
+      "ios-stats-top",
+      "ios-streak",
+      "ios-subjects",
+      "ios-theory",
+      "ios-topic",
+      "ios-tree",
+      "ios-tree-branches",
+      "ios-unit-path",
+      "ios-unit-path-2",
+      "motion-ios-1",
+      "motion-ios-2",
+      "motion-ios-3",
+      "motion-ios-4"
+    ],
+    "video_assets": 2
+  },
+  "app_verification": {
+    "scope": "Local explanation interface verification;these counts overlap and must not be summed.Production HTTP proof is separate.",
+    "focused_suite": {
+      "passed": 47,
+      "areas": [
+        "parser",
+        "viewer",
+        "writing",
+        "session_design"
+      ]
+    },
+    "review_viewer_suite": {
+      "passed": 39,
+      "review_tests": 25,
+      "viewer_tests": 14
+    },
+    "flutter_analyze": "No issues in scoped reviewed files",
+    "native_journeys": {
+      "ios": {
+        "first_step_math": 6,
+        "writing_enabled": true,
+        "initial_hidden_atoms": 32,
+        "all_five_options": true,
+        "status": "passed",
+        "platform": "ios",
+        "production": false,
+        "answer_submissions": 1,
+        "question_advanced_only_by_continue": true,
+        "offline_no_spoilers": true,
+        "history_reader": true,
+        "native_math_errors": 0,
+        "reduced_motion": true,
+        "large_text_scale": 2,
+        "dismiss_returns_same_question": true
+      },
+      "android": {
+        "first_step_math": 6,
+        "writing_enabled": true,
+        "initial_hidden_atoms": 0,
+        "all_five_options": true,
+        "status": "passed",
+        "platform": "android",
+        "production": false,
+        "answer_submissions": 1,
+        "question_advanced_only_by_continue": true,
+        "offline_no_spoilers": true,
+        "history_reader": true,
+        "native_math_errors": 0,
+        "reduced_motion": true,
+        "large_text_scale": 2,
+        "dismiss_returns_same_question": true
+      }
+    },
+    "animation_observation": "iOS observed32initial hidden atoms;Android initial sample0, animation enabled but no claim of observing initial hidden state there."
+  },
+  "environment_notes": [
+    "New captures use local synthetic fixture/mock transport;no production data or paid API calls in guide generation.",
+    "Original private guide source remains unchanged; no canonical or production mutations performed by document update."
+  ],
+  "privacy": [
+    "iOS navigation video trimmed to start after login (QA email was visible while typing)",
+    "motion-keyboard frame not used"
+  ],
+  "visual_review": {
+    "rendered_pages": 46,
+    "contact_sheets_reviewed": 2,
+    "detail_pages": [
+      1,
+      6,
+      15,
+      16,
+      17,
+      18,
+      36,
+      38,
+      46
+    ],
+    "review_scope": "Cover/map/current practice,new reader pages,renumbered reward header,admin opening/authoring and updated closing inspected;root independently reviewed15,16,17,46.",
+    "evidence_files": {
+      "evidence-explanations/page-16.png": "cbbceb2f0413acfbdf16e6b9e570ab6246ee4a7af49b31eb0b65cb77edf74b4c",
+      "evidence-explanations/contact-25-46.png": "985434c9c6f13d3237a6256dfb3d5bf347098ef47ce48612617b0fcd76e0e20f",
+      "evidence-explanations/page-17.png": "e5fb466782b414758dae1ccd378a6293ba1309b84dc3dee375b3a688672c0d66",
+      "evidence-explanations/contact-01-24.png": "fbb47c705c169cb405b2131fc48807778c3f9a84ef7e605180b659dbf5e8a9ff",
+      "evidence-explanations/page-46.png": "e9b9960a21bfdf33791377becccd2a4818238beefdbb32d64eaa0d879d19fc74"
+    }
+  },
+  "update_2026_10_16_band": "Cover and pages 5-6 recaptured with the unit-header band; header example and node-card caption adjusted to the captured state; recompiled with 0 warnings, pages 1, 5, 6 re-reviewed",
+  "update_2026_10_16_login_conta": "Login and Conta recaptured after redesign (cards, logout row, metrics notice, animated daily goal picker); pages 3-4 and 11-12 added/updated; flutter test 147/147, analyze clean; recompiled with 0 warnings",
+  "update_2026_10_17_exam_stats": "Exam chapters recaptured (folding header, index, redesigned result); new 07a statistics chapter; flutter test 156/156, analyze clean; recompiled with 0 warnings; pages 15-16, 21, 23 re-reviewed",
+  "update_2026_10_18_context": {
+    "request_source": "Maintainer message in this conversation; meeting/context/prices are owner-provided, not inferred from telemetry or external institutional endorsement.",
+    "new_intro_pages": [
+      2,
+      3
+    ],
+    "map_page": 4,
+    "wording_review": [
+      "Meeting with UFRN technology-center director and exact owner-provided central question preserved.",
+      "Semester-planning concentration presented as meeting diagnosis, not measured retention.",
+      "Otavio CGU app, university study and postgraduation concurso continuity connected.",
+      "Practice, explanations, spaced repetition and gamification described without unsupported superlative or learning guarantee.",
+      "University disciplines initially free; proposed future R$5perdiscipline for outside students/R$15perconcurso.",
+      "No duration/recurrence invented; commercial terms identified as future proposal.",
+      "Growth and revenue stated as objectives; billing not implemented.",
+      "Cálculo1/API production status corrected using existing CALCULO1-PRODUCAO.md evidence; historical screenshots remain local."
+    ],
+    "body_regression": {
+      "old_flow_pages": "3-35",
+      "new_flow_pages": "5-37",
+      "unchanged_pages": 33
+    },
+    "app_runtime_changed": false,
+    "app_tests_reexecuted": false,
+    "new_native_captures": false,
+    "deploy_performed": false,
+    "source_bundle_rebuilt": true,
+    "recorded_in_revision": 4
+  },
+  "update_2026_10_18_parts": {
+    "recorded_in_revision": 5,
+    "navigation_checks": {
+      "pages": 42,
+      "top_level_bookmarks": [
+        {
+          "title": "Contexto e proposta",
+          "page": 1
+        },
+        {
+          "title": "Parte I — Jornada do estudante",
+          "page": 5
+        },
+        {
+          "title": "Parte II — Administração e autoria",
+          "page": 32
+        },
+        {
+          "title": "Estado e evidências",
+          "page": 42
+        }
+      ],
+      "role_headers_verified": true,
+      "student_part": [
+        5,
+        31
+      ],
+      "admin_preparation": [
+        32,
+        34
+      ],
+      "admin_operations": [
+        35,
+        41
+      ],
+      "closing": 42
+    },
+    "new_sections": [
+      "parte-estudante",
+      "parte-admin",
+      "referencias",
+      "guia-ia"
+    ],
+    "source_body_regression": {
+      "preserved_sections": [
+        "origem",
+        "proposta",
+        "entrada",
+        "arvore",
+        "percurso",
+        "topico",
+        "teoria",
+        "pratica",
+        "recompensas",
+        "diagnostico",
+        "progresso",
+        "estatisticas",
+        "revisao",
+        "offline",
+        "historico",
+        "simulado",
+        "edicao",
+        "resultado",
+        "autoria",
+        "release",
+        "mcp-busca",
+        "refino",
+        "metricas",
+        "design",
+        "design-revisao",
+        "navegacao",
+        "movimento"
+      ],
+      "intentionally_updated_sections": [
+        "mapa",
+        "comentarios",
+        "admin",
+        "mcp-autoria",
+        "escopo"
+      ],
+      "user_experience_reordered_before_admin": [
+        "design",
+        "design-revisao",
+        "navegacao",
+        "movimento"
+      ]
+    },
+    "authoring_sources": [
+      {
+        "path": "docs/nofluxo-dos-estudos/GUIA-AUTORIA-QUESTOES.md",
+        "sha256": "00fdb7f61bf758a9a8f7dd10297330051fe9e5bcbac1158bea144b9f37fe3ea4"
+      },
+      {
+        "path": "docs/nofluxo-dos-estudos/GUIA-AUTORIA-MATEMATICA.md",
+        "sha256": "04a34a19bece8ba94974e88b546c2331b9211f4a8e085c581f883a36ded26b45"
+      }
+    ],
+    "explanation_checks": [
+      "Course scope and objectives precede generation.",
+      "Official órgão/banca site and identified edital/retificações define concurso program; identified past questions calibrate form.",
+      "Student-provided files/links plus syllabus delimit university materials and calibrate wording/structure/difficulty.",
+      "CGU and university mathematics profiles remain distinct.",
+      "Student explanation and MC distractor refutations required.",
+      "Blind independent resolution, subsequent review, corrections and version-linked publication explained.",
+      "Admin operations remain final, with A01-A07 numbering and persistent role headers.",
+      "No new student upload UI, fully autonomous course creation or runtime implementation claimed."
+    ],
+    "app_runtime_changed": false,
+    "native_tests_rerun": false,
+    "source_bundle_includes_authoring_guides": true
+  },
+  "update_2026_10_18_expansion": {
+    "recorded_in_revision": 6,
+    "request_source": "Explicit maintainer request in this conversation; proposals do not establish signed university agreements or observed student adoption.",
+    "navigation_checks": {
+      "pages": 44,
+      "top_level_bookmarks": [
+        {
+          "title": "Contexto e proposta",
+          "page": 1
+        },
+        {
+          "title": "Parte I — Jornada do estudante",
+          "page": 7
+        },
+        {
+          "title": "Parte II — Administração e autoria",
+          "page": 34
+        },
+        {
+          "title": "Estado e evidências",
+          "page": 44
+        }
+      ],
+      "role_headers_verified": true,
+      "student_part": [
+        7,
+        33
+      ],
+      "admin_preparation": [
+        34,
+        36
+      ],
+      "admin_operations": [
+        37,
+        43
+      ],
+      "closing": 44
+    },
+    "new_sections": [
+      "expansao",
+      "vinculo-academico"
+    ],
+    "source_body_regression": {
+      "preserved_sections": [
+        "origem",
+        "parte-estudante",
+        "entrada",
+        "arvore",
+        "percurso",
+        "topico",
+        "teoria",
+        "pratica",
+        "recompensas",
+        "diagnostico",
+        "progresso",
+        "estatisticas",
+        "revisao",
+        "offline",
+        "historico",
+        "simulado",
+        "edicao",
+        "resultado",
+        "comentarios",
+        "design",
+        "design-revisao",
+        "navegacao",
+        "movimento",
+        "parte-admin",
+        "referencias",
+        "guia-ia",
+        "admin",
+        "autoria",
+        "release",
+        "mcp-busca",
+        "mcp-autoria",
+        "refino",
+        "metricas"
+      ],
+      "intentionally_updated_sections": [
+        "proposta",
+        "mapa",
+        "escopo"
+      ]
+    },
+    "proposal_checks": [
+      "Cálculo 1 classroom visits introduce study app and NoFluxo website; visits coordinated with responsible teachers.",
+      "Partner university subject access free to students, starting with intended UnB partnership; nonpartner/nonpilot subject access paid.",
+      "Free university pilots precede demonstrated adoption and negotiation for institutional funding to maintain free student access.",
+      "Initial proposed R$5 per university subject/R$15 per concurso; duration and recurrence undefined.",
+      "Academic transcript issued by university supports institution/link check; historic periods alone do not prove current enrollment.",
+      "Two purposes explained before submission: offer eligibility and reuse of academic data in same NoFluxo account for website planning.",
+      "Student reviews extracted academic data; institutional reporting uses aggregate adoption, not individual transcripts.",
+      "Existing website import distinguished from proposed integrated eligibility/app flow; answer history remains separate."
+    ],
+    "app_runtime_changed": false,
+    "new_native_captures": false,
+    "deploy_performed": false,
+    "source_bundle_rebuilt": true
+  },
+  "historical_revision_6": {
+    "date": "2026-10-18",
+    "base_design_commit": "dc85ebf5e606b7998ee23f343e2d73e18ae0009e",
+    "pdf": {
+      "pages": 44,
+      "size_bytes": 12882749,
+      "sha256": "cf0a1f2b30e18b6b725026c634b9bd01fe4349f0974b2c595217845e62650572",
+      "compiler": "XeLaTeX; no shell escape; two passes",
+      "compiler_warnings": 0,
+      "overfull_underfull": 0
+    },
+    "source": {
+      "sha256": "d80f98dc143356892c7844f520e0e7216f282efae6ab618821769d08e291d984",
+      "image_assets": 57,
+      "referenced_images": 49,
+      "referenced": [
+        "admin-question",
+        "admin-release",
+        "admin-source",
+        "admin-workspace",
+        "before-topic",
+        "ios-account",
+        "ios-account-end",
+        "ios-account-sync",
+        "ios-comments",
+        "ios-completion",
+        "ios-dark",
+        "ios-devices",
+        "ios-diagnostic",
+        "ios-exam",
+        "ios-exam-folded",
+        "ios-exam-index",
+        "ios-exam-result",
+        "ios-exam-result-dark",
+        "ios-exam-result-sections",
+        "ios-general",
+        "ios-goal-after",
+        "ios-goal-before",
+        "ios-history",
+        "ios-large-text",
+        "ios-login",
+        "ios-math-offline",
+        "ios-node-card",
+        "ios-offline-pending",
+        "ios-progress",
+        "ios-question",
+        "ios-result",
+        "ios-review",
+        "ios-reviews",
+        "ios-stats-bottom",
+        "ios-stats-dark",
+        "ios-stats-mid",
+        "ios-stats-top",
+        "ios-streak",
+        "ios-subjects",
+        "ios-theory",
+        "ios-topic",
+        "ios-tree",
+        "ios-tree-branches",
+        "ios-unit-path",
+        "ios-unit-path-2",
+        "motion-ios-1",
+        "motion-ios-2",
+        "motion-ios-3",
+        "motion-ios-4"
+      ],
+      "video_assets": 2
+    },
+    "app_verification": {
+      "flutter_test": "142 passed",
+      "flutter_analyze": "no issues",
+      "native_journeys_ios": {
+        "journey_test.dart": "pass",
+        "community_journey_test.dart": "pass",
+        "motion_journey_test.dart": "pass",
+        "guide_capture_test.dart": "pass"
+      },
+      "test_adjustments": [
+        "journey/community: pick a true leaf (refined parents keep theory but not questions)",
+        "tap the detail-sheet \"Estudar este conteúdo\" (topmost match)",
+        "correct-answer label required only after an incorrect answer"
+      ],
+      "android": "not recaptured: emulator froze after boot (host and software GPU); edition-2 Android assets kept in images/ and videos/ but not referenced",
+      "scope_note": "Historical capture evidence; no app tests, native journeys or new captures executed for document revisions 4/5/6."
+    },
+    "environment_notes": [
+      "Local DB only (127.0.0.1:58422); CGU unit titles renamed to edital headings before capture",
+      "71 stale open sessions of the two synthetic QA accounts aged past the 30-day open-session window (local only) to clear TOO_MANY_OPEN_SESSIONS"
+    ],
+    "visual_review": {
+      "rendered_pages": 44,
+      "contact_sheets_reviewed": 2,
+      "detail_pages": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        44
+      ],
+      "review_scope": "University access table, classroom acquisition and institutional funding strategy, informed transcript submission/reuse, map and student/admin navigation inspected; previous app captures preserved."
+    }
+  },
+  "production_api": {
+    "scope": "HTTP verification against production API; not native production screenshots",
+    "receipt": "evidence-explanations/production-api-smoke.json",
+    "sha256": "9bbc0d9672dd588ef4e9b598720cc1be2d8c200cb0623d8722692a44f405dd75",
+    "status": "passed",
+    "commit": "7acfca6abbe258b25537efc387f0cadf14013b9f",
+    "public_questions_checked": 1020,
+    "answers_accepted": 2,
+    "wrong_option_explanations_exact_per_answer": 4,
+    "preanswer_spoilers": false,
+    "cleanup": "2synthetic users deleted;scoped rows0"
+  },
+  "update_2026_10_19_explanations": {
+    "recorded_in_revision": 7,
+    "new_pages": [
+      16,
+      17
+    ],
+    "new_image_assets": [
+      "android-explanation-concept.png",
+      "ios-explanation-alternative.png",
+      "ios-explanation-feedback.png",
+      "ios-explanation-large-dark.png",
+      "ios-explanation-question.png",
+      "ios-explanation-solution.png"
+    ],
+    "navigation_checks": {
+      "top_level_bookmarks": [
+        {
+          "title": "Contexto e proposta",
+          "page": 1
+        },
+        {
+          "title": "Parte I — Jornada do estudante",
+          "page": 7
+        },
+        {
+          "title": "Parte II — Administração e autoria",
+          "page": 36
+        },
+        {
+          "title": "Estado e evidências",
+          "page": 46
+        }
+      ],
+      "student_part": [
+        7,
+        35
+      ],
+      "admin_preparation": [
+        36,
+        38
+      ],
+      "admin_operations": [
+        39,
+        45
+      ],
+      "closing": 46,
+      "role_headers_verified": true
+    },
+    "source_body_regression": {
+      "preserved_sections": [
+        "admin",
+        "arvore",
+        "autoria",
+        "comentarios",
+        "design",
+        "design-revisao",
+        "diagnostico",
+        "edicao",
+        "entrada",
+        "estatisticas",
+        "expansao",
+        "historico",
+        "mcp-autoria",
+        "mcp-busca",
+        "metricas",
+        "movimento",
+        "navegacao",
+        "offline",
+        "origem",
+        "parte-admin",
+        "parte-estudante",
+        "percurso",
+        "progresso",
+        "proposta",
+        "referencias",
+        "refino",
+        "release",
+        "resultado",
+        "revisao",
+        "simulado",
+        "teoria",
+        "topico",
+        "vinculo-academico"
+      ],
+      "intentionally_updated_sections": [
+        "escopo",
+        "guia-ia",
+        "mapa",
+        "pratica",
+        "recompensas"
+      ],
+      "new_sections": [
+        "explicacoes",
+        "explicacoes-formato"
+      ],
+      "business_opening_byte_preserved": true,
+      "recompensas_change": "display chapter number only:05a to05c"
+    },
+    "original_guide_file_hashes_preserved": true,
+    "source_bundle_rebuilt": true,
+    "store_publication_claimed": false,
+    "native_production_execution_claimed": false,
+    "all_course_explanations_reauthored_claimed": false
+  },
+  "source_bundle": {
+    "authoring_guides": {
+      "GUIA-AUTORIA-QUESTOES.md": "57f4de2908d46f2ecafd5ec5b9222feb2736d6a65b1982eaca732eeda2c9467b",
+      "GUIA-AUTORIA-MATEMATICA.md": "178aa14365484065121c13764831c4d0f02c495550872ac89dbd62815f6adac2"
+    },
+    "includes": "README,TeX,images,videos,preview,provenance,verification,evidence and current authoring guides;PDF omitted from editable source ZIP."
+  }
+}

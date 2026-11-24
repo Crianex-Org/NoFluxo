@@ -1,3 +1,7 @@
+# Segredos nunca fazem parte do contexto de build
+.env*
+**/.env*
+
 # Git e documentação
 .git/
 .gitignore
@@ -60,3 +64,10 @@ test_historicos/
 testes/
 docs_testes/
 venv/
+
+# Native Flutter app is not consumed by container targets, except the MathJax
+# bundle the frontend prebuild copies into static/studies (copy-study-math.cjs).
+/nofluxo_estudos/*
+!/nofluxo_estudos/assets/
+/nofluxo_estudos/assets/*
+!/nofluxo_estudos/assets/mathjax/

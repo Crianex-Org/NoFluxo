@@ -1,0 +1,100 @@
+{
+  "reviewer": "independent Sol subagent cgu_comp_evidencias",
+  "reviewed_at": "2026-10-14",
+  "evidence_class": "source_review_and_authored_regressions_not_executed_DB_evidence",
+  "scope": [
+    "contracts.ts",
+    "editorial.ts",
+    "agent-review.ts",
+    "search.ts",
+    "related migrations and existing test fixtures"
+  ],
+  "authorized_writes": [
+    "/Users/otaviomaya/.codex/worktrees/nofluxo-dos-estudos/2025-1-NoFluxoUNB/backend/tests-ts/studies-review-taxonomy-candidate.test.ts",
+    "/private/tmp/nofluxo-five-stages/review-taxonomy-candidate.json"
+  ],
+  "test_file_sha256": "6e6e1f42cdbc6c8fb03e3a9dc8c2cb790a75aaadfcf3587880c26d34cf08b676",
+  "findings": [
+    {
+      "id": "TAX-001",
+      "priority": 2,
+      "status": "source_confirmed_pending_root_reproduction_and_fix",
+      "file": "backend/src/services/studies/contracts.ts",
+      "line": 78,
+      "related": [
+        "backend/src/services/studies/contracts.ts:94",
+        "backend/src/services/studies/editorial.ts:272-275"
+      ],
+      "title": "Duplicate extension IDs can collapse proposed taxonomy nodes",
+      "trigger": "Two taxonomy_extension.nodes entries use the same new UUID with distinct slug/title; neither collides with prior taxonomy.",
+      "observed_by_source": "parseManifest checks duplicate IDs for other collections but omits extension nodes. orderedNodes keys by UUID and state skips subsequent occurrence. Materialization finds first source entry, so proposed second node is silently omitted instead of rejected.",
+      "reproduction_test": "duplicate extension IDs are rejected rather than silently collapsed by ancestor ordering",
+      "expected": "Reject before stage/materialization; enforce uniqueness of extension IDs (and preferably slugs) in parsed contract."
+    },
+    {
+      "id": "TAX-002",
+      "priority": 1,
+      "status": "source_confirmed_pending_root_reproduction_and_fix",
+      "file": "backend/src/services/studies/agent-review.ts",
+      "line": 22,
+      "related": [
+        "backend/src/services/studies/agent-review.ts:28-29",
+        "backend/src/services/studies/agent-review.ts:121"
+      ],
+      "title": "Legacy approval fallback lacks specific taxonomy review pins",
+      "trigger": "Use a matching manifest approval without packet_hash on a manifest with taxonomy_extension; omit taxonomy_extension_hash and taxonomy_decision. Controlled packet has one new topic, zero content and exact topic contract.",
+      "observed_by_source": "Dispatch selects legacy path; manifest hash and topic contract match, but only detailed path requires taxonomy approval/report hashes. Legacy path returns pass without these required review pins. shared_write remains separately enforced on publication, so this is review-evidence bypass, not proof of unauthorized persistence.",
+      "reproduction_test": "legacy approvals without a complete packet cannot authorize new taxonomy",
+      "expected": "Fail closed for extensions outside complete v2 approval or apply equally strong taxonomy and report pins to legacy path."
+    }
+  ],
+  "confirmed_source_controls": [
+    "Manifest and extension Zod objects are strict; unknown authority override field rejected.",
+    "Subject allowlist and stage/read/publish capability checks remain independent.",
+    "preview materializes inside candidate savepoint and rolls back; shared_write required only for actual publication before taxonomy insert.",
+    "Latest published taxonomy expected head and new release identity checked; prior-ID/slug collisions rejected.",
+    "All prior taxonomy nodes copied verbatim and old topic classifications untouched by extension code.",
+    "Full v2 packet hash covers node parenting, placements, content, topics, classification and target sets; approved topic hash and report topic decision required.",
+    "v2 taxonomy hash and pass required in both approval and hash-pinned report.",
+    "Search and inventory use category IDs across published classification releases while traversing the explicitly selected category tree; library still requires read_library and subject allowlist."
+  ],
+  "tests_written": {
+    "offline": 18,
+    "database_gated": 10,
+    "total": 28,
+    "database_fixture": "Outer BEGIN plus nested service savepoints; finally outer ROLLBACK and global taxonomy/head/clock snapshot equality. Controlled original17 taxonomy, subjects, keys, topics, sources and theories; no real CGU input.",
+    "coverage": [
+      "v2 topic/taxonomy pins",
+      "packet mutations",
+      "report byte tampering",
+      "legacy extension rejection",
+      "duplicate extension IDs",
+      "local_review opt-in",
+      "read-only and wrong subject stage denial",
+      "no_shared preview and publication block",
+      "cycles and orphans",
+      "prior node/slug collisions",
+      "duplicate new slugs",
+      "stale taxonomy and subject heads",
+      "same taxonomy release denial",
+      "transient shared publish",
+      "old17 byte preservation and no reclassification",
+      "Math/Computacao lexical and inventory membership for old/new classifications under new release",
+      "adopted/library permission distinction"
+    ]
+  },
+  "verification": {
+    "syntactic_transpile": "passed final file; TypeScript transpileModule reported no syntax diagnostics. This is not semantic type-check or test execution.",
+    "tests_executed": false,
+    "database_tests_executed": false,
+    "full_suite_executed": false,
+    "provider_calls": 0,
+    "publication_persisted": false,
+    "root_action": "Run isolated offline tests, apply source fixes, then serialize STUDY_INTEGRATION=1 test file against enrolled local DB; rerun final file after fixes."
+  },
+  "limits": [
+    "No real full-objective packet approval was available/used; offline fixtures deliberately cannot certify CGU semantic review.",
+    "Source review supports cross-version category matching only under stable category IDs and append-only taxonomy preservation; arbitrary cross-version category reuse is outside this assumption.",
+    "No runtime or deployed state conclusion."
+  ]
+}

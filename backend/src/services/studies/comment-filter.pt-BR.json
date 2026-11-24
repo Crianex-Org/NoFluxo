@@ -1,0 +1,55 @@
+{
+  "version": "2026-10-19.1",
+  "block": [
+    "puta", "putas", "putinha", "putao", "porra", "caralho", "karalho", "buceta", "bucetao", "xoxota", "xereca", "xota",
+    "piroca", "pirocudo", "punheta", "punheteiro", "siririca", "boquete", "foda", "fodase", "foder", "fodido", "fodida", "fodendo",
+    "merda", "merdas", "merdinha", "bosta", "cuzao", "pqp", "vtnc",
+    "idiota", "idiotas", "imbecil", "imbecis", "babaca", "babacas", "otario", "otarios", "otaria", "cretino", "cretina",
+    "escroto", "escrota", "vagabundo", "vagabunda", "vagabundos", "vagabundas", "vadia", "vadias", "desgracado", "desgracada",
+    "mongoloide", "mongoloides", "debiloide",
+    "viado", "viados", "viadinho", "viadao", "boiola", "boiolas", "baitola", "traveco", "bichona",
+    "nigga", "fuck", "fucker", "fuckers", "fucking", "motherfucker", "shit", "bullshit", "bitch", "bitches", "asshole",
+    "assholes", "dickhead", "cunt", "faggot", "whore", "slut"
+  ],
+  "block_phrases": [
+    "tomar no cu", "toma no cu", "no seu cu", "no teu cu", "enfia no cu", "chupa meu pau", "chupa minha rola",
+    "seu arrombado", "sua arrombada", "arrombado do", "arrombada do", "sua piranha", "essa piranha", "piranha safada",
+    "seu macaco", "sua macaca", "macaco imundo", "negro imundo", "negra imunda", "preto imundo", "preta imunda", "lixo humano",
+    "vou te matar", "vou matar voce", "vou matar vc", "vou matar tu", "te mato", "mato voce", "te matar", "vou te pegar",
+    "vou te bater", "vou bater em voce", "voce vai morrer", "vc vai morrer"
+  ],
+  "block_substring": ["motherfucker", "filhodaputa", "bullshit", "vaitomarnocu", "putaquepariu"],
+  "allow": ["cofre arrombado", "porta arrombada", "portas arrombadas", "carro arrombado", "fechadura arrombada"],
+  "allowed_link_domains": ["gov.br", "jus.br", "leg.br", "cebraspe.org.br"],
+  "link_tlds": [
+    "com", "net", "org", "br", "info", "xyz", "site", "online", "app", "dev", "link", "me", "ly", "gg", "tv", "co", "io",
+    "com.br", "net.br", "org.br", "edu.br", "gov.br", "mil.br", "jus.br", "leg.br", "mp.br", "def.br", "adv.br", "arq.br",
+    "art.br", "bio.br", "blog.br", "eco.br", "emp.br", "eng.br", "esp.br", "far.br", "fm.br", "imb.br", "ind.br", "inf.br",
+    "jor.br", "med.br", "mus.br", "psc.br", "psi.br", "rec.br", "srv.br", "tur.br", "tv.br", "vet.br", "wiki.br", "coop.br"
+  ],
+  "bare_hosts": [
+    "bit.ly", "wa.me", "t.me", "youtu.be", "discord.gg", "linktr.ee", "t.co", "goo.gl", "is.gd", "cutt.ly", "rb.gy", "ow.ly",
+    "buff.ly", "fb.me", "lnkd.in", "instagr.am"
+  ],
+  "ddd": [
+    "11", "12", "13", "14", "15", "16", "17", "18", "19", "21", "22", "24", "27", "28", "31", "32", "33", "34", "35", "37", "38",
+    "41", "42", "43", "44", "45", "46", "47", "48", "49", "51", "53", "54", "55", "61", "62", "63", "64", "65", "66", "67", "68",
+    "69", "71", "73", "74", "75", "77", "79", "81", "82", "83", "84", "85", "86", "87", "88", "89", "91", "92", "93", "94", "95",
+    "96", "97", "98", "99"
+  ],
+  "phone_context": [
+    "zap", "zapzap", "whats", "whatsapp", "wpp", "wapp", "tel", "fone", "celular", "cel", "liga", "ligue", "ligar", "contato",
+    "telefone", "numero", "número"
+  ],
+  "social_context": [
+    "insta", "instagram", "ig", "tiktok", "twitter", "telegram", "discord", "face", "facebook", "perfil", "segue", "siga",
+    "snap", "snapchat", "kwai", "linkedin"
+  ],
+  "invisible_fillers": ["ㅤ", "ᅟ", "ᅠ", "ﾠ", "⠀"],
+  "confusables": {
+    "а": "a", "е": "e", "о": "o", "р": "p", "с": "c", "у": "y", "х": "x", "і": "i", "ѕ": "s", "ј": "j", "һ": "h", "ԁ": "d", "ӏ": "l",
+    "А": "A", "В": "B", "Е": "E", "К": "K", "М": "M", "Н": "H", "О": "O", "Р": "P", "С": "C", "Т": "T", "У": "Y", "Х": "X", "І": "I", "Ѕ": "S", "Ј": "J",
+    "α": "a", "ο": "o", "ν": "v", "ι": "i", "ρ": "p", "υ": "u", "κ": "k", "χ": "x",
+    "Α": "A", "Β": "B", "Ε": "E", "Ζ": "Z", "Η": "H", "Ι": "I", "Κ": "K", "Μ": "M", "Ν": "N", "Ο": "O", "Ρ": "P", "Τ": "T", "Υ": "Y", "Χ": "X"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "taxonomy": {
+    "id": "8e0af501-4a99-592b-930c-fb282082409d",
+    "revision_no": 1,
+    "nodes": 17
+  },
+  "development_key_capabilities": [
+    "read",
+    "stage",
+    "validate",
+    "publish",
+    "load_development"
+  ],
+  "shared_write_not_granted": true
+}

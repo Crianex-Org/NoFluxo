@@ -1,0 +1,1217 @@
+{
+  "schema_version": 1,
+  "projection_version": "editorial-v1",
+  "catalog_seq": 238,
+  "documents": [
+    {
+      "id": "question:limites-laterais-funcoes-reais:ll-01-ramo-esquerdo",
+      "kind": "question",
+      "topic_key": "limites-laterais-funcoes-reais",
+      "subject_keys": [
+        "calculo1"
+      ],
+      "text": "Questão: Seja $f(x)=2x-1$ para $x<2$, $f(x)=x^2+2$ para $x>2$ e $f(2)=10$. Qual é $\\lim_{x\\to2^-}f(x)$?\nObjetivo: Selecionar a fórmula válida perto do ponto pelo lado solicitado.\nSolução: À esquerda de $2$, vale $2x-1$. Logo a aproximação é $2\\cdot2-1=3$. O valor $f(2)$ não participa do limite.",
+      "revision_id": "e1b63715-8d74-5608-8033-eac266ae0b23",
+      "projection_hash": "7c4c6c125122f8c6ce6376883eb5209f70ee4de06f63c91ef9a602c06a2bc9c1"
+    },
+    {
+      "id": "question:limites-laterais-funcoes-reais:ll-02-ramo-direito",
+      "kind": "question",
+      "topic_key": "limites-laterais-funcoes-reais",
+      "subject_keys": [
+        "calculo1"
+      ],
+      "text": "Questão: Se $g(x)=x-4$ para $x<-1$ e $g(x)=x^2+2$ para $x\\ge-1$, determine $\\lim_{x\\to-1^+}g(x)$.\nObjetivo: Selecionar a fórmula válida perto do ponto pelo lado solicitado.\nSolução: As entradas imediatamente maiores que $-1$ usam $x^2+2$. O resultado é $(-1)^2+2=3$.",
+      "revision_id": "6fe5c0f5-0513-5e2c-adb7-867211e78e2d",
+      "projection_hash": "f87fc84f4f5a99137271ba07a8f9ea2097446341a11528ae40ba3bc4d39e62ff"
+    },
+    {
+      "id": "question:limites-laterais-funcoes-reais:ll-03-modulo-salto",
+      "kind": "question",
+      "topic_key": "limites-laterais-funcoes-reais",
+      "subject_keys": [
+        "calculo1"
+      ],
+      "text": "Questão: Para $u(x)=|x+2|/(x+2)$, definida em $\\mathbb R\\setminus\\{-2\\}$, qual afirmação é correta?\nObjetivo: Decidir a existência de limite bilateral finito comparando as aproximações laterais.; Selecionar a fórmula válida perto do ponto pelo lado solicitado.\nSolução: Se $x<-2$, $|x+2|=-(x+2)$ e a razão vale $-1$. Se $x>-2$, a razão vale $1$. A diferença impede o limite bilateral.",
+      "revision_id": "6ed11edd-c7dd-5869-ad0c-534e184fe907",
+      "projection_hash": "4e56d42724fdf9ac703c4a7b5aeb9d74964900999edcf3c644430b4534621453"
+    },
+    {
+      "id": "question:limites-laterais-funcoes-reais:ll-04-furo-racional",
+      "kind": "question",
+      "topic_key": "limites-laterais-funcoes-reais",
+      "subject_keys": [
+        "calculo1"
+      ],
+      "text": "Questão: Defina $v(x)=(x^2-25)/(x-5)$ para $x\\ne5$ e $v(5)=71$. Qual é o limite bilateral finito de $v$ em $5$?\nObjetivo: Separar valor isolado da função e limite na vizinhança perfurada.; Simplificar uma expressão algébrica somente nas entradas onde a igualdade é válida.\nSolução: Para $x\\ne5$, $x^2-25=(x-5)(x+5)$ e $v(x)=x+5$. Ambos os lados tendem a $10$, independentemente do valor 71 atribuído em 5.",
+      "revision_id": "d49f51ea-edf2-5bf1-a7bd-cfda5f918c22",
+      "projection_hash": "36461cf4479eb7df643952a03727b35152560f38b3d6cbab5090929601516bb5"
+    },
+    {
+      "id": "question:limites-laterais-funcoes-reais:ll-05-grafico-furo",
+      "kind": "question",
+      "topic_key": "limites-laterais-funcoes-reais",
+      "subject_keys": [
+        "calculo1"
+      ],
+      "text": "Questão: Um gráfico tem os ramos esquerdo e direito aproximando-se do círculo aberto $(3,-2)$. Há ainda um ponto preenchido em $(3,7)$. Qual é $\\lim_{x\\to3}f(x)$?\nObjetivo: Obter limites laterais de descrições precisas dos ramos e distinguir círculos abertos de pontos preenchidos.; Separar valor isolado da função e limite na vizinhança perfurada.\nSolução: Ambos os ramos se aproximam da altura -2. O ponto preenchido informa apenas f(3)=7.",
+      "revision_id": "2c2f1f9a-e82f-525c-8de6-8f2380ed123b",
+      "projection_hash": "33307604cd8d8feab1ed1ca9bed2548594cda28ed38d25f9b546e6b9e8ff2844"
+    },
+    {
+      "id": "question:limites-laterais-funcoes-reais:ll-06-grafico-salto",
+      "kind": "question",
+      "topic_key": "limites-laterais-funcoes-reais",
+      "subject_keys": [
+        "calculo1"
+      ],
+      "text": "Questão: O ramo de um gráfico com $x<0$ aproxima-se de $(0,4)$; o ramo com $x>0$ aproxima-se de $(0,-1)$. O ponto preenchido em $x=0$ está na altura 2. Qual diagnóstico é correto?\nObjetivo: Decidir a existência de limite bilateral finito comparando as aproximações laterais.; Obter limites laterais de descrições precisas dos ramos e distinguir círculos abertos de pontos preenchidos.\nSolução: O limite esquerdo é 4 e o direito é -1. A diferença produz um salto; a altura do ponto e a média aritmética não o eliminam.",
+      "revision_id": "b083b81e-931f-5e65-bc1f-b2fa511587e1",
+      "projection_hash": "a93c2a5da3f43d01699ae31016e4d1c9505d16f8e3932903760bf441581a8eb8"
+    },
+    {
+      "id": "question:limites-laterais-funcoes-reais:ll-07-valor-isolado",
+      "kind": "question",
+      "topic_key": "limites-laterais-funcoes-reais",
+      "subject_keys": [
+        "calculo1"
+      ],
+      "text": "Questão: Se os dois limites laterais de $f$ em $a$ existem e valem 6, alterar apenas $f(a)$ de 6 para 100 não altera esses limites laterais.\nObjetivo: Separar valor isolado da função e limite na vizinhança perfurada.\nSolução: Certo. Os limites laterais analisam entradas diferentes de a; a troca de um valor isolado não modifica essas entradas.",
+      "revision_id": "a576c029-3ecb-5620-b8c2-9e3d3703c064",
+      "projection_hash": "7e5d1499f03874f4f86b8ed91d5bee27cae367b23d092ce89cb21cde72137e79"
+    },
+    {
+      "id": "question:limites-laterais-funcoes-reais:ll-08-media-nao-limite",
+      "kind": "question",
+      "topic_key": "limites-laterais-funcoes-reais",
+      "subject_keys": [
+        "calculo1"
+      ],
+      "text": "Questão: Se $\\lim_{x\\to a^-}f(x)=2$ e $\\lim_{x\\to a^+}f(x)=8$, então $\\lim_{x\\to a}f(x)=5$.\nObjetivo: Decidir a existência de limite bilateral finito comparando as aproximações laterais.\nSolução: Errado. A média 5 não é aproximada por nenhum dos lados. Como 2 e 8 são diferentes, o limite bilateral não existe.",
+      "revision_id": "ef319e9e-0910-5f67-a1fb-d7a641ebd5f6",
+      "projection_hash": "d332f65e3ff54ee65f207257560208cdcc4d21a75e81adb1cba080ba1ade1926"
+    },
+    {
+      "id": "question:limites-laterais-funcoes-reais:ll-09-parametro-constante",
+      "kind": "question",
+      "topic_key": "limites-laterais-funcoes-reais",
+      "subject_keys": [
+        "calculo1"
+      ],
+      "text": "Questão: Para $f_k(x)=3x+k$ se $x<1$ e $f_k(x)=x^2+5$ se $x>1$, qual valor de $k$ faz existir um limite bilateral finito em 1?\nObjetivo: Decidir a existência de limite bilateral finito comparando as aproximações laterais.; Selecionar a fórmula válida perto do ponto pelo lado solicitado.\nSolução: O limite esquerdo é $3+k$ e o direito é $6$. A igualdade $3+k=6$ dá $k=3$.",
+      "revision_id": "e11fb3ad-916b-5082-b948-1a3413a141a9",
+      "projection_hash": "517d0268846f54291ccaf5f509af8f4e0a873927a6bf3b4f1cbcac22a954e27a"
+    },
+    {
+      "id": "question:limites-laterais-funcoes-reais:ll-10-parametro-coeficiente",
+      "kind": "question",
+      "topic_key": "limites-laterais-funcoes-reais",
+      "subject_keys": [
+        "calculo1"
+      ],
+      "text": "Questão: Considere $w_a(x)=ax+1$ para $x<2$ e $w_a(x)=x+4$ para $x>2$. Qual valor de $a$ iguala os dois limites laterais em 2?\nObjetivo: Decidir a existência de limite bilateral finito comparando as aproximações laterais.; Selecionar a fórmula válida perto do ponto pelo lado solicitado.\nSolução: O lado esquerdo tende a $2a+1$ e o direito a $6$. Então $2a+1=6$, de onde $a=5/2$.",
+      "revision_id": "94a9c2f3-35a4-5245-9459-296b97ea8d04",
+      "projection_hash": "e409f7563b0dd2c9813952f16a9aa67cec7a5d09b31570e7157088d2aa449244"
+    },
+    {
+      "id": "question:limites-laterais-funcoes-reais:ll-11-extremo-dominio",
+      "kind": "question",
+      "topic_key": "limites-laterais-funcoes-reais",
+      "subject_keys": [
+        "calculo1"
+      ],
+      "text": "Questão: Para $s(x)=\\sqrt{x-4}$, com domínio $[4,\\infty)$, qual descrição é correta? Neste item, aproximação lateral exige pontos do domínio daquele lado arbitrariamente próximos de 4.\nObjetivo: Verificar se existem entradas do domínio arbitrariamente próximas pelo lado considerado.\nSolução: Para $x>4$, $\\sqrt{x-4}\\to0$. Não existem entradas do domínio menores que 4. A ausência desse lado não é uma saída igual a zero.",
+      "revision_id": "6ca13463-9e0d-5a5c-a80f-cf8eb9f0302e",
+      "projection_hash": "e0a7716ffcbf3e42aba209feb61d0cf8fffc067796b202ebee97514c7868c8c9"
+    },
+    {
+      "id": "question:limites-laterais-funcoes-reais:ll-12-fatoracao-esquerda",
+      "kind": "question",
+      "topic_key": "limites-laterais-funcoes-reais",
+      "subject_keys": [
+        "calculo1"
+      ],
+      "text": "Questão: Para $t(x)=(x^2-1)/(x+1)$, com $x\\ne-1$, calcule $\\lim_{x\\to-1^-}t(x)$.\nObjetivo: Simplificar uma expressão algébrica somente nas entradas onde a igualdade é válida.\nSolução: No domínio perfurado, $t(x)=x-1$. Ao aproximar $x$ de $-1$ pela esquerda, a saída tende a $-2$.",
+      "revision_id": "f6d64065-bf2d-55c2-b574-f805d7db4d20",
+      "projection_hash": "0d3ead71720a470218d4811681799708c2074ace2c0de8cf8694a38c885a28c7"
+    },
+    {
+      "id": "question:limites-laterais-funcoes-reais:ll-13-parte-inteira",
+      "kind": "question",
+      "topic_key": "limites-laterais-funcoes-reais",
+      "subject_keys": [
+        "calculo1"
+      ],
+      "text": "Questão: A função $F(x)=\\lfloor x\\rfloor$ devolve o maior inteiro menor ou igual a $x$. Qual é o par $(\\lim_{x\\to3^-}F(x),\\lim_{x\\to3^+}F(x))$?\nObjetivo: Decidir a existência de limite bilateral finito comparando as aproximações laterais.; Selecionar a fórmula válida perto do ponto pelo lado solicitado.\nSolução: Imediatamente abaixo de 3, as entradas estão entre 2 e 3 e a parte inteira é 2. Imediatamente acima de 3, estão entre 3 e 4 e a parte inteira é 3.",
+      "revision_id": "cd2bc6b9-1d36-5ffc-9f84-69595840857a",
+      "projection_hash": "6cbe8345f83c0fc58514905ff79c2e35a65037ade6c3209e696347907b2082f6"
+    },
+    {
+      "id": "question:limites-laterais-funcoes-reais:ll-14-formulas-distintas",
+      "kind": "question",
+      "topic_key": "limites-laterais-funcoes-reais",
+      "subject_keys": [
+        "calculo1"
+      ],
+      "text": "Questão: Se $f(x)=-x$ para $x<0$ e $f(x)=x$ para $x>0$, os dois limites laterais em 0 são iguais, mesmo que as fórmulas sejam diferentes.\nObjetivo: Decidir a existência de limite bilateral finito comparando as aproximações laterais.\nSolução: Certo. Pelo lado esquerdo, -x tende a 0; pelo direito, x também tende a 0. Fórmulas diferentes podem ter a mesma aproximação.",
+      "revision_id": "197132c9-f49d-51e3-afcc-d757ec372f62",
+      "projection_hash": "06fbd9968221bdccdf35209d0c42287eae757961fd32d2e330c9a452a411dfdd"
+    },
+    {
+      "id": "question:limites-laterais-funcoes-reais:ll-15-modulo-zero",
+      "kind": "question",
+      "topic_key": "limites-laterais-funcoes-reais",
+      "subject_keys": [
+        "calculo1"
+      ],
+      "text": "Questão: Para $m(x)=|x+1|$, qual é $\\lim_{x\\to-1^-}m(x)$?\nObjetivo: Selecionar a fórmula válida perto do ponto pelo lado solicitado.\nSolução: Quando $x<-1$, $|x+1|=-(x+1)$; essa expressão tende a zero quando x se aproxima de -1.",
+      "revision_id": "82c5c95e-59f3-5367-85da-037836a8fb45",
+      "projection_hash": "f097894ddab2a4965076a04a9303fc9b53d4b23ba7e4e54fc4b97e87cbd983a3"
+    },
+    {
+      "id": "question:limites-laterais-funcoes-reais:ll-16-oscilacao-direita",
+      "kind": "question",
+      "topic_key": "limites-laterais-funcoes-reais",
+      "subject_keys": [
+        "calculo1"
+      ],
+      "text": "Questão: Perto de 0, um ramo esquerdo é constante igual a 2. Pelo lado direito, há duas sequências de entradas positivas tendendo a 0: em uma, todas as saídas são 1; na outra, todas são -1. O que se pode concluir sobre o limite bilateral finito em 0?\nObjetivo: Distinguir tabelas finitas de evidência suficiente e detectar aproximações laterais incompatíveis.; Decidir a existência de limite bilateral finito comparando as aproximações laterais.\nSolução: As duas sequências do lado direito têm saídas incompatíveis com uma única aproximação. Portanto, o limite direito finito não existe, e o bilateral finito também não existe.",
+      "revision_id": "092555c5-5e5c-5567-9ac2-0bad31c04ae3",
+      "projection_hash": "be5e1a31165ff03d877688e6b427ca9fe1d203bb34ebdf3867dfc7cd931bb8ae"
+    },
+    {
+      "id": "question:limites-laterais-funcoes-reais:ll-17-amostras-finitas",
+      "kind": "question",
+      "topic_key": "limites-laterais-funcoes-reais",
+      "subject_keys": [
+        "calculo1"
+      ],
+      "text": "Questão: Conhecer os valores de uma função em cinco entradas próximas de $a$ à esquerda e em cinco à direita é sempre suficiente para provar a existência do limite bilateral em $a$.\nObjetivo: Distinguir tabelas finitas de evidência suficiente e detectar aproximações laterais incompatíveis.\nSolução: Errado. As dez amostras são um conjunto finito. Sem outras hipóteses sobre a função, o comportamento nas entradas não amostradas pode ser incompatível com um limite.",
+      "revision_id": "2f2fbabb-26e4-546d-a868-18641185b73e",
+      "projection_hash": "ad5994d085c10b5620fb1b2f1639c83088fcd273c4595d1fd51cf12b412a7735"
+    },
+    {
+      "id": "question:limites-laterais-funcoes-reais:ll-18-direcao-saida",
+      "kind": "question",
+      "topic_key": "limites-laterais-funcoes-reais",
+      "subject_keys": [
+        "calculo1"
+      ],
+      "text": "Questão: A notação $x\\to2^-$ obriga os valores $f(x)$ a serem menores que o limite lateral, quando esse limite existe.\nObjetivo: Distinguir aproximação da entrada pela esquerda e pela direita sem impor direção à saída.\nSolução: Errado. O sinal restringe x, não f(x). Em $f(x)=7-x$, entradas menores que 2 produzem saídas maiores que 5, embora o limite esquerdo seja 5.",
+      "revision_id": "c7f4820a-b8af-5b86-89b7-848a370a4157",
+      "projection_hash": "123d388bf3a5ed3e04d32bfaf33322ee560240dd629e145efafb86a3b849c68b"
+    },
+    {
+      "id": "question:limites-laterais-funcoes-reais:ll-19-direcao-entrada",
+      "kind": "question",
+      "topic_key": "limites-laterais-funcoes-reais",
+      "subject_keys": [
+        "calculo1"
+      ],
+      "text": "Questão: Qual sequência de entradas pode ser usada para aproximar-se de $a=-2$ pela direita?\nObjetivo: Distinguir aproximação da entrada pela esquerda e pela direita sem impor direção à saída.; Verificar se existem entradas do domínio arbitrariamente próximas pelo lado considerado.\nSolução: Para todo inteiro positivo n, $-2+1/n>-2$ e $1/n\\to0$. Logo essas entradas tendem a -2 pela direita.",
+      "revision_id": "b92caed1-da26-5ed6-a89d-b61f06c961e9",
+      "projection_hash": "e2a064262275069053b289e646d06d44757dc3274688f456ea6cfba05c61dd1b"
+    },
+    {
+      "id": "question:limites-laterais-funcoes-reais:ll-20-preencher-furo",
+      "kind": "question",
+      "topic_key": "limites-laterais-funcoes-reais",
+      "subject_keys": [
+        "calculo1"
+      ],
+      "text": "Questão: Seja $z(x)=x+1$ para $x<0$, $z(x)=2x+1$ para $x>0$ e $z(0)=b$. Que valor de $b$ torna o valor no ponto igual ao limite bilateral finito em 0?\nObjetivo: Decidir a existência de limite bilateral finito comparando as aproximações laterais.; Separar valor isolado da função e limite na vizinhança perfurada.\nSolução: Os dois ramos tendem a 1 em 0. Portanto, o limite bilateral é 1 e o valor compatível no ponto é $b=1$.",
+      "revision_id": "3aeb5444-c07c-535e-a060-17f9a406cade",
+      "projection_hash": "7d83b6677a8c885dc0cdf186eedf5869ec989d5e1175f38ac1d644c1ae36a0b9"
+    },
+    {
+      "id": "question:medidas-posicao-dispersao:adicao-constante",
+      "kind": "question",
+      "topic_key": "medidas-posicao-dispersao",
+      "subject_keys": [
+        "cgu-dados"
+      ],
+      "text": "Questão: Somar 10 a cada valor de uma população finita aumenta sua média em 10, mas mantém a variância populacional.\nObjetivo: Distinguir variância populacional, variância amostral corrigida e desvio padrão.; Interpretar unidades e efeitos de translação ou multiplicação dos dados.\nSolução: Se $y_i=x_i+10$, então $\\mu_y=\\mu_x+10$ e $y_i-\\mu_y=x_i-\\mu_x$. Os desvios quadráticos e seu denominador permanecem iguais.",
+      "revision_id": "dcec585d-95a1-5af2-92c9-f5dc8ba006f5",
+      "projection_hash": "ab9f8b8f45362f4f60d5c9a526937937fc8a3761983a55b47a70d009df6544a3"
+    },
+    {
+      "id": "question:medidas-posicao-dispersao:amostra-unitaria",
+      "kind": "question",
+      "topic_key": "medidas-posicao-dispersao",
+      "subject_keys": [
+        "cgu-dados"
+      ],
+      "text": "Questão: A fórmula de variância amostral corrigida $s^2=\\sum(x_i-\\bar{x})^2/(n-1)$ atribui variância zero a uma amostra com exatamente uma observação.\nObjetivo: Distinguir variância populacional, variância amostral corrigida e desvio padrão.\nSolução: Com $n=1$, o denominador é zero. Embora o único desvio seja zero, a expressão seria $0/0$, que não define uma variância.",
+      "revision_id": "ca267678-e2e5-54dd-808a-914be79ea2fe",
+      "projection_hash": "d046298d66fb55c39bb945b826c4a995835dd94c05b9860136dfadb3800b57cf"
+    },
+    {
+      "id": "question:medidas-posicao-dispersao:centro-extremo",
+      "kind": "question",
+      "topic_key": "medidas-posicao-dispersao",
+      "subject_keys": [
+        "cgu-dados"
+      ],
+      "text": "Questão: Os tempos de cinco tarefas, em minutos, foram 2, 3, 3, 4 e 100. Qual par informa, respectivamente, a média aritmética e a mediana?\nObjetivo: Identificar sensibilidade a extremos e limites de inferências baseadas em resumos.; Calcular média simples, ponderada por frequências e conjunta de grupos.; Ordenar observações e determinar mediana com quantidade par ou ímpar.\nSolução: Os tempos somam 112, de modo que a média é $112/5=22{,}4$. A lista já está ordenada e o terceiro valor, 3, é a mediana.",
+      "revision_id": "887493ca-9f52-53d0-a70c-c41af749d755",
+      "projection_hash": "0e4561c1b6250dd7decc81dca3099d15bfaaac90f12e74d58411806a0ad2589e"
+    },
+    {
+      "id": "question:medidas-posicao-dispersao:desvio-absoluto",
+      "kind": "question",
+      "topic_key": "medidas-posicao-dispersao",
+      "subject_keys": [
+        "cgu-dados"
+      ],
+      "text": "Questão: Para a população 0, 0 e 6, o desvio padrão populacional é igual à média dos módulos dos desvios em relação à média, isto é, $8/3$.\nObjetivo: Distinguir variância populacional, variância amostral corrigida e desvio padrão.\nSolução: A média é 2. Os módulos dos desvios somam $2+2+4=8$, mas os quadrados somam $4+4+16=24$. O desvio padrão é $\\sqrt{24/3}=\\sqrt8$, diferente de $8/3$.",
+      "revision_id": "dc3eecde-be6b-5d52-81b7-8ab297aa95d9",
+      "projection_hash": "876034a86226f0a3f9174ce48cafe4ed7cb41bc1a1a95fe840914e0b0cc684a2"
+    },
+    {
+      "id": "question:medidas-posicao-dispersao:duas-modas",
+      "kind": "question",
+      "topic_key": "medidas-posicao-dispersao",
+      "subject_keys": [
+        "cgu-dados"
+      ],
+      "text": "Questão: No conjunto 2, 2, 4, 4 e 7, os valores 2 e 4 são modas, pois empatam na maior frequência.\nObjetivo: Reconhecer moda única ou múltiplas modas sem impor ordenação às categorias.\nSolução: 2 e 4 aparecem duas vezes; 7 aparece uma vez. Há duas modas e o conjunto é bimodal.",
+      "revision_id": "9a042253-57b6-5f27-a433-5ca89d7c8348",
+      "projection_hash": "d9c141995cf39e0eeaab91a3fce80d1227c8a637898828f1b32757b2e2ad9503"
+    },
+    {
+      "id": "question:medidas-posicao-dispersao:escala-negativa",
+      "kind": "question",
+      "topic_key": "medidas-posicao-dispersao",
+      "subject_keys": [
+        "cgu-dados"
+      ],
+      "text": "Questão: Se cada observação for multiplicada por $-3$, o desvio padrão populacional também será multiplicado por $-3$.\nObjetivo: Distinguir variância populacional, variância amostral corrigida e desvio padrão.; Interpretar unidades e efeitos de translação ou multiplicação dos dados.\nSolução: O desvio padrão é não negativo e é multiplicado por $|-3|=3$. A variância é multiplicada por $(-3)^2=9$.",
+      "revision_id": "09ce0080-782b-515c-bd8f-a72a9e5dafe5",
+      "projection_hash": "bffe19a2cb4c1d384212fc72bba1210ed6861b6c1078d91733896fffe6352c4e"
+    },
+    {
+      "id": "question:medidas-posicao-dispersao:intervalos-pontos-medios",
+      "kind": "question",
+      "topic_key": "medidas-posicao-dispersao",
+      "subject_keys": [
+        "cgu-dados"
+      ],
+      "text": "Questão: Quando conhecemos somente intervalos de classes e suas frequências, substituir todos os valores de cada classe por seu ponto médio fornece necessariamente a média aritmética exata dos dados originais.\nObjetivo: Identificar sensibilidade a extremos e limites de inferências baseadas em resumos.; Calcular média simples, ponderada por frequências e conjunta de grupos.\nSolução: A ponderação dos pontos médios fornece uma estimativa. Por exemplo, dois valores na classe $[0,10)$ podem ser 1 e 3, com média 2; usar o ponto médio 5 para ambos produz média 5. As frequências não revelam os valores internos.",
+      "revision_id": "5286da05-c20a-5fa6-97ae-c5c6e44d8b49",
+      "projection_hash": "9c213e0589f9ba35ad9c44f6279a83bf96ebf62501ffc4593b8f4a393c62b215"
+    },
+    {
+      "id": "question:medidas-posicao-dispersao:media-frequencias",
+      "kind": "question",
+      "topic_key": "medidas-posicao-dispersao",
+      "subject_keys": [
+        "cgu-dados"
+      ],
+      "text": "Questão: Uma variável assume valor 2 em dez registros e valor 6 em trinta registros. Qual é a média dos quarenta registros?\nObjetivo: Calcular média simples, ponderada por frequências e conjunta de grupos.\nSolução: A soma ponderada é $10\\cdot2+30\\cdot6=200$; a média é $200/40=5$.",
+      "revision_id": "d5b6299d-3a90-53e3-a53d-9e21255f3b42",
+      "projection_hash": "8339819e4a96ef3d106aeb7b224f6306e5c63dbe9a1c95aa9cbf7a42b914e079"
+    },
+    {
+      "id": "question:medidas-posicao-dispersao:media-grupos",
+      "kind": "question",
+      "topic_key": "medidas-posicao-dispersao",
+      "subject_keys": [
+        "cgu-dados"
+      ],
+      "text": "Questão: Um grupo de vinte observações tem média 6 e outro de cinco observações tem média 10. Ao reunir os grupos, a média das vinte e cinco observações é 8.\nObjetivo: Calcular média simples, ponderada por frequências e conjunta de grupos.\nSolução: As somas são $20\\cdot6=120$ e $5\\cdot10=50$. A média conjunta é $170/25=6{,}8$. O valor 8 daria pesos iguais a grupos de tamanhos distintos.",
+      "revision_id": "27fbea77-454b-5ebc-8fc6-ca2e500cff2e",
+      "projection_hash": "b88d3892ffeb0cb5e113efbfb145891cba62afd220e502f1a22ddf916de8e67c"
+    },
+    {
+      "id": "question:medidas-posicao-dispersao:media-intervalo",
+      "kind": "question",
+      "topic_key": "medidas-posicao-dispersao",
+      "subject_keys": [
+        "cgu-dados"
+      ],
+      "text": "Questão: Para dados reais e pesos não negativos cuja soma é positiva, a média ponderada fica entre o menor e o maior valor dos dados, inclusive.\nObjetivo: Calcular média simples, ponderada por frequências e conjunta de grupos.\nSolução: Ao dividir pela soma dos pesos, obtêm-se coeficientes não negativos que somam 1. A combinação não pode ficar abaixo do mínimo nem acima do máximo.",
+      "revision_id": "64b6b6d1-4ac4-5918-a7f2-ad99e646e867",
+      "projection_hash": "e7aec07b357afd5ae58cb0c6336bb3d942b184072990376ebac2f2333f8f60df"
+    },
+    {
+      "id": "question:medidas-posicao-dispersao:media-lista",
+      "kind": "question",
+      "topic_key": "medidas-posicao-dispersao",
+      "subject_keys": [
+        "cgu-dados"
+      ],
+      "text": "Questão: Os valores 3, 5, 8 e 12 têm média aritmética igual a 7.\nObjetivo: Calcular média simples, ponderada por frequências e conjunta de grupos.\nSolução: A soma é $3+5+8+12=28$; dividir pelas quatro observações resulta em $28/4=7$.",
+      "revision_id": "e8fde388-f198-5e43-98c6-f4c3825356d6",
+      "projection_hash": "0c6e9cff3f25111510735cbae1537d80be884507a48e93a125d6ddb70c2e5785"
+    },
+    {
+      "id": "question:medidas-posicao-dispersao:mediana-ordem",
+      "kind": "question",
+      "topic_key": "medidas-posicao-dispersao",
+      "subject_keys": [
+        "cgu-dados"
+      ],
+      "text": "Questão: Qual é a mediana dos valores 9, 1, 5 e 3?\nObjetivo: Ordenar observações e determinar mediana com quantidade par ou ímpar.\nSolução: Ordenando: 1, 3, 5, 9. Os dois valores centrais são 3 e 5, cuja média é 4.",
+      "revision_id": "f45f59ed-57cc-5a00-807c-af0f14893410",
+      "projection_hash": "f2964c75964cc621c78f1411a058da843a425284ad71847ce853574d683072ce"
+    },
+    {
+      "id": "question:medidas-posicao-dispersao:mesmo-centro",
+      "kind": "question",
+      "topic_key": "medidas-posicao-dispersao",
+      "subject_keys": [
+        "cgu-dados"
+      ],
+      "text": "Questão: As populações de valores 0 e 10, e de valores 5 e 5, têm a mesma média aritmética, mas variâncias populacionais diferentes.\nObjetivo: Distinguir variância populacional, variância amostral corrigida e desvio padrão.; Identificar sensibilidade a extremos e limites de inferências baseadas em resumos.\nSolução: Ambas têm média 5. A primeira variância é $[(-5)^2+5^2]/2=25$; a segunda é zero. Igualdade das médias não determina a dispersão.",
+      "revision_id": "3ee04798-ec56-5977-b005-789ff5baaef3",
+      "projection_hash": "89d648c37a90a1aadf57f8bd31ba50ee464d31269bb0a95666c926dcaec2f25e"
+    },
+    {
+      "id": "question:medidas-posicao-dispersao:resumo-insuficiente",
+      "kind": "question",
+      "topic_key": "medidas-posicao-dispersao",
+      "subject_keys": [
+        "cgu-dados"
+      ],
+      "text": "Questão: Conhecer apenas o número de observações e a média aritmética de uma lista não permite, em geral, determinar sua mediana.\nObjetivo: Identificar sensibilidade a extremos e limites de inferências baseadas em resumos.; Ordenar observações e determinar mediana com quantidade par ou ímpar.\nSolução: As listas 0, 0, 12 e 4, 4, 4 têm três observações e média 4, mas medianas 0 e 4. O mesmo tamanho e a mesma média permitem medianas diferentes.",
+      "revision_id": "d5624c65-6156-586e-b3bc-543cc1efc3ec",
+      "projection_hash": "a53429a3ea33bd6971c61a5700febc31b10b4c9772f4a0a0768528a60b55089a"
+    },
+    {
+      "id": "question:medidas-posicao-dispersao:soma-desvios",
+      "kind": "question",
+      "topic_key": "medidas-posicao-dispersao",
+      "subject_keys": [
+        "cgu-dados"
+      ],
+      "text": "Questão: Em qualquer lista finita não vazia de números reais, a soma dos desvios em relação à média aritmética é zero.\nObjetivo: Distinguir variância populacional, variância amostral corrigida e desvio padrão.; Calcular média simples, ponderada por frequências e conjunta de grupos.\nSolução: Como $\\bar{x}=(\\sum x_i)/n$, temos $\\sum(x_i-\\bar{x})=\\sum x_i-n\\bar{x}=0$.",
+      "revision_id": "3446aa19-0295-5c66-9f33-8a7e1c4f016e",
+      "projection_hash": "901b4a5d510bb841af59619b2c677ef1a1cf0afac0ffd5d5b375545e5943375d"
+    },
+    {
+      "id": "question:medidas-posicao-dispersao:substituir-extremo",
+      "kind": "question",
+      "topic_key": "medidas-posicao-dispersao",
+      "subject_keys": [
+        "cgu-dados"
+      ],
+      "text": "Questão: Na lista ordenada 2, 3, 3, 4 e 100, substituir apenas 100 por 1000 mantém a mediana e aumenta a média aritmética em 180.\nObjetivo: Identificar sensibilidade a extremos e limites de inferências baseadas em resumos.; Calcular média simples, ponderada por frequências e conjunta de grupos.; Ordenar observações e determinar mediana com quantidade par ou ímpar.\nSolução: O terceiro valor permanece 3. A soma aumenta $1000-100=900$; como o tamanho continua cinco, a média aumenta $900/5=180$.",
+      "revision_id": "46ae21cf-7c3a-5f9e-a3e4-91ded36b4045",
+      "projection_hash": "9d7536cabe08b5dc49320927daf60cb81cc0f36dc9ea5e83064cedb477dcc62b"
+    },
+    {
+      "id": "question:medidas-posicao-dispersao:unidades-tempo",
+      "kind": "question",
+      "topic_key": "medidas-posicao-dispersao",
+      "subject_keys": [
+        "cgu-dados"
+      ],
+      "text": "Questão: Se uma variável registra tempos em minutos, sua variância é expressa em minutos quadrados e seu desvio padrão em minutos.\nObjetivo: Distinguir variância populacional, variância amostral corrigida e desvio padrão.; Interpretar unidades e efeitos de translação ou multiplicação dos dados.\nSolução: Os desvios têm unidade de minuto e seus quadrados têm unidade de minuto quadrado. A raiz quadrada da variância retorna à unidade original.",
+      "revision_id": "d493b356-a286-527a-baad-67dedf1e963f",
+      "projection_hash": "373d90653135ab1b806893aa3b40bca6c3d9b9b66336c55b0503c1e347f8afbe"
+    },
+    {
+      "id": "question:medidas-posicao-dispersao:variancia-amostral",
+      "kind": "question",
+      "topic_key": "medidas-posicao-dispersao",
+      "subject_keys": [
+        "cgu-dados"
+      ],
+      "text": "Questão: Para a amostra 2, 4 e 6, usando variância amostral corrigida $s^2=\\sum(x_i-\\bar{x})^2/(n-1)$, obtêm-se variância 4 e desvio padrão 2.\nObjetivo: Distinguir variância populacional, variância amostral corrigida e desvio padrão.\nSolução: A média é 4, a soma dos desvios quadráticos é 8 e $n-1=2$. Portanto $s^2=8/2=4$ e $s=\\sqrt4=2$.",
+      "revision_id": "508a3cc3-0839-55b0-963a-bfc56d0ef559",
+      "projection_hash": "74dbaf9241c1fe6273bcbeb73d606a325113244cd7793b678915571c58d74b99"
+    },
+    {
+      "id": "question:medidas-posicao-dispersao:variancia-populacao",
+      "kind": "question",
+      "topic_key": "medidas-posicao-dispersao",
+      "subject_keys": [
+        "cgu-dados"
+      ],
+      "text": "Questão: Os valores 2, 4 e 6 constituem a população inteira. Defina variância populacional como a soma dos desvios quadráticos em relação à média, dividida pelo tamanho da população. Qual é essa variância?\nObjetivo: Distinguir variância populacional, variância amostral corrigida e desvio padrão.\nSolução: A média é 4 e a soma dos desvios quadráticos é $(-2)^2+0^2+2^2=8$. Como são três valores na população, a variância é $8/3$.",
+      "revision_id": "193e9528-a1c1-57f7-996c-2b5a809b2e55",
+      "projection_hash": "52fe546d538bee38d506e626d07e949521705ce96d8453283fbf17dc754a6e94"
+    },
+    {
+      "id": "question:medidas-posicao-dispersao:variancia-zero",
+      "kind": "question",
+      "topic_key": "medidas-posicao-dispersao",
+      "subject_keys": [
+        "cgu-dados"
+      ],
+      "text": "Questão: Em uma população finita não vazia de números reais, a variância populacional é zero se, e somente se, todas as observações são iguais.\nObjetivo: Distinguir variância populacional, variância amostral corrigida e desvio padrão.\nSolução: A variância é uma média de quadrados não negativos. Ela é zero apenas quando cada desvio em relação à média é zero; nesse caso todos os valores coincidem.",
+      "revision_id": "81f5db9e-c32c-5a50-a14b-e355303fa421",
+      "projection_hash": "293f47109657abaf19d5793ec30052966abdbaace87b03735135f763503bc377"
+    },
+    {
+      "id": "question:modelos-servico-nuvem:nuvem-01",
+      "kind": "question",
+      "topic_key": "modelos-servico-nuvem",
+      "subject_keys": [
+        "cgu-infra"
+      ],
+      "text": "Questão: Em um serviço IaaS no qual o consumidor instala seu próprio sistema operacional em máquinas virtuais, a manutenção desse sistema convidado não se transfere automaticamente ao provedor de infraestrutura.\nObjetivo: Comparar controle do consumidor sobre infraestrutura, sistema operacional, plataforma e aplicação.\nSolução: O objeto contratado é infraestrutura. A equipe continua administrando o sistema convidado descrito no caso; a operação da infraestrutura subjacente é outra camada.",
+      "revision_id": "4016463e-193f-5d90-ba5b-927631b478b8",
+      "projection_hash": "dfa459b943e8d4eb7fbf5d0db73c88644b8bd9d9838022eac5d551d6fe34f17b"
+    },
+    {
+      "id": "question:modelos-servico-nuvem:nuvem-02",
+      "kind": "question",
+      "topic_key": "modelos-servico-nuvem",
+      "subject_keys": [
+        "cgu-infra"
+      ],
+      "text": "Questão: Uma aplicação pronta disponibilizada como SaaS deixa de ser SaaS quando também oferece uma API para utilização de suas funcionalidades.\nObjetivo: Classificar o modelo de serviço a partir da capacidade oferecida e reconhecer descrições insuficientes.\nSolução: Uma API pode ser uma forma de consumir a aplicação pronta. O canal de acesso, isoladamente, não transforma o consumidor em responsável por implantar aplicações numa plataforma.",
+      "revision_id": "cbb2ce1a-891a-575a-91a9-913be7a2bcfd",
+      "projection_hash": "f85fda0afae625bd536f4341de57d14ab7678381f974a68fca79460be92acdbd"
+    },
+    {
+      "id": "question:modelos-servico-nuvem:nuvem-03",
+      "kind": "question",
+      "topic_key": "modelos-servico-nuvem",
+      "subject_keys": [
+        "cgu-infra"
+      ],
+      "text": "Questão: Ao publicar uma aplicação própria em PaaS, o consumidor pode continuar controlando o código e configurações dessa aplicação, embora não administre o sistema operacional subjacente.\nObjetivo: Comparar controle do consumidor sobre infraestrutura, sistema operacional, plataforma e aplicação.\nSolução: O cenário combina aplicação do consumidor e plataforma operada pelo fornecedor. A abstração elimina certas tarefas de infraestrutura, sem eliminar o controle da aplicação implantada.",
+      "revision_id": "7ac855ad-1947-5558-8f4a-26546be68b7b",
+      "projection_hash": "1c5b1d07b1de0a10b8d3f876dcfd67d982bf9179d9d4596961d4789607d248a9"
+    },
+    {
+      "id": "question:modelos-servico-nuvem:nuvem-04",
+      "kind": "question",
+      "topic_key": "modelos-servico-nuvem",
+      "subject_keys": [
+        "cgu-infra"
+      ],
+      "text": "Questão: No modelo SaaS, o fato de o provedor operar a aplicação dispensa o consumidor de administrar quais usuários de sua organização têm acesso aos dados.\nObjetivo: Identificar responsabilidades de dados, identidades e aplicação que persistem em ofertas gerenciadas.\nSolução: Operar a aplicação não determina quem deve receber acesso no contexto da organização consumidora. A concessão e revisão de acesso continua sendo um controle relevante do cliente.",
+      "revision_id": "7f9dc923-f286-5603-ba6d-cd1982e47c22",
+      "projection_hash": "d3be6722d73ce12bca72cfb6d1cf92e30667b8241a81a7d36be83fe45308160a"
+    },
+    {
+      "id": "question:modelos-servico-nuvem:nuvem-05",
+      "kind": "question",
+      "topic_key": "modelos-servico-nuvem",
+      "subject_keys": [
+        "cgu-infra"
+      ],
+      "text": "Questão: Uma solução pode usar uma máquina virtual em IaaS para um componente legado e consumir uma aplicação SaaS para comunicação, sem que os dois componentes precisem receber a mesma classificação de serviço.\nObjetivo: Distinguir modelo de serviço de modelo de implantação e analisar soluções com componentes de modelos diferentes.\nSolução: A classificação pode ser feita por componente e capacidade contratada. A composição descrita não estabelece um único modelo obrigatório para o projeto.",
+      "revision_id": "22306794-b031-5fbb-b000-0824142806fc",
+      "projection_hash": "20ca7b7d0c12a44e38e2948a23e36ac3a04a6ad7ce0648745b9f78720ae12aa6"
+    },
+    {
+      "id": "question:modelos-servico-nuvem:nuvem-06",
+      "kind": "question",
+      "topic_key": "modelos-servico-nuvem",
+      "subject_keys": [
+        "cgu-infra"
+      ],
+      "text": "Questão: A expressão “nuvem privada”, sozinha, é suficiente para concluir que o serviço contratado é IaaS.\nObjetivo: Distinguir modelo de serviço de modelo de implantação e analisar soluções com componentes de modelos diferentes.\nSolução: Privada indica um modelo de implantação. Não informa, por si, se o consumidor recebe recursos fundamentais, uma plataforma de aplicação ou software pronto.",
+      "revision_id": "6d2049d0-3173-5920-b4be-e5b1d661aa3f",
+      "projection_hash": "7825e2b66b22e9a627aaa35e92feac8cdb79da38345d373072ae6ba29ea13e6e"
+    },
+    {
+      "id": "question:modelos-servico-nuvem:nuvem-07",
+      "kind": "question",
+      "topic_key": "modelos-servico-nuvem",
+      "subject_keys": [
+        "cgu-infra"
+      ],
+      "text": "Questão: Automatizar por scripts a instalação e as atualizações de software em máquinas IaaS, mantendo essas tarefas sob controle da equipe consumidora, não basta para reclassificar o serviço como PaaS.\nObjetivo: Classificar o modelo de serviço a partir da capacidade oferecida e reconhecer descrições insuficientes.\nSolução: O procedimento ficou automatizado, mas a responsabilidade pelas camadas descritas permaneceu com a equipe. A classificação depende da capacidade recebida do fornecedor.",
+      "revision_id": "a799efbf-70fa-5fa6-8828-ca397ebf1199",
+      "projection_hash": "d8a2d66f86e572adc2cc7f7e09637274825637f8002b37c61aa0d3ee7185b2aa"
+    },
+    {
+      "id": "question:modelos-servico-nuvem:nuvem-08",
+      "kind": "question",
+      "topic_key": "modelos-servico-nuvem",
+      "subject_keys": [
+        "cgu-infra"
+      ],
+      "text": "Questão: Uma imagem de máquina virtual com software pré-instalado prova, sem outras informações, que o cliente está contratando SaaS.\nObjetivo: Classificar o modelo de serviço a partir da capacidade oferecida e reconhecer descrições insuficientes.\nSolução: A imagem é um ponto de partida. Se o cliente continua administrando sistema convidado e aplicação, a instalação inicial simplificada não demonstra entrega de uma aplicação SaaS.",
+      "revision_id": "acdc7ce4-e7c8-57ac-8dfc-5bbb2be0f349",
+      "projection_hash": "80945beb272dcd0c56227c167a69f6de734ad9d2482207232d813b7889547f89"
+    },
+    {
+      "id": "question:modelos-servico-nuvem:nuvem-09",
+      "kind": "question",
+      "topic_key": "modelos-servico-nuvem",
+      "subject_keys": [
+        "cgu-infra"
+      ],
+      "text": "Questão: Ao avaliar uma plataforma que permite implantar aplicações, é pertinente verificar as linguagens, bibliotecas e ferramentas suportadas pelo fornecedor antes de planejar a migração.\nObjetivo: Comparar controle do consumidor sobre infraestrutura, sistema operacional, plataforma e aplicação.\nSolução: A aplicação precisa ser compatível com o ambiente que a plataforma oferece. A análise de suporte evita presumir que qualquer conjunto de ferramentas poderá ser implantado sem adaptação.",
+      "revision_id": "43d7f485-4e8f-5073-a22a-41f2669caf0f",
+      "projection_hash": "03ad6aba6a225273db312d5a11ecfb0552e6f8a75a607da299f81d0cc3f7a68b"
+    },
+    {
+      "id": "question:modelos-servico-nuvem:nuvem-10",
+      "kind": "question",
+      "topic_key": "modelos-servico-nuvem",
+      "subject_keys": [
+        "cgu-infra"
+      ],
+      "text": "Questão: Segundo o exemplo de Amazon S3 na documentação de responsabilidade compartilhada da AWS, o fornecedor operar camadas de infraestrutura e plataforma implica que o cliente não precisa configurar permissões de acesso a seus dados.\nObjetivo: Identificar responsabilidades de dados, identidades e aplicação que persistem em ofertas gerenciadas.\nSolução: As permissões relativas aos dados do cliente não desaparecem com a abstração do serviço. O exemplo distingue operação da plataforma de decisões de acesso e tratamento dos dados.",
+      "revision_id": "50763d50-9c42-5754-bbd4-4a470b9261ef",
+      "projection_hash": "7663741533f6c04eceabfc6a1a73296a86341180d0895e109b27e253748a1017"
+    },
+    {
+      "id": "question:modelos-servico-nuvem:nuvem-11",
+      "kind": "question",
+      "topic_key": "modelos-servico-nuvem",
+      "subject_keys": [
+        "cgu-infra"
+      ],
+      "text": "Questão: Permitir que o administrador de uma aplicação SaaS configure grupos e preferências de sua organização é compatível com a utilização de software como serviço.\nObjetivo: Comparar controle do consumidor sobre infraestrutura, sistema operacional, plataforma e aplicação.\nSolução: Configurações disponibilizadas ao usuário não equivalem a administrar o sistema operacional ou instalar o software no ambiente do fornecedor.",
+      "revision_id": "0f45d98e-9343-59eb-8f69-586f7da9bf68",
+      "projection_hash": "bec6ad2c3f02cac9ea9b5e8ca5bf0c032cbfb132c6c8247230cabc25649dcbab"
+    },
+    {
+      "id": "question:modelos-servico-nuvem:nuvem-12",
+      "kind": "question",
+      "topic_key": "modelos-servico-nuvem",
+      "subject_keys": [
+        "cgu-infra"
+      ],
+      "text": "Questão: A sigla IaaS significa que o consumidor assume a manutenção dos equipamentos físicos do datacenter do provedor.\nObjetivo: Comparar controle do consumidor sobre infraestrutura, sistema operacional, plataforma e aplicação.\nSolução: O consumidor administra recursos expostos pelo serviço, e não a infraestrutura física subjacente. O enunciado confunde controle sobre recursos virtualizados com operação do datacenter.",
+      "revision_id": "697f0a2d-11ac-5834-a795-fcf01b95fd6a",
+      "projection_hash": "0e86475fc9d58c450418dc1565a90c614a79f1d7c345850a453d35bfddc930ed"
+    },
+    {
+      "id": "question:modelos-servico-nuvem:nuvem-13",
+      "kind": "question",
+      "topic_key": "modelos-servico-nuvem",
+      "subject_keys": [
+        "cgu-infra"
+      ],
+      "text": "Questão: Um órgão contrata um serviço para publicar uma API desenvolvida por sua equipe. O fornecedor mantém o sistema operacional da plataforma; a equipe entrega o código e configura a aplicação. Qual modelo melhor descreve a capacidade contratada?\nObjetivo: Classificar o modelo de serviço a partir da capacidade oferecida e reconhecer descrições insuficientes.\nSolução: A divisão descrita corresponde a uma plataforma de implantação de aplicações. Infraestrutura existir ou responsabilidades serem compartilhadas não responde ao mesmo critério de classificação.",
+      "revision_id": "e863d58f-c739-553a-9003-58426b212ad0",
+      "projection_hash": "dad2470209de3cae82d7be471d18ae8bbecd0c6428b320e080876ab94563096a"
+    },
+    {
+      "id": "question:modelos-servico-nuvem:nuvem-14",
+      "kind": "question",
+      "topic_key": "modelos-servico-nuvem",
+      "subject_keys": [
+        "cgu-infra"
+      ],
+      "text": "Questão: Uma auditoria analisa um aplicativo SaaS e encontra contas de ex-servidores com acesso ativo. Qual encaminhamento é coerente com responsabilidade compartilhada?\nObjetivo: Identificar responsabilidades de dados, identidades e aplicação que persistem em ofertas gerenciadas.\nSolução: A deficiência está na gestão de acesso da organização consumidora. A correção deve atuar no controle disponível correspondente, sem pressupor acesso ao sistema operacional ou mudança obrigatória de modelo.",
+      "revision_id": "fcf31819-86f7-53e0-9651-3f7def370f0c",
+      "projection_hash": "006f2407a55027cc048512e6bdee0fd6b05a5a5bd9e2eee15c17361bf0fa1978"
+    },
+    {
+      "id": "question:modelos-servico-nuvem:nuvem-15",
+      "kind": "question",
+      "topic_key": "modelos-servico-nuvem",
+      "subject_keys": [
+        "cgu-infra"
+      ],
+      "text": "Questão: Uma proposta comercial informa apenas “acesso por navegador, assinatura mensal e recursos na nuvem”. Que conclusão sobre IaaS, PaaS ou SaaS é justificável?\nObjetivo: Classificar o modelo de serviço a partir da capacidade oferecida e reconhecer descrições insuficientes.\nSolução: Navegador, assinatura e hospedagem não especificam suficientemente a abstração entregue. Um painel web pode permitir consumir diferentes capacidades.",
+      "revision_id": "abc0045d-652a-593f-8e33-f6e15a398feb",
+      "projection_hash": "6c14d48750190e5c3b4a60496d9afcd9f3588d5758d737e1cf891f51beef7f9e"
+    },
+    {
+      "id": "question:modelos-servico-nuvem:nuvem-16",
+      "kind": "question",
+      "topic_key": "modelos-servico-nuvem",
+      "subject_keys": [
+        "cgu-infra"
+      ],
+      "text": "Questão: Uma equipe migra uma aplicação de máquinas IaaS para uma plataforma PaaS que mantém o sistema operacional subjacente. Qual tarefa permanece ligada à aplicação própria da equipe?\nObjetivo: Identificar responsabilidades de dados, identidades e aplicação que persistem em ofertas gerenciadas.\nSolução: A mudança transfere certas operações da plataforma, mas o código próprio continua exigindo controle de segurança. O caso delimita que o sistema operacional não é administrado pela equipe.",
+      "revision_id": "1e487dd9-643e-56a5-9c57-5c1b538a77f1",
+      "projection_hash": "0f9e07e9e2a570b0cb7e0cef3bae1fc213d277f2fafb4a54966e052bf5a524ee"
+    },
+    {
+      "id": "question:modelos-servico-nuvem:nuvem-17",
+      "kind": "question",
+      "topic_key": "modelos-servico-nuvem",
+      "subject_keys": [
+        "cgu-infra"
+      ],
+      "text": "Questão: Considere três contratos: (1) recursos virtuais nos quais a equipe instala e mantém seu sistema operacional; (2) ambiente gerenciado para implantar aplicações da equipe; (3) aplicativo pronto utilizado pelos servidores. A sequência mais adequada é:\nObjetivo: Classificar o modelo de serviço a partir da capacidade oferecida e reconhecer descrições insuficientes.\nSolução: A sequência acompanha os objetos recebidos: recursos fundamentais, plataforma de execução e uso de software disponibilizado.",
+      "revision_id": "fdd908f2-40dc-59c2-bebf-e99e45147c5d",
+      "projection_hash": "d642a21c3b7873cadfc789b93be6628efd839ceb7553c2a20eaddccab03615a3"
+    },
+    {
+      "id": "question:modelos-servico-nuvem:nuvem-18",
+      "kind": "question",
+      "topic_key": "modelos-servico-nuvem",
+      "subject_keys": [
+        "cgu-infra"
+      ],
+      "text": "Questão: Uma contratação precisa permitir instalar um sistema operacional escolhido pela equipe e executar software próprio com administração do ambiente convidado. Considerando somente essa necessidade, qual alternativa é mais compatível?\nObjetivo: Comparar controle do consumidor sobre infraestrutura, sistema operacional, plataforma e aplicação.\nSolução: O requisito central é controle do sistema convidado e execução de software escolhido pelo consumidor. Isso orienta a busca por uma oferta de infraestrutura que efetivamente exponha esses controles.",
+      "revision_id": "452de3ec-dd46-5012-8b96-d4e1fb78c68b",
+      "projection_hash": "cf8dd0fee7be5336783836c829176f16cca4f05e40af719d9257d95d73c4ce1a"
+    },
+    {
+      "id": "question:modelos-servico-nuvem:nuvem-19",
+      "kind": "question",
+      "topic_key": "modelos-servico-nuvem",
+      "subject_keys": [
+        "cgu-infra"
+      ],
+      "text": "Questão: Um inventário técnico registra “nuvem pública” como modelo de implantação e “SaaS” como modelo de serviço para um aplicativo de colaboração. Qual avaliação é correta?\nObjetivo: Distinguir modelo de serviço de modelo de implantação e analisar soluções com componentes de modelos diferentes.\nSolução: A implantação e a capacidade oferecida são classificações distintas. A descrição combina os dois eixos sem que um substitua o outro.",
+      "revision_id": "a9409c14-ac44-54cf-9ce8-44b8991ebe82",
+      "projection_hash": "c704fcb844bf081eadfb029e02ea483e03f353ff9254666b358c5bade77e4627"
+    },
+    {
+      "id": "question:modelos-servico-nuvem:nuvem-20",
+      "kind": "question",
+      "topic_key": "modelos-servico-nuvem",
+      "subject_keys": [
+        "cgu-infra"
+      ],
+      "text": "Questão: Para comparar duas ofertas que se anunciam como “gerenciadas”, uma equipe quer uma pergunta mais útil que o rótulo comercial. Qual pergunta melhor identifica a fronteira de abstração relevante ao modelo de serviço?\nObjetivo: Classificar o modelo de serviço a partir da capacidade oferecida e reconhecer descrições insuficientes.\nSolução: A fronteira operacional e a capacidade oferecida ajudam a comparar modelos. “Gerenciado” pode qualificar várias camadas e não classifica sozinho a oferta.",
+      "revision_id": "446888d2-38a0-52f1-8d42-0af46271b78f",
+      "projection_hash": "f5b6fbac58e362e43753b96173f6b1efda2feecfbe2ca56f489f5a835a065303"
+    },
+    {
+      "id": "question:regra-produto:regra-produto-q01",
+      "kind": "question",
+      "topic_key": "regra-produto",
+      "subject_keys": [
+        "calculo1"
+      ],
+      "text": "Questão: Se \\(u\\) e \\(v\\) são diferenciáveis em um intervalo aberto, qual expressão representa a derivada de \\(h(x)=u(x)v(x)\\)?\nObjetivo: Identificar fatores e calcular a primeira derivada de um produto de duas funções, preservando domínio e sinais.\nSolução: Cada fator pode contribuir para a variação do produto. Mantendo um fator enquanto derivamos o outro, obtemos \\(h'=u'v+uv'\\). A ordem dos dois termos pode ser trocada.",
+      "revision_id": "50714e80-3b00-5bae-8bd5-17b9decc2d41",
+      "projection_hash": "da74af0aac5e40a2cce14f85c574f814223a80b82bb4488adb20cd83255a227a"
+    },
+    {
+      "id": "question:regra-produto:regra-produto-q02",
+      "kind": "question",
+      "topic_key": "regra-produto",
+      "subject_keys": [
+        "calculo1"
+      ],
+      "text": "Questão: Considere \\(h(x)=u(x)v(x)\\), com fatores diferenciáveis em \\(x=2\\). Sabendo que \\(u(2)=-2\\), \\(u'(2)=3\\), \\(v(2)=5\\) e \\(v'(2)=-4\\), qual é \\(h'(2)\\)?\nObjetivo: Calcular ou inferir valores de derivadas de produtos a partir de dados pontuais.\nSolução: \\(h'(2)=u'(2)v(2)+u(2)v'(2)=3\\cdot5+(-2)(-4)=15+8=23\\). É preciso combinar derivadas com valores, não multiplicar somente as derivadas.",
+      "revision_id": "a6077b64-26ca-53ed-80d3-cc64015d5504",
+      "projection_hash": "54561c52d1403f80c83b872da8eba76f403503b7cbdc5d44f4151d0aeb629832"
+    },
+    {
+      "id": "question:regra-produto:regra-produto-q03",
+      "kind": "question",
+      "topic_key": "regra-produto",
+      "subject_keys": [
+        "calculo1"
+      ],
+      "text": "Questão: Qual é a derivada de \\(h(x)=(x^2+1)(x^3-2x)\\)?\nObjetivo: Identificar fatores e calcular a primeira derivada de um produto de duas funções, preservando domínio e sinais.\nSolução: Pela regra do produto, \\(h'=2x(x^3-2x)+(x^2+1)(3x^2-2)\\). A expansão dá \\(2x^4-4x^2+3x^4+x^2-2=5x^4-3x^2-2\\). Também podemos conferir expandindo \\(h=x^5-x^3-2x\\) antes de derivar.",
+      "revision_id": "47e9fffc-725e-53a7-8496-52735143b19c",
+      "projection_hash": "d61c751857afa3d5377429127095e6e415efbdf54b8211e717175b68bb3cdba3"
+    },
+    {
+      "id": "question:regra-produto:regra-produto-q04",
+      "kind": "question",
+      "topic_key": "regra-produto",
+      "subject_keys": [
+        "calculo1"
+      ],
+      "text": "Questão: Para \\(h(x)=x\\sin x\\), com \\(x\\) em radianos, vale \\(h'(x)=\\sin x+x\\cos x\\) para todo \\(x\\in\\mathbb{R}\\).\nObjetivo: Identificar fatores e calcular a primeira derivada de um produto de duas funções, preservando domínio e sinais.\nSolução: As funções x e seno são diferenciáveis em toda a reta. A regra dá \\(1\\cdot\\sin x+x\\cdot\\cos x=\\sin x+x\\cos x\\).",
+      "revision_id": "be6c33e9-edf7-5e14-be3c-9dc664c9f6f8",
+      "projection_hash": "0fcd8d7a29b791188181a409827044cfd07189b06577ed295f2f14fbfa6ae99f"
+    },
+    {
+      "id": "question:regra-produto:regra-produto-q05",
+      "kind": "question",
+      "topic_key": "regra-produto",
+      "subject_keys": [
+        "calculo1"
+      ],
+      "text": "Questão: Um estudante afirma: “Se \\(h(x)=u(x)v(x)\\), com ambos os fatores diferenciáveis, então \\(h'(x)=u'(x)v'(x)\\) em todo ponto do domínio.” Essa afirmação é correta.\nObjetivo: Reconhecer omissão de termos e uso indevido do produto das derivadas, justificando a correção.\nSolução: A afirmação geral é falsa. Tomando u(x)=v(x)=x, temos h(x)=x² e h'(x)=2x, enquanto u'(x)v'(x)=1. A regra válida é h'=u'v+uv'. Pode haver coincidência em algum ponto, mas isso não torna a expressão uma regra geral.",
+      "revision_id": "f025ccc6-cfe0-51fc-b18b-029720ae9c60",
+      "projection_hash": "1cd3bba4abb9d439650c004e614d3c2f8256761507c9103cbcc9c80bb6ceddc4"
+    },
+    {
+      "id": "question:regra-produto:regra-produto-q06",
+      "kind": "question",
+      "topic_key": "regra-produto",
+      "subject_keys": [
+        "calculo1"
+      ],
+      "text": "Questão: Se \\(u\\), \\(v\\) e \\(w\\) são diferenciáveis em um intervalo, qual fórmula é válida para \\(h(x)=u(x)v(x)w(x)\\)? Nas alternativas, todos os fatores são avaliados no mesmo \\(x\\).\nObjetivo: Aplicar a regra a três fatores ou reaplicá-la para a segunda derivada de exemplos elementares.\nSolução: Agrupe uv como primeiro fator: h'=(uv)'w+(uv)w'. Substituindo (uv)'=u'v+uv', obtemos h'=u'vw+uv'w+uvw'. Cada parcela deriva exatamente um dos três fatores.",
+      "revision_id": "ea48d476-6c65-58f8-b6a6-a7c39c41212e",
+      "projection_hash": "1e30f587cd305874f11279527318e97f9740f292aaab2f01b7807c74b1787083"
+    },
+    {
+      "id": "question:regra-produto:regra-produto-q07",
+      "kind": "question",
+      "topic_key": "regra-produto",
+      "subject_keys": [
+        "calculo1"
+      ],
+      "text": "Questão: Se \\(h(x)=xe^x\\), qual é \\(h'(1)\\)?\nObjetivo: Calcular ou inferir valores de derivadas de produtos a partir de dados pontuais.\nSolução: A derivada é h'(x)=e^x+xe^x=(1+x)e^x. Em x=1, resulta 2e. Substituir x=1 antes de derivar transformaria a função em um número e perderia sua dependência de x.",
+      "revision_id": "7784ae50-387c-5b7d-840e-85c3302035ce",
+      "projection_hash": "205fd9e30b59ef132c855402c57a46427b2b0e993cfc2d8222cfd5d03edacc67"
+    },
+    {
+      "id": "question:regra-produto:regra-produto-q08",
+      "kind": "question",
+      "topic_key": "regra-produto",
+      "subject_keys": [
+        "calculo1"
+      ],
+      "text": "Questão: Se \\(u\\) e \\(v\\) são contínuas em \\(a\\), isso já garante que \\(uv\\) seja diferenciável em \\(a\\).\nObjetivo: Distinguir continuidade, diferenciabilidade dos fatores e condições suficientes para diferenciar o produto.\nSolução: Continuidade não basta. Tome u(x)=|x| e v(x)=1, contínuas em zero. Seu produto é |x|, cuja derivada lateral esquerda em zero é −1 e a direita é 1. Portanto o produto não é diferenciável ali.",
+      "revision_id": "85d027b1-b55d-594e-a534-8c765f373ffb",
+      "projection_hash": "b0f2265ea45c28e5e5fb26b291fba36167c3de0069a89c58704b58f7c4ede955"
+    },
+    {
+      "id": "question:regra-produto:regra-produto-q09",
+      "kind": "question",
+      "topic_key": "regra-produto",
+      "subject_keys": [
+        "calculo1"
+      ],
+      "text": "Questão: Embora \\(u(x)=|x|\\) e \\(v(x)=|x|\\) não sejam diferenciáveis em zero, o produto \\(h(x)=u(x)v(x)\\) é diferenciável nesse ponto.\nObjetivo: Distinguir continuidade, diferenciabilidade dos fatores e condições suficientes para diferenciar o produto.\nSolução: O produto é |x|²=x² para todo x real; portanto h'(0)=0. A regra do produto não pode ser aplicada diretamente aos fatores em zero, pois suas derivadas não existem ali. A simplificação fornece uma função cuja derivada pode ser calculada.",
+      "revision_id": "c4fa000c-10b6-5d9e-9dc0-c77626dc9533",
+      "projection_hash": "9416e582de8f6ec5a857ebcde2fb280c8647a618141269c805f125a62acee1b5"
+    },
+    {
+      "id": "question:regra-produto:regra-produto-q10",
+      "kind": "question",
+      "topic_key": "regra-produto",
+      "subject_keys": [
+        "calculo1"
+      ],
+      "text": "Questão: Um retângulo tem comprimento \\(L(t)\\) e largura \\(W(t)\\), ambos diferenciáveis. Em certo instante, \\(L=4\\) m, \\(L'=2\\) m/s, \\(W=3\\) m e \\(W'=0{,}5\\) m/s. Qual é a taxa de variação da área nesse instante?\nObjetivo: Interpretar a derivada do produto como taxa de variação ou inclinação e verificar unidades.\nSolução: A=LW implica A'=L'W+LW'. Assim A'=2·3+4·0,5=6+2=8 m²/s. O produto L'W' teria unidade m²/s², inadequada para a taxa de variação da área; esse é outro modo de detectar o erro.",
+      "revision_id": "57b2c7e0-b039-5e69-917b-d9e9322108ed",
+      "projection_hash": "7c851e202566c164249fc9b8abaf675ddb0dd883f2e3cf0af5a91bafd6b8c426"
+    },
+    {
+      "id": "question:regra-produto:regra-produto-q11",
+      "kind": "question",
+      "topic_key": "regra-produto",
+      "subject_keys": [
+        "calculo1"
+      ],
+      "text": "Questão: Seja \\(h=uv\\), com fatores diferenciáveis em \\(x=4\\). São conhecidos \\(u(4)=3\\), \\(u'(4)=2\\), \\(v(4)=5\\) e \\(h'(4)=19\\). Quanto vale \\(v'(4)\\)?\nObjetivo: Calcular ou inferir valores de derivadas de produtos a partir de dados pontuais.\nSolução: A regra impõe 19=2·5+3v'(4). Logo 3v'(4)=9 e v'(4)=3. Primeiro calculamos a contribuição conhecida, depois isolamos a derivada desconhecida.",
+      "revision_id": "21ece54c-b4ac-53fb-8241-2acc34dbc957",
+      "projection_hash": "7d1f4edbdbdb458ba6329731db0b4a659ba5d43fcd1b0d810effed0a014d3931"
+    },
+    {
+      "id": "question:regra-produto:regra-produto-q12",
+      "kind": "question",
+      "topic_key": "regra-produto",
+      "subject_keys": [
+        "calculo1"
+      ],
+      "text": "Questão: Para \\(h(x)=x^2\\cos x\\), qual é a equação da reta tangente ao gráfico no ponto de abscissa \\(0\\)?\nObjetivo: Interpretar a derivada do produto como taxa de variação ou inclinação e verificar unidades.\nSolução: h(0)=0²cos0=0. A derivada é h'(x)=2xcosx−x²senx, e h'(0)=0. A reta tangente satisfaz y−h(0)=h'(0)(x−0), portanto y=0.",
+      "revision_id": "56c311f1-0add-507b-9a40-225090888d51",
+      "projection_hash": "9dd6f91bdb8f42d3c098d3e0a4bb2f5b0d25f0b244ebb9e8062d5ce5475085c4"
+    },
+    {
+      "id": "question:regra-produto:regra-produto-q13",
+      "kind": "question",
+      "topic_key": "regra-produto",
+      "subject_keys": [
+        "calculo1"
+      ],
+      "text": "Questão: Se \\(u\\) e \\(v\\) são diferenciáveis em \\(a\\) e \\(u(a)=v(a)=0\\), então \\((uv)'(a)=0\\), mesmo quando \\(u'(a)\\) e \\(v'(a)\\) são não nulas.\nObjetivo: Calcular ou inferir valores de derivadas de produtos a partir de dados pontuais.\nSolução: A regra dá (uv)'(a)=u'(a)·0+0·v'(a)=0. Cada contribuição contém o valor de um dos fatores, e ambos se anulam no ponto. Isso não afirma que o produto seja constante numa vizinhança.",
+      "revision_id": "7febabfb-bea3-5d05-968a-47ee6ddcc05e",
+      "projection_hash": "025419337df01f79a2133d3845aea85864b348dfa146b83aa50a19a64c7dc089"
+    },
+    {
+      "id": "question:regra-produto:regra-produto-q14",
+      "kind": "question",
+      "topic_key": "regra-produto",
+      "subject_keys": [
+        "calculo1"
+      ],
+      "text": "Questão: No domínio \\(x>0\\), qual é a derivada de \\(h(x)=x\\ln x\\)?\nObjetivo: Identificar fatores e calcular a primeira derivada de um produto de duas funções, preservando domínio e sinais.\nSolução: h'=1·lnx+x·(1/x)=lnx+1, para x>0. O domínio permite cancelar x sem incluir zero. A parcela constante resulta da multiplicação x·(1/x).",
+      "revision_id": "51369b43-649c-5556-a0ff-6a829c815475",
+      "projection_hash": "b1b716f3b9b8b0607c53e07f735993d3b7a6d18f34c993f6a38f0ff5381dacb8"
+    },
+    {
+      "id": "question:regra-produto:regra-produto-q15",
+      "kind": "question",
+      "topic_key": "regra-produto",
+      "subject_keys": [
+        "calculo1"
+      ],
+      "text": "Questão: Considere \\(h(x)=\\sin x\\cos x\\), com \\(x\\) em radianos. Qual é \\(h'(\\pi/4)\\)?\nObjetivo: Calcular ou inferir valores de derivadas de produtos a partir de dados pontuais.\nSolução: h'=cosx·cosx+senx·(−senx)=cos²x−sen²x. Em π/4, ambos os quadrados valem 1/2, logo h'=0. Também h=(1/2)sen(2x) fornece h'=cos(2x), confirmando o resultado.",
+      "revision_id": "f501a578-7a87-5c85-9f8b-0c8cb4c34047",
+      "projection_hash": "34b5703bf3c05c35f37c3bb951473cc75c600a14eb8a3c1c87858ce4ac15b328"
+    },
+    {
+      "id": "question:regra-produto:regra-produto-q16",
+      "kind": "question",
+      "topic_key": "regra-produto",
+      "subject_keys": [
+        "calculo1"
+      ],
+      "text": "Questão: Qual é a derivada de \\(h(x)=x(x-1)(x+2)\\)?\nObjetivo: Aplicar a regra a três fatores ou reaplicá-la para a segunda derivada de exemplos elementares.\nSolução: Para três fatores, h'=(x−1)(x+2)+x(x+2)+x(x−1). Somando, obtemos x²+x−2+x²+2x+x²−x=3x²+2x−2. Expandir h=x³+x²−2x oferece uma conferência.",
+      "revision_id": "95ffb1b9-b6d6-5d7e-9082-2d672de6394b",
+      "projection_hash": "d6d99b5886941807ac934d38b4fef496994ddc6872da0124e3b0a75b54205218"
+    },
+    {
+      "id": "question:regra-produto:regra-produto-q17",
+      "kind": "question",
+      "topic_key": "regra-produto",
+      "subject_keys": [
+        "calculo1"
+      ],
+      "text": "Questão: Um estudante usa a regra do produto em \\(h(x)=7x^2\\). Qual conclusão é correta?\nObjetivo: Reconhecer omissão de termos e uso indevido do produto das derivadas, justificando a correção.\nSolução: A constante pode ser vista como uma função u(x)=7, com u'=0. A regra dá 0·x²+7·2x=14x, consistente com a regra do múltiplo constante.",
+      "revision_id": "5c274bcb-2866-557d-93c6-0d2287d66df8",
+      "projection_hash": "3a8f476d1a240f7324c756a9f53d57f0ed662ee9bdf6878351c4806b5b7866a0"
+    },
+    {
+      "id": "question:regra-produto:regra-produto-q18",
+      "kind": "question",
+      "topic_key": "regra-produto",
+      "subject_keys": [
+        "calculo1"
+      ],
+      "text": "Questão: Ao derivar \\(h(x)=x^3(x+1)\\), uma estudante escreveu apenas \\(h'(x)=3x^2(x+1)\\). Que termo deve ser acrescentado para corrigir a resposta?\nObjetivo: Reconhecer omissão de termos e uso indevido do produto das derivadas, justificando a correção.\nSolução: Além de derivar x³, é preciso derivar x+1 e manter x³. A contribuição ausente é x³·1=x³. Assim h'=3x²(x+1)+x³=4x³+3x².",
+      "revision_id": "87365c12-82c3-500c-87ae-32bf2b7de7a6",
+      "projection_hash": "552072008186ec9533e587fb8da7311c00312d74a9644c759baea3e27b8fa30f"
+    },
+    {
+      "id": "question:regra-produto:regra-produto-q19",
+      "kind": "question",
+      "topic_key": "regra-produto",
+      "subject_keys": [
+        "calculo1"
+      ],
+      "text": "Questão: Se \\(h(x)=x^2e^x\\), qual é sua segunda derivada \\(h''(x)\\)?\nObjetivo: Aplicar a regra a três fatores ou reaplicá-la para a segunda derivada de exemplos elementares.\nSolução: Primeiro, h'=e^x(x²+2x). Aplicando a regra novamente, h''=e^x(x²+2x)+e^x(2x+2)=e^x(x²+4x+2). A parcela 4x resulta de duas contribuições de 2x.",
+      "revision_id": "5ef2f421-15f1-532d-9851-c02adeb96474",
+      "projection_hash": "fdd373aa8604a134a568fbc3162e95d7b82d7c1458732ceecc24c348e47d00e2"
+    },
+    {
+      "id": "question:regra-produto:regra-produto-q20",
+      "kind": "question",
+      "topic_key": "regra-produto",
+      "subject_keys": [
+        "calculo1"
+      ],
+      "text": "Questão: Se \\(u\\) e \\(v\\) estão definidas em uma vizinhança aberta de \\(a\\) e são diferenciáveis em \\(a\\), basta essa diferenciabilidade no ponto para concluir que \\((uv)'(a)=u'(a)v(a)+u(a)v'(a)\\). Não é necessário supor que sejam diferenciáveis em toda a vizinhança.\nObjetivo: Distinguir continuidade, diferenciabilidade dos fatores e condições suficientes para diferenciar o produto.\nSolução: A conclusão é pontual. A demonstração usa os quocientes de diferenças em a e a continuidade dos fatores em a, que decorre da diferenciabilidade naquele ponto. Não usa derivadas nos demais pontos. Para afirmar uma fórmula em todo um intervalo, as hipóteses precisariam valer em cada ponto dele.",
+      "revision_id": "ab5e7c18-f654-527c-afad-9a3f522432af",
+      "projection_hash": "0cab4fc2cc40bddbd294e9ee4f648ce9952fb39b4580ceb47ed546617f62269b"
+    },
+    {
+      "id": "question:teorema-euler-modular:euler-aplicabilidade-par",
+      "kind": "question",
+      "topic_key": "teorema-euler-modular",
+      "subject_keys": [
+        "matematica-discreta-demo"
+      ],
+      "text": "Questão: Em qual dos pares $(a,n)$ abaixo Euler garante $a^{\\varphi(n)}\\equiv1\\pmod n$?\nObjetivo: Verificar n>1 e coprimalidade antes de aplicar Euler, distinguindo módulos primos e compostos.\nSolução: Apenas $\\gcd(10,21)=1$. Os demais pares compartilham um fator primo. Não é necessário que o módulo seja primo.",
+      "revision_id": "71a51e72-3a67-556e-a39a-1b81d3e81c03",
+      "projection_hash": "f21a9058fe778d3f07e5f56c02d16cdf826d2548603ad9d728ee6dfbaaaa960d"
+    },
+    {
+      "id": "question:teorema-euler-modular:euler-base-negativa",
+      "kind": "question",
+      "topic_key": "teorema-euler-modular",
+      "subject_keys": [
+        "matematica-discreta-demo"
+      ],
+      "text": "Questão: Qual é o resto de $(-3)^{14}$ na divisão por 10?\nObjetivo: Reduzir potências via Euler, normalizando bases negativas e justificando a redução do expoente.\nSolução: $-3\\equiv7\\pmod{10}$, $\\gcd(7,10)=1$ e $\\varphi(10)=4$. Como $14\\equiv2\\pmod4$, o resto é $7^2\\equiv49\\equiv9\\pmod{10}$.",
+      "revision_id": "bfd1b233-9aef-5826-9459-b31a53b66f8c",
+      "projection_hash": "a08d152bb29bbeb3faf1b2cfe7c45b986ced6eae2484bf35a8035ff1fadf91fa"
+    },
+    {
+      "id": "question:teorema-euler-modular:euler-cancelamento-invalido",
+      "kind": "question",
+      "topic_key": "teorema-euler-modular",
+      "subject_keys": [
+        "matematica-discreta-demo"
+      ],
+      "text": "Questão: Da congruência $2x\\equiv2y\\pmod8$, pode-se sempre concluir $x\\equiv y\\pmod8$.\nObjetivo: Explicar a permutação de resíduos coprimos e identificar cancelamento modular inválido.\nSolução: A multiplicação por 2 não é invertível módulo 8. Tome $x=1$ e $y=5$: $2x\\equiv2y\\equiv2\\pmod8$, mas $1\\not\\equiv5\\pmod8$. A coprimalidade é o que permite o cancelamento na prova de Euler.",
+      "revision_id": "1b960fdb-490a-5193-ae1f-a020810433f0",
+      "projection_hash": "db39664bd7dea2108f0bb7e907a574c1d84fa4a19645d26ed6e87ad579588b39"
+    },
+    {
+      "id": "question:teorema-euler-modular:euler-etapa-expoente",
+      "kind": "question",
+      "topic_key": "teorema-euler-modular",
+      "subject_keys": [
+        "matematica-discreta-demo"
+      ],
+      "text": "Questão: Para calcular $2^{101}\\pmod{15}$ por Euler, qual redução do expoente é justificada?\nObjetivo: Reduzir potências via Euler, normalizando bases negativas e justificando a redução do expoente.\nSolução: $\\varphi(15)=8$ e $101=8\\cdot12+5$. Assim, $2^{101}\\equiv2^5=32\\equiv2\\pmod{15}$. Embora um período menor também possa ser encontrado, o passo pedido usa diretamente Euler.",
+      "revision_id": "6e42761e-6368-5e55-b398-a5ad1584139f",
+      "projection_hash": "3242a57b90ed0cde5785de47de628fc6b6c683509fa439bf8af6636a5ca8fd87"
+    },
+    {
+      "id": "question:teorema-euler-modular:euler-hipotese-coprimos",
+      "kind": "question",
+      "topic_key": "teorema-euler-modular",
+      "subject_keys": [
+        "matematica-discreta-demo"
+      ],
+      "text": "Questão: Para todo inteiro $a$ e todo inteiro $n>1$ com $\\gcd(a,n)=1$, vale $a^{\\varphi(n)}\\equiv1\\pmod n$.\nObjetivo: Verificar n>1 e coprimalidade antes de aplicar Euler, distinguindo módulos primos e compostos.\nSolução: Esta é a forma do teorema de Euler usada neste tópico. A coprimalidade é uma hipótese, e o módulo deve ser maior que 1.",
+      "revision_id": "39210217-20e0-5e0b-9b2d-8d807189e188",
+      "projection_hash": "904252b5327d7a91845bb4b21a0dea5618c6a56dea9464dea9295599708d2c7a"
+    },
+    {
+      "id": "question:teorema-euler-modular:euler-inverso-criterio",
+      "kind": "question",
+      "topic_key": "teorema-euler-modular",
+      "subject_keys": [
+        "matematica-discreta-demo"
+      ],
+      "text": "Questão: Para $n>1$, um inteiro $a$ possui inverso multiplicativo módulo $n$ se, e somente se, $\\gcd(a,n)=1$.\nObjetivo: Decidir existência e calcular inversos por a^(φ(n)−1), verificando o produto.\nSolução: Se $ab\\equiv1\\pmod n$, qualquer divisor comum de $a$ e $n$ divide 1. Reciprocamente, para coprimos, Euler fornece o inverso $a^{\\varphi(n)-1}$.",
+      "revision_id": "b08fcef4-e93a-53e5-bc77-98e776587c51",
+      "projection_hash": "c99377a6de3b5e261998c23ef0110182908467e60a5c2d07d85d36f5e38b63a0"
+    },
+    {
+      "id": "question:teorema-euler-modular:euler-inverso-formula",
+      "kind": "question",
+      "topic_key": "teorema-euler-modular",
+      "subject_keys": [
+        "matematica-discreta-demo"
+      ],
+      "text": "Questão: Usando Euler, qual expressão sempre fornece um inverso de $a$ módulo $n$, quando $n>1$ e $\\gcd(a,n)=1$?\nObjetivo: Decidir existência e calcular inversos por a^(φ(n)−1), verificando o produto.\nSolução: Multiplicar $a^{\\varphi(n)-1}$ por $a$ produz $a^{\\varphi(n)}\\equiv1\\pmod n$. Essa é exatamente a condição de inverso.",
+      "revision_id": "ccbe7968-f716-5323-8228-bd501cdab5f9",
+      "projection_hash": "63b151111b14891e3bcfec2a5be6cc880545de231a6905e84f1afc5aeb48c3e3"
+    },
+    {
+      "id": "question:teorema-euler-modular:euler-inverso-numerico",
+      "kind": "question",
+      "topic_key": "teorema-euler-modular",
+      "subject_keys": [
+        "matematica-discreta-demo"
+      ],
+      "text": "Questão: Qual é o inverso de 3 módulo 10 entre os representantes 0 a 9?\nObjetivo: Decidir existência e calcular inversos por a^(φ(n)−1), verificando o produto.\nSolução: $\\varphi(10)=4$, então Euler fornece $3^3=27\\equiv7\\pmod{10}$. A verificação é $3\\cdot7=21\\equiv1\\pmod{10}$.",
+      "revision_id": "fa1f3059-e7dd-5f75-bfb4-33848893a5c2",
+      "projection_hash": "7a73be6f4c49289416cd0075a9eba003efa4ba6f1c09c22889c85c568d01b09b"
+    },
+    {
+      "id": "question:teorema-euler-modular:euler-mesmo-primo-phi",
+      "kind": "question",
+      "topic_key": "teorema-euler-modular",
+      "subject_keys": [
+        "matematica-discreta-demo"
+      ],
+      "text": "Questão: Para todo primo $p$, temos $\\varphi(p^2)=(p-1)^2$.\nObjetivo: Calcular totientes por enumeração, potência de primo e produto de dois primos distintos.\nSolução: Os múltiplos de $p$ entre 1 e $p^2$ são exatamente $p$ números. Assim, $\\varphi(p^2)=p^2-p=p(p-1)$. A expressão $(p-1)^2$ serviria ao produto de dois primos distintos se ambos fossem substituídos incorretamente pelo mesmo primo.",
+      "revision_id": "705d2b77-30e7-52ed-ae91-8f7ad9638dea",
+      "projection_hash": "bcb896d9381a3cf57d8c0fb0233fe8639aced594f44953c3c24f1cdbd5cd6e91"
+    },
+    {
+      "id": "question:teorema-euler-modular:euler-nao-coprimos-contraexemplo",
+      "kind": "question",
+      "topic_key": "teorema-euler-modular",
+      "subject_keys": [
+        "matematica-discreta-demo"
+      ],
+      "text": "Questão: O teorema de Euler garante que $6^4\\equiv1\\pmod{10}$, pois $\\varphi(10)=4$.\nObjetivo: Verificar n>1 e coprimalidade antes de aplicar Euler, distinguindo módulos primos e compostos.\nSolução: $\\gcd(6,10)=2$, portanto a hipótese falha. Além disso, $6^2\\equiv6\\pmod{10}$ e $6^4\\equiv6\\pmod{10}$, não 1.",
+      "revision_id": "3b8464a1-98dd-5cac-a5a0-39215a45e556",
+      "projection_hash": "ff6f193e2b930f2faf7e4fdd358d90d040f607abe1dbcd96b1e42f4aae3a46a8"
+    },
+    {
+      "id": "question:teorema-euler-modular:euler-periodo-nao-minimo",
+      "kind": "question",
+      "topic_key": "teorema-euler-modular",
+      "subject_keys": [
+        "matematica-discreta-demo"
+      ],
+      "text": "Questão: Se $\\gcd(a,n)=1$, o menor inteiro positivo $d$ com $a^d\\equiv1\\pmod n$ é necessariamente $\\varphi(n)$.\nObjetivo: Distinguir o expoente fornecido pelo teorema do menor período multiplicativo.\nSolução: Euler fornece um expoente que funciona, não afirma que ele é mínimo. Para $a=4$ e $n=9$, $\\varphi(9)=6$, mas $4^3=64\\equiv1\\pmod9$, e os expoentes 1 e 2 não dão 1.",
+      "revision_id": "7002a6d0-c6a4-56e6-bba5-5b27a69170fe",
+      "projection_hash": "2e92c247c64c7a8045beb1c70bb9083c565d7eba88bfb23566d1c524ea546aa4"
+    },
+    {
+      "id": "question:teorema-euler-modular:euler-phi-enumeracao",
+      "kind": "question",
+      "topic_key": "teorema-euler-modular",
+      "subject_keys": [
+        "matematica-discreta-demo"
+      ],
+      "text": "Questão: Quais resíduos entre 0 e 11 são coprimos com 12?\nObjetivo: Calcular totientes por enumeração, potência de primo e produto de dois primos distintos.\nSolução: Os resíduos que não são divisíveis por 2 nem por 3 são 1, 5, 7 e 11. São quatro, logo φ(12)=4.",
+      "revision_id": "a1e6efee-0254-5edd-8abf-20f464eff6da",
+      "projection_hash": "d49215f62705b5baf60136999e283151e0b32379e018ecb61301782faf20cbc3"
+    },
+    {
+      "id": "question:teorema-euler-modular:euler-phi-potencia-prima",
+      "kind": "question",
+      "topic_key": "teorema-euler-modular",
+      "subject_keys": [
+        "matematica-discreta-demo"
+      ],
+      "text": "Questão: Qual é $\\varphi(25)$?\nObjetivo: Calcular totientes por enumeração, potência de primo e produto de dois primos distintos.\nSolução: $25=5^2$. Entre 1 e 25, há cinco múltiplos de 5; os outros vinte são coprimos com 25. Portanto $\\varphi(25)=25-5=20$.",
+      "revision_id": "7789636d-9a34-5828-85a7-b7aeef6bfb1d",
+      "projection_hash": "28c26b70edc1a01360bddda9f8edbfaaba39e0bea76f9a5829ffb843fc6a2d22"
+    },
+    {
+      "id": "question:teorema-euler-modular:euler-phi-primos-distintos",
+      "kind": "question",
+      "topic_key": "teorema-euler-modular",
+      "subject_keys": [
+        "matematica-discreta-demo"
+      ],
+      "text": "Questão: Qual é $\\varphi(35)$?\nObjetivo: Calcular totientes por enumeração, potência de primo e produto de dois primos distintos.\nSolução: Como $35=5\\cdot7$ com primos distintos, $\\varphi(35)=(5-1)(7-1)=24$.",
+      "revision_id": "b8f480ad-98c2-5cc7-b9a1-2f75b27471a6",
+      "projection_hash": "2493673f7dc5cab3cddca4896671bb2d58238d44218b269bdcda93f24714756e"
+    },
+    {
+      "id": "question:teorema-euler-modular:euler-potencia-com-resto",
+      "kind": "question",
+      "topic_key": "teorema-euler-modular",
+      "subject_keys": [
+        "matematica-discreta-demo"
+      ],
+      "text": "Questão: Qual é o resto de $2^{2025}$ na divisão por 9?\nObjetivo: Reduzir potências via Euler, normalizando bases negativas e justificando a redução do expoente.\nSolução: $\\varphi(9)=6$ e $2025=6\\cdot337+3$. Assim, $2^{2025}\\equiv2^3=8\\pmod9$.",
+      "revision_id": "b15891c8-a207-542d-b39f-20d41fbdb8ac",
+      "projection_hash": "6785459147fce238424edf658d6c232cdc3f3303bfc8942369200a45b810d33d"
+    },
+    {
+      "id": "question:teorema-euler-modular:euler-potencia-multiplo-periodo",
+      "kind": "question",
+      "topic_key": "teorema-euler-modular",
+      "subject_keys": [
+        "matematica-discreta-demo"
+      ],
+      "text": "Questão: Qual é o resto de $7^{100}$ na divisão por 15?\nObjetivo: Reduzir potências via Euler, normalizando bases negativas e justificando a redução do expoente.\nSolução: $\\gcd(7,15)=1$ e $\\varphi(15)=8$. Como $100\\equiv4\\pmod8$, resta calcular $7^4$. Temos $7^2\\equiv4$ e $7^4\\equiv16\\equiv1\\pmod{15}$.",
+      "revision_id": "04472882-88b5-5a88-a96e-21df8fec69c2",
+      "projection_hash": "ffffbcc3e7ec46d3829a489cb6a8929a762b592169e5145e3e790029e1383721"
+    },
+    {
+      "id": "question:teorema-euler-modular:euler-potencia-nao-coprima",
+      "kind": "question",
+      "topic_key": "teorema-euler-modular",
+      "subject_keys": [
+        "matematica-discreta-demo"
+      ],
+      "text": "Questão: Um aluno reduz o expoente de $6^8\\pmod{10}$ módulo $\\varphi(10)=4$ e conclui que o resto é $6^0=1$. Qual avaliação está correta?\nObjetivo: Verificar n>1 e coprimalidade antes de aplicar Euler, distinguindo módulos primos e compostos.\nSolução: $\\gcd(6,10)=2$. Para todo expoente positivo, $6^k$ termina em 6: a indução usa $6\\cdot6\\equiv6\\pmod{10}$. Portanto $6^8\\equiv6\\pmod{10}$.",
+      "revision_id": "dac3bd67-a156-5852-a5d4-5871caa42912",
+      "projection_hash": "b337c343963951f2db4f8b5192165d23b1f7486d3cbba2de727d651fd1e785fa"
+    },
+    {
+      "id": "question:teorema-euler-modular:euler-primo-fermat",
+      "kind": "question",
+      "topic_key": "teorema-euler-modular",
+      "subject_keys": [
+        "matematica-discreta-demo"
+      ],
+      "text": "Questão: Se $p$ é primo e $p$ não divide $a$, o teorema de Euler resulta em $a^{p-1}\\equiv1\\pmod p$.\nObjetivo: Verificar n>1 e coprimalidade antes de aplicar Euler, distinguindo módulos primos e compostos.\nSolução: Para um primo $p$, todos os inteiros de 1 a $p-1$ são coprimos com $p$, logo $\\varphi(p)=p-1$. A condição $p\\nmid a$ garante coprimalidade.",
+      "revision_id": "6b422f01-be6d-50a5-bff1-96cf507bb3ed",
+      "projection_hash": "ce345e3110207e67c81e1a1adf56a2b14d7fd85e40be0c2572665f024b20e9fb"
+    },
+    {
+      "id": "question:teorema-euler-modular:euler-prova-permutacao",
+      "kind": "question",
+      "topic_key": "teorema-euler-modular",
+      "subject_keys": [
+        "matematica-discreta-demo"
+      ],
+      "text": "Questão: Na prova de Euler, por que multiplicar cada resíduo coprimo com $n$ por um inteiro $a$ coprimo com $n$ apenas permuta esses resíduos?\nObjetivo: Explicar a permutação de resíduos coprimos e identificar cancelamento modular inválido.\nSolução: A existência do inverso de $a$ torna a aplicação injetiva; o produto de coprimos com $n$ continua coprimo com $n$. Em um conjunto finito, essa aplicação é uma permutação.",
+      "revision_id": "1a012a22-a254-5a64-8f52-23999a8ecb4e",
+      "projection_hash": "74b73db845a0ff23096fc84aee58f5506fea5b02833f382ec618984f0054685b"
+    },
+    {
+      "id": "question:teorema-euler-modular:euler-reducao-base",
+      "kind": "question",
+      "topic_key": "teorema-euler-modular",
+      "subject_keys": [
+        "matematica-discreta-demo"
+      ],
+      "text": "Questão: Para calcular $17^{100}\\pmod{15}$, pode-se substituir a base 17 por 2 antes de aplicar Euler, pois $17\\equiv2\\pmod{15}$ e $\\gcd(2,15)=1$.\nObjetivo: Reduzir potências via Euler, normalizando bases negativas e justificando a redução do expoente.\nSolução: Congruências são preservadas por potências inteiras não negativas. A base reduzida 2 é coprima com 15; portanto podemos usar $\\varphi(15)=8$ para reduzir o expoente.",
+      "revision_id": "bf9d79e0-e9ad-56df-a528-25ac57feb22c",
+      "projection_hash": "85b2a83fc12d56d1bc62a43af3f5e426bfcfda7be48fb08f1b8e2370738c2229"
+    },
+    {
+      "id": "theory:limites-laterais-funcoes-reais",
+      "kind": "theory",
+      "topic_key": "limites-laterais-funcoes-reais",
+      "subject_keys": [
+        "calculo1"
+      ],
+      "text": "Teoria: Como interpretar e calcular limites laterais\nResumo: Direção da entrada, escolha de ramo, limites finitos e domínio; exemplos originais de furo, salto e coincidência de aproximações.\nObjetivos: Distinguir tabelas finitas de evidência suficiente e detectar aproximações laterais incompatíveis.; Decidir a existência de limite bilateral finito comparando as aproximações laterais.; Obter limites laterais de descrições precisas dos ramos e distinguir círculos abertos de pontos preenchidos.; Distinguir aproximação da entrada pela esquerda e pela direita sem impor direção à saída.; Selecionar a fórmula válida perto do ponto pelo lado solicitado.; Separar valor isolado da função e limite na vizinhança perfurada.; Simplificar uma expressão algébrica somente nas entradas onde a igualdade é válida.; Verificar se existem entradas do domínio arbitrariamente próximas pelo lado considerado.",
+      "revision_id": "276f30dc-8e4c-51b1-bd5d-f92c20061052",
+      "projection_hash": "050631d7691ef27c8414bd820100580a07bd74a0e8195fc8ac42c444a1663082"
+    },
+    {
+      "id": "theory:medidas-posicao-dispersao",
+      "kind": "theory",
+      "topic_key": "medidas-posicao-dispersao",
+      "subject_keys": [
+        "cgu-dados"
+      ],
+      "text": "Teoria: Centro, variabilidade e leitura cuidadosa de resumos\nResumo: Média simples e ponderada, mediana, moda, variâncias com denominadores explícitos, desvio padrão, unidades, transformações e interpretação de extremos e dados agrupados. Exemplos originais com cálculos passo a passo.\nObjetivos: Distinguir variância populacional, variância amostral corrigida e desvio padrão.; Identificar sensibilidade a extremos e limites de inferências baseadas em resumos.; Calcular média simples, ponderada por frequências e conjunta de grupos.; Ordenar observações e determinar mediana com quantidade par ou ímpar.; Reconhecer moda única ou múltiplas modas sem impor ordenação às categorias.; Interpretar unidades e efeitos de translação ou multiplicação dos dados.",
+      "revision_id": "485fb6be-50e0-511e-83cd-b1b3262dff99",
+      "projection_hash": "b02e85dbe0b3f6ec67ff94bd65682c9bfc4ecfe6b9aecdb69421f428ef185920"
+    },
+    {
+      "id": "theory:modelos-servico-nuvem",
+      "kind": "theory",
+      "topic_key": "modelos-servico-nuvem",
+      "subject_keys": [
+        "cgu-infra"
+      ],
+      "text": "Teoria: Do recurso virtual à aplicação pronta: como classificar serviços de nuvem\nResumo: Critério de classificação baseado na capacidade contratada e nas camadas operadas. Exemplos de IaaS/PaaS/SaaS, limites de inferência, responsabilidade compartilhada e separação entre modelo de serviço e implantação.\nObjetivos: Identificar responsabilidades de dados, identidades e aplicação que persistem em ofertas gerenciadas.; Classificar o modelo de serviço a partir da capacidade oferecida e reconhecer descrições insuficientes.; Comparar controle do consumidor sobre infraestrutura, sistema operacional, plataforma e aplicação.; Distinguir modelo de serviço de modelo de implantação e analisar soluções com componentes de modelos diferentes.",
+      "revision_id": "fe83e5d0-6d99-5628-9e5c-c648216c3d39",
+      "projection_hash": "340785316b4a8057f9a228b2d9c0b73695e92aac6526ec97d036e56d02b82614"
+    },
+    {
+      "id": "theory:regra-produto",
+      "kind": "theory",
+      "topic_key": "regra-produto",
+      "subject_keys": [
+        "calculo1"
+      ],
+      "text": "Teoria: Derivar um produto: contribuições, cálculo e hipóteses\nResumo: A derivada de um produto soma as contribuições de cada fator. A seção explica a fórmula, fornece um roteiro de cálculo, exemplos elementares, aplicações pontuais e cuidados com diferenciabilidade.\nObjetivos: Identificar fatores e calcular a primeira derivada de um produto de duas funções, preservando domínio e sinais.; Distinguir continuidade, diferenciabilidade dos fatores e condições suficientes para diferenciar o produto.; Reconhecer omissão de termos e uso indevido do produto das derivadas, justificando a correção.; Aplicar a regra a três fatores ou reaplicá-la para a segunda derivada de exemplos elementares.; Interpretar a derivada do produto como taxa de variação ou inclinação e verificar unidades.; Calcular ou inferir valores de derivadas de produtos a partir de dados pontuais.",
+      "revision_id": "63c8d70d-6ba3-583d-b272-dbeb7d73aabb",
+      "projection_hash": "6b684628844f6e46e7f355ae97a3e3f6ec8d82f1077d2dd86311177872e9c7b8"
+    },
+    {
+      "id": "theory:teorema-euler-modular",
+      "kind": "theory",
+      "topic_key": "teorema-euler-modular",
+      "subject_keys": [
+        "matematica-discreta-demo"
+      ],
+      "text": "Teoria: Teorema de Euler: hipóteses, potências e inversos\nResumo: Procedimento seguro para simplificar potências módulo n com bases coprimas, totientes pequenos, inversos e contraexemplos. Inclui bases negativas e a diferença entre um período válido e o menor período.\nObjetivos: Explicar a permutação de resíduos coprimos e identificar cancelamento modular inválido.; Decidir existência e calcular inversos por a^(φ(n)−1), verificando o produto.; Calcular totientes por enumeração, potência de primo e produto de dois primos distintos.; Distinguir o expoente fornecido pelo teorema do menor período multiplicativo.; Reduzir potências via Euler, normalizando bases negativas e justificando a redução do expoente.; Verificar n>1 e coprimalidade antes de aplicar Euler, distinguindo módulos primos e compostos.",
+      "revision_id": "03c8e072-e60d-50f0-944c-e06c21d49f25",
+      "projection_hash": "285b6f919edffc0d4a26ff8b70a07342405fbfafa1340ca552b03834739c8ca8"
+    },
+    {
+      "id": "topic:limites-laterais-funcoes-reais",
+      "kind": "topic",
+      "topic_key": "limites-laterais-funcoes-reais",
+      "subject_keys": [
+        "calculo1"
+      ],
+      "text": "Tópico: Limites laterais de funções reais\nAliases: limite pela esquerda; limite pela direita; one-sided limits\nEscopo: Limites laterais finitos em pontos reais, interpretação da direção e do domínio, funções por partes e leitura gráfica textual; decisão sobre limite bilateral finito e influência do valor pontual.\nObjetivos: Distinguir aproximação da entrada pela esquerda e pela direita sem impor direção à saída.; Selecionar a fórmula válida perto do ponto pelo lado solicitado.; Decidir a existência de limite bilateral finito comparando as aproximações laterais.; Separar valor isolado da função e limite na vizinhança perfurada.; Simplificar uma expressão algébrica somente nas entradas onde a igualdade é válida.; Obter limites laterais de descrições precisas dos ramos e distinguir círculos abertos de pontos preenchidos.; Verificar se existem entradas do domínio arbitrariamente próximas pelo lado considerado.; Distinguir tabelas finitas de evidência suficiente e detectar aproximações laterais incompatíveis.\nExclusões: Definição formal épsilon-delta e suas provas.; Limites no infinito e estudo de assíntotas.; Limites infinitos como objetos do sistema de números reais estendidos.; Regra de L’Hôpital e derivação.\nÁrvore: Matemática > Cálculo > Limites > Limites laterais",
+      "revision_id": "fc1a3ae2-7b32-5203-a0a1-bfed7cf83a66",
+      "projection_hash": "443907724f031144a7bc2b3308124ee9b0d317df3b870b45c3374e5586276b1a"
+    },
+    {
+      "id": "topic:medidas-posicao-dispersao",
+      "kind": "topic",
+      "topic_key": "medidas-posicao-dispersao",
+      "subject_keys": [
+        "cgu-dados"
+      ],
+      "text": "Tópico: Medidas de posição e dispersão\nAliases: medidas de tendência central; média mediana moda e variância\nEscopo: Resumir e comparar listas numéricas finitas por média, mediana, moda, variância populacional, variância amostral corrigida e desvio padrão; compreender pesos, unidades, transformações e limites de agregados. Pressupõe operações aritméticas básicas e leitura de expressões algébricas simples.\nObjetivos: Calcular média simples, ponderada por frequências e conjunta de grupos.; Ordenar observações e determinar mediana com quantidade par ou ímpar.; Reconhecer moda única ou múltiplas modas sem impor ordenação às categorias.; Distinguir variância populacional, variância amostral corrigida e desvio padrão.; Interpretar unidades e efeitos de translação ou multiplicação dos dados.; Identificar sensibilidade a extremos e limites de inferências baseadas em resumos.\nExclusões: Quartis, percentis e convenções de interpolação; Probabilidade e distribuições de amostragem; Intervalos de confiança e testes de hipóteses; Regressão e correlação; Testes formais de detecção de outliers; Coeficiente de variação\nÁrvore: Matemática > Estatística > Estatística descritiva > Medidas de posição e dispersão",
+      "revision_id": "8e365fd1-b6b4-5072-bfb2-da79a621ec7d",
+      "projection_hash": "2ee385b39a9fd740e4382495ef3786a88f699ae4f226d4c95837f97d887d0285"
+    },
+    {
+      "id": "topic:modelos-servico-nuvem",
+      "kind": "topic",
+      "topic_key": "modelos-servico-nuvem",
+      "subject_keys": [
+        "cgu-infra"
+      ],
+      "text": "Tópico: Modelos de serviço em nuvem: IaaS, PaaS e SaaS\nAliases: modelos de serviço cloud; infraestrutura plataforma e software como serviço; IaaS PaaS SaaS\nEscopo: Classificar capacidades contratadas em IaaS/PaaS/SaaS, comparar controle das camadas e responsabilidades de configuração, distinguindo modelos de serviço de modelos de implantação. Tratamento conceitual para concursos de infraestrutura, com exemplos operacionais delimitados.\nObjetivos: Classificar o modelo de serviço a partir da capacidade oferecida e reconhecer descrições insuficientes.; Comparar controle do consumidor sobre infraestrutura, sistema operacional, plataforma e aplicação.; Identificar responsabilidades de dados, identidades e aplicação que persistem em ofertas gerenciadas.; Distinguir modelo de serviço de modelo de implantação e analisar soluções com componentes de modelos diferentes.\nExclusões: Arquitetura detalhada de produtos específicos; Dimensionamento, custos e contratos comerciais; Configuração prática de serviços AWS ou Azure; Compliance jurídico e obrigações legais contratuais; Caracterização completa dos modelos de implantação; Virtualização de baixo nível e Kubernetes\nÁrvore: Computação > Infraestrutura > Computação em nuvem > Modelos de serviço",
+      "revision_id": "9e07ac8f-ed79-5ec9-be14-7eff5e43ebfb",
+      "projection_hash": "bd10038e4a8691bbf2f845f8af81560f946d689b6c2677528a00a7b0dd43f9ad"
+    },
+    {
+      "id": "topic:regra-produto",
+      "kind": "topic",
+      "topic_key": "regra-produto",
+      "subject_keys": [
+        "calculo1"
+      ],
+      "text": "Tópico: Regra do produto\nAliases: Derivada de um produto; Diferenciação de produtos; Regra de Leibniz para dois fatores\nEscopo: Aplicar e justificar a regra do produto para funções reais de uma variável, com fatores diferenciáveis no ponto de interesse; calcular produtos de dois e três fatores, inferir dados pontuais, interpretar taxas e diferenciar produtos duas vezes em exemplos elementares. Trigonometria em radianos.\nObjetivos: Identificar fatores e calcular a primeira derivada de um produto de duas funções, preservando domínio e sinais.; Calcular ou inferir valores de derivadas de produtos a partir de dados pontuais.; Reconhecer omissão de termos e uso indevido do produto das derivadas, justificando a correção.; Interpretar a derivada do produto como taxa de variação ou inclinação e verificar unidades.; Aplicar a regra a três fatores ou reaplicá-la para a segunda derivada de exemplos elementares.; Distinguir continuidade, diferenciabilidade dos fatores e condições suficientes para diferenciar o produto.\nExclusões: Regra geral de Leibniz para a n-ésima derivada; Produtos vetoriais e diferenciação multivariável; Regra do quociente; Ensino da regra da cadeia; Demonstrações em espaços abstratos\nÁrvore: Matemática > Cálculo > Derivadas > Regra do produto",
+      "revision_id": "27a8e2a6-28e7-5232-a0ba-6ea46ad3a169",
+      "projection_hash": "5eae37561a1ac8fbadd2845e477936a4f08e0a2792edac60dc4c2df95e1d1a3c"
+    },
+    {
+      "id": "topic:teorema-euler-modular",
+      "kind": "topic",
+      "topic_key": "teorema-euler-modular",
+      "subject_keys": [
+        "matematica-discreta-demo"
+      ],
+      "text": "Tópico: Teorema de Euler na aritmética modular\nAliases: Teorema de Euler para congruências; Teorema de Fermat–Euler\nEscopo: Reconhecer e aplicar o teorema de Euler a potências inteiras não negativas módulo n>1, verificando coprimalidade, calculando totientes simples e inversos modulares, e criticando usos inválidos.\nObjetivos: Verificar n>1 e coprimalidade antes de aplicar Euler, distinguindo módulos primos e compostos.; Calcular totientes por enumeração, potência de primo e produto de dois primos distintos.; Reduzir potências via Euler, normalizando bases negativas e justificando a redução do expoente.; Decidir existência e calcular inversos por a^(φ(n)−1), verificando o produto.; Distinguir o expoente fornecido pelo teorema do menor período multiplicativo.; Explicar a permutação de resíduos coprimos e identificar cancelamento modular inválido.\nExclusões: Fórmula de Euler para poliedros; Caminhos e circuitos eulerianos em grafos; Identidade de Euler com números complexos; Critério de Euler para resíduos quadráticos; RSA e criptografia aplicada; Totientes de fatorações extensas; Expoentes negativos sem definição de inverso\nÁrvore: Matemática > Matemática Discreta > Teoria dos números > Aritmética modular > Teorema de Euler",
+      "revision_id": "54c9b456-3cb4-5d45-bf4c-4caaf62f037f",
+      "projection_hash": "e0dca3d2cea06e1ac51ed8c2838f35474f920d785779e63cc7341b844113f3a4"
+    }
+  ]
+}

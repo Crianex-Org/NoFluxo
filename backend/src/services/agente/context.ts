@@ -54,12 +54,19 @@ export interface AgenteContexto {
     preferencias: PreferenciasPlano;
     restricoes: RestricoesPlanoInternas;
     codigosComOferta: Set<string>;
+    /** Período vigente (RPC `periodo_letivo_atual`); ausente no contexto leve. */
+    periodoAtivo?: string;
     /**
      * Quando true, tools de recomendação (buscar_materias_unb) devolvem só matérias
      * com turma ofertada no período ativo. Ligado pelo chat embutido no Montador de
      * Grade (body.contexto === 'montador'); o /assistente comum deixa desligado.
      */
     apenasComOferta?: boolean;
+    /**
+     * E-mail do aluno logado (do token, não do body). Sem plano no contexto, as
+     * tools de optativas usam para achar a matriz no servidor (matriz_optativas.ts).
+     */
+    emailAluno?: string;
 }
 
 export interface AgenteResultado {
@@ -82,6 +89,8 @@ export interface LlmMessage {
         id: string;
         function: { name: string; arguments: string };
     }>;
+    /** Blocos crus do provedor, repassados no turno seguinte do loop de tools. */
+    provider_content?: unknown;
 }
 
 export type ChamarLlmFn = (
@@ -144,7 +153,8 @@ export function gerarPlanoDoContexto(ctx: AgenteContexto): PlanoFormaturav2 {
                 adicionarEm: ctx.restricoes.adicionarEm,
             },
         },
-        ctx.codigosComOferta
+        ctx.codigosComOferta,
+        ctx.periodoAtivo
     );
 }
 

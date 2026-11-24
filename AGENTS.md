@@ -37,6 +37,7 @@ O README atual aponta `no-fluxo.crianex.com`; domínio/revisão servida precisam
 | `kubernetes_docs/` | vivo | Docs de infra: cluster K3s, registry privado, deploy, monitoring. |
 | `scripts/` | vivo | `setup_env.py` (bootstrap) e `scripts/deploy/deploy_local.py` (usado pelo workflow de deploy). |
 | `plans/` | **histórico/propostas** | README atual; 29 documentos originais retirados da árvore ativa. Disposição e recuperação no ledger histórico da KB. |
+| `nofluxo_estudos/` | fatia local desta branch | Nofluxo dos Estudos em Flutter Android/iOS; servidor/DB/Auth dedicados locais. Ver README e docs/nofluxo-dos-estudos/JORNADA-LOCAL.md. |
 | `no_fluxo_app/` | fora da main | App mobile Flutter — existe só na branch `feat/app-mobile-flutter`. Na main, qualquer resto no disco é lixo local não rastreado. |
 | `no_fluxo_frontend/`, `test_historicos/`, `testes/`, `docs_testes/` | não rastreadas | Sobras locais no disco; ignorar. |
 
@@ -70,7 +71,7 @@ black --check . && flake8 .           # na raiz; CI fixa black==25.11.0 flake8==
 
 Path-filtered (`dorny/paths-filter`): PR que só toca frontend não roda jobs de
 backend/python; **push na main roda tudo**. Jobs: qualidade-python (Black/Flake8),
-testes-python (Pytest), testes-backend (Jest), testes-frontend (Vitest).
+testes-python (Pytest), testes-backend (Jest), testes-frontend (Vitest), testes-studies (PostgreSQL/Auth local) e testes-flutter (analyze/unit/widget).
 Detalhes: `documentacao/testes/pipeline-ci.md`.
 
 ## Convenções

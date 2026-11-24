@@ -14,10 +14,13 @@ export const ROUTES = {
   FLUXOGRAMAS: '/fluxogramas',
   MEU_FLUXOGRAMA: '/meu-fluxograma',
   PLANO_FORMATURA: '/plano-formatura',
+  SIMULADOR_IRA: '/simulador-ira',
   MONTADOR_GRADE: '/planejamento/grade',
   BUSCAR_TURMAS: '/planejamento/turmas',
   SUPORTE: '/suporte',
+  PERFIL: '/perfil',
   ADMIN_DASHBOARD: '/admin/dashboard',
+  ADMIN_ESTUDOS: '/admin/estudos',
   ADMIN_TICKETS: '/admin/tickets',
   ADMIN_CONFIGURACOES: '/admin/configuracoes',
 
@@ -41,6 +44,8 @@ export const PUBLIC_ROUTES = [
   '/auth/reset-password',
   '/conheca',
   '/acessibilidade',
+  '/estudos/regras',
+  '/excluir-conta',
 ] as const;
 
 // Protected routes require authentication
@@ -51,8 +56,10 @@ export const PROTECTED_ROUTES = [
   '/fluxogramas',
   '/meu-fluxograma',
   '/plano-formatura',
+  '/simulador-ira',
   '/planejamento',
   '/suporte',
+  '/perfil',
   '/admin',
 ] as const;
 
@@ -95,4 +102,8 @@ export const AUTH_ROUTES = [
 
 export function isAuthRoute(pathname: string): boolean {
   return AUTH_ROUTES.includes(pathname as any);
+}
+
+export function requiresSuperadmin(pathname: string): boolean {
+ return pathname === ROUTES.ADMIN_ESTUDOS || pathname.startsWith(ROUTES.ADMIN_ESTUDOS + '/');
 }

@@ -26,7 +26,9 @@
     "kb:graph": "node scripts/docs-kb/kb.mjs graph",
     "kb:drift": "node scripts/docs-kb/kb.mjs drift",
     "kb:snapshot": "node scripts/docs-kb/kb.mjs snapshot",
-    "kb:check": "node scripts/docs-kb/kb.mjs check && node --test scripts/docs-kb/*.test.mjs"
+    "kb:check": "node scripts/docs-kb/kb.mjs check && node --test scripts/docs-kb/*.test.mjs",
+    "design:generate": "python3 scripts/design/generate_flutter_tokens.py",
+    "design:check": "python3 scripts/design/generate_flutter_tokens.py --check && python3 -m unittest discover -s scripts/design -p \"test_*.py\""
   },
   "keywords": [
     "nofluxo",

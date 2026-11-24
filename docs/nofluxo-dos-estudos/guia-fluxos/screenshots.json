@@ -1,0 +1,504 @@
+{
+  "ios-subjects.png": {
+    "source": "local iOS 26.2 simulator, edition 3 recapture: journey5 native capture coordinator (subjects)",
+    "provenance": "Ambiente local, dados sintéticos; design atual (percurso em cartões, recompensas fase 1, identidade NoFluxo)",
+    "sha256": "cb525ad36028d3b744f27dbc894d78a93696a3370614d12fd9bde65feca1dd09",
+    "design_revision": "787b97bc4 + working tree 2026-10-16 (Cartões default)",
+    "scope": "edition 3"
+  },
+  "ios-tree.png": {
+    "source": "local iOS 26.2 simulator, edition 3 recapture: journey5 native capture coordinator (tree)",
+    "provenance": "Ambiente local, dados sintéticos; design atual (percurso em cartões, recompensas fase 1, identidade NoFluxo)",
+    "sha256": "45a2f27f6e39cca2594031b7d1fbaf6b4d610ee67ea49374bce720f566f3fed8",
+    "design_revision": "787b97bc4 + working tree 2026-10-16 (Cartões default)",
+    "scope": "edition 3"
+  },
+  "ios-topic.png": {
+    "source": "local iOS 26.2 simulator, edition 3 recapture: journey5 native capture coordinator (topic)",
+    "provenance": "Ambiente local, dados sintéticos; design atual (percurso em cartões, recompensas fase 1, identidade NoFluxo)",
+    "sha256": "a7c79bebee8f55ba9538e9a3991445dcdecddb8361f5cea0990826bcc92b0271",
+    "design_revision": "787b97bc4 + working tree 2026-10-16 (Cartões default)",
+    "scope": "edition 3"
+  },
+  "ios-question.png": {
+    "source": "local iOS 26.2 simulator, edition 3 recapture: journey5 native capture coordinator (question)",
+    "provenance": "Ambiente local, dados sintéticos; design atual (percurso em cartões, recompensas fase 1, identidade NoFluxo)",
+    "sha256": "f2da55cda3198fe8e3793515955fe7769af845f4576ead4c54b8db257a33665e",
+    "design_revision": "787b97bc4 + working tree 2026-10-16 (Cartões default)",
+    "scope": "edition 3"
+  },
+  "ios-progress.png": {
+    "source": "local iOS 26.2 simulator, edition 3 recapture: journey5 native capture coordinator (progress)",
+    "provenance": "Ambiente local, dados sintéticos; design atual (percurso em cartões, recompensas fase 1, identidade NoFluxo)",
+    "sha256": "7fcb268349682a21b17ef585b145aafdfee7c8808e82199024beda7daaab6dc6",
+    "design_revision": "787b97bc4 + working tree 2026-10-16 (Cartões default)",
+    "scope": "edition 3"
+  },
+  "ios-dark.png": {
+    "source": "local iOS 26.2 simulator, edition 3 recapture: journey5 native capture coordinator (dark)",
+    "provenance": "Ambiente local, dados sintéticos; design atual (percurso em cartões, recompensas fase 1, identidade NoFluxo)",
+    "sha256": "fa97d4a604a872f5102537aaf52d6c16feb6ea6bd9b91e33256155e5d6822550",
+    "design_revision": "787b97bc4 + working tree 2026-10-16 (Cartões default)",
+    "scope": "edition 3"
+  },
+  "ios-offline-pending.png": {
+    "source": "local iOS 26.2 simulator, edition 3 recapture: journey5 native capture coordinator (offline-pending)",
+    "provenance": "Ambiente local, dados sintéticos; design atual (percurso em cartões, recompensas fase 1, identidade NoFluxo)",
+    "sha256": "fc7ac9a18c21f67368893882251b52de2185f56301c46dc53ad1dc4a8a003b52",
+    "design_revision": "787b97bc4 + working tree 2026-10-16 (Cartões default)",
+    "scope": "edition 3"
+  },
+  "ios-math-offline.png": {
+    "source": "local iOS 26.2 simulator, edition 3 recapture: journey5 native capture coordinator (math-offline)",
+    "provenance": "Ambiente local, dados sintéticos; design atual (percurso em cartões, recompensas fase 1, identidade NoFluxo)",
+    "sha256": "302fdacd6b81ef8be8d61c0040ff9c4f6fedc66de2803096e01d05ba2eec4be2",
+    "design_revision": "787b97bc4 + working tree 2026-10-16 (Cartões default)",
+    "scope": "edition 3"
+  },
+  "ios-exam.png": {
+    "source": "local iOS 26.2 simulator: guide_capture_test.dart (host helper), run final1, 2026-10-17",
+    "provenance": "Ambiente local, dados sintéticos; simulado com cabeçalho dobrável e resultado redesenhado; estatísticas em gráficos",
+    "sha256": "1adcd9aeb0c24d135f9938986906bfb9818f4d90c7ed400a83578fba5451e221",
+    "design_revision": "working tree 2026-10-17",
+    "scope": "edition 3, exam/results/statistics update"
+  },
+  "ios-exam-result.png": {
+    "source": "local iOS 26.2 simulator: guide_capture_test.dart (host helper), run final1, 2026-10-17",
+    "provenance": "Ambiente local, dados sintéticos; simulado com cabeçalho dobrável e resultado redesenhado; estatísticas em gráficos",
+    "sha256": "71175f228a7aaebd2bcabe2424e9c8b8a613aa99806f10e155b2043dfa11a798",
+    "design_revision": "working tree 2026-10-17",
+    "scope": "edition 3, exam/results/statistics update"
+  },
+  "android-question.png": {
+    "source": "docs/nofluxo-dos-estudos/evidence-motion-20261014/android-question.png",
+    "provenance": "Ambiente local, dados sintéticos; interface da segunda revisão com logo do website quando presente",
+    "sha256": "39d08cf48f567555716925cb425aab85eae253dc0169151d5aaffaa8d62764b5",
+    "design_revision": "ba37b0bba",
+    "scope": "edition 2 legacy asset; not referenced by edition 3 (Android not recaptured)"
+  },
+  "android-large-text.png": {
+    "source": "docs/nofluxo-dos-estudos/evidence-motion-20261014/android-large-text.png",
+    "provenance": "Ambiente local, dados sintéticos; interface da segunda revisão com logo do website quando presente",
+    "sha256": "99edcea23dc85cf7944a6031884399df1feb553200edc9087575a9937f50fbbf",
+    "design_revision": "ba37b0bba",
+    "scope": "edition 2 legacy asset; not referenced by edition 3 (Android not recaptured)"
+  },
+  "ios-theory.png": {
+    "source": "local iOS 26.2 simulator, edition 3 recapture: journey5 native capture coordinator (theory)",
+    "provenance": "Ambiente local, dados sintéticos; design atual (percurso em cartões, recompensas fase 1, identidade NoFluxo)",
+    "sha256": "478435a2e72fee73f2434fc2a7fed3bee57950c2bcfdd9fcc74d1977abf009cc",
+    "design_revision": "787b97bc4 + working tree 2026-10-16 (Cartões default)",
+    "scope": "edition 3"
+  },
+  "ios-result.png": {
+    "source": "local iOS 26.2 simulator, edition 3 recapture: journey5 native capture coordinator (result)",
+    "provenance": "Ambiente local, dados sintéticos; design atual (percurso em cartões, recompensas fase 1, identidade NoFluxo)",
+    "sha256": "61db9997b4b80f428b2a1a054245d4d8ee3366496e484d1dad5c204799706b97",
+    "design_revision": "787b97bc4 + working tree 2026-10-16 (Cartões default)",
+    "scope": "edition 3"
+  },
+  "ios-diagnostic.png": {
+    "source": "local iOS 26.2 simulator, edition 3 recapture: journey5 native capture coordinator (diagnostic)",
+    "provenance": "Ambiente local, dados sintéticos; design atual (percurso em cartões, recompensas fase 1, identidade NoFluxo)",
+    "sha256": "e8cb49bb741f7a576e58fb75e6c8c7200974c199bf5905ccef8f592c9f9b017e",
+    "design_revision": "787b97bc4 + working tree 2026-10-16 (Cartões default)",
+    "scope": "edition 3"
+  },
+  "ios-general.png": {
+    "source": "local iOS 26.2 simulator, edition 3 recapture: journey5 native capture coordinator (general)",
+    "provenance": "Ambiente local, dados sintéticos; design atual (percurso em cartões, recompensas fase 1, identidade NoFluxo)",
+    "sha256": "fa408dd7a58d247c453213f8a0240b7cd8f3eb34abd365468874aacf1ab29dce",
+    "design_revision": "787b97bc4 + working tree 2026-10-16 (Cartões default)",
+    "scope": "edition 3"
+  },
+  "ios-review.png": {
+    "source": "local iOS 26.2 simulator, edition 3 recapture: journey5 native capture coordinator (review)",
+    "provenance": "Ambiente local, dados sintéticos; design atual (percurso em cartões, recompensas fase 1, identidade NoFluxo)",
+    "sha256": "dd47be7e3cc3e37d7abe272b72c8caaeb5e33c5ab98ff1452664dc3a1e215eaf",
+    "design_revision": "787b97bc4 + working tree 2026-10-16 (Cartões default)",
+    "scope": "edition 3"
+  },
+  "ios-comments.png": {
+    "source": "local iOS 26.2 simulator, edition 3 recapture: community1 native capture coordinator (comments)",
+    "provenance": "Ambiente local, dados sintéticos; design atual (percurso em cartões, recompensas fase 1, identidade NoFluxo)",
+    "sha256": "a4640028f6e327397f4399565fa7a8a585fb594c4d850dea0c537efe1acd3ad9",
+    "design_revision": "787b97bc4 + working tree 2026-10-16 (Cartões default)",
+    "scope": "edition 3"
+  },
+  "ios-devices.png": {
+    "source": "local iOS 26.2 simulator, edition 3 recapture: community1 native capture coordinator (devices)",
+    "provenance": "Ambiente local, dados sintéticos; design atual (percurso em cartões, recompensas fase 1, identidade NoFluxo)",
+    "sha256": "9c9d8e88024ec0bc18bcef2ff414706767746b226df84f7c666f6d5344d833d7",
+    "design_revision": "787b97bc4 + working tree 2026-10-16 (Cartões default)",
+    "scope": "edition 3"
+  },
+  "ios-login.png": {
+    "source": "local iOS 26.2 simulator: guide_capture_test.dart (host helper), conta6 login-light",
+    "provenance": "Ambiente local, dados sintéticos; Login/Conta redesenhados e Meta diária animada (2026-10-16); build de depuração",
+    "sha256": "d366ddabb359b385f0e32b7e860f0aac72d06e838a4232ce1be0519d2531cb2a",
+    "design_revision": "working tree 2026-10-16",
+    "scope": "edition 3, Login/Conta update"
+  },
+  "ios-account.png": {
+    "source": "local iOS 26.2 simulator: guide_capture_test.dart (host helper), conta5 account-top",
+    "provenance": "Ambiente local, dados sintéticos; Login/Conta redesenhados e Meta diária animada (2026-10-16); build de depuração",
+    "sha256": "fbc322fe7cdfad54410263868472239bcb06f76e59814121c8b13c4aefabe6f4",
+    "design_revision": "working tree 2026-10-16",
+    "scope": "edition 3, Login/Conta update"
+  },
+  "ios-history.png": {
+    "source": "local iOS 26.2 simulator, edition 3 recapture: guide_capture_test.dart (host helper) (history)",
+    "provenance": "Ambiente local, dados sintéticos; design atual (percurso em cartões, recompensas fase 1, identidade NoFluxo)",
+    "sha256": "92045ae678ed504816f776e55d45c3097c2f722b72c91b5f6b368c641ccbdcde",
+    "design_revision": "787b97bc4 + working tree 2026-10-16 (Cartões default)",
+    "scope": "edition 3"
+  },
+  "ios-reviews.png": {
+    "source": "local iOS 26.2 simulator, edition 3 recapture: guide_capture_test.dart (host helper) (reviews)",
+    "provenance": "Ambiente local, dados sintéticos; design atual (percurso em cartões, recompensas fase 1, identidade NoFluxo)",
+    "sha256": "850e354c302c736edcce5dd2cdcd447d4b7beb9b6c2388db1ffc167f7068e56c",
+    "design_revision": "787b97bc4 + working tree 2026-10-16 (Cartões default)",
+    "scope": "edition 3"
+  },
+  "admin-workspace.png": {
+    "source": "docs/nofluxo-dos-estudos/evidence-cinco-etapas/admin-authoring.png",
+    "crop_pixels": [
+      120,
+      100,
+      1330,
+      710
+    ],
+    "provenance": "Painel web; captura de regressão local com exemplo sintético de autoria; recorte sem alterar conteúdo; estado anterior à atualização do rótulo raiz",
+    "sha256": "c7e9c088e4747e4f51aae776c471e9d874b0b29791c3b7a03df21cde8c67025d"
+  },
+  "admin-source.png": {
+    "source": "docs/nofluxo-dos-estudos/evidence-cinco-etapas/admin-authoring.png",
+    "crop_pixels": [
+      140,
+      780,
+      1310,
+      1285
+    ],
+    "provenance": "Painel web; captura de regressão local com exemplo sintético de autoria; recorte sem alterar conteúdo; estado anterior à atualização do rótulo raiz",
+    "sha256": "f63b131dd95de438e69213533601ae95ff1706bcce04b7eeee6c80e357f18e9f"
+  },
+  "admin-question.png": {
+    "source": "docs/nofluxo-dos-estudos/evidence-cinco-etapas/admin-authoring.png",
+    "crop_pixels": [
+      140,
+      1450,
+      1330,
+      1900
+    ],
+    "provenance": "Painel web; captura de regressão local com exemplo sintético de autoria; recorte sem alterar conteúdo; estado anterior à atualização do rótulo raiz",
+    "sha256": "546a3dd07ed2b43505418b4468ec0b1c3778f84ac4956bf074edeccc02b70e4e"
+  },
+  "admin-release.png": {
+    "source": "docs/nofluxo-dos-estudos/evidence-cinco-etapas/admin-authoring.png",
+    "crop_pixels": [
+      140,
+      3555,
+      1330,
+      4030
+    ],
+    "provenance": "Painel web; captura de regressão local com exemplo sintético de autoria; recorte sem alterar conteúdo; estado anterior à atualização do rótulo raiz",
+    "sha256": "62ad6a87b415cb032f8b0921b3b2b8e5343352876679c03044bf46536ea4f8ad"
+  },
+  "ios-logo-dark.png": {
+    "source": "local iOS 26.2 simulator: guide_capture_test.dart (host helper), conta5 login-dark",
+    "provenance": "Ambiente local, dados sintéticos; Login/Conta redesenhados e Meta diária animada (2026-10-16); build de depuração",
+    "sha256": "c75a4a5d59ae5183064b9a00bfe4ecb0dcfaf260156888290eed17684ee81e3b",
+    "design_revision": "working tree 2026-10-16",
+    "scope": "edition 3, Login/Conta update"
+  },
+  "ios-logo-large-text.png": {
+    "source": "local iOS 26.2 simulator: guide_capture_test.dart (host helper), conta5 login-large",
+    "provenance": "Ambiente local, dados sintéticos; Login/Conta redesenhados e Meta diária animada (2026-10-16); build de depuração",
+    "sha256": "ae781ddfc3724dea06057af680d64c59b69b496dd74343f75ab39ddf777b38e4",
+    "design_revision": "working tree 2026-10-16",
+    "scope": "edition 3, Login/Conta update"
+  },
+  "before-topic.png": {
+    "source": "docs/nofluxo-dos-estudos/evidence-design-20261014/ios-topic.png",
+    "provenance": "Ambiente local, dados sintéticos; interface da segunda revisão com logo do website quando presente",
+    "sha256": "16f51277de8b79044df0e3d63ab1b3ddf2b7114715eb857104d9c28ff7d26a2f",
+    "scope": "Historical before screenshot for explicit comparison only"
+  },
+  "motion-ios-1.png": {
+    "source": "local iOS 26.2 simulator, edition 3 recapture: motion_journey_test.dart flow.mp4 frame (motion-ios-1)",
+    "provenance": "Ambiente local, dados sintéticos; design atual (percurso em cartões, recompensas fase 1, identidade NoFluxo)",
+    "sha256": "447ba6ec9eb829ed78c3fa263cc7017f14061ed7077c5385f9ebba10ca7247e3",
+    "design_revision": "787b97bc4 + working tree 2026-10-16 (Cartões default)",
+    "scope": "edition 3"
+  },
+  "motion-ios-2.png": {
+    "source": "local iOS 26.2 simulator, edition 3 recapture: motion_journey_test.dart flow.mp4 frame (t7.20)",
+    "provenance": "Ambiente local, dados sintéticos; design atual (percurso em cartões, recompensas fase 1, identidade NoFluxo)",
+    "sha256": "5346dd74fc8fe6444f4eec1f43fc93ce8d36005d77eef60b9150ece3e083dec1",
+    "design_revision": "787b97bc4 + working tree 2026-10-16 (Cartões default)",
+    "scope": "edition 3"
+  },
+  "motion-ios-3.png": {
+    "source": "local iOS 26.2 simulator, edition 3 recapture: motion_journey_test.dart flow.mp4 frame (t7.35)",
+    "provenance": "Ambiente local, dados sintéticos; design atual (percurso em cartões, recompensas fase 1, identidade NoFluxo)",
+    "sha256": "d8bab62dea5cf424dd56ed06dfc7e54b5e78d3e474dc6aa599d022ec13aae041",
+    "design_revision": "787b97bc4 + working tree 2026-10-16 (Cartões default)",
+    "scope": "edition 3"
+  },
+  "motion-ios-4.png": {
+    "source": "local iOS 26.2 simulator, edition 3 recapture: motion_journey_test.dart flow.mp4 frame (motion-ios-4)",
+    "provenance": "Ambiente local, dados sintéticos; design atual (percurso em cartões, recompensas fase 1, identidade NoFluxo)",
+    "sha256": "a2f52e885fb257d686fe0d5356e5d31bd96c7153091252129ef7180ccbaf8d2c",
+    "design_revision": "787b97bc4 + working tree 2026-10-16 (Cartões default)",
+    "scope": "edition 3"
+  },
+  "motion-android-1.png": {
+    "source": "native android motion-r11 / flow.mp4",
+    "source_video_sha256": "85831fef5e095ae26283dc613e4a4ba801bcb4ac2a4eb8c342226bbd9c953a74",
+    "timestamp_seconds": 6.1,
+    "provenance": "Real native return frame; touch indicator belongs to test instrumentation",
+    "crop_pixels": [
+      64,
+      0,
+      656,
+      1280
+    ],
+    "sha256": "9c30c3a7d4be234f940f8b07ece5bb5bb3a19957a53a183136c7fb231a44505f",
+    "scope": "edition 2 legacy asset; not referenced by edition 3 (Android not recaptured)"
+  },
+  "motion-android-2.png": {
+    "source": "native android motion-r11 / flow.mp4",
+    "source_video_sha256": "85831fef5e095ae26283dc613e4a4ba801bcb4ac2a4eb8c342226bbd9c953a74",
+    "timestamp_seconds": 6.13,
+    "provenance": "Real native return frame; touch indicator belongs to test instrumentation",
+    "crop_pixels": [
+      64,
+      0,
+      656,
+      1280
+    ],
+    "sha256": "9c30c3a7d4be234f940f8b07ece5bb5bb3a19957a53a183136c7fb231a44505f",
+    "scope": "edition 2 legacy asset; not referenced by edition 3 (Android not recaptured)"
+  },
+  "motion-android-3.png": {
+    "source": "native android motion-r11 / flow.mp4",
+    "source_video_sha256": "85831fef5e095ae26283dc613e4a4ba801bcb4ac2a4eb8c342226bbd9c953a74",
+    "timestamp_seconds": 6.16,
+    "provenance": "Real native return frame; touch indicator belongs to test instrumentation",
+    "crop_pixels": [
+      64,
+      0,
+      656,
+      1280
+    ],
+    "sha256": "9c30c3a7d4be234f940f8b07ece5bb5bb3a19957a53a183136c7fb231a44505f",
+    "scope": "edition 2 legacy asset; not referenced by edition 3 (Android not recaptured)"
+  },
+  "motion-android-4.png": {
+    "source": "native android motion-r11 / flow.mp4",
+    "source_video_sha256": "85831fef5e095ae26283dc613e4a4ba801bcb4ac2a4eb8c342226bbd9c953a74",
+    "timestamp_seconds": 6.3,
+    "provenance": "Real native return frame; touch indicator belongs to test instrumentation",
+    "crop_pixels": [
+      64,
+      0,
+      656,
+      1280
+    ],
+    "sha256": "9ff2cc0a2403a8bad7684eddd53f9d6b80f6e8a265be6c18722b5f8bddb86e49",
+    "scope": "edition 2 legacy asset; not referenced by edition 3 (Android not recaptured)"
+  },
+  "ios-large-text.png": {
+    "source": "local iOS 26.2 simulator, edition 3 recapture: journey5 native capture coordinator (large-text)",
+    "provenance": "Ambiente local, dados sintéticos; design atual (percurso em cartões, recompensas fase 1, identidade NoFluxo)",
+    "sha256": "de3c2f93420a84106adeaa5b7e3b6a8d211452224560a037812a75db613db7fb",
+    "design_revision": "787b97bc4 + working tree 2026-10-16 (Cartões default)",
+    "scope": "edition 3"
+  },
+  "ios-tree-branches.png": {
+    "source": "local iOS 26.2 simulator, edition 3 recapture: guide_capture_test.dart (host helper) (tree-branches)",
+    "provenance": "Ambiente local, dados sintéticos; design atual (percurso em cartões, recompensas fase 1, identidade NoFluxo)",
+    "sha256": "a966b1051f87985b508538cf5f4e858ad05dd65cbd432dee9cdaff1182b36117",
+    "design_revision": "787b97bc4 + working tree 2026-10-16 (Cartões default)",
+    "scope": "edition 3"
+  },
+  "ios-unit-path.png": {
+    "source": "local iOS 26.2 simulator: guide_capture_test.dart (host helper), recaptured 2026-10-16 after the unit-header band change",
+    "provenance": "Ambiente local, dados sintéticos; design atual (percurso em cartões, recompensas fase 1, identidade NoFluxo)",
+    "sha256": "4be24fa18f6f8453978edce67a0e227ac9ea62ce39954c661a35167bf574cd18",
+    "design_revision": "working tree 2026-10-16: unit header band (plans/_implemented/2026-10-16_estudos-cabecalho-unidade-faixa.md)",
+    "scope": "edition 3"
+  },
+  "ios-unit-path-2.png": {
+    "source": "local iOS 26.2 simulator: guide_capture_test.dart (host helper), recaptured 2026-10-16 after the unit-header band change",
+    "provenance": "Ambiente local, dados sintéticos; design atual (percurso em cartões, recompensas fase 1, identidade NoFluxo)",
+    "sha256": "1fa531f33de9a4f6553fec3e9b4a68ff2f4c679ded2d223a2baa8a71704a7404",
+    "design_revision": "working tree 2026-10-16: unit header band (plans/_implemented/2026-10-16_estudos-cabecalho-unidade-faixa.md)",
+    "scope": "edition 3"
+  },
+  "ios-node-card.png": {
+    "source": "local iOS 26.2 simulator: guide_capture_test.dart (host helper), recaptured 2026-10-16 after the unit-header band change",
+    "provenance": "Ambiente local, dados sintéticos; design atual (percurso em cartões, recompensas fase 1, identidade NoFluxo)",
+    "sha256": "e324aecd98099e5f7ade89461c1bf141037f9cbf0399ef86bb3dbb85e398891b",
+    "design_revision": "working tree 2026-10-16: unit header band (plans/_implemented/2026-10-16_estudos-cabecalho-unidade-faixa.md)",
+    "scope": "edition 3"
+  },
+  "ios-completion.png": {
+    "source": "local iOS 26.2 simulator, edition 3 recapture: guide_capture_test.dart (host helper) (completion)",
+    "provenance": "Ambiente local, dados sintéticos; design atual (percurso em cartões, recompensas fase 1, identidade NoFluxo)",
+    "sha256": "5b1988986f6d292146aabda120b2b4c95c75691aa21118d263726d41ce9c39ba",
+    "design_revision": "787b97bc4 + working tree 2026-10-16 (Cartões default)",
+    "scope": "edition 3"
+  },
+  "ios-streak.png": {
+    "source": "local iOS 26.2 simulator, edition 3 recapture: guide_capture_test.dart (host helper) (streak)",
+    "provenance": "Ambiente local, dados sintéticos; design atual (percurso em cartões, recompensas fase 1, identidade NoFluxo)",
+    "sha256": "f653f15f4302c4ef82ad8372c97d82a26e5910139a15b85e8fe610a5d99ad052",
+    "design_revision": "787b97bc4 + working tree 2026-10-16 (Cartões default)",
+    "scope": "edition 3"
+  },
+  "ios-goal-before.png": {
+    "source": "local iOS 26.2 simulator: guide_capture_test.dart (host helper), conta5 goal-before",
+    "provenance": "Ambiente local, dados sintéticos; Login/Conta redesenhados e Meta diária animada (2026-10-16); build de depuração",
+    "sha256": "3a63e13a387b2ced1ab446e85cfea0f3183dae8da59cc737d1541e7ea6debae6",
+    "design_revision": "working tree 2026-10-16",
+    "scope": "edition 3, Login/Conta update"
+  },
+  "ios-goal-after.png": {
+    "source": "local iOS 26.2 simulator: guide_capture_test.dart (host helper), conta5 goal-after",
+    "provenance": "Ambiente local, dados sintéticos; Login/Conta redesenhados e Meta diária animada (2026-10-16); build de depuração",
+    "sha256": "a7ed8dce98c35857797c3a485115f3def01c29ddca80a8ea776c6426ebd98c9e",
+    "design_revision": "working tree 2026-10-16",
+    "scope": "edition 3, Login/Conta update"
+  },
+  "ios-account-sync.png": {
+    "source": "local iOS 26.2 simulator: guide_capture_test.dart (host helper), conta5 account-mid",
+    "provenance": "Ambiente local, dados sintéticos; Login/Conta redesenhados e Meta diária animada (2026-10-16); build de depuração",
+    "sha256": "66540bbfe5341d66636dfb37efcf61eb5c6c5504043028f8bf2cb0bed380968a",
+    "design_revision": "working tree 2026-10-16",
+    "scope": "edition 3, Login/Conta update"
+  },
+  "ios-account-end.png": {
+    "source": "local iOS 26.2 simulator: guide_capture_test.dart (host helper), conta5 account-bottom",
+    "provenance": "Ambiente local, dados sintéticos; Login/Conta redesenhados e Meta diária animada (2026-10-16); build de depuração",
+    "sha256": "2a00d5a423935857e7b12b58641e009ea0d93a92cc14b5e5b3c7fc2690be6012",
+    "design_revision": "working tree 2026-10-16",
+    "scope": "edition 3, Login/Conta update"
+  },
+  "ios-exam-folded.png": {
+    "source": "local iOS 26.2 simulator: guide_capture_test.dart (host helper), run final1, 2026-10-17",
+    "provenance": "Ambiente local, dados sintéticos; simulado com cabeçalho dobrável e resultado redesenhado; estatísticas em gráficos",
+    "sha256": "c3176d286c343ce77f81c4c46eb4423b86f418bf3b6dc61ca00ec86ad8899122",
+    "design_revision": "working tree 2026-10-17",
+    "scope": "edition 3, exam/results/statistics update"
+  },
+  "ios-exam-index.png": {
+    "source": "local iOS 26.2 simulator: guide_capture_test.dart (host helper), run final1, 2026-10-17",
+    "provenance": "Ambiente local, dados sintéticos; simulado com cabeçalho dobrável e resultado redesenhado; estatísticas em gráficos",
+    "sha256": "7ce1550ea45433eea533e22c78cc35b281acc2a5dd75d910d842cabfb41c5ae1",
+    "design_revision": "working tree 2026-10-17",
+    "scope": "edition 3, exam/results/statistics update"
+  },
+  "ios-exam-result-sections.png": {
+    "source": "local iOS 26.2 simulator: guide_capture_test.dart (host helper), run final1, 2026-10-17",
+    "provenance": "Ambiente local, dados sintéticos; simulado com cabeçalho dobrável e resultado redesenhado; estatísticas em gráficos",
+    "sha256": "bd2fff2b915cdc1c68ee1328235894cc45c9c8964d0b4a8793d29d14010f4005",
+    "design_revision": "working tree 2026-10-17",
+    "scope": "edition 3, exam/results/statistics update"
+  },
+  "ios-exam-result-dark.png": {
+    "source": "local iOS 26.2 simulator: guide_capture_test.dart (host helper), run final1, 2026-10-17",
+    "provenance": "Ambiente local, dados sintéticos; simulado com cabeçalho dobrável e resultado redesenhado; estatísticas em gráficos",
+    "sha256": "f5dec8e0d92a1dd11d6abcc8615fe4919bd9aa509a7e6093558d63baf784e4ff",
+    "design_revision": "working tree 2026-10-17",
+    "scope": "edition 3, exam/results/statistics update"
+  },
+  "ios-stats-top.png": {
+    "source": "local iOS 26.2 simulator: guide_capture_test.dart (host helper), run final1, 2026-10-17",
+    "provenance": "Ambiente local, dados sintéticos; simulado com cabeçalho dobrável e resultado redesenhado; estatísticas em gráficos",
+    "sha256": "ebd48e169b2b59c14b13dd078fefaee2c292fe18fe4223dc36b862f9fd90308b",
+    "design_revision": "working tree 2026-10-17",
+    "scope": "edition 3, exam/results/statistics update"
+  },
+  "ios-stats-mid.png": {
+    "source": "local iOS 26.2 simulator: guide_capture_test.dart (host helper), run final1, 2026-10-17",
+    "provenance": "Ambiente local, dados sintéticos; simulado com cabeçalho dobrável e resultado redesenhado; estatísticas em gráficos",
+    "sha256": "cb0102c531e74aa25a5d8bd05e3b860d7806149546f85e7b697e57ef9e88a62d",
+    "design_revision": "working tree 2026-10-17",
+    "scope": "edition 3, exam/results/statistics update"
+  },
+  "ios-stats-bottom.png": {
+    "source": "local iOS 26.2 simulator: guide_capture_test.dart (host helper), run final1, 2026-10-17",
+    "provenance": "Ambiente local, dados sintéticos; simulado com cabeçalho dobrável e resultado redesenhado; estatísticas em gráficos",
+    "sha256": "e05440be3ae26a4b4a3f84349788adf64d221b86d5e0777a6e8d870ccf3a2f53",
+    "design_revision": "working tree 2026-10-17",
+    "scope": "edition 3, exam/results/statistics update"
+  },
+  "ios-stats-dark.png": {
+    "source": "local iOS 26.2 simulator: guide_capture_test.dart (host helper), run final1, 2026-10-17",
+    "provenance": "Ambiente local, dados sintéticos; simulado com cabeçalho dobrável e resultado redesenhado; estatísticas em gráficos",
+    "sha256": "36bdefc4d922d15c6a90639b28bd265bc703f5a780c6915dcc13f1b83202e113",
+    "design_revision": "working tree 2026-10-17",
+    "scope": "edition 3, exam/results/statistics update"
+  },
+  "ios-explanation-question.png": {
+    "source": "Local ios native explanation_viewer_preview_test.dart, 2026-10-19, 01-question-before-answer.png",
+    "provenance": "Prévia nativa local com fixture sintética e transporte simulado; nenhum dado produtivo; não demonstra publicação nas lojas nem execução nativa contra produção.",
+    "sha256": "b61e47b5d68c563bfda47022d93af6b618a14298b7315790fbb4bba93ac662ee",
+    "design_revision": "7acfca6abbe258b25537efc387f0cadf14013b9f",
+    "scope": "edition 7 explanation viewer",
+    "capture_date": "2026-10-19",
+    "source_artifact": "ios/01-question-before-answer.png",
+    "crop": "none; full native screenshot"
+  },
+  "ios-explanation-feedback.png": {
+    "source": "Local ios native explanation_viewer_preview_test.dart, 2026-10-19, 02-feedback-compact.png",
+    "provenance": "Prévia nativa local com fixture sintética e transporte simulado; nenhum dado produtivo; não demonstra publicação nas lojas nem execução nativa contra produção.",
+    "sha256": "04e2b117af99284f0b16fd100cb5b4866216f7d6c6a9780014ad4ddf915445aa",
+    "design_revision": "7acfca6abbe258b25537efc387f0cadf14013b9f",
+    "scope": "edition 7 explanation viewer",
+    "capture_date": "2026-10-19",
+    "source_artifact": "ios/02-feedback-compact.png",
+    "crop": "none; full native screenshot"
+  },
+  "ios-explanation-solution.png": {
+    "source": "Local ios native explanation_viewer_preview_test.dart, 2026-10-19, 04-solution-concept.png",
+    "provenance": "Prévia nativa local com fixture sintética e transporte simulado; nenhum dado produtivo; não demonstra publicação nas lojas nem execução nativa contra produção.",
+    "sha256": "830873312133e8544a8f2a5f55aacef9021b0453c4d873cc350fb6cd5680577a",
+    "design_revision": "7acfca6abbe258b25537efc387f0cadf14013b9f",
+    "scope": "edition 7 explanation viewer",
+    "capture_date": "2026-10-19",
+    "source_artifact": "ios/04-solution-concept.png",
+    "crop": "none; full native screenshot"
+  },
+  "ios-explanation-alternative.png": {
+    "source": "Local ios native explanation_viewer_preview_test.dart, 2026-10-19, 06-wrong-option.png",
+    "provenance": "Prévia nativa local com fixture sintética e transporte simulado; nenhum dado produtivo; não demonstra publicação nas lojas nem execução nativa contra produção.",
+    "sha256": "92367cc7f97edc2908f1fd20b6d59e9dc89a76347197fabc2b0adf8b442a5769",
+    "design_revision": "7acfca6abbe258b25537efc387f0cadf14013b9f",
+    "scope": "edition 7 explanation viewer",
+    "capture_date": "2026-10-19",
+    "source_artifact": "ios/06-wrong-option.png",
+    "crop": "none; full native screenshot"
+  },
+  "ios-explanation-large-dark.png": {
+    "source": "Local ios native explanation_viewer_preview_test.dart, 2026-10-19, 09-large-text.png",
+    "provenance": "Prévia nativa local com fixture sintética e transporte simulado; nenhum dado produtivo; não demonstra publicação nas lojas nem execução nativa contra produção.",
+    "sha256": "93a5993d4785e1dcc443ea066c21fb129e47d711e2b69a890af8a97f879e2570",
+    "design_revision": "7acfca6abbe258b25537efc387f0cadf14013b9f",
+    "scope": "edition 7 explanation viewer",
+    "capture_date": "2026-10-19",
+    "source_artifact": "ios/09-large-text.png",
+    "crop": "none; full native screenshot"
+  },
+  "android-explanation-concept.png": {
+    "source": "Local android native explanation_viewer_preview_test.dart, 2026-10-19, 04-solution-concept.png",
+    "provenance": "Prévia nativa local com fixture sintética e transporte simulado; nenhum dado produtivo; não demonstra publicação nas lojas nem execução nativa contra produção.",
+    "sha256": "1c5ff54c19e4d8b96fb1117fa86a0164a642f7fa2a3b85bf0e32a4a974880446",
+    "design_revision": "7acfca6abbe258b25537efc387f0cadf14013b9f",
+    "scope": "edition 7 explanation viewer",
+    "capture_date": "2026-10-19",
+    "source_artifact": "android/04-solution-concept.png",
+    "crop": "none; full native screenshot"
+  }
+}

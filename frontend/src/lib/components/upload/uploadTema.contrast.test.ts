@@ -83,7 +83,7 @@ describe.each(TEMAS)('upload de histórico — tema %s, sobre o fundo real', (te
 	// .upload-shell: hsl(var(--card)) opaco
 	const card: Camada[] = [...pagina, 'bg-card'];
 	const dropzone = (alfa: number): Camada[] => [...card, { token: 'primary', alfa }];
-	// "ou" e dica: foreground a 72% no claro; no escuro o --muted-foreground da main.
+	// Dica: foreground a 72% no claro; no escuro o --muted-foreground da main.
 	const textoDropzone: Camada =
 		tema === 'dark' ? MAIN.textoDropzone : { token: 'foreground', alfa: 0.72 };
 
@@ -109,10 +109,10 @@ describe.each(TEMAS)('upload de histórico — tema %s, sobre o fundo real', (te
 		}
 	});
 
-	it('dropzone: título, "ou" e dica têm contraste de texto', () => {
+	it('dropzone: título e dica têm contraste de texto', () => {
 		for (const alfa of [0.04, 0.07, 0.1]) {
 			expect(piorContraste(tema, { token: 'foreground' }, dropzone(alfa))).toBeGreaterThanOrEqual(MIN_TEXTO);
-			// No escuro o "ou"/dica da main fica abaixo de 4,5:1 no tint mais forte
+			// No escuro a dica da main fica abaixo de 4,5:1 no tint mais forte
 			// (pré-existente em produção, mantido idêntico); lá vale o mínimo de gráfico.
 			expect(piorContraste(tema, textoDropzone, dropzone(alfa))).toBeGreaterThanOrEqual(
 				tema === 'dark' ? MIN_GRAFICO : MIN_TEXTO
@@ -180,9 +180,9 @@ describe('upload de histórico — escuro (produção) nunca pior que a main', (
 		expect(dark).toContain('border-color: hsl(0 0% 100% / 0.18)');
 	});
 
-	it('dropzone: "ou" e dica seguem --muted-foreground no escuro', () => {
+	it('dropzone: dica segue --muted-foreground no escuro', () => {
 		const semClaro = dropzoneSrc.replace(REGRA_CLARO, '');
-		for (const cls of ['divider-text', 'dropzone-hint']) {
+		for (const cls of ['dropzone-hint']) {
 			const bloco = new RegExp(`\\.${cls} \\{[^}]*\\}`).exec(semClaro)?.[0] ?? '';
 			expect(bloco).toContain('color: hsl(var(--muted-foreground))');
 		}

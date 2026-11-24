@@ -1,0 +1,104 @@
+{
+  "status": "local_checks_passed",
+  "checked_at": "2026-10-19T14:18:35.163364+00:00",
+  "base_commit": "4b4266d8efd996fff84bb2bccb48a220f0bbe46e",
+  "design_approved": true,
+  "production_deployment": "pending",
+  "flutter": {
+    "full_suite": {
+      "passed": 286,
+      "failed": 0,
+      "log_sha256": "3cd77c292d79ef1f4c72cdefea610e4c3da675c6874e2423375c39b69302804d"
+    },
+    "analyzer": "No issues found",
+    "analyzer_log_sha256": "da7a567184ed07d23c44940262a21127b7bde0c1f7e3adb7c4d09dfa135c5c4a",
+    "independent_targeted_passed": 47,
+    "existing_review_and_viewer_passed": 39
+  },
+  "backend": {
+    "targeted_passed": 35,
+    "optional_database_auth_skipped": 30,
+    "typescript": "passed",
+    "published_question_projection_checked": 1020,
+    "incorrect_option_explanations_checked": 4080,
+    "new_option_suite_passed": 10
+  },
+  "native": {
+    "ios": {
+      "first_step_math": 6,
+      "writing_enabled": true,
+      "initial_hidden_atoms": 32,
+      "all_five_options": true,
+      "status": "passed",
+      "platform": "ios",
+      "production": false,
+      "answer_submissions": 1,
+      "question_advanced_only_by_continue": true,
+      "offline_no_spoilers": true,
+      "history_reader": true,
+      "native_math_errors": 0,
+      "reduced_motion": true,
+      "large_text_scale": 2,
+      "dismiss_returns_same_question": true
+    },
+    "android": {
+      "first_step_math": 6,
+      "writing_enabled": true,
+      "initial_hidden_atoms": 0,
+      "all_five_options": true,
+      "status": "passed",
+      "platform": "android",
+      "production": false,
+      "answer_submissions": 1,
+      "question_advanced_only_by_continue": true,
+      "offline_no_spoilers": true,
+      "history_reader": true,
+      "native_math_errors": 0,
+      "reduced_motion": true,
+      "large_text_scale": 2,
+      "dismiss_returns_same_question": true
+    },
+    "ios_elapsed_seconds": 42,
+    "android_elapsed_seconds": 86,
+    "android_note": "Post-test legacy application-ID uninstall warning; driver exited0 and all assertions passed."
+  },
+  "animation": {
+    "actual_native_video_reviewed": true,
+    "duration_seconds": 25.017,
+    "writing_runtime_cases": 8,
+    "frame_rate_performance_measured": false
+  },
+  "api_provider_calls": 0,
+  "schema_changes": false,
+  "published_question_content_rewritten": false,
+  "source_sha256": {
+    "backend/src/services/studies/learner.ts": "04fc65472a9a9ea56fa38ce3342b8cf40b583e3cbac3d25a8076f25fcb4f79b3",
+    "backend/tests-ts/studies-option-explanations.test.ts": "49212c02b8d7baee5510e8e2c2fd436bc849b2b2714e0d9a2f967c1aa871171f",
+    "nofluxo_estudos/integration_test/explanation_viewer_test.dart": "54e52548df510d5f5a7b1ce514a86e3efca503027a162f944fbd193eb75cbdd9",
+    "nofluxo_estudos/integration_test/support/explanation_fixture.dart": "b88ef7f8026399e9162606b28a5cba6bd75b749193f95791a5ef3f082070ec4b",
+    "nofluxo_estudos/lib/data/controller.dart": "96f9db27def9067b2440b39e6688b8ab5a846e74ba9150b2ad49b0a303720f00",
+    "nofluxo_estudos/lib/data/explanation.dart": "2d267c59e1fac6b06284fa7771ff8da351adbf8be3d682c22c1d19f61fb68e53",
+    "nofluxo_estudos/lib/ui/explanation_viewer.dart": "572f705eb94118f91f6e70e3521863be09f76684ef83c53b64dd92bc2801bb8c",
+    "nofluxo_estudos/lib/ui/reader.dart": "bf89e4a4c81dc34120c0d7a2bf29b08e26e2a0fb8806a50494c22de1a52a61b6",
+    "nofluxo_estudos/lib/ui/screens.dart": "ff4605798bfc895538de3939c903b33d36de8d196d2c1b4d87d9a8a69724dd27",
+    "nofluxo_estudos/lib/ui/session_ui.dart": "480f46f61db69e8142db0fc5eb7148fdad6121a2bb119ff23cb9576fc4f4f939",
+    "nofluxo_estudos/test/explanation_test.dart": "1a64f175477fd19cd0a47f2fb13445baa18fac5f8bf59e1a2663af80f2eb09e5",
+    "nofluxo_estudos/test/explanation_viewer_test.dart": "344ae6826311baa5ead830f0eb713b547d6c2d7034c3c904ea24c4f68dec86a3",
+    "nofluxo_estudos/test/explanation_writing_test.dart": "7bce7a232b12edb739b7f425c0e02723ec8d689502c1a5b8f9d3981005f9e14c",
+    "nofluxo_estudos/test/review_test.dart": "54dd2dad30f9c84de6bc6e9c867c805ffd6ff28fa590018abc7606d3cec6cb9c",
+    "nofluxo_estudos/tool/preview_explanations.dart": "aa7117a4c77ef8cdc38206a7f6dcf5e339f4ed225de980573cbeeb9617e850a5"
+  },
+  "evidence_sha256": {
+    "android-04-solution-concept.png": "1c5ff54c19e4d8b96fb1117fa86a0164a642f7fa2a3b85bf0e32a4a974880446",
+    "android-08-dark-reduced-motion.png": "41f6d1ecfd5beee66a7c40cd00bd561a131698a67bdaa99d25fa77d15845164f",
+    "android-native.json": "edae53778506066e8e424f9f1cb826edd3e6b519fa984b64c77e7b36a37e0d9c",
+    "independent-review.json": "dbdb086a2011c551219b307dad7470e2d09556bdda970c6d7303d7f1504d49fc",
+    "ios-04-solution-concept.png": "830873312133e8544a8f2a5f55aacef9021b0453c4d873cc350fb6cd5680577a",
+    "ios-06-wrong-option.png": "92367cc7f97edc2908f1fd20b6d59e9dc89a76347197fabc2b0adf8b442a5769",
+    "ios-08-dark-reduced-motion.png": "d93792ca8944a7a20d479a70500dc918c0e242ffcc5382766e8df56a4a8c05a3",
+    "ios-09-large-text.png": "93a5993d4785e1dcc443ea066c21fb129e47d711e2b69a890af8a97f879e2570",
+    "ios-native.json": "61e38776de9a1719f06231ac7fcbea3088bc67a2d31aa0a75cfccc7f241ec7a7",
+    "panel-runtime.json": "8124366da297c84b72fe343a211cfb2c932dbeaeec7335636394e7f9e3839b52",
+    "writing-runtime.json": "70b37cd626ccb729b141c192e7a8c9b16bbb6373ae06acbbad541ea29224eae1"
+  }
+}

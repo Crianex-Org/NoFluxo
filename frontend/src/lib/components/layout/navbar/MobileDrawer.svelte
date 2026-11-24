@@ -4,7 +4,7 @@
 	import { Button } from '$lib/components/ui/button';
 	import { authStore } from '$lib/stores/auth';
 	import { ROUTES } from '$lib/config/routes';
-	import { X, LifeBuoy, LogOut, GitBranch, BookOpen, ShieldCheck } from 'lucide-svelte';
+	import { X, LifeBuoy, LogOut, GitBranch, ShieldCheck, UserRound } from 'lucide-svelte';
 	import { ticketsNaoLidas } from '$lib/stores/ticketsNaoLidas';
 	import ModeToggle from './ModeToggle.svelte';
 	import A11yMenu from '$lib/components/a11y/A11yMenu.svelte';
@@ -109,6 +109,15 @@
 
 				{#if !isAnonymous}
 					<a
+						href={ROUTES.PERFIL}
+						class="mobile-nav-item"
+						class:active={isLinkActive(ROUTES.PERFIL, pathname)}
+						onclick={onClose}
+					>
+						<UserRound class="h-5 w-5" />
+						<span>Meu perfil</span>
+					</a>
+					<a
 						href={$ticketsNaoLidas > 0 ? `${ROUTES.SUPORTE}?tab=meus` : ROUTES.SUPORTE}
 						class="mobile-nav-item"
 						class:active={isLinkActive(ROUTES.SUPORTE, pathname)}
@@ -162,17 +171,10 @@
 					<GitBranch class="h-5 w-5" />
 					<span>Fluxogramas</span>
 				</a>
-				<a
-					href={ROUTES.DISCIPLINAS}
-					class="mobile-nav-item"
-					class:active={isLinkActive(ROUTES.DISCIPLINAS, pathname)}
-					onclick={onClose}
-				>
-					<BookOpen class="h-5 w-5" />
-					<span>Disciplinas</span>
-				</a>
 				<hr class="my-3 border-border" />
-				<a href={ROUTES.LOGIN} class="mobile-nav-item" onclick={onClose}>Entrar</a>
+				<Button href={ROUTES.LOGIN} variant="outline" class="w-full rounded-full" onclick={onClose}>
+					Entrar
+				</Button>
 				<Button href={ROUTES.SIGNUP} class="mt-2 w-full rounded-full" onclick={onClose}>
 					Criar conta
 				</Button>

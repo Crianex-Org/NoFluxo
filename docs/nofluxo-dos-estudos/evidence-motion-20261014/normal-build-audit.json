@@ -1,0 +1,21 @@
+{
+  "status": "pass",
+  "entrypoint": "lib/main.dart",
+  "qa_defines": false,
+  "installed_on_task_simulators": true,
+  "ios": {
+    "files_scanned": 98,
+    "known_private_values": 54,
+    "matches": [],
+    "result": "pass"
+  },
+  "android": {
+    "files_scanned": 559,
+    "known_private_values": 54,
+    "matches": [],
+    "result": "pass"
+  },
+  "apk_sha256": "ec337c55d14d5211c327ebbabdc0632437f7beb62745906515619e9b85452c1d",
+  "ios_executable_sha256": "e55d249ff1ca81d7c1d6d024313d0977de856a6f2a28c2cfc5c37b2ca5cef29b",
+  "limit": "Exact known private byte scan, not a general secret detector; debug local builds only"
+}

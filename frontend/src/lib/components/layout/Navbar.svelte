@@ -54,6 +54,14 @@
 	);
 </script>
 
+<!-- Visitante: [a11y] [tema] Entrar [Criar conta] — mesma altura e raio, Entrar em outline. -->
+{#snippet visitorActions()}
+	<Button href={ROUTES.LOGIN} variant="outline" size="sm" class="ml-1 rounded-full px-5 font-semibold"
+		>Entrar</Button
+	>
+	<Button href={ROUTES.SIGNUP} size="sm" class="rounded-full px-6 font-semibold">Criar conta</Button>
+{/snippet}
+
 <header
 	class="z-50 w-full max-w-[100vw]"
 	class:nf-glass-header={variant === 'bar'}
@@ -90,14 +98,6 @@
 					>
 						Fluxogramas
 					</a>
-					<a
-						href={ROUTES.DISCIPLINAS}
-						class={navDesktopClass}
-						class:active={isLinkActive(ROUTES.DISCIPLINAS, pathname)}
-					>
-						Disciplinas
-					</a>
-					<a href={ROUTES.LOGIN} class={navDesktopClass}>Entrar</a>
 				{/if}
 			</div>
 
@@ -115,9 +115,7 @@
 							<AccountMenu {user} {isAnonymous} {hasHistorico} {isAdmin} />
 						</div>
 					{:else}
-						<Button href={ROUTES.SIGNUP} size="sm" class="rounded-full px-6 font-semibold"
-							>Criar conta</Button
-						>
+						{@render visitorActions()}
 					{/if}
 				</div>
 				<!-- Celular: acessibilidade sempre à mão na barra, sem abrir o menu -->
@@ -157,19 +155,11 @@
 					>
 						Fluxogramas
 					</a>
-					<a
-						href={ROUTES.DISCIPLINAS}
-						class={navDesktopClass}
-						class:active={isLinkActive(ROUTES.DISCIPLINAS, pathname)}
-					>
-						Disciplinas
-					</a>
-					<a href={ROUTES.LOGIN} class={navDesktopClass}>Entrar</a>
-					<A11yMenu />
-					<ModeToggle />
-					<Button href={ROUTES.SIGNUP} size="sm" class="ml-1 rounded-full px-6 font-semibold"
-						>Criar conta</Button
-					>
+					<div class="flex items-center gap-1.5">
+						<A11yMenu />
+						<ModeToggle />
+						{@render visitorActions()}
+					</div>
 				{/if}
 			</div>
 			<A11yMenu class="ml-auto lg:hidden" />

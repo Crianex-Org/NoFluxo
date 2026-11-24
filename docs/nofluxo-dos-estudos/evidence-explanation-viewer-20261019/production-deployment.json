@@ -1,0 +1,42 @@
+{
+  "status": "deploy_completed",
+  "commit": "7acfca6abbe258b25537efc387f0cadf14013b9f",
+  "before": {
+    "status": "ok",
+    "service": "nofluxo-studies",
+    "project": "lijmhbstgdinsukovyfl",
+    "commit": "4b4266d8efd9-worktree",
+    "features": [
+      "study",
+      "telemetry"
+    ],
+    "moderation_alerts": true
+  },
+  "production": true,
+  "content_or_schema_changed": false,
+  "overlay_plan": {
+    "strategy": "Preserve current immutable production image and replace only compiled learner.js",
+    "base_image": "registry.kubernetes.crianex.com/nofluxo-studies-api@sha256:6d1c053bebd94a0e24475061ce393db11cdc0aae64532e999e5de5591b0c8066",
+    "feature_commit": "7acfca6abbe258b25537efc387f0cadf14013b9f",
+    "files": {
+      "k8s.studies-api.Dockerfile": "68c756727038efe43629ccd5c3baef52c8fcd9b20ce83168aa10a7850e8a8432",
+      ".dockerignore": "9e432257cbe4c4ca1df6e99cc8a8a854efba0e179cd0b4be9d31fb572b73b4be",
+      "learner.js": "f1cfca0b7dfbc088521a43ea98140e6fc941b520053f08a069998a5fd94401eb",
+      "scripts/deploy/deploy_config.py": "cfd1f9f6299a0f50c228e0fc1efe1dff0902bd537ce1f7e72c7e666a2643b057",
+      "scripts/deploy/deploy_local.py": "9caf62fc4d78a80c218bae639d31716f9f6246cd971644cd06a9ab1248d9a09a"
+    }
+  },
+  "code": 0,
+  "health": {
+    "status": "ok",
+    "service": "nofluxo-studies",
+    "project": "lijmhbstgdinsukovyfl",
+    "commit": "7acfca6abbe258b25537efc387f0cadf14013b9f",
+    "features": [
+      "study",
+      "telemetry"
+    ],
+    "moderation_alerts": true
+  },
+  "observed_at": "2026-10-19T14:25:27.597Z"
+}

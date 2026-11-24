@@ -1,0 +1,28 @@
+{
+  "local_only": true,
+  "migrations": 18,
+  "files": [
+    "202610120001_study_content_foundation.sql",
+    "202610120002_study_adoption_scope.sql",
+    "202610120003_study_editorial_workflow.sql",
+    "202610120004_study_validation_reconciliation.sql",
+    "202610120005_study_development_review.sql",
+    "202610120006_study_shared_adoptions.sql",
+    "202610120007_study_learner.sql",
+    "202610120008_study_telemetry.sql",
+    "202610120009_study_learner_session_scope.sql",
+    "202610120010_study_historical_adoption_guard.sql",
+    "202610120011_study_attempt_session_index.sql",
+    "202610120012_study_history_telemetry.sql",
+    "202610120013_study_admin.sql",
+    "202610120014_study_search.sql",
+    "202610120015_study_community_exams.sql",
+    "202610120016_study_exam_learning.sql",
+    "202610120017_study_full_cgu_exam.sql",
+    "202610120018_study_exam_answer_revisions.sql"
+  ],
+  "private_schema_rolled_back": true,
+  "browser_privileges_denied": true,
+  "exam_rules_and_evidence_columns_present": true,
+  "scope": "fresh DDL rehearsal only; not CLI bootstrap or content activation"
+}

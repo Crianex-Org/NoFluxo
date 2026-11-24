@@ -1,0 +1,10 @@
+
+> nofluxo-unb@3.0.0 design:check
+> python3 scripts/design/generate_flutter_tokens.py --check && python3 -m unittest discover -s scripts/design -p "test_*.py"
+
+Website/Flutter token parity verified (20 roles, both themes).
+...
+----------------------------------------------------------------------
+Ran 3 tests in 0.004s
+
+OK

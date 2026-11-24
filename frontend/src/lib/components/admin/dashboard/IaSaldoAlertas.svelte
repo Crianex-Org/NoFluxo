@@ -1,13 +1,14 @@
 <script lang="ts">
 	import { AlertTriangle, Clock, OctagonAlert } from 'lucide-svelte';
 	import type { AiSaldoStatus } from '$lib/types/dashboard';
-	import { alertasSaldo, URL_PAINEL_MARITACA, type AlertaSaldo, type TomAlerta } from '$lib/utils/ia-saldo';
+	import { alertasSaldo, type AlertaSaldo, type TomAlerta } from '$lib/utils/ia-saldo';
 
 	/**
 	 * Alertas de saldo da IA no topo do dashboard, em ordem de prioridade:
-	 * créditos acabaram (erro real da Maritaca nas últimas 24h), urgente,
-	 * atenção e saldo desatualizado. Os níveis vêm decididos do banco
-	 * (get_ai_saldo_status); aqui só o texto e o tom. Cores só por token.
+	 * créditos acabaram (recusa real da Claude ou da Maritaca nas últimas 24h),
+	 * urgente, atenção e saldo desatualizado. Os níveis vêm decididos do banco
+	 * (get_ai_saldo_status); aqui só o texto, o tom e o link do painel de cada
+	 * provedor. Cores só por token.
 	 */
 	let { status, agora = new Date() }: { status: AiSaldoStatus | null; agora?: Date } = $props();
 
@@ -46,9 +47,9 @@
 					<div>
 						<strong class="block text-card-foreground">{a.titulo}</strong>
 						<span>{a.texto}</span>
-						<a class="link" href={URL_PAINEL_MARITACA} target="_blank" rel="noopener noreferrer">
-							Abrir plataforma.maritaca.ai
-						</a>
+						{#each a.links as l (l.href)}
+							<a class="link" href={l.href} target="_blank" rel="noopener noreferrer">{l.rotulo}</a>
+						{/each}
 					</div>
 				</div>
 			</div>

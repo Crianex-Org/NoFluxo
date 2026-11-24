@@ -1,5 +1,11 @@
 # Orquestrador Darcy — implementação atual
 
+> **Evolução:** este orquestrador virou a **Darcy única** — um agente, uma conversa e o
+> perfil do aluno no contexto para as telas Assistente, Plano e Montador. Contrato atual,
+> mapa do que entra no contexto/tool/nunca e a migration nova da sessão
+> (`20261007000000_chat_sessions_darcy.sql`, idempotente): **[darcy-unificada.md](darcy-unificada.md)**.
+> O resto deste documento é o histórico das fases 1–4.
+
 `backend/src/controllers/chat_controller.ts` chama
 `backend/src/services/chat/orquestrador_agent.ts::createOrquestradorAgent` e utiliza
 `SupabaseSession` com identidade autenticada para `chat_sessions`/`chat_items`.
@@ -7,8 +13,12 @@ Integralização e optativas estão registradas; grade e módulo livre são regi
 quando `apenasComOferta && curriculoCompleto && horarioLivre`. Revisores/wrappers
 checados na fonte têm escopos específicos e não provam eficácia geral do modelo.
 
+Antes do orquestrador, o [filtro de escopo](darcy-filtro-de-escopo.md) (Claude
+Haiku, resposta `0`/`1`) barra perguntas fora do escopo acadêmico sem rodar o
+agente; ele também vale para `/assistente/chat` e `/planejamento/chat`.
+
 O Python em `mcp_agent/api_producao.py` oferece recomendação e busca semântica por
-HTTP, enquanto o backend também faz geração Maritaca diretamente. A documentação
+HTTP (pela Claude desde 19/11/2026), enquanto o backend também chama a Claude diretamente. A documentação
 canônica é o [dossier IA](kb/subsystems/darcy-ai-orchestration.md) e o
 [dossier backend](kb/subsystems/backend-api-and-motor2.md).
 

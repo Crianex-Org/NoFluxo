@@ -17,12 +17,26 @@ import { Request, Response } from "express";
 var mockGetUser = jest.fn();
 var mockRpc = jest.fn();
 var mockInsert = jest.fn(async (_rows: unknown) => ({ error: null }));
+/** auth_id dos admins do sistema (tabela `admins`); `null` simula o banco fora. */
+var mockAdmins: string[] | null = [];
 jest.mock("../src/supabase_wrapper", () => ({
     SupabaseWrapper: {
         get: () => ({
             auth: { getUser: (...a: unknown[]) => mockGetUser(...a) },
             rpc: (...a: unknown[]) => mockRpc(...a),
-            from: () => ({ insert: (rows: unknown) => mockInsert(rows) }),
+            from: (tabela: string) => ({
+                insert: (rows: unknown) => mockInsert(rows),
+                select: () => ({
+                    eq: (_col: string, valor: string) => ({
+                        limit: async () =>
+                            tabela !== "admins"
+                                ? { data: [], error: null }
+                                : mockAdmins === null
+                                  ? { data: null, error: { message: "banco fora" } }
+                                  : { data: mockAdmins.filter((a) => a === valor).map((auth_id) => ({ auth_id })), error: null },
+                    }),
+                }),
+            }),
         }),
     },
 }));
@@ -56,9 +70,20 @@ jest.mock("../src/services/planejador_agente.service", () => ({
 
 var mockRun = jest.fn();
 jest.mock("@openai/agents", () => ({ ...jest.requireActual("@openai/agents"), run: (...a: unknown[]) => mockRun(...a) }));
-jest.mock("../src/services/chat/orquestrador_agent", () => ({ createOrquestradorAgent: jest.fn(() => ({})) }));
+jest.mock("../src/services/chat/orquestrador_agent", () => ({
+    createOrquestradorAgent: jest.fn(() => ({})),
+    obterEfeitosDoOrquestrador: jest.fn(() => ({})),
+}));
+jest.mock("../src/services/chat/perfil_aluno", () => ({ montarPerfilAluno: jest.fn(async () => null) }));
 jest.mock("../src/services/chat/model_provider", () => ({ isMaritacaConfigured: () => true }));
 jest.mock("../src/services/chat/supabase_session", () => ({ SupabaseSession: jest.fn(() => ({})) }));
+
+var mockAvaliarEscopo = jest.fn();
+jest.mock("../src/services/chat/escopo_gate", () => ({
+    ...jest.requireActual("../src/services/chat/escopo_gate"),
+    filtroEscopoLigado: () => true,
+    avaliarEscopo: (...a: unknown[]) => mockAvaliarEscopo(...a),
+}));
 
 var mockLogAiUsage = jest.fn();
 jest.mock("../src/utils/ai_usage_logger", () => ({
@@ -75,7 +100,13 @@ import { AssistenteController } from "../src/controllers/assistente_controller";
 import { PlanejamentoController } from "../src/controllers/PlanejamentoController";
 import { ChatController } from "../src/controllers/chat_controller";
 import { Utils } from "../src/utils";
-import { _limparCacheTeto, TETO_CACHE_MS, tetoGlobalAtingido } from "../src/services/darcy_cota.service";
+import {
+    _limparCacheAdmin,
+    _limparCacheTeto,
+    proximaMeiaNoiteBrasilia,
+    TETO_CACHE_MS,
+    tetoGlobalAtingido,
+} from "../src/services/darcy_cota.service";
 
 // ---------------------------------------------------------------------------
 // Fakes
@@ -163,6 +194,8 @@ const envOriginal = { ...process.env };
 beforeEach(() => {
     jest.clearAllMocks();
     _limparCacheTeto();
+    _limparCacheAdmin();
+    mockAdmins = [];
     process.env = { ...envOriginal };
     delete process.env.AI_COTA_DIARIA;
     delete process.env.AI_TETO_DIARIO_RS;
@@ -185,6 +218,7 @@ beforeEach(() => {
         data: { answer: `{"content": {"0": "INÍCIO DO RANKING\\n1. **Disciplina:** IA; Codigo: CIC0001; Unidade responsavel: CIC\\n**Pontuação:** 90\\n"}}`, session_id: "s1" },
     });
     (Utils.checkAuthorization as jest.Mock).mockResolvedValue(false);
+    mockAvaliarEscopo.mockResolvedValue({ dentro: true, origem: "local", usage: [] });
 });
 
 afterAll(() => {
@@ -586,6 +620,68 @@ describe("teto global diário", () => {
     });
 });
 
+describe("admins do sistema não têm cota diária", () => {
+    it.each(ROTAS_IA)("%s: admin com a cota estourada passa sem reservar pergunta", async (_rota, handler, body) => {
+        mockAdmins = [ALUNO.id];
+        bancoCom({ usadas: 30, limite: 30 });
+        const { req, res } = mockReqRes({ body, token: TOKEN });
+        await handler()(req, res);
+
+        expect(res.statusCode).not.toBe(429);
+        expect(rpcsChamadas("darcy_reservar_pergunta")).toHaveLength(0);
+    });
+
+    it("a resposta leva a cota marcada como ilimitada", async () => {
+        mockAdmins = [ALUNO.id];
+        bancoCom();
+        const { req, res } = mockReqRes({ body: MSG, token: TOKEN });
+        await assistente("chat")(req, res);
+        expect(res.body.cota).toMatchObject({ ilimitado: true, usadas: 0 });
+    });
+
+    it("falha da IA não estorna nada para admin", async () => {
+        mockAdmins = [ALUNO.id];
+        bancoCom();
+        mockConversar.mockRejectedValueOnce(new Error("boom"));
+        const { req, res } = mockReqRes({ body: MSG, token: TOKEN });
+        await assistente("chat")(req, res);
+        expect(rpcsChamadas("darcy_estornar_pergunta")).toHaveLength(0);
+    });
+
+    it("o teto global de custo continua valendo para admin", async () => {
+        mockAdmins = [ALUNO.id];
+        bancoCom({ custo: 15.2 });
+        const { req, res } = mockReqRes({ body: MSG, token: TOKEN });
+        await assistente("chat")(req, res);
+        expect(res.statusCode).toBe(503);
+        nenhumLlmChamado();
+    });
+
+    it("GET /assistente/cota devolve ilimitada para admin", async () => {
+        mockAdmins = [ALUNO.id];
+        bancoCom({ usadas: 12 });
+        const { req, res } = mockReqRes({ token: TOKEN });
+        await assistente("cota")(req, res);
+        expect(res.body.cota).toMatchObject({ ilimitado: true });
+        expect(rpcsChamadas("darcy_estado_cota")).toHaveLength(0);
+    });
+
+    it("se a checagem de admin falhar, a cota vale (nunca libera por erro)", async () => {
+        mockAdmins = null;
+        bancoCom({ usadas: 30, limite: 30 });
+        const { req, res } = mockReqRes({ body: MSG, token: TOKEN });
+        await assistente("chat")(req, res);
+        expect(res.statusCode).toBe(429);
+    });
+
+    it("renova_em da cota ilimitada é a próxima meia-noite de Brasília", () => {
+        // 29/09 23:30 em Brasília = 30/09 02:30 UTC → renova 30/09 03:00 UTC
+        expect(proximaMeiaNoiteBrasilia(Date.parse("2026-09-30T02:30:00Z"))).toBe("2026-09-30T03:00:00.000Z");
+        // 30/09 00:10 em Brasília → renova 01/10 03:00 UTC
+        expect(proximaMeiaNoiteBrasilia(Date.parse("2026-09-30T03:10:00Z"))).toBe("2026-10-01T03:00:00.000Z");
+    });
+});
+
 describe("GET /assistente/cota", () => {
     it("devolve o estado sem consumir", async () => {
         bancoCom({ usadas: 12 });
@@ -673,13 +769,13 @@ describe("falhas também entram no custo (success=false)", () => {
         ]);
     });
 
-    it("/assistente/chat sem nenhuma resposta do modelo: registra a falha com 0 tokens no sabia-4", async () => {
+    it("/assistente/chat sem nenhuma resposta do modelo: registra a falha com 0 tokens no modelo do agente", async () => {
         bancoCom();
         mockConversar.mockRejectedValue(new Error("fetch failed"));
         const { req, res } = mockReqRes({ body: MSG, token: TOKEN });
         await assistente("chat")(req, res);
         expect(logDe("assistente-chat")).toEqual([
-            expect.objectContaining({ success: false, usage: [], modeloPadrao: "sabia-4" }),
+            expect.objectContaining({ success: false, usage: [], modeloPadrao: "claude-haiku-5-5" }),
         ]);
     });
 
@@ -711,7 +807,7 @@ describe("falhas também entram no custo (success=false)", () => {
         expect(estado.usadas).toBe(5);
         const linhas = logDe("planejamento-chat");
         expect(linhas).toHaveLength(1);
-        expect(linhas[0]).toMatchObject({ success: false, userId: ALUNO.id, modeloPadrao: "sabia-4" });
+        expect(linhas[0]).toMatchObject({ success: false, userId: ALUNO.id, modeloPadrao: "claude-haiku-5-5" });
     });
 
     it("/chat/send: o usage acumulado até o erro (orquestrador + atuadores) vai ao log", async () => {
@@ -730,7 +826,7 @@ describe("falhas também entram no custo (success=false)", () => {
             expect.objectContaining({
                 success: false,
                 userId: ALUNO.id,
-                usage: [{ model: "sabia-4", prompt_tokens: 300, completion_tokens: 20, total_tokens: 320 }],
+                usage: [{ model: "claude-haiku-5-5", prompt_tokens: 300, completion_tokens: 20, total_tokens: 320 }],
             }),
         ]);
     });
@@ -754,7 +850,7 @@ describe("falhas também entram no custo (success=false)", () => {
         const { req, res } = mockReqRes({ body: { materia: "IA" }, token: TOKEN });
         await assistente("analyze-sabia-stream")(req, res);
         expect(logDe("analyze-sabia-stream")).toEqual([
-            expect.objectContaining({ success: false, userId: ALUNO.id, modeloPadrao: "sabia-4" }),
+            expect.objectContaining({ success: false, userId: ALUNO.id, modeloPadrao: "claude-haiku-5-5" }),
         ]);
     });
 });
@@ -821,5 +917,78 @@ describe("Sabiá recebe a pergunta no contexto (embeddings do /recomendar no log
         const { req, res } = mockReqRes({ body: { materia: "IA" }, token: TOKEN });
         await assistente(rota)(req, res);
         expect(visto).toEqual({ userId: ALUNO.id, perguntaId: expect.any(String) });
+    });
+});
+
+describe("filtro de escopo antes do agente", () => {
+    const USO_FILTRO = { model: "claude-haiku-5-5", prompt_tokens: 180, completion_tokens: 1, total_tokens: 181 };
+    const PLANO = {
+        curriculoCompleto: "8117/-2 - 2018.2", completedCodes: [], numeroPeriodo: 3,
+        preferencias: { limiteCreditos: 24, objetivo: "equilibrado", trabalha: false },
+    };
+    const CHATS: Array<[string, string, () => any, any, Record<string, string>]> = [
+        ["/assistente/chat", "assistente-chat", () => assistente("chat"), { messages: [{ role: "user", content: "qual a capital da França?" }] }, {}],
+        ["/planejamento/chat", "planejamento-chat", () => planejamento("chat"), { messages: [{ role: "user", content: "qual a capital da França?" }], planoInput: PLANO }, { "user-id": "7" }],
+        ["/chat/send", "chat-send", () => chatSend(), { message: "qual a capital da França?" }, {}],
+    ];
+
+    it.each(CHATS)("%s: fora do escopo responde a recusa padrão sem chamar o agente", async (_rota, endpoint, handler, body, headers) => {
+        (Utils.checkAuthorization as jest.Mock).mockResolvedValue(true);
+        const estado = bancoCom({ usadas: 5 });
+        mockAvaliarEscopo.mockResolvedValue({ dentro: false, origem: "modelo", usage: [USO_FILTRO] });
+        const { req, res } = mockReqRes({ body, token: TOKEN, headers });
+        await handler()(req, res);
+
+        const { RESPOSTA_FORA_DE_ESCOPO } = jest.requireActual("../src/services/chat/escopo_gate");
+        expect(res.statusCode).toBe(200);
+        expect(res.body).toMatchObject({ reply: RESPOSTA_FORA_DE_ESCOPO, foraDeEscopo: true, cota: expect.any(Object) });
+        expect(mockAvaliarEscopo).toHaveBeenCalledWith("qual a capital da França?", undefined);
+        nenhumLlmChamado();
+        // O filtro foi cobrado: a pergunta conta e o custo vai ao log da rota.
+        expect(estado.usadas).toBe(6);
+        expect(rpcsChamadas("darcy_estornar_pergunta")).toHaveLength(0);
+        const linhas = mockLogAiUsage.mock.calls.map((c) => c[0]);
+        expect(linhas).toEqual([expect.objectContaining({ endpoint, success: true, usage: [USO_FILTRO], userId: ALUNO.id })]);
+    });
+
+    it("/assistente/chat: dentro do escopo segue para o agente e o custo do filtro soma no log", async () => {
+        bancoCom();
+        mockAvaliarEscopo.mockResolvedValue({ dentro: true, origem: "modelo", usage: [USO_FILTRO] });
+        const body = {
+            messages: [
+                { role: "user", content: "me recomenda optativas" },
+                { role: "assistant", content: "Qual área te interessa?" },
+                { role: "user", content: "IA" },
+            ],
+        };
+        const { req, res } = mockReqRes({ body, token: TOKEN });
+        await assistente("chat")(req, res);
+
+        expect(res.statusCode).toBe(200);
+        expect(mockAvaliarEscopo).toHaveBeenCalledWith("IA", "Qual área te interessa?");
+        expect(mockConversar).toHaveBeenCalledTimes(1);
+        const [linha] = mockLogAiUsage.mock.calls.map((c) => c[0]);
+        expect(linha.usage).toEqual([USO_FILTRO, expect.objectContaining({ model: "sabia-4" })]);
+    });
+
+    it("/chat/send: dentro do escopo roda o orquestrador com o custo do filtro no mesmo log", async () => {
+        bancoCom();
+        mockAvaliarEscopo.mockResolvedValue({ dentro: true, origem: "modelo", usage: [USO_FILTRO] });
+        const { req, res } = mockReqRes({ body: { message: "quantos créditos faltam?" }, token: TOKEN });
+        await chatSend()(req, res);
+
+        expect(res.body.reply).toBe("ok");
+        expect(mockRun).toHaveBeenCalledTimes(1);
+        const [linha] = mockLogAiUsage.mock.calls.map((c) => c[0]);
+        expect(linha.usage[0]).toEqual(USO_FILTRO);
+        expect(linha.usage).toHaveLength(2);
+    });
+
+    it("comando direto (/turmas) não passa pelo filtro", async () => {
+        bancoCom();
+        mockConversar.mockResolvedValue({ reply: "turmas...", restricoes: {}, usage: [], semLlm: true });
+        const { req, res } = mockReqRes({ body: { messages: [{ role: "user", content: "/turmas CIC0004" }] }, token: TOKEN });
+        await assistente("chat")(req, res);
+        expect(mockAvaliarEscopo).not.toHaveBeenCalled();
     });
 });

@@ -1,0 +1,17 @@
+{
+  "first_step_math": 6,
+  "writing_enabled": true,
+  "initial_hidden_atoms": 0,
+  "all_five_options": true,
+  "status": "passed",
+  "platform": "android",
+  "production": false,
+  "answer_submissions": 1,
+  "question_advanced_only_by_continue": true,
+  "offline_no_spoilers": true,
+  "history_reader": true,
+  "native_math_errors": 0,
+  "reduced_motion": true,
+  "large_text_scale": 2,
+  "dismiss_returns_same_question": true
+}
