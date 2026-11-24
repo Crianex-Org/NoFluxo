@@ -84,16 +84,23 @@ export async function resolveIdMatriz(curriculoCompleto: string): Promise<number
  * Códigos das optativas (tipo_natureza = 1) cadastradas na matriz. null = erro
  * (não filtra); Set vazio = matriz sem optativa cadastrada — o chamador decide.
  */
-export function optativasDaMatriz(idMatriz: number): Promise<Set<string> | null> {
-    return codigosDaMatrizPorNatureza(idMatriz, 1);
+export async function optativasDaMatriz(idMatriz: number): Promise<Set<string> | null> {
+    const nomes = await materiasDaMatrizPorNatureza(idMatriz, 1);
+    return nomes && new Set(nomes.keys());
+}
+
+/** Optativas da matriz com o nome (código → nome). null = erro. */
+export function optativasDaMatrizComNome(idMatriz: number): Promise<Map<string, string> | null> {
+    return materiasDaMatrizPorNatureza(idMatriz, 1);
 }
 
 /** Códigos das obrigatórias (tipo_natureza = 0) da matriz. null = erro. */
-export function obrigatoriasDaMatriz(idMatriz: number): Promise<Set<string> | null> {
-    return codigosDaMatrizPorNatureza(idMatriz, 0);
+export async function obrigatoriasDaMatriz(idMatriz: number): Promise<Set<string> | null> {
+    const nomes = await materiasDaMatrizPorNatureza(idMatriz, 0);
+    return nomes && new Set(nomes.keys());
 }
 
-async function codigosDaMatrizPorNatureza(idMatriz: number, natureza: 0 | 1): Promise<Set<string> | null> {
+async function materiasDaMatrizPorNatureza(idMatriz: number, natureza: 0 | 1): Promise<Map<string, string> | null> {
     try {
         const supabase = SupabaseWrapper.get();
         const { data: mpc } = await supabase
@@ -102,13 +109,15 @@ async function codigosDaMatrizPorNatureza(idMatriz: number, natureza: 0 | 1): Pr
             .eq("id_matriz", idMatriz)
             .eq("tipo_natureza", natureza);
         const ids = (mpc ?? []).map((m: any) => Number(m.id_materia));
-        if (ids.length === 0) return new Set<string>();
+        if (ids.length === 0) return new Map<string, string>();
 
         const { data: mats } = await supabase
             .from("materias")
-            .select("codigo_materia")
+            .select("codigo_materia, nome_materia")
             .in("id_materia", ids);
-        return new Set<string>((mats ?? []).map((m: any) => norm(m.codigo_materia)));
+        return new Map<string, string>(
+            (mats ?? []).map((m: any) => [norm(m.codigo_materia), String(m.nome_materia ?? "")])
+        );
     } catch {
         return null;
     }

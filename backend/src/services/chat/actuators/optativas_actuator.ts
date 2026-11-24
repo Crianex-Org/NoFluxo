@@ -20,9 +20,10 @@ import { medirTool } from "../../../utils/ai_usage_logger";
 import {
     cumpridasDoAluno as cumpridasDoAlunoPorFluxograma,
     obrigatoriasDaMatriz,
-    optativasDaMatriz,
+    optativasDaMatrizComNome,
     resolveIdMatriz,
 } from "../../agente/matriz_optativas";
+import { removeAccents } from "../../../utils/text.utils";
 import {
     parseExpressaoLogicaFromDb,
     satisfazExpressaoLogica,
@@ -161,6 +162,25 @@ export async function buscarOptativas(
 
     let materias = await sabia.buscarMaterias(termosBusca);
 
+    // Matriz do aluno resolvida uma vez: serve ao complemento por nome e ao filtro.
+    const idMatriz = curriculoCompleto ? await resolveIdMatriz(curriculoCompleto) : null;
+    const optativasDaMatriz = idMatriz != null ? await optativasDaMatrizComNome(idMatriz) : null;
+
+    // A busca semântica varre o catálogo inteiro e devolve até 25. Para um termo
+    // genérico ("cálculo") as 25 eram variações de Cálculo 1 de vários
+    // departamentos, e a MAT0027 (Cálculo 3, optativa do aluno) ficava de fora: a
+    // resposta dizia que não havia optativa do tema. Completa com as optativas da
+    // matriz cujo nome contém algum termo, como o buscar_materias_unb do planejador.
+    if (optativasDaMatriz && optativasDaMatriz.size > 0) {
+        const termos = termosBusca.map((t) => removeAccents(t.trim()).toUpperCase()).filter(Boolean);
+        const vistos = new Set(materias.map((m) => norm(m.codigo)));
+        const porNome = [...optativasDaMatriz.entries()]
+            .filter(([codigo, nome]) => !vistos.has(codigo) && termos.some((t) => removeAccents(nome).toUpperCase().includes(t)))
+            .slice(0, 10)
+            .map(([codigo, nome]) => ({ codigo, nome, similaridade: 0 }));
+        materias = [...materias, ...porNome];
+    }
+
     if (apenasComOferta && materias.length > 0) {
         materias = await filtrarPorOfertaAtiva(materias);
     }
@@ -176,19 +196,13 @@ export async function buscarOptativas(
     // dizia "não fazem parte da sua matriz" para Bancos de Dados (CIC0097), que é
     // obrigatória do aluno de Computação.
     let obrigatoriasDoTema: MateriaBusca[] = [];
-    if (curriculoCompleto && materias.length > 0) {
-        const idMatriz = await resolveIdMatriz(curriculoCompleto);
-        if (idMatriz != null) {
-            const optativasSet = await optativasDaMatriz(idMatriz);
-            if (optativasSet && optativasSet.size > 0) {
-                const antes = materias;
-                materias = materias.filter((m) => optativasSet.has(norm(m.codigo)));
-                filtrouPorMatriz = materias.length < antes.length;
-                if (materias.length === 0) {
-                    const obrigatorias = await obrigatoriasDaMatriz(idMatriz);
-                    obrigatoriasDoTema = antes.filter((m) => obrigatorias?.has(norm(m.codigo)));
-                }
-            }
+    if (idMatriz != null && optativasDaMatriz && optativasDaMatriz.size > 0 && materias.length > 0) {
+        const antes = materias;
+        materias = materias.filter((m) => optativasDaMatriz.has(norm(m.codigo)));
+        filtrouPorMatriz = materias.length < antes.length;
+        if (materias.length === 0) {
+            const obrigatorias = await obrigatoriasDaMatriz(idMatriz);
+            obrigatoriasDoTema = antes.filter((m) => obrigatorias?.has(norm(m.codigo)));
         }
     }
 

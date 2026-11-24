@@ -316,4 +316,32 @@ describe("buscar_optativas do orquestrador (/chat/send)", () => {
         expect(r.obrigatorias_do_tema).toBeUndefined();
         expect(r.aviso).toMatch(/outros cursos/);
     });
+
+    it("completa pelo nome a optativa que a busca semântica não trouxe (Cálculo 3, 24/11/2026)", async () => {
+        db.matrizes.push({ id_matriz: 9, curriculo_completo: "1856/3 - 2025.1" });
+        db.materias_por_curso.push(
+            { id_matriz: 9, id_materia: 1, tipo_natureza: 0 },
+            { id_matriz: 9, id_materia: 3, tipo_natureza: 1 },
+            { id_matriz: 9, id_materia: 4, tipo_natureza: 1 }
+        );
+        db.materias.push(
+            { id_materia: 1, codigo_materia: "MAT0025", nome_materia: "CÁLCULO 1" },
+            { id_materia: 3, codigo_materia: "MAT0027", nome_materia: "CÁLCULO 3" },
+            { id_materia: 4, codigo_materia: "CIC0287", nome_materia: "REDES NEURAIS" }
+        );
+        // Termo genérico: só variações de Cálculo 1, de vários departamentos.
+        mockBuscarMaterias.mockResolvedValue([
+            { codigo: "ICB0258", nome: "CÁLCULO 1", similaridade: 0.9 },
+            { codigo: "MAT0025", nome: "CÁLCULO 1", similaridade: 0.88 },
+        ]);
+        const { buscarOptativas } = await import("../src/services/chat/actuators/optativas_actuator");
+
+        const r = JSON.parse(await buscarOptativas(["cálculo"], false, undefined, "1856/3 - 2025.1"));
+        expect(r.materias).toEqual([{ codigo: "MAT0027", nome: "CÁLCULO 3", similaridade: 0 }]);
+
+        // Sem resultado da busca semântica, o nome ainda acha.
+        mockBuscarMaterias.mockResolvedValue([]);
+        const vazio = JSON.parse(await buscarOptativas(["calculo"], false, undefined, "1856/3 - 2025.1"));
+        expect(vazio.materias.map((m: any) => m.codigo)).toEqual(["MAT0027"]);
+    });
 });
