@@ -30,7 +30,7 @@ async function resolveIdUserPorEmail(email: string): Promise<string | null> {
 export async function consultarIntegralizacao(email: string): Promise<string> {
     const idUser = await resolveIdUserPorEmail(email);
     if (!idUser) {
-        return JSON.stringify({ erro: "Não encontrei o cadastro deste usuário." });
+        return JSON.stringify({ situacao: "sem_cadastro", mensagem: "Não encontrei o cadastro deste usuário." });
     }
 
     const { data, error } = await SupabaseWrapper.get()

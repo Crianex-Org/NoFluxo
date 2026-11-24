@@ -33,7 +33,7 @@ const sabia = new SabiaService();
 /** Executor cru — também usado pelo atalho `/turmas CODIGO` (bypass do LLM). */
 export async function consultarTurmasMateria(args: Record<string, unknown>): Promise<string> {
     const codigo = typeof args.codigo === "string" ? norm(args.codigo) : "";
-    if (!codigo) return JSON.stringify({ erro: "Código da matéria não fornecido." });
+    if (!codigo) return JSON.stringify({ erro_de_uso: "Código da matéria não fornecido." });
 
     try {
         const supabase = SupabaseWrapper.get();
@@ -41,10 +41,11 @@ export async function consultarTurmasMateria(args: Record<string, unknown>): Pro
             .from("materias")
             .select("id_materia, nome_materia")
             .eq("codigo_materia", codigo)
-            .single();
+            .maybeSingle();
 
-        if (materiaError || !materiaData) {
-            return JSON.stringify({ erro: `Matéria ${codigo} não encontrada.` });
+        if (materiaError) return JSON.stringify({ erro: `Falha ao consultar turmas da matéria ${codigo}.` });
+        if (!materiaData) {
+            return JSON.stringify({ situacao: "materia_inexistente", mensagem: `Não existe matéria com o código ${codigo}.` });
         }
 
         // Tentar obter o período letivo atual via RPC do Supabase
@@ -74,8 +75,14 @@ export async function consultarTurmasMateria(args: Record<string, unknown>): Pro
             turmasRows = fallbackRows;
         }
 
-        if (turmasError || !turmasRows || turmasRows.length === 0) {
-            return JSON.stringify({ erro: `Nenhuma turma encontrada para ${codigo} - ${materiaData.nome_materia}.` });
+        if (turmasError) return JSON.stringify({ erro: `Falha ao consultar turmas da matéria ${codigo}.` });
+        if (!turmasRows || turmasRows.length === 0) {
+            return JSON.stringify({
+                situacao: "sem_turmas",
+                codigo,
+                nome_materia: materiaData.nome_materia,
+                mensagem: `Nenhuma turma registrada para ${codigo} - ${materiaData.nome_materia}.`,
+            });
         }
 
         const turmasFormatadas = turmasRows.map((t) => (
@@ -96,7 +103,7 @@ export async function consultarTurmasMateria(args: Record<string, unknown>): Pro
 
 export async function consultarInformacoesMateria(args: Record<string, unknown>, ctx?: AgenteContexto): Promise<string> {
     const codigo = typeof args.codigo === "string" ? norm(args.codigo) : "";
-    if (!codigo) return JSON.stringify({ erro: "Código da matéria não fornecido." });
+    if (!codigo) return JSON.stringify({ erro_de_uso: "Código da matéria não fornecido." });
 
     try {
         const supabase = SupabaseWrapper.get();
@@ -104,10 +111,11 @@ export async function consultarInformacoesMateria(args: Record<string, unknown>,
             .from("materias")
             .select("id_materia, nome_materia, ementa, departamento, carga_horaria")
             .eq("codigo_materia", codigo)
-            .single();
+            .maybeSingle();
 
-        if (error || !data) {
-            return JSON.stringify({ erro: `Matéria ${codigo} não encontrada no banco de dados oficial.` });
+        if (error) return JSON.stringify({ erro: `Falha ao consultar informações da matéria ${codigo}.` });
+        if (!data) {
+            return JSON.stringify({ situacao: "materia_inexistente", mensagem: `Não existe matéria com o código ${codigo}.` });
         }
 
         // Pré-requisitos com o status do aluno quando o histórico é conhecido
@@ -164,7 +172,7 @@ export const consultarInformacoesMateriaTool: AgentTool = {
  */
 async function consultarOpinioesDisciplina(args: Record<string, unknown>): Promise<string> {
     const codigo = typeof args.codigo === "string" ? norm(args.codigo) : "";
-    if (!codigo) return JSON.stringify({ erro: "Código da matéria não fornecido." });
+    if (!codigo) return JSON.stringify({ erro_de_uso: "Código da matéria não fornecido." });
 
     try {
         const supabase = SupabaseWrapper.get();
@@ -172,10 +180,11 @@ async function consultarOpinioesDisciplina(args: Record<string, unknown>): Promi
             .from("materias")
             .select("nome_materia")
             .eq("codigo_materia", codigo)
-            .single();
+            .maybeSingle();
 
-        if (materiaError || !materiaData) {
-            return JSON.stringify({ erro: `Matéria ${codigo} não encontrada.` });
+        if (materiaError) return JSON.stringify({ erro: `Falha ao consultar opiniões da matéria ${codigo}.` });
+        if (!materiaData) {
+            return JSON.stringify({ situacao: "materia_inexistente", mensagem: `Não existe matéria com o código ${codigo}.` });
         }
 
         const { data, error } = await supabase
@@ -286,7 +295,7 @@ async function buscarMateriasUnb(args: Record<string, unknown>, ctx: AgenteConte
         .map(t => removeAccents(t.trim()).toUpperCase());
 
     if (termos.length === 0) {
-        return JSON.stringify({ erro: "Informe ao menos um termo de busca em 'termos_busca'." });
+        return JSON.stringify({ erro_de_uso: "Informe ao menos um termo de busca em 'termos_busca'." });
     }
     let materias = await sabia.buscarMaterias(termos);
 
@@ -524,7 +533,7 @@ async function buscarMateriasPorLocal(args: Record<string, unknown>): Promise<st
         .filter(Boolean);
 
     if (termos.length === 0) {
-        return JSON.stringify({ erro: "Informe ao menos um local/campus em 'locais' (ex: ['FGA','FCTE'])." });
+        return JSON.stringify({ erro_de_uso: "Informe ao menos um local/campus em 'locais' (ex: ['FGA','FCTE'])." });
     }
 
     try {

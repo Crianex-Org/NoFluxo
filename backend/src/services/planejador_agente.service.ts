@@ -147,9 +147,10 @@ export class PlanejadorAgenteService {
             const turmasJson = await consultarTurmasMateria({ codigo });
             const turmasData = JSON.parse(turmasJson);
 
-            if (turmasData.erro) {
+            // erro = falha; situacao = matéria inexistente ou sem turma (ver contrato no tool_registry).
+            if (turmasData.erro || turmasData.situacao) {
                 return {
-                    reply: turmasData.erro,
+                    reply: turmasData.erro ?? turmasData.mensagem,
                     restricoes: ctx.restricoes,
                     usage: this.usageCalls,
                     semLlm: true,

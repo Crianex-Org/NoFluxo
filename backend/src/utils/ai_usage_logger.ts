@@ -228,7 +228,13 @@ export function classificarResultadoTool(resultado: string): { vazio: boolean; e
     if (Array.isArray(v)) return { vazio: v.length === 0, erro: false };
     if (!v || typeof v !== "object") return { vazio: false, erro: false };
     const obj = v as Record<string, unknown>;
-    const erro = Boolean(obj.erro ?? obj.error);
+    // Contrato das tools (agente/tool_registry.ts): erro = falha do sistema,
+    // erro_de_uso = chamada errada do modelo (os dois contam como erro);
+    // situacao = resultado de negócio sem dado (matéria sem turma, já concluída…),
+    // que conta como vazio. Até 24/11/2026 "sem turma" vinha como erro, e
+    // consultar_turmas_materia aparecia com ~63% de erro no dashboard.
+    const erro = Boolean(obj.erro ?? obj.error ?? obj.erro_de_uso);
+    if (!erro && typeof obj.situacao === "string") return { vazio: true, erro: false };
     const listas = Object.values(obj).filter(Array.isArray) as unknown[][];
     return { vazio: !erro && listas.length > 0 && listas.every((l) => l.length === 0), erro };
 }

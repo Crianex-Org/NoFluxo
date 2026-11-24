@@ -93,7 +93,7 @@ async function consultarHistoricoAluno(ctx: AgenteContexto): Promise<string> {
 
 function consultarStatusMateria(args: Record<string, unknown>, ctx: AgenteContexto): string {
     const codigo = typeof args.codigo === "string" ? norm(args.codigo) : "";
-    if (!codigo) return JSON.stringify({ erro: "Código da matéria não fornecido." });
+    if (!codigo) return JSON.stringify({ erro_de_uso: "Código da matéria não fornecido." });
 
     const { completed, currentSemester } = parseFluxograma(ctx.fluxogramaAtual);
     const pertenceAoCurriculo = ctx.materias.some((m) => norm(m.codigo) === codigo);
