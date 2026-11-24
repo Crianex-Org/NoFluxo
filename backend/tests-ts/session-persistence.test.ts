@@ -235,6 +235,18 @@ describe("Fase 1 — persistência de sessão de chat (SupabaseSession sobre @op
         expect(await new SupabaseSession("user-150").popItem()).toEqual(itemAssistente("Faltam 32%."));
     });
 
+    it("maxTurnos corta no começo de um turno, sem separar tool_use do tool_result", async () => {
+        const sessao = new SupabaseSession("user-160", { maxTurnos: 1 });
+        const chamada = { type: "function_call", callId: "c9", name: "t", arguments: "{}", status: "completed" } as AgentInputItem;
+        const resultado = { type: "function_call_result", callId: "c9", name: "t", status: "completed", output: { type: "text", text: "x" } } as AgentInputItem;
+        await sessao.addItems([itemUsuario("1ª"), itemAssistente("r1")]);
+        await sessao.addItems([itemUsuario("2ª"), chamada, resultado, itemAssistente("r2")]);
+
+        expect(await sessao.getItems()).toEqual([itemUsuario("2ª"), chamada, resultado, itemAssistente("r2")]);
+        // Sem maxTurnos, tudo.
+        expect(await new SupabaseSession("user-160").getItems()).toHaveLength(6);
+    });
+
     it("sessões de usuários diferentes não vazam histórico uma para a outra", async () => {
         const sessaoUsuarioA = new SupabaseSession("user-201");
         const sessaoUsuarioB = new SupabaseSession("user-202");

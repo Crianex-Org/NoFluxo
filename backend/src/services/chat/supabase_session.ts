@@ -19,8 +19,35 @@ import type { AgentInputItem } from "@openai/agents";
 import type { Session } from "@openai/agents";
 import { SupabaseWrapper } from "../../supabase_wrapper";
 
+/**
+ * Mantém só os últimos `maxTurnos` turnos, cortando SEMPRE no começo de um turno
+ * (uma mensagem do aluno). Assim nenhum function_call fica separado do seu
+ * function_call_result — a Claude recusa tool_result sem o tool_use antes.
+ * Função pura.
+ */
+export function cortarNoInicioDeTurno(itens: AgentInputItem[], maxTurnos: number): AgentInputItem[] {
+    const inicios: number[] = [];
+    itens.forEach((item, i) => {
+        const it = item as { type?: string; role?: string };
+        if ((it.type === "message" || it.type === undefined) && it.role === "user") inicios.push(i);
+    });
+    if (inicios.length <= maxTurnos) return itens;
+    return itens.slice(inicios[inicios.length - maxTurnos]);
+}
+
+export interface OpcoesSessao {
+    /**
+     * Quantos turnos (mensagens do aluno) o histórico completo devolve. Sem ele
+     * a sessão inteira ia ao modelo em toda mensagem, crescendo sem teto.
+     */
+    maxTurnos?: number;
+}
+
 export class SupabaseSession implements Session {
-    constructor(private readonly sessionId: string) {}
+    constructor(
+        private readonly sessionId: string,
+        private readonly opcoes: OpcoesSessao = {}
+    ) {}
 
     async getSessionId(): Promise<string> {
         const { data: existente, error: erroBusca } = await SupabaseWrapper.get()
@@ -69,7 +96,8 @@ export class SupabaseSession implements Session {
         const itens = linhas.map((linha) => linha.item);
         // Quando limitado, a ordenação acima é decrescente (pega os N mais recentes) —
         // a interface exige devolver em ordem cronológica, então reverte de volta.
-        return limit ? itens.reverse() : itens;
+        if (limit) return itens.reverse();
+        return this.opcoes.maxTurnos ? cortarNoInicioDeTurno(itens, this.opcoes.maxTurnos) : itens;
     }
 
     async addItems(items: AgentInputItem[]): Promise<void> {

@@ -53,6 +53,12 @@ async function ultimaRespostaDaSessao(session: SupabaseSession): Promise<string 
     }
 }
 
+/**
+ * Turnos anteriores que vão ao modelo. A sessão do aluno é contínua (uma por
+ * usuário) e antes ia inteira em toda mensagem.
+ */
+const MAX_TURNOS_HISTORICO = 10;
+
 export const ChatController: EndpointController = {
     name: "chat",
     routes: {
@@ -85,7 +91,7 @@ export const ChatController: EndpointController = {
             let usageEscopo: LlmUsage[] = [];
 
             try {
-                const session = new SupabaseSession(usuario.id);
+                const session = new SupabaseSession(usuario.id, { maxTurnos: MAX_TURNOS_HISTORICO });
 
                 if (filtroEscopoLigado()) {
                     const escopo = await avaliarEscopo(message, await ultimaRespostaDaSessao(session));
