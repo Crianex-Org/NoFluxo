@@ -5,6 +5,10 @@
  *   - chat_sessions: uma linha por sessão (session_id = uuid do usuário, uma sessão
  *     contínua por aluno — ver docs/chatbot-orquestrador.md)
  *   - chat_items: log append-only dos AgentInputItem da sessão, em ordem de created_at
+ *     e, no empate, de id. Um addItems grava o turno inteiro num insert só, e o
+ *     default now() dá o mesmo created_at a todas as linhas; sem o desempate por id
+ *     o Postgres devolve os itens do turno em qualquer ordem, e um function_call_result
+ *     antes do seu function_call faz a Claude recusar a requisição (400).
  *
  * Sem estado em memória entre instâncias — uma instância nova com o mesmo session_id
  * sempre reconstrói o histórico a partir do banco (é isso que faz a sessão sobreviver
@@ -49,7 +53,8 @@ export class SupabaseSession implements Session {
             .from("chat_items")
             .select("item, created_at")
             .eq("session_id", this.sessionId)
-            .order("created_at", { ascending: !limit });
+            .order("created_at", { ascending: !limit })
+            .order("id", { ascending: !limit });
 
         if (limit) {
             query = query.limit(limit);
@@ -90,6 +95,7 @@ export class SupabaseSession implements Session {
             .select("id, item")
             .eq("session_id", this.sessionId)
             .order("created_at", { ascending: false })
+            .order("id", { ascending: false })
             .limit(1);
 
         if (error) {
