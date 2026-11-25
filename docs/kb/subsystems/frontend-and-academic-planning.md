@@ -307,6 +307,7 @@ Os principais pontos para reconferir esta página são:
 | Renderizador e status acadêmico | `components/fluxograma/layout/{FluxogramContainer,SemesterColumn,PrerequisiteConnections}.svelte`; `stores/fluxograma.store.svelte.ts`; `types/{materia,user,equivalencia}.ts` |
 | Integralização e simulação | `services/integralizacao.service.ts::{getIntegralizacao,pct}`; `services/mudanca-curso-requisitos.service.ts`; `utils/expressao-logica.ts` |
 | Plano Motor 2 e montador | `services/plano-formatura.service.ts`; `stores/plano-formatura.store.svelte.ts`; `services/grade-pool.service.ts`; `stores/grade.store.svelte.ts::montarAutomatico`; `utils/horario-slots.ts::autoMontarGrade` |
+| Exportar PDF do plano de formatura | `components/plano-formatura/PlanoFormaturaView.svelte::handleExportPDF` (`window.print`); `components/plano-formatura/{PlanoFormaturaPrint.svelte,plano-impressao.ts}` |
 | Oferta, preferências e notificações | `services/{turmas,oferta-turmas,preferencias-grade,vaga-notificacao}.service.ts`; `routes/(protected)/planejamento/grade/+page.svelte` |
 | Clientes Darcy e cota | `stores/assistente-chat.store.svelte.ts`; `services/{assistente,chat}.service.ts`; `stores/darcy-cota.store.svelte.ts`; `utils/darcy-cota.ts` |
 | Admin/suporte e design | `services/{ticket,dashboard,system-settings}.service.ts`; `stores/{theme,a11y}.ts`; `src/app.css`; `src/app.html`; `components/layout/{Navbar.svelte,navbar/MobileDrawer.svelte}` |
@@ -750,6 +751,20 @@ O app consulta árvore e progresso em paralelo para a mesma conta. A correção 
 
 [Registro focado e recibos](../../nofluxo-dos-estudos/CALCULO1-CARREGAMENTO-20261020.md).
 
+
+### Plano de Formatura: exportar PDF pela impressão — 27/10/2026
+
+Issue #313. "Exportar PDF" em `/plano-formatura` deixou de fotografar o canvas
+xyflow (html2canvas + jsPDF carregado de `esm.sh`), que só capturava a área
+visível do zoom/pan e herdava o fundo escuro do tema. Agora chama
+`window.print()`; `PlanoFormaturaPrint.svelte` fica oculto na tela, é movido para
+o `<body>` e, em `@media print`, é o único filho visível: o plano inteiro por
+semestre (em curso + planejados, slots de optativa/complementar incluídos), em
+A4, com cores fixas claras independentes de `.dark`. Rótulos de semestre, horas e
+% integralizado vêm de `plano-impressao.ts`, compartilhado com o
+`PlannerSvelteFlow`. Testes unitários em `plano-impressao.test.ts`; PDF conferido
+localmente via Playwright (Chromium, tema dark) numa rota scratch com dados
+falsos, não na rota autenticada nem em produção.
 
 ## Revisão de primeiro acesso e prévia CGU — 2026-11-01
 
