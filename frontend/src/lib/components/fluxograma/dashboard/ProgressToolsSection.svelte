@@ -1,37 +1,47 @@
 <script lang="ts">
-	import { ArrowRightLeft } from 'lucide-svelte';
+	import { ArrowRightLeft, GraduationCap } from 'lucide-svelte';
 	import { fluxogramaStore } from '$lib/stores/fluxograma.store.svelte';
 	import MudancaCursoModal from '$lib/components/fluxograma/modal/MudancaCursoModal.svelte';
+	import DuplaDiplomacaoModal from '$lib/components/fluxograma/modal/DuplaDiplomacaoModal.svelte';
 
 	const store = fluxogramaStore;
 
 	let showMudancaModal = $state(false);
+	let showDuplaModal = $state(false);
 
 	function handleMudancaClick() {
 		if (store.state.isAnonymous) return;
 		showMudancaModal = true;
 	}
+
+	function handleDuplaClick() {
+		if (store.state.isAnonymous) return;
+		showDuplaModal = true;
+	}
 </script>
 
-<div class="min-w-0 rounded-xl border border-border bg-background/80 dark:bg-black/40 p-2.5 backdrop-blur-md sm:p-3">
-	<h3 class="mb-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground sm:text-xs">
-		Ferramentas
-	</h3>
+<div class="flex flex-wrap items-center gap-2">
 	<button
+		type="button"
 		onclick={handleMudancaClick}
 		disabled={store.state.isAnonymous}
-		class="group flex w-full items-center gap-3 rounded-lg border border-border bg-gradient-to-br from-amber-500/10 to-amber-700/5 p-3 text-left transition-all hover:border-amber-500/30 hover:shadow-md sm:gap-4 dark:hover:shadow-lg sm:rounded-xl sm:p-3.5 disabled:cursor-not-allowed disabled:opacity-50"
+		title="Simule integralização em outro curso"
+		class="inline-flex min-h-11 items-center gap-2 rounded-lg border border-amber-500/35 bg-amber-500/10 px-3 py-2 text-xs font-semibold text-amber-800 dark:text-amber-200 transition-colors hover:border-amber-400/60 hover:bg-amber-500/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300 disabled:cursor-not-allowed disabled:opacity-50 md:min-h-10"
 	>
-		<div class="rounded-full bg-amber-500/20 p-2 sm:p-2.5 {store.state.isAnonymous ? 'opacity-50' : ''}">
-			<ArrowRightLeft class="h-5 w-5 text-amber-700 sm:h-6 sm:w-6 dark:text-amber-400" />
-		</div>
-		<div class="min-w-0 flex-1">
-			<h4 class="text-xs font-semibold text-foreground/90 sm:text-sm">Mudança de Curso</h4>
-			<p class="mt-0.5 text-[10px] leading-snug text-muted-foreground sm:text-xs">
-				Simule integralização em outro curso
-			</p>
-		</div>
+		<ArrowRightLeft class="h-4 w-4 shrink-0" aria-hidden="true" />
+		Mudança de curso
+	</button>
+	<button
+		type="button"
+		onclick={handleDuplaClick}
+		disabled={store.state.isAnonymous}
+		title="Simule elegibilidade em outro curso"
+		class="inline-flex min-h-11 items-center gap-2 rounded-lg border border-emerald-500/35 bg-emerald-500/10 px-3 py-2 text-xs font-semibold text-emerald-800 dark:text-emerald-200 transition-colors hover:border-emerald-400/60 hover:bg-emerald-500/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-300 disabled:cursor-not-allowed disabled:opacity-50 md:min-h-10"
+	>
+		<GraduationCap class="h-4 w-4 shrink-0" aria-hidden="true" />
+		Dupla diplomação
 	</button>
 </div>
 
 <MudancaCursoModal open={showMudancaModal} onclose={() => (showMudancaModal = false)} />
+<DuplaDiplomacaoModal open={showDuplaModal} onclose={() => (showDuplaModal = false)} />

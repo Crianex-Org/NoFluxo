@@ -160,6 +160,7 @@ export class SupabaseDataService {
 				chOptativaExigida: byExact.ch_optativa_exigida ?? null,
 				chComplementarExigida: byExact.ch_complementar_exigida ?? null,
 				chTotalExigida: byExact.ch_total_exigida ?? null,
+				formatura: byExact.formatura ?? null,
 				status: byExact.status ?? null
 			};
 		}
@@ -193,6 +194,7 @@ export class SupabaseDataService {
 			chOptativaExigida: byCodeVersao.ch_optativa_exigida ?? null,
 			chComplementarExigida: byCodeVersao.ch_complementar_exigida ?? null,
 			chTotalExigida: byCodeVersao.ch_total_exigida ?? null,
+			formatura: byCodeVersao.formatura ?? null,
 			status: byCodeVersao.status ?? null
 		};
 	}

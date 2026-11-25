@@ -161,6 +161,25 @@ recálculo por disciplinas usa grade, histórico e equivalências. Deduplica gra
 por código e natureza conservadora. `pct` só retorna 100 quando a exigência está
 cumprida; abaixo dela limita a 99. O serviço
 `mudanca-curso-requisitos.service.ts` suporta comparação/simulação de outro curso.
+`dupla-diplomacao-requisitos.service.ts` calcula o indicativo de dupla diplomação;
+os banners usam `RequisitosBanner.svelte` para apresentar os requisitos.
+A análise de dupla diplomação distingue o curso atual do segundo curso e explica
+os requisitos de provável formando, IRA e a exceção de verão a conferir no edital.
+`dupla-diplomacao-planejamento.ts::planejarDisciplinasPara70` informa as horas
+faltantes para os 70% e o menor número de disciplinas entre as pendentes conhecidas,
+com uma combinação expansível. Usa as cargas reais, deduplica códigos, exclui as
+concluídas/equivalentes, os estágios e as atividades complementares obrigatórias
+identificadas por nome, e respeita os saldos de obrigatórias e optativas. Não avalia
+oferta nem pré-requisitos. Sem carga suficiente na grade, mantém a quantidade
+indeterminada; não estima por carga média. A identificação de estágio/complementar
+por nome continua dependente da qualidade dos dados da matriz.
+`ProgressToolsSection.svelte` mantém acesso às duas simulações. Na branch
+`feat/requisitos-mobile`, essas ações ficam no cabeçalho por `simulationActions`;
+a análise de requisitos também é apresentada ali, sem repetir os banners no rodapé. A página
+`meu-fluxograma/[courseName]/+page.svelte` usa `escolherCargaFluxograma` no
+carregamento inicial e na tentativa após erro, preservando a escolha da matriz
+e iniciando as conexões no modo `direct` em qualquer dispositivo. A seleção de
+`chain`, `all` ou `off` continua disponível nos controles do fluxograma.
 
 Alterações de optativas e disciplinas manuais podem ficar locais no app:
 `historicoManualPendenteSalvar` sinaliza a necessidade de “Salvar no perfil”.
@@ -278,6 +297,17 @@ consulta/grava configuração e modo de scraping via RPCs. Autoridade real dessa
 ações depende dos RPCs e políticas no banco, além do bloqueio de tela.
 
 ### Tema, acessibilidade e navegação
+
+No cabeçalho recolhido do fluxograma, a legenda compacta fica abaixo das
+informações do curso, alinhada ao título, em uma linha no desktop (`md+`). Sua
+faixa ocupa a largura do cabeçalho sem comprimir ou deslocar as ações à direita.
+O mobile mantém seu layout.
+
+
+`DuplaDiplomacaoModal.svelte` acompanha os tokens de tema de texto, borda e fundo,
+com cores de destaque adaptadas ao claro/escuro e superfícies escuras sob `.dark`,
+seguindo o padrão de `MudancaCursoModal.svelte`.
+
 
 Tokens ficam em `src/app.css`, utilitários em `lib/styles/nofluxo-ds.css`,
 primitivas em `components/ui`. `theme.ts` suporta claro/escuro/sistema, com escuro

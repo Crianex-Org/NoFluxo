@@ -211,6 +211,10 @@
 	});
 </script>
 
+{#snippet ferramentasSimulacao()}
+	<ProgressToolsSection />
+{/snippet}
+
 <PageMeta
 	title="Meu Fluxograma"
 	description="Visualize e gerencie seu progresso acadêmico na UnB"
@@ -315,6 +319,7 @@
 							</div>
 						{/if}
 						<FluxogramaHeader
+							simulationActions={!store.state.isAnonymous ? ferramentasSimulacao : undefined}
 							courseName={store.state.courseData.nomeCurso}
 							matrizCurricular={store.state.courseData.matrizCurricular}
 							tipoCurso={store.state.courseData.tipoCurso}
@@ -376,7 +381,6 @@
 						{curriculoCompletoAtual}
 						onMatrizChange={handleMatrizChange}
 					/>
-					<ProgressToolsSection />
 				</div>
 			{:else if !fluxogramaFocusMode}
 				<div class="relative z-40 border-t border-border pt-4">
