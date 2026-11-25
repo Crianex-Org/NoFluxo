@@ -212,7 +212,7 @@ class _StudySetupScreenState extends State<StudySetupScreen> {
                               ),
                             if (group == CourseGroup.concursos)
                               Text(
-                                'Os percursos publicados estão abertos a todas as contas. Não é preciso já ter estudado no NoFluxo.',
+                                'Os percursos publicados estão abertos a todas as contas. Não é preciso já ter estudado no Project Agave.',
                                 style: Theme.of(context).textTheme.bodyMedium
                                     ?.copyWith(
                                       color: Theme.of(

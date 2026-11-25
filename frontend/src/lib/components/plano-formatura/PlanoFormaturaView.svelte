@@ -2,7 +2,10 @@
 	import type { MateriaModel } from '$lib/types/materia';
 	import { LIMITE_CREDITOS_MAX, LIMITE_CREDITOS_MIN } from '$lib/types/plano-formatura';
 	import { criarCreditosSlider } from './creditos-slider.svelte';
-	import { planoFormaturaStore } from '$lib/stores/plano-formatura.store.svelte';
+	import {
+		calcularIntegralizacaoPorSemestre,
+		planoFormaturaStore
+	} from '$lib/stores/plano-formatura.store.svelte';
 	import { unidadeCargaStore } from '$lib/stores/unidade-carga.store.svelte';
 	import { fluxogramaStore } from '$lib/stores/fluxograma.store.svelte';
 	import { authStore } from '$lib/stores/auth';
@@ -16,6 +19,7 @@
 	import { iraSimuladorStore } from '$lib/stores/ira-simulador.store.svelte';
 	import { formatarNumeroIra } from '$lib/utils/ira-simulador';
 	import { ROUTES } from '$lib/config/routes';
+	import PlanoFormaturaPrint from './PlanoFormaturaPrint.svelte';
 	import { fade, scale } from 'svelte/transition';
 	import { backOut, cubicOut } from 'svelte/easing';
 	import {
@@ -32,7 +36,6 @@
 		Minus,
 		Calculator
 	} from 'lucide-svelte';
-	import html2canvas from 'html2canvas-pro';
 
 	// Preferência compartilhada com o montador de grade e persistida no navegador.
 	let displayUnit = $derived(unidadeCargaStore.unidade);
@@ -202,48 +205,14 @@
 		}, 100);
 	}
 
-	let isExporting = $state(false);
-
-	async function handleExportPDF() {
-		if (isExporting) return;
-		isExporting = true;
-		try {
-			const element = document.querySelector('.svelte-flow') as HTMLElement;
-			if (!element) return;
-
-			// Oculta UI desnecessária temporariamente
-			const controls = document.querySelector('.svelte-flow__controls') as HTMLElement;
-			if (controls) controls.style.display = 'none';
-
-			// Fundo do PDF acompanha o tema: valor do canvas no dark, --background no light.
-			const isDark = document.documentElement.classList.contains('dark');
-			const canvas = await html2canvas(element, {
-				scale: 2,
-				backgroundColor: isDark ? '#090c12' : '#faf9fe',
-				useCORS: true,
-				logging: false
-			});
-			
-			if (controls) controls.style.display = '';
-
-			const imgData = canvas.toDataURL('image/jpeg', 0.95);
-			
-			// @ts-ignore
-			const { jsPDF } = await import('https://esm.sh/jspdf@2.5.1');
-			
-			const pdf = new jsPDF({
-				orientation: canvas.width > canvas.height ? 'landscape' : 'portrait',
-				unit: 'px',
-				format: [canvas.width, canvas.height]
-			});
-			
-			pdf.addImage(imgData, 'JPEG', 0, 0, canvas.width, canvas.height);
-			pdf.save('Meu_Plano_Formatura.pdf');
-		} catch (error) {
-			console.error("Erro ao exportar PDF:", error);
-		} finally {
-			isExporting = false;
-		}
+	/**
+	 * Exportar PDF = imprimir. O navegador oferece "Salvar como PDF" e a impressão
+	 * mostra só o PlanoFormaturaPrint: o plano inteiro por semestre, em A4 e com
+	 * fundo claro. Fotografar o canvas (html2canvas) cortava o que estava fora do
+	 * zoom/pan e herdava o fundo escuro do tema.
+	 */
+	function handleExportPDF() {
+		window.print();
 	}
 
 	/** Total de matérias críticas em todos os semestres. */
@@ -340,14 +309,10 @@
 			<button
 				type="button"
 				onclick={handleExportPDF}
-				disabled={isExporting}
+				disabled={planoFormaturaStore.status !== 'success'}
 				class="flex flex-1 touch-manipulation items-center justify-center gap-1.5 rounded-lg border border-border bg-foreground/5 px-3 py-2 text-xs font-medium text-muted-foreground transition-colors hover:border-border-strong hover:bg-foreground/10 hover:text-foreground/85 disabled:opacity-40 sm:flex-none sm:py-1.5"
 			>
-				{#if isExporting}
-					<Loader2 class="h-3.5 w-3.5 animate-spin" />
-				{:else}
-					<Download class="h-3.5 w-3.5" />
-				{/if}
+				<Download class="h-3.5 w-3.5" />
 				<span class="hidden sm:inline">Exportar PDF</span>
 				<span class="sm:hidden">PDF</span>
 			</button>
@@ -592,6 +557,19 @@
 					</div>
 				{/if}
 			{/if}
+
+			<!-- Versão impressa (Exportar PDF): oculta na tela -->
+			<PlanoFormaturaPrint
+				plano={planoFormaturaStore.plano}
+				{materiasMATR}
+				{semestreAtual}
+				nomeCurso={fluxogramaStore.state.courseData?.nomeCurso}
+				formaturaEstimada={planoFormaturaStore.formaturaEstimada}
+				semestresRestantes={planoFormaturaStore.semestresRestantes}
+				{totalCriticas}
+				{displayUnit}
+				integralizacao={calcularIntegralizacaoPorSemestre(planoFormaturaStore.plano, materiasMATR)}
+			/>
 
 			<!-- Fluxo interativo Svelte Flow (Substitui scroll horizontal antigo) -->
 			<PlannerSvelteFlow 

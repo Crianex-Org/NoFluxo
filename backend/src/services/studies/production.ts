@@ -29,6 +29,7 @@ export const COMMENT_OBJECTS_SQL=`SELECT to_regclass('study.comment_blocks') IS 
 export async function commentObjectsPresent(pool:Pool):Promise<boolean>{try{return (await pool.query(COMMENT_OBJECTS_SQL,[PRODUCTION_COMMENT_FUNCTIONS as unknown as string[]])).rows[0]?.present===true;}catch{return false;}}
 export const PRODUCTION_STUDY_TARGET:StudyRuntimeTarget={
  universityReviews:true,
+ universityOnly:true,
  async verify(c,user){
  const r=(await c.query(`SELECT current_user AS role,r.project_ref,
  has_table_privilege(current_user,'study.editorial_publication_modes','INSERT') AS editorial_write,

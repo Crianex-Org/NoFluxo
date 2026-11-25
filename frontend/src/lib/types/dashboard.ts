@@ -307,6 +307,8 @@ export interface AiSaldoStatus {
 		 * migration não for aplicada — aí não dá para dizer qual provedor recusou.
 		 */
 		por_modelo?: Record<string, { eventos: number; ultimo_evento: string }>;
+		/** Recusas do provedor acompanhado no painel (migration 20261117). */
+		eventos_principal?: number;
 	};
 	modelos_maritaca: string[];
 	modelos_maritaca_sem_preco: string[];

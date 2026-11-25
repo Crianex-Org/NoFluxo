@@ -90,14 +90,13 @@ class _TopicStatisticsSheetState extends State<TopicStatisticsSheet> {
     widget.c.addListener(accountChanged);
   }
 
-  void load() {
+  void load({bool refresh = false}) {
     final key = widget.node != null
         ? 'node_id=${Uri.encodeQueryComponent(widget.node!)}'
         : 'item_id=${Uri.encodeQueryComponent(widget.item!)}';
     future = widget.c.get(
       'subjects/${widget.subject}/topic-statistics?$key',
-      refresh: true,
-      persist: false,
+      refresh: refresh,
     );
   }
 
@@ -150,7 +149,7 @@ class _TopicStatisticsSheetState extends State<TopicStatisticsSheet> {
                       error: true,
                     ),
                     TextButton(
-                      onPressed: () => setState(load),
+                      onPressed: () => setState(() => load(refresh: true)),
                       child: const Text('Tentar novamente'),
                     ),
                   ],
