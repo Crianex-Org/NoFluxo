@@ -14,6 +14,15 @@
 	import PlannerChatPanel from './PlannerChatPanel.svelte';
 	import PlannerPrerequisiteConnections from './PlannerPrerequisiteConnections.svelte';
 	import PlanoFormaturaPrint from './PlanoFormaturaPrint.svelte';
+	import * as Dialog from '$lib/components/ui/dialog';
+	import { toast } from 'svelte-sonner';
+	import { gerarPlanoPdf, montarModeloPlanoPdf } from '$lib/utils/plano-pdf';
+	import {
+		abrirArquivo,
+		baixarArquivo,
+		compartilharArquivo,
+		podeCompartilharArquivo
+	} from '$lib/utils/grade-pdf';
 	import { fade, scale } from 'svelte/transition';
 	import { backOut, cubicOut } from 'svelte/easing';
 	import {
@@ -27,7 +36,9 @@
 		Bot,
 		Download,
 		Sparkles,
-		Minus
+		Minus,
+		Share2,
+		Eye
 	} from 'lucide-svelte';
 
 	// Preferência compartilhada com o montador de grade e persistida no navegador.
@@ -199,13 +210,70 @@
 	}
 
 	/**
-	 * Exportar PDF = imprimir. O navegador oferece "Salvar como PDF" e a impressão
-	 * mostra só o PlanoFormaturaPrint: o plano inteiro por semestre, em A4 e com
-	 * fundo claro. Fotografar o canvas (html2canvas) cortava o que estava fora do
-	 * zoom/pan e herdava o fundo escuro do tema.
+	 * Exportar PDF — mesmo esquema do Montador de Grade: o PDF é desenhado a partir
+	 * dos dados do plano (jsPDF, vetorial, sempre claro, plano inteiro por semestre)
+	 * e entregue por uma folha com Compartilhar / Baixar / Visualizar. O arquivo é
+	 * gerado ao abrir a folha, ANTES do toque em "Compartilhar": o Safari só abre a
+	 * folha do sistema logo após um toque. (Ctrl+P continua imprimindo o
+	 * PlanoFormaturaPrint.)
 	 */
+	let exportAberto = $state(false);
+	let arquivoPronto = $state<File | null>(null);
+	let exportFalhou = $state(false);
+	/** Evita que uma geração lenta antiga sobrescreva a mais recente. */
+	let geracao = 0;
+
+	async function gerarArquivoPdf(): Promise<void> {
+		const plano = planoFormaturaStore.plano;
+		if (!plano) return;
+		const minha = ++geracao;
+		arquivoPronto = null;
+		exportFalhou = false;
+		try {
+			const modelo = montarModeloPlanoPdf({
+				plano,
+				materiasMATR,
+				semestreAtual,
+				nomeCurso: fluxogramaStore.state.courseData?.nomeCurso,
+				formaturaEstimada: planoFormaturaStore.formaturaEstimada,
+				semestresRestantes: planoFormaturaStore.semestresRestantes,
+				totalCriticas,
+				unidade: displayUnit
+			});
+			const arquivo = await gerarPlanoPdf(modelo);
+			if (minha === geracao) arquivoPronto = arquivo;
+		} catch (error) {
+			console.error('Erro ao exportar PDF:', error);
+			if (minha === geracao) exportFalhou = true;
+		}
+	}
+
 	function handleExportPDF() {
-		window.print();
+		if (planoFormaturaStore.status !== 'success') return;
+		exportAberto = true;
+		void gerarArquivoPdf();
+	}
+
+	const podeCompartilharArq = $derived(
+		arquivoPronto !== null && podeCompartilharArquivo(arquivoPronto)
+	);
+
+	async function compartilharArq(): Promise<void> {
+		if (!arquivoPronto) return;
+		const r = await compartilharArquivo(arquivoPronto, 'Plano de Formatura');
+		if (r === 'ok') exportAberto = false;
+		else if (r !== 'cancelado')
+			toast.error('Não consegui abrir o compartilhamento. Use "Baixar PDF".');
+	}
+	function baixarArq(): void {
+		if (!arquivoPronto) return;
+		baixarArquivo(arquivoPronto);
+		exportAberto = false;
+	}
+	function visualizarArq(): void {
+		if (!arquivoPronto) return;
+		if (!abrirArquivo(arquivoPronto)) baixarArquivo(arquivoPronto);
+		exportAberto = false;
 	}
 
 	/** Total de matérias críticas em todos os semestres. */
@@ -641,6 +709,79 @@
 		</button>
 	{/if}
 </div>
+
+<!-- Exportar PDF: mesma folha do Montador de Grade (Compartilhar / Baixar / Visualizar) -->
+<Dialog.Root bind:open={exportAberto}>
+	<Dialog.Content class="gap-3 text-foreground sm:max-w-sm">
+		<Dialog.Header>
+			<Dialog.Title class="text-base text-foreground">Exportar plano</Dialog.Title>
+			<Dialog.Description class="truncate text-xs text-muted-foreground">
+				{arquivoPronto?.name ?? (exportFalhou ? 'Não foi possível gerar' : 'Gerando…')}
+			</Dialog.Description>
+		</Dialog.Header>
+
+		{#if exportFalhou}
+			<p class="text-sm text-muted-foreground">Não consegui gerar o PDF deste plano.</p>
+			<button
+				type="button"
+				onclick={() => void gerarArquivoPdf()}
+				class="w-full touch-manipulation rounded-xl border border-primary/30 bg-primary/5 px-4 py-3 text-sm font-semibold text-foreground transition-colors hover:bg-primary/10"
+			>
+				Tentar de novo
+			</button>
+		{:else}
+			{#snippet opcaoExport(
+				Icone: typeof Share2,
+				rotulo: string,
+				detalhe: string,
+				onclick: () => void,
+				principal = false
+			)}
+				<button
+					type="button"
+					{onclick}
+					disabled={!arquivoPronto}
+					class="flex w-full touch-manipulation items-center gap-3 rounded-xl border px-4 py-3 text-left transition-colors disabled:opacity-60 {principal
+						? 'border-primary/30 bg-primary/5 hover:bg-primary/10 dark:border-purple-400/30 dark:bg-purple-500/10'
+						: 'border-border hover:bg-foreground/5'}"
+				>
+					{#if arquivoPronto}
+						<Icone
+							class="h-5 w-5 shrink-0 {principal
+								? 'text-primary dark:text-purple-300'
+								: 'text-muted-foreground'}"
+						/>
+					{:else}
+						<Loader2 class="h-5 w-5 shrink-0 animate-spin text-muted-foreground" />
+					{/if}
+					<span class="min-w-0">
+						<span class="block text-sm font-semibold text-foreground">{rotulo}</span>
+						<span class="block text-xs text-muted-foreground">{detalhe}</span>
+					</span>
+				</button>
+			{/snippet}
+			<div class="space-y-2">
+				{#if podeCompartilharArq || !arquivoPronto}
+					{@render opcaoExport(
+						Share2,
+						'Compartilhar',
+						'WhatsApp, e-mail, Arquivos, imprimir…',
+						compartilharArq,
+						true
+					)}
+				{/if}
+				{@render opcaoExport(
+					Download,
+					'Baixar PDF',
+					'Salva o arquivo no aparelho',
+					baixarArq,
+					!podeCompartilharArq && !!arquivoPronto
+				)}
+				{@render opcaoExport(Eye, 'Visualizar', 'Abre o PDF no navegador', visualizarArq)}
+			</div>
+		{/if}
+	</Dialog.Content>
+</Dialog.Root>
 
 <style>
 	:global(.overflow-x-auto::-webkit-scrollbar) {
