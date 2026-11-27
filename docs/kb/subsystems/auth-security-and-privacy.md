@@ -243,6 +243,10 @@ privado da #441, fora do Git, como pede o `SECURITY.md`.
   `handleOAuthCallback`), e o link volta para `/auth/callback?confirmacao=1`. A senha mínima
   no frontend é 8. Os valores de Auth no Supabase (confirmação, mínimo, HIBP) dependem de
   Owner/Admin da organização. Confira o painel; o repositório não prova o que está aplicado.
+- Headers do site (27/11/2026): o nginx do frontend não mandava nenhum header de segurança.
+  Agora manda HSTS, nosniff, `X-Frame-Options`, Referrer-Policy, Permissions-Policy e CSP
+  mínima (sem `script-src`). Detalhe e regra do `include`: `deployment-ci-and-operations.md`.
+  A API e a API de Estudos já mandavam os headers via `helmet()`.
 
 ## Academic data, chat content, logs, and deletion
 

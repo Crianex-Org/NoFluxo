@@ -46,6 +46,20 @@ COPY --from=builder /app/build /usr/share/nginx/html
 # Add .mjs MIME type (not included in nginx-alpine by default)
 RUN sed -i 's|application/javascript\s*js;|application/javascript js mjs;|' /etc/nginx/mime.types
 
+# Headers de segurança (#441). Antes o site não mandava nenhum (a API já manda).
+# No nginx, um location com add_header próprio NÃO herda os add_header do
+# server: por isso o snippet é incluído no server e em cada location que tem
+# add_header. A CSP aqui é mínima (frame-ancestors/object-src/base-uri) e não
+# mexe em script-src: o index.html do adapter-static tem script inline.
+RUN mkdir -p /etc/nginx/snippets && cat > /etc/nginx/snippets/seguranca.conf <<'NGINX_SEC'
+add_header Strict-Transport-Security "max-age=15552000; includeSubDomains" always;
+add_header X-Content-Type-Options "nosniff" always;
+add_header X-Frame-Options "SAMEORIGIN" always;
+add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+add_header Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()" always;
+add_header Content-Security-Policy "frame-ancestors 'self'; object-src 'none'; base-uri 'self'" always;
+NGINX_SEC
+
 # Custom nginx config for SPA routing + pre-compressed files
 RUN cat > /etc/nginx/conf.d/default.conf <<'NGINX_CFG'
 server {
@@ -53,6 +67,8 @@ server {
     server_name _;
     root /usr/share/nginx/html;
     index index.html;
+    server_tokens off;
+    include /etc/nginx/snippets/seguranca.conf;
 
     # Increase buffer size for large auth headers/cookies (Supabase tokens)
     large_client_header_buffers 4 32k;
@@ -63,12 +79,14 @@ server {
     # Cache static assets aggressively (hashed filenames from Vite)
     location /_app/ {
         expires 1y;
+        include /etc/nginx/snippets/seguranca.conf;
         add_header Cache-Control "public, immutable";
         try_files $uri =404;
     }
 
     # Health check endpoint (static/health.json → build/health.json)
     location = /health.json {
+        include /etc/nginx/snippets/seguranca.conf;
         add_header Content-Type application/json;
         add_header Cache-Control "no-store";
         try_files /health.json =404;
