@@ -54,10 +54,27 @@ export function parseAuthError(error: unknown): AuthError {
 		};
 	}
 
+	// Bloqueio de senha vazada (HIBP) do Supabase Auth.
+	if (lower.includes('known to be weak') || lower.includes('pwned')) {
+		return {
+			code: AuthErrorCode.WEAK_PASSWORD,
+			message: 'Essa senha já apareceu em vazamentos de dados. Escolha outra senha.',
+			originalError: error
+		};
+	}
+
 	if (lower.includes('password should be at least') || lower.includes('password must be')) {
 		return {
 			code: AuthErrorCode.WEAK_PASSWORD,
-			message: 'A senha deve ter pelo menos 6 caracteres',
+			message: 'A senha deve ter pelo menos 8 caracteres',
+			originalError: error
+		};
+	}
+
+	if (lower.includes('email rate limit') || lower.includes('over_email_send_rate_limit')) {
+		return {
+			code: AuthErrorCode.UNKNOWN,
+			message: 'Muitos e-mails enviados agora. Tente de novo em alguns minutos.',
 			originalError: error
 		};
 	}

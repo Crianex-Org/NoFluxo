@@ -133,7 +133,7 @@ export const consultarInformacoesMateriaTool: AgentTool = {
 
 /**
  * Agregados reais de avaliações de alunos por disciplina — nunca por professor.
- * Lê só a view pública `materias_estatisticas_avaliacoes` (sem texto livre, sem
+ * Lê só a view agregada `materias_estatisticas_avaliacoes` (sem texto livre, sem
  * professor); não consulta a tabela crua `avaliacoes_disciplinas` em hipótese
  * alguma, para não expor feedback verbatim nem dado ligado a professor.
  */
