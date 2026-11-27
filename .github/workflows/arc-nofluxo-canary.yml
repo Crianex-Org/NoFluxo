@@ -1,0 +1,47 @@
+name: NoFluxo ARC canary
+
+on:
+  push:
+    branches: [codex/arc-nofluxo-canary-20261127]
+    paths: [.github/workflows/arc-nofluxo-canary.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  backend-tests:
+    name: Backend Jest tests on ${{ matrix.runner }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-latest, nofluxo-ci-canary]
+    steps:
+      - name: Verify worker placement
+        if: matrix.runner == 'nofluxo-ci-canary'
+        env:
+          JOB_RUNNER: ${{ runner.name }}
+        run: |
+          test "$CI_WORKER_NODE" = ci-staging-01
+          test ! -e /var/run/secrets/kubernetes.io/serviceaccount/token
+          printf 'Runner %s on Kubernetes node %s\n' "$JOB_RUNNER" "$CI_WORKER_NODE" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Checkout the canary commit
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Verify source identity
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          printf 'NoFluxo source SHA: %s\n' "$GITHUB_SHA" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Set up Node 22
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22'
+      - name: Install backend dependencies
+        working-directory: backend
+        run: npm ci --no-audit --no-fund
+      - name: Run backend unit tests
+        working-directory: backend
+        run: npm test -- --runInBand --runTestsByPath tests-ts/utils/ranking.formatter.test.ts tests-ts/studies-comment-filter.test.ts
