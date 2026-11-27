@@ -10,16 +10,11 @@ permissions:
 
 jobs:
   backend-tests:
-    name: Backend Jest tests on ${{ matrix.runner }}
-    runs-on: ${{ matrix.runner }}
+    name: Backend Jest tests on nofluxo-ci-canary
+    runs-on: nofluxo-ci-canary
     timeout-minutes: 10
-    strategy:
-      fail-fast: false
-      matrix:
-        runner: [ubuntu-latest, nofluxo-ci-canary]
     steps:
       - name: Verify worker placement
-        if: matrix.runner == 'nofluxo-ci-canary'
         env:
           JOB_RUNNER: ${{ runner.name }}
         run: |
