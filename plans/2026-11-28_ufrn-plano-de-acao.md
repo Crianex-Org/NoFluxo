@@ -22,7 +22,9 @@
 - **`20261125_universidade_multi_tenant.sql`:** aplica e reaplica sobre o schema real. `cursos.id_curso` era
   `bigint` sem IDENTITY e passou a gerar a partir de 1.000.000.000; `calendario_academico` recebeu a coluna;
   `authenticated` perdeu o UPDATE em `users.universidade` e mantém o de `email` e `nome_completo`.
-- **`20261125b_contas_sigaa.sql`:** aplica sobre a anterior. É da F5: as tabelas ficam vazias até o backend existir.
+- **`20261125b_contas_sigaa.sql`:** aplica e reaplica sobre a anterior (teste PGlite em
+  `backend/tests-ts/db/contas-sigaa.pglite.test.ts`). É da F5. Sem PKCE, porque o cliente do SIGAA não envia
+  `code_challenge`, e com `login_externo` para a tela mostrar "Conectado como".
 
 Achados:
 
@@ -76,9 +78,27 @@ Escopo detalhado no EPIC.
 
 ### Dependem da API da UFRN
 
-F4 (turmas pela API), F5 ("Conectar SIGAA": `20261125b`, backend e tela) e F6 (Darcy). Acesso resolvido em 28/11,
-segundo o mantenedor: as credenciais estão no `backend/.env` (OAuth do usuário, M2M e API key). Cliente e rotas
-`/ufrn/*` entraram no commit `01ea7928`; falta revisá-los contra DEC-UFRN-002 antes da F5.
+F4 (turmas pela API), F5 ("Conectar SIGAA") e F6 (Darcy). Acesso resolvido em 28/11, segundo o mantenedor: as
+credenciais estão no `backend/.env` (OAuth do usuário, M2M e API key). O cliente do SIGAA e as rotas `/ufrn/*`
+entraram no commit `01ea7928`.
+
+**F5, botão "Conectar SIGAA": feito nesta branch, sem a importação.** Rotas autenticadas `/sigaa/status`,
+`/sigaa/iniciar`, `/sigaa/concluir` e `/sigaa/desconectar` sobre o cliente do SIGAA; state de uso único (só o hash
+no banco, 10 minutos, preso ao usuário); refresh token cifrado com AES-256-GCM (`SIGAA_TOKEN_KEYS`, contexto
+`sigaa_tokens:<id_user>`); nenhum token volta ao navegador. O card aparece em `/upload-historico` só para
+`users.universidade = 'ufrn'` com a integração configurada. Evidência: testes do backend (cifra, serviço,
+controller e migration) e do frontend (serviço, componente com axe, contraste), e ensaio no Supabase local com
+cliente SIGAA falso (grava, recusa state reusado, 409 para conta já conectada, desconecta). **Não verificado:** a
+troca real de código na UFRN, que exige o login de um aluno, e o formato real da resposta de
+`getUsuarioInfo` (o backend aceita `id-usuario`/`login` e variações; se vier outro formato, responde
+`SIGAA_RESPOSTA_INESPERADA` e loga só os nomes dos campos).
+
+O `redirect_uri` da credencial é `mobile.sti.ufrn.br`, então a UFRN não devolve o aluno ao NoFluxo: o card pede para
+colar o endereço de retorno. Quando a UFRN cadastrar um endereço do NoFluxo (a própria `/upload-historico`), basta
+trocar `UFRN_MOBILE_REDIRECT_URI`; o card detecta e conclui sozinho.
+
+Próximo passo da F5: importar o histórico pelo refresh token (vínculos, discente, matriz), preenchendo
+`id_discente_externo`, `id_matriz_externo` e `matricula`.
 
 ## Regras para produção
 
@@ -88,7 +108,11 @@ segundo o mantenedor: as credenciais estão no `backend/.env` (OAuth do usuário
 
 ## Pendências do mantenedor
 
-- **Revisar o cliente do SIGAA** (`01ea7928`) contra DEC-UFRN-002 antes da F5.
+- **Rotas `/ufrn/callback` e `/ufrn/login-scrape`** (`01ea7928`): não exigem login no NoFluxo e devolvem tokens ao
+  cliente; o `login-scrape` recebe a senha do SIGAA. O botão não as usa. Decidir se saem ou ficam atrás de
+  autenticação antes de publicar.
+- **Confirmar que a credencial OAuth foi emitida para o NoFluxo** e pedir à UFRN um `redirect_uri` do NoFluxo.
+- **`SIGAA_TOKEN_KEYS` no ambiente de produção** (fora do Git), junto com `20261125b`.
 - **Decidir se o Supabase local substitui a homologação hospedada** como condição do EPIC para migration em produção.
 - **Aplicar `20261125` em produção** depois do PR1 aprovado.
 - **Domínio e marca da UFRN,** antes do lançamento (F7).

@@ -918,6 +918,11 @@ Amends: none
   sem exigir novo consentimento a cada sessão, o `refresh_token` do SIGAA é armazenado no banco
   na tabela `public.sigaa_tokens`, obrigatoriamente cifrado pelo backend utilizando AES-256-GCM com
   chave em variável de ambiente (nunca no banco). RLS habilitada sem permissão para roles públicas.
-- **Implementação:** `supabase/migrations/20261125b_contas_sigaa.sql`, rotas de autorização em
-  `backend/src/controllers/ufrn_auth_controller.ts` e serviço `backend/src/services/ufrn_sigaa.service.ts`.
+- **Implementação:** `supabase/migrations/20261125b_contas_sigaa.sql`; rotas autenticadas `/sigaa/status`,
+  `/sigaa/iniciar`, `/sigaa/concluir` e `/sigaa/desconectar` (`backend/src/controllers/sigaa_controller.ts`,
+  `backend/src/services/sigaa_conexao.service.ts`, cifra em `backend/src/utils/sigaa_cripto.ts`, chave em
+  `SIGAA_TOKEN_KEYS`), sobre o cliente `backend/src/services/ufrn_sigaa.service.ts`; card "Conectar SIGAA" em
+  `/upload-historico` (`frontend/src/lib/components/upload/ConectarSigaa.svelte`). Nenhuma dessas rotas devolve
+  token ao navegador. As rotas `/ufrn/callback` e `/ufrn/login-scrape` (`ufrn_auth_controller.ts`) não exigem
+  login no NoFluxo e devolvem tokens ao cliente: não seguem esta decisão. Falta a importação do histórico.
 

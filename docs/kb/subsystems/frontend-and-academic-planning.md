@@ -891,3 +891,8 @@ usa a resposta já validada e registrada pelo servidor na abertura inicial.
 Curtir atualiza a linha local e reconcilia a contagem do ACK, com reversão
 quando o envio falha. O leitor carrega MathJax quando há delimitadores de
 matemática, mantendo o mesmo CSP, sanitização e protocolo de prontidão.
+
+
+## Card "Conectar SIGAA" no upload (EPIC #394, F5) — 28/11/2026
+
+`/upload-historico` monta `ConectarSigaa.svelte` no estado inicial, antes de "Preencha manualmente". O card só renderiza quando `GET /sigaa/status` responde `disponivel: true` (conta da UFRN e integração configurada); para a UnB, ou se o status falhar, não renderiza nada. "Conectar SIGAA" pede a URL ao backend e abre a UFRN em outra aba; como o `redirect_uri` atual é `mobile.sti.ufrn.br`, o aluno cola o endereço de retorno (ou só o código) e o card conclui com o state guardado. Se o `redirect_uri` for a própria página, o card navega na mesma aba e, na volta, tira `code`/`state` do endereço com `replaceState` antes de concluir. Cliente da API e leitura do retorno em `lib/services/sigaa-conexao.service.ts`. Testes: `sigaa-conexao.service.test.ts`, `ConectarSigaa.a11y.test.ts` (fluxos e axe) e o contraste do card em `uploadTema.contrast.test.ts`. A página continua dizendo "histórico oficial da UnB"; textos por universidade são do PR8/PR9.

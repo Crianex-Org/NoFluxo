@@ -55,6 +55,15 @@ Use a URL `http://127.0.0.1:58431` e as chaves do `supabase status`. Login de te
 não sobrescreve variáveis já definidas, então exporte `SUPABASE_URL` e `SUPABASE_SERVICE_ROLE_KEY` do banco
 local no shell **antes** de rodar backend ou scripts do DBA, e confira a URL impressa antes de qualquer escrita.
 
+## Testar o "Conectar SIGAA"
+
+Precisa das credenciais `UFRN_*` no `backend/.env` e de uma chave de cifra local, que não deve ser a da produção:
+suba o backend com `SIGAA_TOKEN_KEYS="1:$(openssl rand -base64 32)"` além das variáveis do banco local. Entre
+como `aluno.ufrn@nofluxo.local` e abra `/upload-historico`; o card "Conectar SIGAA" só aparece para conta da
+UFRN. O login acontece na página da UFRN, que hoje devolve para `mobile.sti.ufrn.br`: copie o endereço dessa
+página e cole no card. A chave gerada no shell some quando o backend para; com outra chave, o token gravado não
+decifra mais, e basta conectar de novo.
+
 ## Limites
 
 - O seed é sintético: códigos parecidos com os da UnB, nenhum dado copiado do banco. Não há
