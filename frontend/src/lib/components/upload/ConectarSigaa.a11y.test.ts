@@ -7,6 +7,7 @@ const mocks = vi.hoisted(() => ({
 	obterStatus: vi.fn(),
 	iniciarConexao: vi.fn(),
 	concluirConexao: vi.fn(),
+	conectarSigaaScrape: vi.fn(),
 	desconectarSigaa: vi.fn(),
 	replaceState: vi.fn()
 }));
@@ -25,6 +26,7 @@ vi.mock('$lib/services/sigaa-conexao.service', async (orig) => {
 		obterStatus: mocks.obterStatus,
 		iniciarConexao: mocks.iniciarConexao,
 		concluirConexao: mocks.concluirConexao,
+		conectarSigaaScrape: mocks.conectarSigaaScrape,
 		desconectarSigaa: mocks.desconectarSigaa
 	};
 });
@@ -183,5 +185,29 @@ describe('ConectarSigaa', () => {
 		await semViolacoes(container);
 		await fireEvent.click(screen.getByRole('button', { name: 'Desconectar' }));
 		expect(await screen.findByRole('button', { name: 'Conectar SIGAA' })).toBeTruthy();
+	});
+
+	it('UFRN: conecta diretamente via usuario e senha usando scrape', async () => {
+		mocks.obterStatus.mockResolvedValue({ tipo: 'ok', valor: DESCONECTADO });
+		mocks.conectarSigaaScrape.mockResolvedValue({ tipo: 'ok', valor: CONECTADO });
+		const { container } = render(ConectarSigaa);
+
+		const campoUsuario = await screen.findByLabelText('Usuário do SIGAA');
+		const campoSenha = screen.getByLabelText('Senha do SIGAA');
+
+		await fireEvent.input(campoUsuario, { target: { value: 'aluno.ufrn' } });
+		await fireEvent.input(campoSenha, { target: { value: 'senha123' } });
+
+		await semViolacoes(container);
+
+		await fireEvent.click(screen.getByRole('button', { name: 'Conectar SIGAA' }));
+
+		expect(mocks.conectarSigaaScrape).toHaveBeenCalledWith(expect.anything(), {
+			username: 'aluno.ufrn',
+			password: 'senha123'
+		});
+		expect(await screen.findByText('aluno.ufrn')).toBeTruthy();
+		expect(screen.getByText(/Conectado como/)).toBeTruthy();
+		await semViolacoes(container);
 	});
 });

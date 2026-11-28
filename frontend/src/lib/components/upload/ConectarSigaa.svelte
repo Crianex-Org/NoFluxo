@@ -14,6 +14,7 @@
 	import { createSupabaseBrowserClient } from '$lib/supabase/client';
 	import {
 		concluirConexao,
+		conectarSigaaScrape,
 		desconectarSigaa,
 		iniciarConexao,
 		lerRetorno,
@@ -34,6 +35,8 @@
 	let erro = $state<string | null>(null);
 	let urlUfrn = $state<string | null>(null);
 	let colado = $state('');
+	let username = $state('');
+	let password = $state('');
 	let statePendente: string | null = null;
 
 	function deps(): SigaaDeps {
@@ -116,6 +119,29 @@
 		ocupado = false;
 		if (r.tipo === 'ok') aplicar(r.valor);
 		else falhar(r.codigo, 'conectado');
+	}
+
+	async function conectarComCredenciais() {
+		if (!username.trim() || !password) return;
+		erro = null;
+		ocupado = true;
+		const r = await conectarSigaaScrape(deps(), { username: username.trim(), password });
+		password = '';
+		ocupado = false;
+		if (r.tipo === 'ok') {
+			username = '';
+			aplicar(r.valor);
+		} else {
+			falhar(r.codigo, 'desconectado');
+		}
+	}
+
+	async function handleSubmit() {
+		if (username.trim() && password) {
+			await conectarComCredenciais();
+		} else {
+			await conectar();
+		}
 	}
 
 	onMount(async () => {
@@ -205,13 +231,59 @@
 			</button>
 		{:else}
 			<p class="text-muted-foreground mt-1 text-sm">
-				Conecte sua conta do SIGAA. Com ela, o NoFluxo vai poder importar seu histórico direto da
-				UFRN, sem PDF; essa parte ainda está em construção. Você entra na página da própria UFRN, e
-				o NoFluxo não vê sua senha.
+				Conecte sua conta do SIGAA para importar seu histórico acadêmico diretamente da UFRN, sem necessidade de PDF.
 			</p>
-			<button type="button" class="sigaa-primario mt-4" onclick={conectar} disabled={ocupado}>
-				Conectar SIGAA
-			</button>
+
+			<form
+				class="mt-4 flex flex-col gap-3"
+				onsubmit={(e) => {
+					e.preventDefault();
+					handleSubmit();
+				}}
+			>
+				<div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+					<div>
+						<label for="sigaa-usuario" class="text-foreground block text-xs font-medium">Usuário do SIGAA</label>
+						<input
+							id="sigaa-usuario"
+							class="bg-background text-foreground border-border mt-1 w-full rounded-xl border px-3 py-2 text-sm"
+							bind:value={username}
+							autocomplete="username"
+							placeholder="Login ou matrícula"
+							disabled={ocupado}
+						/>
+					</div>
+					<div>
+						<label for="sigaa-senha" class="text-foreground block text-xs font-medium">Senha do SIGAA</label>
+						<input
+							id="sigaa-senha"
+							type="password"
+							class="bg-background text-foreground border-border mt-1 w-full rounded-xl border px-3 py-2 text-sm"
+							bind:value={password}
+							autocomplete="current-password"
+							placeholder="Sua senha do SIGAA"
+							disabled={ocupado}
+						/>
+					</div>
+				</div>
+
+				<div class="flex flex-wrap items-center gap-3 pt-1">
+					<button type="submit" class="sigaa-primario" disabled={ocupado}>
+						Conectar SIGAA
+					</button>
+
+					{#if username.trim() || password}
+						<button
+							type="button"
+							class="text-muted-foreground hover:text-foreground text-xs underline"
+							onclick={conectar}
+							disabled={ocupado}
+						>
+							Ou autorizar pelo navegador externo
+						</button>
+					{/if}
+				</div>
+			</form>
 		{/if}
 
 		{#if erro}

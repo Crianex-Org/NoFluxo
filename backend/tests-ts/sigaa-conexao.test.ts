@@ -9,7 +9,7 @@ jest.mock("../src/utils", () => {
 });
 jest.mock("../src/supabase_wrapper", () => ({ SupabaseWrapper: { get: () => ({}) } }));
 jest.mock("../src/services/ufrn_sigaa.service", () => ({ UFRNSigaaService: jest.fn(() => ({})) }));
-const mockSvc = { status: jest.fn(), iniciar: jest.fn(), concluir: jest.fn(), desconectar: jest.fn() };
+const mockSvc = { status: jest.fn(), iniciar: jest.fn(), concluir: jest.fn(), desconectar: jest.fn(), conectarScrape: jest.fn() };
 jest.mock("../src/services/sigaa_conexao.service", () => ({
     ...jest.requireActual("../src/services/sigaa_conexao.service"),
     SigaaConexaoService: jest.fn(() => mockSvc),
@@ -170,6 +170,10 @@ function clienteFalso(over: Partial<ClienteSigaa> = {}) {
             return { access_token: "AT-segredo", refresh_token: "RT-segredo" };
         },
         getUsuarioInfo: async () => ({ "id-usuario": 4242, login: "aluno.ufrn", "nome-pessoa": "Aluno Teste" }),
+        scrapeCode: async (u, _p) => {
+            if (u === "invalido") throw new Error("credenciais invalidas");
+            return "code-scraped-123";
+        },
         ...over,
     };
     return { cliente, trocas };
@@ -393,6 +397,42 @@ describe("SigaaConexaoService.desconectar", () => {
     });
 });
 
+describe("SigaaConexaoService.conectarScrape", () => {
+    it("conecta com usuario e senha validos, grava conta e token cifrado", async () => {
+        const m = montar();
+        const r = await m.servico.conectarScrape("auth-ufrn", { username: "aluno", password: "123" });
+        expect(r.http).toBe(200);
+        expect(r.body).toEqual({
+            disponivel: true,
+            conectado: true,
+            login: "aluno.ufrn",
+            conectado_em: "2026-11-28T12:00:00.000Z",
+        });
+        expect(m.contas.get(2)?.id_usuario_externo).toBe("4242");
+        expect(m.tokens.has(2)).toBe(true);
+    });
+
+    it("pedido sem usuario ou senha devolve 400 PEDIDO_INVALIDO", async () => {
+        const m = montar();
+        expect((await m.servico.conectarScrape("auth-ufrn", { username: "" })).http).toBe(400);
+        expect((await m.servico.conectarScrape("auth-ufrn", {})).body).toEqual({ codigo: "PEDIDO_INVALIDO" });
+    });
+
+    it("falha no scrape devolve 401 SIGAA_RECUSOU", async () => {
+        const m = montar();
+        const r = await m.servico.conectarScrape("auth-ufrn", { username: "invalido", password: "err" });
+        expect(r.http).toBe(401);
+        expect(r.body).toEqual({ codigo: "SIGAA_RECUSOU" });
+    });
+
+    it("aluno da UnB devolve 403 SIGAA_SO_UFRN", async () => {
+        const m = montar();
+        const r = await m.servico.conectarScrape("auth-unb", { username: "aluno", password: "123" });
+        expect(r.http).toBe(403);
+        expect(r.body).toEqual({ codigo: "SIGAA_SO_UFRN" });
+    });
+});
+
 // --- Controller ----------------------------------------------------------------------------------
 
 function res() {
@@ -407,12 +447,13 @@ const req = (o: any = {}) => ({ headers: { authorization: "Bearer tok" }, body: 
 describe("SigaaController", () => {
     beforeEach(() => jest.clearAllMocks());
 
-    it("registra as quatro rotas com os métodos certos", () => {
+    it("registra as rotas com os métodos certos", () => {
         expect(SigaaController.name).toBe("sigaa");
         expect(Object.fromEntries(Object.entries(SigaaController.routes).map(([k, v]) => [k, v.key]))).toEqual({
             status: "GET",
             iniciar: "POST",
             concluir: "POST",
+            "conectar-scrape": "POST",
             desconectar: "POST",
         });
     });

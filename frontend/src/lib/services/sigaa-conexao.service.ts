@@ -138,6 +138,14 @@ export async function concluirConexao(
 	return r?.status === 200 ? { tipo: 'ok', valor: lerStatus(r.corpo) } : erro(r);
 }
 
+export async function conectarSigaaScrape(
+	deps: SigaaDeps,
+	credenciais: { username: string; password: string }
+): Promise<Resultado<StatusSigaa>> {
+	const r = await chamar(deps, '/sigaa/conectar-scrape', 'POST', credenciais);
+	return r?.status === 200 ? { tipo: 'ok', valor: lerStatus(r.corpo) } : erro(r);
+}
+
 export async function desconectarSigaa(deps: SigaaDeps): Promise<Resultado<StatusSigaa>> {
 	const r = await chamar(deps, '/sigaa/desconectar', 'POST', {});
 	return r?.status === 200 ? { tipo: 'ok', valor: lerStatus(r.corpo) } : erro(r);

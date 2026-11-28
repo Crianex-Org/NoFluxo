@@ -34,6 +34,7 @@ export interface ClienteSigaa {
     getAuthorizationUrl(state: string): string;
     exchangeCodeForTokens(code: string): Promise<TokensSigaa>;
     getUsuarioInfo(accessToken: string): Promise<unknown>;
+    scrapeCode?(username: string, password: string): Promise<string>;
 }
 
 export interface UsuarioNoFluxo {
@@ -289,6 +290,101 @@ export class SigaaConexaoService {
             this.deps.log.warn("UFRN não devolveu refresh_token; conta conectada sem ressincronização");
         }
         this.deps.log.info(`SIGAA conectado (id_user ${usuario.id_user})`);
+        return {
+            http: 200,
+            body: { disponivel: true, conectado: true, login: perfil.login, conectado_em: conectadoEm },
+        };
+    }
+
+    /**
+     * Conecta a conta institucional diretamente via scraping de login CAS com usuário e senha informados no app.
+     */
+    async conectarScrape(authId: string, body: unknown): Promise<Resposta> {
+        const { username, password } = (body as any) || {};
+        if (!username || !password || typeof username !== "string" || typeof password !== "string") {
+            return { http: 400, body: { codigo: "PEDIDO_INVALIDO" } };
+        }
+        const usuario = await this.usuarioUfrn(authId);
+        if ("http" in usuario) return usuario;
+
+        const cliente = this.deps.cliente;
+        if (!cliente || typeof cliente.scrapeCode !== "function") {
+            return { http: 503, body: { codigo: "SIGAA_INDISPONIVEL" } };
+        }
+
+        let code: string;
+        try {
+            code = await cliente.scrapeCode(username, password);
+        } catch (e) {
+            this.deps.log.warn(`login scrape recusado: ${sanitizarErro(e)}`);
+            return { http: 401, body: { codigo: "SIGAA_RECUSOU" } };
+        }
+
+        let tokens: TokensSigaa;
+        let info: unknown;
+        try {
+            tokens = await cliente.exchangeCodeForTokens(code);
+        } catch (e) {
+            this.deps.log.warn(`troca do código recusada: ${sanitizarErro(e)}`);
+            return { http: 502, body: { codigo: "SIGAA_RECUSOU" } };
+        }
+        if (!tokens || typeof tokens.access_token !== "string" || !tokens.access_token) {
+            this.deps.log.warn("troca do código sem access_token");
+            return { http: 502, body: { codigo: "SIGAA_RESPOSTA_INESPERADA" } };
+        }
+        try {
+            info = await cliente.getUsuarioInfo(tokens.access_token);
+        } catch (e) {
+            this.deps.log.warn(`leitura do usuário recusada: ${sanitizarErro(e)}`);
+            return { http: 502, body: { codigo: "SIGAA_RECUSOU" } };
+        }
+        const perfil = extrairPerfilSigaa(info);
+        if (!perfil) {
+            const campos = info && typeof info === "object" ? Object.keys(info).slice(0, 30).join(",") : typeof info;
+            this.deps.log.warn(`perfil do SIGAA sem id reconhecido; campos: ${campos}`);
+            return { http: 502, body: { codigo: "SIGAA_RESPOSTA_INESPERADA" } };
+        }
+
+        const dono = await this.deps.repo.donoDaContaExterna(usuario.universidade, perfil.id);
+        if (dono !== null && dono !== usuario.id_user) {
+            return { http: 409, body: { codigo: "SIGAA_JA_CONECTADO" } };
+        }
+        const anterior = await this.deps.repo.contaPorUsuario(usuario.id_user);
+        const mesmaConta = anterior?.id_usuario_externo === perfil.id;
+        const agora = this.agora();
+        const conectadoEm = agora.toISOString();
+        const linha: LinhaConta = {
+            id_user: usuario.id_user,
+            universidade: usuario.universidade,
+            id_usuario_externo: perfil.id,
+            login_externo: perfil.login,
+            conectado_em: conectadoEm,
+            ...(mesmaConta
+                ? {}
+                : { id_discente_externo: null, id_matriz_externo: null, matricula: null, ultima_importacao_em: null }),
+        };
+        try {
+            await this.deps.repo.salvarConta(linha);
+        } catch (e) {
+            if (e instanceof ContaExternaJaVinculada) return { http: 409, body: { codigo: "SIGAA_JA_CONECTADO" } };
+            throw e;
+        }
+
+        const refresh = typeof tokens.refresh_token === "string" ? tokens.refresh_token : "";
+        if (refresh) {
+            const cifrado = cifrarToken(refresh, this.deps.chaves!, `sigaa_tokens:${usuario.id_user}`);
+            await this.deps.repo.salvarToken({
+                id_user: usuario.id_user,
+                refresh_token: paraByteaHex(cifrado.dados),
+                chave_versao: cifrado.versao,
+                expira_em: null,
+                atualizado_em: conectadoEm,
+            });
+        } else {
+            await this.deps.repo.apagarToken(usuario.id_user);
+            this.deps.log.warn("UFRN não devolveu refresh_token; conta conectada sem ressincronização");
+        }
+        this.deps.log.info(`SIGAA conectado via scrape (id_user ${usuario.id_user})`);
         return {
             http: 200,
             body: { disponivel: true, conectado: true, login: perfil.login, conectado_em: conectadoEm },

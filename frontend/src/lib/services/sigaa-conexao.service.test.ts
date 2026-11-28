@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
 	concluirConexao,
+	conectarSigaaScrape,
 	desconectarSigaa,
 	iniciarConexao,
 	lerRetorno,
@@ -99,6 +100,32 @@ describe('chamadas ao backend', () => {
 		];
 		expect(url).toBe('http://api.test/sigaa/concluir');
 		expect(JSON.parse(String(init.body))).toEqual({ code: 'c', state: 's' });
+	});
+
+	it('conectarSigaaScrape: POST com username e password; devolve status se ok', async () => {
+		const d = deps(
+			resposta(200, {
+				disponivel: true,
+				conectado: true,
+				login: 'aluno.ufrn',
+				conectado_em: '2026-11-28T12:00:00Z'
+			})
+		);
+		expect(await conectarSigaaScrape(d, { username: 'aluno', password: '123' })).toEqual({
+			tipo: 'ok',
+			valor: {
+				disponivel: true,
+				conectado: true,
+				login: 'aluno.ufrn',
+				conectadoEm: '2026-11-28T12:00:00Z'
+			}
+		});
+		const [url, init] = d.fetch.mock.calls[0] as unknown as [
+			string,
+			{ method: string; headers: Record<string, string>; body?: string }
+		];
+		expect(url).toBe('http://api.test/sigaa/conectar-scrape');
+		expect(JSON.parse(String(init.body))).toEqual({ username: 'aluno', password: '123' });
 	});
 
 	it('desconectar devolve o status novo', async () => {
