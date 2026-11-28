@@ -876,3 +876,48 @@ Amends: DEC-STUDY-031
 - **Conteúdo:** Cálculo 1 foi restaurado na produção em 19/11/2026 a partir do backup.
 - **Plano e evidência:** `plans/2026-11-19_project-agave-somente-faculdade.md`.
   App 1.0.8 sem telas de concurso e textos públicos ficam nas etapas C e D.
+
+
+### DEC-UFRN-001 — Multi-tenant por enum de código
+
+Decision status: effective
+Implementation status: partial
+Evidence class: owner-confirmed
+Accepted by: mantenedor em 25/11/2026 (EPIC #394, plano de ação 28/11/2026)
+Accepted at: 2026-11-25
+Supersedes: none
+Amends: none
+
+- **Decisão:** a universidade no banco é representada pelo enum `public.universidade` (`unb`, `ufrn`),
+  com default `'unb'`. A universidade não é uma entidade em tabela: horários, regex de código de matéria,
+  marca e recursos institucionais ficam na configuração do código.
+- **Isolamento de dados:** tabelas principais (`users`, `cursos`, `matrizes`, `materias`,
+  `materias_vetorizadas`, `calendario_academico`) recebem a coluna `universidade`. Unicidades
+  compostas (`universidade`, `codigo_materia`), (`universidade`, `curriculo_completo`), etc.,
+  garantem coexistência sem colisão.
+- **Catálogo e chaves:** `cursos.id_curso` utiliza `IDENTITY` a partir de 1.000.000.000 para novas
+  universidades, mantendo a faixa legada da UnB. Matrizes e cursos são restritos à mesma universidade
+  via foreign key composta.
+- **Implementação:** `supabase/migrations/20261125_universidade_multi_tenant.sql` e suíte PGlite
+  `backend/tests-ts/db/universidade-multi-tenant.pglite.test.ts`.
+
+
+### DEC-UFRN-002 — Conexão SIGAA e guarda cifrada de refresh token
+
+Decision status: effective
+Implementation status: partial
+Evidence class: owner-confirmed
+Accepted by: mantenedor em 25/11/2026 (EPIC #394, F5)
+Accepted at: 2026-11-25
+Supersedes: none
+Amends: none
+
+- **Decisão:** o login do NoFluxo continua sendo gerido via Supabase Auth. A integração institucional
+  entra como um fluxo de autoatendimento ("Conectar SIGAA").
+- **Armazenamento de credenciais:** para permitir ressincronização periódica do histórico e turmas
+  sem exigir novo consentimento a cada sessão, o `refresh_token` do SIGAA é armazenado no banco
+  na tabela `public.sigaa_tokens`, obrigatoriamente cifrado pelo backend utilizando AES-256-GCM com
+  chave em variável de ambiente (nunca no banco). RLS habilitada sem permissão para roles públicas.
+- **Implementação:** `supabase/migrations/20261125b_contas_sigaa.sql`, rotas de autorização em
+  `backend/src/controllers/ufrn_auth_controller.ts` e serviço `backend/src/services/ufrn_sigaa.service.ts`.
+
