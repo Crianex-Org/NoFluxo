@@ -871,3 +871,8 @@ loja pública e merge são evidências distintas; esta nota não renova outras �
 ## `20261125b_contas_sigaa.sql` ajustada para o backend da F5 — 28/11/2026
 
 Ainda não aplicada em produção. `sigaa_oauth_states` perdeu `code_verifier` (o cliente do SIGAA não envia `code_challenge`; a troca usa o `client_secret`) e `contas_sigaa` ganhou `login_externo` (até 64 caracteres) para a tela mostrar "Conectado como". Evidência: `backend/tests-ts/db/contas-sigaa.pglite.test.ts` (aplica e reaplica sobre 20261125; FK composta recusa conta da UFRN para usuário da UnB; conta externa única por universidade; RLS do dono; `authenticated` sem acesso a tokens e states; cascade ao apagar o usuário) e `verified-local` (tabelas recriadas no Supabase local, migration aplicada duas vezes, ensaio do backend). Uso pelo backend: [SUB-backend](backend-api-and-motor2.md).
+
+
+## Unicidades compostas por universidade (EPIC #394, F1 PR3) — 28/11/2026
+
+A migration `20261125c_unicidades_compostas.sql` remove as unicidades globais em `materias.codigo_materia` (`materias_codigo_materia_key`) e `matrizes.curriculo_completo` (`matrizes_curriculo_completo_key`), mantendo as unicidades compostas por `(universidade, ...)` criadas em `20261125_universidade_multi_tenant.sql`. No `calendario_academico`, substitui a chave primária antiga em `(periodo)` pela chave primária composta `(universidade, periodo)` via `calendario_academico_pkey`. Evidência: `backend/tests-ts/db/unicidades-compostas.pglite.test.ts` (6 casos em PGlite cobrindo códigos, currículos e períodos homônimos entre universidades, rejeição de duplicatas dentro da mesma universidade e idempotência de reaplicação).

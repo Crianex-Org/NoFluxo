@@ -55,8 +55,10 @@ aplica é o mantenedor, pelo SQL Editor.
    100000–999999999 da UnB. Workflows não mudam: chamam os mesmos scripts. Evidência: 7 casos em
    `DBA/tests/test_escopo_universidade.py`, todos falhando com os scripts anteriores, e ensaio no ambiente local
    (o 04 antigo apagaria 20 turmas de 2026.2, 6 delas da UFRN; o novo apagou as 14 da UnB).
-4. **PR3: troca das unicidades globais** pelas compostas que o PR1 já cria, ajustando o `on_conflict` dos scripts
-   que ainda dependem delas.
+4. **Feito nesta branch. PR3: troca das unicidades globais** pelas compostas que o PR1 já cria
+   (`20261125c_unicidades_compostas.sql`), com testes PGlite em
+   `backend/tests-ts/db/unicidades-compostas.pglite.test.ts` (remove a unicidade global de `materias.codigo_materia`
+   e `matrizes.curriculo_completo`, e substitui a PK de `calendario_academico` por `(universidade, periodo)`).
 5. **Aceite da F1:** no ambiente local, com o seed da UFRN, rodar os scripts da UnB com dados mínimos deixa zero
    linhas da UFRN alteradas. Para automatizar no CI falta uma fonte de schema: o dump da produção fica fora do Git.
    O job `testes-studies` já instala o Supabase CLI; a alternativa sem dump é o harness PGlite do backend.
