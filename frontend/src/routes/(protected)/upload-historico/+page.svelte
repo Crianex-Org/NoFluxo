@@ -7,6 +7,7 @@
 	import HelpButton from '$lib/components/upload/HelpButton.svelte';
 	import HelpModal from '$lib/components/upload/HelpModal.svelte';
 	import CourseSelectionModal from '$lib/components/upload/CourseSelectionModal.svelte';
+	import ConectarSigaa from '$lib/components/upload/ConectarSigaa.svelte';
 	import { uploadStore } from '$lib/stores/uploadStore';
 	import { AlertTriangle, RotateCcw } from 'lucide-svelte';
 	import { fluxogramaService } from '$lib/services/fluxograma.service';
@@ -80,6 +81,8 @@
 		</header>
 
 		{#if $uploadStore.state === 'initial'}
+			<!-- Só aparece para contas da UFRN com a integração configurada (EPIC #394, F5). -->
+			<ConectarSigaa />
 			<div class="mb-6 flex justify-center">
 				<button
 					type="button"

@@ -25,6 +25,7 @@ import {
 
 const dropzoneSrc = lerSrc('lib/components/upload/FileDropzone.svelte');
 const paginaSrc = lerSrc('routes/(protected)/upload-historico/+page.svelte');
+const sigaaSrc = lerSrc('lib/components/upload/ConectarSigaa.svelte');
 
 /**
  * Glows decorativos da página (.glow--top / .glow--bottom, CSS da light-mode), com
@@ -230,5 +231,52 @@ describe('upload de histórico — sem cor que só funciona no escuro', () => {
 		// Toasts escuros no dark mudam produção: aguardam aceite do mantenedor.
 		const layout = lerSrc('routes/+layout.svelte');
 		expect(/<Toaster\b[^>]*>/.exec(layout)?.[0]).not.toMatch(/\btheme=/);
+	});
+});
+
+describe.each(TEMAS)('card "Conectar SIGAA" (UFRN) — tema %s, sobre o fundo real', (tema) => {
+	const paginas: Camada[][] = [[], ...glowsDaPagina(tema).map((g) => [g])];
+
+	it('título, textos e aviso de erro sobre o card opaco', () => {
+		expect(sigaaSrc).toContain('class="bg-card border-border');
+		for (const p of paginas) {
+			const card: Camada[] = [...p, 'bg-card'];
+			expect(piorContraste(tema, 'text-foreground', card)).toBeGreaterThanOrEqual(MIN_TEXTO);
+			expect(piorContraste(tema, 'text-muted-foreground', card)).toBeGreaterThanOrEqual(MIN_TEXTO);
+		}
+	});
+
+	it('"Conectar SIGAA" sobre o primary e "Desconectar" no hover', () => {
+		expect(sigaaSrc).toMatch(
+			/\.sigaa-primario \{[^}]*background: hsl\(var\(--primary\)\);[^}]*color: hsl\(var\(--primary-foreground\)\);/
+		);
+		// Hover do primário só ganha anel: o fundo continua o --primary (no dark já está em 4,50:1).
+		expect(/\.sigaa-primario:hover[^{]*\{([^}]*)\}/.exec(sigaaSrc)?.[1]).not.toContain('background');
+		expect(sigaaSrc).toMatch(/\.sigaa-secundario:hover:not\(:disabled\) \{[^}]*hsl\(var\(--secondary\) \/ 0\.55\)/);
+		for (const p of paginas) {
+			const card: Camada[] = [...p, 'bg-card'];
+			expect(
+				piorContraste(tema, { token: 'primary-foreground' }, [...card, { token: 'primary' }])
+			).toBeGreaterThanOrEqual(MIN_TEXTO);
+			expect(
+				piorContraste(tema, { token: 'foreground' }, [...card, { token: 'secondary', alfa: 0.55 }])
+			).toBeGreaterThanOrEqual(MIN_TEXTO);
+		}
+	});
+
+	it('campo de colar o endereço: texto sobre bg-background', () => {
+		expect(sigaaSrc).toContain('class="bg-background text-foreground');
+		expect(piorContraste(tema, 'text-foreground', ['bg-card', 'bg-background'])).toBeGreaterThanOrEqual(
+			MIN_TEXTO
+		);
+	});
+});
+
+describe('upload de histórico — card "Conectar SIGAA"', () => {
+	it('a página monta o card só no estado inicial, antes do "Preencha manualmente"', () => {
+		const inicial = /\{#if \$uploadStore\.state === 'initial'\}([\s\S]*?)\{\/if\}/.exec(paginaSrc)?.[1] ?? '';
+		expect(inicial).toContain('<ConectarSigaa />');
+		expect(inicial.indexOf('<ConectarSigaa />')).toBeLessThan(inicial.indexOf('openManualMode'));
+		expect(paginaSrc.match(/<ConectarSigaa \/>/g)).toHaveLength(1);
 	});
 });
