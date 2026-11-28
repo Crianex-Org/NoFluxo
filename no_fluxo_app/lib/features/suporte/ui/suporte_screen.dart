@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/tempo_relativo.dart';
 import '../data/suporte_repository.dart';
 import '../data/ticket_model.dart';
@@ -134,7 +135,7 @@ class _TicketCard extends StatelessWidget {
                     Text(
                       subtitulo,
                       style: tema.bodySmall?.copyWith(
-                        color: AppColors.mutedForeground,
+                        color: context.plannerColors.onSurfaceVariant,
                       ),
                     ),
                   ],
@@ -194,13 +195,17 @@ class _MensagemCentral extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icone, size: 40, color: AppColors.mutedForeground),
+            Icon(
+              icone,
+              size: 40,
+              color: context.plannerColors.onSurfaceVariant,
+            ),
             const SizedBox(height: 12),
             Text(
               texto,
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: AppColors.mutedForeground,
+                color: context.plannerColors.onSurfaceVariant,
                 height: 1.5,
               ),
             ),

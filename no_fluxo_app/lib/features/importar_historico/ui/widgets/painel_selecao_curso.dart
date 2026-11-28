@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_theme.dart';
 import '../../domain/casamento.dart';
 import '../../domain/validacao_arquivo.dart';
 
@@ -59,7 +59,7 @@ class _PainelSelecaoCursoState extends State<PainelSelecaoCurso> {
               ? widget.mensagem
               : 'Encontramos mais de um curso possível. Selecione o correto:',
           style: textTheme.bodySmall?.copyWith(
-            color: AppColors.mutedForeground,
+            color: context.plannerColors.onSurfaceVariant,
           ),
         ),
         const SizedBox(height: 12),
@@ -82,7 +82,7 @@ class _PainelSelecaoCursoState extends State<PainelSelecaoCurso> {
                     'Nenhum curso encontrado.',
                     textAlign: TextAlign.center,
                     style: textTheme.bodySmall?.copyWith(
-                      color: AppColors.mutedForeground,
+                      color: context.plannerColors.onSurfaceVariant,
                     ),
                   ),
                 )
@@ -97,15 +97,15 @@ class _PainelSelecaoCursoState extends State<PainelSelecaoCurso> {
                       dense: true,
                       onTap: () => setState(() => _selecionado = curso),
                       selected: ativo,
-                      selectedColor: AppColors.foreground,
+                      selectedColor: context.plannerColors.onSurface,
                       leading: Icon(
                         ativo
                             ? Icons.radio_button_checked
                             : Icons.radio_button_off,
                         size: 20,
                         color: ativo
-                            ? AppColors.primary
-                            : AppColors.mutedForeground,
+                            ? context.plannerColors.primary
+                            : context.plannerColors.onSurfaceVariant,
                       ),
                       title: Text(curso.nomeCurso),
                       subtitle: detalhe.isEmpty ? null : Text(detalhe),

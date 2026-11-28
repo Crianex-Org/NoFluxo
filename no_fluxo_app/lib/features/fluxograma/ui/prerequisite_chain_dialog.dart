@@ -45,18 +45,9 @@ class CadeiaMateriaView extends StatelessWidget {
     };
 
     final roadmap = ordemTopologicaAte(curso, materia.codigoMateria);
-    final dependentes = materiasDependentes(
-      curso,
-      materia.codigoMateria,
-    );
-    final ancestrais = ancestraisTransitivos(
-      curso,
-      materia.codigoMateria,
-    );
-    final desbloqueia = dependentesTransitivos(
-      curso,
-      materia.codigoMateria,
-    );
+    final dependentes = materiasDependentes(curso, materia.codigoMateria);
+    final ancestrais = ancestraisTransitivos(curso, materia.codigoMateria);
+    final desbloqueia = dependentesTransitivos(curso, materia.codigoMateria);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -340,9 +331,13 @@ class _BannerPodeCursar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fundo = podeCursar ? const Color(0xFF00C951) : const Color(0xFFFE9A00);
+    final fundo = podeCursar
+        ? const Color(0xFF00C951)
+        : const Color(0xFFFE9A00);
     final icone = podeCursar ? const Color(0xFF05DF72) : _amber400;
-    final texto = podeCursar ? const Color(0xFF7BF1A8) : const Color(0xFFFFD230);
+    final texto = podeCursar
+        ? const Color(0xFF7BF1A8)
+        : const Color(0xFFFFD230);
 
     return Container(
       width: double.infinity,
@@ -713,11 +708,7 @@ class _TextoMarqueeState extends State<_TextoMarquee>
               child: OverflowBox(
                 maxWidth: double.infinity,
                 alignment: Alignment.centerLeft,
-                child: Text.rich(
-                  widget.conteudo,
-                  maxLines: 1,
-                  softWrap: false,
-                ),
+                child: Text.rich(widget.conteudo, maxLines: 1, softWrap: false),
               ),
             ),
           ),

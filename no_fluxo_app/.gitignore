@@ -46,3 +46,6 @@ app.*.map.json
 
 # Credenciais das contas de teste do modo dev (repo publico - nunca commitar).
 dev.env.json
+
+# Optional local signing config for the portal push pilot.
+/ios/Flutter/PortalPush.local.xcconfig

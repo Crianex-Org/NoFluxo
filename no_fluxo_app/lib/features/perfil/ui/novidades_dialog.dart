@@ -4,7 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/config/release.dart';
 import '../../../core/services/auth_service.dart';
-import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_theme.dart';
 
 /// Chave de "release visto" no SharedPreferences, por usuário.
 String chaveReleaseVisto(int idUser) => 'release_visto_$idUser';
@@ -55,7 +55,11 @@ class NovidadesDialog extends StatelessWidget {
     return AlertDialog(
       title: Row(
         children: [
-          const Icon(Icons.auto_awesome, size: 20, color: AppColors.accent),
+          Icon(
+            Icons.auto_awesome,
+            size: 20,
+            color: context.plannerColors.tertiary,
+          ),
           const SizedBox(width: 8),
           Expanded(child: Text(kNovidadesTitulo, style: tema.titleLarge)),
         ],
@@ -71,12 +75,12 @@ class NovidadesDialog extends StatelessWidget {
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Padding(
+                    Padding(
                       padding: EdgeInsets.only(top: 2),
                       child: Icon(
                         Icons.check_circle_outline,
                         size: 16,
-                        color: AppColors.accent,
+                        color: context.plannerColors.tertiary,
                       ),
                     ),
                     const SizedBox(width: 8),

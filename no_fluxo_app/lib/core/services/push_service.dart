@@ -18,6 +18,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../features/integracoes/portal_config.dart';
+import 'local_notifications.dart';
 import 'supabase_service.dart';
 import '../config/rotas.dart';
 
@@ -92,14 +94,16 @@ AcaoInitPush decidirAcaoInitPush({
 ///
 /// Todos os métodos são no-op seguros quando o Firebase não foi inicializado.
 class PushService {
-  PushService({this.onNavigate});
+  PushService({this.onNavigate, LocalNotifications? localNotifications})
+    : _localNotifications = localNotifications ?? LocalNotifications();
 
   /// Callback de navegação (ex.: `(rota) => router.go(rota)`), injetado por
   /// quem inicializa o serviço para não acoplar o push ao go_router.
   void Function(String rota)? onNavigate;
 
-  final FlutterLocalNotificationsPlugin _notificacoesLocais =
-      FlutterLocalNotificationsPlugin();
+  final LocalNotifications _localNotifications;
+  FlutterLocalNotificationsPlugin get _notificacoesLocais =>
+      _localNotifications.plugin;
 
   bool _inicializado = false;
 
@@ -254,21 +258,7 @@ class PushService {
   // -------------------------------------------------------------------------
 
   Future<void> _inicializarNotificacoesLocais() async {
-    const configuracao = InitializationSettings(
-      android: AndroidInitializationSettings('@mipmap/ic_launcher'),
-      iOS: DarwinInitializationSettings(),
-    );
-    await _notificacoesLocais.initialize(
-      settings: configuracao,
-      // Toque em notificação local (exibida em foreground): o payload é a
-      // rota de deep link já resolvida.
-      onDidReceiveNotificationResponse: (resposta) {
-        final rota = resposta.payload;
-        if (rota != null && rota.isNotEmpty) {
-          _navegar(rota);
-        }
-      },
-    );
+    await _localNotifications.initialize();
 
     // Cria o canal "vagas" no Android (idempotente).
     const canal = AndroidNotificationChannel(
@@ -304,6 +294,7 @@ class PushService {
   /// Push recebido com o app aberto: o Android não mostra a notificação do
   /// FCM em foreground, então exibimos uma notificação local no canal "vagas".
   Future<void> _aoReceberEmForeground(RemoteMessage mensagem) async {
+    if (mensagem.data['type'] == portalRefreshType) return;
     try {
       final notificacao = mensagem.notification;
       final titulo = notificacao?.title ?? 'NoFluxoUNB';
@@ -324,8 +315,9 @@ class PushService {
       await _notificacoesLocais.show(
         // Id derivado do hash para não empilhar duplicatas da mesma notificação.
         id:
-            mensagem.messageId?.hashCode ??
-            DateTime.now().millisecondsSinceEpoch.remainder(1 << 31),
+            (mensagem.messageId?.hashCode ??
+                DateTime.now().millisecondsSinceEpoch) &
+            0x1fffffff,
         title: titulo,
         body: corpo,
         notificationDetails: detalhes,
@@ -386,4 +378,7 @@ class PushService {
 /// // no logout, antes do signOut:
 /// await push.unregister();
 /// ```
-final pushServiceProvider = Provider<PushService>((ref) => PushService());
+final pushServiceProvider = Provider<PushService>(
+  (ref) =>
+      PushService(localNotifications: ref.read(localNotificationsProvider)),
+);

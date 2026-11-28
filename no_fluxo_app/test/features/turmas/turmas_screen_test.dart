@@ -100,6 +100,11 @@ void main() {
       find.text('Algoritmos e Programação de Computadores'),
       findsOneWidget,
     );
+    expect(tester.testTextInput.isVisible, isTrue);
+    await tester.tap(find.text('Algoritmos e Programação de Computadores'));
+    await tester.pumpAndSettle();
+    expect(tester.testTextInput.isVisible, isFalse);
+    expect(find.text('Turma 01'), findsOneWidget);
   });
 
   testWidgets('cards de turma mostram docente, horário humanizado, local, '

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/models/assinatura_model.dart';
-import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_theme.dart';
 import '../data/turmas_providers.dart';
 import '../domain/turmas_logic.dart';
 
@@ -76,15 +76,15 @@ class _AssinaturaCard extends ConsumerWidget {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: context.plannerColors.surfaceContainerLow,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(color: context.plannerColors.outlineVariant),
       ),
       child: Row(
         children: [
-          const Icon(
+          Icon(
             Icons.notifications_active,
-            color: AppColors.accent,
+            color: context.plannerColors.tertiary,
             size: 20,
           ),
           const SizedBox(width: 12),
@@ -94,8 +94,8 @@ class _AssinaturaCard extends ConsumerWidget {
               children: [
                 Text(
                   '$codigo — $nome',
-                  style: const TextStyle(
-                    color: AppColors.foreground,
+                  style: TextStyle(
+                    color: context.plannerColors.onSurface,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -103,8 +103,8 @@ class _AssinaturaCard extends ConsumerWidget {
                 Text(
                   '${descreverAlvoAssinatura(assinatura)} · '
                   '${assinatura.anoPeriodo}',
-                  style: const TextStyle(
-                    color: AppColors.mutedForeground,
+                  style: TextStyle(
+                    color: context.plannerColors.onSurfaceVariant,
                     fontSize: 12,
                   ),
                 ),
@@ -113,9 +113,9 @@ class _AssinaturaCard extends ConsumerWidget {
           ),
           IconButton(
             tooltip: 'Deixar de seguir',
-            icon: const Icon(
+            icon: Icon(
               Icons.delete_outline,
-              color: AppColors.destructive,
+              color: context.plannerColors.error,
             ),
             onPressed: () => _remover(context, ref),
           ),
@@ -144,13 +144,17 @@ class _MensagemVazia extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icone, size: 48, color: AppColors.mutedForeground),
+            Icon(
+              icone,
+              size: 48,
+              color: context.plannerColors.onSurfaceVariant,
+            ),
             const SizedBox(height: 12),
             Text(
               titulo,
               textAlign: TextAlign.center,
-              style: const TextStyle(
-                color: AppColors.foreground,
+              style: TextStyle(
+                color: context.plannerColors.onSurface,
                 fontSize: 16,
                 fontWeight: FontWeight.w600,
               ),
@@ -159,8 +163,8 @@ class _MensagemVazia extends StatelessWidget {
             Text(
               subtitulo,
               textAlign: TextAlign.center,
-              style: const TextStyle(
-                color: AppColors.mutedForeground,
+              style: TextStyle(
+                color: context.plannerColors.onSurfaceVariant,
                 fontSize: 13,
               ),
             ),

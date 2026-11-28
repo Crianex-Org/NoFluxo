@@ -1,3 +1,4 @@
+import '../../../core/widgets/planner_presentation.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -5,7 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/models/materia_model.dart';
 import '../../../core/models/turma_model.dart';
-import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/horario_slots.dart';
 import '../data/turmas_providers.dart';
 import '../domain/turmas_logic.dart';
@@ -94,8 +95,9 @@ class _TurmasScreenState extends ConsumerState<TurmasScreen> {
       child: Scaffold(
         appBar: AppBar(
           title: const Text('Turmas'),
-          bottom: const TabBar(
-            tabs: [
+          bottom: TabBar(
+            onTap: (_) => FocusManager.instance.primaryFocus?.unfocus(),
+            tabs: const [
               Tab(text: 'Buscar'),
               Tab(text: 'Seguindo'),
             ],
@@ -112,13 +114,13 @@ class _TurmasScreenState extends ConsumerState<TurmasScreen> {
     return Column(
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
           child: TextField(
             controller: _buscaController,
             onChanged: _onBuscaChanged,
             textInputAction: TextInputAction.search,
             decoration: InputDecoration(
-              hintText: 'Código (CIC0004) ou nome da matéria',
+              hintText: 'Nome ou código da matéria',
               prefixIcon: const Icon(Icons.search),
               suffixIcon: _buscaController.text.isEmpty
                   ? null
@@ -130,7 +132,16 @@ class _TurmasScreenState extends ConsumerState<TurmasScreen> {
             ),
           ),
         ),
-        Expanded(child: _buildConteudoBusca()),
+        Expanded(
+          child: AnimatedSwitcher(
+            duration: plannerStateDuration(context),
+            transitionBuilder: plannerStateTransition,
+            child: KeyedSubtree(
+              key: ValueKey(_materiaSelecionada?.idMateria),
+              child: _buildConteudoBusca(),
+            ),
+          ),
+        ),
       ],
     );
   }
@@ -149,7 +160,7 @@ class _TurmasScreenState extends ConsumerState<TurmasScreen> {
         icone: Icons.search,
         texto:
             'Busque uma matéria pelo código ou nome para ver as turmas '
-            'ofertadas e as vagas em tempo real.',
+            'ofertadas e a disponibilidade de vagas.',
       );
     }
 
@@ -186,25 +197,28 @@ class _TurmasScreenState extends ConsumerState<TurmasScreen> {
             return ListTile(
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),
-                side: const BorderSide(color: AppColors.border),
+                side: BorderSide(color: context.plannerColors.outlineVariant),
               ),
-              tileColor: AppColors.surface,
+              tileColor: context.plannerColors.surfaceContainerLow,
               title: Text(
                 m.codigoMateria,
-                style: const TextStyle(
-                  color: AppColors.accent,
+                style: TextStyle(
+                  color: context.plannerColors.tertiary,
                   fontWeight: FontWeight.w700,
                 ),
               ),
               subtitle: Text(
                 m.nomeMateria,
-                style: const TextStyle(color: AppColors.foreground),
+                style: TextStyle(color: context.plannerColors.onSurface),
               ),
-              trailing: const Icon(
+              trailing: Icon(
                 Icons.chevron_right,
-                color: AppColors.mutedForeground,
+                color: context.plannerColors.onSurfaceVariant,
               ),
-              onTap: () => setState(() => _materiaSelecionada = m),
+              onTap: () {
+                FocusScope.of(context).unfocus();
+                setState(() => _materiaSelecionada = m);
+              },
             );
           },
         );
@@ -242,15 +256,15 @@ class _TurmasDaMateriaView extends ConsumerWidget {
                 children: [
                   Text(
                     materia.codigoMateria,
-                    style: const TextStyle(
-                      color: AppColors.accent,
+                    style: TextStyle(
+                      color: context.plannerColors.tertiary,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
                   Text(
                     materia.nomeMateria,
-                    style: const TextStyle(
-                      color: AppColors.foreground,
+                    style: TextStyle(
+                      color: context.plannerColors.onSurface,
                       fontSize: 16,
                       fontWeight: FontWeight.w600,
                     ),
@@ -318,9 +332,9 @@ class _TurmaCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: context.plannerColors.surfaceContainerLow,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(color: context.plannerColors.outlineVariant),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -330,8 +344,8 @@ class _TurmaCard extends StatelessWidget {
               Expanded(
                 child: Text(
                   'Turma ${turma.turma}',
-                  style: const TextStyle(
-                    color: AppColors.foreground,
+                  style: TextStyle(
+                    color: context.plannerColors.onSurface,
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
                   ),
@@ -360,8 +374,8 @@ class _TurmaCard extends StatelessWidget {
             const SizedBox(height: 4),
             Text(
               atualizado,
-              style: const TextStyle(
-                color: AppColors.mutedForeground,
+              style: TextStyle(
+                color: context.plannerColors.onSurfaceVariant,
                 fontSize: 11,
               ),
             ),
@@ -461,8 +475,8 @@ class SeguirVagaButton extends ConsumerWidget {
     final Widget botao = seguindo
         ? FilledButton.icon(
             style: FilledButton.styleFrom(
-              backgroundColor: AppColors.primary,
-              foregroundColor: AppColors.foreground,
+              backgroundColor: context.plannerColors.primary,
+              foregroundColor: context.plannerColors.onSurface,
             ),
             onPressed: onPressed,
             icon: icone,
@@ -470,8 +484,8 @@ class SeguirVagaButton extends ConsumerWidget {
           )
         : OutlinedButton.icon(
             style: OutlinedButton.styleFrom(
-              foregroundColor: AppColors.accent,
-              side: const BorderSide(color: AppColors.border),
+              foregroundColor: context.plannerColors.tertiary,
+              side: BorderSide(color: context.plannerColors.outlineVariant),
             ),
             onPressed: onPressed,
             icon: icone,
@@ -485,11 +499,14 @@ class SeguirVagaButton extends ConsumerWidget {
       children: [
         botao,
         if (!logado)
-          const Padding(
+          Padding(
             padding: EdgeInsets.only(top: 4),
             child: Text(
               'Entre para ser avisado',
-              style: TextStyle(color: AppColors.mutedForeground, fontSize: 11),
+              style: TextStyle(
+                color: context.plannerColors.onSurfaceVariant,
+                fontSize: 11,
+              ),
             ),
           ),
       ],
@@ -510,12 +527,15 @@ class _LinhaInfo extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icone, size: 15, color: AppColors.mutedForeground),
+          Icon(icone, size: 15, color: context.plannerColors.onSurfaceVariant),
           const SizedBox(width: 6),
           Expanded(
             child: Text(
               texto,
-              style: const TextStyle(color: AppColors.foreground, fontSize: 13),
+              style: TextStyle(
+                color: context.plannerColors.onSurface,
+                fontSize: 13,
+              ),
             ),
           ),
         ],
@@ -538,13 +558,17 @@ class _Dica extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icone, size: 44, color: AppColors.mutedForeground),
+            Icon(
+              icone,
+              size: 44,
+              color: context.plannerColors.onSurfaceVariant,
+            ),
             const SizedBox(height: 12),
             Text(
               texto,
               textAlign: TextAlign.center,
-              style: const TextStyle(
-                color: AppColors.mutedForeground,
+              style: TextStyle(
+                color: context.plannerColors.onSurfaceVariant,
                 fontSize: 13,
               ),
             ),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_theme.dart';
 import '../../domain/casamento.dart';
 import '../../providers/importar_historico_controller.dart';
 
@@ -46,7 +47,7 @@ class ResultadoSucessoView extends StatelessWidget {
           'abrir o fluxograma.',
           textAlign: TextAlign.center,
           style: textTheme.bodySmall?.copyWith(
-            color: AppColors.mutedForeground,
+            color: context.plannerColors.onSurfaceVariant,
           ),
         ),
         const SizedBox(height: 20),
@@ -56,7 +57,7 @@ class ResultadoSucessoView extends StatelessWidget {
               rotulo: 'Total de Obrigatórias',
               valor: resumo.totalObrigatorias,
               icone: Icons.menu_book_outlined,
-              cor: AppColors.primary,
+              cor: context.plannerColors.primary,
             ),
             const SizedBox(width: 8),
             _StatCard(
@@ -81,7 +82,7 @@ class ResultadoSucessoView extends StatelessWidget {
               rotulo: 'Optativas',
               valor: optativas,
               icone: Icons.star_outline,
-              cor: AppColors.accent,
+              cor: context.plannerColors.tertiary,
             ),
           ],
         ),
@@ -129,7 +130,7 @@ class _StatCard extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
         decoration: BoxDecoration(
           color: cor.withValues(alpha: 0.08),
-          border: Border.all(color: AppColors.border),
+          border: Border.all(color: context.plannerColors.outlineVariant),
           borderRadius: BorderRadius.circular(12),
         ),
         child: Column(
@@ -147,7 +148,7 @@ class _StatCard extends StatelessWidget {
               rotulo,
               textAlign: TextAlign.center,
               style: textTheme.labelSmall?.copyWith(
-                color: AppColors.mutedForeground,
+                color: context.plannerColors.onSurfaceVariant,
               ),
             ),
           ],

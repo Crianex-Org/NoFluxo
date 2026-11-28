@@ -5,7 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/models/turma_model.dart';
 import '../../../core/services/auth_service.dart' show estaLogadoProvider;
-import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/busca.dart';
 import '../../../core/utils/horario_slots.dart';
 import '../../../core/widgets/vagas_badge.dart';
@@ -137,7 +137,7 @@ class _AdicionarTurmaSheetState extends ConsumerState<AdicionarTurmaSheet> {
                 padding: const EdgeInsets.only(bottom: 8),
                 child: Text(
                   _erro!,
-                  style: const TextStyle(color: AppColors.destructive),
+                  style: TextStyle(color: context.plannerColors.error),
                 ),
               ),
             Flexible(
@@ -163,7 +163,7 @@ class _AdicionarTurmaSheetState extends ConsumerState<AdicionarTurmaSheet> {
       // tela de Turmas).
       final buscou = sanitizarTermoBusca(_query).length >= kMinCaracteresBusca;
       if (buscou && !ref.watch(estaLogadoProvider)) {
-        return const Padding(
+        return Padding(
           padding: EdgeInsets.all(24),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -171,25 +171,25 @@ class _AdicionarTurmaSheetState extends ConsumerState<AdicionarTurmaSheet> {
               Icon(
                 Icons.lock_outline,
                 size: 32,
-                color: AppColors.mutedForeground,
+                color: context.plannerColors.onSurfaceVariant,
               ),
               SizedBox(height: 8),
               Text(
                 'Entre com sua conta para buscar turmas — o acesso sem '
                 'login ainda não está liberado.',
                 textAlign: TextAlign.center,
-                style: TextStyle(color: AppColors.mutedForeground),
+                style: TextStyle(color: context.plannerColors.onSurfaceVariant),
               ),
             ],
           ),
         );
       }
-      return const Padding(
+      return Padding(
         padding: EdgeInsets.all(24),
         child: Text(
           'Digite ao menos 2 caracteres para buscar.',
           textAlign: TextAlign.center,
-          style: TextStyle(color: AppColors.mutedForeground),
+          style: TextStyle(color: context.plannerColors.onSurfaceVariant),
         ),
       );
     }
@@ -233,12 +233,14 @@ class _AdicionarTurmaSheetState extends ConsumerState<AdicionarTurmaSheet> {
         ),
         Flexible(
           child: _turmas.isEmpty
-              ? const Padding(
+              ? Padding(
                   padding: EdgeInsets.all(24),
                   child: Text(
                     'Nenhuma turma ofertada neste período.',
                     textAlign: TextAlign.center,
-                    style: TextStyle(color: AppColors.mutedForeground),
+                    style: TextStyle(
+                      color: context.plannerColors.onSurfaceVariant,
+                    ),
                   ),
                 )
               : ListView.builder(

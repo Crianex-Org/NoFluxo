@@ -1,3 +1,4 @@
+import '../../../core/widgets/planner_presentation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -6,7 +7,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/config/app_config.dart';
 import '../../../core/services/auth_service.dart';
-import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_theme.dart';
 
 /// Requisito de força de senha exibido no checklist do cadastro.
 ///
@@ -77,7 +78,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(mensagem),
-        backgroundColor: AppColors.destructive.withValues(alpha: 0.9),
+        backgroundColor: context.plannerColors.error.withValues(alpha: 0.9),
       ),
     );
   }
@@ -95,6 +96,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
       return;
     }
     if (!formOk) return;
+    FocusScope.of(context).unfocus();
 
     setState(() => _carregando = true);
     final erro = await ref
@@ -127,11 +129,20 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        leading: BackButton(onPressed: () => context.go('/login')),
+        leading: BackButton(
+          onPressed: () {
+            if (context.canPop()) {
+              context.pop();
+            } else {
+              context.go('/login');
+            }
+          },
+        ),
       ),
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
             padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 420),
@@ -140,13 +151,11 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Text('Criar conta', style: textTheme.headlineMedium),
-                    const SizedBox(height: 4),
-                    Text(
-                      'Acompanhe seu fluxograma e receba alertas de vagas.',
-                      style: textTheme.bodyMedium?.copyWith(
-                        color: AppColors.mutedForeground,
-                      ),
+                    const PlannerIntro(
+                      title: 'Criar conta',
+                      description:
+                          'Acompanhe seu fluxograma e receba alertas de vagas.',
+                      icon: Icons.person_add_alt_outlined,
                     ),
                     const SizedBox(height: 28),
                     TextFormField(
@@ -317,15 +326,15 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                   child: Text.rich(
                     TextSpan(
                       style: textTheme.bodySmall?.copyWith(
-                        color: AppColors.mutedForeground,
+                        color: context.plannerColors.onSurfaceVariant,
                         height: 1.4,
                       ),
                       children: [
                         const TextSpan(text: 'Li e aceito os '),
                         TextSpan(
                           text: 'Termos de Uso',
-                          style: const TextStyle(
-                            color: AppColors.accent,
+                          style: TextStyle(
+                            color: context.plannerColors.tertiary,
                             decoration: TextDecoration.underline,
                           ),
                           recognizer: _tapTermos,
@@ -333,8 +342,8 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                         const TextSpan(text: ' e a '),
                         TextSpan(
                           text: 'Política de Privacidade',
-                          style: const TextStyle(
-                            color: AppColors.accent,
+                          style: TextStyle(
+                            color: context.plannerColors.tertiary,
                             decoration: TextDecoration.underline,
                           ),
                           recognizer: _tapPrivacidade,
@@ -354,7 +363,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
             child: Text(
               'Você deve aceitar os Termos de Uso e a Política de Privacidade',
               style: textTheme.bodySmall?.copyWith(
-                color: AppColors.destructive,
+                color: context.plannerColors.error,
               ),
             ),
           ),
@@ -376,9 +385,9 @@ class _ChecklistSenha extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: AppColors.secondary,
+        color: context.plannerColors.surfaceContainerHighest,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(color: context.plannerColors.outlineVariant),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -395,15 +404,15 @@ class _ChecklistSenha extends StatelessWidget {
                     size: 16,
                     color: requisito.atende(senha)
                         ? Colors.green
-                        : AppColors.mutedForeground,
+                        : context.plannerColors.onSurfaceVariant,
                   ),
                   const SizedBox(width: 8),
                   Text(
                     requisito.label,
                     style: textTheme.bodySmall?.copyWith(
                       color: requisito.atende(senha)
-                          ? AppColors.foreground
-                          : AppColors.mutedForeground,
+                          ? context.plannerColors.onSurface
+                          : context.plannerColors.onSurfaceVariant,
                     ),
                   ),
                 ],

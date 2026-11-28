@@ -242,7 +242,7 @@ class _AdicionarOptativasSheetState
                     Text(
                       'Encaixar no semestre:',
                       style: tema.bodySmall?.copyWith(
-                        color: AppColors.mutedForeground,
+                        color: context.plannerColors.onSurfaceVariant,
                       ),
                     ),
                     const SizedBox(width: 12),
@@ -290,7 +290,7 @@ class _AdicionarOptativasSheetState
                               : 'Nenhuma optativa encontrada.',
                           textAlign: TextAlign.center,
                           style: tema.bodySmall?.copyWith(
-                            color: AppColors.mutedForeground,
+                            color: context.plannerColors.onSurfaceVariant,
                           ),
                         ),
                       ),
@@ -356,7 +356,7 @@ class _AdicionarOptativasSheetState
                               : '${_selecionadas.length} selecionada'
                                     '${_selecionadas.length == 1 ? '' : 's'}',
                           style: tema.labelSmall?.copyWith(
-                            color: AppColors.mutedForeground,
+                            color: context.plannerColors.onSurfaceVariant,
                           ),
                         ),
                       ),
@@ -394,7 +394,7 @@ class _CabecalhoSecao extends StatelessWidget {
           Text(
             titulo.toUpperCase(),
             style: tema.labelSmall?.copyWith(
-              color: AppColors.mutedForeground,
+              color: context.plannerColors.onSurfaceVariant,
               fontWeight: FontWeight.w600,
               letterSpacing: 0.6,
             ),
@@ -403,7 +403,7 @@ class _CabecalhoSecao extends StatelessWidget {
             Text(
               subtitulo!,
               style: tema.labelSmall?.copyWith(
-                color: AppColors.mutedForeground,
+                color: context.plannerColors.onSurfaceVariant,
               ),
             ),
         ],
@@ -438,8 +438,8 @@ class _LinhaOptativa extends StatelessWidget {
             : Icons.check_box_outline_blank,
         size: 20,
         color: selecionada
-            ? AppColors.accent
-            : AppColors.mutedForeground.withValues(
+            ? context.plannerColors.tertiary
+            : context.plannerColors.onSurfaceVariant.withValues(
                 alpha: jaAdicionada ? 0.5 : 1,
               ),
       ),
@@ -453,7 +453,7 @@ class _LinhaOptativa extends StatelessWidget {
         materia.codigoMateria,
         style: AppTheme.codigoMateriaStyle(
           fontSize: 11,
-          color: AppColors.mutedForeground,
+          color: context.plannerColors.onSurfaceVariant,
         ),
       ),
       trailing: jaAdicionada
@@ -466,7 +466,7 @@ class _LinhaOptativa extends StatelessWidget {
           : Text(
               '${materia.creditos} cr',
               style: tema.labelSmall?.copyWith(
-                color: AppColors.mutedForeground,
+                color: context.plannerColors.onSurfaceVariant,
               ),
             ),
     );

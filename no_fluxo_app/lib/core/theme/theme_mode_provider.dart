@@ -2,13 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// Preferência de tema do app (claro/escuro/sistema), persistida no aparelho.
-///
-/// Espelha o comportamento do site (src/lib/stores/theme.ts): valor salvo
-/// vale; no modo "sistema" o MaterialApp acompanha o tema do aparelho sozinho
-/// via themeMode. Padrão: escuro (como no site) — trocar para
-/// [ThemeMode.system] quando as telas com cores dark hardcoded forem
-/// migradas para o ColorScheme.
+/// O tema salvo prevalece. O padrão histórico do planejador é o tema escuro.
 const _kChaveTema = 'tema_app';
 
 ThemeMode _deTexto(String? valor) => switch (valor) {

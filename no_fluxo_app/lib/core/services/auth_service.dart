@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' hide AuthState;
@@ -62,13 +63,7 @@ class AuthState {
   bool get isVisitante => status == AuthStatus.anonymous;
 }
 
-/// Deep link de retorno do OAuth em mobile.
-///
-/// TODO(plataforma): registrar o scheme `nofluxo` nas plataformas:
-///  - Android: intent-filter com `<data android:scheme="nofluxo"
-///    android:host="auth-callback"/>` no AndroidManifest.xml;
-///  - iOS: CFBundleURLTypes com URLScheme `nofluxo` no Info.plist;
-///  - Supabase: adicionar `nofluxo://auth-callback` em Auth > Redirect URLs.
+/// Callback nativo do fluxo PKCE, registrado nas duas plataformas.
 const String kOAuthRedirectUri = 'nofluxo://auth-callback';
 
 /// Gerencia sessão, perfil e modo visitante.
@@ -78,6 +73,9 @@ const String kOAuthRedirectUri = 'nofluxo://auth-callback';
 class AuthNotifier extends AsyncNotifier<AuthState> {
   static const String _kVisitanteKey = 'nofluxo_modo_visitante';
 
+  static const _iosOAuth = MethodChannel('br.unb.nofluxo/oauth');
+
+  bool _googleLoginInProgress = false;
   Timer? _retryPerfil;
   int _tentativaRetryPerfil = 0;
 
@@ -244,20 +242,48 @@ class AuthNotifier extends AsyncNotifier<AuthState> {
     }
   }
 
-  /// Inicia o fluxo Google OAuth (abre o navegador; o retorno chega via deep
-  /// link e é tratado pelo listener de onAuthStateChange).
+  /// Inicia o Google OAuth. No iOS, a sessão do sistema fecha o navegador
+  /// após o retorno. O evento signedIn sincroniza o perfil nas duas plataformas.
   Future<String?> loginComGoogle() async {
+    if (_googleLoginInProgress) return null;
+    _googleLoginInProgress = true;
     try {
-      await SupabaseService.auth.signInWithOAuth(
+      final auth = SupabaseService.auth;
+      if (!kIsWeb && defaultTargetPlatform == TargetPlatform.iOS) {
+        final authorization = await auth.getOAuthSignInUrl(
+          provider: supa.OAuthProvider.google,
+          redirectTo: kOAuthRedirectUri,
+          queryParams: const {'prompt': 'consent'},
+        );
+        final callbackUrl = await _iosOAuth.invokeMethod<String>(
+          'authenticate',
+          authorization.url,
+        );
+        if (callbackUrl == null) return null; // Cancelado no navegador.
+
+        final callback = Uri.parse(callbackUrl);
+        final expected = Uri.parse(kOAuthRedirectUri);
+        if (callback.scheme != expected.scheme ||
+            callback.authority != expected.authority ||
+            callback.path != expected.path) {
+          return 'O Google retornou um link de login inválido. Tente novamente.';
+        }
+        await auth.getSessionFromUrl(callback);
+        return null;
+      }
+
+      final opened = await auth.signInWithOAuth(
         supa.OAuthProvider.google,
         redirectTo: kOAuthRedirectUri,
         queryParams: const {'prompt': 'consent'},
       );
-      return null;
+      return opened ? null : 'Não foi possível abrir o login do Google.';
     } on AuthException catch (e) {
       return _mensagemDeErroAuth(e);
-    } catch (e) {
-      return 'Não foi possível abrir o login do Google.';
+    } catch (_) {
+      return 'Não foi possível concluir o login do Google. Tente novamente.';
+    } finally {
+      _googleLoginInProgress = false;
     }
   }
 

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../theme/app_colors.dart';
+import '../theme/app_theme.dart';
 
 /// Placeholder padronizado para telas ainda não implementadas.
 ///
@@ -27,11 +27,15 @@ class FeaturePlaceholder extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
-                color: AppColors.surface,
+                color: context.plannerColors.surfaceContainerLow,
                 borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: AppColors.border),
+                border: Border.all(color: context.plannerColors.outlineVariant),
               ),
-              child: Icon(icone, size: 48, color: AppColors.accent),
+              child: Icon(
+                icone,
+                size: 48,
+                color: context.plannerColors.tertiary,
+              ),
             ),
             const SizedBox(height: 20),
             Text(titulo, style: Theme.of(context).textTheme.titleLarge),
@@ -39,7 +43,7 @@ class FeaturePlaceholder extends StatelessWidget {
             Text(
               'em construção',
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: AppColors.mutedForeground,
+                color: context.plannerColors.onSurfaceVariant,
               ),
             ),
           ],

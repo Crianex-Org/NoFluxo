@@ -117,7 +117,7 @@ class _MateriaDetailsSheetState extends ConsumerState<MateriaDetailsSheet> {
             width: 36,
             height: 4,
             decoration: BoxDecoration(
-              color: AppColors.border,
+              color: context.plannerColors.outlineVariant,
               borderRadius: BorderRadius.circular(2),
             ),
           ),
@@ -132,7 +132,7 @@ class _MateriaDetailsSheetState extends ConsumerState<MateriaDetailsSheet> {
                     materia.codigoMateria,
                     style: AppTheme.codigoMateriaStyle(
                       fontSize: 13,
-                      color: AppColors.accent,
+                      color: context.plannerColors.tertiary,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -175,8 +175,7 @@ class _MateriaDetailsSheetState extends ConsumerState<MateriaDetailsSheet> {
     final preRequisitos = curso.getDirectPrerequisites(materia.codigoMateria);
     final equivalencias = curso.equivalencias
         .where(
-          (eq) =>
-              _norm(eq.codigoMateriaOrigem) == _norm(materia.codigoMateria),
+          (eq) => _norm(eq.codigoMateriaOrigem) == _norm(materia.codigoMateria),
         )
         .toList();
 
@@ -195,74 +194,74 @@ class _MateriaDetailsSheetState extends ConsumerState<MateriaDetailsSheet> {
         temFluxogramaSalvo && status != StatusMateria.naoIniciada;
 
     return [
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              _Chip(texto: status.label, cor: status.cor),
-              // Acompanha o toggle créditos/horas do sheet "Exibição".
-              _Chip(
-                texto: ref.watch(unidadeCargaProvider) == UnidadeCarga.horas
-                    ? '${materia.creditos * 15} horas'
-                    : '${materia.creditos} créditos',
-              ),
-              _Chip(
-                texto: materia.nivel > 0
-                    ? '${materia.nivel}º semestre'
-                    : 'Optativa',
-              ),
-            ],
+      Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        children: [
+          _Chip(texto: status.label, cor: status.cor),
+          // Acompanha o toggle créditos/horas do sheet "Exibição".
+          _Chip(
+            texto: ref.watch(unidadeCargaProvider) == UnidadeCarga.horas
+                ? '${materia.creditos * 15} horas'
+                : '${materia.creditos} créditos',
           ),
-          if (dadosUsuario != null) ...[
-            const SizedBox(height: 16),
-            _InfoHistorico(dados: dadosUsuario!),
-          ],
-          const SizedBox(height: 20),
-          Text('Ementa', style: tema.titleSmall),
-          const SizedBox(height: 6),
-          Text(
-            materia.ementa.trim().isEmpty
-                ? 'Ementa não cadastrada.'
-                : materia.ementa.trim(),
-            style: tema.bodySmall?.copyWith(height: 1.5),
+          _Chip(
+            texto: materia.nivel > 0
+                ? '${materia.nivel}º semestre'
+                : 'Optativa',
           ),
-          const SizedBox(height: 20),
-          Text('Pré-requisitos', style: tema.titleSmall),
-          const SizedBox(height: 6),
-          if (preRequisitos.isEmpty)
-            Text('Sem pré-requisitos.', style: tema.bodySmall)
-          else
-            for (final preRequisito in preRequisitos)
-              _LinhaPreRequisito(
-                materia: preRequisito,
-                status: resultado.statusDe(preRequisito.codigoMateria),
-              ),
-          const SizedBox(height: 20),
-          Text('Equivalências', style: tema.titleSmall),
-          const SizedBox(height: 6),
-          _SecaoEquivalencias(
-            equivalencias: equivalencias,
-            dadosUsuario: dadosUsuario,
+        ],
+      ),
+      if (dadosUsuario != null) ...[
+        const SizedBox(height: 16),
+        _InfoHistorico(dados: dadosUsuario!),
+      ],
+      const SizedBox(height: 20),
+      Text('Ementa', style: tema.titleSmall),
+      const SizedBox(height: 6),
+      Text(
+        materia.ementa.trim().isEmpty
+            ? 'Ementa não cadastrada.'
+            : materia.ementa.trim(),
+        style: tema.bodySmall?.copyWith(height: 1.5),
+      ),
+      const SizedBox(height: 20),
+      Text('Pré-requisitos', style: tema.titleSmall),
+      const SizedBox(height: 6),
+      if (preRequisitos.isEmpty)
+        Text('Sem pré-requisitos.', style: tema.bodySmall)
+      else
+        for (final preRequisito in preRequisitos)
+          _LinhaPreRequisito(
+            materia: preRequisito,
+            status: resultado.statusDe(preRequisito.codigoMateria),
           ),
-          if (podeEditar) ...[
-            const SizedBox(height: 20),
-            Text('Editar status', style: tema.titleSmall),
-            const SizedBox(height: 8),
-            _AcoesEdicaoStatus(materia: materia, status: status),
-          ],
-          const SizedBox(height: 24),
-          ElevatedButton.icon(
-            icon: const Icon(Icons.groups_outlined, size: 20),
-            label: const Text('Ver turmas'),
-            onPressed: () {
-              final destino = rotaTurmas(codigo: materia.codigoMateria);
-              // Captura o router antes do pop — o context do sheet deixa de
-              // estar montado depois que ele fecha.
-              final router = GoRouter.of(context);
-              Navigator.of(context).pop();
-              router.go(destino);
-            },
-          ),
+      const SizedBox(height: 20),
+      Text('Equivalências', style: tema.titleSmall),
+      const SizedBox(height: 6),
+      _SecaoEquivalencias(
+        equivalencias: equivalencias,
+        dadosUsuario: dadosUsuario,
+      ),
+      if (podeEditar) ...[
+        const SizedBox(height: 20),
+        Text('Editar status', style: tema.titleSmall),
+        const SizedBox(height: 8),
+        _AcoesEdicaoStatus(materia: materia, status: status),
+      ],
+      const SizedBox(height: 24),
+      ElevatedButton.icon(
+        icon: const Icon(Icons.groups_outlined, size: 20),
+        label: const Text('Ver turmas'),
+        onPressed: () {
+          final destino = rotaTurmas(codigo: materia.codigoMateria);
+          // Captura o router antes do pop — o context do sheet deixa de
+          // estar montado depois que ele fecha.
+          final router = GoRouter.of(context);
+          Navigator.of(context).pop();
+          router.go(destino);
+        },
+      ),
     ];
   }
 }
@@ -338,14 +337,14 @@ class _Chip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
-        color: cor ?? AppColors.secondary,
+        color: cor ?? context.plannerColors.surfaceContainerHighest,
         borderRadius: BorderRadius.circular(8),
         border: Border.all(color: Colors.white.withValues(alpha: 0.10)),
       ),
       child: Text(
         texto,
         style: Theme.of(context).textTheme.labelSmall?.copyWith(
-          color: cor != null ? Colors.white : AppColors.foreground,
+          color: cor != null ? Colors.white : context.plannerColors.onSurface,
           fontWeight: FontWeight.w600,
         ),
       ),
@@ -380,9 +379,9 @@ class _InfoHistorico extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: AppColors.secondary,
+        color: context.plannerColors.surfaceContainerHighest,
         borderRadius: BorderRadius.circular(AppTheme.radius),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(color: context.plannerColors.outlineVariant),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -396,7 +395,7 @@ class _InfoHistorico extends StatelessWidget {
                   Text(
                     '$rotulo: ',
                     style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                      color: AppColors.mutedForeground,
+                      color: context.plannerColors.onSurfaceVariant,
                     ),
                   ),
                   Expanded(
@@ -452,9 +451,9 @@ class _LinhaPreRequisito extends StatelessWidget {
           const SizedBox(width: 8),
           Text(
             status.label,
-            style: Theme.of(
-              context,
-            ).textTheme.labelSmall?.copyWith(color: AppColors.mutedForeground),
+            style: Theme.of(context).textTheme.labelSmall?.copyWith(
+              color: context.plannerColors.onSurfaceVariant,
+            ),
           ),
         ],
       ),
@@ -523,7 +522,7 @@ class _SecaoEquivalencias extends StatelessWidget {
                   Text(
                     'Período: ${dados.anoPeriodo!.trim()}',
                     style: tema.labelSmall?.copyWith(
-                      color: AppColors.mutedForeground,
+                      color: context.plannerColors.onSurfaceVariant,
                     ),
                   ),
               ],
@@ -562,9 +561,9 @@ class _CardEquivalencia extends StatelessWidget {
       padding: const EdgeInsets.all(10),
       margin: const EdgeInsets.only(bottom: 6),
       decoration: BoxDecoration(
-        color: AppColors.secondary,
+        color: context.plannerColors.surfaceContainerHighest,
         borderRadius: BorderRadius.circular(AppTheme.radius),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(color: context.plannerColors.outlineVariant),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -590,7 +589,7 @@ class _CardEquivalencia extends StatelessWidget {
               'Expressão: ${equivalencia.expressao.trim()}',
               style: AppTheme.codigoMateriaStyle(
                 fontSize: 11,
-                color: AppColors.accent,
+                color: context.plannerColors.tertiary,
               ),
             ),
           ],
@@ -599,7 +598,7 @@ class _CardEquivalencia extends StatelessWidget {
             Text(
               'Currículo: ${equivalencia.curriculo!.trim()}',
               style: tema.labelSmall?.copyWith(
-                color: AppColors.mutedForeground,
+                color: context.plannerColors.onSurfaceVariant,
               ),
             ),
           ],
@@ -627,6 +626,7 @@ class _AcoesEdicaoStatus extends ConsumerWidget {
     // Captura antes do await: o sheet pode ser fechado durante o salvamento.
     final navigator = Navigator.of(context);
     final messenger = ScaffoldMessenger.of(context);
+    final errorColor = context.plannerColors.error;
 
     final erro = await ref
         .read(edicaoStatusControllerProvider.notifier)
@@ -634,7 +634,7 @@ class _AcoesEdicaoStatus extends ConsumerWidget {
 
     if (erro != null) {
       messenger.showSnackBar(
-        SnackBar(content: Text(erro), backgroundColor: AppColors.destructive),
+        SnackBar(content: Text(erro), backgroundColor: errorColor),
       );
       return;
     }
@@ -685,7 +685,7 @@ class _AcoesEdicaoStatus extends ConsumerWidget {
       if (temRegistro)
         OutlinedButton.icon(
           style: OutlinedButton.styleFrom(
-            foregroundColor: AppColors.destructive,
+            foregroundColor: context.plannerColors.error,
           ),
           icon: const Icon(Icons.remove_circle_outline, size: 18),
           label: const Text('Remover status'),
@@ -717,7 +717,7 @@ class _AcoesEdicaoStatus extends ConsumerWidget {
               Text(
                 'Salvando...',
                 style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                  color: AppColors.mutedForeground,
+                  color: context.plannerColors.onSurfaceVariant,
                 ),
               ),
             ],

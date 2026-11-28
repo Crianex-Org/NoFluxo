@@ -88,6 +88,8 @@ void main() {
     expect(find.text(kNovidadesTitulo), findsNothing);
 
     await tester.scrollUntilVisible(find.text('Novidades'), 200);
+    await tester.ensureVisible(find.text('Novidades'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Novidades'));
     await tester.pumpAndSettle();
 

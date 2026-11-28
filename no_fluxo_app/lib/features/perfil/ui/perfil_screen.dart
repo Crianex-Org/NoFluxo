@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -8,7 +9,11 @@ import '../../../core/config/release.dart';
 import '../../../core/models/user_model.dart';
 import '../../../core/services/auth_service.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/dev/dev_panel.dart';
+import '../../../core/widgets/planner_presentation.dart';
 import '../../../core/theme/theme_mode_provider.dart';
+import '../../integracoes/routes.dart';
 import '../../suporte/ui/suporte_screen.dart';
 import '../data/perfil_repository.dart';
 import '../domain/progresso_calculator.dart';
@@ -66,10 +71,10 @@ class PerfilOfflineView extends ConsumerWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(
+            Icon(
               Icons.cloud_off_outlined,
               size: 40,
-              color: AppColors.mutedForeground,
+              color: context.plannerColors.onSurfaceVariant,
             ),
             const SizedBox(height: 12),
             Text(
@@ -148,6 +153,12 @@ class _PerfilLogadoViewState extends ConsumerState<PerfilLogadoView> {
         const SizedBox(height: 20),
         const _SecaoPreferencias(),
         const _SecaoConta(),
+        if (kDebugMode)
+          ListTile(
+            leading: const Icon(Icons.bug_report_outlined),
+            title: const Text('Logs do app'),
+            onTap: () => mostrarDevLogs(context),
+          ),
         const SizedBox(height: 24),
         const _Rodape(),
       ],
@@ -168,48 +179,59 @@ class _HeaderPerfil extends StatelessWidget {
     final curso = dados?.nomeCurso ?? '';
     final matriz = dados?.matrizCurricular ?? '';
 
-    return Column(
-      children: [
-        CircleAvatar(
-          radius: 36,
-          backgroundColor: AppColors.primary,
-          child: Text(
-            iniciaisDoNome(user.nomeCompleto),
-            style: tema.headlineSmall?.copyWith(color: Colors.white),
-          ),
-        ),
-        const SizedBox(height: 12),
-        Text(
-          user.nomeCompleto,
-          style: tema.titleLarge,
-          textAlign: TextAlign.center,
-        ),
-        const SizedBox(height: 2),
-        Text(
-          user.email,
-          style: tema.bodySmall?.copyWith(color: AppColors.mutedForeground),
-          textAlign: TextAlign.center,
-        ),
-        if (curso.isNotEmpty) ...[
-          const SizedBox(height: 10),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-            decoration: BoxDecoration(
-              color: AppColors.secondary,
-              borderRadius: BorderRadius.circular(999),
-              border: Border.all(color: AppColors.border),
+    final colors = context.plannerColors;
+    return Card(
+      color: colors.primaryContainer,
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          spacing: 14,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              spacing: 14,
+              children: [
+                CircleAvatar(
+                  radius: 27,
+                  backgroundColor: colors.primary,
+                  child: Text(
+                    iniciaisDoNome(user.nomeCompleto),
+                    style: tema.titleLarge?.copyWith(color: colors.onPrimary),
+                  ),
+                ),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    spacing: 4,
+                    children: [
+                      Text(
+                        user.nomeCompleto,
+                        style: tema.headlineSmall?.copyWith(
+                          color: colors.onPrimaryContainer,
+                        ),
+                      ),
+                      Text(
+                        user.email,
+                        style: tema.bodySmall?.copyWith(
+                          color: colors.onPrimaryContainer,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ),
-            child: Text(
-              matriz.isNotEmpty ? '$curso • $matriz' : curso,
-              style: tema.labelMedium?.copyWith(
-                color: AppColors.accent,
-                height: 1.3,
+            if (curso.isNotEmpty)
+              Text(
+                matriz.isNotEmpty ? '$curso • $matriz' : curso,
+                style: tema.labelMedium?.copyWith(
+                  color: colors.onPrimaryContainer,
+                ),
               ),
-              textAlign: TextAlign.center,
-            ),
-          ),
-        ],
-      ],
+          ],
+        ),
+      ),
     );
   }
 }
@@ -241,7 +263,7 @@ class _SecaoProgresso extends StatelessWidget {
                 _BarraNatureza(
                   label: 'Total',
                   natureza: progresso.total,
-                  cor: AppColors.primary,
+                  cor: context.plannerColors.primary,
                 ),
                 const SizedBox(height: 14),
                 _BarraNatureza(
@@ -340,21 +362,13 @@ class _BarraNatureza extends StatelessWidget {
             Text(
               horas,
               style: tema.labelMedium?.copyWith(
-                color: AppColors.mutedForeground,
+                color: context.plannerColors.onSurfaceVariant,
               ),
             ),
           ],
         ),
         const SizedBox(height: 6),
-        ClipRRect(
-          borderRadius: BorderRadius.circular(999),
-          child: LinearProgressIndicator(
-            value: natureza.percentual / 100,
-            minHeight: 8,
-            color: cor,
-            backgroundColor: AppColors.secondary,
-          ),
-        ),
+        PlannerProgress(value: natureza.percentual / 100, color: cor),
         if (temExigencia) ...[
           const SizedBox(height: 4),
           Text(
@@ -362,7 +376,9 @@ class _BarraNatureza extends StatelessWidget {
                 ? '${natureza.percentual.toStringAsFixed(0)}% • faltam '
                       '${formatarHorasPtBr(natureza.faltam)}h'
                 : 'Concluído!',
-            style: tema.bodySmall?.copyWith(color: AppColors.mutedForeground),
+            style: tema.bodySmall?.copyWith(
+              color: context.plannerColors.onSurfaceVariant,
+            ),
           ),
         ],
       ],
@@ -393,13 +409,13 @@ class _CardIndicador extends StatelessWidget {
           children: [
             Row(
               children: [
-                Icon(icone, size: 16, color: AppColors.accent),
+                Icon(icone, size: 16, color: context.plannerColors.tertiary),
                 const SizedBox(width: 6),
                 Flexible(
                   child: Text(
                     titulo,
                     style: tema.labelMedium?.copyWith(
-                      color: AppColors.mutedForeground,
+                      color: context.plannerColors.onSurfaceVariant,
                     ),
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -487,7 +503,9 @@ class _ContadorMateria extends StatelessWidget {
           const SizedBox(height: 6),
           Text(
             label,
-            style: tema.bodySmall?.copyWith(color: AppColors.mutedForeground),
+            style: tema.bodySmall?.copyWith(
+              color: context.plannerColors.onSurfaceVariant,
+            ),
             textAlign: TextAlign.center,
           ),
         ],
@@ -538,7 +556,7 @@ class CardHistorico extends StatelessWidget {
     final Widget botao;
     if (d == null) {
       icone = Icons.upload_file_outlined;
-      corIcone = AppColors.accent;
+      corIcone = context.plannerColors.tertiary;
       texto =
           'Importe seu histórico para desbloquear fluxograma, progresso '
           'e grade';
@@ -589,7 +607,7 @@ class CardHistorico extends StatelessWidget {
                   child: Text(
                     texto,
                     style: tema.bodySmall?.copyWith(
-                      color: AppColors.foreground,
+                      color: context.plannerColors.onSurface,
                       height: 1.4,
                     ),
                   ),
@@ -602,7 +620,7 @@ class CardHistorico extends StatelessWidget {
             TextButton(
               onPressed: _abrirSite,
               style: TextButton.styleFrom(
-                foregroundColor: AppColors.mutedForeground,
+                foregroundColor: context.plannerColors.onSurfaceVariant,
                 textStyle: tema.bodySmall,
               ),
               child: Text('ou use o site ${AppConfig.siteHost}'),
@@ -629,13 +647,13 @@ class _CardMensagem extends StatelessWidget {
         child: Row(
           children: [
             const SizedBox(width: 2),
-            Icon(icone, size: 20, color: AppColors.accent),
+            Icon(icone, size: 20, color: context.plannerColors.tertiary),
             const SizedBox(width: 12),
             Expanded(
               child: Text(
                 texto,
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: AppColors.mutedForeground,
+                  color: context.plannerColors.onSurfaceVariant,
                   height: 1.4,
                 ),
               ),
@@ -682,7 +700,23 @@ class _SecaoPreferencias extends StatelessWidget {
             style: Theme.of(context).textTheme.titleSmall,
           ),
         ),
-        const Card(child: Column(children: [_SeletorTema()])),
+        Card(
+          child: Column(
+            children: [
+              const _SeletorTema(),
+              if (portalIntegrationsEnabled) ...[
+                const Divider(height: 1),
+                ListTile(
+                  leading: const Icon(Icons.link),
+                  title: const Text('Integrações'),
+                  subtitle: const Text('SIGAA e Aprender3'),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => context.push(portalIntegrationsPath),
+                ),
+              ],
+            ],
+          ),
+        ),
         const SizedBox(height: 20),
       ],
     );
@@ -722,29 +756,14 @@ class _SeletorTema extends ConsumerWidget {
           const SizedBox(height: 12),
           SegmentedButton<ThemeMode>(
             segments: const [
-              ButtonSegment(
-                value: ThemeMode.light,
-                label: Text('Claro'),
-                enabled: false,
-              ),
+              ButtonSegment(value: ThemeMode.light, label: Text('Claro')),
               ButtonSegment(value: ThemeMode.dark, label: Text('Escuro')),
-              ButtonSegment(
-                value: ThemeMode.system,
-                label: Text('Sistema'),
-                enabled: false,
-              ),
+              ButtonSegment(value: ThemeMode.system, label: Text('Sistema')),
             ],
             selected: {modo},
             showSelectedIcon: false,
             onSelectionChanged: (selecao) =>
                 ref.read(themeModeProvider.notifier).definir(selecao.first),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            'Tema claro em breve — algumas telas ainda estão em migração.',
-            style: tema.textTheme.bodySmall?.copyWith(
-              color: AppColors.mutedForeground,
-            ),
           ),
         ],
       ),
@@ -766,9 +785,9 @@ class _SecaoConta extends ConsumerWidget {
           child: Column(
             children: [
               ListTile(
-                leading: const Icon(
+                leading: Icon(
                   Icons.support_agent_outlined,
-                  color: AppColors.accent,
+                  color: context.plannerColors.tertiary,
                 ),
                 title: const Text('Suporte e feedback'),
                 trailing: const Icon(Icons.chevron_right, size: 20),
@@ -778,9 +797,9 @@ class _SecaoConta extends ConsumerWidget {
               ),
               const Divider(height: 1, indent: 16, endIndent: 16),
               ListTile(
-                leading: const Icon(
+                leading: Icon(
                   Icons.auto_awesome_outlined,
-                  color: AppColors.accent,
+                  color: context.plannerColors.tertiary,
                 ),
                 title: const Text('Novidades'),
                 trailing: const Icon(Icons.chevron_right, size: 20),
@@ -790,9 +809,9 @@ class _SecaoConta extends ConsumerWidget {
               ),
               const Divider(height: 1, indent: 16, endIndent: 16),
               ListTile(
-                leading: const Icon(
+                leading: Icon(
                   Icons.description_outlined,
-                  color: AppColors.accent,
+                  color: context.plannerColors.tertiary,
                 ),
                 title: const Text('Termos de Uso'),
                 trailing: const Icon(Icons.open_in_new, size: 18),
@@ -800,13 +819,27 @@ class _SecaoConta extends ConsumerWidget {
               ),
               const Divider(height: 1, indent: 16, endIndent: 16),
               ListTile(
-                leading: const Icon(
+                leading: Icon(
                   Icons.privacy_tip_outlined,
-                  color: AppColors.accent,
+                  color: context.plannerColors.tertiary,
                 ),
                 title: const Text('Política de Privacidade'),
                 trailing: const Icon(Icons.open_in_new, size: 18),
                 onTap: () => _abrirPaginaDoSite(context, _kUrlPrivacidade),
+              ),
+              const Divider(height: 1, indent: 16, endIndent: 16),
+              ListTile(
+                leading: Icon(
+                  Icons.person_remove_outlined,
+                  color: context.plannerColors.error,
+                ),
+                title: const Text('Excluir conta'),
+                subtitle: const Text('Solicitar a exclusão no site do NoFluxo'),
+                trailing: const Icon(Icons.open_in_new, size: 18),
+                onTap: () => _abrirPaginaDoSite(
+                  context,
+                  Uri.parse('${AppConfig.siteUrl}/excluir-conta'),
+                ),
               ),
             ],
           ),
@@ -815,18 +848,18 @@ class _SecaoConta extends ConsumerWidget {
         OutlinedButton.icon(
           // O unregister do push acontece dentro do logout (core).
           onPressed: () => ref.read(authProvider.notifier).logout(),
-          icon: const Icon(
+          icon: Icon(
             Icons.logout,
             size: 18,
-            color: AppColors.destructive,
+            color: context.plannerColors.error,
           ),
-          label: const Text(
+          label: Text(
             'Sair da conta',
-            style: TextStyle(color: AppColors.destructive),
+            style: TextStyle(color: context.plannerColors.error),
           ),
           style: OutlinedButton.styleFrom(
             side: BorderSide(
-              color: AppColors.destructive.withValues(alpha: 0.45),
+              color: context.plannerColors.error.withValues(alpha: 0.45),
             ),
           ),
           // Sucesso: o redirect do router leva para /login.
@@ -845,9 +878,9 @@ class _Rodape extends StatelessWidget {
     return Text(
       'NoFluxoUNB • dados do SIGAA via importação de histórico',
       textAlign: TextAlign.center,
-      style: Theme.of(
-        context,
-      ).textTheme.bodySmall?.copyWith(color: AppColors.mutedForeground),
+      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+        color: context.plannerColors.onSurfaceVariant,
+      ),
     );
   }
 }
@@ -866,13 +899,13 @@ class PerfilVisitanteView extends ConsumerWidget {
       child: Column(
         children: [
           const Spacer(),
-          const CircleAvatar(
+          CircleAvatar(
             radius: 36,
-            backgroundColor: AppColors.secondary,
+            backgroundColor: context.plannerColors.surfaceContainerHighest,
             child: Icon(
               Icons.person_outline,
               size: 36,
-              color: AppColors.mutedForeground,
+              color: context.plannerColors.onSurfaceVariant,
             ),
           ),
           const SizedBox(height: 20),
@@ -886,7 +919,7 @@ class PerfilVisitanteView extends ConsumerWidget {
             'Entre na sua conta para ver seu progresso no curso, IRA, '
             'carga horária e suas matérias.',
             style: tema.bodyMedium?.copyWith(
-              color: AppColors.mutedForeground,
+              color: context.plannerColors.onSurfaceVariant,
               height: 1.5,
             ),
             textAlign: TextAlign.center,
@@ -897,6 +930,12 @@ class PerfilVisitanteView extends ConsumerWidget {
             onPressed: () => ref.read(authProvider.notifier).logout(),
             child: const Text('Entrar ou criar conta'),
           ),
+          if (portalIntegrationsEnabled)
+            TextButton.icon(
+              onPressed: () => context.push(portalIntegrationsPath),
+              icon: const Icon(Icons.link),
+              label: const Text('Integrações'),
+            ),
           const Spacer(),
           const _Rodape(),
         ],

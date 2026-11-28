@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_theme.dart';
 
 /// Bottom sheet "Como obter seu histórico acadêmico" — os 3 passos do
 /// HelpModal do site, sem as imagens (texto + link para o SIGAA).
@@ -95,7 +95,7 @@ class _Passo extends StatelessWidget {
         children: [
           CircleAvatar(
             radius: 14,
-            backgroundColor: AppColors.primary,
+            backgroundColor: context.plannerColors.primary,
             child: Text(
               '$numero',
               style: textTheme.labelMedium?.copyWith(
@@ -119,7 +119,7 @@ class _Passo extends StatelessWidget {
                 Text(
                   descricao,
                   style: textTheme.bodySmall?.copyWith(
-                    color: AppColors.mutedForeground,
+                    color: context.plannerColors.onSurfaceVariant,
                   ),
                 ),
                 if (trailing != null)

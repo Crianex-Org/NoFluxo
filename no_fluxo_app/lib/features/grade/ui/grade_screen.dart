@@ -1,13 +1,17 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../core/models/turma_model.dart';
 import '../../../core/services/auth_service.dart';
-import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/horario_slots.dart';
-import '../data/aula_notification_scheduler.dart';
+import '../../home/data/home_controller.dart';
+import '../../home/data/home_sources.dart';
+import '../../home/ui/home_editor.dart';
+import '../../home/ui/academic_records_screen.dart';
+import '../../integracoes/data/academic_record.dart';
+import '../../integracoes/portal_config.dart';
 import '../data/grade_repository.dart';
 import '../domain/grade_builder.dart';
 import 'adicionar_turma_sheet.dart';
@@ -31,11 +35,11 @@ class _GradeScreenState extends ConsumerState<GradeScreen> {
   bool _carregando = true;
   String? _erro;
   List<TurmaGrade> _turmas = const [];
+  int? _diaSelecionado;
 
   /// Grade montada uma vez por carga (não a cada build — montar e varrer a
   /// semana inteira em todo rebuild seria desperdício).
   GradeSemanal _grade = montarGradeSemanal(const []);
-  ConfigNotificacaoAulas _config = const ConfigNotificacaoAulas();
   AuthState? _authAtual;
 
   /// Fatia do auth que a grade de fato consome — recarregar só quando ela
@@ -45,26 +49,31 @@ class _GradeScreenState extends ConsumerState<GradeScreen> {
   int get _idUser => _authAtual?.user?.idUser ?? 0;
 
   Future<void> _carregar(AuthState auth) async {
+    final scope = ref.read(homeScopeProvider);
+    if (scope != null) {
+      await ref.read(homeSourcesProvider(scope)).refresh();
+      return;
+    }
+    final requested = _chaveAuth;
     setState(() {
       _carregando = true;
       _erro = null;
     });
     try {
       final repo = ref.read(gradeRepositoryProvider);
-      final scheduler = ref.read(aulaNotificationSchedulerProvider);
       final turmas = await repo.carregarGrade(
         dados: auth.dados,
         idUser: auth.user?.idUser ?? 0,
       );
-      final config = await scheduler.carregarConfig();
-      if (!mounted) return;
+      if (!mounted || requested != _chaveAuth) return;
       setState(() {
         _turmas = turmas;
         _grade = montarGradeSemanal(turmas);
-        _config = config;
+        if (!_grade.diasComAula.contains(_diaSelecionado)) {
+          _diaSelecionado = null;
+        }
         _carregando = false;
       });
-      unawaited(scheduler.sincronizar(turmas));
     } catch (e) {
       if (!mounted) return;
       setState(() {
@@ -74,42 +83,13 @@ class _GradeScreenState extends ConsumerState<GradeScreen> {
     }
   }
 
-  // ── Notificações ───────────────────────────────────────────────────────────
-
-  Future<void> _alterarNotificacoes({
-    bool? ativas,
-    int? antecedenciaMin,
-  }) async {
-    final scheduler = ref.read(aulaNotificationSchedulerProvider);
-    final nova = _config.copyWith(
-      ativas: ativas,
-      antecedenciaMin: antecedenciaMin,
-    );
-
-    // Ligar o toggle pede permissão/inicializa o plugin antes de gravar.
-    if (ativas == true && !await scheduler.init()) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Não foi possível ativar as notificações.'),
-        ),
-      );
-      return;
-    }
-
-    await scheduler.salvarConfig(nova);
-    if (!mounted) return;
-    setState(() => _config = nova);
-    unawaited(scheduler.sincronizar(_turmas));
-  }
-
   // ── Grade manual ───────────────────────────────────────────────────────────
 
   Future<void> _abrirAdicionarTurma() async {
     final turma = await showModalBottomSheet<TurmaModel>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: AppColors.surface,
+      backgroundColor: context.plannerColors.surfaceContainerLow,
       builder: (_) => const AdicionarTurmaSheet(),
     );
     if (turma == null || !mounted) return;
@@ -121,7 +101,11 @@ class _GradeScreenState extends ConsumerState<GradeScreen> {
       // Aviso de conflito antes de gravar (a turma entra mesmo assim — o
       // conflito fica visível na grade, decisão do aluno).
       final maskNova = parseHorarioToMask(turma.horario);
-      final conflita = _turmas.any(
+      final scope = ref.read(homeScopeProvider);
+      final atuais = scope == null
+          ? _turmas
+          : ref.read(homeSourcesProvider(scope)).turmas ?? const <TurmaGrade>[];
+      final conflita = atuais.any(
         (t) => masksConflict(maskNova, parseHorarioToMask(t.turma.horario)),
       );
 
@@ -138,8 +122,7 @@ class _GradeScreenState extends ConsumerState<GradeScreen> {
           ),
         );
       }
-      final auth = _authAtual;
-      if (auth != null) await _carregar(auth);
+      await _turmasAlteradas();
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -172,6 +155,15 @@ class _GradeScreenState extends ConsumerState<GradeScreen> {
         .read(gradeRepositoryProvider)
         .removerTurmaManual(idUser: _idUser, idTurmas: idTurmas);
     if (!mounted) return;
+    await _turmasAlteradas();
+  }
+
+  Future<void> _turmasAlteradas() async {
+    final scope = ref.read(homeScopeProvider);
+    if (scope != null) {
+      ref.read(homeGradeChangedProvider.notifier).state++;
+      return;
+    }
     final auth = _authAtual;
     if (auth != null) await _carregar(auth);
   }
@@ -182,13 +174,15 @@ class _GradeScreenState extends ConsumerState<GradeScreen> {
   Widget build(BuildContext context) {
     final asyncAuth = ref.watch(authProvider);
     final auth = asyncAuth.valueOrNull;
+    final scope = ref.watch(homeScopeProvider);
+    final shared = scope == null ? null : ref.watch(homeSourcesProvider(scope));
 
     // Primeira carga (e recarga quando a fatia de auth que a grade consome
     // muda — status/usuário; outras emissões do provider não recarregam).
     if (auth != null) {
       _authAtual = auth;
       final chave = (status: auth.status, idUser: auth.user?.idUser);
-      if (chave != _chaveAuth) {
+      if (shared == null && chave != _chaveAuth) {
         _chaveAuth = chave;
         Future.microtask(() {
           if (mounted) _carregar(auth);
@@ -196,26 +190,44 @@ class _GradeScreenState extends ConsumerState<GradeScreen> {
       }
     }
 
+    final grade = shared?.grade ?? _grade;
+    final waiting = shared == null ? _carregando : !shared.loaded;
+    final error = shared == null
+        ? _erro
+        : shared.gradeFailed && shared.grade == null
+        ? 'Não foi possível carregar sua grade.'
+        : null;
+    final canEdit = auth?.isVisitante == true || auth?.user != null;
     return Scaffold(
-      appBar: AppBar(title: const Text('Grade horária')),
+      appBar: AppBar(
+        title: const Text('Grade horária'),
+        actions: [
+          if (portalIntegrationsEnabled)
+            IconButton(
+              tooltip: 'Turmas do SIGAA',
+              icon: const Icon(Icons.list_alt_outlined),
+              onPressed: () =>
+                  context.push(academicPath(AcademicKind.enrolledClass)),
+            ),
+        ],
+      ),
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: auth == null ? null : _abrirAdicionarTurma,
+        onPressed: canEdit ? _abrirAdicionarTurma : null,
         icon: const Icon(Icons.add),
         label: const Text('Turma'),
       ),
-      body: auth == null || _carregando
+      body: auth == null || waiting
           ? const Center(child: CircularProgressIndicator())
-          : _erro != null
+          : error != null
           ? _EstadoErro(
-              mensagem: _erro!,
+              mensagem: error,
               onTentarNovamente: () => _carregar(auth),
             )
-          : _corpo(auth),
+          : _corpo(auth, grade),
     );
   }
 
-  Widget _corpo(AuthState auth) {
-    final grade = _grade;
+  Widget _corpo(AuthState auth, GradeSemanal grade) {
     final destaque = aulaEmDestaque(grade, DateTime.now());
 
     return RefreshIndicator(
@@ -224,17 +236,56 @@ class _GradeScreenState extends ConsumerState<GradeScreen> {
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
         children: [
-          _CardConfiguracao(
-            config: _config,
-            onAtivasChanged: (v) => _alterarNotificacoes(ativas: v),
-            onAntecedenciaChanged: (min) =>
-                _alterarNotificacoes(antecedenciaMin: min),
+          if (!grade.vazia) ...[
+            SizedBox(
+              height: 48,
+              child: ListView(
+                scrollDirection: Axis.horizontal,
+                children: [
+                  ChoiceChip(
+                    label: const Text('Semana'),
+                    selected: _diaSelecionado == null,
+                    onSelected: (_) => setState(() => _diaSelecionado = null),
+                  ),
+                  for (final day in grade.diasComAula)
+                    Padding(
+                      padding: const EdgeInsets.only(left: 8),
+                      child: ChoiceChip(
+                        label: Text(
+                          const [
+                            'Seg.',
+                            'Ter.',
+                            'Qua.',
+                            'Qui.',
+                            'Sex.',
+                            'Sáb.',
+                            'Dom.',
+                          ][day - 1],
+                        ),
+                        selected: _diaSelecionado == day,
+                        onSelected: (selected) => setState(
+                          () => _diaSelecionado = selected ? day : null,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 12),
+          ],
+          const Card(
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(14, 8, 14, 12),
+              child: ClassReminderControl(),
+            ),
           ),
           const SizedBox(height: 16),
           if (grade.vazia)
             _EstadoVazio(visitante: auth.isVisitante)
           else ...[
-            for (final weekday in grade.diasComAula) ...[
+            for (final weekday in grade.diasComAula.where(
+              (day) => _diaSelecionado == null || day == _diaSelecionado,
+            )) ...[
               _CabecalhoDia(bloco: grade.blocosPorDia[weekday]!.first),
               for (final bloco in grade.blocosPorDia[weekday]!)
                 Padding(
@@ -254,7 +305,7 @@ class _GradeScreenState extends ConsumerState<GradeScreen> {
                 ),
               const SizedBox(height: 8),
             ],
-            if (grade.semHorario.isNotEmpty)
+            if (grade.semHorario.isNotEmpty && _diaSelecionado == null)
               _SecaoSemHorario(
                 turmas: grade.semHorario,
                 onRemover: (t) => _removerTurma(
@@ -271,61 +322,6 @@ class _GradeScreenState extends ConsumerState<GradeScreen> {
 
 // ── Widgets internos ─────────────────────────────────────────────────────────
 
-/// Card do topo: toggle de aviso + antecedência (10/30/60 min).
-class _CardConfiguracao extends StatelessWidget {
-  final ConfigNotificacaoAulas config;
-  final ValueChanged<bool> onAtivasChanged;
-  final ValueChanged<int> onAntecedenciaChanged;
-
-  const _CardConfiguracao({
-    required this.config,
-    required this.onAtivasChanged,
-    required this.onAntecedenciaChanged,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.fromLTRB(16, 8, 8, 12),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              const Icon(
-                Icons.notifications_active_outlined,
-                size: 20,
-                color: AppColors.accent,
-              ),
-              const SizedBox(width: 8),
-              const Expanded(child: Text('Avisar antes da aula')),
-              Switch(value: config.ativas, onChanged: onAtivasChanged),
-            ],
-          ),
-          Wrap(
-            spacing: 8,
-            children: [
-              for (final min in const [10, 30, 60])
-                ChoiceChip(
-                  label: Text('$min min'),
-                  selected: config.antecedenciaMin == min,
-                  onSelected: config.ativas
-                      ? (_) => onAntecedenciaChanged(min)
-                      : null,
-                ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 /// Cabeçalho da seção de um dia ("Seg", "Ter"...).
 class _CabecalhoDia extends StatelessWidget {
   final BlocoAula bloco;
@@ -339,7 +335,7 @@ class _CabecalhoDia extends StatelessWidget {
       child: Text(
         bloco.diaLabel,
         style: Theme.of(context).textTheme.titleSmall?.copyWith(
-          color: AppColors.accent,
+          color: context.plannerColors.tertiary,
           letterSpacing: 1,
         ),
       ),
@@ -367,13 +363,13 @@ class _CardAula extends StatelessWidget {
     final corBorda = bloco.conflito
         ? _corConflito
         : emDestaque
-        ? AppColors.primary
-        : AppColors.border;
+        ? context.plannerColors.primary
+        : context.plannerColors.outlineVariant;
 
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: context.plannerColors.surfaceContainerLow,
         borderRadius: BorderRadius.circular(14),
         border: Border.all(
           color: corBorda,
@@ -390,15 +386,15 @@ class _CardAula extends StatelessWidget {
               Text(
                 bloco.inicio,
                 style: const TextStyle(
-                  fontFamily: 'monospace',
+                  fontFamily: 'PlannerMono',
                   fontWeight: FontWeight.w600,
                 ),
               ),
               Text(
                 bloco.fim,
-                style: const TextStyle(
-                  fontFamily: 'monospace',
-                  color: AppColors.mutedForeground,
+                style: TextStyle(
+                  fontFamily: 'PlannerMono',
+                  color: context.plannerColors.onSurfaceVariant,
                   fontSize: 12,
                 ),
               ),
@@ -413,25 +409,25 @@ class _CardAula extends StatelessWidget {
                   children: [
                     Text(
                       bloco.codigo,
-                      style: const TextStyle(
-                        fontFamily: 'monospace',
+                      style: TextStyle(
+                        fontFamily: 'PlannerMono',
                         fontWeight: FontWeight.w700,
-                        color: AppColors.accent,
+                        color: context.plannerColors.tertiary,
                       ),
                     ),
                     const SizedBox(width: 6),
                     Text(
                       'T${bloco.turmaLabel}',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12,
-                        color: AppColors.mutedForeground,
+                        color: context.plannerColors.onSurfaceVariant,
                       ),
                     ),
                     if (emDestaque) ...[
                       const SizedBox(width: 6),
                       _Etiqueta(
                         texto: emAndamento ? 'agora' : 'próxima',
-                        cor: AppColors.primary,
+                        cor: context.plannerColors.primary,
                       ),
                     ],
                     if (bloco.conflito) ...[
@@ -447,18 +443,18 @@ class _CardAula extends StatelessWidget {
                     padding: const EdgeInsets.only(top: 2),
                     child: Row(
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.place_outlined,
                           size: 14,
-                          color: AppColors.mutedForeground,
+                          color: context.plannerColors.onSurfaceVariant,
                         ),
                         const SizedBox(width: 4),
                         Flexible(
                           child: Text(
                             bloco.local!.trim(),
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 12,
-                              color: AppColors.mutedForeground,
+                              color: context.plannerColors.onSurfaceVariant,
                             ),
                             overflow: TextOverflow.ellipsis,
                           ),
@@ -471,10 +467,10 @@ class _CardAula extends StatelessWidget {
           ),
           if (onRemover != null)
             IconButton(
-              icon: const Icon(
+              icon: Icon(
                 Icons.delete_outline,
                 size: 20,
-                color: AppColors.mutedForeground,
+                color: context.plannerColors.onSurfaceVariant,
               ),
               tooltip: 'Remover turma',
               onPressed: onRemover,
@@ -520,9 +516,9 @@ class _SecaoSemHorario extends StatelessWidget {
           padding: const EdgeInsets.only(top: 4, bottom: 8),
           child: Text(
             'Sem horário definido',
-            style: Theme.of(
-              context,
-            ).textTheme.titleSmall?.copyWith(color: AppColors.mutedForeground),
+            style: Theme.of(context).textTheme.titleSmall?.copyWith(
+              color: context.plannerColors.onSurfaceVariant,
+            ),
           ),
         ),
         for (final t in turmas)
@@ -531,7 +527,7 @@ class _SecaoSemHorario extends StatelessWidget {
             dense: true,
             title: Text(
               '${t.turma.codigoMateria ?? '—'} · Turma ${t.turma.turma}',
-              style: const TextStyle(fontFamily: 'monospace'),
+              style: const TextStyle(fontFamily: 'PlannerMono'),
             ),
             subtitle: Text(t.turma.nomeMateria ?? 'Horário a definir / EAD'),
             trailing: t.manual
@@ -561,14 +557,14 @@ class _EstadoVazio extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
-              color: AppColors.surface,
+              color: context.plannerColors.surfaceContainerLow,
               borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: AppColors.border),
+              border: Border.all(color: context.plannerColors.outlineVariant),
             ),
-            child: const Icon(
+            child: Icon(
               Icons.calendar_view_week_outlined,
               size: 48,
-              color: AppColors.accent,
+              color: context.plannerColors.tertiary,
             ),
           ),
           const SizedBox(height: 20),
@@ -587,7 +583,7 @@ class _EstadoVazio extends StatelessWidget {
                       'em curso, ou toque em "+ Turma" para adicionar turmas '
                       'manualmente.',
             textAlign: TextAlign.center,
-            style: const TextStyle(color: AppColors.mutedForeground),
+            style: TextStyle(color: context.plannerColors.onSurfaceVariant),
           ),
         ],
       ),

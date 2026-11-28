@@ -87,49 +87,13 @@ class SupabaseNotificacoesRepository implements NotificacoesRepository {
     );
   }
 
-  /// IMPORTANTE: o Realtime pode NÃO estar habilitado para a tabela
-  /// `notificacoes` no projeto Supabase (a publicação `supabase_realtime`
-  /// precisa incluir a tabela). Quando isso acontece o canal falha ao
-  /// inscrever (channelError/timedOut) — a falha é tratada em silêncio e o
-  /// chamador (unreadCountProvider) cai para polling de 60s como fallback.
+  /// A atualização do badge usa o polling autenticado do provider.
   @override
   void Function() assinarNovasNotificacoes({
-    required void Function() onNovaNotificacao,
-    void Function()? onFalha,
+    required VoidCallback onNovaNotificacao,
+    VoidCallback? onFalha,
   }) {
-    RealtimeChannel? canal;
-    try {
-      canal = _client
-          .channel('notificacoes-badge')
-          .onPostgresChanges(
-            event: PostgresChangeEvent.insert,
-            schema: 'public',
-            table: 'notificacoes',
-            callback: (_) => onNovaNotificacao(),
-          )
-          .subscribe((status, error) {
-            if (status == RealtimeSubscribeStatus.channelError ||
-                status == RealtimeSubscribeStatus.timedOut) {
-              debugPrint(
-                'Realtime indisponível para notificacoes ($status): $error — '
-                'caindo para polling.',
-              );
-              onFalha?.call();
-            }
-          });
-    } catch (e) {
-      // Falha silenciosa (ex.: Realtime desligado) — o badge usa polling.
-      debugPrint('Erro ao assinar Realtime de notificacoes: $e');
-      onFalha?.call();
-    }
-
-    return () {
-      final c = canal;
-      canal = null;
-      if (c != null) {
-        // unawaited de propósito: cancelamento é best-effort.
-        _client.removeChannel(c).ignore();
-      }
-    };
+    onFalha?.call();
+    return () {};
   }
 }

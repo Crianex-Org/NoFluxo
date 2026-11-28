@@ -1,7 +1,8 @@
+import '../../../core/widgets/planner_presentation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_theme.dart';
 import '../data/suporte_repository.dart';
 import '../data/ticket_model.dart';
 
@@ -60,16 +61,40 @@ class _NovoChamadoScreenState extends ConsumerState<NovoChamadoScreen> {
     final tema = Theme.of(context).textTheme;
     return Scaffold(
       appBar: AppBar(title: const Text('Novo chamado')),
+      bottomNavigationBar: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+          child: ElevatedButton.icon(
+            onPressed: _enviando ? null : _enviar,
+            icon: _enviando
+                ? const SizedBox(
+                    width: 16,
+                    height: 16,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : const Icon(Icons.send_outlined, size: 18),
+            label: Text(_enviando ? 'Enviando…' : 'Enviar chamado'),
+          ),
+        ),
+      ),
       body: SafeArea(
         child: Form(
           key: _formKey,
           child: ListView(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
             children: [
+              const PlannerIntro(
+                title: 'Como podemos ajudar?',
+                description:
+                    'Conte o que aconteceu ou compartilhe uma ideia para o NoFluxo.',
+                icon: Icons.forum_outlined,
+              ),
+              const SizedBox(height: 24),
               Text(
                 'Qual o tipo do chamado?',
                 style: tema.labelLarge?.copyWith(
-                  color: AppColors.mutedForeground,
+                  color: context.plannerColors.onSurfaceVariant,
                 ),
               ),
               const SizedBox(height: 8),
@@ -115,17 +140,6 @@ class _NovoChamadoScreenState extends ConsumerState<NovoChamadoScreen> {
                     : null,
               ),
               const SizedBox(height: 20),
-              ElevatedButton.icon(
-                onPressed: _enviando ? null : _enviar,
-                icon: _enviando
-                    ? const SizedBox(
-                        width: 16,
-                        height: 16,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : const Icon(Icons.send_outlined, size: 18),
-                label: Text(_enviando ? 'Enviando…' : 'Enviar chamado'),
-              ),
             ],
           ),
         ),

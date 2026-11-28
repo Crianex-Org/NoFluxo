@@ -10,6 +10,9 @@ import '../features/importar_historico/domain/redirect_importacao.dart';
 import '../features/importar_historico/providers/importar_historico_controller.dart';
 import '../features/importar_historico/routes.dart';
 import '../features/grade/routes.dart';
+import '../features/home/routes.dart';
+import '../features/integracoes/data/portal_onboarding.dart';
+import '../features/integracoes/routes.dart';
 import '../features/notificacoes/routes.dart';
 import '../features/perfil/routes.dart';
 import '../features/turmas/routes.dart';
@@ -36,10 +39,10 @@ final routerProvider = Provider<GoRouter>((ref) {
 
   return GoRouter(
     navigatorKey: rootNavigatorKey,
-    initialLocation: '/fluxograma',
+    initialLocation: '/inicio',
     refreshListenable: refresh,
     debugLogDiagnostics: kDebugMode,
-    redirect: (context, state) {
+    redirect: (context, state) async {
       final auth = ref.read(authProvider);
       // Sessão ainda resolvendo (boot do app): não redireciona.
       if (auth.isLoading) return null;
@@ -54,7 +57,18 @@ final routerProvider = Provider<GoRouter>((ref) {
         return emTelaDeAuth ? null : '/login';
       }
       // Logado ou visitante não fica em tela de auth.
-      if (emTelaDeAuth) return '/fluxograma';
+      if (emTelaDeAuth) return '/inicio';
+
+      final emConfiguracaoDePortais =
+          state.matchedLocation == portalOnboardingPath;
+      if (portalIntegrationsEnabled &&
+          (state.matchedLocation == '/inicio' || emConfiguracaoDePortais)) {
+        final pendente =
+            status == AuthStatus.loggedIn &&
+            await ref.read(portalOnboardingProvider.future);
+        if (emConfiguracaoDePortais) return pendente ? null : '/inicio';
+        if (pendente) return portalOnboardingPath;
+      }
 
       // Onboarding: logado sem fluxograma → importar histórico (a menos que
       // tenha adiado nesta sessão). Visitante nunca entra no onboarding.
@@ -69,14 +83,16 @@ final routerProvider = Provider<GoRouter>((ref) {
     routes: [
       ...authRoutes,
       ...importarHistoricoRoutes,
+      ...notificacoesRoutes,
+      ...portalIntegrationRoutes,
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) =>
             AppShell(navigationShell: navigationShell),
         branches: [
+          StatefulShellBranch(routes: homeRoutes(rootNavigatorKey)),
           StatefulShellBranch(routes: fluxogramaRoutes),
           StatefulShellBranch(routes: turmasRoutes),
           StatefulShellBranch(routes: gradeRoutes),
-          StatefulShellBranch(routes: notificacoesRoutes),
           StatefulShellBranch(routes: perfilRoutes),
         ],
       ),

@@ -27,12 +27,30 @@ const double _escalaCaptura = 2;
 /// Nome de arquivo amigável: `fluxograma-<curso-slug>-<aaaa-mm-dd>.png`.
 String nomeArquivoFluxograma(String nomeCurso, {DateTime? agora}) {
   const acentos = {
-    'á': 'a', 'à': 'a', 'â': 'a', 'ã': 'a', 'ä': 'a',
-    'é': 'e', 'ê': 'e', 'è': 'e', 'ë': 'e',
-    'í': 'i', 'î': 'i', 'ì': 'i', 'ï': 'i',
-    'ó': 'o', 'ô': 'o', 'õ': 'o', 'ò': 'o', 'ö': 'o',
-    'ú': 'u', 'û': 'u', 'ù': 'u', 'ü': 'u',
-    'ç': 'c', 'ñ': 'n',
+    'á': 'a',
+    'à': 'a',
+    'â': 'a',
+    'ã': 'a',
+    'ä': 'a',
+    'é': 'e',
+    'ê': 'e',
+    'è': 'e',
+    'ë': 'e',
+    'í': 'i',
+    'î': 'i',
+    'ì': 'i',
+    'ï': 'i',
+    'ó': 'o',
+    'ô': 'o',
+    'õ': 'o',
+    'ò': 'o',
+    'ö': 'o',
+    'ú': 'u',
+    'û': 'u',
+    'ù': 'u',
+    'ü': 'u',
+    'ç': 'c',
+    'ñ': 'n',
   };
   var slug = nomeCurso.trim().toLowerCase();
   acentos.forEach((de, para) => slug = slug.replaceAll(de, para));

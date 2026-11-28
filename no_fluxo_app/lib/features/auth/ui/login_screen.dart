@@ -1,3 +1,4 @@
+import '../../../core/widgets/planner_presentation.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -5,9 +6,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/dev/dev_panel.dart';
 import '../../../core/services/auth_service.dart';
-import '../../../core/theme/app_colors.dart';
-import '../../../core/widgets/animated_brand_background.dart';
-import '../../../core/widgets/neon_logo.dart';
+import '../../../core/theme/app_theme.dart';
 
 /// Tela de login: email/senha, modo visitante, Google e link para signup.
 class LoginScreen extends ConsumerStatefulWidget {
@@ -36,13 +35,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(mensagem),
-        backgroundColor: AppColors.destructive.withValues(alpha: 0.9),
+        backgroundColor: context.plannerColors.error.withValues(alpha: 0.9),
       ),
     );
   }
 
   Future<void> _entrar() async {
     if (!(_formKey.currentState?.validate() ?? false)) return;
+    FocusScope.of(context).unfocus();
     setState(() => _carregando = true);
     final erro = await ref
         .read(authProvider.notifier)
@@ -67,50 +67,55 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     final textTheme = Theme.of(context).textTheme;
 
     return Scaffold(
-      body: AnimatedBrandBackground(
-        child: SafeArea(
-          child: Center(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 420),
+      body: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+            padding: const EdgeInsets.fromLTRB(24, 24, 24, 20),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 420),
+              child: AutofillGroup(
                 child: Form(
                   key: _formKey,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      // Modo dev: atalho discreto, só existe em builds de debug.
-                      if (kDebugMode)
-                        Align(
-                          alignment: Alignment.centerRight,
-                          child: IconButton(
-                            tooltip: 'Modo dev',
-                            icon: const Icon(
-                              Icons.build_outlined,
-                              size: 18,
-                              color: AppColors.mutedForeground,
-                            ),
-                            onPressed: () => mostrarDevPanel(context),
+                      Row(
+                        children: [
+                          Image.asset(
+                            'assets/images/noflx_logo_ring.png',
+                            width: 34,
+                            height: 34,
+                            excludeFromSemantics: true,
                           ),
-                        ),
-                      const Center(child: NeonLogo(width: 280)),
-                      const SizedBox(height: 16),
-                      Text(
-                        'A vida do estudante não é linear.\n'
-                        'Cada um tem o seu próprio fluxo.',
-                        textAlign: TextAlign.center,
-                        style: textTheme.bodyMedium?.copyWith(
-                          color: AppColors.mutedForeground,
-                          height: 1.5,
-                        ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text(
+                              'NoFluxo UnB',
+                              style: textTheme.titleMedium,
+                            ),
+                          ),
+                          if (kDebugMode)
+                            IconButton(
+                              tooltip: 'Modo dev',
+                              icon: const Icon(Icons.build_outlined, size: 18),
+                              onPressed: () => mostrarDevPanel(context),
+                            ),
+                        ],
                       ),
-                      const SizedBox(height: 32),
+                      const SizedBox(height: 28),
+                      const PlannerIntro(
+                        title: 'Entre na sua conta',
+                        description:
+                            'Acompanhe seu curso, organize a grade e siga vagas em turmas da UnB.',
+                      ),
+                      const SizedBox(height: 28),
                       TextFormField(
                         controller: _emailController,
                         keyboardType: TextInputType.emailAddress,
                         autofillHints: const [AutofillHints.email],
                         decoration: const InputDecoration(
-                          hintText: 'Email',
+                          labelText: 'E-mail',
                           prefixIcon: Icon(Icons.mail_outline),
                         ),
                         validator: (v) {
@@ -127,7 +132,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         autofillHints: const [AutofillHints.password],
                         onFieldSubmitted: (_) => _entrar(),
                         decoration: InputDecoration(
-                          hintText: 'Senha',
+                          labelText: 'Senha',
                           prefixIcon: const Icon(Icons.lock_outline),
                           suffixIcon: IconButton(
                             icon: Icon(
@@ -148,7 +153,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         child: TextButton(
                           onPressed: _carregando
                               ? null
-                              : () => context.go('/esqueci-senha'),
+                              : () => context.push('/esqueci-senha'),
                           child: const Text('Esqueci minha senha'),
                         ),
                       ),
@@ -177,22 +182,23 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         label: const Text('Entrar com Google'),
                       ),
                       const SizedBox(height: 12),
-                      OutlinedButton(
+                      TextButton(
                         onPressed: _carregando ? null : _entrarComoVisitante,
                         child: const Text('Continuar como visitante'),
                       ),
                       const SizedBox(height: 24),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
+                      Wrap(
+                        alignment: WrapAlignment.center,
+                        crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
                           Text(
                             'Não tem conta?',
                             style: textTheme.bodyMedium?.copyWith(
-                              color: AppColors.mutedForeground,
+                              color: context.plannerColors.onSurfaceVariant,
                             ),
                           ),
                           TextButton(
-                            onPressed: () => context.go('/signup'),
+                            onPressed: () => context.push('/signup'),
                             child: const Text('Criar conta'),
                           ),
                         ],

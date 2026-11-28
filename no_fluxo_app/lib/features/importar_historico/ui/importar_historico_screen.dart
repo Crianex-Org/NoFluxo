@@ -1,9 +1,11 @@
+import '../../../core/widgets/planner_presentation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/services/auth_service.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_theme.dart';
 import '../data/importar_historico_repository.dart';
 import '../data/selecionador_arquivo.dart';
 import '../domain/casamento.dart';
@@ -27,7 +29,7 @@ class ImportarHistoricoScreen extends ConsumerWidget {
       SnackBar(
         content: Text(mensagem),
         backgroundColor: erro
-            ? AppColors.destructive.withValues(alpha: 0.9)
+            ? context.plannerColors.error.withValues(alpha: 0.9)
             : AppColors.materiaCompleted,
       ),
     );
@@ -149,25 +151,25 @@ class ImportarHistoricoScreen extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Text(
-                    'Importar histórico',
-                    textAlign: TextAlign.center,
-                    style: textTheme.headlineMedium?.copyWith(
-                      fontWeight: FontWeight.w900,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    'Envie o PDF do seu histórico oficial da UnB. Os dados '
-                    'são usados só para montar seu fluxograma nesta '
-                    'plataforma.',
-                    textAlign: TextAlign.center,
-                    style: textTheme.bodyMedium?.copyWith(
-                      color: AppColors.mutedForeground,
-                    ),
+                  const PlannerIntro(
+                    title: 'Importar histórico',
+                    description:
+                        'Envie o PDF do seu histórico oficial da UnB para preencher o fluxograma.',
+                    icon: Icons.description_outlined,
                   ),
                   const SizedBox(height: 24),
-                  ..._conteudo(context, ref, estado),
+                  AnimatedSwitcher(
+                    duration: plannerStateDuration(context),
+                    transitionBuilder: plannerStateTransition,
+                    child: Column(
+                      key: ValueKey((
+                        estado.etapa,
+                        estado.selecaoDeCurso != null,
+                      )),
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: _conteudo(context, ref, estado),
+                    ),
+                  ),
                   const SizedBox(height: 24),
                   Center(
                     child: TextButton.icon(
@@ -184,7 +186,7 @@ class ImportarHistoricoScreen extends ConsumerWidget {
                         'Arquivo selecionado: ${estado.nomeArquivo}',
                         textAlign: TextAlign.center,
                         style: textTheme.bodySmall?.copyWith(
-                          color: AppColors.mutedForeground,
+                          color: context.plannerColors.onSurfaceVariant,
                         ),
                       ),
                     ),
@@ -196,7 +198,7 @@ class ImportarHistoricoScreen extends ConsumerWidget {
                         child: Text(
                           'Agora não',
                           style: textTheme.bodySmall?.copyWith(
-                            color: AppColors.mutedForeground,
+                            color: context.plannerColors.onSurfaceVariant,
                           ),
                         ),
                       ),
@@ -233,15 +235,15 @@ class ImportarHistoricoScreen extends ConsumerWidget {
     switch (estado.etapa) {
       case EtapaImportacao.inicial:
         return [
-          OutlinedButton(
-            onPressed: () => _abrirModoManual(context, ref),
-            child: const Text('Preencha manualmente'),
-          ),
-          const SizedBox(height: 16),
           _Cartao(
             child: _AreaDeEnvio(
               onSelecionar: () => _selecionarArquivo(context, ref),
             ),
+          ),
+          const SizedBox(height: 12),
+          OutlinedButton(
+            onPressed: () => _abrirModoManual(context, ref),
+            child: const Text('Preencha manualmente'),
           ),
         ];
 
@@ -278,10 +280,10 @@ class ImportarHistoricoScreen extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const Icon(
+                Icon(
                   Icons.warning_amber_rounded,
                   size: 48,
-                  color: AppColors.destructive,
+                  color: context.plannerColors.error,
                 ),
                 const SizedBox(height: 12),
                 Text(
@@ -298,7 +300,7 @@ class ImportarHistoricoScreen extends ConsumerWidget {
                           'tente novamente.',
                   textAlign: TextAlign.center,
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: AppColors.mutedForeground,
+                    color: context.plannerColors.onSurfaceVariant,
                   ),
                 ),
                 const SizedBox(height: 16),
@@ -331,9 +333,9 @@ class _Cartao extends StatelessWidget {
     // assertion "ListTile background color or ink splashes may be invisible"
     // e derruba os testes de widget.
     return Material(
-      color: AppColors.surface,
+      color: context.plannerColors.surfaceContainerLow,
       shape: RoundedRectangleBorder(
-        side: const BorderSide(color: AppColors.border),
+        side: BorderSide(color: context.plannerColors.outlineVariant),
         borderRadius: BorderRadius.circular(20),
       ),
       child: Padding(padding: const EdgeInsets.all(20), child: child),
@@ -358,8 +360,8 @@ class _AreaDeEnvio extends StatelessWidget {
           width: 72,
           height: 72,
           alignment: Alignment.center,
-          decoration: const BoxDecoration(
-            color: AppColors.primary,
+          decoration: BoxDecoration(
+            color: context.plannerColors.primary,
             shape: BoxShape.circle,
           ),
           child: const Icon(Icons.upload_file, color: Colors.white, size: 34),
@@ -382,7 +384,7 @@ class _AreaDeEnvio extends StatelessWidget {
           'oficial da UnB.',
           textAlign: TextAlign.center,
           style: textTheme.bodySmall?.copyWith(
-            color: AppColors.mutedForeground,
+            color: context.plannerColors.onSurfaceVariant,
           ),
         ),
       ],
@@ -416,7 +418,7 @@ class _ProgressoView extends StatelessWidget {
         Text(
           'Isso pode levar alguns segundos.',
           style: textTheme.bodySmall?.copyWith(
-            color: AppColors.mutedForeground,
+            color: context.plannerColors.onSurfaceVariant,
           ),
         ),
         const SizedBox(height: 20),
@@ -428,7 +430,8 @@ class _ProgressoView extends StatelessWidget {
                 child: LinearProgressIndicator(
                   value: progresso / 100,
                   minHeight: 8,
-                  backgroundColor: AppColors.secondary,
+                  backgroundColor:
+                      context.plannerColors.surfaceContainerHighest,
                 ),
               ),
             ),
@@ -436,7 +439,7 @@ class _ProgressoView extends StatelessWidget {
             Text(
               '$progresso%',
               style: textTheme.bodySmall?.copyWith(
-                color: AppColors.mutedForeground,
+                color: context.plannerColors.onSurfaceVariant,
                 fontWeight: FontWeight.w600,
               ),
             ),

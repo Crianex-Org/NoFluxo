@@ -6,7 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../config/app_config.dart';
 import '../services/auth_service.dart';
-import '../theme/app_colors.dart';
+import '../theme/app_theme.dart';
 import 'dev_log.dart';
 
 /// Painel do modo dev (SÓ em builds de debug — [kDebugMode] guarda todos os
@@ -179,10 +179,10 @@ class _DevPanelState extends ConsumerState<DevPanel> {
         children: [
           Row(
             children: [
-              const Icon(
+              Icon(
                 Icons.build_outlined,
                 size: 18,
-                color: AppColors.accent,
+                color: context.plannerColors.tertiary,
               ),
               const SizedBox(width: 8),
               Text('Modo dev', style: tema.titleMedium),
@@ -190,7 +190,7 @@ class _DevPanelState extends ConsumerState<DevPanel> {
               Text(
                 'só em debug',
                 style: tema.labelSmall?.copyWith(
-                  color: AppColors.mutedForeground,
+                  color: context.plannerColors.onSurfaceVariant,
                 ),
               ),
             ],
@@ -228,7 +228,7 @@ class _DevPanelState extends ConsumerState<DevPanel> {
           ),
           if (_erro != null) ...[
             const SizedBox(height: 10),
-            Text(_erro!, style: const TextStyle(color: AppColors.destructive)),
+            Text(_erro!, style: TextStyle(color: context.plannerColors.error)),
           ],
           const SizedBox(height: 14),
           FilledButton.icon(
@@ -280,7 +280,11 @@ class DevLogViewer extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(20, 12, 8, 4),
             child: Row(
               children: [
-                const Icon(Icons.terminal, size: 18, color: AppColors.accent),
+                Icon(
+                  Icons.terminal,
+                  size: 18,
+                  color: context.plannerColors.tertiary,
+                ),
                 const SizedBox(width: 8),
                 Text(
                   'Logs do app',
@@ -314,11 +318,13 @@ class DevLogViewer extends StatelessWidget {
               valueListenable: DevLog.linhas,
               builder: (context, linhas, _) {
                 if (linhas.isEmpty) {
-                  return const Center(
+                  return Center(
                     child: Text(
                       'Nenhum log ainda.\nErros e debugPrints aparecem aqui.',
                       textAlign: TextAlign.center,
-                      style: TextStyle(color: AppColors.mutedForeground),
+                      style: TextStyle(
+                        color: context.plannerColors.onSurfaceVariant,
+                      ),
                     ),
                   );
                 }
@@ -338,8 +344,8 @@ class DevLogViewer extends StatelessWidget {
                         fontSize: 11,
                         height: 1.5,
                         color: ehErro
-                            ? AppColors.destructive
-                            : AppColors.foreground,
+                            ? context.plannerColors.error
+                            : context.plannerColors.onSurface,
                       ),
                     );
                   },

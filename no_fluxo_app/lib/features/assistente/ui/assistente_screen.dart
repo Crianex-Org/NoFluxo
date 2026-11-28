@@ -1,3 +1,4 @@
+import '../../../core/widgets/planner_presentation.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -6,7 +7,6 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/config/rotas.dart';
 import '../../../core/services/auth_service.dart';
-import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/horario_slots.dart';
 import '../data/assistente_repository.dart';
@@ -73,11 +73,16 @@ class _AssistenteScreenState extends ConsumerState<AssistenteScreen> {
 
   void _rolarParaOFim() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!_scroll.hasClients) return;
+      if (!mounted || !_scroll.hasClients) return;
+      final fim = _scroll.position.maxScrollExtent;
+      if (MediaQuery.disableAnimationsOf(context)) {
+        _scroll.jumpTo(fim);
+        return;
+      }
       _scroll.animateTo(
-        _scroll.position.maxScrollExtent,
+        fim,
         duration: const Duration(milliseconds: 200),
-        curve: Curves.easeOut,
+        curve: Curves.easeOutQuint,
       );
     });
   }
@@ -145,23 +150,27 @@ class _AssistenteScreenState extends ConsumerState<AssistenteScreen> {
     final estaLogado = ref.watch(estaLogadoProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Assistente IA')),
+      appBar: AppBar(title: const Text('Darcy')),
       body: !estaLogado
           ? const _PedirLoginView()
           : SafeArea(
               child: Column(
                 children: [
                   Expanded(
-                    child: _mensagens.isEmpty && !_pensando
-                        ? _SugestoesView(onEnviar: _enviar)
-                        : _ListaMensagens(
-                            mensagens: _mensagens,
-                            pensando: _pensando,
-                            scroll: _scroll,
-                            onEnviar: _enviar,
-                            onTentarDeNovo: _tentarDeNovo,
-                            onAbrirTurmas: _abrirTurmas,
-                          ),
+                    child: AnimatedSwitcher(
+                      duration: plannerStateDuration(context),
+                      transitionBuilder: plannerStateTransition,
+                      child: _mensagens.isEmpty && !_pensando
+                          ? _SugestoesView(onEnviar: _enviar)
+                          : _ListaMensagens(
+                              mensagens: _mensagens,
+                              pensando: _pensando,
+                              scroll: _scroll,
+                              onEnviar: _enviar,
+                              onTentarDeNovo: _tentarDeNovo,
+                              onAbrirTurmas: _abrirTurmas,
+                            ),
+                    ),
                   ),
                   _CampoDeMensagem(
                     controller: _campo,
@@ -188,7 +197,11 @@ class _PedirLoginView extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.auto_awesome, size: 40, color: AppColors.accent),
+            Icon(
+              Icons.auto_awesome,
+              size: 40,
+              color: context.plannerColors.tertiary,
+            ),
             const SizedBox(height: 12),
             Text(
               'Entre para conversar com o Darcy',
@@ -235,25 +248,17 @@ class _SugestoesView extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Icon(Icons.auto_awesome, size: 44, color: AppColors.accent),
-            const SizedBox(height: 12),
-            Text(
-              'Oi! Eu sou o Darcy',
-              textAlign: TextAlign.center,
-              style: tema.titleLarge,
+            const PlannerIntro(
+              title: 'Oi! Eu sou o Darcy',
+              description: 'Pergunte sobre o seu curso, matérias e turmas.',
+              icon: Icons.chat_bubble_outline_rounded,
             ),
-            const SizedBox(height: 6),
-            Text(
-              'Pergunte sobre o seu curso, matérias e turmas.',
-              textAlign: TextAlign.center,
-              style: tema.bodySmall,
-            ),
-            const SizedBox(height: 20),
+            const SizedBox(height: 24),
             for (final sugestao in _sugestoes)
               Padding(
                 padding: const EdgeInsets.only(bottom: 8),
                 child: Material(
-                  color: AppColors.surface,
+                  color: context.plannerColors.surfaceContainerLow,
                   borderRadius: BorderRadius.circular(AppTheme.radius),
                   child: InkWell(
                     borderRadius: BorderRadius.circular(AppTheme.radius),
@@ -264,15 +269,17 @@ class _SugestoesView extends StatelessWidget {
                         vertical: 12,
                       ),
                       decoration: BoxDecoration(
-                        border: Border.all(color: AppColors.border),
+                        border: Border.all(
+                          color: context.plannerColors.outlineVariant,
+                        ),
                         borderRadius: BorderRadius.circular(AppTheme.radius),
                       ),
                       child: Row(
                         children: [
-                          const Icon(
+                          Icon(
                             Icons.chat_bubble_outline,
                             size: 16,
-                            color: AppColors.accent,
+                            color: context.plannerColors.tertiary,
                           ),
                           const SizedBox(width: 10),
                           Expanded(
@@ -354,8 +361,8 @@ class _BolhaUsuario extends StatelessWidget {
           maxWidth: MediaQuery.sizeOf(context).width * 0.8,
         ),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-        decoration: const BoxDecoration(
-          color: AppColors.primary,
+        decoration: BoxDecoration(
+          color: context.plannerColors.primary,
           borderRadius: BorderRadius.only(
             topLeft: Radius.circular(AppTheme.radius),
             topRight: Radius.circular(AppTheme.radius),
@@ -365,9 +372,10 @@ class _BolhaUsuario extends StatelessWidget {
         ),
         child: Text(
           texto,
-          style: Theme.of(
-            context,
-          ).textTheme.bodyMedium?.copyWith(color: Colors.white, height: 1.35),
+          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+            color: context.plannerColors.onPrimary,
+            height: 1.35,
+          ),
         ),
       ),
     );
@@ -414,9 +422,11 @@ class _MensagemDarcy extends StatelessWidget {
                           style: OutlinedButton.styleFrom(
                             minimumSize: const Size(0, 40),
                             padding: const EdgeInsets.symmetric(horizontal: 14),
-                            foregroundColor: AppColors.accent,
+                            foregroundColor: context.plannerColors.tertiary,
                             side: BorderSide(
-                              color: AppColors.accent.withValues(alpha: 0.45),
+                              color: context.plannerColors.tertiary.withValues(
+                                alpha: 0.45,
+                              ),
                             ),
                           ),
                           onPressed: () => onEnviar(botao.mensagem),
@@ -447,8 +457,8 @@ class _BolhaDarcy extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(
-        color: AppColors.surface,
-        border: Border.all(color: AppColors.border),
+        color: context.plannerColors.surfaceContainerLow,
+        border: Border.all(color: context.plannerColors.outlineVariant),
         borderRadius: const BorderRadius.only(
           topLeft: Radius.circular(AppTheme.radius),
           topRight: Radius.circular(AppTheme.radius),
@@ -494,7 +504,7 @@ class _BadgeMateria extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 2),
       child: Material(
-        color: AppColors.primary.withValues(alpha: 0.18),
+        color: context.plannerColors.primary.withValues(alpha: 0.18),
         borderRadius: BorderRadius.circular(6),
         child: InkWell(
           borderRadius: BorderRadius.circular(6),
@@ -503,7 +513,7 @@ class _BadgeMateria extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
             decoration: BoxDecoration(
               border: Border.all(
-                color: AppColors.accent.withValues(alpha: 0.5),
+                color: context.plannerColors.tertiary.withValues(alpha: 0.5),
               ),
               borderRadius: BorderRadius.circular(6),
             ),
@@ -511,7 +521,7 @@ class _BadgeMateria extends StatelessWidget {
               codigo,
               style: AppTheme.codigoMateriaStyle(
                 fontSize: 12,
-                color: AppColors.accent,
+                color: context.plannerColors.tertiary,
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -540,7 +550,7 @@ class _CardTurma extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icone, size: 14, color: AppColors.mutedForeground),
+          Icon(icone, size: 14, color: context.plannerColors.onSurfaceVariant),
           const SizedBox(width: 8),
           Expanded(child: Text(texto, style: tema.bodySmall)),
         ],
@@ -550,8 +560,8 @@ class _CardTurma extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: AppColors.surface,
-        border: Border.all(color: AppColors.border),
+        color: context.plannerColors.surfaceContainerLow,
+        border: Border.all(color: context.plannerColors.outlineVariant),
         borderRadius: BorderRadius.circular(AppTheme.radius),
       ),
       child: Column(
@@ -559,10 +569,10 @@ class _CardTurma extends StatelessWidget {
         children: [
           Row(
             children: [
-              const Icon(
+              Icon(
                 Icons.groups_outlined,
                 size: 16,
-                color: AppColors.accent,
+                color: context.plannerColors.tertiary,
               ),
               const SizedBox(width: 8),
               Expanded(
@@ -575,7 +585,7 @@ class _CardTurma extends StatelessWidget {
                     vertical: 2,
                   ),
                   decoration: BoxDecoration(
-                    color: AppColors.secondary,
+                    color: context.plannerColors.surfaceContainerHighest,
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Text(periodo, style: tema.labelSmall),
@@ -608,9 +618,9 @@ class _MensagemErro extends StatelessWidget {
         ),
         padding: const EdgeInsets.fromLTRB(14, 10, 14, 4),
         decoration: BoxDecoration(
-          color: AppColors.destructive.withValues(alpha: 0.08),
+          color: context.plannerColors.error.withValues(alpha: 0.08),
           border: Border.all(
-            color: AppColors.destructive.withValues(alpha: 0.4),
+            color: context.plannerColors.error.withValues(alpha: 0.4),
           ),
           borderRadius: BorderRadius.circular(AppTheme.radius),
         ),
@@ -620,17 +630,17 @@ class _MensagemErro extends StatelessWidget {
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Icon(
+                Icon(
                   Icons.error_outline,
                   size: 16,
-                  color: AppColors.destructive,
+                  color: context.plannerColors.error,
                 ),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
                     item.mensagem,
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: AppColors.foreground,
+                      color: context.plannerColors.onSurface,
                     ),
                   ),
                 ),
@@ -704,19 +714,19 @@ class _PensandoIndicatorState extends State<_PensandoIndicator> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
         decoration: BoxDecoration(
-          color: AppColors.surface,
-          border: Border.all(color: AppColors.border),
+          color: context.plannerColors.surfaceContainerLow,
+          border: Border.all(color: context.plannerColors.outlineVariant),
           borderRadius: BorderRadius.circular(AppTheme.radius),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const SizedBox(
+            SizedBox(
               width: 14,
               height: 14,
               child: CircularProgressIndicator(
                 strokeWidth: 2,
-                color: AppColors.accent,
+                color: context.plannerColors.tertiary,
               ),
             ),
             const SizedBox(width: 10),
@@ -756,9 +766,11 @@ class _CampoDeMensagem extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.fromLTRB(12, 8, 8, 8),
-      decoration: const BoxDecoration(
-        color: AppColors.background,
-        border: Border(top: BorderSide(color: AppColors.border)),
+      decoration: BoxDecoration(
+        color: context.plannerColors.surface,
+        border: Border(
+          top: BorderSide(color: context.plannerColors.outlineVariant),
+        ),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.end,
@@ -780,7 +792,9 @@ class _CampoDeMensagem extends StatelessWidget {
             tooltip: 'Enviar',
             icon: Icon(
               Icons.send_rounded,
-              color: enviando ? AppColors.mutedForeground : AppColors.accent,
+              color: enviando
+                  ? context.plannerColors.onSurfaceVariant
+                  : context.plannerColors.tertiary,
             ),
             onPressed: enviando ? null : () => onEnviar(controller.text),
           ),

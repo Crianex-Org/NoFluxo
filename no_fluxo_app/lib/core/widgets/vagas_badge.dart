@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
+import '../theme/app_theme.dart';
 
 /// Badge de vagas com cor semântica: verde quando há vaga sobrando,
 /// vermelho quando zerou, cinza quando o dado é desconhecido.
@@ -28,16 +29,20 @@ class VagasBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.plannerColors;
+    final fill = vagasSobrando == null
+        ? colors.surfaceContainerHighest
+        : corDe(vagasSobrando);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
-        color: corDe(vagasSobrando),
+        color: fill,
         borderRadius: BorderRadius.circular(999),
       ),
       child: Text(
         textoDe(vagasSobrando),
-        style: const TextStyle(
-          color: AppColors.foreground,
+        style: TextStyle(
+          color: vagasSobrando == null ? colors.onSurface : Colors.white,
           fontSize: 12,
           fontWeight: FontWeight.w700,
         ),

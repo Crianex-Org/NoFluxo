@@ -72,6 +72,24 @@ abstract class GradeRepository {
   Future<List<TurmaModel>> turmasDaMateria(int idMateria);
 }
 
+typedef FontesGrade = ({
+  String periodo,
+  List<TurmaModel>? automaticas,
+  List<TurmaModel> manuais,
+});
+
+List<TurmaGrade> combinarTurmasGrade(
+  List<TurmaModel> automaticas,
+  List<TurmaModel> manuais,
+) {
+  final ids = automaticas.map((turma) => turma.idTurmas).toSet();
+  return [
+    for (final turma in automaticas) TurmaGrade(turma: turma),
+    for (final turma in manuais)
+      if (!ids.contains(turma.idTurmas)) TurmaGrade(turma: turma, manual: true),
+  ];
+}
+
 /// Implementação real: Supabase (fontes remotas) + shared_preferences
 /// (grade manual).
 class SupabaseGradeRepository implements GradeRepository {
@@ -95,8 +113,12 @@ class SupabaseGradeRepository implements GradeRepository {
   Future<List<TurmaModel>> _turmasDoFluxograma(
     DadosFluxogramaUser dados,
     String periodo,
+  ) => turmasMatriculadas(materiasEmCursoComTurma(dados), periodo);
+
+  Future<List<TurmaModel>> turmasMatriculadas(
+    List<({String codigo, String turma})> pares,
+    String periodo,
   ) async {
-    final pares = materiasEmCursoComTurma(dados);
     if (pares.isEmpty) return const [];
 
     // Resolve código → id_materia.
@@ -203,34 +225,26 @@ class SupabaseGradeRepository implements GradeRepository {
     DadosFluxogramaUser? dados,
     required int idUser,
   }) async {
+    final fontes = await carregarFontes(idUser: idUser, dados: dados);
+    return combinarTurmasGrade(fontes.automaticas ?? const [], fontes.manuais);
+  }
+
+  /// Mantém uma falha da fonte automática distinta de uma lista vazia.
+  Future<FontesGrade> carregarFontes({
+    required int idUser,
+    DadosFluxogramaUser? dados,
+  }) async {
     final periodo = await _periodoAtivo();
-
-    // As duas fontes são independentes entre si — carrega em paralelo.
-    Future<List<TurmaModel>> automaticasOuVazio() async {
-      if (dados == null) return const [];
-      try {
-        return await _turmasDoFluxograma(dados, periodo);
-      } catch (e) {
-        // Sem rede/erro remoto: a grade manual (local) ainda deve aparecer.
-        debugPrint('Grade: falha ao carregar turmas do fluxograma: $e');
-        return const [];
-      }
+    final manuais = _carregarManuais(idUser, periodo);
+    List<TurmaModel>? automaticas;
+    try {
+      automaticas = dados == null
+          ? const []
+          : await _turmasDoFluxograma(dados, periodo);
+    } catch (error) {
+      debugPrint('Grade: falha ao carregar turmas do fluxograma: $error');
     }
-
-    final fontes = await Future.wait([
-      automaticasOuVazio(),
-      _carregarManuais(idUser, periodo),
-    ]);
-    final automaticas = fontes[0];
-    final manuais = fontes[1];
-
-    final idsAutomaticas = automaticas.map((t) => t.idTurmas).toSet();
-    return [
-      for (final t in automaticas) TurmaGrade(turma: t),
-      for (final t in manuais)
-        if (!idsAutomaticas.contains(t.idTurmas))
-          TurmaGrade(turma: t, manual: true),
-    ];
+    return (periodo: periodo, automaticas: automaticas, manuais: await manuais);
   }
 
   // ── Busca para o "+ turma" ─────────────────────────────────────────────────

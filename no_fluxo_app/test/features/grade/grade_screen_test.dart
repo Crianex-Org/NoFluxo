@@ -4,10 +4,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:no_fluxo_app/core/models/turma_model.dart';
 import 'package:no_fluxo_app/core/models/user_model.dart';
 import 'package:no_fluxo_app/core/services/auth_service.dart';
-import 'package:no_fluxo_app/features/grade/data/aula_notification_scheduler.dart';
 import 'package:no_fluxo_app/features/grade/data/grade_repository.dart';
 import 'package:no_fluxo_app/features/grade/domain/grade_builder.dart';
 import 'package:no_fluxo_app/features/grade/ui/grade_screen.dart';
+import 'package:no_fluxo_app/features/home/data/home_controller.dart';
+import 'package:no_fluxo_app/features/home/data/home_storage.dart';
+import 'package:no_fluxo_app/features/home/domain/home_state.dart';
 
 // ── Fakes ────────────────────────────────────────────────────────────────────
 
@@ -56,23 +58,15 @@ class _GradeRepositoryFake implements GradeRepository {
   Future<List<TurmaModel>> turmasDaMateria(int idMateria) async => const [];
 }
 
-/// Agendador fake: nada de plugin nem de shared_preferences.
-class _SchedulerFake extends AulaNotificationScheduler {
-  int sincronizacoes = 0;
+class _GradeStorage implements HomeStorage {
+  final _values = <(String, String), Json>{};
 
   @override
-  Future<ConfigNotificacaoAulas> carregarConfig() async =>
-      const ConfigNotificacaoAulas();
+  Future<Json?> read(String scope, String key) async => _values[(scope, key)];
 
   @override
-  Future<void> salvarConfig(ConfigNotificacaoAulas config) async {}
-
-  @override
-  Future<bool> init() async => true;
-
-  @override
-  Future<void> sincronizar(List<TurmaGrade> turmas, {DateTime? now}) async {
-    sincronizacoes++;
+  Future<void> write(String scope, String key, Json value) async {
+    _values[(scope, key)] = value;
   }
 }
 
@@ -101,16 +95,12 @@ AuthState _logado() => AuthState.loggedIn(
   UserModel(idUser: 42, email: 'aluno@unb.br', nomeCompleto: 'Aluno Teste'),
 );
 
-Widget _app({
-  required AuthState auth,
-  required GradeRepository repo,
-  required AulaNotificationScheduler scheduler,
-}) {
+Widget _app({required AuthState auth, required GradeRepository repo}) {
   return ProviderScope(
     overrides: [
       authProvider.overrideWith(() => _AuthNotifierFake(auth)),
       gradeRepositoryProvider.overrideWithValue(repo),
-      aulaNotificationSchedulerProvider.overrideWithValue(scheduler),
+      homeStorageProvider.overrideWithValue(_GradeStorage()),
     ],
     child: const MaterialApp(home: GradeScreen()),
   );
@@ -139,11 +129,8 @@ void main() {
         manual: true,
       ),
     ]);
-    final scheduler = _SchedulerFake();
 
-    await tester.pumpWidget(
-      _app(auth: _logado(), repo: repo, scheduler: scheduler),
-    );
+    await tester.pumpWidget(_app(auth: _logado(), repo: repo));
     await tester.pumpAndSettle();
 
     // Card de configuração.
@@ -169,18 +156,13 @@ void main() {
     expect(find.widgetWithText(FloatingActionButton, 'Turma'), findsOneWidget);
 
     // Notificações foram sincronizadas na carga.
-    expect(scheduler.sincronizacoes, greaterThan(0));
   });
 
   testWidgets('visitante sem grade vê o estado vazio explicativo', (
     tester,
   ) async {
     await tester.pumpWidget(
-      _app(
-        auth: const AuthState.anonymous(),
-        repo: _GradeRepositoryFake([]),
-        scheduler: _SchedulerFake(),
-      ),
+      _app(auth: const AuthState.anonymous(), repo: _GradeRepositoryFake([])),
     );
     await tester.pumpAndSettle();
 
@@ -201,9 +183,7 @@ void main() {
       ),
     ]);
 
-    await tester.pumpWidget(
-      _app(auth: _logado(), repo: repo, scheduler: _SchedulerFake()),
-    );
+    await tester.pumpWidget(_app(auth: _logado(), repo: repo));
     await tester.pumpAndSettle();
 
     expect(find.text('conflito'), findsNWidgets(2));
@@ -217,9 +197,7 @@ void main() {
       ),
     ]);
 
-    await tester.pumpWidget(
-      _app(auth: _logado(), repo: repo, scheduler: _SchedulerFake()),
-    );
+    await tester.pumpWidget(_app(auth: _logado(), repo: repo));
     await tester.pumpAndSettle();
     expect(find.text('FGA0158'), findsNWidgets(2));
 
@@ -230,30 +208,5 @@ void main() {
 
     expect(find.text('FGA0158'), findsNothing);
     expect(find.text('Sua grade está vazia'), findsOneWidget);
-  });
-
-  testWidgets('ligar o aviso pede init e reagenda as notificações', (
-    tester,
-  ) async {
-    final scheduler = _SchedulerFake();
-
-    await tester.pumpWidget(
-      _app(
-        auth: _logado(),
-        repo: _GradeRepositoryFake([
-          TurmaGrade(
-            turma: _turma(id: 1, codigo: 'FGA0138', horario: '2M12'),
-          ),
-        ]),
-        scheduler: scheduler,
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    final antes = scheduler.sincronizacoes;
-    await tester.tap(find.byType(Switch));
-    await tester.pumpAndSettle();
-
-    expect(scheduler.sincronizacoes, greaterThan(antes));
   });
 }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_theme.dart';
 import '../domain/progresso_calculator.dart';
 
 /// Card expansível "Carga horária (SIGAA)" — paridade com o
@@ -30,9 +31,9 @@ class CargaHorariaDashboardCard extends StatelessWidget {
         // Remove os divisores padrão do ExpansionTile (visual dos cards).
         data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
         child: ExpansionTile(
-          leading: const Icon(
+          leading: Icon(
             Icons.school_outlined,
-            color: AppColors.accent,
+            color: context.plannerColors.tertiary,
             size: 22,
           ),
           title: Text('Carga horária (SIGAA)', style: tema.titleSmall),
@@ -40,7 +41,9 @@ class CargaHorariaDashboardCard extends StatelessWidget {
             '${total.percentual.toStringAsFixed(0)}% • '
             '${formatarHorasPtBr(total.realizado)}h de '
             '${formatarHorasPtBr(total.exigido!)}h',
-            style: tema.bodySmall?.copyWith(color: AppColors.mutedForeground),
+            style: tema.bodySmall?.copyWith(
+              color: context.plannerColors.onSurfaceVariant,
+            ),
           ),
           childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
           children: [
@@ -67,7 +70,7 @@ class CargaHorariaDashboardCard extends StatelessWidget {
             _LinhaComponente(
               label: 'Total',
               natureza: total,
-              cor: AppColors.primary,
+              cor: context.plannerColors.primary,
             ),
             if (simulacao != null) ...[
               const SizedBox(height: 14),
@@ -139,7 +142,7 @@ class _LinhaComponente extends StatelessWidget {
               Text(
                 detalhe,
                 style: tema.bodySmall?.copyWith(
-                  color: AppColors.mutedForeground,
+                  color: context.plannerColors.onSurfaceVariant,
                   height: 1.3,
                 ),
               ),
@@ -163,9 +166,9 @@ class _ProjecaoMatr extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: AppColors.secondary,
+        color: context.plannerColors.surfaceContainerHighest,
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(color: context.plannerColors.outlineVariant),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -180,7 +183,7 @@ class _ProjecaoMatr extends StatelessWidget {
             child: Text.rich(
               TextSpan(
                 style: tema.bodySmall?.copyWith(
-                  color: AppColors.mutedForeground,
+                  color: context.plannerColors.onSurfaceVariant,
                   height: 1.4,
                 ),
                 children: [

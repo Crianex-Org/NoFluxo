@@ -4,7 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/models/notificacao_model.dart';
 import '../../../core/services/auth_service.dart';
-import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/json_utils.dart';
 import '../providers/notificacoes_provider.dart';
 import '../utils/tempo_relativo.dart';
@@ -54,13 +54,13 @@ class _TelaPedindoLogin extends StatelessWidget {
                 width: 88,
                 height: 88,
                 decoration: BoxDecoration(
-                  color: AppColors.primary.withValues(alpha: 0.12),
+                  color: context.plannerColors.primary.withValues(alpha: 0.12),
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.notifications_off_outlined,
                   size: 40,
-                  color: AppColors.accent,
+                  color: context.plannerColors.tertiary,
                 ),
               ),
               const SizedBox(height: 20),
@@ -118,16 +118,23 @@ class _TelaInbox extends ConsumerWidget {
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-            child: Row(
+            child: Wrap(
+              spacing: 12,
+              runSpacing: 8,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 FilterChip(
                   label: const Text('Só não lidas'),
                   selected: estado?.somenteNaoLidas ?? false,
-                  onSelected: (valor) =>
-                      notifier.alternarSomenteNaoLidas(valor),
-                  selectedColor: AppColors.primary.withValues(alpha: 0.22),
-                  checkmarkColor: AppColors.accent,
+                  onSelected: notifier.alternarSomenteNaoLidas,
+                  selectedColor: context.plannerColors.primaryContainer,
+                  checkmarkColor: context.plannerColors.onPrimaryContainer,
                 ),
+                if ((estado?.totalNaoLidas ?? 0) > 0)
+                  Text(
+                    '${estado!.totalNaoLidas} não lidas',
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
               ],
             ),
           ),
@@ -197,7 +204,9 @@ class _NotificacaoTile extends ConsumerWidget {
     final naoLida = !notificacao.lida;
 
     return Material(
-      color: naoLida ? AppColors.secondary : AppColors.surface,
+      color: naoLida
+          ? context.plannerColors.surfaceContainerHighest
+          : context.plannerColors.surfaceContainerLow,
       borderRadius: BorderRadius.circular(12),
       child: InkWell(
         borderRadius: BorderRadius.circular(12),
@@ -208,8 +217,8 @@ class _NotificacaoTile extends ConsumerWidget {
             borderRadius: BorderRadius.circular(12),
             border: Border.all(
               color: naoLida
-                  ? AppColors.primary.withValues(alpha: 0.35)
-                  : AppColors.border,
+                  ? context.plannerColors.primary.withValues(alpha: 0.35)
+                  : context.plannerColors.outlineVariant,
             ),
           ),
           child: Row(
@@ -223,8 +232,8 @@ class _NotificacaoTile extends ConsumerWidget {
                         key: Key('dot-nao-lida-${notificacao.idNotificacao}'),
                         width: 8,
                         height: 8,
-                        decoration: const BoxDecoration(
-                          color: AppColors.primary,
+                        decoration: BoxDecoration(
+                          color: context.plannerColors.primary,
                           shape: BoxShape.circle,
                         ),
                       )
@@ -239,8 +248,8 @@ class _NotificacaoTile extends ConsumerWidget {
                       style: textTheme.titleSmall?.copyWith(
                         fontWeight: naoLida ? FontWeight.w600 : FontWeight.w500,
                         color: naoLida
-                            ? AppColors.foreground
-                            : AppColors.mutedForeground,
+                            ? context.plannerColors.onSurface
+                            : context.plannerColors.onSurfaceVariant,
                       ),
                     ),
                     if (notificacao.mensagem.isNotEmpty) ...[
@@ -256,7 +265,8 @@ class _NotificacaoTile extends ConsumerWidget {
                     Text(
                       formatarTempoRelativo(notificacao.createdAt),
                       style: textTheme.labelSmall?.copyWith(
-                        color: AppColors.mutedForeground.withValues(alpha: 0.8),
+                        color: context.plannerColors.onSurfaceVariant
+                            .withValues(alpha: 0.8),
                       ),
                     ),
                   ],
@@ -292,13 +302,13 @@ class _EstadoVazio extends StatelessWidget {
                 width: 88,
                 height: 88,
                 decoration: BoxDecoration(
-                  color: AppColors.primary.withValues(alpha: 0.12),
+                  color: context.plannerColors.primary.withValues(alpha: 0.12),
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.notifications_none,
                   size: 40,
-                  color: AppColors.accent,
+                  color: context.plannerColors.tertiary,
                 ),
               ),
               const SizedBox(height: 20),
@@ -351,10 +361,10 @@ class _EstadoErro extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(32, 64, 32, 32),
           child: Column(
             children: [
-              const Icon(
+              Icon(
                 Icons.cloud_off_outlined,
                 size: 40,
-                color: AppColors.mutedForeground,
+                color: context.plannerColors.onSurfaceVariant,
               ),
               const SizedBox(height: 16),
               Text(

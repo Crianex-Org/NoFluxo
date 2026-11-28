@@ -1,3 +1,4 @@
+import '../../../core/widgets/planner_presentation.dart';
 import 'package:flutter/foundation.dart' show mapEquals;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show HapticFeedback;
@@ -7,7 +8,6 @@ import '../../../core/models/curso_model.dart';
 import '../../../core/models/materia_model.dart';
 import '../../../core/models/user_model.dart';
 import '../../../core/services/auth_service.dart';
-import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../assistente/ui/assistente_screen.dart';
 import '../data/fluxograma_repository.dart';
@@ -343,7 +343,7 @@ void _mostrarOpcoesExibicao(BuildContext context, WidgetRef ref) {
       final unidadeAtual = ref.read(unidadeCargaProvider);
       final modoAtual = ref.read(modoConexoesProvider);
       final subtitulo = tema.bodySmall?.copyWith(
-        color: AppColors.mutedForeground,
+        color: context.plannerColors.onSurfaceVariant,
       );
       return SingleChildScrollView(
         child: Column(
@@ -368,7 +368,7 @@ void _mostrarOpcoesExibicao(BuildContext context, WidgetRef ref) {
                       ? Icons.pin_outlined
                       : Icons.schedule,
                   size: 20,
-                  color: AppColors.mutedForeground,
+                  color: context.plannerColors.onSurfaceVariant,
                 ),
                 title: Text(
                   unidade == UnidadeCarga.creditos
@@ -377,7 +377,11 @@ void _mostrarOpcoesExibicao(BuildContext context, WidgetRef ref) {
                   style: tema.bodyMedium,
                 ),
                 trailing: unidadeAtual == unidade
-                    ? const Icon(Icons.check, size: 20, color: AppColors.accent)
+                    ? Icon(
+                        Icons.check,
+                        size: 20,
+                        color: context.plannerColors.tertiary,
+                      )
                     : null,
                 onTap: () {
                   ref.read(unidadeCargaProvider.notifier).state = unidade;
@@ -401,7 +405,7 @@ void _mostrarOpcoesExibicao(BuildContext context, WidgetRef ref) {
                 leading: Icon(
                   modo.icone,
                   size: 20,
-                  color: AppColors.mutedForeground,
+                  color: context.plannerColors.onSurfaceVariant,
                 ),
                 title: Text(modo.label, style: tema.bodyMedium),
                 subtitle: modo == ModoConexoes.direto
@@ -411,7 +415,11 @@ void _mostrarOpcoesExibicao(BuildContext context, WidgetRef ref) {
                       )
                     : null,
                 trailing: modoAtual == modo
-                    ? const Icon(Icons.check, size: 20, color: AppColors.accent)
+                    ? Icon(
+                        Icons.check,
+                        size: 20,
+                        color: context.plannerColors.tertiary,
+                      )
                     : null,
                 onTap: () {
                   ref.read(modoConexoesProvider.notifier).state = modo;
@@ -452,15 +460,17 @@ void _mostrarOpcoesExportar(
             child: Text('Exportar fluxograma', style: tema.titleMedium),
           ),
           ListTile(
-            leading: const Icon(
+            leading: Icon(
               Icons.account_tree_outlined,
               size: 20,
-              color: AppColors.mutedForeground,
+              color: context.plannerColors.onSurfaceVariant,
             ),
             title: Text('Imagem com conexões', style: tema.bodyMedium),
             subtitle: Text(
               'Inclui todas as linhas de pré-requisito',
-              style: tema.bodySmall?.copyWith(color: AppColors.mutedForeground),
+              style: tema.bodySmall?.copyWith(
+                color: context.plannerColors.onSurfaceVariant,
+              ),
             ),
             onTap: () {
               Navigator.of(sheetContext).pop();
@@ -473,10 +483,10 @@ void _mostrarOpcoesExportar(
             },
           ),
           ListTile(
-            leading: const Icon(
+            leading: Icon(
               Icons.image_outlined,
               size: 20,
-              color: AppColors.mutedForeground,
+              color: context.plannerColors.onSurfaceVariant,
             ),
             title: Text('Imagem sem conexões', style: tema.bodyMedium),
             onTap: () {
@@ -568,9 +578,9 @@ class FluxogramaScreen extends ConsumerWidget {
       floatingActionButton: estaLogado
           ? FloatingActionButton(
               tooltip: 'Assistente IA',
-              backgroundColor: AppColors.accent,
-              foregroundColor: const Color(0xFF1A0B2E),
-              onPressed: () => Navigator.of(context).push(
+              backgroundColor: context.plannerColors.primary,
+              foregroundColor: context.plannerColors.onPrimary,
+              onPressed: () => Navigator.of(context, rootNavigator: true).push(
                 MaterialPageRoute(builder: (_) => const AssistenteScreen()),
               ),
               child: const Icon(Icons.auto_awesome),
@@ -633,7 +643,7 @@ class FluxogramaScreen extends ConsumerWidget {
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (erro, _) => _AvisoView(
           icone: Icons.error_outline,
-          corIcone: AppColors.destructive,
+          corIcone: context.plannerColors.error,
           mensagem: 'Não foi possível carregar o fluxograma.\n$erro',
           onTentarNovamente: () => ref.invalidate(fluxogramaExibidoProvider),
         ),
@@ -658,7 +668,7 @@ class _SeletorDeCurso extends ConsumerWidget {
       loading: () => const Center(child: CircularProgressIndicator()),
       error: (erro, _) => _AvisoView(
         icone: Icons.error_outline,
-        corIcone: AppColors.destructive,
+        corIcone: context.plannerColors.error,
         mensagem: 'Não foi possível carregar os cursos.\n$erro',
         onTentarNovamente: () => ref.invalidate(cursosDisponiveisProvider),
       ),
@@ -667,7 +677,7 @@ class _SeletorDeCurso extends ConsumerWidget {
       data: (cursos) => cursos.isEmpty
           ? _AvisoView(
               icone: Icons.school_outlined,
-              corIcone: AppColors.mutedForeground,
+              corIcone: context.plannerColors.onSurfaceVariant,
               mensagem:
                   'Não foi possível carregar os cursos.\n'
                   'Sem conexão ou acesso restrito — entre com sua conta '
@@ -683,7 +693,7 @@ class _SeletorDeCurso extends ConsumerWidget {
                   child: Text(
                     'Escolha um curso para ver o fluxograma da matriz.',
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: AppColors.mutedForeground,
+                      color: context.plannerColors.onSurfaceVariant,
                     ),
                   ),
                 ),
@@ -695,7 +705,7 @@ class _SeletorDeCurso extends ConsumerWidget {
                     itemBuilder: (context, index) {
                       final curso = cursos[index];
                       return Material(
-                        color: AppColors.surface,
+                        color: context.plannerColors.surfaceContainerLow,
                         borderRadius: BorderRadius.circular(AppTheme.radius),
                         child: InkWell(
                           borderRadius: BorderRadius.circular(AppTheme.radius),
@@ -711,17 +721,19 @@ class _SeletorDeCurso extends ConsumerWidget {
                               vertical: 14,
                             ),
                             decoration: BoxDecoration(
-                              border: Border.all(color: AppColors.border),
+                              border: Border.all(
+                                color: context.plannerColors.outlineVariant,
+                              ),
                               borderRadius: BorderRadius.circular(
                                 AppTheme.radius,
                               ),
                             ),
                             child: Row(
                               children: [
-                                const Icon(
+                                Icon(
                                   Icons.school_outlined,
                                   size: 20,
-                                  color: AppColors.accent,
+                                  color: context.plannerColors.tertiary,
                                 ),
                                 const SizedBox(width: 12),
                                 Expanded(
@@ -743,17 +755,18 @@ class _SeletorDeCurso extends ConsumerWidget {
                                               .textTheme
                                               .labelSmall
                                               ?.copyWith(
-                                                color:
-                                                    AppColors.mutedForeground,
+                                                color: context
+                                                    .plannerColors
+                                                    .onSurfaceVariant,
                                               ),
                                         ),
                                     ],
                                   ),
                                 ),
-                                const Icon(
+                                Icon(
                                   Icons.chevron_right,
                                   size: 20,
-                                  color: AppColors.mutedForeground,
+                                  color: context.plannerColors.onSurfaceVariant,
                                 ),
                               ],
                             ),
@@ -824,9 +837,9 @@ class _FaixaConexoesDiretas extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final selecionada = ref.watch(materiaConexoesProvider);
-    final estilo = Theme.of(
-      context,
-    ).textTheme.labelSmall?.copyWith(color: AppColors.mutedForeground);
+    final estilo = Theme.of(context).textTheme.labelSmall?.copyWith(
+      color: context.plannerColors.onSurfaceVariant,
+    );
 
     Widget tracinho(Color cor, String label) => Row(
       mainAxisSize: MainAxisSize.min,
@@ -863,12 +876,12 @@ class _FaixaConexoesDiretas extends ConsumerWidget {
                   borderRadius: BorderRadius.circular(12),
                   onTap: () =>
                       ref.read(materiaConexoesProvider.notifier).state = null,
-                  child: const Padding(
+                  child: Padding(
                     padding: EdgeInsets.all(4),
                     child: Icon(
                       Icons.close,
                       size: 16,
-                      color: AppColors.mutedForeground,
+                      color: context.plannerColors.onSurfaceVariant,
                     ),
                   ),
                 ),
@@ -1042,53 +1055,57 @@ class _Header extends ConsumerWidget {
         .length;
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            curso.nomeCurso,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: tema.titleMedium,
-          ),
-          const SizedBox(height: 8),
-          if (dados != null) ...[
-            Row(
-              children: [
-                Expanded(
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(6),
-                    child: LinearProgressIndicator(
-                      value: progresso,
-                      minHeight: 8,
-                      backgroundColor: AppColors.secondary,
-                      color: AppColors.materiaCompleted,
-                    ),
-                  ),
+      padding: const EdgeInsets.fromLTRB(16, 6, 16, 12),
+      child: Card(
+        color: context.plannerColors.primaryContainer,
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                curso.nomeCurso,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: tema.headlineSmall?.copyWith(
+                  color: context.plannerColors.onPrimaryContainer,
                 ),
-                const SizedBox(width: 10),
-                Text('${(progresso * 100).round()}%', style: tema.labelLarge),
+              ),
+              const SizedBox(height: 8),
+              if (dados != null) ...[
+                Row(
+                  children: [
+                    Expanded(child: PlannerProgress(value: progresso)),
+                    const SizedBox(width: 10),
+                    Text(
+                      '${(progresso * 100).round()}%',
+                      style: tema.titleLarge?.copyWith(
+                        color: context.plannerColors.onPrimaryContainer,
+                        fontFeatures: plannerFigures,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  '$concluidas de $obrigatorias obrigatórias concluídas',
+                  style: tema.bodySmall,
+                ),
+              ] else
+                Text(
+                  'Fluxograma genérico da matriz ${curso.matrizCurricular}',
+                  style: tema.bodySmall,
+                ),
+              // Seletor de matriz curricular: só quando o curso tem mais de uma.
+              if (matrizes.length > 1) ...[
+                const SizedBox(height: 8),
+                _SeletorDeMatriz(curso: curso, matrizes: matrizes),
               ],
-            ),
-            const SizedBox(height: 4),
-            Text(
-              '$concluidas de $obrigatorias obrigatórias concluídas',
-              style: tema.bodySmall,
-            ),
-          ] else
-            Text(
-              'Fluxograma genérico da matriz ${curso.matrizCurricular}',
-              style: tema.bodySmall,
-            ),
-          // Seletor de matriz curricular: só quando o curso tem mais de uma.
-          if (matrizes.length > 1) ...[
-            const SizedBox(height: 8),
-            _SeletorDeMatriz(curso: curso, matrizes: matrizes),
-          ],
-          const SizedBox(height: 8),
-          const _Legenda(),
-        ],
+              const SizedBox(height: 8),
+              const _Legenda(),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -1137,7 +1154,7 @@ class _SeletorDeMatriz extends ConsumerWidget {
     );
 
     return Material(
-      color: AppColors.secondary,
+      color: context.plannerColors.surfaceContainerHighest,
       borderRadius: BorderRadius.circular(AppTheme.radius),
       child: InkWell(
         borderRadius: BorderRadius.circular(AppTheme.radius),
@@ -1153,15 +1170,15 @@ class _SeletorDeMatriz extends ConsumerWidget {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
           decoration: BoxDecoration(
-            border: Border.all(color: AppColors.border),
+            border: Border.all(color: context.plannerColors.outlineVariant),
             borderRadius: BorderRadius.circular(AppTheme.radius),
           ),
           child: Row(
             children: [
-              const Icon(
+              Icon(
                 Icons.grid_view_outlined,
                 size: 16,
-                color: AppColors.mutedForeground,
+                color: context.plannerColors.onSurfaceVariant,
               ),
               const SizedBox(width: 10),
               Expanded(
@@ -1171,7 +1188,7 @@ class _SeletorDeMatriz extends ConsumerWidget {
                     Text(
                       'MATRIZ CURRICULAR',
                       style: tema.labelSmall?.copyWith(
-                        color: AppColors.mutedForeground,
+                        color: context.plannerColors.onSurfaceVariant,
                         fontSize: 10,
                         letterSpacing: 0.6,
                       ),
@@ -1182,7 +1199,7 @@ class _SeletorDeMatriz extends ConsumerWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: tema.labelMedium?.copyWith(
-                        color: AppColors.foreground,
+                        color: context.plannerColors.onSurface,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -1190,10 +1207,10 @@ class _SeletorDeMatriz extends ConsumerWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              const Icon(
+              Icon(
                 Icons.unfold_more,
                 size: 18,
-                color: AppColors.mutedForeground,
+                color: context.plannerColors.onSurfaceVariant,
               ),
             ],
           ),
@@ -1229,7 +1246,7 @@ void _mostrarSeletorDeMatriz(
                 width: 36,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: AppColors.border,
+                  color: context.plannerColors.outlineVariant,
                   borderRadius: BorderRadius.circular(999),
                 ),
               ),
@@ -1243,7 +1260,7 @@ void _mostrarSeletorDeMatriz(
               child: Text(
                 'Escolha qual versão do currículo exibir no fluxograma:',
                 style: tema.bodySmall?.copyWith(
-                  color: AppColors.mutedForeground,
+                  color: context.plannerColors.onSurfaceVariant,
                 ),
               ),
             ),
@@ -1294,8 +1311,8 @@ class _OpcaoMatriz extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
       child: Material(
         color: selecionada
-            ? AppColors.primary.withValues(alpha: 0.10)
-            : AppColors.secondary,
+            ? context.plannerColors.primary.withValues(alpha: 0.10)
+            : context.plannerColors.surfaceContainerHighest,
         borderRadius: BorderRadius.circular(12),
         child: InkWell(
           borderRadius: BorderRadius.circular(12),
@@ -1304,7 +1321,9 @@ class _OpcaoMatriz extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
             decoration: BoxDecoration(
               border: Border.all(
-                color: selecionada ? AppColors.primary : AppColors.border,
+                color: selecionada
+                    ? context.plannerColors.primary
+                    : context.plannerColors.outlineVariant,
               ),
               borderRadius: BorderRadius.circular(12),
             ),
@@ -1334,13 +1353,14 @@ class _OpcaoMatriz extends StatelessWidget {
                                 vertical: 2,
                               ),
                               decoration: BoxDecoration(
-                                color: AppColors.accent.withValues(alpha: 0.14),
+                                color: context.plannerColors.tertiary
+                                    .withValues(alpha: 0.14),
                                 borderRadius: BorderRadius.circular(999),
                               ),
                               child: Text(
                                 'Sua matriz',
                                 style: tema.labelSmall?.copyWith(
-                                  color: AppColors.accent,
+                                  color: context.plannerColors.tertiary,
                                   fontSize: 10,
                                   fontWeight: FontWeight.w600,
                                 ),
@@ -1355,7 +1375,7 @@ class _OpcaoMatriz extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: tema.bodySmall?.copyWith(
-                          color: AppColors.mutedForeground,
+                          color: context.plannerColors.onSurfaceVariant,
                         ),
                       ),
                     ],
@@ -1363,16 +1383,18 @@ class _OpcaoMatriz extends StatelessWidget {
                 ),
                 const SizedBox(width: 10),
                 if (selecionada)
-                  const Icon(
+                  Icon(
                     Icons.check_circle_rounded,
                     size: 20,
-                    color: AppColors.accent,
+                    color: context.plannerColors.tertiary,
                   )
                 else
                   Icon(
                     Icons.radio_button_unchecked,
                     size: 20,
-                    color: AppColors.border.withValues(alpha: 0.9),
+                    color: context.plannerColors.outlineVariant.withValues(
+                      alpha: 0.9,
+                    ),
                   ),
               ],
             ),
@@ -1397,9 +1419,9 @@ class _LegendaState extends State<_Legenda> {
 
   @override
   Widget build(BuildContext context) {
-    final estiloItem = Theme.of(
-      context,
-    ).textTheme.labelSmall?.copyWith(color: AppColors.mutedForeground);
+    final estiloItem = Theme.of(context).textTheme.labelSmall?.copyWith(
+      color: context.plannerColors.onSurfaceVariant,
+    );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1415,11 +1437,11 @@ class _LegendaState extends State<_Legenda> {
                 Text('Legenda', style: estiloItem),
                 AnimatedRotation(
                   turns: _expandida ? 0.5 : 0,
-                  duration: const Duration(milliseconds: 200),
-                  child: const Icon(
+                  duration: plannerStateDuration(context),
+                  child: Icon(
                     Icons.expand_more,
                     size: 16,
-                    color: AppColors.mutedForeground,
+                    color: context.plannerColors.onSurfaceVariant,
                   ),
                 ),
               ],
@@ -1427,7 +1449,7 @@ class _LegendaState extends State<_Legenda> {
           ),
         ),
         AnimatedCrossFade(
-          duration: const Duration(milliseconds: 200),
+          duration: plannerStateDuration(context),
           crossFadeState: _expandida
               ? CrossFadeState.showSecond
               : CrossFadeState.showFirst,
@@ -1726,9 +1748,9 @@ class _ColunaSemestre extends ConsumerWidget {
           Text(coluna.titulo, style: Theme.of(context).textTheme.titleSmall),
           Text(
             _subtituloTotais(),
-            style: Theme.of(
-              context,
-            ).textTheme.labelSmall?.copyWith(color: AppColors.mutedForeground),
+            style: Theme.of(context).textTheme.labelSmall?.copyWith(
+              color: context.plannerColors.onSurfaceVariant,
+            ),
           ),
           const SizedBox(height: 8),
           for (final materia in coluna.materias)
@@ -1869,6 +1891,15 @@ class _MateriaCard extends StatelessWidget {
     this.aoRemover,
   });
 
+  IconData _statusIcon(StatusMateria value) => switch (value) {
+    StatusMateria.concluida => Icons.check_circle_outline,
+    StatusMateria.emCurso => Icons.timelapse_rounded,
+    StatusMateria.disponivel => Icons.arrow_circle_right_outlined,
+    StatusMateria.reprovada => Icons.error_outline,
+    StatusMateria.bloqueada => Icons.lock_outline,
+    StatusMateria.naoIniciada => Icons.circle_outlined,
+  };
+
   @override
   Widget build(BuildContext context) {
     // Badges de conquista do SubjectCard do site (mutuamente exclusivos):
@@ -1882,12 +1913,23 @@ class _MateriaCard extends StatelessWidget {
         !concluidaPorEquivalencia &&
         dadosUsuario?.status.trim().toUpperCase() == 'CUMP';
     final sigla = _siglaStatus(status);
+    final colors = context.plannerColors;
+    final statusColor = switch (status) {
+      StatusMateria.bloqueada => colors.outline,
+      _ => status.cor,
+    };
+    final tint = Color.alphaBlend(
+      statusColor.withValues(
+        alpha: colors.brightness == Brightness.dark ? 0.20 : 0.075,
+      ),
+      colors.surfaceContainerLow,
+    );
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Material(
         key: chaveMedicao,
-        color: status.cor,
+        color: tint,
         borderRadius: BorderRadius.circular(AppTheme.radius),
         child: InkWell(
           borderRadius: BorderRadius.circular(AppTheme.radius),
@@ -1895,13 +1937,16 @@ class _MateriaCard extends StatelessWidget {
           onLongPress: onLongPress,
           child: Container(
             width: double.infinity,
-            padding: const EdgeInsets.all(10),
+            padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(AppTheme.radius),
               border: Border.all(
                 color: selecionada
                     ? corConexaoPreRequisito
-                    : Colors.white.withValues(alpha: 0.10),
+                    : Color.alphaBlend(
+                        statusColor.withValues(alpha: 0.36),
+                        colors.outlineVariant,
+                      ),
                 width: selecionada ? 1.5 : 1,
               ),
             ),
@@ -1915,10 +1960,16 @@ class _MateriaCard extends StatelessWidget {
                         materia.codigoMateria,
                         style: AppTheme.codigoMateriaStyle(
                           fontSize: 11.5,
-                          color: Colors.white.withValues(alpha: 0.75),
+                          color: colors.onSurfaceVariant,
                         ),
                       ),
                     ),
+                    if (aoRemover == null)
+                      Icon(
+                        _statusIcon(status),
+                        size: 15,
+                        color: colors.onSurfaceVariant,
+                      ),
                     if (aoRemover != null)
                       InkWell(
                         borderRadius: BorderRadius.circular(10),
@@ -1928,7 +1979,7 @@ class _MateriaCard extends StatelessWidget {
                           child: Icon(
                             Icons.close,
                             size: 14,
-                            color: Colors.white.withValues(alpha: 0.6),
+                            color: colors.onSurfaceVariant,
                           ),
                         ),
                       ),
@@ -1940,7 +1991,7 @@ class _MateriaCard extends StatelessWidget {
                   maxLines: 3,
                   overflow: TextOverflow.ellipsis,
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: Colors.white,
+                    color: colors.onSurface,
                     fontWeight: FontWeight.w600,
                     height: 1.25,
                   ),
@@ -1957,16 +2008,16 @@ class _MateriaCard extends StatelessWidget {
                       label: unidade == UnidadeCarga.horas
                           ? '${materia.creditos * 15}h'
                           : '${materia.creditos}cr',
-                      cor: Colors.black.withValues(alpha: 0.25),
-                      corTexto: Colors.white70,
+                      cor: colors.surfaceContainerHighest,
+                      corTexto: colors.onSurfaceVariant,
                       raio: 6,
                       peso: FontWeight.w700,
                     ),
                     if (sigla != null)
                       _ChipCard(
                         label: sigla,
-                        cor: Colors.black.withValues(alpha: 0.25),
-                        corTexto: Colors.white,
+                        cor: colors.surfaceContainerHighest,
+                        corTexto: colors.onSurface,
                         peso: FontWeight.w600,
                       ),
                     if (concluidaPorEquivalencia)
@@ -1995,7 +2046,7 @@ class _MateriaCard extends StatelessWidget {
                       Icon(
                         Icons.lock_outline,
                         size: 12,
-                        color: Colors.white.withValues(alpha: 0.5),
+                        color: colors.onSurfaceVariant,
                       ),
                   ],
                 ),

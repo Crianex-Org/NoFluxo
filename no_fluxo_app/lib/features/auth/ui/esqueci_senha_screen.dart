@@ -1,9 +1,10 @@
+import '../../../core/widgets/planner_presentation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/services/auth_service.dart';
-import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_theme.dart';
 
 /// Tela de recuperação de senha: pede o email e dispara o link de reset.
 ///
@@ -30,6 +31,7 @@ class _EsqueciSenhaScreenState extends ConsumerState<EsqueciSenhaScreen> {
 
   Future<void> _enviar() async {
     if (!(_formKey.currentState?.validate() ?? false)) return;
+    FocusScope.of(context).unfocus();
     setState(() => _carregando = true);
     final erro = await ref
         .read(authProvider.notifier)
@@ -43,7 +45,7 @@ class _EsqueciSenhaScreenState extends ConsumerState<EsqueciSenhaScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(erro),
-          backgroundColor: AppColors.destructive.withValues(alpha: 0.9),
+          backgroundColor: context.plannerColors.error.withValues(alpha: 0.9),
         ),
       );
     }
@@ -55,15 +57,26 @@ class _EsqueciSenhaScreenState extends ConsumerState<EsqueciSenhaScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        leading: BackButton(onPressed: () => context.go('/login')),
+        leading: BackButton(
+          onPressed: () {
+            if (context.canPop()) {
+              context.pop();
+            } else {
+              context.go('/login');
+            }
+          },
+        ),
       ),
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
             padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 420),
-              child: _enviado ? _buildSucesso(textTheme) : _buildForm(textTheme),
+              child: _enviado
+                  ? _buildSucesso(textTheme)
+                  : _buildForm(textTheme),
             ),
           ),
         ),
@@ -77,15 +90,11 @@ class _EsqueciSenhaScreenState extends ConsumerState<EsqueciSenhaScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text('Recuperar senha', style: textTheme.headlineMedium),
-          const SizedBox(height: 4),
-          Text(
-            'Informe seu email cadastrado e enviaremos um link para '
-            'redefinir sua senha.',
-            style: textTheme.bodyMedium?.copyWith(
-              color: AppColors.mutedForeground,
-              height: 1.5,
-            ),
+          const PlannerIntro(
+            title: 'Recuperar senha',
+            description:
+                'Informe seu e-mail cadastrado para receber um link de recuperação.',
+            icon: Icons.lock_reset_outlined,
           ),
           const SizedBox(height: 28),
           TextFormField(
@@ -133,12 +142,12 @@ class _EsqueciSenhaScreenState extends ConsumerState<EsqueciSenhaScreen> {
           alignment: Alignment.center,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: AppColors.primary.withValues(alpha: 0.15),
+            color: context.plannerColors.primary.withValues(alpha: 0.15),
           ),
-          child: const Icon(
+          child: Icon(
             Icons.mark_email_read_outlined,
             size: 32,
-            color: AppColors.primary,
+            color: context.plannerColors.primary,
           ),
         ),
         const SizedBox(height: 20),
@@ -153,7 +162,7 @@ class _EsqueciSenhaScreenState extends ConsumerState<EsqueciSenhaScreen> {
           'verifique a pasta de spam.',
           textAlign: TextAlign.center,
           style: textTheme.bodyMedium?.copyWith(
-            color: AppColors.mutedForeground,
+            color: context.plannerColors.onSurfaceVariant,
             height: 1.5,
           ),
         ),

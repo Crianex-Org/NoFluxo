@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_theme.dart';
 import '../data/detalhes_materia_repository.dart';
 import '../data/turmas_providers.dart';
 
@@ -18,27 +19,33 @@ class DetalhesMateriaSection extends ConsumerWidget {
     final detalhes = ref.watch(detalhesMateriaProvider(codigoMateria));
 
     return detalhes.when(
-      loading: () => const Padding(
+      loading: () => Padding(
         padding: EdgeInsets.symmetric(vertical: 12),
         child: Text(
           'Carregando pré-requisitos e equivalências...',
-          style: TextStyle(color: AppColors.mutedForeground, fontSize: 12),
+          style: TextStyle(
+            color: context.plannerColors.onSurfaceVariant,
+            fontSize: 12,
+          ),
         ),
       ),
-      error: (_, _) => const Padding(
+      error: (_, _) => Padding(
         padding: EdgeInsets.symmetric(vertical: 12),
         child: Text(
           'Não foi possível carregar pré-requisitos e equivalências.',
-          style: TextStyle(color: AppColors.mutedForeground, fontSize: 12),
+          style: TextStyle(
+            color: context.plannerColors.onSurfaceVariant,
+            fontSize: 12,
+          ),
         ),
       ),
       data: (dados) => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const _TituloSecao(
+          _TituloSecao(
             sigla: 'PR',
             titulo: 'Pré-requisitos',
-            cor: AppColors.accent,
+            cor: context.plannerColors.tertiary,
           ),
           const SizedBox(height: 8),
           if (dados.preRequisitos.isEmpty)
@@ -104,8 +111,8 @@ class _TituloSecao extends StatelessWidget {
         const SizedBox(width: 8),
         Text(
           titulo,
-          style: const TextStyle(
-            color: AppColors.foreground,
+          style: TextStyle(
+            color: context.plannerColors.onSurface,
             fontSize: 14,
             fontWeight: FontWeight.w700,
           ),
@@ -124,7 +131,10 @@ class _TextoVazio extends StatelessWidget {
   Widget build(BuildContext context) {
     return Text(
       texto,
-      style: const TextStyle(color: AppColors.mutedForeground, fontSize: 12),
+      style: TextStyle(
+        color: context.plannerColors.onSurfaceVariant,
+        fontSize: 12,
+      ),
     );
   }
 }
@@ -145,12 +155,12 @@ class _CardPreRequisito extends StatelessWidget {
     final codigoRequisito = (preRequisito.codigoRequisito ?? '').trim();
 
     return _CardExpressao(
-      cor: AppColors.accent,
+      cor: context.plannerColors.tertiary,
       children: [
         if (expressao.isNotEmpty) ...[
-          const _RotuloExpressao(
+          _RotuloExpressao(
             texto: 'Expressão de pré-requisito',
-            cor: AppColors.accent,
+            cor: context.plannerColors.tertiary,
           ),
           const SizedBox(height: 4),
           _TextoExpressao(expressao),
@@ -162,7 +172,7 @@ class _CardPreRequisito extends StatelessWidget {
           _ChipsMaterias(
             codigos: codigos,
             detalhes: detalhes,
-            cor: AppColors.accent,
+            cor: context.plannerColors.tertiary,
           ),
         ] else if (codigoRequisito.isNotEmpty) ...[
           if (expressao.isNotEmpty) const SizedBox(height: 8),
@@ -171,7 +181,7 @@ class _CardPreRequisito extends StatelessWidget {
           _ChipsMaterias(
             codigos: [codigoRequisito],
             detalhes: detalhes,
-            cor: AppColors.accent,
+            cor: context.plannerColors.tertiary,
             nomeDireto: preRequisito.nomeRequisito,
           ),
         ],
@@ -240,7 +250,7 @@ class _CardExpressao extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: context.plannerColors.surfaceContainerLow,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: cor.withValues(alpha: 0.25)),
       ),
@@ -288,7 +298,7 @@ class _TextoExpressao extends StatelessWidget {
   Widget build(BuildContext context) {
     return Text(
       expressao,
-      style: const TextStyle(color: AppColors.foreground, fontSize: 12.5),
+      style: TextStyle(color: context.plannerColors.onSurface, fontSize: 12.5),
     );
   }
 }
@@ -302,8 +312,8 @@ class _SubtituloChips extends StatelessWidget {
   Widget build(BuildContext context) {
     return Text(
       texto,
-      style: const TextStyle(
-        color: AppColors.mutedForeground,
+      style: TextStyle(
+        color: context.plannerColors.onSurfaceVariant,
         fontSize: 11,
         fontWeight: FontWeight.w600,
       ),
@@ -351,7 +361,10 @@ class _ChipsMaterias extends StatelessWidget {
             ),
             child: Text(
               _rotulo(codigo),
-              style: const TextStyle(color: AppColors.foreground, fontSize: 11),
+              style: TextStyle(
+                color: context.plannerColors.onSurface,
+                fontSize: 11,
+              ),
             ),
           ),
       ],
