@@ -93,6 +93,12 @@ export const SigaaController: EndpointController = {
         "conectar-scrape": new Pair(RequestType.POST, async (req: Request, res: Response) =>
             executar(req, res, "conectar-scrape", (s, id) => s.conectarScrape(id, req.body)),
         ),
+        vinculos: new Pair(RequestType.GET, async (req: Request, res: Response) =>
+            executar(req, res, "vinculos", (s, id) => s.listarVinculos(id)),
+        ),
+        "selecionar-vinculo": new Pair(RequestType.POST, async (req: Request, res: Response) =>
+            executar(req, res, "selecionar-vinculo", (s, id) => s.selecionarVinculo(id, req.body)),
+        ),
         desconectar: new Pair(RequestType.POST, async (req: Request, res: Response) =>
             executar(req, res, "desconectar", (s, id) => s.desconectar(id)),
         ),

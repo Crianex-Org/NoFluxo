@@ -8,11 +8,24 @@
  * (hoje `mobile.sti.ufrn.br`), o aluno cola aqui o endereço em que parou.
  */
 
+export interface VinculoSigaa {
+	id: string;
+	matricula: string;
+	curso: string;
+	tipo: string;
+	ativo: boolean;
+}
+
 export type StatusSigaa = {
 	disponivel: boolean;
 	conectado: boolean;
 	login: string | null;
 	conectadoEm: string | null;
+	id_discente_externo?: string | null;
+	matricula?: string | null;
+	id_matriz_externo?: string | null;
+	vinculos?: VinculoSigaa[];
+	precisa_selecionar_vinculo?: boolean;
 };
 
 export type CodigoErroSigaa =
@@ -25,6 +38,8 @@ export type CodigoErroSigaa =
 	| 'SIGAA_RECUSOU'
 	| 'SIGAA_RESPOSTA_INESPERADA'
 	| 'SIGAA_JA_CONECTADO'
+	| 'VINCULO_NAO_ENCONTRADO'
+	| 'SIGAA_NAO_CONECTADO'
 	| 'FALHA';
 
 export type Resultado<T> = { tipo: 'ok'; valor: T } | { tipo: 'erro'; codigo: CodigoErroSigaa };
@@ -47,7 +62,9 @@ const CODIGOS = new Set<string>([
 	'STATE_EXPIRADO',
 	'SIGAA_RECUSOU',
 	'SIGAA_RESPOSTA_INESPERADA',
-	'SIGAA_JA_CONECTADO'
+	'SIGAA_JA_CONECTADO',
+	'VINCULO_NAO_ENCONTRADO',
+	'SIGAA_NAO_CONECTADO'
 ]);
 
 type Corpo = Record<string, unknown>;
@@ -103,17 +120,87 @@ function erro(r: { status: number; corpo: Corpo } | null): {
 }
 
 function lerStatus(corpo: Corpo): StatusSigaa {
-	return {
+	const out: StatusSigaa = {
 		disponivel: corpo.disponivel === true,
 		conectado: corpo.conectado === true,
 		login: typeof corpo.login === 'string' ? corpo.login : null,
 		conectadoEm: typeof corpo.conectado_em === 'string' ? corpo.conectado_em : null
 	};
+	if ('id_discente_externo' in corpo) {
+		out.id_discente_externo =
+			typeof corpo.id_discente_externo === 'string' ? corpo.id_discente_externo : null;
+	}
+	if ('matricula' in corpo) {
+		out.matricula = typeof corpo.matricula === 'string' ? corpo.matricula : null;
+	}
+	if ('id_matriz_externo' in corpo) {
+		out.id_matriz_externo =
+			typeof corpo.id_matriz_externo === 'string' ? corpo.id_matriz_externo : null;
+	}
+	if (Array.isArray(corpo.vinculos)) {
+		out.vinculos = corpo.vinculos.map((v: any) => ({
+			id: String(v.id ?? ''),
+			matricula: String(v.matricula ?? ''),
+			curso: String(v.curso ?? ''),
+			tipo: String(v.tipo ?? ''),
+			ativo: v.ativo === true
+		}));
+	}
+	if ('precisa_selecionar_vinculo' in corpo) {
+		out.precisa_selecionar_vinculo = corpo.precisa_selecionar_vinculo === true;
+	}
+	return out;
 }
 
 export async function obterStatus(deps: SigaaDeps): Promise<Resultado<StatusSigaa>> {
 	const r = await chamar(deps, '/sigaa/status', 'GET');
 	return r?.status === 200 ? { tipo: 'ok', valor: lerStatus(r.corpo) } : erro(r);
+}
+
+export async function obterVinculosSigaa(
+	deps: SigaaDeps
+): Promise<Resultado<{ vinculos: VinculoSigaa[]; selecionado: string | null }>> {
+	const r = await chamar(deps, '/sigaa/vinculos', 'GET');
+	if (r?.status === 200) {
+		const raw = Array.isArray(r.corpo.vinculos) ? r.corpo.vinculos : [];
+		const vinculos: VinculoSigaa[] = raw.map((v: any) => ({
+			id: String(v.id ?? ''),
+			matricula: String(v.matricula ?? ''),
+			curso: String(v.curso ?? ''),
+			tipo: String(v.tipo ?? ''),
+			ativo: v.ativo === true
+		}));
+		const selecionado =
+			typeof r.corpo.selecionado === 'string' ? r.corpo.selecionado : null;
+		return { tipo: 'ok', valor: { vinculos, selecionado } };
+	}
+	return erro(r);
+}
+
+export async function selecionarVinculoSigaa(
+	deps: SigaaDeps,
+	idVinculo: string
+): Promise<
+	Resultado<{
+		id_discente_externo: string;
+		matricula: string;
+		curso: string;
+		tipo: string;
+	}>
+> {
+	const r = await chamar(deps, '/sigaa/selecionar-vinculo', 'POST', { idVinculo });
+	if (r?.status === 200) {
+		return {
+			tipo: 'ok',
+			valor: {
+				id_discente_externo: String(r.corpo.id_discente_externo ?? ''),
+				matricula: String(r.corpo.matricula ?? ''),
+				curso: String(r.corpo.curso ?? ''),
+				tipo: String(r.corpo.tipo ?? '')
+			}
+		};
+	}
+	return erro(r);
 }
 
 export async function iniciarConexao(
@@ -213,6 +300,10 @@ export function mensagemErroSigaa(codigo: CodigoErroSigaa): string {
 			return 'O SIGAA respondeu de um jeito que ainda não sabemos ler. Tente mais tarde.';
 		case 'SIGAA_JA_CONECTADO':
 			return 'Essa conta do SIGAA já está conectada a outro usuário do NoFluxo.';
+		case 'VINCULO_NAO_ENCONTRADO':
+			return 'O vínculo selecionado não foi encontrado ou não pertence a esta conta.';
+		case 'SIGAA_NAO_CONECTADO':
+			return 'Conecte sua conta do SIGAA antes de selecionar o vínculo.';
 		default:
 			return 'Não foi possível falar com o NoFluxo agora. Tente de novo.';
 	}

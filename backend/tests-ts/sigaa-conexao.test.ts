@@ -9,7 +9,15 @@ jest.mock("../src/utils", () => {
 });
 jest.mock("../src/supabase_wrapper", () => ({ SupabaseWrapper: { get: () => ({}) } }));
 jest.mock("../src/services/ufrn_sigaa.service", () => ({ UFRNSigaaService: jest.fn(() => ({})) }));
-const mockSvc = { status: jest.fn(), iniciar: jest.fn(), concluir: jest.fn(), desconectar: jest.fn(), conectarScrape: jest.fn() };
+const mockSvc = {
+    status: jest.fn(),
+    iniciar: jest.fn(),
+    concluir: jest.fn(),
+    desconectar: jest.fn(),
+    conectarScrape: jest.fn(),
+    listarVinculos: jest.fn(),
+    selecionarVinculo: jest.fn(),
+};
 jest.mock("../src/services/sigaa_conexao.service", () => ({
     ...jest.requireActual("../src/services/sigaa_conexao.service"),
     SigaaConexaoService: jest.fn(() => mockSvc),
@@ -29,7 +37,7 @@ import { SigaaController } from "../src/controllers/sigaa_controller";
 
 // O controller acima usa o serviço mockado; as regras são testadas na classe real.
 const real = jest.requireActual("../src/services/sigaa_conexao.service") as typeof import("../src/services/sigaa_conexao.service");
-const { SigaaConexaoService, extrairPerfilSigaa, hashState, VALIDADE_STATE_MS } = real;
+const { SigaaConexaoService, extrairPerfilSigaa, extrairVinculos, hashState, VALIDADE_STATE_MS } = real;
 type ClienteSigaa = import("../src/services/sigaa_conexao.service").ClienteSigaa;
 type RepositorioSigaa = import("../src/services/sigaa_conexao.service").RepositorioSigaa;
 type UsuarioNoFluxo = import("../src/services/sigaa_conexao.service").UsuarioNoFluxo;
@@ -133,6 +141,9 @@ function repoEmMemoria() {
                       id_usuario_externo: String(c.id_usuario_externo),
                       login_externo: (c.login_externo as string | null) ?? null,
                       conectado_em: String(c.conectado_em),
+                      id_discente_externo: (c.id_discente_externo as string | null) ?? null,
+                      matricula: (c.matricula as string | null) ?? null,
+                      id_matriz_externo: (c.id_matriz_externo as string | null) ?? null,
                   }
                 : null;
         },
@@ -144,8 +155,16 @@ function repoEmMemoria() {
         async salvarConta(l) {
             contas.set(l.id_user, { ...contas.get(l.id_user), ...l });
         },
+        async atualizarVinculo(id, dados) {
+            const c = contas.get(id);
+            if (c) contas.set(id, { ...c, ...dados });
+        },
         async salvarToken(l) {
             tokens.set(l.id_user, l);
+        },
+        async tokenPorUsuario(id) {
+            const t = tokens.get(id);
+            return t ? { refresh_token: t.refresh_token, chave_versao: t.chave_versao } : null;
         },
         async apagarToken(id) {
             tokens.delete(id);
@@ -174,6 +193,24 @@ function clienteFalso(over: Partial<ClienteSigaa> = {}) {
             if (u === "invalido") throw new Error("credenciais invalidas");
             return "code-scraped-123";
         },
+        getVinculos: async () => [
+            {
+                "id-vinculo": 1001,
+                matricula: "2021001001",
+                lotacao: "ENGENHARIA DE SOFTWARE",
+                "tipo-vinculo": "ALUNO DE GRADUAÇÃO",
+                ativo: true,
+            },
+        ],
+        refreshAccessToken: async (rt) => ({
+            access_token: `novo-AT-${rt}`,
+            refresh_token: `novo-RT-${rt}`,
+        }),
+        getDiscente: async (id) => ({
+            "id-discente": id,
+            "id-curso": 501,
+            "id-matriz-curricular": 9001,
+        }),
         ...over,
     };
     return { cliente, trocas };
@@ -225,6 +262,9 @@ describe("SigaaConexaoService.status", () => {
             conectado: true,
             login: "aluno.ufrn",
             conectado_em: "2026-11-28T12:00:00.000Z",
+            id_discente_externo: "1001",
+            matricula: "2021001001",
+            id_matriz_externo: null,
         });
     });
 });
@@ -300,7 +340,18 @@ describe("SigaaConexaoService.concluir", () => {
         const r = await m.servico.concluir("auth-ufrn", { code: "codigo-ufrn", state });
         expect(r).toEqual({
             http: 200,
-            body: { disponivel: true, conectado: true, login: "aluno.ufrn", conectado_em: "2026-11-28T12:00:00.000Z" },
+            body: {
+                disponivel: true,
+                conectado: true,
+                login: "aluno.ufrn",
+                conectado_em: "2026-11-28T12:00:00.000Z",
+                vinculos: [
+                    { id: "1001", matricula: "2021001001", curso: "ENGENHARIA DE SOFTWARE", tipo: "ALUNO DE GRADUAÇÃO", ativo: true },
+                ],
+                id_discente_externo: "1001",
+                matricula: "2021001001",
+                precisa_selecionar_vinculo: false,
+            },
         });
         expect(JSON.stringify(r)).not.toMatch(/AT-segredo|RT-segredo/);
         expect(m.contas.get(2)).toMatchObject({ universidade: "ufrn", id_usuario_externo: "4242", login_externo: "aluno.ufrn" });
@@ -366,12 +417,22 @@ describe("SigaaConexaoService.concluir", () => {
 
     it("reconectar a mesma conta mantém o vínculo escolhido; outra conta o zera", async () => {
         const info = { atual: { "id-usuario": 4242, login: "aluno.ufrn" } as Record<string, unknown> };
-        const m = montar({ cliente: clienteFalso({ getUsuarioInfo: async () => info.atual }).cliente });
+        const vinculos = [
+            { "id-vinculo": 1001, matricula: "2021001001", lotacao: "ES", "tipo-vinculo": "GRADUACAO", ativo: true },
+            { "id-vinculo": 1002, matricula: "2021001002", lotacao: "CC", "tipo-vinculo": "GRADUACAO", ativo: true },
+        ];
+        const m = montar({
+            cliente: clienteFalso({
+                getUsuarioInfo: async () => info.atual,
+                getVinculos: async () => vinculos,
+            }).cliente,
+        });
         await m.servico.concluir("auth-ufrn", { code: "c", state: await iniciarEPegarState(m.servico) });
-        m.contas.set(2, { ...m.contas.get(2), id_discente_externo: "d1", matricula: "2024001" });
+        await m.servico.selecionarVinculo("auth-ufrn", { idVinculo: "1001" });
+        expect(m.contas.get(2)).toMatchObject({ id_discente_externo: "1001", matricula: "2021001001" });
 
         await m.servico.concluir("auth-ufrn", { code: "c", state: await iniciarEPegarState(m.servico) });
-        expect(m.contas.get(2)).toMatchObject({ id_discente_externo: "d1", matricula: "2024001" });
+        expect(m.contas.get(2)).toMatchObject({ id_discente_externo: "1001", matricula: "2021001001" });
 
         info.atual = { "id-usuario": 9999, login: "outra.conta" };
         await m.servico.concluir("auth-ufrn", { code: "c", state: await iniciarEPegarState(m.servico) });
@@ -407,6 +468,12 @@ describe("SigaaConexaoService.conectarScrape", () => {
             conectado: true,
             login: "aluno.ufrn",
             conectado_em: "2026-11-28T12:00:00.000Z",
+            vinculos: [
+                { id: "1001", matricula: "2021001001", curso: "ENGENHARIA DE SOFTWARE", tipo: "ALUNO DE GRADUAÇÃO", ativo: true },
+            ],
+            id_discente_externo: "1001",
+            matricula: "2021001001",
+            precisa_selecionar_vinculo: false,
         });
         expect(m.contas.get(2)?.id_usuario_externo).toBe("4242");
         expect(m.tokens.has(2)).toBe(true);
@@ -431,6 +498,107 @@ describe("SigaaConexaoService.conectarScrape", () => {
         expect(r.http).toBe(403);
         expect(r.body).toEqual({ codigo: "SIGAA_SO_UFRN" });
     });
+
+    it("quando estudante tem múltiplos vínculos ativos, não auto-seleciona e sinaliza seleção necessária", async () => {
+        const { cliente } = clienteFalso({
+            getVinculos: async () => [
+                { "id-vinculo": 1001, matricula: "2021001001", lotacao: "ENGENHARIA DE SOFTWARE", "tipo-vinculo": "GRADUAÇÃO", ativo: true },
+                { "id-vinculo": 1002, matricula: "2023002002", lotacao: "CIÊNCIA DA COMPUTAÇÃO", "tipo-vinculo": "GRADUAÇÃO", ativo: true },
+            ],
+        });
+        const m = montar({ cliente });
+        const r = await m.servico.conectarScrape("auth-ufrn", { username: "aluno", password: "123" });
+        expect(r.http).toBe(200);
+        expect(r.body.precisa_selecionar_vinculo).toBe(true);
+        expect(r.body.id_discente_externo).toBeNull();
+        expect((r.body.vinculos as any[]).length).toBe(2);
+    });
+});
+
+describe("extrairVinculos", () => {
+    it("extrai vínculos normalizados a partir de diversos formatos da API da UFRN", () => {
+        const lista = [
+            { "id-vinculo": 11, matricula: "202101", lotacao: "Curso A", "tipo-vinculo": "GRADUAÇÃO", ativo: true },
+            { idVinculo: "22", identificador: "202202", "nome-curso": "Curso B", tipoVinculo: "PÓS", ativo: false },
+        ];
+        expect(extrairVinculos(lista)).toEqual([
+            { id: "11", matricula: "202101", curso: "Curso A", tipo: "GRADUAÇÃO", ativo: true },
+            { id: "22", matricula: "202202", curso: "Curso B", tipo: "PÓS", ativo: false },
+        ]);
+    });
+
+    it("descarta itens sem id e dados não-array", () => {
+        expect(extrairVinculos(null)).toEqual([]);
+        expect(extrairVinculos([{}, { nome: "Sem id" }])).toEqual([]);
+    });
+});
+
+describe("SigaaConexaoService.listarVinculos", () => {
+    it("devolve lista de vínculos e vínculo selecionado para usuário conectado", async () => {
+        const m = montar();
+        await m.servico.conectarScrape("auth-ufrn", { username: "aluno", password: "123" });
+        const r = await m.servico.listarVinculos("auth-ufrn");
+        expect(r.http).toBe(200);
+        expect(r.body.vinculos).toEqual([
+            { id: "1001", matricula: "2021001001", curso: "ENGENHARIA DE SOFTWARE", tipo: "ALUNO DE GRADUAÇÃO", ativo: true },
+        ]);
+        expect(r.body.vinculo_selecionado).toBe("1001");
+    });
+
+    it("usuário não conectado devolve 404 SIGAA_NAO_CONECTADO", async () => {
+        const m = montar();
+        const r = await m.servico.listarVinculos("auth-ufrn");
+        expect(r.http).toBe(404);
+        expect(r.body).toEqual({ codigo: "SIGAA_NAO_CONECTADO" });
+    });
+});
+
+describe("SigaaConexaoService.selecionarVinculo", () => {
+    it("seleciona vínculo existente, grava discente e matrícula na conta", async () => {
+        const { cliente } = clienteFalso({
+            getVinculos: async () => [
+                { "id-vinculo": 1001, matricula: "2021001001", lotacao: "ENGENHARIA DE SOFTWARE", "tipo-vinculo": "GRADUAÇÃO", ativo: true },
+                { "id-vinculo": 1002, matricula: "2023002002", lotacao: "CIÊNCIA DA COMPUTAÇÃO", "tipo-vinculo": "GRADUAÇÃO", ativo: true },
+            ],
+            getDiscente: async (id) => ({
+                "id-discente": id,
+                "id-curso": 502,
+                "id-matriz-curricular": 9002,
+            }),
+        });
+        const m = montar({ cliente });
+        await m.servico.conectarScrape("auth-ufrn", { username: "aluno", password: "123" });
+
+        const r = await m.servico.selecionarVinculo("auth-ufrn", { idVinculo: "1002" });
+        expect(r.http).toBe(200);
+        expect(r.body).toEqual({
+            ok: true,
+            id_discente_externo: "1002",
+            matricula: "2023002002",
+            curso: "CIÊNCIA DA COMPUTAÇÃO",
+            tipo: "GRADUAÇÃO",
+        });
+
+        const conta = m.contas.get(2)!;
+        expect(conta.id_discente_externo).toBe("1002");
+        expect(conta.matricula).toBe("2023002002");
+        expect(conta.id_matriz_externo).toBe("9002");
+    });
+
+    it("pedido sem idVinculo devolve 400 PEDIDO_INVALIDO", async () => {
+        const m = montar();
+        const r = await m.servico.selecionarVinculo("auth-ufrn", {});
+        expect(r.http).toBe(400);
+        expect(r.body).toEqual({ codigo: "PEDIDO_INVALIDO" });
+    });
+
+    it("vínculo que não pertence ao aluno devolve 404 VINCULO_NAO_ENCONTRADO", async () => {
+        const m = montar();
+        await m.servico.conectarScrape("auth-ufrn", { username: "aluno", password: "123" });
+        const r = await m.servico.selecionarVinculo("auth-ufrn", { idVinculo: "999999" });
+        expect(r.http).toBe(404);
+        expect(r.body).toEqual({ codigo: "VINCULO_NAO_ENCONTRADO" });
+    });
 });
 
 // --- Controller ----------------------------------------------------------------------------------
@@ -454,6 +622,8 @@ describe("SigaaController", () => {
             iniciar: "POST",
             concluir: "POST",
             "conectar-scrape": "POST",
+            vinculos: "GET",
+            "selecionar-vinculo": "POST",
             desconectar: "POST",
         });
     });

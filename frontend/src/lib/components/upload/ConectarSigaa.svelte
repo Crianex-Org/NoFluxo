@@ -20,11 +20,14 @@
 		lerRetorno,
 		mensagemErroSigaa,
 		obterStatus,
+		obterVinculosSigaa,
+		selecionarVinculoSigaa,
 		retornoVemParaCa,
 		type CodigoErroSigaa,
 		type Retorno,
 		type SigaaDeps,
-		type StatusSigaa
+		type StatusSigaa,
+		type VinculoSigaa
 	} from '$lib/services/sigaa-conexao.service';
 
 	type Fase = 'carregando' | 'oculto' | 'desconectado' | 'aguardando' | 'conectado';
@@ -38,6 +41,10 @@
 	let username = $state('');
 	let password = $state('');
 	let statePendente: string | null = null;
+	let vinculos = $state<VinculoSigaa[]>([]);
+	let vinculoEscolhido = $state<string>('');
+	let trocandoVinculo = $state(false);
+	let carregandoVinculos = $state(false);
 
 	function deps(): SigaaDeps {
 		return {
@@ -53,6 +60,62 @@
 	function aplicar(s: StatusSigaa) {
 		status = s;
 		fase = !s.disponivel ? 'oculto' : s.conectado ? 'conectado' : 'desconectado';
+		if (s.vinculos && s.vinculos.length > 0) {
+			vinculos = s.vinculos;
+		}
+		if (s.id_discente_externo) {
+			vinculoEscolhido = s.id_discente_externo;
+			trocandoVinculo = false;
+		} else if (s.conectado && (s.precisa_selecionar_vinculo || (s.vinculos && s.vinculos.length > 1))) {
+			trocandoVinculo = true;
+			if (vinculos.length === 0) {
+				carregarVinculos();
+			}
+		}
+	}
+
+	async function carregarVinculos() {
+		carregandoVinculos = true;
+		erro = null;
+		const r = await obterVinculosSigaa(deps());
+		carregandoVinculos = false;
+		if (r.tipo === 'ok') {
+			vinculos = r.valor.vinculos;
+			if (r.valor.selecionado) {
+				vinculoEscolhido = r.valor.selecionado;
+			} else if (vinculos.length > 0 && !vinculoEscolhido) {
+				vinculoEscolhido = vinculos[0].id;
+			}
+		} else {
+			falhar(r.codigo, 'conectado');
+		}
+	}
+
+	async function iniciarTrocaVinculo() {
+		trocandoVinculo = true;
+		if (vinculos.length === 0) {
+			await carregarVinculos();
+		}
+	}
+
+	async function confirmarVinculo() {
+		if (!vinculoEscolhido) return;
+		erro = null;
+		ocupado = true;
+		const r = await selecionarVinculoSigaa(deps(), vinculoEscolhido);
+		ocupado = false;
+		if (r.tipo === 'ok') {
+			if (status) {
+				status = {
+					...status,
+					id_discente_externo: r.valor.id_discente_externo,
+					matricula: r.valor.matricula
+				};
+			}
+			trocandoVinculo = false;
+		} else {
+			falhar(r.codigo, 'conectado');
+		}
 	}
 
 	function falhar(codigo: CodigoErroSigaa, volta: Fase) {
@@ -180,12 +243,98 @@
 			<p class="text-muted-foreground mt-1 text-sm">
 				Conectado como <strong class="text-foreground"
 					>{status?.login ?? 'sua conta da UFRN'}</strong
-				>{#if status?.conectadoEm}&nbsp;desde {dataCurta(status.conectadoEm)}{/if}. A importação do
+				>{#if status?.matricula}&nbsp;(Matrícula: {status.matricula}){/if}{#if status?.conectadoEm}&nbsp;desde {dataCurta(status.conectadoEm)}{/if}. A importação do
 				histórico pelo SIGAA ainda está em construção.
 			</p>
-			<button type="button" class="sigaa-secundario mt-4" onclick={desconectar} disabled={ocupado}>
-				Desconectar
-			</button>
+
+			{#if trocandoVinculo || (!status?.id_discente_externo && (vinculos.length > 1 || status?.precisa_selecionar_vinculo))}
+				<div class="mt-4">
+					{#if carregandoVinculos}
+						<p class="text-muted-foreground text-sm">Carregando vínculos acadêmicos...</p>
+					{:else}
+						<fieldset class="border-border rounded-xl border p-4">
+							<legend class="text-foreground text-sm font-semibold">
+								Selecione seu vínculo / curso
+							</legend>
+
+							{#if vinculos.length === 0}
+								<p class="text-muted-foreground mt-2 text-xs">
+									Nenhum vínculo encontrado para esta conta.
+								</p>
+							{:else}
+								<div class="mt-2 space-y-2">
+									{#each vinculos as v (v.id)}
+										<label
+											class="hover:bg-muted/30 border-border flex cursor-pointer items-start gap-3 rounded-lg border p-3 text-sm transition"
+										>
+											<input
+												type="radio"
+												name="sigaa-vinculo"
+												value={v.id}
+												bind:group={vinculoEscolhido}
+												class="mt-1"
+												disabled={ocupado}
+											/>
+											<div>
+												<p class="text-foreground font-medium">
+													{v.curso || 'Curso não identificado'}
+												</p>
+												<p class="text-muted-foreground text-xs">
+													Matrícula: {v.matricula || 'N/A'} • {v.tipo || 'Aluno'}
+													{v.ativo ? ' • Ativo' : ' • Inativo'}
+												</p>
+											</div>
+										</label>
+									{/each}
+								</div>
+							{/if}
+
+							<div class="mt-4 flex flex-wrap items-center gap-3">
+								<button
+									type="button"
+									class="sigaa-primario"
+									onclick={confirmarVinculo}
+									disabled={ocupado || !vinculoEscolhido}
+								>
+									Confirmar vínculo
+								</button>
+								{#if status?.id_discente_externo}
+									<button
+										type="button"
+										class="sigaa-secundario"
+										onclick={() => (trocandoVinculo = false)}
+										disabled={ocupado}
+									>
+										Cancelar
+									</button>
+								{/if}
+								<button
+									type="button"
+									class="sigaa-secundario ml-auto"
+									onclick={desconectar}
+									disabled={ocupado}
+								>
+									Desconectar
+								</button>
+							</div>
+						</fieldset>
+					{/if}
+				</div>
+			{:else}
+				<div class="mt-4 flex flex-wrap items-center gap-3">
+					<button type="button" class="sigaa-secundario" onclick={desconectar} disabled={ocupado}>
+						Desconectar
+					</button>
+					<button
+						type="button"
+						class="text-muted-foreground hover:text-foreground text-xs underline"
+						onclick={iniciarTrocaVinculo}
+						disabled={ocupado}
+					>
+						Trocar vínculo / curso
+					</button>
+				</div>
+			{/if}
 		{:else if fase === 'aguardando'}
 			<ol class="text-muted-foreground mt-2 list-decimal space-y-1 pl-5 text-sm">
 				<li>

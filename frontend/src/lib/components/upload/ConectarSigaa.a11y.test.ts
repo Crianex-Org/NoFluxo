@@ -9,6 +9,8 @@ const mocks = vi.hoisted(() => ({
 	concluirConexao: vi.fn(),
 	conectarSigaaScrape: vi.fn(),
 	desconectarSigaa: vi.fn(),
+	obterVinculosSigaa: vi.fn(),
+	selecionarVinculoSigaa: vi.fn(),
 	replaceState: vi.fn()
 }));
 
@@ -27,7 +29,9 @@ vi.mock('$lib/services/sigaa-conexao.service', async (orig) => {
 		iniciarConexao: mocks.iniciarConexao,
 		concluirConexao: mocks.concluirConexao,
 		conectarSigaaScrape: mocks.conectarSigaaScrape,
-		desconectarSigaa: mocks.desconectarSigaa
+		desconectarSigaa: mocks.desconectarSigaa,
+		obterVinculosSigaa: mocks.obterVinculosSigaa,
+		selecionarVinculoSigaa: mocks.selecionarVinculoSigaa
 	};
 });
 
@@ -39,7 +43,9 @@ const CONECTADO = {
 	disponivel: true,
 	conectado: true,
 	login: 'aluno.ufrn',
-	conectadoEm: '2026-11-28T12:00:00Z'
+	conectadoEm: '2026-11-28T12:00:00Z',
+	id_discente_externo: '1001',
+	matricula: '2021001001'
 };
 
 async function semViolacoes(container: HTMLElement) {
@@ -209,5 +215,102 @@ describe('ConectarSigaa', () => {
 		expect(await screen.findByText('aluno.ufrn')).toBeTruthy();
 		expect(screen.getByText(/Conectado como/)).toBeTruthy();
 		await semViolacoes(container);
+	});
+
+	it('UFRN: quando há múltiplos vínculos, apresenta seleção e permite confirmar', async () => {
+		const vinculos = [
+			{
+				id: '1001',
+				matricula: '2021001',
+				curso: 'ENGENHARIA DE SOFTWARE',
+				tipo: 'GRADUAÇÃO',
+				ativo: true
+			},
+			{
+				id: '2002',
+				matricula: '2024002',
+				curso: 'CIÊNCIA DA COMPUTAÇÃO',
+				tipo: 'GRADUAÇÃO',
+				ativo: true
+			}
+		];
+		mocks.obterStatus.mockResolvedValue({
+			tipo: 'ok',
+			valor: {
+				...CONECTADO,
+				id_discente_externo: null,
+				matricula: null,
+				precisa_selecionar_vinculo: true,
+				vinculos
+			}
+		});
+		mocks.selecionarVinculoSigaa.mockResolvedValue({
+			tipo: 'ok',
+			valor: {
+				id_discente_externo: '2002',
+				matricula: '2024002',
+				curso: 'CIÊNCIA DA COMPUTAÇÃO',
+				tipo: 'GRADUAÇÃO'
+			}
+		});
+
+		const { container } = render(ConectarSigaa);
+
+		expect(await screen.findByText('Selecione seu vínculo / curso')).toBeTruthy();
+		expect(screen.getByText('ENGENHARIA DE SOFTWARE')).toBeTruthy();
+		expect(screen.getByText('CIÊNCIA DA COMPUTAÇÃO')).toBeTruthy();
+
+		await semViolacoes(container);
+
+		const radios = screen.getAllByRole('radio');
+		expect(radios).toHaveLength(2);
+		await fireEvent.click(radios[1]); // Seleciona o segundo (2002)
+
+		await fireEvent.click(screen.getByRole('button', { name: 'Confirmar vínculo' }));
+
+		expect(mocks.selecionarVinculoSigaa).toHaveBeenCalledWith(expect.anything(), '2002');
+		expect(await screen.findByText(/Matrícula: 2024002/)).toBeTruthy();
+		expect(screen.getByRole('button', { name: 'Trocar vínculo / curso' })).toBeTruthy();
+
+		await semViolacoes(container);
+	});
+
+	it('UFRN: estudante conectado pode trocar de vínculo', async () => {
+		const vinculos = [
+			{
+				id: '1001',
+				matricula: '2021001',
+				curso: 'ENGENHARIA DE SOFTWARE',
+				tipo: 'GRADUAÇÃO',
+				ativo: true
+			},
+			{
+				id: '2002',
+				matricula: '2024002',
+				curso: 'CIÊNCIA DA COMPUTAÇÃO',
+				tipo: 'GRADUAÇÃO',
+				ativo: true
+			}
+		];
+		mocks.obterStatus.mockResolvedValue({ tipo: 'ok', valor: CONECTADO });
+		mocks.obterVinculosSigaa.mockResolvedValue({
+			tipo: 'ok',
+			valor: { vinculos, selecionado: '1001' }
+		});
+
+		const { container } = render(ConectarSigaa);
+
+		expect(await screen.findByText('aluno.ufrn')).toBeTruthy();
+		const btnTrocar = screen.getByRole('button', { name: 'Trocar vínculo / curso' });
+		await fireEvent.click(btnTrocar);
+
+		expect(await screen.findByText('Selecione seu vínculo / curso')).toBeTruthy();
+		expect(mocks.obterVinculosSigaa).toHaveBeenCalled();
+		await semViolacoes(container);
+
+		// Pode cancelar e voltar
+		await fireEvent.click(screen.getByRole('button', { name: 'Cancelar' }));
+		expect(screen.queryByText('Selecione seu vínculo / curso')).toBeNull();
+		expect(screen.getByRole('button', { name: 'Trocar vínculo / curso' })).toBeTruthy();
 	});
 });

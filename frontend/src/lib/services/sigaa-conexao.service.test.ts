@@ -7,6 +7,8 @@ import {
 	lerRetorno,
 	mensagemErroSigaa,
 	obterStatus,
+	obterVinculosSigaa,
+	selecionarVinculoSigaa,
 	retornoVemParaCa,
 	type CodigoErroSigaa,
 	type SigaaDeps
@@ -128,6 +130,72 @@ describe('chamadas ao backend', () => {
 		expect(JSON.parse(String(init.body))).toEqual({ username: 'aluno', password: '123' });
 	});
 
+	it('obterVinculosSigaa: GET autenticado e lista normalizada', async () => {
+		const d = deps(
+			resposta(200, {
+				vinculos: [
+					{
+						id: '1001',
+						matricula: '2021001',
+						curso: 'CIÊNCIA DA COMPUTAÇÃO',
+						tipo: 'GRADUAÇÃO',
+						ativo: true
+					}
+				],
+				selecionado: '1001'
+			})
+		);
+		expect(await obterVinculosSigaa(d)).toEqual({
+			tipo: 'ok',
+			valor: {
+				vinculos: [
+					{
+						id: '1001',
+						matricula: '2021001',
+						curso: 'CIÊNCIA DA COMPUTAÇÃO',
+						tipo: 'GRADUAÇÃO',
+						ativo: true
+					}
+				],
+				selecionado: '1001'
+			}
+		});
+		const [url, init] = d.fetch.mock.calls[0] as unknown as [
+			string,
+			{ method: string; headers: Record<string, string> }
+		];
+		expect(url).toBe('http://api.test/sigaa/vinculos');
+		expect(init.method).toBe('GET');
+	});
+
+	it('selecionarVinculoSigaa: POST com idVinculo', async () => {
+		const d = deps(
+			resposta(200, {
+				ok: true,
+				id_discente_externo: '1001',
+				matricula: '2021001',
+				curso: 'CIÊNCIA DA COMPUTAÇÃO',
+				tipo: 'GRADUAÇÃO'
+			})
+		);
+		expect(await selecionarVinculoSigaa(d, '1001')).toEqual({
+			tipo: 'ok',
+			valor: {
+				id_discente_externo: '1001',
+				matricula: '2021001',
+				curso: 'CIÊNCIA DA COMPUTAÇÃO',
+				tipo: 'GRADUAÇÃO'
+			}
+		});
+		const [url, init] = d.fetch.mock.calls[0] as unknown as [
+			string,
+			{ method: string; headers: Record<string, string>; body?: string }
+		];
+		expect(url).toBe('http://api.test/sigaa/selecionar-vinculo');
+		expect(init.method).toBe('POST');
+		expect(JSON.parse(String(init.body))).toEqual({ idVinculo: '1001' });
+	});
+
 	it('desconectar devolve o status novo', async () => {
 		expect(
 			await desconectarSigaa(deps(resposta(200, { disponivel: true, conectado: false })))
@@ -205,6 +273,8 @@ describe('mensagemErroSigaa', () => {
 			'SIGAA_RECUSOU',
 			'SIGAA_RESPOSTA_INESPERADA',
 			'SIGAA_JA_CONECTADO',
+			'VINCULO_NAO_ENCONTRADO',
+			'SIGAA_NAO_CONECTADO',
 			'FALHA'
 		];
 		for (const c of codigos) {

@@ -17,7 +17,7 @@
 
 import { createHash, randomBytes } from "crypto";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { cifrarToken, paraByteaHex, type ChavesSigaa } from "../utils/sigaa_cripto";
+import { cifrarToken, decifrarToken, paraByteaHex, deByteaHex, type ChavesSigaa } from "../utils/sigaa_cripto";
 import { sanitizarErro } from "./conta_exclusao.service";
 
 /** Única universidade com SIGAA conectável por enquanto. */
@@ -29,12 +29,23 @@ export interface TokensSigaa {
     refresh_token?: string | null;
 }
 
+export interface VinculoNormalizado {
+    id: string; // id-vinculo / id-discente
+    matricula: string;
+    curso: string;
+    tipo: string;
+    ativo: boolean;
+}
+
 /** O que o serviço usa de `UFRNSigaaService`. */
 export interface ClienteSigaa {
     getAuthorizationUrl(state: string): string;
     exchangeCodeForTokens(code: string): Promise<TokensSigaa>;
     getUsuarioInfo(accessToken: string): Promise<unknown>;
     scrapeCode?(username: string, password: string): Promise<string>;
+    getVinculos?(accessToken: string): Promise<unknown[]>;
+    refreshAccessToken?(refreshToken: string): Promise<TokensSigaa>;
+    getDiscente?(idDiscente: number | string, accessToken: string): Promise<unknown>;
 }
 
 export interface UsuarioNoFluxo {
@@ -53,6 +64,9 @@ export interface ContaSigaa {
     id_usuario_externo: string;
     login_externo: string | null;
     conectado_em: string;
+    id_discente_externo?: string | null;
+    matricula?: string | null;
+    id_matriz_externo?: string | null;
 }
 
 export interface LinhaConta {
@@ -61,11 +75,10 @@ export interface LinhaConta {
     id_usuario_externo: string;
     login_externo: string | null;
     conectado_em: string;
-    /** Ausentes quando a mesma conta externa reconecta (mantém o vínculo escolhido). */
-    id_discente_externo?: null;
-    id_matriz_externo?: null;
-    matricula?: null;
-    ultima_importacao_em?: null;
+    id_discente_externo?: string | null;
+    id_matriz_externo?: string | null;
+    matricula?: string | null;
+    ultima_importacao_em?: string | null;
 }
 
 export interface LinhaToken {
@@ -86,7 +99,9 @@ export interface RepositorioSigaa {
     donoDaContaExterna(universidade: string, idExterno: string): Promise<number | null>;
     /** Upsert por id_user. Lança `ContaExternaJaVinculada` se a conta externa for de outro usuário. */
     salvarConta(linha: LinhaConta): Promise<void>;
+    atualizarVinculo(idUser: number, dados: { id_discente_externo: string; matricula: string; id_matriz_externo?: string | null }): Promise<void>;
     salvarToken(linha: LinhaToken): Promise<void>;
+    tokenPorUsuario(idUser: number): Promise<{ refresh_token: string; chave_versao: number } | null>;
     apagarToken(idUser: number): Promise<void>;
     /** Apaga a conta (o token sai por cascade). */
     apagarConta(idUser: number): Promise<void>;
@@ -140,6 +155,24 @@ export function extrairPerfilSigaa(info: unknown): { id: string; login: string |
     return { id, login: login && login.length <= 64 ? login : null };
 }
 
+export function extrairVinculos(itens: unknown): VinculoNormalizado[] {
+    if (!Array.isArray(itens)) return [];
+    const out: VinculoNormalizado[] = [];
+    for (const v of itens) {
+        if (!v || typeof v !== "object") continue;
+        const o = v as Record<string, unknown>;
+        const rawId = o["id-vinculo"] ?? o["idVinculo"] ?? o["id_vinculo"] ?? o["id"];
+        if (rawId === undefined || rawId === null || rawId === "") continue;
+        const id = String(rawId);
+        const matricula = String(o["matricula"] ?? o["identificador"] ?? "");
+        const curso = String(o["lotacao"] ?? o["nome-curso"] ?? o["curso"] ?? o["nome_curso"] ?? "");
+        const tipo = String(o["tipo-vinculo"] ?? o["tipoVinculo"] ?? o["tipo"] ?? "Vínculo");
+        const ativo = o["ativo"] !== false;
+        out.push({ id, matricula, curso, tipo, ativo });
+    }
+    return out;
+}
+
 export function hashState(state: string): string {
     return createHash("sha256").update(state, "utf8").digest("hex");
 }
@@ -186,7 +219,15 @@ export class SigaaConexaoService {
         if (!conta) return { http: 200, body: { disponivel: true, ...DESCONECTADO } };
         return {
             http: 200,
-            body: { disponivel: true, conectado: true, login: conta.login_externo, conectado_em: conta.conectado_em },
+            body: {
+                disponivel: true,
+                conectado: true,
+                login: conta.login_externo,
+                conectado_em: conta.conectado_em,
+                id_discente_externo: conta.id_discente_externo ?? null,
+                matricula: conta.matricula ?? null,
+                id_matriz_externo: conta.id_matriz_externo ?? null,
+            },
         };
     }
 
@@ -289,10 +330,38 @@ export class SigaaConexaoService {
             await this.deps.repo.apagarToken(usuario.id_user);
             this.deps.log.warn("UFRN não devolveu refresh_token; conta conectada sem ressincronização");
         }
+
+        let vinculos: VinculoNormalizado[] = [];
+        let idDiscente = mesmaConta ? (anterior?.id_discente_externo ?? null) : null;
+        let matricula = mesmaConta ? (anterior?.matricula ?? null) : null;
+
+        if (!idDiscente) {
+            const processado = await this.processarVinculosIniciais(usuario.id_user, tokens.access_token);
+            vinculos = processado.vinculos;
+            idDiscente = processado.id_discente_externo;
+            matricula = processado.matricula;
+        } else if (this.deps.cliente && typeof this.deps.cliente.getVinculos === "function") {
+            try {
+                const raw = await this.deps.cliente.getVinculos(tokens.access_token);
+                vinculos = extrairVinculos(raw);
+            } catch (e) {
+                this.deps.log.warn(`aviso: falha ao buscar vinculos: ${sanitizarErro(e)}`);
+            }
+        }
+
         this.deps.log.info(`SIGAA conectado (id_user ${usuario.id_user})`);
         return {
             http: 200,
-            body: { disponivel: true, conectado: true, login: perfil.login, conectado_em: conectadoEm },
+            body: {
+                disponivel: true,
+                conectado: true,
+                login: perfil.login,
+                conectado_em: conectadoEm,
+                vinculos,
+                id_discente_externo: idDiscente,
+                matricula,
+                precisa_selecionar_vinculo: vinculos.length > 1 && !idDiscente,
+            },
         };
     }
 
@@ -384,10 +453,236 @@ export class SigaaConexaoService {
             await this.deps.repo.apagarToken(usuario.id_user);
             this.deps.log.warn("UFRN não devolveu refresh_token; conta conectada sem ressincronização");
         }
+
+        let vinculos: VinculoNormalizado[] = [];
+        let idDiscente = mesmaConta ? (anterior?.id_discente_externo ?? null) : null;
+        let matricula = mesmaConta ? (anterior?.matricula ?? null) : null;
+
+        if (!idDiscente) {
+            const processado = await this.processarVinculosIniciais(usuario.id_user, tokens.access_token);
+            vinculos = processado.vinculos;
+            idDiscente = processado.id_discente_externo;
+            matricula = processado.matricula;
+        } else if (this.deps.cliente && typeof this.deps.cliente.getVinculos === "function") {
+            try {
+                const raw = await this.deps.cliente.getVinculos(tokens.access_token);
+                vinculos = extrairVinculos(raw);
+            } catch (e) {
+                this.deps.log.warn(`aviso: falha ao buscar vinculos: ${sanitizarErro(e)}`);
+            }
+        }
+
         this.deps.log.info(`SIGAA conectado via scrape (id_user ${usuario.id_user})`);
         return {
             http: 200,
-            body: { disponivel: true, conectado: true, login: perfil.login, conectado_em: conectadoEm },
+            body: {
+                disponivel: true,
+                conectado: true,
+                login: perfil.login,
+                conectado_em: conectadoEm,
+                vinculos,
+                id_discente_externo: idDiscente,
+                matricula,
+                precisa_selecionar_vinculo: vinculos.length > 1 && !idDiscente,
+            },
+        };
+    }
+
+    private async processarVinculosIniciais(
+        idUser: number,
+        accessToken: string,
+    ): Promise<{
+        vinculos: VinculoNormalizado[];
+        id_discente_externo: string | null;
+        matricula: string | null;
+    }> {
+        let vinculos: VinculoNormalizado[] = [];
+        if (this.deps.cliente && typeof this.deps.cliente.getVinculos === "function") {
+            try {
+                const raw = await this.deps.cliente.getVinculos(accessToken);
+                vinculos = extrairVinculos(raw);
+            } catch (e) {
+                this.deps.log.warn(`aviso: falha ao buscar vinculos iniciais: ${sanitizarErro(e)}`);
+            }
+        }
+
+        let idDiscente: string | null = null;
+        let matricula: string | null = null;
+
+        if (vinculos.length === 1) {
+            idDiscente = vinculos[0].id;
+            matricula = vinculos[0].matricula;
+        } else if (vinculos.length > 1) {
+            const ativos = vinculos.filter((v) => v.ativo);
+            if (ativos.length === 1) {
+                idDiscente = ativos[0].id;
+                matricula = ativos[0].matricula;
+            }
+        }
+
+        if (idDiscente) {
+            await this.deps.repo.atualizarVinculo(idUser, {
+                id_discente_externo: idDiscente,
+                matricula: matricula || "",
+                id_matriz_externo: null,
+            });
+        }
+
+        return { vinculos, id_discente_externo: idDiscente, matricula };
+    }
+
+    private async obterAccessToken(usuario: UsuarioNoFluxo): Promise<string | Resposta> {
+        const cliente = this.deps.cliente;
+        if (!cliente) return { http: 503, body: { codigo: "SIGAA_INDISPONIVEL" } };
+        const tokenRow = await this.deps.repo.tokenPorUsuario(usuario.id_user);
+        if (!tokenRow || !tokenRow.refresh_token) {
+            return { http: 401, body: { codigo: "SIGAA_SESSAO_EXPIRADA" } };
+        }
+        let refreshToken: string;
+        try {
+            const dados = deByteaHex(tokenRow.refresh_token);
+            refreshToken = decifrarToken(
+                dados,
+                tokenRow.chave_versao,
+                this.deps.chaves!,
+                `sigaa_tokens:${usuario.id_user}`,
+            );
+        } catch (e) {
+            this.deps.log.warn(`falha ao decifrar refresh token: ${sanitizarErro(e)}`);
+            return { http: 500, body: { codigo: "SIGAA_FALHA_INTERNA" } };
+        }
+
+        if (typeof cliente.refreshAccessToken !== "function") {
+            return { http: 503, body: { codigo: "SIGAA_INDISPONIVEL" } };
+        }
+
+        let novosTokens: TokensSigaa;
+        try {
+            novosTokens = await cliente.refreshAccessToken(refreshToken);
+        } catch (e) {
+            this.deps.log.warn(`falha ao atualizar token do SIGAA: ${sanitizarErro(e)}`);
+            return { http: 502, body: { codigo: "SIGAA_RECUSOU" } };
+        }
+
+        if (!novosTokens || !novosTokens.access_token) {
+            return { http: 502, body: { codigo: "SIGAA_RESPOSTA_INESPERADA" } };
+        }
+
+        if (novosTokens.refresh_token) {
+            const cifrado = cifrarToken(
+                novosTokens.refresh_token,
+                this.deps.chaves!,
+                `sigaa_tokens:${usuario.id_user}`,
+            );
+            await this.deps.repo.salvarToken({
+                id_user: usuario.id_user,
+                refresh_token: paraByteaHex(cifrado.dados),
+                chave_versao: cifrado.versao,
+                expira_em: null,
+                atualizado_em: this.agora().toISOString(),
+            });
+        }
+
+        return novosTokens.access_token;
+    }
+
+    async listarVinculos(authId: string): Promise<Resposta> {
+        const usuario = await this.usuarioUfrn(authId);
+        if ("http" in usuario) return usuario;
+
+        const conta = await this.deps.repo.contaPorUsuario(usuario.id_user);
+        if (!conta) return { http: 404, body: { codigo: "SIGAA_NAO_CONECTADO" } };
+
+        const accessTokenOuErro = await this.obterAccessToken(usuario);
+        if (typeof accessTokenOuErro !== "string") return accessTokenOuErro;
+
+        const cliente = this.deps.cliente;
+        if (!cliente || typeof cliente.getVinculos !== "function") {
+            return { http: 503, body: { codigo: "SIGAA_INDISPONIVEL" } };
+        }
+
+        let rawVinculos: unknown[];
+        try {
+            rawVinculos = await cliente.getVinculos(accessTokenOuErro);
+        } catch (e) {
+            this.deps.log.warn(`falha ao listar vinculos: ${sanitizarErro(e)}`);
+            return { http: 502, body: { codigo: "SIGAA_RECUSOU" } };
+        }
+
+        const vinculos = extrairVinculos(rawVinculos);
+        return {
+            http: 200,
+            body: {
+                vinculos,
+                vinculo_selecionado: conta.id_discente_externo ?? null,
+                matricula_selecionada: conta.matricula ?? null,
+            },
+        };
+    }
+
+    async selecionarVinculo(authId: string, body: unknown): Promise<Resposta> {
+        const { idVinculo } = (body as any) || {};
+        if (idVinculo === undefined || idVinculo === null || String(idVinculo).trim() === "") {
+            return { http: 400, body: { codigo: "PEDIDO_INVALIDO" } };
+        }
+        const idVinculoStr = String(idVinculo).trim();
+
+        const usuario = await this.usuarioUfrn(authId);
+        if ("http" in usuario) return usuario;
+
+        const conta = await this.deps.repo.contaPorUsuario(usuario.id_user);
+        if (!conta) return { http: 404, body: { codigo: "SIGAA_NAO_CONECTADO" } };
+
+        const accessTokenOuErro = await this.obterAccessToken(usuario);
+        if (typeof accessTokenOuErro !== "string") return accessTokenOuErro;
+
+        const cliente = this.deps.cliente!;
+        let rawVinculos: unknown[] = [];
+        if (typeof cliente.getVinculos === "function") {
+            try {
+                rawVinculos = await cliente.getVinculos(accessTokenOuErro);
+            } catch (e) {
+                this.deps.log.warn(`falha ao validar vinculos: ${sanitizarErro(e)}`);
+                return { http: 502, body: { codigo: "SIGAA_RECUSOU" } };
+            }
+        }
+
+        const vinculos = extrairVinculos(rawVinculos);
+        const escolhido = vinculos.find((v) => v.id === idVinculoStr);
+        if (!escolhido && vinculos.length > 0) {
+            return { http: 404, body: { codigo: "VINCULO_NAO_ENCONTRADO" } };
+        }
+
+        const matricula = escolhido?.matricula || "";
+        let idMatriz: string | null = null;
+        if (typeof cliente.getDiscente === "function") {
+            try {
+                const discente = (await cliente.getDiscente(idVinculoStr, accessTokenOuErro)) as any;
+                if (discente?.["id-matriz-curricular"] || discente?.["id-matriz"]) {
+                    idMatriz = String(discente["id-matriz-curricular"] ?? discente["id-matriz"]);
+                }
+            } catch (e) {
+                this.deps.log.warn(`aviso: falha ao buscar discente: ${sanitizarErro(e)}`);
+            }
+        }
+
+        await this.deps.repo.atualizarVinculo(usuario.id_user, {
+            id_discente_externo: idVinculoStr,
+            matricula,
+            id_matriz_externo: idMatriz,
+        });
+
+        this.deps.log.info(`Vínculo selecionado para usuário ${usuario.id_user}: discente ${idVinculoStr}`);
+
+        return {
+            http: 200,
+            body: {
+                ok: true,
+                id_discente_externo: idVinculoStr,
+                matricula,
+                curso: escolhido?.curso || "",
+                tipo: escolhido?.tipo || "",
+            },
         };
     }
 
@@ -444,7 +739,7 @@ export function criarRepositorioSupabase(db: SupabaseClient): RepositorioSigaa {
         async contaPorUsuario(idUser) {
             const { data, error } = await db
                 .from("contas_sigaa")
-                .select("id_user, id_usuario_externo, login_externo, conectado_em")
+                .select("id_user, id_usuario_externo, login_externo, conectado_em, id_discente_externo, matricula, id_matriz_externo")
                 .eq("id_user", idUser)
                 .maybeSingle();
             falhar("contas_sigaa", error);
@@ -454,8 +749,15 @@ export function criarRepositorioSupabase(db: SupabaseClient): RepositorioSigaa {
                       id_usuario_externo: String(data.id_usuario_externo),
                       login_externo: data.login_externo ?? null,
                       conectado_em: String(data.conectado_em),
+                      id_discente_externo: data.id_discente_externo ?? null,
+                      matricula: data.matricula ?? null,
+                      id_matriz_externo: data.id_matriz_externo ?? null,
                   }
                 : null;
+        },
+        async atualizarVinculo(idUser, dados) {
+            const { error } = await db.from("contas_sigaa").update(dados).eq("id_user", idUser);
+            falhar("contas_sigaa (atualizar vínculo)", error);
         },
         async donoDaContaExterna(universidade, idExterno) {
             const { data, error } = await db
@@ -475,6 +777,17 @@ export function criarRepositorioSupabase(db: SupabaseClient): RepositorioSigaa {
         async salvarToken(linha) {
             const { error } = await db.from("sigaa_tokens").upsert(linha, { onConflict: "id_user" });
             falhar("sigaa_tokens (salvar)", error);
+        },
+        async tokenPorUsuario(idUser) {
+            const { data, error } = await db
+                .from("sigaa_tokens")
+                .select("refresh_token, chave_versao")
+                .eq("id_user", idUser)
+                .maybeSingle();
+            falhar("sigaa_tokens (ler)", error);
+            return data
+                ? { refresh_token: String(data.refresh_token), chave_versao: Number(data.chave_versao) }
+                : null;
         },
         async apagarToken(idUser) {
             const { error } = await db.from("sigaa_tokens").delete().eq("id_user", idUser);
