@@ -10,9 +10,9 @@
 
 | Decisão | Situação | Diferença em relação ao EPIC #394 |
 |---|---|---|
-| Universidade é enum de código (`public.universidade`: `unb`, `ufrn`). Horários, regex de código, marca e recursos ficam na config do código (DEC-UFRN-001) | Definida pelo mantenedor em 25/11; **ainda não registrada** em `PROJECT_WIDE_DECISIONS.md` | O EPIC propunha a tabela `universidades` e `universidade_id smallint` |
+| Universidade é enum de código (`public.universidade`: `unb`, `ufrn`). Horários, regex de código, marca e recursos ficam na config do código (DEC-UFRN-001) | Definida pelo mantenedor em 25/11; registrada em `PROJECT_WIDE_DECISIONS.md` (commit `0b17957a`) | O EPIC propunha a tabela `universidades` e `universidade_id smallint` |
 | Login continua no Supabase; o SIGAA entra como botão "Conectar SIGAA" | Definida em 25/11 | Igual |
-| Refresh token do SIGAA guardado, cifrado pelo backend (AES-256-GCM, chave fora do banco), para ressincronizar sem novo consentimento | Definida em 25/11 (cabeçalho de `20261125b_contas_sigaa.sql`) | O EPIC descartava os tokens após a importação |
+| Refresh token do SIGAA guardado, cifrado pelo backend (AES-256-GCM, chave fora do banco), para ressincronizar sem novo consentimento | Definida em 25/11; registrada como DEC-UFRN-002 (commit `0b17957a`) | O EPIC descartava os tokens após a importação |
 | Testes rodam no Supabase local com dump do schema de produção ([`supabase/local-app`](../supabase/local-app/README.md)) | Adotado em 28/11 para testes, custo zero. **Falta o mantenedor decidir** se ele substitui a homologação como condição para migration em produção | O EPIC exigia um Supabase de homologação hospedado antes de qualquer migration em produção. Limite do local: não recebe callback OAuth público |
 
 ## Estado verificado em 28/11/2026
@@ -32,6 +32,8 @@ Achados:
    `calendario_academico.periodo`). Até o PR3, a UFRN não pode repetir código, currículo ou período da UnB.
 3. **`GET /cursos/all-cursos` consulta `creditos_por_curso`, que não existe na produção.** O frontend não usa a rota.
    Fora do escopo; vale uma issue própria.
+4. **`normalizar_cursos_id_legado` (script 01) tratava todo `id_curso >= 100000` como legado.** Com o IDENTITY do
+   PR1, isso pegaria os cursos da UFRN e os da UnB criados pelo fallback sem id. Corrigido no PR2.
 
 ## Ordem de execução
 
@@ -41,22 +43,25 @@ aplica é o mantenedor, pelo SQL Editor.
 ### Agora: F1, blindagem da UnB (branch `feat/ufrn-f1-blindagem`)
 
 1. **Ambiente local e este plano.** Primeiro commit da branch.
-2. **PR1: migration `20261125`**, com teste PGlite em `backend/tests-ts/db/` no padrão dos testes de migration
+2. **Feito (commit `32677116`). PR1: migration `20261125`**, com teste PGlite em `backend/tests-ts/db/` no padrão dos testes de migration
    existentes: aplica e reaplica, IDENTITY a partir de 1.000.000.000, matriz e curso da mesma universidade,
    privilégio por coluna em `users`. Depois de aprovada, o mantenedor aplica em produção **antes** do PR2: o
    `scrape_turmas_lite` roda a cada 30 minutos e falha se a coluna não existir.
-3. **PR2: escopo por universidade nos scripts do DBA.** `04_reconciliar_turmas.py` apaga só da universidade da
-   rodada; `normalizar_cursos_id_legado` (script 01) só toca a UnB; workflows passam `unb` explicitamente. Um teste
-   Pytest por escopo.
-4. **PR3: troca das unicidades globais** pelas compostas que o PR1 já cria, ajustando o `on_conflict` dos scripts,
-   inclusive o do `05_insert_calendario_academico.py`.
+3. **Feito nesta branch. PR2: escopo por universidade nos scripts do DBA.** Os scripts 01 a 05 filtram leituras e
+   escritas por `config.UNIVERSIDADE = "unb"`; o 04 seleciona pelo join com `materias`, porque `turmas` não tem a
+   coluna; o 05 já faz upsert por `(universidade, periodo)`; a normalização de legado só pega a faixa
+   100000–999999999 da UnB. Workflows não mudam: chamam os mesmos scripts. Evidência: 7 casos em
+   `DBA/tests/test_escopo_universidade.py`, todos falhando com os scripts anteriores, e ensaio no ambiente local
+   (o 04 antigo apagaria 20 turmas de 2026.2, 6 delas da UFRN; o novo apagou as 14 da UnB).
+4. **PR3: troca das unicidades globais** pelas compostas que o PR1 já cria, ajustando o `on_conflict` dos scripts
+   que ainda dependem delas.
 5. **Aceite da F1:** no ambiente local, com o seed da UFRN, rodar os scripts da UnB com dados mínimos deixa zero
    linhas da UFRN alteradas. Para automatizar no CI falta uma fonte de schema: o dump da produção fica fora do Git.
    O job `testes-studies` já instala o Supabase CLI; a alternativa sem dump é o harness PGlite do backend.
 
 ### Em paralelo, sem depender da API da UFRN
 
-6. **Registrar DEC-UFRN-001 e a decisão do refresh token** em `PROJECT_WIDE_DECISIONS.md`.
+6. **Feito (commit `0b17957a`).** DEC-UFRN-001 e DEC-UFRN-002 registradas em `PROJECT_WIDE_DECISIONS.md`.
 7. **F0, dados abertos:** baixar os CSVs atuais (componentes, matrizes, cursos, vínculos) e explicar as 274 matrizes
    sem curso e os 2.337 vínculos sem componente da amostra de janeiro de 2026. A explicação decide o desenho do
    importador.
@@ -69,20 +74,21 @@ PR4, config por universidade e tenant no backend; PR5, horários (M1-M6 da UFRN)
 (`DIM0541.1`); **PR7, filtro do catálogo (achado 1)**; PR8, um build do frontend por universidade; PR9, marca.
 Escopo detalhado no EPIC.
 
-### Dependem do acesso à API da UFRN
+### Dependem da API da UFRN
 
-F4 (turmas pela API), F5 ("Conectar SIGAA": `20261125b`, backend e tela) e F6 (Darcy). O callback OAuth exige uma
-URL registrada na UFRN; o ambiente local sozinho não basta para ensaiar a F5.
+F4 (turmas pela API), F5 ("Conectar SIGAA": `20261125b`, backend e tela) e F6 (Darcy). Acesso resolvido em 28/11,
+segundo o mantenedor: as credenciais estão no `backend/.env` (OAuth do usuário, M2M e API key). Cliente e rotas
+`/ufrn/*` entraram no commit `01ea7928`; falta revisá-los contra DEC-UFRN-002 antes da F5.
 
 ## Regras para produção
 
-- `20261125` em produção antes de publicar o PR2.
+- `20261125` em produção antes de publicar o PR2: os scripts passam a filtrar pela coluna `universidade`.
 - Nenhuma linha da UFRN em produção antes de PR2, PR3 e PR7 estarem em produção.
 - Push e merge só com autorização do mantenedor.
 
 ## Pendências do mantenedor
 
-- **Acesso à API da UFRN:** client id e secret, API key e redirect URI. Bloqueia F4 pela API e F5.
+- **Revisar o cliente do SIGAA** (`01ea7928`) contra DEC-UFRN-002 antes da F5.
 - **Decidir se o Supabase local substitui a homologação hospedada** como condição do EPIC para migration em produção.
 - **Aplicar `20261125` em produção** depois do PR1 aprovado.
 - **Domínio e marca da UFRN,** antes do lançamento (F7).
@@ -90,5 +96,5 @@ URL registrada na UFRN; o ambiente local sozinho não basta para ensaiar a F5.
 ## Evidência e limites
 
 - Schema conferido contra o dump da produção de 28/11, não contra o export de julho do repositório.
-- O catálogo local é sintético. Nenhum dado real da UFRN foi baixado e nenhuma chamada à API foi feita.
+- O catálogo local é sintético. Nenhum dado real da UFRN foi baixado; este plano não verificou chamadas à API.
 - Contagens dos dados abertos vêm da amostra de janeiro de 2026 citada no EPIC e precisam ser refeitas.
