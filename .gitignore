@@ -218,3 +218,7 @@ frontend/package-lock.json
 supabase/local-app/supabase/migrations/*_schema_producao.sql
 supabase/local-app/supabase/.temp/
 supabase/local-app/supabase/.branches/
+
+# Arquivo temporário de referência do worker SIGAA
+worker.js
+

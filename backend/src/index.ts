@@ -23,6 +23,7 @@ import { AssistenteController } from './controllers/assistente_controller';
 import { PlanejamentoController } from './controllers/PlanejamentoController';
 import { ChatController } from './controllers/chat_controller';
 import { ContaController, criarServicoConta } from './controllers/conta_controller';
+import { UFRNAuthController } from './controllers/ufrn_auth_controller';
 import { iniciarReconciliacaoExclusao } from './services/conta_exclusao_job';
 import { PerguntasTemasService } from './services/perguntas_temas.service';
 import { iniciarClassificacaoPerguntas } from './services/perguntas_temas_job';
@@ -66,6 +67,7 @@ const controllers: EndpointController[] = [
     PlanejamentoController,
     ChatController,
     ContaController,
+    new UFRNAuthController(),
 ];
 router.get('/', (_req: Request, res: Response) => {
     logger.info(`\b[GET][/]`);
