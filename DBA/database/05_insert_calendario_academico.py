@@ -8,7 +8,10 @@ Esse JSON é produzido por DBA/scraping/scraping_calendario_academico.py, que
 extrai os períodos regulares (.1 e .2) do calendário da SAA.
 
 Regras:
-- Chave: periodo (ex.: "2026.1"). UPSERT com on_conflict="periodo".
+- Chave: (universidade, periodo), com universidade fixa na UnB (config.UNIVERSIDADE).
+  UPSERT com on_conflict="universidade,periodo": nunca sobrescreve o calendário de
+  outra universidade. Enquanto existir a unicidade global de periodo, um período já
+  gravado por outra universidade faz o UPSERT falhar em vez de sobrescrever.
 - As datas do JSON vêm em DD/MM/YYYY (formato BR) e são convertidas para
   YYYY-MM-DD (a coluna é date).
 - limite_matricula_25pct NÃO é enviada: é coluna GENERATED ALWAYS, o Postgres
@@ -34,7 +37,7 @@ from pathlib import Path
 from supabase import create_client
 from tenacity import retry, stop_after_attempt, wait_exponential
 
-from config import DBA_ROOT, SUPABASE_URL, SUPABASE_KEY
+from config import DBA_ROOT, SUPABASE_URL, SUPABASE_KEY, UNIVERSIDADE
 
 JSON_PADRAO = DBA_ROOT / "dados" / "calendario-academico-graduacao.json"
 
@@ -126,6 +129,7 @@ def buscar_existentes():
     res = db(
         supabase.table("calendario_academico")
         .select("periodo, data_inicio, data_fim, limite_matricula_25pct")
+        .eq("universidade", UNIVERSIDADE)
         .order("periodo")
         .execute
     )
@@ -211,7 +215,10 @@ def main():
     # Volume é de meia dúzia de linhas: um único lote, sem chunking.
     db(
         supabase.table("calendario_academico")
-        .upsert(linhas, on_conflict="periodo")
+        .upsert(
+            [{**linha, "universidade": UNIVERSIDADE} for linha in linhas],
+            on_conflict="universidade,periodo",
+        )
         .execute
     )
     print(f"\n  {len(novos)} novo(s), {len(alterados)} atualizado(s).")

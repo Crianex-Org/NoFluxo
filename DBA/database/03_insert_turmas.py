@@ -27,7 +27,7 @@ from datetime import datetime, timezone
 from supabase import create_client
 from tenacity import retry, stop_after_attempt, wait_exponential
 
-from config import DBA_ROOT, SUPABASE_URL, SUPABASE_KEY
+from config import DBA_ROOT, SUPABASE_URL, SUPABASE_KEY, UNIVERSIDADE
 
 DRY_RUN = "--dry-run" in sys.argv
 CHUNK_SIZE = 300
@@ -90,6 +90,7 @@ def load_cache_materias():
         res = db(
             supabase.table("materias")
             .select("id_materia, codigo_materia")
+            .eq("universidade", UNIVERSIDADE)
             .range(offset, offset + FETCH_PAGE - 1)
             .execute
         )

@@ -76,6 +76,14 @@ preenche `id_materia_requisito`/`id_materia_corequisito` individuais.
 
 ## Operações de ingestão
 
+**Escopo: só UnB.** Os scripts 01 a 05 carregam apenas a UnB (EPIC #394,
+DEC-UFRN-001); a UFRN terá importador próprio. `config.UNIVERSIDADE = "unb"`
+filtra toda leitura e escrita em `cursos`, `matrizes`, `materias` e
+`calendario_academico`, e entra explícito nos inserts. `turmas` e as tabelas
+de requisitos não têm a coluna: ficam presas à UnB pelas matérias e matrizes
+lidas com esse filtro. Exige a migration `20261125_universidade_multi_tenant.sql`
+aplicada antes de rodar. Testes: `DBA/tests/test_escopo_universidade.py`.
+
 ### 01 — cursos, matrizes, matérias e vínculos
 
 Entrada: `DBA/dados/estruturas-curriculares/*.json`, com apoio dos detalhes em
@@ -96,8 +104,9 @@ vínculo por matriz/matéria.
   não vazios também corrigem diferenças, mas CH só preenche atual ausente/zero.
 - Vínculo: nível e natureza corrigem diferenças; zero é válido.
 
-Antes da carga, `normalizar_cursos_id_legado` trata IDs `>=100000` como legado
-`codigo_base+100000`: tenta criar curso base, reatribuir FKs de matrizes e
+Antes da carga, `normalizar_cursos_id_legado` trata como legado
+`codigo_base+100000` os cursos da UnB com ID entre 100000 e 999999999. A partir
+de 1.000.000.000 o ID vem do IDENTITY da migration 20261125 e nunca é legado. Tenta criar curso base, reatribuir FKs de matrizes e
 equivalências e excluir curso legado. Algumas falhas de FK são capturadas; a
 mensagem de conclusão não garante normalização completa. Não há transação única.
 
@@ -134,7 +143,8 @@ code de falha. Sem arquivos, o comando retorna normalmente.
 
 ### 04 — exclusão de turmas não tocadas na rodada
 
-`listar_turmas_obsoletas` seleciona só o `--ano-periodo` informado com
+`listar_turmas_obsoletas` seleciona só turmas de matérias da UnB (join
+`materias!inner`) no `--ano-periodo` informado com
 `last_updated_at < run_started_at`; `apagar_turmas` exclui IDs selecionados.
 O início precisa vir de `--run-started-at` ou `RUN_STARTED_AT` e corresponder ao
 timestamp registrado **antes** da coleta/03. Outros períodos ficam fora.
@@ -153,8 +163,10 @@ não basta para concluir que foram canceladas. É uma operação destrutiva.
 
 Entrada padrão: `DBA/dados/calendario-academico-graduacao.json`; `--json CAMINHO`
 permite outra fonte. Valida `AAAA.[12]`, ano inteiro consistente e fim posterior
-ao início; converte datas `DD/MM/YYYY` para ISO. Upsert por `periodo` quando há
-período novo ou datas alteradas. `texto_bruto` sozinho não dispara atualização.
+ao início; converte datas `DD/MM/YYYY` para ISO. Upsert por
+`(universidade, periodo)` quando há período novo ou datas alteradas. Enquanto
+existir a unicidade global de `periodo`, um período já gravado por outra
+universidade faz o upsert falhar (`23505`) em vez de sobrescrever. `texto_bruto` sozinho não dispara atualização.
 Não envia `limite_matricula_25pct`, que o contrato espera como coluna gerada.
 Linhas inválidas são puladas; nenhuma válida aborta.
 

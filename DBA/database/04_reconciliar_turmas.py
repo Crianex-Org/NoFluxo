@@ -11,6 +11,10 @@ Nunca toca em ano_periodo diferente do informado — turmas de períodos
 anteriores são preservadas (usadas por get_turmas_demanda no dashboard
 admin).
 
+Só considera turmas de matérias da UnB (config.UNIVERSIDADE). turmas não tem
+coluna universidade: o filtro vem do join com materias. Sem ele, a rodada da
+UnB apagaria as turmas de outra universidade no mesmo período (EPIC #394).
+
 Uso:
   cd DBA/database
   python -m pip install -r requirements.txt   # instalar dependências
@@ -28,7 +32,7 @@ import time
 from supabase import create_client
 from tenacity import retry, stop_after_attempt, wait_exponential
 
-from config import SUPABASE_URL, SUPABASE_KEY
+from config import SUPABASE_URL, SUPABASE_KEY, UNIVERSIDADE
 
 FETCH_PAGE = 1000
 
@@ -56,13 +60,14 @@ def db(op, *args, **kwargs):
 
 
 def listar_turmas_obsoletas(ano_periodo, run_started_at):
-    """Retorna [(id_turmas, turma)] do ano_periodo com last_updated_at anterior à rodada atual."""
+    """Retorna [(id_turmas, turma)] da UnB no ano_periodo com last_updated_at anterior à rodada atual."""
     obsoletas = []
     offset = 0
     while True:
         res = db(
             supabase.table("turmas")
-            .select("id_turmas, turma, last_updated_at")
+            .select("id_turmas, turma, last_updated_at, materias!inner(universidade)")
+            .eq("materias.universidade", UNIVERSIDADE)
             .eq("ano_periodo", ano_periodo)
             .lt("last_updated_at", run_started_at)
             .range(offset, offset + FETCH_PAGE - 1)

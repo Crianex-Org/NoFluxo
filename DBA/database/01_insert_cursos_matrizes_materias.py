@@ -46,6 +46,7 @@ from config import (
     PASTA_MATERIAS,
     SUPABASE_URL,
     SUPABASE_KEY,
+    UNIVERSIDADE,
 )
 from diff_utils import (
     DIFF_CH,
@@ -63,6 +64,10 @@ FETCH_PAGE = (
 )
 # Padrão legado noturno: id_curso = codigo_base + OFFSET_LEGADO; normalizar para id_curso = codigo_base.
 OFFSET_LEGADO_CURSO = 100000
+# A partir daqui o id_curso vem do IDENTITY (migration 20261125): nunca é legado.
+INICIO_ID_CURSO_GERADO = 1_000_000_000
+# Tabelas com a coluna `universidade`; as demais ficam escopadas pelas chaves.
+TABELAS_COM_UNIVERSIDADE = ("cursos", "matrizes", "materias")
 SLOW_OP_THRESHOLD_S = 5.0
 LOG_MATERIAS_EVERY = 25
 
@@ -256,6 +261,7 @@ def load_cache_cursos():
         r = db(
             supabase.table("cursos")
             .select("id_curso, nome_curso, tipo_curso, turno")
+            .eq("universidade", UNIVERSIDADE)
             .order("id_curso")
             .range(offset, offset + FETCH_PAGE - 1)
             .execute
@@ -304,6 +310,7 @@ def get_or_create_curso(codigo_base, nome_curso, tipo_curso, turno=None):
             "id_curso": id_curso,
             "nome_curso": nome_curso,
             "tipo_curso": tipo_curso or "",
+            "universidade": UNIVERSIDADE,
         }
         if turno:
             insert_data["turno"] = turno
@@ -321,7 +328,11 @@ def get_or_create_curso(codigo_base, nome_curso, tipo_curso, turno=None):
         return new_id
     except Exception as e:
         if "identity" in str(e).lower() or "23505" in str(e):
-            insert_data = {"nome_curso": nome_curso, "tipo_curso": tipo_curso or ""}
+            insert_data = {
+                "nome_curso": nome_curso,
+                "tipo_curso": tipo_curso or "",
+                "universidade": UNIVERSIDADE,
+            }
             if turno:
                 insert_data["turno"] = turno
             res = db(supabase.table("cursos").insert(insert_data).execute)
@@ -345,8 +356,10 @@ def get_or_create_curso(codigo_base, nome_curso, tipo_curso, turno=None):
 # Mesma ideia do curriculo_completo: padronizar dados já existentes no banco.
 # ---------------------------------------------------------------------------
 def normalizar_cursos_id_legado():
-    """Cursos com id_curso >= OFFSET_LEGADO_CURSO são tratados como legado (ex: 108150 = 8150+100000).
-    Atualiza matrizes e equivalencias para id_curso = codigo_base; depois atualiza ou remove o curso.
+    """Cursos da UnB com OFFSET_LEGADO_CURSO <= id_curso < INICIO_ID_CURSO_GERADO são tratados
+    como legado (ex: 108150 = 8150+100000). Atualiza matrizes e equivalencias para
+    id_curso = codigo_base; depois atualiza ou remove o curso. Cursos de outra universidade e
+    ids gerados pelo IDENTITY ficam de fora.
     """
     if DRY_RUN:
         return
@@ -354,7 +367,9 @@ def normalizar_cursos_id_legado():
         res = db(
             supabase.table("cursos")
             .select("id_curso")
+            .eq("universidade", UNIVERSIDADE)
             .gte("id_curso", OFFSET_LEGADO_CURSO)
+            .lt("id_curso", INICIO_ID_CURSO_GERADO)
             .execute
         )
     except Exception:
@@ -363,7 +378,9 @@ def normalizar_cursos_id_legado():
         return
     for row in res.data:
         id_legado = row.get("id_curso")
-        if id_legado is None or id_legado < OFFSET_LEGADO_CURSO:
+        if id_legado is None or not (
+            OFFSET_LEGADO_CURSO <= id_legado < INICIO_ID_CURSO_GERADO
+        ):
             continue
         codigo_base = id_legado - OFFSET_LEGADO_CURSO
         # FK em matrizes/equivalencias exige que codigo_base exista em cursos antes do UPDATE.
@@ -394,6 +411,7 @@ def normalizar_cursos_id_legado():
                                 "tipo_curso": rl.get("tipo_curso"),
                                 "turno": rl.get("turno"),
                                 "campus": rl.get("campus"),
+                                "universidade": UNIVERSIDADE,
                             }
                         )
                         .execute
@@ -408,6 +426,7 @@ def normalizar_cursos_id_legado():
                 supabase.table("matrizes")
                 .update({"id_curso": codigo_base})
                 .eq("id_curso", id_legado)
+                .eq("universidade", UNIVERSIDADE)
                 .execute
             )
         except Exception:
@@ -422,7 +441,13 @@ def normalizar_cursos_id_legado():
         except Exception:
             pass
         try:
-            db(supabase.table("cursos").delete().eq("id_curso", id_legado).execute)
+            db(
+                supabase.table("cursos")
+                .delete()
+                .eq("id_curso", id_legado)
+                .eq("universidade", UNIVERSIDADE)
+                .execute
+            )
         except Exception as e:
             if "23503" in str(e) or "foreign key" in str(e).lower():
                 pass
@@ -443,6 +468,7 @@ def load_cache_matrizes():
                 "ch_obrigatoria_exigida, ch_optativa_exigida, ch_total_exigida, "
                 "ch_complementar_exigida, ch_maxima_componentes_eletivos, formatura"
             )
+            .eq("universidade", UNIVERSIDADE)
             .order("id_matriz")
             .range(offset, offset + FETCH_PAGE - 1)
             .execute
@@ -533,6 +559,7 @@ def get_or_create_matriz(
             "carga_horaria_maxima_componentes_eletivos"
         ),
         "formatura": formatura,
+        "universidade": UNIVERSIDADE,
     }
     insert_data = {
         k: v
@@ -616,6 +643,7 @@ def load_cache_materias():
             .select(
                 "codigo_materia, id_materia, nome_materia, carga_horaria, ementa, departamento"
             )
+            .eq("universidade", UNIVERSIDADE)
             .order("id_materia")
             .range(offset, offset + FETCH_PAGE - 1)
             .execute
@@ -673,6 +701,7 @@ def get_or_create_materia(materia, materias_detalhadas):
         supabase.table("materias")
         .select("id_materia, ementa, departamento, carga_horaria")
         .eq("codigo_materia", codigo)
+        .eq("universidade", UNIVERSIDADE)
         .execute
     )
     if result.data:
@@ -718,6 +747,7 @@ def get_or_create_materia(materia, materias_detalhadas):
         "carga_horaria": ch or 0,
         "ementa": ementa or "",
         "departamento": departamento or "",
+        "universidade": UNIVERSIDADE,
     }
     res = db(supabase.table("materias").insert(insert_data).execute)
     id_m = res.data[0]["id_materia"]
@@ -840,10 +870,10 @@ def _flush_tabela(tabela, pk, updates):
     feitos = 0
     for pk_val, campos in updates.items():
         try:
-            db(
-                supabase.table(tabela).update(campos).eq(pk, pk_val).execute,
-                op_name=f"update {tabela}",
-            )
+            query = supabase.table(tabela).update(campos).eq(pk, pk_val)
+            if tabela in TABELAS_COM_UNIVERSIDADE:
+                query = query.eq("universidade", UNIVERSIDADE)
+            db(query.execute, op_name=f"update {tabela}")
             feitos += 1
         except Exception as e:
             print(f"        [ERRO] update {tabela} {pk}={pk_val}: {e}", flush=True)

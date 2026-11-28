@@ -23,7 +23,7 @@ from datetime import date
 from supabase import create_client
 from tenacity import retry, stop_after_attempt, wait_exponential
 
-from config import PASTA_MATERIAS, SUPABASE_URL, SUPABASE_KEY
+from config import PASTA_MATERIAS, SUPABASE_URL, SUPABASE_KEY, UNIVERSIDADE
 from expressao_parser import parse_expression
 
 DRY_RUN = "--dry-run" in sys.argv
@@ -98,7 +98,12 @@ SET_ID_CURSOS_VALIDOS = (
 
 
 def load_cache_materias():
-    res = db(supabase.table("materias").select("codigo_materia, id_materia").execute)
+    res = db(
+        supabase.table("materias")
+        .select("codigo_materia, id_materia")
+        .eq("universidade", UNIVERSIDADE)
+        .execute
+    )
     for r in res.data or []:
         if r.get("codigo_materia"):
             CACHE_ID_MATERIA[r["codigo_materia"]] = r["id_materia"]
@@ -106,7 +111,12 @@ def load_cache_materias():
 
 def load_cache_curriculo_id_curso():
     """Matrizes: curriculo_completo -> id_curso (para equivalências específicas)."""
-    res = db(supabase.table("matrizes").select("curriculo_completo, id_curso").execute)
+    res = db(
+        supabase.table("matrizes")
+        .select("curriculo_completo, id_curso")
+        .eq("universidade", UNIVERSIDADE)
+        .execute
+    )
     for r in res.data or []:
         cc = (r.get("curriculo_completo") or "").strip()
         if cc:
@@ -120,6 +130,7 @@ def load_cache_id_cursos_validos():
         r = db(
             supabase.table("cursos")
             .select("id_curso")
+            .eq("universidade", UNIVERSIDADE)
             .range(offset, offset + FETCH_PAGE - 1)
             .execute
         )
