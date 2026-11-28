@@ -17,7 +17,8 @@ from pathlib import Path
 
 import pytest
 
-DBA_DATABASE = Path(__file__).resolve().parents[1] / "database"
+DBA_DIR = Path(__file__).resolve().parents[1]
+DBA_DATABASE = DBA_DIR / "database"
 
 # Chave primária gerada pelo banco quando o insert não a informa.
 CHAVES = {
@@ -203,12 +204,13 @@ def carregar_script(monkeypatch):
     for nome in ("config", "diff_utils"):
         monkeypatch.delitem(sys.modules, nome, raising=False)
 
-    def carregar(arquivo, banco):
+    def carregar(caminho, banco):
+        """`caminho` relativo a DBA/, sem `.py` (os nomes começam com dígito: sem import)."""
         falso = types.ModuleType("supabase")
         falso.create_client = lambda _url, _chave: banco
         monkeypatch.setitem(sys.modules, "supabase", falso)
         spec = importlib.util.spec_from_file_location(
-            f"script_{Path(arquivo).stem}", DBA_DATABASE / arquivo
+            f"script_{Path(caminho).name}", DBA_DIR / f"{caminho}.py"
         )
         modulo = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(modulo)
@@ -357,12 +359,19 @@ def catalogo_misto():
     )
 
 
+def test_config_fixa_a_unb(carregar_script):
+    # Os scripts 01 a 05 importam esta constante: o valor define o escopo de todos.
+    config = carregar_script("database/config", BancoFalso({}))
+
+    assert config.UNIVERSIDADE == "unb"
+
+
 def test_04_reconciliacao_so_apaga_turmas_obsoletas_da_unb(
     carregar_script, monkeypatch
 ):
     banco = catalogo_misto()
     ufrn_antes = linhas_ufrn(banco)
-    script = carregar_script("04_reconciliar_turmas.py", banco)
+    script = carregar_script("database/04_reconciliar_turmas", banco)
     monkeypatch.setattr(
         sys,
         "argv",
@@ -413,7 +422,7 @@ def test_01_normalizacao_de_legado_ignora_outra_universidade_e_ids_gerados(
         }
     )
     ufrn_antes = linhas_ufrn(banco)
-    script = carregar_script("01_insert_cursos_matrizes_materias.py", banco)
+    script = carregar_script("database/01_insert_cursos_matrizes_materias", banco)
 
     script.normalizar_cursos_id_legado()
 
@@ -442,7 +451,7 @@ def test_01_curso_homonimo_da_ufrn_nao_e_reaproveitado(carregar_script):
         }
     )
     ufrn_antes = linhas_ufrn(banco)
-    script = carregar_script("01_insert_cursos_matrizes_materias.py", banco)
+    script = carregar_script("database/01_insert_cursos_matrizes_materias", banco)
     script.load_cache_cursos()
 
     id_curso = script.get_or_create_curso(
@@ -457,7 +466,7 @@ def test_01_curso_homonimo_da_ufrn_nao_e_reaproveitado(carregar_script):
 def test_01_materia_da_ufrn_nao_e_lida_nem_atualizada(carregar_script):
     banco = catalogo_misto()
     ufrn_antes = linhas_ufrn(banco)
-    script = carregar_script("01_insert_cursos_matrizes_materias.py", banco)
+    script = carregar_script("database/01_insert_cursos_matrizes_materias", banco)
     script.load_cache_cursos()
     script.load_cache_matrizes()
     script.load_cache_materias()
@@ -484,14 +493,14 @@ def test_01_materia_da_ufrn_nao_e_lida_nem_atualizada(carregar_script):
     "arquivo, carregadores",
     [
         (
-            "02_insert_pre_requisitos_equivalencias.py",
+            "database/02_insert_pre_requisitos_equivalencias",
             [
                 "load_cache_materias",
                 "load_cache_curriculo_id_curso",
                 "load_cache_id_cursos_validos",
             ],
         ),
-        ("03_insert_turmas.py", ["load_cache_materias"]),
+        ("database/03_insert_turmas", ["load_cache_materias"]),
     ],
 )
 def test_02_e_03_so_carregam_catalogo_da_unb(carregar_script, arquivo, carregadores):
@@ -501,7 +510,7 @@ def test_02_e_03_so_carregam_catalogo_da_unb(carregar_script, arquivo, carregado
         getattr(script, nome)()
 
     assert set(script.CACHE_ID_MATERIA) == {"CIC0004"}
-    if arquivo.startswith("02"):
+    if "02_" in arquivo:
         assert set(script.CACHE_CURRICULO_ID_CURSO) == {"6360/2 - 2024.1"}
         assert script.SET_ID_CURSOS_VALIDOS == {6360}
 
@@ -531,7 +540,7 @@ def test_05_calendario_nao_sobrescreve_periodo_de_outra_universidade(
         ),
         encoding="utf-8",
     )
-    script = carregar_script("05_insert_calendario_academico.py", banco)
+    script = carregar_script("database/05_insert_calendario_academico", banco)
     monkeypatch.setattr(
         sys, "argv", ["05_insert_calendario_academico.py", "--json", str(origem)]
     )
