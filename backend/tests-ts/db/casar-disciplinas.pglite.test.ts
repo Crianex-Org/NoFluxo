@@ -9,7 +9,12 @@
 
 import { Job, rodarCenarios, rodarNoBanco } from "./pglite_supabase";
 
-const MIGRATIONS = ["20260928_casar_disciplinas_premortem.sql"];
+const MIGRATIONS = [
+    "20260928_casar_disciplinas_premortem.sql",
+    // A21 (pentest #441): guard de tamanho em casar_disciplinas. Entra aqui para TODOS os
+    // cenários rodarem contra a função já com o guard (prova de que ele não regride nada).
+    "20261129_casar_disciplinas_limites_a21.sql",
+];
 
 type Json = Record<string, any>;
 
@@ -526,5 +531,28 @@ describe("R5 — retry do COURSE_SELECTION (uploadStore.retryWithSelectedCourse)
         const out = saida(chamar(retry(opcoes[0], false)));
         expect(out.type).toBeUndefined();
         expect(out.matriz_curricular).toBe("8117/-2 - 2020.1");
+    }, 180_000);
+});
+
+
+describe("A21 — guard de tamanho (pentest #441)", () => {
+    const CAT = PEDAGOGIA; // qualquer catálogo serve; o guard roda antes de tocar tabela
+    const payloadCom = (n: number): Json => ({
+        curso_extraido: "PEDAGOGIA",
+        extracted_data: Array.from({ length: n }, (_, i) => disc(`XXX${String(i).padStart(4, "0")}`, `MATERIA ${i}`)),
+    });
+
+    it("recusa extracted_data com mais de 2000 itens (ERRCODE program_limit_exceeded)", () => {
+        const r = rodarNoBanco(MIGRATIONS, [casar(CAT, payloadCom(2001))])[0];
+        expect(r.error).toBeDefined();
+        expect(r.code).toBe("54000"); // program_limit_exceeded
+        expect(r.error).toMatch(/2000 itens/);
+    }, 180_000);
+
+    it("aceita exatamente 2000 itens (passa o guard e processa normalmente)", () => {
+        const r = rodarNoBanco(MIGRATIONS, [casar(CAT, payloadCom(2000))])[0];
+        // Não dispara o guard: sem erro de limite. Resolve o curso e devolve o shape normal.
+        expect(r.error).toBeUndefined();
+        expect(r.rows?.[0]?.r).toBeDefined();
     }, 180_000);
 });
