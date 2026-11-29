@@ -265,6 +265,7 @@ describe("SigaaConexaoService.status", () => {
             id_discente_externo: "1001",
             matricula: "2021001001",
             id_matriz_externo: null,
+            precisa_selecionar_vinculo: false,
         });
     });
 });
@@ -550,6 +551,37 @@ describe("SigaaConexaoService.listarVinculos", () => {
         const r = await m.servico.listarVinculos("auth-ufrn");
         expect(r.http).toBe(404);
         expect(r.body).toEqual({ codigo: "SIGAA_NAO_CONECTADO" });
+    });
+
+    it("quando todos os vínculos estão inativos, lista todos e permite selecionar vínculo inativo", async () => {
+        const m = montar({
+            cliente: clienteFalso({
+                getVinculos: async () => [
+                    { "id-vinculo": 801, matricula: "2018001", lotacao: "BTI", "tipo-vinculo": "GRADUAÇÃO", ativo: false },
+                    { "id-vinculo": 802, matricula: "2020002", lotacao: "ENG SOFT", "tipo-vinculo": "GRADUAÇÃO", ativo: false },
+                ],
+            }).cliente,
+        });
+        const loginRes = await m.servico.conectarScrape("auth-ufrn", { username: "aluno", password: "123" });
+        expect(loginRes.body.precisa_selecionar_vinculo).toBe(true);
+        expect(loginRes.body.id_discente_externo).toBeNull();
+
+        const lista = (await m.servico.listarVinculos("auth-ufrn")).body as any;
+        expect(lista.vinculos).toHaveLength(2);
+        expect(lista.vinculos[0]).toMatchObject({ id: "801", ativo: false });
+        expect(lista.vinculos[1]).toMatchObject({ id: "802", ativo: false });
+
+        const selecao = await m.servico.selecionarVinculo("auth-ufrn", { idVinculo: "802" });
+        expect(selecao.http).toBe(200);
+        expect(selecao.body).toMatchObject({ ok: true, id_discente_externo: "802", matricula: "2020002" });
+
+        const statusNovo = await m.servico.status("auth-ufrn");
+        expect(statusNovo.body).toMatchObject({
+            conectado: true,
+            id_discente_externo: "802",
+            matricula: "2020002",
+            precisa_selecionar_vinculo: false,
+        });
     });
 });
 

@@ -43,7 +43,7 @@ export interface ClienteSigaa {
     exchangeCodeForTokens(code: string): Promise<TokensSigaa>;
     getUsuarioInfo(accessToken: string): Promise<unknown>;
     scrapeCode?(username: string, password: string): Promise<string>;
-    getVinculos?(accessToken: string): Promise<unknown[]>;
+    getVinculos?(accessToken: string, idUsuario?: string | number): Promise<unknown[]>;
     refreshAccessToken?(refreshToken: string): Promise<TokensSigaa>;
     getDiscente?(idDiscente: number | string, accessToken: string): Promise<unknown>;
 }
@@ -227,6 +227,7 @@ export class SigaaConexaoService {
                 id_discente_externo: conta.id_discente_externo ?? null,
                 matricula: conta.matricula ?? null,
                 id_matriz_externo: conta.id_matriz_externo ?? null,
+                precisa_selecionar_vinculo: !conta.id_discente_externo,
             },
         };
     }
@@ -336,13 +337,13 @@ export class SigaaConexaoService {
         let matricula = mesmaConta ? (anterior?.matricula ?? null) : null;
 
         if (!idDiscente) {
-            const processado = await this.processarVinculosIniciais(usuario.id_user, tokens.access_token);
+            const processado = await this.processarVinculosIniciais(usuario.id_user, tokens.access_token, perfil.id);
             vinculos = processado.vinculos;
             idDiscente = processado.id_discente_externo;
             matricula = processado.matricula;
         } else if (this.deps.cliente && typeof this.deps.cliente.getVinculos === "function") {
             try {
-                const raw = await this.deps.cliente.getVinculos(tokens.access_token);
+                const raw = await this.deps.cliente.getVinculos(tokens.access_token, perfil.id);
                 vinculos = extrairVinculos(raw);
             } catch (e) {
                 this.deps.log.warn(`aviso: falha ao buscar vinculos: ${sanitizarErro(e)}`);
@@ -459,13 +460,13 @@ export class SigaaConexaoService {
         let matricula = mesmaConta ? (anterior?.matricula ?? null) : null;
 
         if (!idDiscente) {
-            const processado = await this.processarVinculosIniciais(usuario.id_user, tokens.access_token);
+            const processado = await this.processarVinculosIniciais(usuario.id_user, tokens.access_token, perfil.id);
             vinculos = processado.vinculos;
             idDiscente = processado.id_discente_externo;
             matricula = processado.matricula;
         } else if (this.deps.cliente && typeof this.deps.cliente.getVinculos === "function") {
             try {
-                const raw = await this.deps.cliente.getVinculos(tokens.access_token);
+                const raw = await this.deps.cliente.getVinculos(tokens.access_token, perfil.id);
                 vinculos = extrairVinculos(raw);
             } catch (e) {
                 this.deps.log.warn(`aviso: falha ao buscar vinculos: ${sanitizarErro(e)}`);
@@ -491,6 +492,7 @@ export class SigaaConexaoService {
     private async processarVinculosIniciais(
         idUser: number,
         accessToken: string,
+        idUsuarioExterno?: string,
     ): Promise<{
         vinculos: VinculoNormalizado[];
         id_discente_externo: string | null;
@@ -499,7 +501,7 @@ export class SigaaConexaoService {
         let vinculos: VinculoNormalizado[] = [];
         if (this.deps.cliente && typeof this.deps.cliente.getVinculos === "function") {
             try {
-                const raw = await this.deps.cliente.getVinculos(accessToken);
+                const raw = await this.deps.cliente.getVinculos(accessToken, idUsuarioExterno);
                 vinculos = extrairVinculos(raw);
             } catch (e) {
                 this.deps.log.warn(`aviso: falha ao buscar vinculos iniciais: ${sanitizarErro(e)}`);
@@ -603,7 +605,7 @@ export class SigaaConexaoService {
 
         let rawVinculos: unknown[];
         try {
-            rawVinculos = await cliente.getVinculos(accessTokenOuErro);
+            rawVinculos = await cliente.getVinculos(accessTokenOuErro, conta.id_usuario_externo);
         } catch (e) {
             this.deps.log.warn(`falha ao listar vinculos: ${sanitizarErro(e)}`);
             return { http: 502, body: { codigo: "SIGAA_RECUSOU" } };
@@ -640,7 +642,7 @@ export class SigaaConexaoService {
         let rawVinculos: unknown[] = [];
         if (typeof cliente.getVinculos === "function") {
             try {
-                rawVinculos = await cliente.getVinculos(accessTokenOuErro);
+                rawVinculos = await cliente.getVinculos(accessTokenOuErro, conta.id_usuario_externo);
             } catch (e) {
                 this.deps.log.warn(`falha ao validar vinculos: ${sanitizarErro(e)}`);
                 return { http: 502, body: { codigo: "SIGAA_RECUSOU" } };

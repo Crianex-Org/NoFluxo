@@ -313,4 +313,57 @@ describe('ConectarSigaa', () => {
 		expect(screen.queryByText('Selecione seu vínculo / curso')).toBeNull();
 		expect(screen.getByRole('button', { name: 'Trocar vínculo / curso' })).toBeTruthy();
 	});
+
+	it('UFRN: quando todos os vínculos estão inativos, mostra os inativos e permite selecionar', async () => {
+		const vinculosInativos = [
+			{
+				id: '701',
+				matricula: '2019001',
+				curso: 'TECNOLOGIA DA INFORMAÇÃO',
+				tipo: 'GRADUAÇÃO',
+				ativo: false
+			},
+			{
+				id: '702',
+				matricula: '2021002',
+				curso: 'ENGENHARIA DE SOFTWARE',
+				tipo: 'GRADUAÇÃO',
+				ativo: false
+			}
+		];
+		mocks.obterStatus.mockResolvedValue({
+			tipo: 'ok',
+			valor: {
+				...CONECTADO,
+				id_discente_externo: null,
+				matricula: null,
+				precisa_selecionar_vinculo: true,
+				vinculos: vinculosInativos
+			}
+		});
+		mocks.selecionarVinculoSigaa.mockResolvedValue({
+			tipo: 'ok',
+			valor: {
+				id_discente_externo: '702',
+				matricula: '2021002',
+				curso: 'ENGENHARIA DE SOFTWARE',
+				tipo: 'GRADUAÇÃO'
+			}
+		});
+
+		const { container } = render(ConectarSigaa);
+
+		expect(await screen.findByText(/Nenhum vínculo ativo encontrado no SIGAA/)).toBeTruthy();
+		expect(screen.getByText('TECNOLOGIA DA INFORMAÇÃO')).toBeTruthy();
+		expect(screen.getByText('ENGENHARIA DE SOFTWARE')).toBeTruthy();
+		await semViolacoes(container);
+
+		const radios = screen.getAllByRole('radio');
+		await fireEvent.click(radios[1]);
+		await fireEvent.click(screen.getByRole('button', { name: 'Confirmar vínculo' }));
+
+		expect(mocks.selecionarVinculoSigaa).toHaveBeenCalledWith(expect.anything(), '702');
+		expect(await screen.findByText(/Matrícula: 2021002/)).toBeTruthy();
+		await semViolacoes(container);
+	});
 });

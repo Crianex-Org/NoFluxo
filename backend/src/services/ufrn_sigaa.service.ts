@@ -191,12 +191,70 @@ export class UFRNSigaaService {
     }
 
     /**
-     * Busca vínculos do usuário (/vinculos)
+     * Busca vínculos do usuário (/vinculos).
+     * Se houver vínculos ativos, retorna-os prioritariamente.
+     * Se não houver nenhum vínculo ativo (estudante concluinte/egresso/desativado),
+     * busca e retorna os vínculos inativos para interação normal (como no SIGAA Web).
      */
-    public async getVinculos(userAccessToken: string): Promise<UFRNVinculo[]> {
+    public async getVinculos(userAccessToken: string, idUsuario?: string | number): Promise<UFRNVinculo[]> {
+        let userId = idUsuario;
+        if (!userId) {
+            try {
+                const info = await this.getUsuarioInfo(userAccessToken);
+                userId = info["id-usuario"] || info.id;
+            } catch (err: any) {
+                logger.warn(`Não foi possível obter id-usuario para buscar vínculos: ${err.message}`);
+            }
+        }
+
         const client = this.createApiClient("https://api.ufrn.br/vinculo/v1", userAccessToken);
-        const response = await client.get<UFRNVinculo[]>("/vinculos");
-        return response.data;
+        const paramsBase: Record<string, any> = {};
+        if (userId) {
+            paramsBase["id-usuario"] = userId;
+        }
+
+        // 1. Tenta buscar primeiro os vínculos ativos
+        try {
+            const resAtivos = await client.get<UFRNVinculo[]>("/vinculos", {
+                params: { ...paramsBase, ativo: true }
+            });
+            const listaAtivos = Array.isArray(resAtivos.data) ? resAtivos.data : [];
+            if (listaAtivos.length > 0) {
+                return listaAtivos;
+            }
+        } catch (e: any) {
+            const detalhe = e.response?.data ? JSON.stringify(e.response.data) : e.message;
+            logger.warn(`Aviso ao buscar vínculos ativos na UFRN: ${detalhe}`);
+        }
+
+        // 2. Se não houver vínculos ativos, busca os vínculos inativos (egresso / desativado)
+        try {
+            const resInativos = await client.get<UFRNVinculo[]>("/vinculos", {
+                params: { ...paramsBase, ativo: false }
+            });
+            const listaInativos = Array.isArray(resInativos.data) ? resInativos.data : [];
+            if (listaInativos.length > 0) {
+                return listaInativos;
+            }
+        } catch (e: any) {
+            const detalhe = e.response?.data ? JSON.stringify(e.response.data) : e.message;
+            logger.warn(`Aviso ao buscar vínculos inativos na UFRN: ${detalhe}`);
+        }
+
+        // 3. Fallback: busca sem o parâmetro ativo (traz todos)
+        try {
+            const resTodos = await client.get<UFRNVinculo[]>("/vinculos", {
+                params: paramsBase
+            });
+            if (Array.isArray(resTodos.data) && resTodos.data.length > 0) {
+                return resTodos.data;
+            }
+        } catch (e: any) {
+            const detalhe = e.response?.data ? JSON.stringify(e.response.data) : e.message;
+            logger.warn(`Aviso ao buscar todos os vínculos na UFRN: ${detalhe}`);
+        }
+
+        return [];
     }
 
     /**

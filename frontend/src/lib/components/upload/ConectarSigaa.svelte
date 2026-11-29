@@ -66,7 +66,7 @@
 		if (s.id_discente_externo) {
 			vinculoEscolhido = s.id_discente_externo;
 			trocandoVinculo = false;
-		} else if (s.conectado && (s.precisa_selecionar_vinculo || (s.vinculos && s.vinculos.length > 1))) {
+		} else if (s.conectado) {
 			trocandoVinculo = true;
 			if (vinculos.length === 0) {
 				carregarVinculos();
@@ -84,7 +84,8 @@
 			if (r.valor.selecionado) {
 				vinculoEscolhido = r.valor.selecionado;
 			} else if (vinculos.length > 0 && !vinculoEscolhido) {
-				vinculoEscolhido = vinculos[0].id;
+				const primeiroAtivo = vinculos.find((v) => v.ativo);
+				vinculoEscolhido = primeiroAtivo ? primeiroAtivo.id : vinculos[0].id;
 			}
 		} else {
 			falhar(r.codigo, 'conectado');
@@ -247,7 +248,7 @@
 				histórico pelo SIGAA ainda está em construção.
 			</p>
 
-			{#if trocandoVinculo || (!status?.id_discente_externo && (vinculos.length > 1 || status?.precisa_selecionar_vinculo))}
+			{#if trocandoVinculo || !status?.id_discente_externo}
 				<div class="mt-4">
 					{#if carregandoVinculos}
 						<p class="text-muted-foreground text-sm">Carregando vínculos acadêmicos...</p>
@@ -262,6 +263,11 @@
 									Nenhum vínculo encontrado para esta conta.
 								</p>
 							{:else}
+								{#if vinculos.every((v) => !v.ativo)}
+									<p class="text-muted-foreground mt-1 mb-2 text-xs">
+										Nenhum vínculo ativo encontrado no SIGAA. Mostrando vínculos anteriores / concluídos:
+									</p>
+								{/if}
 								<div class="mt-2 space-y-2">
 									{#each vinculos as v (v.id)}
 										<label
@@ -281,7 +287,13 @@
 												</p>
 												<p class="text-muted-foreground text-xs">
 													Matrícula: {v.matricula || 'N/A'} • {v.tipo || 'Aluno'}
-													{v.ativo ? ' • Ativo' : ' • Inativo'}
+													<span
+														class={v.ativo
+															? 'text-emerald-700 dark:text-emerald-400 font-medium'
+															: 'text-amber-700 dark:text-amber-400 font-medium'}
+													>
+														• {v.ativo ? 'Ativo' : 'Inativo'}
+													</span>
 												</p>
 											</div>
 										</label>
