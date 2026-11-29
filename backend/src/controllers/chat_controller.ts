@@ -41,6 +41,7 @@ import {
     filtroEscopoLigado,
     ultimaRespostaDosItens,
 } from "../services/chat/escopo_gate";
+import { nomesDasMaterias } from "../services/chat/nomes_materias";
 import { CLAUDE_MODELS } from "../config/claude";
 import { AI_SEM_CREDITOS_BODY, isMaritacaSemCreditos } from "../config/maritaca_errors";
 
@@ -154,9 +155,12 @@ export const ChatController: EndpointController = {
                     ...ctxIA,
                 });
 
+                // Nomes dos códigos citados, para o chip do chat (ver nomes_materias.ts).
+                const nomes = await nomesDasMaterias(resultado.finalOutput);
+
                 // O modelo já respondeu (e cobrou): quem saiu gasta a pergunta, só não recebe a resposta.
                 if (pergunta.clienteSaiu()) return;
-                return res.status(200).json({ reply: resultado.finalOutput, cota: pergunta.cota });
+                return res.status(200).json({ reply: resultado.finalOutput, cota: pergunta.cota, nomes });
             } catch (error) {
                 await pergunta.estornar();
                 // A pergunta volta para o aluno, mas o que o modelo já respondeu

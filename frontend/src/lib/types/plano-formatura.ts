@@ -39,11 +39,15 @@ export interface PlannerChatMessage {
 	content: string;
 	/** Só em mensagens do assistente (ver FatoConsultado). */
 	fatos?: FatoConsultado[];
+	/** Código → nome das matérias citadas, para o chip (não volta ao backend). */
+	nomes?: Record<string, string>;
 }
 
 export interface PlannerChatResponse {
 	reply: string;
 	fatos?: FatoConsultado[];
+	/** Código → nome das matérias citadas em `reply`. */
+	nomes?: Record<string, string>;
 	plano?: PlanoFormaturav2;
 	restricoes: RestricoesPlano;
 	/** Cota diária do Darcy já contando esta pergunta (rodinha do chat). */

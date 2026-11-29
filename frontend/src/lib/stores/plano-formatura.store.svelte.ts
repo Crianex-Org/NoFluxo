@@ -8,6 +8,7 @@ import { authStore } from '$lib/stores/auth';
 import { fluxogramaStore } from '$lib/stores/fluxograma.store.svelte';
 import { planoFormaturaService } from '$lib/services/plano-formatura.service';
 import { mensagemErroChat } from '$lib/utils/ai-errors';
+import { lerNomes } from '$lib/utils/nomes-materias';
 import { darcyCotaStore } from '$lib/stores/darcy-cota.store.svelte';
 import type {
 	PlanoFormatura,
@@ -314,9 +315,15 @@ function createPlanoFormaturaStore() {
 
 				// Atualiza chat com resposta do agente
 				// fatos: o que as tools consultaram; volta no histórico do próximo turno.
+				const nomes = lerNomes(resposta.nomes);
 				chatMessages = [
 					...chatMessages,
-					{ role: 'assistant', content: resposta.reply, ...(resposta.fatos?.length ? { fatos: resposta.fatos } : {}) }
+					{
+						role: 'assistant',
+						content: resposta.reply,
+						...(resposta.fatos?.length ? { fatos: resposta.fatos } : {}),
+						...(nomes ? { nomes } : {})
+					}
 				];
 				darcyCotaStore.atualizar(resposta.cota);
 

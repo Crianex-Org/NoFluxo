@@ -17,6 +17,8 @@ export interface EnviarMensagemOrquestradorOpts {
 
 export interface OrquestradorChatResponse {
 	reply: string;
+	/** Código → nome das matérias citadas em `reply`. */
+	nomes?: Record<string, string>;
 	/** Cota diária do aluno já contando esta pergunta (rodinha do chat). */
 	cota?: CotaIA;
 }

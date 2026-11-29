@@ -16,6 +16,7 @@ import { AssistenteService, type AssistentePlanoInput } from '$lib/services/assi
 import { chatService } from '$lib/services/chat.service';
 import { planoFormaturaService } from '$lib/services/plano-formatura.service';
 import { mensagemErroChat } from '$lib/utils/ai-errors';
+import { lerNomes } from '$lib/utils/nomes-materias';
 import { darcyCotaStore } from '$lib/stores/darcy-cota.store.svelte';
 import type { PlannerChatMessage } from '$lib/types/plano-formatura';
 import type { AuthState } from '$lib/types/auth';
@@ -112,6 +113,7 @@ function createAssistenteChatStore() {
 			try {
 				let reply: string;
 				let fatos: PlannerChatMessage['fatos'];
+				let nomes: PlannerChatMessage['nomes'];
 				if (opts?.contexto === 'montador') {
 					// Montador de Grade já migrou pro pipeline novo (orquestrador + atuadores).
 					const resposta = await chatService.enviarMensagem(mensagem, {
@@ -122,15 +124,20 @@ function createAssistenteChatStore() {
 						codigosNaGrade: opts.codigosNaGrade
 					});
 					reply = resposta.reply;
+					nomes = lerNomes(resposta.nomes);
 					darcyCotaStore.atualizar(resposta.cota);
 				} else {
 					const planoInput = await buildPlanoInput();
 					const resposta = await service.chatAgente(chatMessages, planoInput, undefined, opts?.contexto);
 					reply = resposta.reply;
 					fatos = resposta.fatos;
+					nomes = lerNomes(resposta.nomes);
 					darcyCotaStore.atualizar(resposta.cota);
 				}
-				chatMessages = [...chatMessages, { role: 'assistant', content: reply, ...(fatos?.length ? { fatos } : {}) }];
+				chatMessages = [
+					...chatMessages,
+					{ role: 'assistant', content: reply, ...(fatos?.length ? { fatos } : {}), ...(nomes ? { nomes } : {}) }
+				];
 			} catch (err) {
 				// Login (401), cota (429) e teto global (503) viram modal/card, não
 				// bolha de erro — a pergunta volta pro aluno reenviar depois.

@@ -17,6 +17,10 @@ Desde 24/11/2026 (local, [plano](../plans/2026-11-23_darcy-respostas-diretas.md)
 - o adaptador da Claude reenvia o `thinking` só no turno atual (senão o corte de 10 turnos dava 400);
 - as tools dos atuadores gravam `ai_tool_calls`.
 
+Desde 29/11/2026 (local), a resposta de `/chat/send` traz `nomes` (código → nome das
+matérias citadas, `services/chat/nomes_materias.ts`) para o chip do chat do Montador
+mostrar o nome; o modelo continua escrevendo só o código.
+
 O modelo é a Claude (`CLAUDE_MODELS.AGENTE`), com `effort` de `CLAUDE_EFFORT_CHAT`.
 
 Antes do orquestrador, o [filtro de escopo](darcy-filtro-de-escopo.md) (Maritaca

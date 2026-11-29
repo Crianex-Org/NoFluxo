@@ -9,6 +9,7 @@ import { apiRequest } from '$lib/utils/api';
 import { authService } from '$lib/services/auth.service';
 import { ErroIA, type CotaIA } from '$lib/utils/darcy-cota';
 import type { PlannerChatMessage } from '$lib/types/plano-formatura';
+import { semNomes } from '$lib/utils/nomes-materias';
 
 /**
  * Headers das chamadas de IA: o backend exige login (401 LOGIN_NECESSARIO sem
@@ -32,6 +33,8 @@ export interface AssistenteChatResponse {
 	reply: string;
 	/** Consultas do turno: guardar na mensagem do assistente e reenviar (ver FatoConsultado). */
 	fatos?: import('$lib/types/plano-formatura').FatoConsultado[];
+	/** Código → nome das matérias citadas em `reply`. */
+	nomes?: Record<string, string>;
 	plano?: unknown;
 	restricoes?: unknown;
 	/** Cota diária do aluno já contando esta pergunta (rodinha do chat). */
@@ -89,7 +92,7 @@ export class AssistenteService {
         restricoes?: unknown,
         contexto?: 'montador'
     ): Promise<AssistenteChatResponse> {
-        const body: Record<string, unknown> = { messages };
+        const body: Record<string, unknown> = { messages: semNomes(messages) };
         if (planoInput) {
             body.planoInput = {
                 curriculo_completo: planoInput.curriculoCompleto,

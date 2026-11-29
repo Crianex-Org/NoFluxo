@@ -10,6 +10,7 @@
 	import ChatBubble from '$lib/components/chat/ChatBubble.svelte';
 	import ChatLoader from '$lib/components/chat/ChatLoader.svelte';
 	import MarqueeText from '$lib/components/ui/MarqueeText.svelte';
+	import { juntarNomesMaterias } from '$lib/utils/nomes-materias';
 	import type { Snippet } from 'svelte';
 
 	interface Starter {
@@ -28,6 +29,8 @@
 	interface ChatMsg {
 		role: 'user' | 'assistant';
 		content: string;
+		/** Código → nome das matérias citadas (vem da rota de chat). */
+		nomes?: Record<string, string>;
 	}
 
 	let {
@@ -105,6 +108,9 @@
 		}
 		return bloqueio === null;
 	}
+
+	// Nomes dos chips: o mapa da tela (se houver) mais os nomes que cada resposta trouxe.
+	const nomesChips = $derived(juntarNomesMaterias(nomesMaterias, messages));
 
 	/** "INTRODUÇÃO A COMPUTAÇÃO GRÁFICA" → "Introdução A Computação Gráfica". */
 	function nomeBonito(nome: string): string {
@@ -401,7 +407,7 @@
 							>
 								{#each block.segments as segment}
 									{#if segment.type === 'badge'}
-										{@const nomeChip = nomesMaterias?.get(segment.value)}
+										{@const nomeChip = nomesChips.get(segment.value)}
 										{@const rotulo = nomeChip ? nomeBonito(nomeChip) : segment.value}
 										<span class="mx-0.5 inline-flex max-w-full items-center gap-0.5">
 											{#if interactiveBadges}

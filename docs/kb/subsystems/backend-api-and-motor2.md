@@ -161,6 +161,11 @@ Mudanças locais do plano [`2026-11-23_darcy-respostas-diretas.md`](../../../pla
   - no turno seguinte, os fatos voltam colados ao texto da resposta anterior (regra 10 do prompt).
 
   Corrige a "autocorreção" falsa ("não tinha consultado o sistema"). Os fatos vêm do cliente: são dado, nunca system.
+- **Nome no chip do código (29/11/2026, local):** o prompt continua mandando citar só o código (regra 4), e o chip do chat mostra o nome. Antes só o chat do Plano de Formatura tinha um mapa código → nome (matriz e plano); em `/assistente`, no Montador e para módulo livre o chip mostrava só o código.
+  - [nomes_materias.ts](../../../backend/src/services/chat/nomes_materias.ts): `nomesDasMaterias(reply)` acha os códigos no padrão do chip (até 40) e busca os nomes em `materias` numa consulta só; erro de banco devolve `{}`;
+  - `/assistente/chat`, `/planejamento/chat` e `/chat/send` devolvem `nomes` junto com `reply` (a recusa do filtro de escopo não consulta);
+  - no frontend ([nomes-materias.ts](../../../frontend/src/lib/utils/nomes-materias.ts)), as stores guardam `nomes` na mensagem da Darcy, o `ChatPanel` junta ao mapa da tela (o da tela vence) e os serviços tiram `nomes` do histórico reenviado;
+  - testes: `tests-ts/nomes-materias.test.ts`, bloco "nomes das matérias citadas na resposta" de `darcy-login-cota.test.ts` (`/assistente/chat` e `/chat/send`; `/planejamento/chat` sem teste de rota, porque o caminho de sucesso exige montar o contexto do banco) e `frontend/src/lib/utils/nomes-materias.test.ts`.
 - **Pré-requisitos e nome:**
   - `consultar_informacoes_materia` traz `pre_requisitos` (expressão legível, nomes, status do aluno e `aluno_cumpre`), via [prerequisitos.ts](../../../backend/src/services/agente/prerequisitos.ts);
   - as tools de informação, turmas, status e opiniões aceitam `nome`, resolvido por nome exato em [resolver_materia.ts](../../../backend/src/services/agente/resolver_materia.ts) (sem acento/caixa, romano = arábico, ILIKE de palavra inteira, homônimo resolvido pela matriz ou devolvido como `ambiguo`);

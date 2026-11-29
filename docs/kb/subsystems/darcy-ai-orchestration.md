@@ -70,6 +70,8 @@ Revisão de fonte e mudanças locais do plano [`2026-11-23_darcy-respostas-diret
 
 O contrato de resultado das tools, os fatos entre turnos, os pré-requisitos e a resolução por nome do planejador estão no [dossier backend](backend-api-and-motor2.md).
 
+Desde 29/11/2026 (local), as três rotas de chat devolvem `nomes` (código → nome das matérias citadas na resposta, [nomes_materias.ts](../../../backend/src/services/chat/nomes_materias.ts)), e o chip do chat mostra o nome em todas as telas. Detalhes no [dossier backend](backend-api-and-motor2.md).
+
 ## Contratos HTTP do serviço Python
 
 Todas as rotas POST abaixo usam `Depends(verificar_api_key)`. O backend deve enviar `X-API-Key` igual à variável compartilhada `MCP_AGENT_API_KEY`.

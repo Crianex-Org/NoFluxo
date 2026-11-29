@@ -67,6 +67,11 @@ jest.mock("../src/services/chat/escopo_gate", () => ({
     avaliarEscopo: (...a: unknown[]) => mockAvaliarEscopo(...a),
 }));
 
+var mockNomesDasMaterias = jest.fn();
+jest.mock("../src/services/chat/nomes_materias", () => ({
+    nomesDasMaterias: (...a: unknown[]) => mockNomesDasMaterias(...a),
+}));
+
 var mockLogAiUsage = jest.fn();
 jest.mock("../src/utils/ai_usage_logger", () => ({
     ...jest.requireActual("../src/utils/ai_usage_logger"),
@@ -193,6 +198,7 @@ beforeEach(() => {
     });
     (Utils.checkAuthorization as jest.Mock).mockResolvedValue(false);
     mockAvaliarEscopo.mockResolvedValue({ dentro: true, origem: "local", usage: [] });
+    mockNomesDasMaterias.mockResolvedValue({});
 });
 
 afterAll(() => {
@@ -902,5 +908,40 @@ describe("filtro de escopo antes do agente", () => {
         const { req, res } = mockReqRes({ body: { messages: [{ role: "user", content: "/turmas CIC0004" }] }, token: TOKEN });
         await assistente("chat")(req, res);
         expect(mockAvaliarEscopo).not.toHaveBeenCalled();
+    });
+});
+
+describe("nomes das matérias citadas na resposta", () => {
+    // O prompt manda citar só o código; o chip do chat precisa do nome (nomes_materias.ts).
+    it("/assistente/chat devolve os nomes dos códigos da resposta", async () => {
+        bancoCom();
+        mockNomesDasMaterias.mockResolvedValue({ CIC0135: "INTRODUÇÃO À CIÊNCIA DA COMPUTAÇÃO" });
+        const { req, res } = mockReqRes({ body: MSG, token: TOKEN });
+        await assistente("chat")(req, res);
+
+        expect(res.statusCode).toBe(200);
+        expect(mockNomesDasMaterias).toHaveBeenCalledWith("Recomendo CIC0135.");
+        expect(res.body).toMatchObject({ reply: "Recomendo CIC0135.", nomes: { CIC0135: "INTRODUÇÃO À CIÊNCIA DA COMPUTAÇÃO" } });
+    });
+
+    it("/chat/send devolve os nomes dos códigos da resposta", async () => {
+        bancoCom();
+        mockRun.mockResolvedValue({ finalOutput: "Veja CIC0287.", state: { usage: { inputTokens: 1, outputTokens: 1, totalTokens: 2 } } });
+        mockNomesDasMaterias.mockResolvedValue({ CIC0287: "REDES NEURAIS ARTIFICIAIS E APRENDIZAGEM PROFUNDA" });
+        const { req, res } = mockReqRes({ body: { message: "optativas de IA" }, token: TOKEN });
+        await chatSend()(req, res);
+
+        expect(mockNomesDasMaterias).toHaveBeenCalledWith("Veja CIC0287.");
+        expect(res.body).toMatchObject({ reply: "Veja CIC0287.", nomes: { CIC0287: "REDES NEURAIS ARTIFICIAIS E APRENDIZAGEM PROFUNDA" } });
+    });
+
+    it("recusa do filtro de escopo não consulta nomes", async () => {
+        bancoCom();
+        mockAvaliarEscopo.mockResolvedValue({ dentro: false, origem: "modelo", usage: [] });
+        const { req, res } = mockReqRes({ body: { message: "qual a capital da França?" }, token: TOKEN });
+        await chatSend()(req, res);
+
+        expect(res.body.foraDeEscopo).toBe(true);
+        expect(mockNomesDasMaterias).not.toHaveBeenCalled();
     });
 });

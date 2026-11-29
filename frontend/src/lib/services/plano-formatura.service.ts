@@ -9,6 +9,7 @@ import { ErroIA } from '$lib/utils/darcy-cota';
 import { DEFAULT_PREFERENCIAS } from '$lib/types/plano-formatura';
 import { supabaseDataService } from './supabase-data.service';
 import { apiRequest } from '$lib/utils/api';
+import { semNomes } from '$lib/utils/nomes-materias';
 
 export interface GerarPlanoPayload {
 	/** Código completo do currículo (curriculo_completo). */
@@ -92,7 +93,7 @@ class PlanoFormaturaService {
 			{
 				method: 'POST',
 				body: {
-					messages,
+					messages: semNomes(messages),
 					planoInput: {
 						curriculo_completo: planoInput.curriculoCompleto,
 						codigos_concluidos: planoInput.codigosConcluidos,

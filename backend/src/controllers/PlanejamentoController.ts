@@ -37,6 +37,7 @@ import { PlanejadorAgenteService, ehComandoDireto, type MensagemChat, type Agent
 import { AI_SEM_CREDITOS_BODY, isMaritacaSemCreditos } from "../config/maritaca_errors";
 import { sugerirModuloLivre } from "../services/chat/actuators/modulo_livre_actuator";
 import { RESPOSTA_FORA_DE_ESCOPO, avaliarEscopo, ultimaRespostaDoHistorico } from "../services/chat/escopo_gate";
+import { nomesDasMaterias } from "../services/chat/nomes_materias";
 import { DificuldadeAgenteService } from "../services/dificuldade_agente.service";
 import { mensagemDoCliente } from "../services/agente/fatos";
 import type {
@@ -913,7 +914,11 @@ export const PlanejamentoController: EndpointController = {
                         });
                     }
 
-                    await resolverNomesSemestreAtual(resultado.plano);
+                    // nomes: códigos citados na resposta, para o chip do chat (ver nomes_materias.ts).
+                    const [, nomes] = await Promise.all([
+                        resolverNomesSemestreAtual(resultado.plano),
+                        nomesDasMaterias(resultado.reply),
+                    ]);
 
                     // O modelo já respondeu (e cobrou): quem saiu gasta a pergunta, só não recebe a resposta.
                     if (pergunta?.clienteSaiu()) return;
@@ -921,6 +926,7 @@ export const PlanejamentoController: EndpointController = {
                     const cota = pergunta ? pergunta.cota : await estadoCota(usuario.id).catch(() => undefined);
                     return res.status(200).json({
                         reply: resultado.reply,
+                        nomes,
                         ...(resultado.fatos ? { fatos: resultado.fatos } : {}),
                         plano: resultado.plano ?? undefined,
                         restricoes: resultado.restricoes,
