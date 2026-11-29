@@ -32,6 +32,7 @@ export type CodigoErroSigaa =
 	| 'LOGIN_NECESSARIO'
 	| 'SIGAA_SO_UFRN'
 	| 'SIGAA_TESTE_FECHADO'
+	| 'MUITAS_TENTATIVAS'
 	| 'SIGAA_INDISPONIVEL'
 	| 'PEDIDO_INVALIDO'
 	| 'STATE_INVALIDO'
@@ -58,6 +59,7 @@ const CODIGOS = new Set<string>([
 	'LOGIN_NECESSARIO',
 	'SIGAA_SO_UFRN',
 	'SIGAA_TESTE_FECHADO',
+	'MUITAS_TENTATIVAS',
 	'SIGAA_INDISPONIVEL',
 	'PEDIDO_INVALIDO',
 	'STATE_INVALIDO',
@@ -290,6 +292,8 @@ export function mensagemErroSigaa(codigo: CodigoErroSigaa): string {
 			return 'A conexão com o SIGAA está disponível só para contas da UFRN.';
 		case 'SIGAA_TESTE_FECHADO':
 			return 'A conexão com o SIGAA está em teste fechado e ainda não foi liberada para a sua conta.';
+		case 'MUITAS_TENTATIVAS':
+			return 'Muitas tentativas de entrar no SIGAA em pouco tempo. Espere 15 minutos e tente de novo.';
 		case 'SIGAA_INDISPONIVEL':
 			return 'A conexão com o SIGAA está fora do ar no momento. Tente mais tarde.';
 		case 'PEDIDO_INVALIDO':

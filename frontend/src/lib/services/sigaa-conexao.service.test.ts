@@ -267,6 +267,7 @@ describe('mensagemErroSigaa', () => {
 			'LOGIN_NECESSARIO',
 			'SIGAA_SO_UFRN',
 			'SIGAA_TESTE_FECHADO',
+			'MUITAS_TENTATIVAS',
 			'SIGAA_INDISPONIVEL',
 			'PEDIDO_INVALIDO',
 			'STATE_INVALIDO',

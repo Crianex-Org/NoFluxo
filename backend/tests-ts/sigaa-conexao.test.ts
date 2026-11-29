@@ -744,6 +744,29 @@ describe("SigaaController", () => {
         });
     });
 
+    it("as rotas /ufrn/* saíram (devolviam tokens sem login no NoFluxo)", () => {
+        const index = fs.readFileSync(path.join(__dirname, "../src/index.ts"), "utf8");
+        expect(index).not.toMatch(/UFRNAuthController|ufrn_auth_controller/);
+        expect(fs.existsSync(path.join(__dirname, "../src/controllers/ufrn_auth_controller.ts"))).toBe(false);
+    });
+
+    it("login por senha: a 6ª tentativa do mesmo usuário em 15 min leva 429 sem chamar o serviço", async () => {
+        mockUser.mockResolvedValue({ id: "auth-limite-scrape", email: "a@ufrn.br", email_confirmed_at: "2026-11-01" });
+        mockSvc.conectarScrape.mockResolvedValue({ http: 401, body: { codigo: "SIGAA_RECUSOU" } });
+        const codigos: number[] = [];
+        for (let i = 0; i < 6; i++) {
+            const r = res();
+            await SigaaController.routes["conectar-scrape"].value(req({ body: { username: "u", password: "p" } }), r);
+            codigos.push(r.code);
+        }
+        expect(codigos).toEqual([401, 401, 401, 401, 401, 429]);
+        expect(mockSvc.conectarScrape).toHaveBeenCalledTimes(5);
+        mockUser.mockResolvedValue({ id: "auth-outro-scrape", email: "b@ufrn.br", email_confirmed_at: "2026-11-01" });
+        const r = res();
+        await SigaaController.routes["conectar-scrape"].value(req({ body: { username: "u", password: "p" } }), r);
+        expect(r.code).toBe(401);
+    });
+
     it("está registrado no index.ts", () => {
         const index = fs.readFileSync(path.join(__dirname, "../src/index.ts"), "utf8");
         expect(index).toContain("import { SigaaController } from './controllers/sigaa_controller';");

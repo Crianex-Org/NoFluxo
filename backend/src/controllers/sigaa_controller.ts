@@ -17,8 +17,7 @@
  * aqui só se autentica o bearer do Supabase (Utils.getAuthenticatedUser) e se traduz `Resposta`
  * em HTTP. Toda exceção é capturada aqui, sem a mensagem crua na resposta.
  *
- * As rotas /ufrn/* (ufrn_auth_controller.ts) são outra coisa: não exigem login no NoFluxo e
- * devolvem tokens ao cliente. O botão não as usa.
+ * O login por senha tem limite de tentativas por IP (config/rate_limit.ts) e por usuário (aqui).
  */
 
 import { EndpointController, RequestType } from "../interfaces";
@@ -28,6 +27,7 @@ import { SupabaseWrapper } from "../supabase_wrapper";
 import { createControllerLogger } from "../utils/controller_logger";
 import { UFRNSigaaService } from "../services/ufrn_sigaa.service";
 import { lerChavesSigaa } from "../utils/sigaa_cripto";
+import { SIGAA_SCRAPE_JANELA_MS, criarLimitePorChave, resolveSigaaScrapeLimits } from "../config/rate_limit";
 import { sanitizarErro } from "../services/conta_exclusao.service";
 import {
     SigaaConexaoService,
@@ -61,6 +61,13 @@ export function criarServicoSigaa(liberado: boolean): SigaaConexaoService {
 }
 
 const LOGIN_NECESSARIO: Resposta = { http: 401, body: { codigo: "LOGIN_NECESSARIO" } };
+const MUITAS_TENTATIVAS: Resposta = { http: 429, body: { codigo: "MUITAS_TENTATIVAS" } };
+
+/**
+ * Login por senha: limite por usuário autenticado (5 a cada 15 min por padrão), além do limite por IP de
+ * config/rate_limit.ts. Conta toda tentativa, certa ou errada.
+ */
+const limiteScrapePorUsuario = criarLimitePorChave(resolveSigaaScrapeLimits().porUsuario, SIGAA_SCRAPE_JANELA_MS);
 
 type UsuarioSessao = { id: string; email?: string | null; email_confirmed_at?: string | null };
 
@@ -106,7 +113,9 @@ export const SigaaController: EndpointController = {
             executar(req, res, "concluir", (s, id) => s.concluir(id, req.body)),
         ),
         "conectar-scrape": new Pair(RequestType.POST, async (req: Request, res: Response) =>
-            executar(req, res, "conectar-scrape", (s, id) => s.conectarScrape(id, req.body)),
+            executar(req, res, "conectar-scrape", async (s, id) =>
+                limiteScrapePorUsuario.permitir(id) ? s.conectarScrape(id, req.body) : MUITAS_TENTATIVAS,
+            ),
         ),
         vinculos: new Pair(RequestType.GET, async (req: Request, res: Response) =>
             executar(req, res, "vinculos", (s, id) => s.listarVinculos(id)),
