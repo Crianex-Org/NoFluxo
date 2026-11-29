@@ -650,3 +650,7 @@ Simulados continuam desmontados em produção; o código de exames e o caminho l
 ## `/ufrn/*` removidas; limite no login por senha do SIGAA — 28/11/2026
 
 `UFRNAuthController` saiu do `index.ts` e do repositório: as rotas `/sigaa/*` cobrem a conexão com login no NoFluxo e sem devolver tokens. `POST /sigaa/conectar-scrape` ganhou limite por IP (`config/rate_limit.ts`) e por usuário (controller). Detalhes em [SUB-security](auth-security-and-privacy.md).
+
+## `POST /sigaa/importar-historico` — 28/11/2026
+
+`SigaaConexaoService.importarHistorico` renova o access token, lê o `id-curriculo` do discente, resolve a matriz da UFRN no banco e converte `/matricula/v1/matriculas-componentes` (token do aluno) no JSON do parser de PDF, com `id_curso_selecionado` e `matriz_selecionada` (`backend/src/services/sigaa_historico.service.ts`). Códigos novos: `VINCULO_NECESSARIO`, `CATALOGO_AUSENTE`, `SITUACAO_DESCONHECIDA`, `HISTORICO_VAZIO`; 10 importações por usuário a cada 15 minutos. Exige `UFRN_API_KEY`. A seleção de vínculo passou a gravar `id-curriculo` em `id_matriz_externo`. Evidência: `backend/tests-ts/sigaa-historico.test.ts` e `backend/tests-ts/sigaa-conexao.test.ts`. O formato real das matrículas ainda não foi visto com um aluno.

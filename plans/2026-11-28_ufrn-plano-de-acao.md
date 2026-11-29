@@ -66,11 +66,21 @@ aplica é o mantenedor, pelo SQL Editor.
 ### Em paralelo, sem depender da API da UFRN
 
 6. **Feito (commit `0b17957a`).** DEC-UFRN-001 e DEC-UFRN-002 registradas em `PROJECT_WIDE_DECISIONS.md`.
-7. **F0, dados abertos:** baixar os CSVs atuais (componentes, matrizes, cursos, vínculos) e explicar as 274 matrizes
-   sem curso e os 2.337 vínculos sem componente da amostra de janeiro de 2026. A explicação decide o desenho do
-   importador.
-8. **F3, PR10, importador do catálogo** (`DBA/ufrn/importar_catalogo.py`, com `--dry-run` e relatório de rejeições),
-   exercitado só no ambiente local até F1 e PR7 estarem em produção.
+7. **F0, dados abertos: substituída pela API.** O portal `dados.ufrn.br` está fora do ar desde 28/11 (aceita a
+   conexão e não responde). A API da UFRN entrega o mesmo catálogo ao token M2M: `/curso/v1/cursos`,
+   `/curso/v1/matrizes-curriculares` e `/curso/v1/componentes-curriculares?id-matriz-curricular=`. O que a API chama
+   de matriz curricular é o currículo, ou seja, o `id-curriculo` do discente; o `id-matriz-curricular` do discente é
+   outra coisa (curso, turno e ênfase). A API devolve `disciplina-obrigatoria` nulo: obrigatória é
+   `semestre-oferta > 0`, conferido no currículo 03/2019.1 noturno de Tecnologia da Informação (as 22 obrigatórias
+   somam as 1.260 h de `ch-total − optativas − complementar`). As 274 matrizes sem curso da amostra de janeiro não
+   foram reexaminadas.
+8. **Feito nesta branch, só no ambiente local. F3, PR10, importador do catálogo pela API**
+   (`DBA/ufrn/importar_catalogo.py`, `DBA/ufrn/api_ufrn.py`), com `--curriculo`, `--curso`, `--ativos`, `--dry-run` e
+   relatório de rejeições. Recusa Supabase que não seja local sem `--permitir-remoto`. Contrato em
+   [`DBA/database/README.md`](../DBA/database/README.md#catálogo-da-ufrn-epic-394-f3). Evidência: 11 casos em
+   `DBA/tests/test_ufrn_importar_catalogo.py`; carga real do currículo 133797961 no Supabase local (332 componentes,
+   22 obrigatórias, 128 pré-requisitos, 6 co-requisitos, 86 equivalências, 0 rejeições), repetida sem mudar
+   contagens e sem tocar as 12 matérias da UnB. Para isso a `20261125c` foi aplicada no banco local.
 
 ### Depois da F1: F2, multi-tenant no código
 
@@ -111,8 +121,19 @@ O `redirect_uri` da credencial é `mobile.sti.ufrn.br`, então a UFRN não devol
 colar o endereço de retorno. Quando a UFRN cadastrar um endereço do NoFluxo (a própria `/upload-historico`), basta
 trocar `UFRN_MOBILE_REDIRECT_URI`; o card detecta e conclui sozinho.
 
-Próximo passo da F5: importar o histórico pelo refresh token, a partir do vínculo já escolhido
-(`id_discente_externo`, `id_matriz_externo`), casando com o catálogo da UFRN (F3).
+**Importação do histórico: feita nesta branch, falta o ensaio com o aluno real.** `POST /sigaa/importar-historico`
+(autenticada, teste fechado, 10 por usuário a cada 15 minutos) renova o access token, lê o `id-curriculo` do
+discente, acha a matriz pelo `id_externo` e lê `/matricula/v1/matriculas-componentes` com o token do aluno (o M2M é
+recusado nessa rota). Cada `id-componente` vira código e nome pelo catálogo; os que faltam são buscados na API, até
+40. A situação vira o status da UnB por uma tabela fixa (`SITUACOES_MATRICULA`); situação fora da tabela responde 422
+`SITUACAO_DESCONHECIDA`, sem converter nada. A resposta é o JSON do parser de PDF com `id_curso_selecionado` e
+`matriz_selecionada`, então o `casar_disciplinas` resolve a matriz da UFRN sem depender do nome. O botão
+"Importar histórico do SIGAA" do card segue o fluxo do upload (casar, revisar, salvar). Corrigido junto: a seleção
+de vínculo gravava `id-matriz-curricular`; agora grava `id-curriculo`. Evidência: `backend/tests-ts/sigaa-historico.test.ts`,
+`backend/tests-ts/sigaa-conexao.test.ts`, `frontend/src/lib/stores/uploadStore.sigaa.test.ts` e
+`frontend/src/lib/components/upload/ConectarSigaa.a11y.test.ts`. **Não verificado:** o formato real de
+`/matriculas-componentes` (`media-final`, situações presentes), que só aparece com o login do aluno. Professor e
+turma não vêm (exigiriam uma chamada por turma); a menção é a média numérica.
 
 ## Regras para produção
 
@@ -133,4 +154,7 @@ Próximo passo da F5: importar o histórico pelo refresh token, a partir do vín
 
 - Schema conferido contra o dump da produção de 28/11, não contra o export de julho do repositório.
 - O catálogo local é sintético. Nenhum dado real da UFRN foi baixado; este plano não verificou chamadas à API.
-- Contagens dos dados abertos vêm da amostra de janeiro de 2026 citada no EPIC e precisam ser refeitas.
+- Contagens dos dados abertos vêm da amostra de janeiro de 2026 citada no EPIC e precisam ser refeitas; o portal
+  estava fora do ar em 28/11.
+- Códigos com ponto (`DIM0541.1`): o parser compartilhado corta o ponto, então o importador rejeita a expressão que
+  os contém e a lista no relatório, até o PR6. No currículo 133797961 não houve nenhuma.

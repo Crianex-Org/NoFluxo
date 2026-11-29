@@ -925,7 +925,9 @@ Amends: none
   `SIGAA_TOKEN_KEYS`), sobre o cliente `backend/src/services/ufrn_sigaa.service.ts`; card "Conectar SIGAA" em
   `/upload-historico` (`frontend/src/lib/components/upload/ConectarSigaa.svelte`). Nenhuma dessas rotas devolve
   token ao navegador. As rotas antigas `/ufrn/*` (`ufrn_auth_controller.ts`), que não exigiam login no NoFluxo e
-  devolviam tokens ao cliente, foram removidas em 28/11/2026. Falta a importação do histórico.
+  devolviam tokens ao cliente, foram removidas em 28/11/2026. A importação do histórico
+  (`POST /sigaa/importar-historico`) troca o refresh token por um access token, lê as matrículas com ele e o
+  descarta; o backend só grava a data da importação e o currículo, e o fluxograma segue o fluxo do upload.
 - **Temporário (mantenedor, 28/11/2026):** enquanto o OAuth normal não está disponível, a conexão também aceita
   usuário e senha do SIGAA (`/sigaa/conectar-scrape`), com permissão da UFRN segundo o mantenedor. A senha só
   passa pelo backend para obter o código; não é gravada. Nesse período a conexão fica em teste fechado: só as

@@ -777,3 +777,7 @@ Decisão do mantenedor: enquanto o OAuth normal não está disponível, a conex�
 ## Login por senha do SIGAA com limite de tentativas; `/ufrn/*` removidas — 28/11/2026
 
 `POST /sigaa/conectar-scrape` tem dois limites de 15 minutos, em memória e por pod: 10 por IP (`createSigaaScrapeLimiter` em `backend/src/config/rate_limit.ts`, antes da autenticação) e 5 por usuário autenticado (`criarLimitePorChave` no controller, contando toda tentativa); ambos respondem 429 `MUITAS_TENTATIVAS`. Ajustáveis por `RATE_LIMIT_SIGAA_SCRAPE_IP_PER_15MIN` e `RATE_LIMIT_SIGAA_SCRAPE_USUARIO_PER_15MIN`. O `ufrn_auth_controller.ts` (rotas `/ufrn/*` sem login no NoFluxo, devolvendo tokens, com `login-scrape` aberto) foi removido; `ufrn_sigaa.service.ts` continua como cliente das rotas `/sigaa/*`. Evidência: `backend/tests-ts/rate-limit-sigaa.test.ts` e `backend/tests-ts/sigaa-conexao.test.ts` (6ª tentativa do mesmo usuário leva 429 sem chamar o serviço; `index.ts` sem o controller antigo).
+
+## Histórico do SIGAA: token do aluno, nada de notas em log — 28/11/2026
+
+A importação usa o access token do próprio aluno, obtido do refresh token cifrado e descartado depois; a API da UFRN recusa o token M2M em `/matriculas-componentes`. O backend não grava o histórico (o fluxograma é salvo pelo fluxo do upload) e só registra em log contagens e ids de situação, nunca nota, matrícula ou nome. O token M2M fica restrito ao importador do catálogo, que é público. Evidência: `backend/tests-ts/sigaa-conexao.test.ts` (log sem nota, código ou matrícula).

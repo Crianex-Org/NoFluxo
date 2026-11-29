@@ -170,6 +170,32 @@ universidade faz o upsert falhar (`23505`) em vez de sobrescrever. `texto_bruto`
 Não envia `limite_matricula_25pct`, que o contrato espera como coluna gerada.
 Linhas inválidas são puladas; nenhuma válida aborta.
 
+## Catálogo da UFRN (EPIC #394, F3)
+
+`DBA/ufrn/importar_catalogo.py` carrega o catálogo da UFRN pela API (`DBA/ufrn/api_ufrn.py`, token M2M de
+`UFRN_M2M_CLIENT_ID`, `UFRN_M2M_CLIENT_SECRET` e `UFRN_API_KEY`), enquanto o portal de dados abertos está fora do
+ar. Os scripts 01 a 05 continuam só da UnB.
+
+| Campo | Contrato |
+|---|---|
+| `universidade` | Sempre `ufrn`; toda escrita filtra por ela ou por ids de matérias da UFRN. |
+| `cursos.id_externo` | `id-curso` da UFRN. `id_curso` é o IDENTITY do NoFluxo (a partir de 1.000.000.000); `turno` fica nulo (na UFRN o turno é do currículo). |
+| `matrizes.id_externo` | Id do currículo na API (`id-matriz-curricular` de `/curso/v1/matrizes-curriculares`), igual ao `id-curriculo` do discente. |
+| `matrizes.curriculo_completo` | `id_curso/codigo - ano.periodo - TURNO[ - ÊNFASE]`, ex. `1000000003/03 - 2019.1 - NOTURNO`; o código antes da barra é o `id_curso`, como na UnB. |
+| `matrizes.ch_obrigatoria_exigida` | `ch-total-minima − ch-optativas-minima − ch-complementar-minima`; o relatório avisa se a soma das obrigatórias divergir. |
+| `materias` | Upsert por `(universidade, codigo_materia)`; `id_externo` = `id-componente`. Nome em maiúsculas sem acentos. |
+| `materias_por_curso` | `nivel` = `semestre-oferta`; `tipo_natureza` = 0 se `nivel > 0`, senão 1 (a API devolve `disciplina-obrigatoria` nulo). A grade do currículo é substituída inteira. |
+| `pre_requisitos`, `co_requisitos` | Expressão inteira por matéria, substituída a cada carga, como o script 02. |
+| `equivalencias` | Expressão de `equivalentes` do componente, com `id_curso` e `curriculo` nulos (vale para todos os cursos). |
+
+Expressão com código de ponto (`DIM0541.1`) ou token inválido não é gravada: vai para o relatório
+(`--relatorio arquivo.json`). Sem `--permitir-remoto`, o script recusa `SUPABASE_URL` que não seja local.
+
+```bash
+SUPABASE_URL=http://127.0.0.1:58431 SUPABASE_SERVICE_ROLE_KEY=... \
+  python DBA/ufrn/importar_catalogo.py --curriculo 133797961 [--curso ID] [--ativos] [--dry-run]
+```
+
 ## Schema e verificação
 
 O export em `backend/docs/` e
