@@ -10,7 +10,7 @@
 	import ChatBubble from '$lib/components/chat/ChatBubble.svelte';
 	import ChatLoader from '$lib/components/chat/ChatLoader.svelte';
 	import MarqueeText from '$lib/components/ui/MarqueeText.svelte';
-	import { juntarNomesMaterias } from '$lib/utils/nomes-materias';
+	import { juntarNomesMaterias, semNomeRepetido } from '$lib/utils/nomes-materias';
 	import type { Snippet } from 'svelte';
 
 	interface Starter {
@@ -399,7 +399,7 @@
 						msg === typingMsg && typingShown < msg.content.length
 							? fatiaSegura(msg.content, typingShown)
 							: msg.content}
-					{#each parseMessage(conteudo) as block, i}
+					{#each parseMessage(semNomeRepetido(conteudo, nomesChips)) as block, i}
 						{#if block.type === 'bubble'}
 							<ChatBubble
 								role={msg.role}
@@ -409,23 +409,30 @@
 									{#if segment.type === 'badge'}
 										{@const nomeChip = nomesChips.get(segment.value)}
 										{@const rotulo = nomeChip ? nomeBonito(nomeChip) : segment.value}
+										<!-- Nome inteiro, quebrando linha se preciso: o marquee de 220px parecia nome cortado. -->
 										<span class="mx-0.5 inline-flex max-w-full items-center gap-0.5">
 											{#if interactiveBadges}
 												<button
 													type="button"
 													onclick={() => enviarTexto(segment.value)}
 													disabled={loading}
-													title={nomeChip ? segment.value : `Ver ${segment.value}`}
-													class="badge-glow inline-flex cursor-pointer items-center rounded-md border border-ai/40 bg-background/90 px-1.5 py-0.5 text-xs font-bold tracking-wide text-accent-foreground backdrop-blur-md transition-all hover:-translate-y-px hover:border-ai/70 hover:bg-background active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 dark:border-indigo-400/60 dark:bg-indigo-500/20 dark:text-white dark:hover:border-indigo-300 dark:hover:bg-indigo-500/40 {nomeChip
+													title={nomeChip ? `${rotulo} (${segment.value})` : `Ver ${segment.value}`}
+													class="badge-glow inline-flex max-w-full min-w-0 cursor-pointer items-center rounded-md border border-ai/40 bg-background/90 px-1.5 py-0.5 text-xs font-bold tracking-wide text-accent-foreground backdrop-blur-md transition-all hover:-translate-y-px hover:border-ai/70 hover:bg-background active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 dark:border-indigo-400/60 dark:bg-indigo-500/20 dark:text-white dark:hover:border-indigo-300 dark:hover:bg-indigo-500/40 {nomeChip
 														? ''
-														: 'font-mono'}"><MarqueeText text={rotulo} maxWidth={220} /></button
+														: 'font-mono'}"><span class="min-w-0 text-left leading-snug break-words whitespace-normal">{rotulo}</span>{#if nomeChip}<span
+														class="ml-1 shrink-0 font-mono text-[10px] font-semibold opacity-70"
+														>{segment.value}</span
+													>{/if}</button
 												>
 											{:else}
 												<span
-													title={nomeChip ? segment.value : undefined}
-													class="inline-flex items-center rounded-md border border-ai/30 bg-background/90 px-1.5 py-0.5 text-xs font-bold tracking-wide text-accent-foreground shadow-sm backdrop-blur-md dark:border-white/20 dark:bg-white/10 dark:text-white {nomeChip
+													title={nomeChip ? `${rotulo} (${segment.value})` : undefined}
+													class="inline-flex max-w-full min-w-0 items-center rounded-md border border-ai/30 bg-background/90 px-1.5 py-0.5 text-xs font-bold tracking-wide text-accent-foreground shadow-sm backdrop-blur-md dark:border-white/20 dark:bg-white/10 dark:text-white {nomeChip
 														? ''
-														: 'font-mono'}"><MarqueeText text={rotulo} maxWidth={220} /></span
+														: 'font-mono'}"><span class="min-w-0 text-left leading-snug break-words whitespace-normal">{rotulo}</span>{#if nomeChip}<span
+														class="ml-1 shrink-0 font-mono text-[10px] font-semibold opacity-70"
+														>{segment.value}</span
+													>{/if}</span
 												>
 											{/if}
 											{#if onAddToGrade}
