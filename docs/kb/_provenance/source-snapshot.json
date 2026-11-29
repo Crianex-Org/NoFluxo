@@ -42157,10 +42157,6 @@
           "content_sha256": "f22b27120138424abc6061bb36cf0db65ba062303e69f95df020aa74f2c4194f"
         },
         {
-          "path": "frontend/src/lib/services/pdf/historico_231011417 (6) - Gustavo Choueiri.pdf",
-          "content_sha256": "efef50a3f94090735cb67749df500b1f24277204770e43e290d7d83348e96cb4"
-        },
-        {
           "path": "frontend/src/lib/services/pdf/pdfDataExtractor.test.ts",
           "content_sha256": "6a06e634b63a5b585affb2dc30679210ada64e66638791dc121c83bac2b930f1"
         },
@@ -60111,10 +60107,6 @@
           "content_sha256": "585ed0327e25276558f401d35aa6712089dd99e115a22733d9fb9ff00bc0ceb8"
         },
         {
-          "path": "docs/testes/evidencias/08-persona-historico-real.png",
-          "content_sha256": "ee61df4cae818ab2f26a4da664162a1b2cee4cc2da81cd8cc564d0c422505092"
-        },
-        {
           "path": "docs/testes/evidencias/andre-00-baseline-disciplinas.png",
           "content_sha256": "20ce9c1f68317777db46f0998060d51be84b8e5a76857ff97cb3c2256a23c0ea"
         },
@@ -60371,10 +60363,6 @@
           "content_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
         },
         {
-          "path": "docs/testes/fixtures/historico_valido.pdf",
-          "content_sha256": "f844b3bcbdddd7c098b0624492282a65445b808ea195621af8dababe6704bde3"
-        },
-        {
           "path": "docs/testes/fixtures/kauan/empty.pdf",
           "content_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
         },
@@ -60412,7 +60400,7 @@
         },
         {
           "path": "docs/testes/fixtures/wrong_ext.txt",
-          "content_sha256": "f844b3bcbdddd7c098b0624492282a65445b808ea195621af8dababe6704bde3"
+          "content_sha256": "b8b58f786693e0617cd91383a662fa328b0b9920af304f1db45a9db59b8dcf09"
         },
         {
           "path": "docs/testes/relatorio-fase1-ci.tex",
@@ -61805,10 +61793,6 @@
         {
           "path": "frontend/src/lib/services/pdf/__tests__/harness.ts",
           "content_sha256": "f22b27120138424abc6061bb36cf0db65ba062303e69f95df020aa74f2c4194f"
-        },
-        {
-          "path": "frontend/src/lib/services/pdf/historico_231011417 (6) - Gustavo Choueiri.pdf",
-          "content_sha256": "efef50a3f94090735cb67749df500b1f24277204770e43e290d7d83348e96cb4"
         },
         {
           "path": "frontend/src/lib/services/pdf/pdfDataExtractor.test.ts",
@@ -77272,10 +77256,6 @@
         {
           "path": "frontend/src/lib/services/pdf/__tests__/harness.ts",
           "content_sha256": "f22b27120138424abc6061bb36cf0db65ba062303e69f95df020aa74f2c4194f"
-        },
-        {
-          "path": "frontend/src/lib/services/pdf/historico_231011417 (6) - Gustavo Choueiri.pdf",
-          "content_sha256": "efef50a3f94090735cb67749df500b1f24277204770e43e290d7d83348e96cb4"
         },
         {
           "path": "frontend/src/lib/services/pdf/pdfDataExtractor.test.ts",
