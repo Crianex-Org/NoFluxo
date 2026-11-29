@@ -16,6 +16,7 @@
 		concluirConexao,
 		conectarSigaaScrape,
 		desconectarSigaa,
+		importarHistoricoSigaa,
 		iniciarConexao,
 		lerRetorno,
 		mensagemErroSigaa,
@@ -29,6 +30,8 @@
 		type StatusSigaa,
 		type VinculoSigaa
 	} from '$lib/services/sigaa-conexao.service';
+	import { uploadStore } from '$lib/stores/uploadStore';
+	import type { UploadPdfResponse } from '$lib/services/upload.service';
 
 	type Fase = 'carregando' | 'oculto' | 'desconectado' | 'aguardando' | 'conectado';
 
@@ -117,6 +120,20 @@
 		} else {
 			falhar(r.codigo, 'conectado');
 		}
+	}
+
+	let importando = $state(false);
+
+	async function importarHistorico() {
+		erro = null;
+		ocupado = true;
+		importando = true;
+		const r = await importarHistoricoSigaa(deps());
+		ocupado = false;
+		importando = false;
+		if (r.tipo !== 'ok') return falhar(r.codigo, 'conectado');
+		// Segue o fluxo do upload (casar, revisar, salvar); o card some quando o estado sai de 'initial'.
+		await uploadStore.processarHistoricoSigaa(r.valor.dados as unknown as UploadPdfResponse);
 	}
 
 	function falhar(codigo: CodigoErroSigaa, volta: Fase) {
@@ -244,8 +261,7 @@
 			<p class="text-muted-foreground mt-1 text-sm">
 				Conectado como <strong class="text-foreground"
 					>{status?.login ?? 'sua conta da UFRN'}</strong
-				>{#if status?.matricula}&nbsp;(Matrícula: {status.matricula}){/if}{#if status?.conectadoEm}&nbsp;desde {dataCurta(status.conectadoEm)}{/if}. A importação do
-				histórico pelo SIGAA ainda está em construção.
+				>{#if status?.matricula}&nbsp;(Matrícula: {status.matricula}){/if}{#if status?.conectadoEm}&nbsp;desde {dataCurta(status.conectadoEm)}{/if}.
 			</p>
 
 			{#if trocandoVinculo || !status?.id_discente_externo}
@@ -334,6 +350,9 @@
 				</div>
 			{:else}
 				<div class="mt-4 flex flex-wrap items-center gap-3">
+					<button type="button" class="sigaa-primario" onclick={importarHistorico} disabled={ocupado}>
+						{importando ? 'Importando histórico...' : 'Importar histórico do SIGAA'}
+					</button>
 					<button type="button" class="sigaa-secundario" onclick={desconectar} disabled={ocupado}>
 						Desconectar
 					</button>

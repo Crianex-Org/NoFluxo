@@ -19,6 +19,13 @@ import { createHash, randomBytes } from "crypto";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { cifrarToken, decifrarToken, paraByteaHex, deByteaHex, type ChavesSigaa } from "../utils/sigaa_cripto";
 import { sanitizarErro } from "./conta_exclusao.service";
+import {
+    completarComponentes,
+    montarHistorico,
+    type ApiHistoricoUfrn,
+    type CatalogoUfrn,
+    type MatriculaUfrn,
+} from "./sigaa_historico.service";
 
 /** Única universidade com SIGAA conectável por enquanto. */
 export const UNIVERSIDADE_SIGAA = "ufrn";
@@ -105,6 +112,7 @@ export interface RepositorioSigaa {
     apagarToken(idUser: number): Promise<void>;
     /** Apaga a conta (o token sai por cascade). */
     apagarConta(idUser: number): Promise<void>;
+    registrarImportacao(idUser: number, dados: { id_matriz_externo: string | null; ultima_importacao_em: string }): Promise<void>;
 }
 
 export class ContaExternaJaVinculada extends Error {
@@ -135,6 +143,8 @@ export interface DepsSigaa {
      * respondem 403 SIGAA_TESTE_FECHADO; desconectar continua valendo.
      */
     liberado: boolean;
+    /** Importação do histórico (API com o token do aluno + catálogo da UFRN no banco); null: indisponível. */
+    historico?: { api: ApiHistoricoUfrn; catalogo: CatalogoUfrn } | null;
     agora?: () => Date;
     gerarState?: () => string;
 }
@@ -202,6 +212,17 @@ export function extrairVinculos(itens: unknown): VinculoNormalizado[] {
         out.push({ id, matricula, curso, tipo, ativo });
     }
     return out;
+}
+
+/**
+ * Currículo do discente na API da UFRN. A grade (`/curso/v1/componentes-curriculares?id-matriz-curricular=`)
+ * usa o `id-curriculo`; o `id-matriz-curricular` do discente é outra coisa (curso, turno e ênfase) e só
+ * serve de reserva.
+ */
+export function idCurriculoDoDiscente(discente: unknown): string | null {
+    if (!discente || typeof discente !== "object") return null;
+    const o = discente as Record<string, unknown>;
+    return textoCurto(o["id-curriculo"]) ?? textoCurto(o["id-matriz-curricular"]) ?? textoCurto(o["id-matriz"]);
 }
 
 export function hashState(state: string): string {
@@ -692,9 +713,7 @@ export class SigaaConexaoService {
         if (typeof cliente.getDiscente === "function") {
             try {
                 const discente = (await cliente.getDiscente(idVinculoStr, accessTokenOuErro)) as any;
-                if (discente?.["id-matriz-curricular"] || discente?.["id-matriz"]) {
-                    idMatriz = String(discente["id-matriz-curricular"] ?? discente["id-matriz"]);
-                }
+                idMatriz = idCurriculoDoDiscente(discente);
             } catch (e) {
                 this.deps.log.warn(`aviso: falha ao buscar discente: ${sanitizarErro(e)}`);
             }
@@ -718,6 +737,79 @@ export class SigaaConexaoService {
                 tipo: escolhido?.tipo || "",
             },
         };
+    }
+
+    /**
+     * Lê o histórico no SIGAA com o token do aluno e devolve o JSON do parser de PDF, com a matriz já
+     * resolvida, para o frontend seguir o fluxo do upload (`casar_disciplinas` e salvar). Não grava o
+     * fluxograma: só marca a importação e o currículo na conta.
+     */
+    async importarHistorico(authId: string): Promise<Resposta> {
+        const usuario = await this.usuarioUfrn(authId);
+        if ("http" in usuario) return usuario;
+        const conta = await this.deps.repo.contaPorUsuario(usuario.id_user);
+        if (!conta) return { http: 404, body: { codigo: "SIGAA_NAO_CONECTADO" } };
+        if (!conta.id_discente_externo) return { http: 409, body: { codigo: "VINCULO_NECESSARIO" } };
+        const historico = this.deps.historico;
+        const cliente = this.deps.cliente;
+        if (!historico || !cliente) return { http: 503, body: { codigo: "SIGAA_INDISPONIVEL" } };
+
+        const token = await this.obterAccessToken(usuario);
+        if (typeof token !== "string") return token;
+        const idDiscente = conta.id_discente_externo;
+
+        let idCurriculo = conta.id_matriz_externo ?? null;
+        if (typeof cliente.getDiscente === "function") {
+            try {
+                idCurriculo = idCurriculoDoDiscente(await cliente.getDiscente(idDiscente, token)) ?? idCurriculo;
+            } catch (e) {
+                this.deps.log.warn(`importar: falha ao ler o discente: ${sanitizarErro(e)}`);
+            }
+        }
+        if (!idCurriculo) return { http: 502, body: { codigo: "SIGAA_RESPOSTA_INESPERADA" } };
+
+        const matriz = await historico.catalogo.matrizPorCurriculo(idCurriculo);
+        if (!matriz) {
+            this.deps.log.warn(`importar: currículo ${idCurriculo} fora do catálogo`);
+            return { http: 409, body: { codigo: "CATALOGO_AUSENTE" } };
+        }
+
+        let matriculas: MatriculaUfrn[];
+        try {
+            matriculas = await historico.api.matriculasComponentes(token, idDiscente);
+        } catch (e) {
+            this.deps.log.warn(`importar: falha ao ler matrículas: ${sanitizarErro(e)}`);
+            return { http: 502, body: { codigo: "SIGAA_RECUSOU" } };
+        }
+        if (matriculas.length === 0) return { http: 422, body: { codigo: "HISTORICO_VAZIO" } };
+
+        const ids = [...new Set(matriculas.map((m) => String(m["id-componente"])))];
+        const componentes = await completarComponentes(
+            historico.api,
+            token,
+            matriculas,
+            await historico.catalogo.materiasPorComponente(ids),
+        );
+        const [cargaHoraria, ira] = await Promise.all([
+            historico.api.cargaHoraria(token, idDiscente).catch(() => null),
+            historico.api.ira(token, idDiscente).catch(() => null),
+        ]);
+
+        const r = montarHistorico({ matriculas, componentes, matriz, matricula: conta.matricula ?? "", cargaHoraria, ira });
+        if (!r.ok) {
+            this.deps.log.warn(`importar: situações desconhecidas ${r.situacoesDesconhecidas.join(",")}`);
+            return { http: 422, body: { codigo: "SITUACAO_DESCONHECIDA", situacoes: r.situacoesDesconhecidas } };
+        }
+
+        await this.deps.repo.registrarImportacao(usuario.id_user, {
+            id_matriz_externo: idCurriculo,
+            ultima_importacao_em: this.agora().toISOString(),
+        });
+        this.deps.log.info(
+            `importar: usuário ${usuario.id_user}, ${r.historico.extracted_data.length} itens, ` +
+                `${r.foraDoCatalogo} fora do catálogo`,
+        );
+        return { http: 200, body: { dados: r.historico, fora_do_catalogo: r.foraDoCatalogo } };
     }
 
     /**
@@ -792,6 +884,10 @@ export function criarRepositorioSupabase(db: SupabaseClient): RepositorioSigaa {
         async atualizarVinculo(idUser, dados) {
             const { error } = await db.from("contas_sigaa").update(dados).eq("id_user", idUser);
             falhar("contas_sigaa (atualizar vínculo)", error);
+        },
+        async registrarImportacao(idUser, dados) {
+            const { error } = await db.from("contas_sigaa").update(dados).eq("id_user", idUser);
+            falhar("contas_sigaa (importação)", error);
         },
         async donoDaContaExterna(universidade, idExterno) {
             const { data, error } = await db

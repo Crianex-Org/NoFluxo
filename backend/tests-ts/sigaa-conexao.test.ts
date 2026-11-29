@@ -17,6 +17,7 @@ const mockSvc = {
     conectarScrape: jest.fn(),
     listarVinculos: jest.fn(),
     selecionarVinculo: jest.fn(),
+    importarHistorico: jest.fn(),
 };
 jest.mock("../src/services/sigaa_conexao.service", () => ({
     ...jest.requireActual("../src/services/sigaa_conexao.service"),
@@ -33,7 +34,8 @@ import {
     paraByteaHex,
     type ChavesSigaa,
 } from "../src/utils/sigaa_cripto";
-import { SigaaController } from "../src/controllers/sigaa_controller";
+import { SigaaController, IMPORTACOES_POR_USUARIO_15MIN } from "../src/controllers/sigaa_controller";
+import type { ApiHistoricoUfrn, CatalogoUfrn, MatriculaUfrn } from "../src/services/sigaa_historico.service";
 
 // O controller acima usa o serviço mockado; as regras são testadas na classe real.
 const real = jest.requireActual("../src/services/sigaa_conexao.service") as typeof import("../src/services/sigaa_conexao.service");
@@ -183,6 +185,10 @@ function repoEmMemoria() {
             contas.delete(id);
             tokens.delete(id);
         },
+        async registrarImportacao(id, dados) {
+            const c = contas.get(id);
+            if (c) contas.set(id, { ...c, ...dados });
+        },
     };
     return { repo, states, contas, tokens };
 }
@@ -226,7 +232,14 @@ function clienteFalso(over: Partial<ClienteSigaa> = {}) {
     return { cliente, trocas };
 }
 
-function montar(o: { cliente?: ClienteSigaa | null; chaves?: ChavesSigaa | null; liberado?: boolean } = {}) {
+function montar(
+    o: {
+        cliente?: ClienteSigaa | null;
+        chaves?: ChavesSigaa | null;
+        liberado?: boolean;
+        historico?: { api: ApiHistoricoUfrn; catalogo: CatalogoUfrn } | null;
+    } = {},
+) {
     const mem = repoEmMemoria();
     const relogio = { t: Date.parse("2026-11-28T12:00:00Z") };
     const logs: string[] = [];
@@ -238,6 +251,7 @@ function montar(o: { cliente?: ClienteSigaa | null; chaves?: ChavesSigaa | null;
         chaves: o.chaves === undefined ? CHAVES : o.chaves,
         log,
         liberado: o.liberado ?? true,
+        historico: o.historico,
         agora: () => new Date(relogio.t),
         gerarState: () => `state-de-teste-${++n}-xxxxxxxxxxxxxxxx`,
     });
@@ -646,6 +660,119 @@ describe("SigaaConexaoService.selecionarVinculo", () => {
 
 // --- Controller ----------------------------------------------------------------------------------
 
+describe("SigaaConexaoService.selecionarVinculo: currículo", () => {
+    it("grava o id-curriculo do discente (a chave da grade na API), não o id-matriz-curricular", async () => {
+        const { cliente } = clienteFalso({
+            getDiscente: async (id) => ({ "id-discente": id, "id-matriz-curricular": 92127278, "id-curriculo": 133797961 }),
+        });
+        const m = montar({ cliente });
+        await m.servico.conectarScrape("auth-ufrn", { username: "aluno", password: "123" });
+        const r = await m.servico.selecionarVinculo("auth-ufrn", { idVinculo: "1001" });
+        expect(r.http).toBe(200);
+        expect(m.contas.get(2)!.id_matriz_externo).toBe("133797961");
+    });
+});
+
+describe("SigaaConexaoService.importarHistorico", () => {
+    const MATRIZ = { id_curso: 1000000003, nome_curso: "TECNOLOGIA DA INFORMACAO", curriculo_completo: "1000000003/03 - 2019.1 - NOTURNO" };
+    const MATRICULAS: MatriculaUfrn[] = [
+        { "id-componente": 1, ano: 2025, periodo: 1, "carga-horaria": 60, "id-situacao-matricula": 4, "media-final": 8.5 },
+        { "id-componente": 2, ano: 2025, periodo: 2, "carga-horaria": 90, "id-situacao-matricula": 2 },
+    ];
+
+    function historicoFalso(o: { matriz?: typeof MATRIZ | null; matriculas?: MatriculaUfrn[] } = {}) {
+        const chamadas = { matriculas: [] as string[], curriculos: [] as string[] };
+        const api: ApiHistoricoUfrn = {
+            matriculasComponentes: async (token, id) => {
+                chamadas.matriculas.push(`${token}|${id}`);
+                return o.matriculas ?? MATRICULAS;
+            },
+            componente: async () => null,
+            cargaHoraria: async () => ({ "ch-total-integralizada": 600, "ch-optativa-integralizada": 120, "ch-complementar-integralizada": 0 }),
+            ira: async () => 8.1234,
+        };
+        const catalogo: CatalogoUfrn = {
+            matrizPorCurriculo: async (id) => {
+                chamadas.curriculos.push(id);
+                return o.matriz === undefined ? MATRIZ : o.matriz;
+            },
+            materiasPorComponente: async () =>
+                new Map([
+                    ["1", { codigo: "IMD0017", nome: "PRATICAS DE LEITURA", carga_horaria: 60 }],
+                    ["2", { codigo: "IMD0028", nome: "ESTRUTURAS DE DADOS", carga_horaria: 90 }],
+                ]),
+        };
+        return { historico: { api, catalogo }, chamadas };
+    }
+
+    async function conectado(o: Parameters<typeof historicoFalso>[0] = {}, comVinculo = true) {
+        const { cliente } = clienteFalso({
+            getDiscente: async (id) => ({ "id-discente": id, "id-matriz-curricular": 92127278, "id-curriculo": 133797961 }),
+        });
+        const h = historicoFalso(o);
+        const m = montar({ cliente, historico: h.historico });
+        await m.servico.conectarScrape("auth-ufrn", { username: "aluno", password: "123" });
+        if (comVinculo) await m.servico.selecionarVinculo("auth-ufrn", { idVinculo: "1001" });
+        return { ...m, ...h };
+    }
+
+    it("devolve o JSON do parser com a matriz resolvida e marca a importação", async () => {
+        const m = await conectado();
+        const r = await m.servico.importarHistorico("auth-ufrn");
+        expect(r.http).toBe(200);
+        const dados = r.body.dados as Record<string, any>;
+        expect(dados.id_curso_selecionado).toBe(MATRIZ.id_curso);
+        expect(dados.matriz_selecionada).toBe(MATRIZ.curriculo_completo);
+        expect(dados.extracted_data.map((d: any) => [d.codigo, d.status])).toEqual([
+            ["IMD0017", "APR"],
+            ["IMD0028", "MATR"],
+            ["", ""],
+        ]);
+        expect(m.chamadas.curriculos).toEqual(["133797961"]);
+        expect(m.chamadas.matriculas[0]).toMatch(/^novo-AT-.*\|1001$/);
+        expect(m.contas.get(2)!.ultima_importacao_em).toBe("2026-11-28T12:00:00.000Z");
+        expect(m.logs.join("\n")).not.toMatch(/8[,.]5|IMD0017|2021001001/);
+    });
+
+    it("sem vínculo escolhido: 409 VINCULO_NECESSARIO, sem chamar a UFRN", async () => {
+        const m = await conectado({}, false);
+        m.contas.set(2, { ...m.contas.get(2)!, id_discente_externo: null });
+        const r = await m.servico.importarHistorico("auth-ufrn");
+        expect(r).toEqual({ http: 409, body: { codigo: "VINCULO_NECESSARIO" } });
+        expect(m.chamadas.matriculas).toHaveLength(0);
+    });
+
+    it("currículo fora do catálogo: 409 CATALOGO_AUSENTE, sem ler matrículas", async () => {
+        const m = await conectado({ matriz: null });
+        const r = await m.servico.importarHistorico("auth-ufrn");
+        expect(r).toEqual({ http: 409, body: { codigo: "CATALOGO_AUSENTE" } });
+        expect(m.chamadas.matriculas).toHaveLength(0);
+    });
+
+    it("situação de matrícula desconhecida: 422 com os ids, sem marcar a importação", async () => {
+        const m = await conectado({ matriculas: [{ "id-componente": 1, ano: 2025, periodo: 1, "id-situacao-matricula": 99 }] });
+        const r = await m.servico.importarHistorico("auth-ufrn");
+        expect(r).toEqual({ http: 422, body: { codigo: "SITUACAO_DESCONHECIDA", situacoes: [99] } });
+        expect(m.contas.get(2)!.ultima_importacao_em ?? null).toBeNull();
+    });
+
+    it("histórico vazio: 422 HISTORICO_VAZIO", async () => {
+        const m = await conectado({ matriculas: [] });
+        expect((await m.servico.importarHistorico("auth-ufrn")).body).toEqual({ codigo: "HISTORICO_VAZIO" });
+    });
+
+    it("sem a integração do histórico (UFRN_API_KEY ausente): 503; fora do teste fechado: 403", async () => {
+        const semHistorico = montar({ historico: null });
+        expect((await semHistorico.servico.importarHistorico("auth-ufrn")).http).toBe(404);
+        const m = await conectado();
+        const fechado = new SigaaConexaoService({ ...(m.servico as any).deps, liberado: false });
+        expect(await fechado.importarHistorico("auth-ufrn")).toEqual({ http: 403, body: { codigo: "SIGAA_TESTE_FECHADO" } });
+        const indisponivel = new SigaaConexaoService({ ...(m.servico as any).deps, historico: null });
+        expect(await indisponivel.importarHistorico("auth-ufrn")).toEqual({ http: 503, body: { codigo: "SIGAA_INDISPONIVEL" } });
+        expect(m.chamadas.matriculas).toHaveLength(0);
+    });
+});
+
 function res() {
     const r: any = { headers: {} };
     r.setHeader = (k: string, v: string) => ((r.headers[k] = v), r);
@@ -740,6 +867,7 @@ describe("SigaaController", () => {
             "conectar-scrape": "POST",
             vinculos: "GET",
             "selecionar-vinculo": "POST",
+            "importar-historico": "POST",
             desconectar: "POST",
         });
     });
@@ -771,6 +899,21 @@ describe("SigaaController", () => {
         const index = fs.readFileSync(path.join(__dirname, "../src/index.ts"), "utf8");
         expect(index).toContain("import { SigaaController } from './controllers/sigaa_controller';");
         expect(index).toMatch(/const controllers: EndpointController\[\] = \[[^\]]*\bSigaaController,/);
+    });
+
+    it("importar histórico: além do limite por usuário em 15 min leva 429 sem chamar o serviço", async () => {
+        mockUser.mockResolvedValue({ id: "auth-importa", email: "x@ufrn.br", email_confirmed_at: "2026-11-01" });
+        mockSvc.importarHistorico.mockResolvedValue({ http: 200, body: { dados: {} } });
+        for (let i = 0; i < IMPORTACOES_POR_USUARIO_15MIN; i++) {
+            const r = res();
+            await SigaaController.routes["importar-historico"].value(req(), r);
+            expect(r.code).toBe(200);
+        }
+        const r = res();
+        await SigaaController.routes["importar-historico"].value(req(), r);
+        expect(r.code).toBe(429);
+        expect(r.body).toEqual({ codigo: "MUITAS_TENTATIVAS" });
+        expect(mockSvc.importarHistorico).toHaveBeenCalledTimes(IMPORTACOES_POR_USUARIO_15MIN);
     });
 
     it("toda rota exige login (401) e não chama o serviço sem usuário", async () => {

@@ -11,6 +11,8 @@ const mocks = vi.hoisted(() => ({
 	desconectarSigaa: vi.fn(),
 	obterVinculosSigaa: vi.fn(),
 	selecionarVinculoSigaa: vi.fn(),
+	importarHistoricoSigaa: vi.fn(),
+	processarHistoricoSigaa: vi.fn(),
 	replaceState: vi.fn()
 }));
 
@@ -31,9 +33,13 @@ vi.mock('$lib/services/sigaa-conexao.service', async (orig) => {
 		conectarSigaaScrape: mocks.conectarSigaaScrape,
 		desconectarSigaa: mocks.desconectarSigaa,
 		obterVinculosSigaa: mocks.obterVinculosSigaa,
-		selecionarVinculoSigaa: mocks.selecionarVinculoSigaa
+		selecionarVinculoSigaa: mocks.selecionarVinculoSigaa,
+		importarHistoricoSigaa: mocks.importarHistoricoSigaa
 	};
 });
+vi.mock('$lib/stores/uploadStore', () => ({
+	uploadStore: { processarHistoricoSigaa: mocks.processarHistoricoSigaa }
+}));
 
 import ConectarSigaa from './ConectarSigaa.svelte';
 
@@ -191,6 +197,33 @@ describe('ConectarSigaa', () => {
 		await semViolacoes(container);
 		await fireEvent.click(screen.getByRole('button', { name: 'Desconectar' }));
 		expect(await screen.findByRole('button', { name: 'Conectar SIGAA' })).toBeTruthy();
+	});
+
+	it('com vínculo: importa o histórico do SIGAA e segue o fluxo do upload', async () => {
+		const dados = { extracted_data: [{ codigo: 'IMD0017' }] };
+		mocks.obterStatus.mockResolvedValue({ tipo: 'ok', valor: CONECTADO });
+		mocks.importarHistoricoSigaa.mockResolvedValue({
+			tipo: 'ok',
+			valor: { dados, foraDoCatalogo: 0 }
+		});
+		const { container } = render(ConectarSigaa);
+		const botao = await screen.findByRole('button', { name: 'Importar histórico do SIGAA' });
+		await semViolacoes(container);
+		await fireEvent.click(botao);
+		await waitFor(() => expect(mocks.processarHistoricoSigaa).toHaveBeenCalledWith(dados));
+	});
+
+	it('currículo fora do catálogo: avisa e não segue para o upload', async () => {
+		mocks.obterStatus.mockResolvedValue({ tipo: 'ok', valor: CONECTADO });
+		mocks.importarHistoricoSigaa.mockResolvedValue({ tipo: 'erro', codigo: 'CATALOGO_AUSENTE' });
+		render(ConectarSigaa);
+		await fireEvent.click(
+			await screen.findByRole('button', { name: 'Importar histórico do SIGAA' })
+		);
+		expect(
+			await screen.findByText(/currículo do seu curso ainda não está no NoFluxo/)
+		).toBeTruthy();
+		expect(mocks.processarHistoricoSigaa).not.toHaveBeenCalled();
 	});
 
 	it('UFRN: conecta diretamente via usuario e senha usando scrape', async () => {

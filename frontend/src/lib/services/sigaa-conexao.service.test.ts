@@ -3,6 +3,7 @@ import {
 	concluirConexao,
 	conectarSigaaScrape,
 	desconectarSigaa,
+	importarHistoricoSigaa,
 	iniciarConexao,
 	lerRetorno,
 	mensagemErroSigaa,
@@ -196,6 +197,44 @@ describe('chamadas ao backend', () => {
 		expect(JSON.parse(String(init.body))).toEqual({ idVinculo: '1001' });
 	});
 
+	it('importarHistoricoSigaa: POST autenticado; devolve o JSON do parser e o que ficou fora do catálogo', async () => {
+		const dados = {
+			extracted_data: [{ codigo: 'IMD0017', status: 'APR' }],
+			matriz_selecionada: 'M'
+		};
+		const d = deps(resposta(200, { dados, fora_do_catalogo: 2 }));
+		expect(await importarHistoricoSigaa(d)).toEqual({
+			tipo: 'ok',
+			valor: { dados, foraDoCatalogo: 2 }
+		});
+		const [url, init] = d.fetch.mock.calls[0] as unknown as [
+			string,
+			{ method: string; headers: Record<string, string> }
+		];
+		expect(url).toBe('http://api.test/sigaa/importar-historico');
+		expect(init.method).toBe('POST');
+		expect(init.headers.Authorization).toBe('Bearer tok');
+	});
+
+	it('importarHistoricoSigaa: resposta sem extracted_data é inesperada; códigos do backend passam', async () => {
+		expect(await importarHistoricoSigaa(deps(resposta(200, { dados: {} })))).toEqual({
+			tipo: 'erro',
+			codigo: 'SIGAA_RESPOSTA_INESPERADA'
+		});
+		for (const codigo of [
+			'CATALOGO_AUSENTE',
+			'VINCULO_NECESSARIO',
+			'SITUACAO_DESCONHECIDA',
+			'HISTORICO_VAZIO',
+			'SIGAA_SESSAO_EXPIRADA'
+		]) {
+			expect(await importarHistoricoSigaa(deps(resposta(409, { codigo })))).toEqual({
+				tipo: 'erro',
+				codigo
+			});
+		}
+	});
+
 	it('desconectar devolve o status novo', async () => {
 		expect(
 			await desconectarSigaa(deps(resposta(200, { disponivel: true, conectado: false })))
@@ -277,6 +316,11 @@ describe('mensagemErroSigaa', () => {
 			'SIGAA_JA_CONECTADO',
 			'VINCULO_NAO_ENCONTRADO',
 			'SIGAA_NAO_CONECTADO',
+			'SIGAA_SESSAO_EXPIRADA',
+			'VINCULO_NECESSARIO',
+			'CATALOGO_AUSENTE',
+			'SITUACAO_DESCONHECIDA',
+			'HISTORICO_VAZIO',
 			'FALHA'
 		];
 		for (const c of codigos) {

@@ -42,6 +42,11 @@ export type CodigoErroSigaa =
 	| 'SIGAA_JA_CONECTADO'
 	| 'VINCULO_NAO_ENCONTRADO'
 	| 'SIGAA_NAO_CONECTADO'
+	| 'SIGAA_SESSAO_EXPIRADA'
+	| 'VINCULO_NECESSARIO'
+	| 'CATALOGO_AUSENTE'
+	| 'SITUACAO_DESCONHECIDA'
+	| 'HISTORICO_VAZIO'
 	| 'FALHA';
 
 export type Resultado<T> = { tipo: 'ok'; valor: T } | { tipo: 'erro'; codigo: CodigoErroSigaa };
@@ -68,7 +73,12 @@ const CODIGOS = new Set<string>([
 	'SIGAA_RESPOSTA_INESPERADA',
 	'SIGAA_JA_CONECTADO',
 	'VINCULO_NAO_ENCONTRADO',
-	'SIGAA_NAO_CONECTADO'
+	'SIGAA_NAO_CONECTADO',
+	'SIGAA_SESSAO_EXPIRADA',
+	'VINCULO_NECESSARIO',
+	'CATALOGO_AUSENTE',
+	'SITUACAO_DESCONHECIDA',
+	'HISTORICO_VAZIO'
 ]);
 
 type Corpo = Record<string, unknown>;
@@ -241,6 +251,39 @@ export async function desconectarSigaa(deps: SigaaDeps): Promise<Resultado<Statu
 	return r?.status === 200 ? { tipo: 'ok', valor: lerStatus(r.corpo) } : erro(r);
 }
 
+/** Várias chamadas à UFRN por importação: mais tempo que as demais rotas. */
+const TIMEOUT_IMPORTACAO_MS = 90_000;
+
+/**
+ * Histórico do SIGAA no mesmo formato do parser de PDF (`ParsedPdfResult`), com a matriz já resolvida
+ * (`id_curso_selecionado`, `matriz_selecionada`); segue para o `casar_disciplinas` como um upload.
+ */
+export async function importarHistoricoSigaa(
+	deps: SigaaDeps
+): Promise<Resultado<{ dados: Record<string, unknown>; foraDoCatalogo: number }>> {
+	const r = await chamar(
+		{ ...deps, timeoutMs: Math.max(deps.timeoutMs ?? 0, TIMEOUT_IMPORTACAO_MS) },
+		'/sigaa/importar-historico',
+		'POST',
+		{}
+	);
+	const dados = r?.corpo.dados;
+	if (r?.status === 200) {
+		if (!dados || typeof dados !== 'object' || !Array.isArray((dados as Corpo).extracted_data)) {
+			return { tipo: 'erro', codigo: 'SIGAA_RESPOSTA_INESPERADA' };
+		}
+		const fora = Number(r.corpo.fora_do_catalogo ?? 0);
+		return {
+			tipo: 'ok',
+			valor: {
+				dados: dados as Record<string, unknown>,
+				foraDoCatalogo: Number.isFinite(fora) ? fora : 0
+			}
+		};
+	}
+	return erro(r);
+}
+
 /** A UFRN devolve o aluno a esta página (o `redirect_uri` da autorização é o endereço atual)? */
 export function retornoVemParaCa(urlAutorizacao: string, urlAtual: string): boolean {
 	try {
@@ -311,6 +354,16 @@ export function mensagemErroSigaa(codigo: CodigoErroSigaa): string {
 			return 'O vínculo selecionado não foi encontrado ou não pertence a esta conta.';
 		case 'SIGAA_NAO_CONECTADO':
 			return 'Conecte sua conta do SIGAA antes de selecionar o vínculo.';
+		case 'SIGAA_SESSAO_EXPIRADA':
+			return 'A conexão com o SIGAA expirou. Desconecte e conecte de novo.';
+		case 'VINCULO_NECESSARIO':
+			return 'Escolha o seu vínculo (curso) antes de importar o histórico.';
+		case 'CATALOGO_AUSENTE':
+			return 'O currículo do seu curso ainda não está no NoFluxo. Avisamos a equipe; por enquanto, envie o PDF do histórico.';
+		case 'SITUACAO_DESCONHECIDA':
+			return 'Seu histórico tem uma situação de matrícula que ainda não sabemos ler. Envie o PDF do histórico por enquanto.';
+		case 'HISTORICO_VAZIO':
+			return 'O SIGAA não devolveu nenhuma disciplina para esse vínculo.';
 		default:
 			return 'Não foi possível falar com o NoFluxo agora. Tente de novo.';
 	}

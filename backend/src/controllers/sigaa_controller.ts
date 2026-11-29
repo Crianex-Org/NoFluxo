@@ -7,6 +7,7 @@
  *   POST /sigaa/conectar-scrape     (autenticada)  { username, password } → login por senha (temporário)
  *   GET  /sigaa/vinculos            (autenticada)  vínculos do discente
  *   POST /sigaa/selecionar-vinculo  (autenticada)  vínculo escolhido
+ *   POST /sigaa/importar-historico  (autenticada)  histórico do SIGAA no formato do parser de PDF
  *   POST /sigaa/desconectar  (autenticada)  apaga a conta conectada e o token
  *
  * Teste fechado: enquanto a conexão usa login por senha (autorizado pela UFRN de forma temporária,
@@ -29,6 +30,7 @@ import { UFRNSigaaService } from "../services/ufrn_sigaa.service";
 import { lerChavesSigaa } from "../utils/sigaa_cripto";
 import { SIGAA_SCRAPE_JANELA_MS, criarLimitePorChave, resolveSigaaScrapeLimits } from "../config/rate_limit";
 import { sanitizarErro } from "../services/conta_exclusao.service";
+import { criarApiHistoricoUfrn, criarCatalogoSupabase } from "../services/sigaa_historico.service";
 import {
     SigaaConexaoService,
     acessoTesteFechado,
@@ -57,6 +59,9 @@ export function criarServicoSigaa(liberado: boolean): SigaaConexaoService {
         chaves: lerChavesSigaa(process.env.SIGAA_TOKEN_KEYS),
         log: { info: (m) => l.info(m), warn: (m) => l.warn(m), error: (m) => l.error(m) },
         liberado,
+        historico: process.env.UFRN_API_KEY
+            ? { api: criarApiHistoricoUfrn(process.env.UFRN_API_KEY), catalogo: criarCatalogoSupabase(SupabaseWrapper.get()) }
+            : null,
     });
 }
 
@@ -68,6 +73,10 @@ const MUITAS_TENTATIVAS: Resposta = { http: 429, body: { codigo: "MUITAS_TENTATI
  * config/rate_limit.ts. Conta toda tentativa, certa ou errada.
  */
 const limiteScrapePorUsuario = criarLimitePorChave(resolveSigaaScrapeLimits().porUsuario, SIGAA_SCRAPE_JANELA_MS);
+
+/** Importação do histórico: cada uma faz várias chamadas à API da UFRN com o token do aluno. */
+export const IMPORTACOES_POR_USUARIO_15MIN = 10;
+const limiteImportacaoPorUsuario = criarLimitePorChave(IMPORTACOES_POR_USUARIO_15MIN, SIGAA_SCRAPE_JANELA_MS);
 
 type UsuarioSessao = { id: string; email?: string | null; email_confirmed_at?: string | null };
 
@@ -122,6 +131,11 @@ export const SigaaController: EndpointController = {
         ),
         "selecionar-vinculo": new Pair(RequestType.POST, async (req: Request, res: Response) =>
             executar(req, res, "selecionar-vinculo", (s, id) => s.selecionarVinculo(id, req.body)),
+        ),
+        "importar-historico": new Pair(RequestType.POST, async (req: Request, res: Response) =>
+            executar(req, res, "importar-historico", async (s, id) =>
+                limiteImportacaoPorUsuario.permitir(id) ? s.importarHistorico(id) : MUITAS_TENTATIVAS,
+            ),
         ),
         desconectar: new Pair(RequestType.POST, async (req: Request, res: Response) =>
             executar(req, res, "desconectar", (s, id) => s.desconectar(id)),
