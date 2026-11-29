@@ -213,7 +213,7 @@ class _OfensivaIgniteState extends State<OfensivaIgnite>
                   ),
                 ),
                 Text(
-                  'dias no fluxo',
+                  'dias de estudo',
                   style: t.labelMedium?.copyWith(color: p.onBrandMuted),
                 ),
               ],

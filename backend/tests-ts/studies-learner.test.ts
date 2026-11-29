@@ -37,6 +37,19 @@ describe('learner public envelope and scheduler policy',()=>{
  });
 });
 describe('topic statistics HTTP projection',()=>{
+ test('failure diagnostics include only route templates, status and timing',async()=>{
+  const subject=randomUUID(),node=randomUUID(),user=randomUUID();const logs:string[]=[];
+  const app=express();
+  app.use('/studies',createLearnerRouter({topicStatistics:async()=>{throw Error('private database detail');}} as any,
+   (_req,res,next)=>{res.locals.studyUserId=user;next();},line=>logs.push(line)));
+  const server=app.listen(0,'127.0.0.1');await new Promise<void>(r=>server.once('listening',r));
+  try{
+   const url='http://127.0.0.1:'+((server.address() as any).port)+'/studies/subjects/'+subject+'/topic-statistics?node_id='+node;
+   expect((await fetch(url,{headers:{Authorization:'Bearer private-test-token'}})).status).toBe(503);
+   expect(logs.map(line=>JSON.parse(line))).toEqual([{event:'study_request',method:'get',route:'/subjects/:id/topic-statistics',
+    status:503,duration_ms:expect.any(Number),handler_ms:expect.any(Number)}]);
+  }finally{await new Promise<void>((resolve,reject)=>server.close(error=>error?reject(error):resolve()));}
+ });
  test('authenticated selector reaches the service and responses cannot be cached',async()=>{
   const user=randomUUID(), subject=randomUUID(), node=randomUUID();
   const topicStatistics=jest.fn().mockResolvedValue({app_usage:{status:'insufficient_sample'}});
@@ -126,7 +139,70 @@ integration('authenticated learner workflow on real PostgreSQL and local Supabas
   const f=await fixture();const d:any=await service.download(userA,f.subject,f.topic);expect(d.questions).toHaveLength(20);expect(d.theories).toHaveLength(1);
   for(const q of d.questions){expect(q).not.toHaveProperty('correct_boolean');expect(q).not.toHaveProperty('correct_option_id');expect(q).not.toHaveProperty('explanation');expect(q).not.toHaveProperty('generation_metadata');}
   const s:any=await service.createSession(userA,{subject_id:f.subject,topic_revision_id:f.topic,mode:'practice'});expect(s.slots).toHaveLength(10);expect(s.slots.every((x:any)=>x.ack===null)).toBe(true);
+  const {warning,...sessionDto}=s;expect(await service.session(userA,s.id)).toEqual(sessionDto);expect(warning).toBeNull();
   const ack:any=await service.submit(userA,input(s,s.slots[0],right(s.slots[0])));const fetched:any=await service.session(userA,s.id);expect(fetched.slots[0].ack).toEqual(ack);expect(fetched.slots[1].ack).toBeNull();
+ });
+ pgTest('compact study reads preserve selection and accepted-answer privacy',async()=>{
+  const f=await fixture();
+  const summary:any=await service.download(userA,f.subject,f.topic,'summary');
+  expect(summary.question_count).toBe(20);expect(summary).not.toHaveProperty('questions');
+  expect(summary.theories[0]).not.toHaveProperty('body_markdown');
+  const lesson:any=await service.download(userA,f.subject,f.topic,'lesson',summary.theories[0].item_id);
+  expect(lesson.theories).toHaveLength(1);expect(lesson.theories[0].body_markdown).toBeTruthy();
+  const session:any=await service.createSession(userA,{subject_id:f.subject,topic_revision_id:f.topic,mode:'practice'});
+  const slot=session.slots[0];
+  await service.submit(userA,input(session,slot,right(slot)));
+  const list:any=await service.history(userA,f.subject,1,undefined,'list');
+  expect(list.items[0]).toMatchObject({slot_id:slot.id,correct:true});
+  expect(list.items[0]).not.toHaveProperty('explanation');
+  expect((await service.history(userA,f.subject,1,list.next_before,'list') as any).items).toEqual([]);
+  const detail:any=await service.history(userA,f.subject,1,undefined,undefined,slot.id);
+  expect(detail.items[0].explanation).toBeTruthy();
+  const other:any=await service.history(userB,f.subject,1,undefined,undefined,slot.id);
+  expect(other.items).toEqual([]);
+  const accuracy:any=await service.history(userA,f.subject,100,undefined,'accuracy');
+  expect(Object.keys(accuracy.items[0]).sort()).toEqual(['client_answered_at','correct']);
+  const counts:any=await service.reviewCounts(userA);
+  const legacy:any=await service.reviews(userA,f.subject);
+  expect(counts.counts[f.subject]).toBe(legacy.items.length);
+ });
+ pgTest('batched review counts match legacy queues for due, future and stale cards across courses',async()=>{
+  const a=await fixture(3),b=await fixture(3,true),empty=await fixture(1),hidden=await fixture(1,true);
+  async function populate(f:any,user:string,count:number){
+   const session:any=await service.createSession(user,{subject_id:f.subject,topic_revision_id:f.topic,mode:'practice'});
+   for(const slot of session.slots.slice(0,count))await service.submit(user,input(session,slot,right(slot)));
+   return session;
+  }
+  const sa=await populate(a,userA,3),sb=await populate(b,userA,1);
+  await populate(a,userB,1);await populate(hidden,userA,1);
+  await pool.query("UPDATE study.learner_cards SET due='2099-01-01' WHERE user_id=$1 AND subject_id=$2",[userB,a.subject]);
+  for(const [subject,slot,due,stale] of [
+   [a.subject,sa.slots[0],'2000-01-01T00:00:00Z',false],
+   [a.subject,sa.slots[1],'2099-01-01T00:00:00Z',false],
+   [a.subject,sa.slots[2],'2099-01-01T00:00:00Z',true],
+   [b.subject,sb.slots[0],'2000-01-01T00:00:00Z',false],
+  ] as const){
+   await pool.query(`UPDATE study.learner_cards SET due=$4,evidence_hash=CASE WHEN $5 THEN repeat('f',64) ELSE evidence_hash END
+    WHERE user_id=$1 AND subject_id=$2 AND item_id=$3`,[userA,subject,slot.item_id,due,stale]);
+  }
+  const {counts}=await service.reviewCounts(userA) as any;
+  expect(counts).toMatchObject({[a.subject]:2,[b.subject]:1,[empty.subject]:0});
+  for(const f of [a,b,empty])expect(counts[f.subject]).toBe((await service.reviews(userA,f.subject) as any).items.length);
+  const other=await service.reviewCounts(userB) as any;
+  expect(other.counts[b.subject]).toBe(0);expect(other.counts[a.subject]).toBe(0);
+  const gated=await new LearnerService(pool,false,true).reviewCounts(userA) as any;
+  expect(gated.counts[a.subject]).toBe(2);expect(gated.counts[hidden.subject]).toBeUndefined();
+ });
+ pgTest('fresh course progress returns neutral states and can record theory before any answer',async()=>{
+  const f=await fixture();
+  const before:any=await service.progress(userA,f.subject);
+  expect(before.topics[0]).toMatchObject({valid_attempts:0,learned:false,mastered:false,theory_read:false});
+  const download:any=await service.download(userA,f.subject,f.topic);
+  const lesson=download.theories[0];
+  await service.theoryRead(userA,{event_id:randomUUID(),subject_id:f.subject,item_id:lesson.item_id,
+   revision_id:lesson.revision_id,client_read_at:'2026-10-15T00:00:00Z'});
+  const after:any=await service.progress(userA,f.subject);
+  expect(after.topics[0]).toEqual({...before.topics[0],theory_read:true});
  });
  pgTest('practice completes at ten answers regardless accuracy, independent of mastery/theory',async()=>{
   const f=await fixture();await expect(service.createSession(userA,{subject_id:f.subject,mode:'general'})).rejects.toThrow('NO_LEARNED_TOPICS');
@@ -293,11 +369,16 @@ describe('publication modes visible to learners',()=>{
  const source=fs.readFileSync(path.resolve(__dirname,'../src/services/studies/learner.ts'),'utf8');
  test('agent_semantic is accepted next to semantic in every learner visibility filter; local_review stays dev-only',()=>{
   const filters=source.match(/m\.mode IN\('semantic','agent_semantic'\)/g)??[];
-  expect(filters).toHaveLength(3);
+  expect(filters).toHaveLength(2);
   expect(source).not.toMatch(/m\.mode='semantic'/);
   const localReview=source.match(/[^\n]*m\.mode='local_review'[^\n]*/g)??[];
-  expect(localReview).toHaveLength(3);
-  for(const line of localReview)expect(line).toMatch(/\$[12]::boolean/);
-  for(const line of localReview.slice(1))expect(line).toContain("s.slug LIKE 'cgu-infra-dev-%'");
+  expect(localReview).toHaveLength(2);
+  expect(localReview[0]).toContain('${localReview}');
+  expect(source).toContain("this.eligibleRosterSql('$1::uuid','$2::boolean')");
+  expect(source).toContain('withCards.map(s=>this.localReview(s))');
+  for(const line of localReview.slice(1)){
+   expect(line).toMatch(/\$[12]::boolean/);
+   expect(line).toContain("s.slug LIKE 'cgu-infra-dev-%'");
+  }
  });
 });

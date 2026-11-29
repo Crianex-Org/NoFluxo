@@ -147,3 +147,8 @@ resultados de produção anteriores permanecem históricos, sem novo deploy.
 
 
 [Concursos e estatísticas](../nofluxo-dos-estudos/CONCURSOS-ESTATISTICAS.md): DEC-STUDY-030, origem versionada, No app/Nas provas, filtro por prova, ordenação e gaveta unidade/questão. API/schema/backfill verificados em produção; 1.0.5/build26 enviado às lojas, revisão e merge com estados separados.
+
+
+[Project Agave](../nofluxo-dos-estudos/PROJECT-AGAVE.md): DEC-STUDY-031 renomeia
+o app de estudos preservando o design system, IDs e progresso. Código e prévias
+locais em 1.0.6/build27; envio/revisão 1.0.5 permanecem fatos separados.

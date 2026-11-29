@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { AlertTriangle, Clock, OctagonAlert } from 'lucide-svelte';
 	import type { AiSaldoStatus } from '$lib/types/dashboard';
-	import { alertasSaldo, type AlertaSaldo, type TomAlerta } from '$lib/utils/ia-saldo';
+	import { alertasSaldo, notaRecusaSecundaria, type AlertaSaldo, type TomAlerta } from '$lib/utils/ia-saldo';
 
 	/**
 	 * Alertas de saldo da IA no topo do dashboard, em ordem de prioridade:
@@ -9,10 +9,14 @@
 	 * urgente, atenção e saldo desatualizado. Os níveis vêm decididos do banco
 	 * (get_ai_saldo_status); aqui só o texto, o tom e o link do painel de cada
 	 * provedor. Cores só por token.
+	 *
+	 * Recusa só de provedor secundário (ex.: Maritaca, com a Darcy na Claude)
+	 * não é alerta: vira uma linha discreta abaixo.
 	 */
 	let { status, agora = new Date() }: { status: AiSaldoStatus | null; agora?: Date } = $props();
 
 	const alertas = $derived(alertasSaldo(status, agora));
+	const nota = $derived(notaRecusaSecundaria(status, agora));
 
 	const CAIXA: Record<TomAlerta, string> = {
 		danger: 'border-status-danger/50 bg-status-danger/10',
@@ -55,6 +59,15 @@
 			</div>
 		{/each}
 	</div>
+{/if}
+
+{#if nota}
+	<p class="mb-3 text-xs leading-relaxed text-muted-foreground" role="status" data-testid="ia-recusa-secundaria">
+		{nota.texto}
+		{#each nota.links as l (l.href)}
+			<a class="link" href={l.href} target="_blank" rel="noopener noreferrer">{l.rotulo}</a>
+		{/each}
+	</p>
 {/if}
 
 <style>

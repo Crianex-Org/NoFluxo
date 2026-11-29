@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/material.dart';
@@ -111,7 +112,33 @@ void main() {
         recording = true;
         await host('shot', '01-question-before-answer');
         await tap(find.byKey(const Key('answer-C')));
-        await tap(find.byKey(const Key('confirm-answer')));
+        final gate = Completer<void>();
+        fixture.answerGate = gate.future;
+        try {
+          await tap(find.byKey(const Key('confirm-answer')));
+          expect(find.byKey(const Key('open-explanation')), findsNothing);
+          final advance = find.byKey(const Key('next-question'));
+          expect(advance, findsOneWidget);
+          expect(tester.widget<FilledButton>(advance).onPressed, isNotNull);
+          expect(
+            (await fixture.store.pending(
+              fixture.controller.owner!,
+            )).single['state'],
+            'queued',
+          );
+          expect(fixture.lastAck, isNull);
+        } finally {
+          gate.complete();
+          fixture.answerGate = null;
+        }
+        for (
+          var i = 0;
+          i < 80 &&
+              find.byKey(const Key('open-explanation')).evaluate().isEmpty;
+          i++
+        ) {
+          await tester.pump(const Duration(milliseconds: 100));
+        }
         expect(fixture.answers, 1);
         expect(find.byType(ExplanationDrawer), findsNothing);
         await host('shot', '02-feedback-compact');
@@ -221,6 +248,7 @@ void main() {
           'answer_submissions': fixture.answers,
           'question_advanced_only_by_continue': true,
           'offline_no_spoilers': true,
+          'can_advance_before_ack': true,
           'history_reader': true,
           'native_math_errors': 0,
           'reduced_motion': true,

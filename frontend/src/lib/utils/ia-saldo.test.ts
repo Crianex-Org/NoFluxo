@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { AGORA, statusSaldo } from './ia-saldo.fixture';
 import {
 	alertasSaldo,
+	notaRecusaSecundaria,
+	semCreditosNoPrincipal,
 	fmtDataHora,
 	fmtDiasRestantes,
 	fmtMoeda,
@@ -89,9 +91,10 @@ describe('alertasSaldo', () => {
 		expect(a.texto).not.toContain('registre a recarga');
 	});
 
-	it('créditos só da Maritaca: o Darcy segue no ar e o link é o da Maritaca', () => {
+	it('Maritaca como provedor acompanhado: a recusa dela é alerta de topo, com o link dela', () => {
 		const [a] = alertasSaldo(
 			statusSaldo({
+				modelos_maritaca: ['sabia-4', 'sabiazinho-4'],
 				alertas: ['sem_creditos'],
 				sem_creditos: semCreditos({ 'sabiazinho-4': { eventos: 1, ultimo_evento: '2026-09-30T17:00:00Z' } })
 			}),
@@ -104,6 +107,45 @@ describe('alertasSaldo', () => {
 		expect(a.texto).not.toContain('fica fora do ar');
 		expect(a.texto).not.toContain('platform.claude.com');
 		expect(hrefs(a)).toEqual([URL_PAINEL_MARITACA]);
+	});
+
+	const CLAUDE_PRINCIPAL = { modelos_maritaca: ['claude-haiku-5-5', 'claude-sonnet-5-5'] };
+
+	it('recusa só de provedor secundário: sem alerta no topo, vira nota discreta', () => {
+		const st = statusSaldo({
+			...CLAUDE_PRINCIPAL,
+			alertas: ['sem_creditos'], // banco ainda sem a migration 20261117
+			sem_creditos: semCreditos({ 'sabiazinho-4': { eventos: 1, ultimo_evento: '2026-09-30T01:00:00Z' } })
+		});
+		expect(semCreditosNoPrincipal(st)).toBe(false);
+		expect(alertasSaldo(st, AGORA)).toEqual([]);
+		const nota = notaRecusaSecundaria(st, AGORA)!;
+		expect(nota.texto).toBe(
+			'A Maritaca recusou 1 chamada por falta de créditos nas últimas 24 h (a última há 17 h). Não é o provedor do chat da Darcy: só as funções que ainda usam essa conta falham.'
+		);
+		expect(nota.links.map((l) => l.href)).toEqual([URL_PAINEL_MARITACA]);
+	});
+
+	it('recusa do provedor principal: alerta no topo e nenhuma nota', () => {
+		const st = statusSaldo({
+			...CLAUDE_PRINCIPAL,
+			alertas: ['sem_creditos'],
+			sem_creditos: semCreditos({
+				'claude-haiku-5-5': { eventos: 2, ultimo_evento: '2026-09-30T17:30:00Z' },
+				'sabiazinho-4': { eventos: 1, ultimo_evento: '2026-09-30T01:00:00Z' }
+			})
+		});
+		expect(semCreditosNoPrincipal(st)).toBe(true);
+		expect(alertasSaldo(st, AGORA).map((a) => a.nivel)).toEqual(['sem_creditos']);
+		expect(notaRecusaSecundaria(st, AGORA)).toBeNull();
+	});
+
+	it('sem recusa, sem status ou sem por_modelo: nenhuma nota', () => {
+		expect(notaRecusaSecundaria(null, AGORA)).toBeNull();
+		expect(notaRecusaSecundaria(statusSaldo(CLAUDE_PRINCIPAL), AGORA)).toBeNull();
+		const semDetalhe = statusSaldo({ ...CLAUDE_PRINCIPAL, alertas: ['sem_creditos'], sem_creditos: semCreditos() });
+		expect(notaRecusaSecundaria(semDetalhe, AGORA)).toBeNull();
+		expect(alertasSaldo(semDetalhe, AGORA)).toHaveLength(1);
 	});
 
 	it('Claude e Maritaca juntas: soma os modelos de cada conta, Claude primeiro', () => {
@@ -127,18 +169,15 @@ describe('alertasSaldo', () => {
 		expect(hrefs(a)).toEqual([URL_PAINEL_IA, URL_PAINEL_MARITACA]);
 	});
 
-	it('modelo de outra conta: cita o modelo, sem link de painel', () => {
-		const [a] = alertasSaldo(
-			statusSaldo({
-				alertas: ['sem_creditos'],
-				sem_creditos: semCreditos({ 'gemini-embedding-001': { eventos: 1, ultimo_evento: '2026-09-30T17:30:00Z' } })
-			}),
-			AGORA
-		);
-		expect(a.titulo).toBe('Créditos acabaram');
-		expect(a.texto).toContain('O modelo gemini-embedding-001 recusou 1 chamada');
-		expect(a.texto).not.toContain('Darcy');
-		expect(a.links).toEqual([]);
+	it('modelo de outra conta: nota cita o modelo, sem link de painel', () => {
+		const st = statusSaldo({
+			alertas: ['sem_creditos'],
+			sem_creditos: semCreditos({ 'gemini-embedding-001': { eventos: 1, ultimo_evento: '2026-09-30T17:30:00Z' } })
+		});
+		expect(alertasSaldo(st, AGORA)).toEqual([]);
+		const nota = notaRecusaSecundaria(st, AGORA)!;
+		expect(nota.texto).toContain('O modelo gemini-embedding-001 recusou 1 chamada');
+		expect(nota.links).toEqual([]);
 	});
 
 	it('provedorDoModelo: pelo prefixo do modelo', () => {

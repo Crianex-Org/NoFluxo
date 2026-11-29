@@ -24,6 +24,30 @@ describe('IaSaldoAlertas', () => {
 		expect(texto(render(IaSaldoAlertas, { props: { status: statusSaldo(), agora: AGORA } }).body).trim()).toBe('');
 	});
 
+	it('recusa só da Maritaca com a Darcy na Claude: linha discreta, sem bloco de alerta', () => {
+		const { body } = render(IaSaldoAlertas, {
+			props: {
+				agora: AGORA,
+				status: statusSaldo({
+					modelos_maritaca: ['claude-haiku-5-5'],
+					alertas: ['sem_creditos'],
+					sem_creditos: {
+						janela_horas: 24,
+						eventos: 1,
+						ultimo_evento: '2026-09-30T01:00:00Z',
+						por_modelo: { 'sabiazinho-4': { eventos: 1, ultimo_evento: '2026-09-30T01:00:00Z' } }
+					}
+				})
+			}
+		});
+		expect(body).not.toContain('role="alert"');
+		expect(body).not.toContain('data-testid="ia-saldo-alertas"');
+		expect(body).toContain('data-testid="ia-recusa-secundaria"');
+		expect(texto(body)).toContain('A Maritaca recusou 1 chamada por falta de créditos');
+		expect(texto(body)).not.toContain('Créditos acabaram');
+		expect(body).toContain('href="https://plataforma.maritaca.ai"');
+	});
+
 	it('um bloco por alerta, na ordem de prioridade, com o link do painel', () => {
 		const { body } = render(IaSaldoAlertas, {
 			props: {
@@ -51,6 +75,7 @@ describe('IaSaldoAlertas', () => {
 			props: {
 				agora: AGORA,
 				status: statusSaldo({
+					modelos_maritaca: ['sabia-4', 'sabiazinho-4'],
 					alertas: ['sem_creditos'],
 					sem_creditos: {
 						janela_horas: 24,

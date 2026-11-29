@@ -13,6 +13,7 @@
 	import SvelteFlowMateriaNode from './SvelteFlowMateriaNode.svelte';
 	import SvelteFlowHeaderNode from './SvelteFlowHeaderNode.svelte';
 	import type { MateriaPlano } from '$lib/types/plano-formatura';
+	import { rotuloSemestreEmCurso, rotuloSemestrePlano } from './plano-impressao';
 
 	interface Props {
 		plano: PlanoFormatura;
@@ -104,7 +105,6 @@
 		 * incondicionalmente e "queimava" um semestre que nem começou.
 		 */
 		const temMATR = Boolean(materiasMATR && materiasMATR.length > 0);
-		const offsetSemestre = temMATR ? 1 : 0;
 
 		// Projeção de integralização: acumula as horas da matriz já vencidas e as de
 		// cada coluna, mostrando no cabeçalho a carga do semestre, as horas acumuladas
@@ -126,7 +126,7 @@
 				type: 'header',
 				position: { x: xPos, y: START_Y - 100 },
 				data: {
-					label: `Semestre ${semestreAtual} (Em Curso)`,
+					label: rotuloSemestreEmCurso(semestreAtual),
 					sublabel: juntar(
 						formatarCargaSemestre(colEmCurso),
 						colEmCurso?.rotuloIntegralizacao,
@@ -160,28 +160,17 @@
 		plano.plano.forEach((semestre, index) => {
 			const xPos = START_X + (currentColumnIndex * COLUMN_WIDTH);
 			
-			const numeroSemestre = semestreAtual + index + offsetSemestre;
-
-			// Sem MATR, a primeira coluna é o próprio semestre corrente — deixa explícito
-			// em vez de anunciá-la como um semestre futuro "recomendado".
-			const rotuloTipo =
-				!temMATR && index === 0
-					? 'Semestre atual'
-					: semestre.tipo === 'recomendado'
-						? 'Recomendado'
-						: 'Estimado';
-
-			// Renderiza um cabeçalho pro semestre
-			const semestreStr = semestre.semestre ? ` (${semestre.semestre})` : '';
 			const colSemestre = integColunas?.plano[index];
 			const iraSemestre =
 				iraColunas?.plano?.[index] ?? (!temMATR && index === 0 ? iraColunas?.emCurso : undefined);
+
+			// Renderiza um cabeçalho pro semestre
 			newNodes.push({
 				id: `header-${semestre.indice}`,
 				type: 'header',
 				position: { x: xPos, y: START_Y - 100 },
 				data: {
-					label: `Semestre ${numeroSemestre}${semestreStr} — ${rotuloTipo}`,
+					label: rotuloSemestrePlano(semestre, index, semestreAtual, temMATR),
 					sublabel: juntar(
 						formatarCargaSemestre(colSemestre),
 						colSemestre?.rotuloIntegralizacao,
