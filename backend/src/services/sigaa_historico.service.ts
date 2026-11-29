@@ -312,20 +312,27 @@ export function criarApiHistoricoUfrn(apiKey: string, fetchImpl: Fetch = fetch):
 
 export function criarCatalogoSupabase(db: SupabaseClient): CatalogoUfrn {
     return {
+        // Duas consultas, sem embed: `matrizes` tem duas FKs para `cursos` (id_curso e, desde a 20261125,
+        // (id_curso, universidade)), e o PostgREST recusa o embed ambíguo.
         async matrizPorCurriculo(idCurriculo) {
             const { data, error } = await db
                 .from("matrizes")
-                .select("id_curso, curriculo_completo, cursos(nome_curso)")
+                .select("id_curso, curriculo_completo")
                 .eq("universidade", "ufrn")
                 .eq("id_externo", idCurriculo)
                 .maybeSingle();
             if (error) throw new Error(`matrizes: ${error.message}`);
             if (!data) return null;
-            const curso = (data as { cursos?: { nome_curso?: string } | { nome_curso?: string }[] }).cursos;
-            const nome = Array.isArray(curso) ? curso[0]?.nome_curso : curso?.nome_curso;
+            const curso = await db
+                .from("cursos")
+                .select("nome_curso")
+                .eq("universidade", "ufrn")
+                .eq("id_curso", data.id_curso)
+                .maybeSingle();
+            if (curso.error) throw new Error(`cursos: ${curso.error.message}`);
             return {
                 id_curso: Number(data.id_curso),
-                nome_curso: nome ?? "",
+                nome_curso: String(curso.data?.nome_curso ?? ""),
                 curriculo_completo: String(data.curriculo_completo),
             };
         },

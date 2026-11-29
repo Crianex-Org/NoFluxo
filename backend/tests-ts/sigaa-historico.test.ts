@@ -171,7 +171,11 @@ describe("criarCatalogoSupabase", () => {
         const filtros: string[] = [];
         const consulta = (tabela: string) => {
             const q: any = {
-                select: () => q,
+                // Embed entre matrizes e cursos é ambíguo no banco real (duas FKs): o PostgREST recusa.
+                select: (colunas: string) => {
+                    if (/\(/.test(colunas)) throw new Error(`embed ambíguo em ${tabela}: ${colunas}`);
+                    return q;
+                },
                 eq: (c: string, v: unknown) => (filtros.push(`${tabela}.${c}=${v}`), q),
                 in: (c: string, v: unknown[]) => (filtros.push(`${tabela}.${c} in ${v.length}`), Promise.resolve({ data: dados[tabela], error: null })),
                 maybeSingle: () => Promise.resolve({ data: dados[tabela], error: null }),
@@ -183,7 +187,8 @@ describe("criarCatalogoSupabase", () => {
 
     it("matriz e matérias só da UFRN, pelo id externo", async () => {
         const { db, filtros } = dbFalso({
-            matrizes: { id_curso: 1000000003, curriculo_completo: MATRIZ.curriculo_completo, cursos: { nome_curso: MATRIZ.nome_curso } },
+            matrizes: { id_curso: 1000000003, curriculo_completo: MATRIZ.curriculo_completo },
+            cursos: { nome_curso: MATRIZ.nome_curso },
             materias: [{ id_externo: "10", codigo_materia: "IMD0017", nome_materia: "PRATICAS", carga_horaria: 30 }],
         });
         const cat = criarCatalogoSupabase(db);
@@ -192,6 +197,8 @@ describe("criarCatalogoSupabase", () => {
         expect(filtros).toEqual([
             "matrizes.universidade=ufrn",
             "matrizes.id_externo=133797961",
+            "cursos.universidade=ufrn",
+            "cursos.id_curso=1000000003",
             "materias.universidade=ufrn",
             "materias.id_externo in 1",
         ]);
