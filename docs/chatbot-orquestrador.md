@@ -12,6 +12,7 @@ Desde 24/11/2026 (local, [plano](../plans/2026-11-23_darcy-respostas-diretas.md)
 - a resposta revisada do atuador de integralização vai direto ao aluno (`stopAtToolNames`);
 - há as tools `consultar_opinioes_disciplina`, `consultar_turmas_materia` (por código, até 8) e `listar_optativas_do_curso` (optativas da matriz sem tema);
 - `buscar_optativas` usa as mesmas regras do planejador: complemento pelo nome, optativa substituta (`equivale_a`) e `pre_requisito_pendente`;
+- desde 29/11/2026, `buscar_optativas` e `buscar_modulo_livre` usam a busca ranqueada (`agente/busca_ranqueada.ts`): optativas comparadas direto com os termos, módulo livre do catálogo sem genéricas e cortes por tipo. `buscar_optativas` devolve `materias` (optativas) e `modulo_livre`, e o atuador cita até 3 módulos livres numa linha à parte;
 - a integralização traz horas exigidas e que faltam, com o mesmo cálculo da tela do Fluxograma;
 - o adaptador da Claude reenvia o `thinking` só no turno atual (senão o corte de 10 turnos dava 400);
 - as tools dos atuadores gravam `ai_tool_calls`.

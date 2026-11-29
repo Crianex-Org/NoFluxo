@@ -2,7 +2,7 @@
 
 **Data:** 24/11/2026 · **Branch:** `correcao_darcyAI` (ou uma nova, sem upstream em `origin/main`)
 **Origem:** bateria manual da Darcy de 24/11 e a discussão sobre a busca de optativas.
-**Estado:** proposta, versão **sem migration**. Nada implementado.
+**Estado:** executado em 29/11/2026, versão **sem migration** (commits locais; deploy do `mcp_agent` e do backend com o mantenedor). Resultado na seção 8.
 
 ## 1. Problema
 
@@ -302,3 +302,79 @@ não é necessária:
   - **Se der `true`:** uma migration com `REVOKE ... FROM PUBLIC, anon, authenticated` e
     `GRANT ... TO service_role`, no padrão de `20260929_darcy_cota.sql`. Decisão e
     aplicação do mantenedor, à parte deste plano.
+
+## 8. Execução (29/11/2026)
+
+### O que foi feito
+
+| Fase | O que mudou |
+|---|---|
+| 1. Python | `/buscar-materias` com `detalhado` e `candidatas_por_termo`; `combinar_candidatas_por_termo` e `limitar_candidatas_por_termo` em `sabia_utils.py`; 4 testes novos (35 no total); `black` e `flake8` com as versões do CI |
+| 0. Medição | `npm run ia:busca` (`backend/scripts/darcy_busca.ts`), com `--bruto` para o ranking por vetor |
+| 2. Backend | `busca_ranqueada.ts` (nota, limiares, genéricas, cache de vetores, `buscarRanqueado`); `utils/vetores.ts` (extraído do `grade_actuator`, sem mudar o comportamento); `buscarMateriasDetalhado` e `lerBuscaDetalhada` em `sabia.service.ts`; `matrizPorCurriculo` e `jaCumpridasPorEquivalencia` em `matriz_optativas.ts`; as três tools ligadas, com fallback; prompts |
+| 3. Verificação | ver abaixo |
+| 4. Documentação | dossiers de IA e do backend, `docs/chatbot-orquestrador.md`, `mcp_agent/README.md` e este plano |
+
+A fase 1 foi feita antes da 0: sem os vetores dos termos que ela devolve, a fase 0 só
+mediria a busca de hoje, não a calibração da nova.
+
+### Calibração (dados reais, matriz 1856/3)
+
+- **Cobertura:** 126 optativas pendentes, 2 sem vetor (CIC0306 e CIC0307).
+- **Notas achatadas:** qualquer optativa tira de 0,70 a 0,85. Sem relação com o tema:
+  - Computação Gráfica: 0,760 em "banco de dados";
+  - Atividade de Extensão: 0,763 em "economia";
+  - CIC0235: 0,786 em "redes neurais".
+
+  As pertinentes tiraram 0,80 ou mais.
+- **Optativas:** `nota ≥ máx(0,79; melhor − 0,04)`. Nos casos medidos:
+  - IA: só disciplinas de IA;
+  - redes neurais: a CIC0235 fica de fora;
+  - cálculo: MAT0027 e MAT0075;
+  - banco de dados e economia: nenhuma, que é o correto.
+- **Módulo livre:** `nota ≥ máx(0,75; melhor − 0,10)`.
+  - Com margem de 0,06, sobravam só 2 com turma em IA.
+  - Com 0,10, sobram 5 pertinentes (ICE0006, DPG0508, DPG0268, EST0161, ENE0154), e a
+    EST0042 (Delineamento de Experimentos, 0,782) fica de fora.
+- **Bônus por termo:** 0,01 por termo adicional acima de 0,70, até 3.
+
+### Resultados
+
+| Medição | Antes | Depois |
+|---|---|---|
+| `ia:busca` | 3 de 7 casos | **7 de 7** |
+| IA, termos do modelo, Plano de Formatura | CIC0287 fora das 8 | CIC0286, CIC0193, CIC0136, DPG0685, CIC0288, CIC0287… + módulo livre à parte |
+| IA no Montador | sem CIC0287 | CIC0287 (com "falta CIC0286") + módulo livre ICE0006, DPG0508 |
+| Redes neurais no Montador | CIC0235 como optativa | só CIC0287 |
+| Só módulo livre de IA no Montador | 2 com turma | 5 ou mais, sem genéricas |
+| Latência das tools (`ia:busca`) | 1,1 a 2,1 s | 1,2 a 1,8 s |
+| `buscarRanqueado` contra a chamada antiga ao Python | — | ~+190 ms (as três consultas do aluno em paralelo; em série eram ~+500 ms) |
+| `ia:conversas` | 23 de 23, 4.029 caracteres, 57 s | 23 de 23, 4.570 caracteres, 85 s |
+| Bateria manual, seções 5 e 8 | — | as 12 mensagens do Montador responderam; banco de dados avisa a obrigatória CIC0097 e traz módulo livre; cálculo traz MAT0027 e MAT0075 e módulo livre |
+
+O `ia:conversas` ficou maior e mais lento. Os caracteres crescem por causa da linha de
+módulo livre, que agora vem de propósito. O tempo das respostas de optativas passou de
+3–4 s para 5–6 s por turno, porque as respostas são mais longas (mais tokens de saída).
+
+### Desvios em relação ao plano
+
+- **Genéricas:** a lista ganhou "ATIVIDADE DE EXTENSÃO" e "ATIVIDADE COMPLEMENTAR", que
+  apareceram na calibração. "PROJETO INTEGRADOR" continua fora, pendente da decisão da
+  seção 5.
+- **Sinal de "já cursada" por lista:** a primeira versão tinha um sinal só. No Montador,
+  "banco de dados" respondia "as optativas desse tema você já cursou", porque um módulo
+  livre tinha saído por equivalência. Virou `optativasJaCursadas` e
+  `moduloLivreJaCursado`.
+- **Descrição de `tipo`:** com a descrição inicial, o modelo escolhia `optativas` sempre
+  que o pedido dizia "optativas", e os módulos livres não vinham. A descrição agora diz
+  que `ambos` vale para qualquer pedido de optativas por tema.
+- **Substitutas no ranking por vetor:** o conjunto comparado inclui as substitutas das
+  optativas (64 nesta matriz). A original e a substituta não aparecem juntas: fica a que
+  tem turma.
+
+### Pendências
+
+- **Deploy:** Python primeiro, depois backend. Cada um funciona sem o outro.
+- **Decisão:** "Projeto integrador" na lista de genéricas.
+- **Item da seção 7:** permissão da `match_materias` para a chave anon.
+- **IRA no Montador:** continua fora do escopo do orquestrador (achado da bateria de 24/11).
