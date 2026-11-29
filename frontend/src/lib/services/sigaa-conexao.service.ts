@@ -31,6 +31,7 @@ export type StatusSigaa = {
 export type CodigoErroSigaa =
 	| 'LOGIN_NECESSARIO'
 	| 'SIGAA_SO_UFRN'
+	| 'SIGAA_TESTE_FECHADO'
 	| 'SIGAA_INDISPONIVEL'
 	| 'PEDIDO_INVALIDO'
 	| 'STATE_INVALIDO'
@@ -56,6 +57,7 @@ const TIMEOUT_PADRAO_MS = 30_000;
 const CODIGOS = new Set<string>([
 	'LOGIN_NECESSARIO',
 	'SIGAA_SO_UFRN',
+	'SIGAA_TESTE_FECHADO',
 	'SIGAA_INDISPONIVEL',
 	'PEDIDO_INVALIDO',
 	'STATE_INVALIDO',
@@ -170,8 +172,7 @@ export async function obterVinculosSigaa(
 			tipo: String(v.tipo ?? ''),
 			ativo: v.ativo === true
 		}));
-		const selecionado =
-			typeof r.corpo.selecionado === 'string' ? r.corpo.selecionado : null;
+		const selecionado = typeof r.corpo.selecionado === 'string' ? r.corpo.selecionado : null;
 		return { tipo: 'ok', valor: { vinculos, selecionado } };
 	}
 	return erro(r);
@@ -287,6 +288,8 @@ export function mensagemErroSigaa(codigo: CodigoErroSigaa): string {
 			return 'Sua sessão no NoFluxo expirou. Entre de novo e tente outra vez.';
 		case 'SIGAA_SO_UFRN':
 			return 'A conexão com o SIGAA está disponível só para contas da UFRN.';
+		case 'SIGAA_TESTE_FECHADO':
+			return 'A conexão com o SIGAA está em teste fechado e ainda não foi liberada para a sua conta.';
 		case 'SIGAA_INDISPONIVEL':
 			return 'A conexão com o SIGAA está fora do ar no momento. Tente mais tarde.';
 		case 'PEDIDO_INVALIDO':

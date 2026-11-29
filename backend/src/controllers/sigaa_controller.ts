@@ -4,7 +4,14 @@
  *   GET  /sigaa/status       (autenticada)  o botão aparece? já conectado, como quem?
  *   POST /sigaa/iniciar      (autenticada)  URL de autorização da UFRN com state de uso único
  *   POST /sigaa/concluir     (autenticada)  { code, state } → troca o código e guarda o refresh token cifrado
+ *   POST /sigaa/conectar-scrape     (autenticada)  { username, password } → login por senha (temporário)
+ *   GET  /sigaa/vinculos            (autenticada)  vínculos do discente
+ *   POST /sigaa/selecionar-vinculo  (autenticada)  vínculo escolhido
  *   POST /sigaa/desconectar  (autenticada)  apaga a conta conectada e o token
+ *
+ * Teste fechado: enquanto a conexão usa login por senha (autorizado pela UFRN de forma temporária,
+ * até o OAuth normal), só os emails de SIGAA_EMAILS_PERMITIDOS conectam; os demais não veem o botão
+ * e recebem 403 SIGAA_TESTE_FECHADO. Desconectar vale para todos.
  *
  * Nenhuma rota devolve token ao navegador. A lógica vive em services/sigaa_conexao.service.ts;
  * aqui só se autentica o bearer do Supabase (Utils.getAuthenticatedUser) e se traduz `Resposta`
@@ -24,7 +31,9 @@ import { lerChavesSigaa } from "../utils/sigaa_cripto";
 import { sanitizarErro } from "../services/conta_exclusao.service";
 import {
     SigaaConexaoService,
+    acessoTesteFechado,
     criarRepositorioSupabase,
+    lerEmailsPermitidos,
     type ClienteSigaa,
     type Resposta,
 } from "../services/sigaa_conexao.service";
@@ -40,21 +49,24 @@ function clienteSigaa(): ClienteSigaa | null {
     return clienteCache;
 }
 
-export function criarServicoSigaa(): SigaaConexaoService {
+export function criarServicoSigaa(liberado: boolean): SigaaConexaoService {
     const l = createControllerLogger("SigaaController", "conexao");
     return new SigaaConexaoService({
         repo: criarRepositorioSupabase(SupabaseWrapper.get()),
         cliente: clienteSigaa(),
         chaves: lerChavesSigaa(process.env.SIGAA_TOKEN_KEYS),
         log: { info: (m) => l.info(m), warn: (m) => l.warn(m), error: (m) => l.error(m) },
+        liberado,
     });
 }
 
 const LOGIN_NECESSARIO: Resposta = { http: 401, body: { codigo: "LOGIN_NECESSARIO" } };
 
-async function authIdDe(req: Request): Promise<string | null> {
-    const u = await Utils.getAuthenticatedUser(req);
-    return u?.id ?? null;
+type UsuarioSessao = { id: string; email?: string | null; email_confirmed_at?: string | null };
+
+async function usuarioDe(req: Request): Promise<UsuarioSessao | null> {
+    const u = (await Utils.getAuthenticatedUser(req)) as UsuarioSessao | null;
+    return u?.id ? u : null;
 }
 
 function responder(res: Response, r: Resposta): Response {
@@ -69,9 +81,12 @@ async function executar(
     fn: (servico: SigaaConexaoService, authId: string) => Promise<Resposta>,
 ): Promise<Response> {
     try {
-        const authId = await authIdDe(req);
-        if (!authId) return responder(res, LOGIN_NECESSARIO);
-        return responder(res, await fn(criarServicoSigaa(), authId));
+        const usuario = await usuarioDe(req);
+        if (!usuario) return responder(res, LOGIN_NECESSARIO);
+        // Teste fechado (temporário, enquanto a conexão usa login por senha): só os emails de
+        // SIGAA_EMAILS_PERMITIDOS conectam. Lida a cada pedido; mudar a lista exige reiniciar o backend.
+        const liberado = acessoTesteFechado(usuario, lerEmailsPermitidos(process.env.SIGAA_EMAILS_PERMITIDOS));
+        return responder(res, await fn(criarServicoSigaa(liberado), usuario.id));
     } catch (e) {
         createControllerLogger("SigaaController", nome).error(`falha inesperada: ${sanitizarErro(e)}`);
         return responder(res, { http: 500, body: { error: "Internal server error" } });

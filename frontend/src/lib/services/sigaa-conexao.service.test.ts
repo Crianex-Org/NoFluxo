@@ -266,6 +266,7 @@ describe('mensagemErroSigaa', () => {
 		const codigos: CodigoErroSigaa[] = [
 			'LOGIN_NECESSARIO',
 			'SIGAA_SO_UFRN',
+			'SIGAA_TESTE_FECHADO',
 			'SIGAA_INDISPONIVEL',
 			'PEDIDO_INVALIDO',
 			'STATE_INVALIDO',

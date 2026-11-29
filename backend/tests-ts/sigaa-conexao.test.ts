@@ -37,7 +37,17 @@ import { SigaaController } from "../src/controllers/sigaa_controller";
 
 // O controller acima usa o serviço mockado; as regras são testadas na classe real.
 const real = jest.requireActual("../src/services/sigaa_conexao.service") as typeof import("../src/services/sigaa_conexao.service");
-const { SigaaConexaoService, extrairPerfilSigaa, extrairVinculos, hashState, VALIDADE_STATE_MS } = real;
+const {
+    SigaaConexaoService,
+    acessoTesteFechado,
+    extrairPerfilSigaa,
+    extrairVinculos,
+    hashState,
+    lerEmailsPermitidos,
+    VALIDADE_STATE_MS,
+} = real;
+// Construtor mockado que o controller chama: mostra o `liberado` decidido pelo email da sessão.
+const ServicoMockado = jest.requireMock("../src/services/sigaa_conexao.service").SigaaConexaoService as jest.Mock;
 type ClienteSigaa = import("../src/services/sigaa_conexao.service").ClienteSigaa;
 type RepositorioSigaa = import("../src/services/sigaa_conexao.service").RepositorioSigaa;
 type UsuarioNoFluxo = import("../src/services/sigaa_conexao.service").UsuarioNoFluxo;
@@ -216,7 +226,7 @@ function clienteFalso(over: Partial<ClienteSigaa> = {}) {
     return { cliente, trocas };
 }
 
-function montar(o: { cliente?: ClienteSigaa | null; chaves?: ChavesSigaa | null } = {}) {
+function montar(o: { cliente?: ClienteSigaa | null; chaves?: ChavesSigaa | null; liberado?: boolean } = {}) {
     const mem = repoEmMemoria();
     const relogio = { t: Date.parse("2026-11-28T12:00:00Z") };
     const logs: string[] = [];
@@ -227,6 +237,7 @@ function montar(o: { cliente?: ClienteSigaa | null; chaves?: ChavesSigaa | null 
         cliente: o.cliente === undefined ? clienteFalso().cliente : o.cliente,
         chaves: o.chaves === undefined ? CHAVES : o.chaves,
         log,
+        liberado: o.liberado ?? true,
         agora: () => new Date(relogio.t),
         gerarState: () => `state-de-teste-${++n}-xxxxxxxxxxxxxxxx`,
     });
@@ -644,8 +655,81 @@ function res() {
 }
 const req = (o: any = {}) => ({ headers: { authorization: "Bearer tok" }, body: {}, ...o }) as any;
 
+describe("teste fechado (SIGAA_EMAILS_PERMITIDOS)", () => {
+    const confirmado = "2026-11-01T00:00:00Z";
+
+    it("lista: vírgulas, espaços e maiúsculas; vazia libera ninguém; * libera todos", () => {
+        const l = lerEmailsPermitidos(" Aluno@UFRN.br , outro@ufrn.br,, ");
+        expect(l).toEqual({ todos: false, emails: new Set(["aluno@ufrn.br", "outro@ufrn.br"]) });
+        expect(lerEmailsPermitidos(undefined)).toEqual({ todos: false, emails: new Set() });
+        expect(lerEmailsPermitidos("*").todos).toBe(true);
+    });
+
+    it("libera só email listado e confirmado", () => {
+        const l = lerEmailsPermitidos("aluno@ufrn.br");
+        expect(acessoTesteFechado({ email: "ALUNO@ufrn.br", email_confirmed_at: confirmado }, l)).toBe(true);
+        expect(acessoTesteFechado({ email: "aluno@ufrn.br", email_confirmed_at: null }, l)).toBe(false);
+        expect(acessoTesteFechado({ email: "outro@ufrn.br", email_confirmed_at: confirmado }, l)).toBe(false);
+        expect(acessoTesteFechado({ email: null, email_confirmed_at: confirmado }, l)).toBe(false);
+        expect(acessoTesteFechado({ email: "aluno@ufrn.br", email_confirmed_at: confirmado }, lerEmailsPermitidos(""))).toBe(false);
+        expect(acessoTesteFechado({ email: null }, lerEmailsPermitidos("*"))).toBe(true);
+    });
+
+    it("sem liberação: botão some, conexão por OAuth, senha e vínculos dá 403, sem chamar a UFRN", async () => {
+        const { cliente, trocas } = clienteFalso();
+        const scrape = jest.fn();
+        const m = montar({ cliente: { ...cliente, scrapeCode: scrape }, liberado: false });
+        expect((await m.servico.status("auth-ufrn")).body).toMatchObject({ disponivel: false, conectado: false });
+        const fechado = { http: 403, body: { codigo: "SIGAA_TESTE_FECHADO" } };
+        expect(await m.servico.iniciar("auth-ufrn")).toEqual(fechado);
+        expect(await m.servico.concluir("auth-ufrn", { code: "c", state: "s".repeat(20) })).toEqual(fechado);
+        expect(await m.servico.conectarScrape("auth-ufrn", { username: "aluno", password: "x" })).toEqual(fechado);
+        expect(await m.servico.listarVinculos("auth-ufrn")).toEqual(fechado);
+        expect(await m.servico.selecionarVinculo("auth-ufrn", { idVinculo: "1" })).toEqual(fechado);
+        expect(scrape).not.toHaveBeenCalled();
+        expect(trocas).toEqual([]);
+        expect(m.states.size).toBe(0);
+        // UnB continua com o código de sempre.
+        expect((await m.servico.iniciar("auth-unb")).body).toEqual({ codigo: "SIGAA_SO_UFRN" });
+    });
+
+    it("sem liberação ainda desconecta (apaga os próprios dados)", async () => {
+        const liberado = montar();
+        await liberado.servico.concluir("auth-ufrn", { code: "c", state: await iniciarEPegarState(liberado.servico) });
+        const fechado = montar({ liberado: false });
+        fechado.contas.set(2, liberado.contas.get(2)!);
+        fechado.tokens.set(2, liberado.tokens.get(2)!);
+        expect((await fechado.servico.desconectar("auth-ufrn")).body).toMatchObject({ disponivel: false, conectado: false });
+        expect(fechado.contas.size + fechado.tokens.size).toBe(0);
+    });
+});
+
 describe("SigaaController", () => {
     beforeEach(() => jest.clearAllMocks());
+
+    describe("teste fechado decidido pelo email da sessão do Supabase", () => {
+        const original = process.env.SIGAA_EMAILS_PERMITIDOS;
+        afterEach(() => {
+            if (original === undefined) delete process.env.SIGAA_EMAILS_PERMITIDOS;
+            else process.env.SIGAA_EMAILS_PERMITIDOS = original;
+        });
+
+        it.each([
+            ["aluno@ufrn.br", { email: "Aluno@ufrn.br", email_confirmed_at: "2026-11-01" }, true],
+            ["aluno@ufrn.br", { email: "outro@ufrn.br", email_confirmed_at: "2026-11-01" }, false],
+            ["aluno@ufrn.br", { email: "aluno@ufrn.br", email_confirmed_at: null }, false],
+            [undefined, { email: "aluno@ufrn.br", email_confirmed_at: "2026-11-01" }, false],
+            ["*", { email: "qualquer@ufrn.br", email_confirmed_at: "2026-11-01" }, true],
+        ])("lista %s, sessão %j → liberado %s", async (lista, sessao, esperado) => {
+            if (lista === undefined) delete process.env.SIGAA_EMAILS_PERMITIDOS;
+            else process.env.SIGAA_EMAILS_PERMITIDOS = lista;
+            mockUser.mockResolvedValue({ id: "auth-ufrn", ...sessao });
+            mockSvc.status.mockResolvedValue({ http: 200, body: {} });
+            await SigaaController.routes.status.value(req(), res());
+            expect(ServicoMockado.mock.calls.at(-1)![0].liberado).toBe(esperado);
+            expect(mockSvc.status).toHaveBeenCalledWith("auth-ufrn");
+        });
+    });
 
     it("registra as rotas com os métodos certos", () => {
         expect(SigaaController.name).toBe("sigaa");

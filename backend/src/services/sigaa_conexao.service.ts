@@ -129,8 +129,39 @@ export interface DepsSigaa {
     /** null: SIGAA_TOKEN_KEYS ausente. */
     chaves: ChavesSigaa | null;
     log: LogSigaa;
+    /**
+     * Teste fechado: a sessão pode conectar o SIGAA? Decidido pelo controller com `acessoTesteFechado`
+     * a partir do email da sessão do Supabase. Sem liberação, o botão some e as rotas de conexão
+     * respondem 403 SIGAA_TESTE_FECHADO; desconectar continua valendo.
+     */
+    liberado: boolean;
     agora?: () => Date;
     gerarState?: () => string;
+}
+
+/**
+ * Lista do teste fechado em `SIGAA_EMAILS_PERMITIDOS`: emails separados por vírgula, sem diferença de
+ * maiúsculas. Vazia ou ausente: ninguém. `*`: qualquer conta da UFRN (fim do teste fechado).
+ */
+export function lerEmailsPermitidos(valor: string | undefined): { todos: boolean; emails: ReadonlySet<string> } {
+    const itens = (valor ?? "")
+        .split(",")
+        .map((e) => e.trim().toLowerCase())
+        .filter(Boolean);
+    return { todos: itens.includes("*"), emails: new Set(itens.filter((e) => e !== "*")) };
+}
+
+/**
+ * A sessão entra no teste fechado? Usa o email do usuário do Supabase Auth (validado pelo bearer), não
+ * `users.email`, que o próprio usuário pode alterar. Exige email confirmado.
+ */
+export function acessoTesteFechado(
+    usuario: { email?: string | null; email_confirmed_at?: string | null },
+    permitidos: { todos: boolean; emails: ReadonlySet<string> },
+): boolean {
+    if (permitidos.todos) return true;
+    const email = (usuario.email ?? "").trim().toLowerCase();
+    return Boolean(email) && Boolean(usuario.email_confirmed_at) && permitidos.emails.has(email);
 }
 
 const CAMPOS_ID = ["id-usuario", "idUsuario", "id_usuario", "id"] as const;
@@ -206,6 +237,7 @@ export class SigaaConexaoService {
         if (!usuario || usuario.universidade !== UNIVERSIDADE_SIGAA) {
             return { http: 403, body: { codigo: "SIGAA_SO_UFRN" } };
         }
+        if (!this.deps.liberado) return { http: 403, body: { codigo: "SIGAA_TESTE_FECHADO" } };
         if (!this.configurado()) return { http: 503, body: { codigo: "SIGAA_INDISPONIVEL" } };
         return usuario;
     }
@@ -213,7 +245,7 @@ export class SigaaConexaoService {
     /** `disponivel` diz se a tela deve mostrar o botão (usuário da UFRN e integração configurada). */
     async status(authId: string): Promise<Resposta> {
         const usuario = await this.deps.repo.usuarioPorAuthId(authId);
-        const disponivel = usuario?.universidade === UNIVERSIDADE_SIGAA && this.configurado();
+        const disponivel = usuario?.universidade === UNIVERSIDADE_SIGAA && this.deps.liberado && this.configurado();
         if (!usuario || !disponivel) return { http: 200, body: { disponivel: false, ...DESCONECTADO } };
         const conta = await this.deps.repo.contaPorUsuario(usuario.id_user);
         if (!conta) return { http: 200, body: { disponivel: true, ...DESCONECTADO } };
@@ -695,7 +727,7 @@ export class SigaaConexaoService {
     async desconectar(authId: string): Promise<Resposta> {
         const usuario = await this.deps.repo.usuarioPorAuthId(authId);
         if (usuario) await this.deps.repo.apagarConta(usuario.id_user);
-        const disponivel = usuario?.universidade === UNIVERSIDADE_SIGAA && this.configurado();
+        const disponivel = usuario?.universidade === UNIVERSIDADE_SIGAA && this.deps.liberado && this.configurado();
         return { http: 200, body: { disponivel, ...DESCONECTADO } };
     }
 }
