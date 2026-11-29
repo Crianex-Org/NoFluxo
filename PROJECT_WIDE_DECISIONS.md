@@ -919,10 +919,16 @@ Amends: none
   na tabela `public.sigaa_tokens`, obrigatoriamente cifrado pelo backend utilizando AES-256-GCM com
   chave em variável de ambiente (nunca no banco). RLS habilitada sem permissão para roles públicas.
 - **Implementação:** `supabase/migrations/20261125b_contas_sigaa.sql`; rotas autenticadas `/sigaa/status`,
-  `/sigaa/iniciar`, `/sigaa/concluir` e `/sigaa/desconectar` (`backend/src/controllers/sigaa_controller.ts`,
+  `/sigaa/iniciar`, `/sigaa/concluir`, `/sigaa/conectar-scrape`, `/sigaa/vinculos`, `/sigaa/selecionar-vinculo` e
+  `/sigaa/desconectar` (`backend/src/controllers/sigaa_controller.ts`,
   `backend/src/services/sigaa_conexao.service.ts`, cifra em `backend/src/utils/sigaa_cripto.ts`, chave em
   `SIGAA_TOKEN_KEYS`), sobre o cliente `backend/src/services/ufrn_sigaa.service.ts`; card "Conectar SIGAA" em
   `/upload-historico` (`frontend/src/lib/components/upload/ConectarSigaa.svelte`). Nenhuma dessas rotas devolve
   token ao navegador. As rotas `/ufrn/callback` e `/ufrn/login-scrape` (`ufrn_auth_controller.ts`) não exigem
   login no NoFluxo e devolvem tokens ao cliente: não seguem esta decisão. Falta a importação do histórico.
+- **Temporário (mantenedor, 28/11/2026):** enquanto o OAuth normal não está disponível, a conexão também aceita
+  usuário e senha do SIGAA (`/sigaa/conectar-scrape`), com permissão da UFRN segundo o mantenedor. A senha só
+  passa pelo backend para obter o código; não é gravada. Nesse período a conexão fica em teste fechado: só as
+  contas com email confirmado em `SIGAA_EMAILS_PERMITIDOS` (fora do Git) veem o botão e conectam; as demais
+  recebem 403 `SIGAA_TESTE_FECHADO`, e desconectar vale para todos. Volta ao OAuth e à lista aberta (`*`) depois.
 

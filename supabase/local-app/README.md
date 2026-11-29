@@ -58,7 +58,9 @@ local no shell **antes** de rodar backend ou scripts do DBA, e confira a URL imp
 ## Testar o "Conectar SIGAA"
 
 Precisa das credenciais `UFRN_*` no `backend/.env` e de uma chave de cifra local, que não deve ser a da produção:
-suba o backend com `SIGAA_TOKEN_KEYS="1:$(openssl rand -base64 32)"` além das variáveis do banco local. Entre
+suba o backend com `SIGAA_TOKEN_KEYS="1:$(openssl rand -base64 32)"` e
+`SIGAA_EMAILS_PERMITIDOS="aluno.ufrn@nofluxo.local"` (teste fechado: sem a lista, ninguém conecta), além das
+variáveis do banco local. Entre
 como `aluno.ufrn@nofluxo.local` e abra `/upload-historico`; o card "Conectar SIGAA" só aparece para conta da
 UFRN. O login acontece na página da UFRN, que hoje devolve para `mobile.sti.ufrn.br`: copie o endereço dessa
 página e cole no card. A chave gerada no shell some quando o backend para; com outra chave, o token gravado não

@@ -85,7 +85,8 @@ credenciais estão no `backend/.env` (OAuth do usuário, M2M e API key). O clien
 entraram no commit `01ea7928`.
 
 **F5, botão "Conectar SIGAA": feito nesta branch, sem a importação.** Rotas autenticadas `/sigaa/status`,
-`/sigaa/iniciar`, `/sigaa/concluir` e `/sigaa/desconectar` sobre o cliente do SIGAA; state de uso único (só o hash
+`/sigaa/iniciar`, `/sigaa/concluir`, `/sigaa/conectar-scrape`, `/sigaa/vinculos`, `/sigaa/selecionar-vinculo` e
+`/sigaa/desconectar` sobre o cliente do SIGAA; state de uso único (só o hash
 no banco, 10 minutos, preso ao usuário); refresh token cifrado com AES-256-GCM (`SIGAA_TOKEN_KEYS`, contexto
 `sigaa_tokens:<id_user>`); nenhum token volta ao navegador. O card aparece em `/upload-historico` só para
 `users.universidade = 'ufrn'` com a integração configurada. Evidência: testes do backend (cifra, serviço,
@@ -93,14 +94,23 @@ controller e migration) e do frontend (serviço, componente com axe, contraste),
 cliente SIGAA falso (grava, recusa state reusado, 409 para conta já conectada, desconecta). **Não verificado:** a
 troca real de código na UFRN, que exige o login de um aluno, e o formato real da resposta de
 `getUsuarioInfo` (o backend aceita `id-usuario`/`login` e variações; se vier outro formato, responde
-`SIGAA_RESPOSTA_INESPERADA` e loga só os nomes dos campos).
+`SIGAA_RESPOSTA_INESPERADA` e loga só os nomes dos campos). Depois, o mantenedor conectou uma conta real no
+ambiente local pelo login por senha, com vínculo e matriz gravados.
+
+**Decisão do mantenedor (28/11): login por senha temporário, em teste fechado.** A UFRN permite, por enquanto, a
+conexão com usuário e senha do SIGAA (`/sigaa/conectar-scrape`); depois ela será feita com OAuth normal. Até lá só
+as contas listadas em `SIGAA_EMAILS_PERMITIDOS` conectam: vale o email confirmado da sessão do Supabase, não
+`users.email`, que o usuário pode alterar. Lista vazia libera ninguém; `*` libera todas as contas da UFRN.
+Fora da lista o botão não aparece e as rotas de conexão respondem 403 `SIGAA_TESTE_FECHADO`; desconectar
+continua valendo. Evidência: testes em `backend/tests-ts/sigaa-conexao.test.ts` (dois falham sem a checagem) e
+ensaio local com uma conta da UFRN fora da lista (403 em iniciar, senha e vínculos, sem chamada à UFRN).
 
 O `redirect_uri` da credencial é `mobile.sti.ufrn.br`, então a UFRN não devolve o aluno ao NoFluxo: o card pede para
 colar o endereço de retorno. Quando a UFRN cadastrar um endereço do NoFluxo (a própria `/upload-historico`), basta
 trocar `UFRN_MOBILE_REDIRECT_URI`; o card detecta e conclui sozinho.
 
-Próximo passo da F5: importar o histórico pelo refresh token (vínculos, discente, matriz), preenchendo
-`id_discente_externo`, `id_matriz_externo` e `matricula`.
+Próximo passo da F5: importar o histórico pelo refresh token, a partir do vínculo já escolhido
+(`id_discente_externo`, `id_matriz_externo`), casando com o catálogo da UFRN (F3).
 
 ## Regras para produção
 
@@ -114,7 +124,8 @@ Próximo passo da F5: importar o histórico pelo refresh token (vínculos, disce
   cliente; o `login-scrape` recebe a senha do SIGAA. O botão não as usa. Decidir se saem ou ficam atrás de
   autenticação antes de publicar.
 - **Confirmar que a credencial OAuth foi emitida para o NoFluxo** e pedir à UFRN um `redirect_uri` do NoFluxo.
-- **`SIGAA_TOKEN_KEYS` no ambiente de produção** (fora do Git), junto com `20261125b`.
+- **`SIGAA_TOKEN_KEYS` e `SIGAA_EMAILS_PERMITIDOS` no ambiente de produção** (fora do Git), junto com
+  `20261125b`. Sem a lista, ninguém conecta.
 - **Decidir se o Supabase local substitui a homologação hospedada** como condição do EPIC para migration em produção.
 - **Aplicar `20261125` em produção** depois do PR1 aprovado.
 - **Domínio e marca da UFRN,** antes do lançamento (F7).
