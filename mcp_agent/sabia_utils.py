@@ -72,6 +72,16 @@ def pior_caso_recomendar_s():
 MAX_TERMOS_BUSCA = 4
 MAX_CHARS_TERMO = 80
 
+# Modo detalhado do /buscar-materias (backend: services/agente/busca_ranqueada.ts):
+# quantas candidatas cada termo pede ao match_materias. O padrão de 20 é o de
+# sempre; o módulo livre pede mais porque a maior parte some nos filtros do
+# backend (matriz do aluno, genéricas, sem turma). Medido em 24/11/2026: com 20,
+# sobravam 4 módulos livres com turma; com 60, 10. A tabela não tem índice
+# vetorial, então o banco já calcula a distância para todas as linhas e pedir
+# mais quase não custa (~100 ms com 20, ~103 ms com 60).
+CANDIDATAS_POR_TERMO_PADRAO = 20
+CANDIDATAS_POR_TERMO_MAX = 100
+
 # Prefixos de item de lista que o modelo usa antes do código: "1. ", "2) ",
 # "- ", "* ", "• ", "**" (negrito), inclusive combinados ("1. **CIC0004").
 _PREFIXO_LISTA = re.compile(r"^\s*(?:\d+[.)]\s*|[*\-•]\s*)+")
@@ -102,6 +112,48 @@ def normalizar_termos_busca(termos_busca) -> list:
         if isinstance(t, str) and t.strip()
     )
     return list(dict.fromkeys(termos))[:MAX_TERMOS_BUSCA]
+
+
+def limitar_candidatas_por_termo(valor) -> int:
+    """`candidatas_por_termo` do pedido, entre o padrão e o teto. Valor ausente,
+    inválido ou menor que o padrão vira o padrão."""
+    try:
+        n = int(valor)
+    except (TypeError, ValueError):
+        return CANDIDATAS_POR_TERMO_PADRAO
+    return max(CANDIDATAS_POR_TERMO_PADRAO, min(n, CANDIDATAS_POR_TERMO_MAX))
+
+
+def combinar_candidatas_por_termo(resultados_por_termo: list) -> list:
+    """Junta os resultados do match_materias de cada termo SEM cortar e sem
+    escolher uma semelhança só: cada código aparece uma vez, com a semelhança
+    em cada termo, na ordem dos termos (0.0 onde não apareceu). Quem dá a nota
+    e corta é o backend, depois dos filtros do aluno.
+
+    Antes a junção guardava só a maior semelhança e cortava em 25: optativas do
+    aluno pertinentes a vários termos perdiam a vaga para matérias de outros
+    cursos que só combinavam com o termo literal (a CIC0287 em "inteligência
+    artificial", 24/11/2026)."""
+    n_termos = len(resultados_por_termo)
+    por_codigo: dict = {}
+    for i, linhas in enumerate(resultados_por_termo):
+        for item in linhas or []:
+            cod = str(item.get("codigo_materia") or "").strip().upper()
+            if not cod:
+                continue
+            atual = por_codigo.get(cod)
+            if atual is None:
+                atual = {
+                    "codigo": cod,
+                    "nome": item.get("nome_materia"),
+                    "semelhancas": [0.0] * n_termos,
+                }
+                por_codigo[cod] = atual
+            sim = round(float(item.get("similaridade") or 0), 4)
+            atual["semelhancas"][i] = max(atual["semelhancas"][i], sim)
+    return sorted(
+        por_codigo.values(), key=lambda c: max(c["semelhancas"]), reverse=True
+    )
 
 
 def _uuid_ou_none(valor):

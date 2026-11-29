@@ -14,7 +14,10 @@ from dotenv import load_dotenv
 from tool_call_utils import extrair_tool_call_texto, termo_materia
 from sabia_utils import (
     MAX_TERMOS_BUSCA,
+    CANDIDATAS_POR_TERMO_PADRAO,
     codigos_validos_de,
+    combinar_candidatas_por_termo,
+    limitar_candidatas_por_termo,
     linha_uso_embeddings,
     maritaca_client_kwargs,
     maritaca_opcoes_geracao_sem_stream,
@@ -290,10 +293,19 @@ def ferramenta_buscar_optativas(matriz_curricular: str) -> str:
 
 
 def ferramenta_buscar_materias_unb(
-    termos_busca: list, estado: dict | None = None
+    termos_busca: list,
+    estado: dict | None = None,
+    detalhado: bool = False,
+    candidatas_por_termo: int = CANDIDATAS_POR_TERMO_PADRAO,
 ) -> str:
     """Busca semântica. `estado`, se passado, recebe "ok": False quando a busca
-    falha (a função engole o erro e devolve "[]" para o modelo seguir)."""
+    falha (a função engole o erro e devolve "[]" para o modelo seguir).
+
+    `detalhado` (só o backend pede, em /buscar-materias): devolve os vetores dos
+    termos e TODAS as candidatas com a semelhança em cada termo, sem o corte em
+    25. O backend compara os vetores dos termos com as optativas do aluno e dá a
+    nota combinada depois dos filtros dele. Sem `detalhado`, a resposta é a de
+    sempre (o /recomendar e os clientes antigos não mudam)."""
     print(f"\n[DEBUG] 🧠 Termos recebidos da Maritaca: {termos_busca}")
     try:
         # Filtrar termos vazios/duplicados e limitar a MAX_TERMOS_BUSCA antes de
@@ -316,6 +328,10 @@ def ferramenta_buscar_materias_unb(
 
         vetores = result.get("embeddings") or result.get("embedding")
         resultados_finais = {}
+        resultados_por_termo = []
+        match_count = (
+            limitar_candidatas_por_termo(candidatas_por_termo) if detalhado else 20
+        )
 
         # 2. BUSCA NO BANCO: 1 por 1 para cada palavra-chave gerada pela Maritaca
         for i, vetor in enumerate(vetores):
@@ -327,9 +343,10 @@ def ferramenta_buscar_materias_unb(
                 {
                     "query_embedding": vetor,
                     "match_threshold": 0.6,
-                    "match_count": 20,  # Puxa as 5 melhores de cada termo
+                    "match_count": match_count,
                 },
             ).execute()
+            resultados_por_termo.append(res.data or [])
 
             print(
                 f"[DEBUG] Resultados para '{termo_atual}': {len(res.data or [])} encontrados."
@@ -348,6 +365,16 @@ def ferramenta_buscar_materias_unb(
                         or sim > resultados_finais[cod]["similaridade"]
                     ):
                         resultados_finais[cod] = item
+
+        if detalhado:
+            return json.dumps(
+                {
+                    "termos": termos_validos,
+                    "vetores_termos": [list(map(float, v)) for v in vetores],
+                    "candidatas": combinar_candidatas_por_termo(resultados_por_termo),
+                },
+                ensure_ascii=False,
+            )
 
         # Formatação final
         lista_retorno = [
@@ -487,6 +514,10 @@ class BuscaMaterias(BaseModel):
     # ferramenta do Darcy). Vão para o ai_usage_log junto das embeddings.
     user_id: str | None = None
     pergunta_id: str | None = None
+    # Modo detalhado (backend, busca ranqueada): vetores dos termos e todas as
+    # candidatas com a semelhança por termo, sem o corte em 25.
+    detalhado: bool = False
+    candidatas_por_termo: int | None = None
 
 
 def _log_ai_usage_embeddings(
@@ -518,7 +549,11 @@ async def buscar_materias(busca: BuscaMaterias):
             status_code=400, detail="Informe ao menos um termo em 'termos_busca'."
         )
     inicio = time.time()
-    resultado_json = ferramenta_buscar_materias_unb(termos)
+    resultado_json = ferramenta_buscar_materias_unb(
+        termos,
+        detalhado=busca.detalhado,
+        candidatas_por_termo=busca.candidatas_por_termo or CANDIDATAS_POR_TERMO_PADRAO,
+    )
     duration_ms = int((time.time() - inicio) * 1000)
     _log_ai_usage_embeddings(
         "buscar-materias",
@@ -532,7 +567,9 @@ async def buscar_materias(busca: BuscaMaterias):
         materias = json.loads(resultado_json)
     except Exception:
         materias = []
-    return {"materias": materias}
+    if busca.detalhado and isinstance(materias, dict):
+        return materias
+    return {"materias": materias if isinstance(materias, list) else []}
 
 
 # 4. O ENDPOINT PRINCIPAL DA API
