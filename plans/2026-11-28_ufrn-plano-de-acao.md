@@ -148,6 +148,8 @@ turma não vêm (exigiriam uma chamada por turma); a menção é a média numér
 - Nenhuma linha da UFRN em produção antes de PR2, PR3 e PR7 estarem em produção.
 - `PUBLIC_UNIVERSIDADES` fica sem definir (só UnB) no build de produção até o PR7: com `ufrn`, qualquer cadastro
   novo pode escolher a UFRN.
+- `20261125` em produção antes de publicar o frontend do primeiro acesso (`e03d9377`): ele grava `universidade` no
+  insert de `users`, e sem a coluna todo cadastro novo falha. Alunos que já têm cadastro não passam pela página.
 - Push e merge só com autorização do mantenedor.
 
 ## Pendências do mantenedor
