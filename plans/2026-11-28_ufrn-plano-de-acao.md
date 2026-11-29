@@ -81,8 +81,8 @@ Escopo detalhado no EPIC.
 ### Dependem da API da UFRN
 
 F4 (turmas pela API), F5 ("Conectar SIGAA") e F6 (Darcy). Acesso resolvido em 28/11, segundo o mantenedor: as
-credenciais estão no `backend/.env` (OAuth do usuário, M2M e API key). O cliente do SIGAA e as rotas `/ufrn/*`
-entraram no commit `01ea7928`.
+credenciais estão no `backend/.env` (OAuth do usuário, M2M e API key). O cliente do SIGAA entrou no commit
+`01ea7928`; as rotas `/ufrn/*` do mesmo commit, sem login no NoFluxo e devolvendo tokens, foram removidas em 28/11.
 
 **F5, botão "Conectar SIGAA": feito nesta branch, sem a importação.** Rotas autenticadas `/sigaa/status`,
 `/sigaa/iniciar`, `/sigaa/concluir`, `/sigaa/conectar-scrape`, `/sigaa/vinculos`, `/sigaa/selecionar-vinculo` e
@@ -102,7 +102,9 @@ conexão com usuário e senha do SIGAA (`/sigaa/conectar-scrape`); depois ela se
 as contas listadas em `SIGAA_EMAILS_PERMITIDOS` conectam: vale o email confirmado da sessão do Supabase, não
 `users.email`, que o usuário pode alterar. Lista vazia libera ninguém; `*` libera todas as contas da UFRN.
 Fora da lista o botão não aparece e as rotas de conexão respondem 403 `SIGAA_TESTE_FECHADO`; desconectar
-continua valendo. Evidência: testes em `backend/tests-ts/sigaa-conexao.test.ts` (dois falham sem a checagem) e
+continua valendo. O login por senha tem limite de 10 tentativas por IP e 5 por usuário a cada 15 minutos
+(`RATE_LIMIT_SIGAA_SCRAPE_*`, em memória e por pod), com 429 `MUITAS_TENTATIVAS`. Evidência: testes em
+`backend/tests-ts/sigaa-conexao.test.ts` e `backend/tests-ts/rate-limit-sigaa.test.ts` (dois falham sem a checagem) e
 ensaio local com uma conta da UFRN fora da lista (403 em iniciar, senha e vínculos, sem chamada à UFRN).
 
 O `redirect_uri` da credencial é `mobile.sti.ufrn.br`, então a UFRN não devolve o aluno ao NoFluxo: o card pede para
@@ -120,9 +122,6 @@ Próximo passo da F5: importar o histórico pelo refresh token, a partir do vín
 
 ## Pendências do mantenedor
 
-- **Rotas `/ufrn/callback` e `/ufrn/login-scrape`** (`01ea7928`): não exigem login no NoFluxo e devolvem tokens ao
-  cliente; o `login-scrape` recebe a senha do SIGAA. O botão não as usa. Decidir se saem ou ficam atrás de
-  autenticação antes de publicar.
 - **Confirmar que a credencial OAuth foi emitida para o NoFluxo** e pedir à UFRN um `redirect_uri` do NoFluxo.
 - **`SIGAA_TOKEN_KEYS` e `SIGAA_EMAILS_PERMITIDOS` no ambiente de produção** (fora do Git), junto com
   `20261125b`. Sem a lista, ninguém conecta.

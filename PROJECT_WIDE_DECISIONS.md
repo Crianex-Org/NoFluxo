@@ -924,11 +924,12 @@ Amends: none
   `backend/src/services/sigaa_conexao.service.ts`, cifra em `backend/src/utils/sigaa_cripto.ts`, chave em
   `SIGAA_TOKEN_KEYS`), sobre o cliente `backend/src/services/ufrn_sigaa.service.ts`; card "Conectar SIGAA" em
   `/upload-historico` (`frontend/src/lib/components/upload/ConectarSigaa.svelte`). Nenhuma dessas rotas devolve
-  token ao navegador. As rotas `/ufrn/callback` e `/ufrn/login-scrape` (`ufrn_auth_controller.ts`) não exigem
-  login no NoFluxo e devolvem tokens ao cliente: não seguem esta decisão. Falta a importação do histórico.
+  token ao navegador. As rotas antigas `/ufrn/*` (`ufrn_auth_controller.ts`), que não exigiam login no NoFluxo e
+  devolviam tokens ao cliente, foram removidas em 28/11/2026. Falta a importação do histórico.
 - **Temporário (mantenedor, 28/11/2026):** enquanto o OAuth normal não está disponível, a conexão também aceita
   usuário e senha do SIGAA (`/sigaa/conectar-scrape`), com permissão da UFRN segundo o mantenedor. A senha só
   passa pelo backend para obter o código; não é gravada. Nesse período a conexão fica em teste fechado: só as
   contas com email confirmado em `SIGAA_EMAILS_PERMITIDOS` (fora do Git) veem o botão e conectam; as demais
-  recebem 403 `SIGAA_TESTE_FECHADO`, e desconectar vale para todos. Volta ao OAuth e à lista aberta (`*`) depois.
+  recebem 403 `SIGAA_TESTE_FECHADO`, e desconectar vale para todos. O login por senha tem limite de tentativas
+  por IP (10) e por usuário (5) a cada 15 minutos. Volta ao OAuth e à lista aberta (`*`) depois.
 

@@ -646,3 +646,7 @@ Simulados continuam desmontados em produção; o código de exames e o caminho l
 ## Rotas `/sigaa/*` do "Conectar SIGAA" (EPIC #394, F5) — 28/11/2026
 
 `SigaaController` (`backend/src/controllers/sigaa_controller.ts`, registrado em `index.ts`): `GET /sigaa/status` (`disponivel`, `conectado`, `login`, `conectado_em`), `POST /sigaa/iniciar` (`url`, `state`), `POST /sigaa/concluir` (`{ code, state }`) e `POST /sigaa/desconectar`, todas autenticadas e com `Cache-Control: no-store`. A lógica fica em `services/sigaa_conexao.service.ts` (repositório, cliente do SIGAA e relógio injetados; respostas `{ http, body }` com `codigo` estável: `SIGAA_SO_UFRN`, `SIGAA_INDISPONIVEL`, `PEDIDO_INVALIDO`, `STATE_INVALIDO`, `STATE_EXPIRADO`, `SIGAA_RECUSOU`, `SIGAA_RESPOSTA_INESPERADA`, `SIGAA_JA_CONECTADO`). O cliente é `UFRNSigaaService` (`getAuthorizationUrl`, `exchangeCodeForTokens`, `getUsuarioInfo`). Segurança do state e do token: [SUB-security](auth-security-and-privacy.md). Testes: `tests-ts/sigaa-conexao.test.ts` (cifra, serviço, controller e registro no `index.ts`). A importação do histórico pelo token ainda não existe.
+
+## `/ufrn/*` removidas; limite no login por senha do SIGAA — 28/11/2026
+
+`UFRNAuthController` saiu do `index.ts` e do repositório: as rotas `/sigaa/*` cobrem a conexão com login no NoFluxo e sem devolver tokens. `POST /sigaa/conectar-scrape` ganhou limite por IP (`config/rate_limit.ts`) e por usuário (controller). Detalhes em [SUB-security](auth-security-and-privacy.md).
