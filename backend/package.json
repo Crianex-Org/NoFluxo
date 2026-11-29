@@ -26,7 +26,8 @@
     "studies:http": "tsx src/studies-http.ts",
     "contas:reconciliar": "tsx scripts/reconciliar_exclusoes.ts",
     "ia:e2e": "tsx --env-file=.env scripts/e2e_claude_qualidade.ts",
-    "ia:conversas": "tsx --env-file=.env scripts/darcy_conversas.ts"
+    "ia:conversas": "tsx --env-file=.env scripts/darcy_conversas.ts",
+    "ia:busca": "tsx --env-file=.env scripts/darcy_busca.ts"
   },
   "keywords": [
     "typescript",
