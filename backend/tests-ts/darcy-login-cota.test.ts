@@ -17,12 +17,17 @@ import { Request, Response } from "express";
 var mockGetUser = jest.fn();
 var mockRpc = jest.fn();
 var mockInsert = jest.fn(async (_rows: unknown) => ({ error: null }));
+/** Leitura de ai_pricing.currency (moeda do custo do dia). */
+var mockPrecos = jest.fn();
 jest.mock("../src/supabase_wrapper", () => ({
     SupabaseWrapper: {
         get: () => ({
             auth: { getUser: (...a: unknown[]) => mockGetUser(...a) },
             rpc: (...a: unknown[]) => mockRpc(...a),
-            from: () => ({ insert: (rows: unknown) => mockInsert(rows) }),
+            from: (tabela: string) => ({
+                insert: (rows: unknown) => mockInsert(rows),
+                select: (colunas: string) => mockPrecos(tabela, colunas),
+            }),
         }),
     },
 }));
@@ -82,7 +87,13 @@ import { AssistenteController } from "../src/controllers/assistente_controller";
 import { PlanejamentoController } from "../src/controllers/PlanejamentoController";
 import { ChatController } from "../src/controllers/chat_controller";
 import { Utils } from "../src/utils";
-import { _limparCacheTeto, TETO_CACHE_MS, tetoGlobalAtingido } from "../src/services/darcy_cota.service";
+import {
+    _limparCacheTeto,
+    COTACAO_USD_BRL_PADRAO,
+    cotacaoUsdBrl,
+    TETO_CACHE_MS,
+    tetoGlobalAtingido,
+} from "../src/services/darcy_cota.service";
 
 // ---------------------------------------------------------------------------
 // Fakes
@@ -170,9 +181,11 @@ const envOriginal = { ...process.env };
 beforeEach(() => {
     jest.clearAllMocks();
     _limparCacheTeto();
+    mockPrecos.mockResolvedValue({ data: [{ currency: "USD" }], error: null });
     process.env = { ...envOriginal };
     delete process.env.AI_COTA_DIARIA;
     delete process.env.AI_TETO_DIARIO_RS;
+    delete process.env.AI_COTACAO_USD_BRL;
     mockGetUser.mockImplementation(async (token: string) =>
         token === TOKEN
             ? { data: { user: ALUNO }, error: null }
@@ -565,8 +578,12 @@ describe("log de uso do Sabiá reflete o que aconteceu", () => {
 });
 
 describe("teto global diário", () => {
-    it("custo do dia no teto: 503 TETO_GLOBAL sem chamar o LLM nem gastar cota", async () => {
-        bancoCom({ custo: 15.2 });
+    const precosEm = (...moedas: string[]) =>
+        mockPrecos.mockResolvedValue({ data: moedas.map((currency) => ({ currency })), error: null });
+
+    it("custo em dólar é convertido: US$ 3 (R$ 16,84) passa do teto de R$ 15 → 503 sem LLM nem cota", async () => {
+        precosEm("USD");
+        bancoCom({ custo: 3 });
         const { req, res } = mockReqRes({ body: MSG, token: TOKEN });
         await assistente("chat")(req, res);
 
@@ -576,20 +593,84 @@ describe("teto global diário", () => {
         nenhumLlmChamado();
     });
 
-    it("AI_TETO_DIARIO_RS muda o teto", async () => {
+    it("AI_TETO_DIARIO_RS muda o teto, em reais", async () => {
         process.env.AI_TETO_DIARIO_RS = "20";
-        bancoCom({ custo: 15.2 });
+        precosEm("USD");
+        bancoCom({ custo: 3 });
         const { req, res } = mockReqRes({ body: MSG, token: TOKEN });
         await assistente("chat")(req, res);
         expect(res.statusCode).toBe(200);
     });
 
+    it.each([
+        [2.67, false], // R$ 14,99
+        [2.68, true], // R$ 15,05
+    ])("limite com a cotação padrão: US$ %s → atingido = %s", async (custo, esperado) => {
+        precosEm("USD");
+        bancoCom({ custo });
+        expect(await tetoGlobalAtingido()).toBe(esperado);
+    });
+
+    it("preços em real não são convertidos", async () => {
+        precosEm("BRL");
+        const estado = bancoCom({ custo: 14.99 });
+        expect(await tetoGlobalAtingido(1_000)).toBe(false);
+        estado.custo = 15;
+        expect(await tetoGlobalAtingido(1_000 + TETO_CACHE_MS)).toBe(true);
+    });
+
+    it("moedas misturadas contam como dólar", async () => {
+        precosEm("BRL", "USD");
+        bancoCom({ custo: 3 });
+        expect(await tetoGlobalAtingido()).toBe(true);
+    });
+
+    it.each([
+        ["erro na leitura", { data: null, error: { message: "falhou" } }],
+        ["tabela vazia", { data: [], error: null }],
+    ])("sem saber a moeda (%s), conta como dólar", async (_caso, resposta) => {
+        mockPrecos.mockResolvedValue(resposta);
+        bancoCom({ custo: 3 });
+        expect(await tetoGlobalAtingido()).toBe(true);
+    });
+
+    it("exceção ao ler a moeda conta como dólar", async () => {
+        mockPrecos.mockRejectedValue(new Error("rede fora"));
+        bancoCom({ custo: 3 });
+        expect(await tetoGlobalAtingido()).toBe(true);
+    });
+
+    it.each([
+        ["erro devolvido", async () => ({ data: null, error: { message: "falhou" } })],
+        ["exceção", async () => { throw new Error("rede fora"); }],
+    ])("falha ao ler o custo (%s) não bloqueia", async (_caso, resposta) => {
+        mockRpc.mockImplementation(resposta);
+        expect(await tetoGlobalAtingido()).toBe(false);
+        expect(rpcsChamadas("darcy_custo_ia_hoje")).toHaveLength(1);
+    });
+
+    it("AI_COTACAO_USD_BRL muda a cotação; valor inválido usa a padrão", () => {
+        expect(cotacaoUsdBrl({ AI_COTACAO_USD_BRL: "6.10" })).toBe(6.1);
+        for (const invalido of [undefined, "", "abc", "0", "-5", "Infinity", "5,61", "6abc"]) {
+            expect(cotacaoUsdBrl({ AI_COTACAO_USD_BRL: invalido })).toBe(COTACAO_USD_BRL_PADRAO);
+        }
+    });
+
+    it("a cotação configurada vale no teto", async () => {
+        process.env.AI_COTACAO_USD_BRL = "4";
+        precosEm("USD");
+        bancoCom({ custo: 3 });
+        expect(await tetoGlobalAtingido()).toBe(false); // R$ 12
+    });
+
     it("o custo fica em cache e não é consultado a cada pergunta", async () => {
+        precosEm("USD");
         const estado = bancoCom({ custo: 1 });
         expect(await tetoGlobalAtingido(1_000)).toBe(false);
         estado.custo = 99;
         expect(await tetoGlobalAtingido(1_000 + TETO_CACHE_MS - 1)).toBe(false);
         expect(rpcsChamadas("darcy_custo_ia_hoje")).toHaveLength(1);
+        expect(mockPrecos.mock.calls).toEqual([["ai_pricing", "currency"]]);
         expect(await tetoGlobalAtingido(1_000 + TETO_CACHE_MS)).toBe(true);
     });
 });

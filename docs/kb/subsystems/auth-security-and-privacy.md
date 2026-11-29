@@ -159,7 +159,9 @@ The effective IP boundary depends on the deployed proxy topology.
 Parser errors return brief 413/400 JSON responses. Paid IA input validation and
 quota code are separate from these byte limits. `backend/src/services/darcy_cota.service.ts`
 defaults to 30 questions per user per Brasília day and R$15 in daily recorded IA
-cost, configurable with `AI_COTA_DIARIA` and `AI_TETO_DIARIO_RS`.
+cost, configurable with `AI_COTA_DIARIA` and `AI_TETO_DIARIO_RS`. Recorded cost is
+in the `ai_pricing` currency; unless every price is BRL, it is converted with the
+fixed `AI_COTACAO_USD_BRL` rate (default 5.6143) before the comparison.
 `tetoGlobalAtingido` reads `darcy_custo_ia_hoje` through a process-local 60-second
 cache and returns false when that cost RPC fails: the cost check fails open.
 It checks accumulated recorded spend, not an atomic reservation of future model
