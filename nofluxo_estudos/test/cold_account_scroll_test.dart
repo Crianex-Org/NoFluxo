@@ -34,11 +34,16 @@ class _SavedStudies extends StudyStore {
     'body': {'event_id': 'preserved-event', 'answer': true},
   };
   @override
-  Future<List<Json>> sessions(String owner) async => [
-    for (var i = 0; i < 30; i++) {'id': 'saved-$i', 'mode': 'practice'},
-  ];
+  Future<List<Json>> studySummaries(
+    String owner, {
+    required bool exams,
+  }) async => exams
+      ? []
+      : [
+          for (var i = 0; i < 30; i++) {'id': 'saved-$i', 'mode': 'practice'},
+        ];
   @override
-  Future<List<Json>> exams(String owner) async => [];
+  Future<int> pendingCount(String owner) async => 1;
   @override
   Future<List<Json>> pending(String owner) async => [queued];
   @override

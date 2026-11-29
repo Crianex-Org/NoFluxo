@@ -128,6 +128,7 @@ Future<void> main() async {
   try {
     final controller = await bootstrap();
     runApp(StudyApp(controller: controller));
+    unawaited(controller.sync());
   } catch (_) {
     runApp(
       MaterialApp(
@@ -137,7 +138,7 @@ Future<void> main() async {
             child: Padding(
               padding: EdgeInsets.all(24),
               child: Text(
-                'Configure o ambiente local para abrir o Nofluxo dos Estudos.',
+                'Configure o ambiente local para abrir o Project Agave.',
               ),
             ),
           ),
@@ -324,7 +325,17 @@ class _StudyAppState extends State<StudyApp> with WidgetsBindingObserver {
           pageBuilder: (context, state) => MaterialPage(
             key: state.pageKey,
             fullscreenDialog: true,
-            child: ExamScreen(c: c, id: state.pathParameters['id']!),
+            child: ExamScreen(
+              c: c,
+              id: state.pathParameters['id']!,
+              prepared: switch (state.extra) {
+                (epoch: final int epoch, exam: final Json exam)
+                    when epoch == c.epoch &&
+                        exam['id'] == state.pathParameters['id'] =>
+                  exam,
+                _ => null,
+              },
+            ),
           ),
         ),
         GoRoute(
@@ -387,7 +398,7 @@ class _StudyAppState extends State<StudyApp> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) => MaterialApp.router(
-    title: 'Nofluxo dos Estudos',
+    title: 'Project Agave',
     builder: (context, child) => StudyRecovery(
       notifier: widget.controller.resumeSignal,
       child: StudyTelemetry(controller: widget.controller, child: child!),

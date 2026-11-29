@@ -353,3 +353,36 @@ describe('calcularIntegralizacaoPorSemestre', () => {
 		expect(planoFormaturaStore.integralizacaoColunas).toBeNull();
 	});
 });
+
+describe('paridade entre canvas e PDF/impressão', () => {
+	it('projeta o mesmo % integralizado por coluna', async () => {
+		const { montarSemestresImpressao } = await import(
+			'$lib/components/plano-formatura/plano-impressao'
+		);
+		const plano: PlanoFormaturav2 = {
+			semestresRestantes: 2,
+			plano: [
+				{ indice: 0, tipo: 'recomendado', creditos: 4, materias: [materia('MAT0001', 4)] },
+				{
+					indice: 1,
+					tipo: 'estimado',
+					creditos: 4,
+					materias: [{ tipo: 'optativa_slot', ch: 60, descricao: '' }]
+				}
+			],
+			materiasNaoAlocadas: [],
+			chObrigatoriaFaltante: 0,
+			chOptativaFaltante: 0,
+			chComplementarFaltante: 0,
+			integralizacao: { horasIntegralizadas: 500, horasEmCurso: 120, horasExigidasTotal: 1000 }
+		};
+		const matr = [{ codigo: 'MATR1', creditos: 8 }];
+
+		const canvas = calcularIntegralizacaoPorSemestre(plano, matr)!;
+		const pdf = montarSemestresImpressao(plano, matr, 3);
+
+		expect([canvas.emCurso, ...canvas.plano].map((c) => `~${c!.percentual}% integralizado`)).toEqual(
+			pdf.map((s) => s.integralizado)
+		);
+	});
+});

@@ -108,6 +108,7 @@ class ExplanationFixture {
   final scale = ValueNotifier(1.0);
   final reduceMotion = ValueNotifier(false);
   bool offline = false;
+  Future<void>? answerGate;
   int answers = 0;
   Json? lastAck;
   Object? lastAnswer;
@@ -128,6 +129,7 @@ class ExplanationFixture {
       if (path.endsWith('/attempts')) {
         final body = jsonDecode(request.body) as Json;
         fixture.answers++;
+        await fixture.answerGate;
         fixture.lastAnswer = body['answer'];
         fixture.lastAck = {
           'event_id': body['event_id'],

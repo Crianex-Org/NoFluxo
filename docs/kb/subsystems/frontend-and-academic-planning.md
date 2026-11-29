@@ -337,6 +337,7 @@ Os principais pontos para reconferir esta página são:
 | Renderizador e status acadêmico | `components/fluxograma/layout/{FluxogramContainer,SemesterColumn,PrerequisiteConnections}.svelte`; `stores/fluxograma.store.svelte.ts`; `types/{materia,user,equivalencia}.ts` |
 | Integralização e simulação | `services/integralizacao.service.ts::{getIntegralizacao,pct}`; `services/mudanca-curso-requisitos.service.ts`; `utils/expressao-logica.ts` |
 | Plano Motor 2 e montador | `services/plano-formatura.service.ts`; `stores/plano-formatura.store.svelte.ts`; `services/grade-pool.service.ts`; `stores/grade.store.svelte.ts::montarAutomatico`; `utils/horario-slots.ts::autoMontarGrade` |
+| Exportar PDF do plano de formatura | `components/plano-formatura/PlanoFormaturaView.svelte::handleExportPDF` → `utils/plano-pdf.ts` (jsPDF vetorial, entrega via `utils/grade-pdf.ts`); `PlanoFormaturaPrint.svelte` segue para Ctrl+P; dados de `plano-impressao.ts` |
 | Oferta, preferências e notificações | `services/{turmas,oferta-turmas,preferencias-grade,vaga-notificacao}.service.ts`; `routes/(protected)/planejamento/grade/+page.svelte` |
 | Clientes Darcy e cota | `stores/assistente-chat.store.svelte.ts`; `services/{assistente,chat}.service.ts`; `stores/darcy-cota.store.svelte.ts`; `utils/darcy-cota.ts` |
 | Admin/suporte e design | `services/{ticket,dashboard,system-settings}.service.ts`; `stores/{theme,a11y}.ts`; `src/app.css`; `src/app.html`; `components/layout/{Navbar.svelte,navbar/MobileDrawer.svelte}` |
@@ -781,6 +782,36 @@ O app consulta árvore e progresso em paralelo para a mesma conta. A correção 
 [Registro focado e recibos](../../nofluxo-dos-estudos/CALCULO1-CARREGAMENTO-20261020.md).
 
 
+### Plano de Formatura: exportar PDF pela impressão — 27/10/2026
+
+Issue #313. "Exportar PDF" em `/plano-formatura` deixou de fotografar o canvas
+xyflow (html2canvas + jsPDF carregado de `esm.sh`), que só capturava a área
+visível do zoom/pan e herdava o fundo escuro do tema. Agora chama
+`window.print()`; `PlanoFormaturaPrint.svelte` fica oculto na tela, é movido para
+o `<body>` e, em `@media print`, é o único filho visível: o plano inteiro por
+semestre (em curso + planejados, slots de optativa/complementar incluídos), em
+A4, com cores fixas claras independentes de `.dark`. Rótulos de semestre, horas e
+% integralizado vêm de `plano-impressao.ts`, compartilhado com o
+`PlannerSvelteFlow`. Testes unitários em `plano-impressao.test.ts`; PDF conferido
+localmente via Playwright (Chromium, tema dark) numa rota scratch com dados
+falsos, não na rota autenticada nem em produção.
+
+### Plano de Formatura: PDF vetorial como o do Montador — 26/11/2026
+
+Branch `feat/plano-formatura-pdf-vetorial` (a partir da `main`). O botão
+"Exportar PDF" passa a seguir o esquema do PDF do Montador de Grade da
+`release/v2.4.0`: `utils/plano-pdf.ts` desenha o PDF a partir dos dados
+(`montarSemestresImpressao`), com jsPDF + jspdf-autotable — A4 retrato, sempre
+claro, uma tabela por semestre (faixa laranja = crítica, azul = optativa),
+cabeçalho/rodapé no padrão do `grade-pdf.ts` e paginação. Um `Dialog` gera o
+arquivo ao abrir e oferece Compartilhar (Web Share) / Baixar / Visualizar,
+reaproveitando a entrega de `grade-pdf.ts` (copiado verbatim da release, junto
+com o teste, para o merge da release não conflitar). `PlanoFormaturaPrint`
+continua montado para quem imprime com Ctrl+P. Testes: `utils/plano-pdf.test.ts`
+(modelo + geração real em Node) e fiação em `plano-formatura-pdf.test.ts`. PDF de
+amostra conferido localmente com dados falsos; sem verificação na rota autenticada
+nem em produção.
+
 ## Revisão de primeiro acesso e prévia CGU — 2026-11-01
 
 Onboarding Flutter em `StudySetupScreen`, guard após disponibilidade real do perfil, duas perguntas Concursos/Faculdade e multisseleção do catálogo autorizado. Preferência portável em metadados da conta, edição em Conta, escolhidos primeiro e catálogo restante explorável. Pesquisa Appllama 26 imagens/2 vídeos; 364 testes Flutter aprovados, quatro skips, analyzer limpo e jornadas nativas iOS/Android aprovadas. O novo binário ainda não foi distribuído. A árvore mostra `content_notice` quando a API identifica prévia CGU.
@@ -840,3 +871,53 @@ substituiu a revisão 1.0.4 por 1.0.5/build26 (`WAITING_FOR_REVIEW`, liberação
 após aprovação); Google aceitou a submissão produtiva build26. Fonte, API/SQL,
 loja pública e merge são evidências distintas; esta nota não renova outras áreas.
 [Recibo e limites](../../nofluxo-dos-estudos/CONCURSOS-ESTATISTICAS.md#pós-voo-produtivo--04112026).
+
+
+## Project Agave — alteração pontual de identidade (04/11/2026)
+
+DEC-STUDY-031 renomeia somente o app de estudos e suas referências visíveis,
+preservando design tokens, fontes, ícone, navegação e identidade de instalação.
+Nome em Android/iOS, wordmark, consentimento, suporte/regras/privacidade e
+materiais das lojas foram alinhados na fonte. IDs OAuth, banco local, chaves de
+autenticação e a conta compartilhada não mudam. A seleção de IPA valida um único
+artefato independentemente do nome do arquivo, mantendo os guards existentes.
+[Escopo, testes e limites](../../nofluxo-dos-estudos/PROJECT-AGAVE.md). Versão
+1.0.6/build27 preparada localmente; nenhuma nova submissão/implantação nesta fatia.
+Esta revisão não renova o restante do dossier.
+
+## Project Agave — respostas locais e cache de estudo (06/11/2026)
+
+Prática, diagnóstico, revisão, edições do simulado e conclusão de leitura usam
+a fila SQLite por conta antes de liberar a interface. O envio reaproveita o UUID
+do evento e drena em ordem, independentemente da telemetria. A abertura do app,
+a retomada, o temporizador e a ação manual retomam a fila. O ACK persistido
+atualiza a tela aberta e libera gabarito, explicação e recompensas conforme o
+contrato do servidor. No simulado, edição e limpeza preservam a sequência CAS e
+o encerramento aguarda a fila de respostas antes da nota oficial.
+
+O cache em memória limita a 24 projeções por conta. Catálogo, árvore e download
+reutilizam leituras por até dois minutos, estatísticas agregadas por um minuto
+e progresso/revisões/histórico por 30 segundos. ACKs invalidam progresso,
+revisões e histórico, preservando conteúdo publicado e estatísticas agregadas
+ainda válidos pelo TTL. Estatísticas por questão ficam apenas em memória.
+O cache SQLite anterior continua sendo a recuperação de conteúdo em falhas
+transitórias. Telas cobertas adiam novas leituras de recompensas até reaparecer.
+
+### Carregamento de páginas, revisões e listas locais
+
+Estudar, árvore, unidade e teoria mostram a cópia SQLite da conta enquanto
+a leitura autorizada atualiza a tela. A unidade solicita resumos e contagem
+de questões, e a leitura solicita uma aula. O botão de download mantém a
+cópia completa para acesso offline. Histórico carrega páginas de 20 itens e
+busca o detalhe aceito sob demanda, reaproveitando ACK e sessão locais ou
+um detalhe salvo. Estatísticas usa apenas data e acerto da amostra recente,
+mantendo o dia no fuso do dispositivo. Revisões compartilha a consulta de
+contagens. As rotas e os formatos anteriores servem de compatibilidade.
+
+A atualização do SQLite para v3 indexa as sessões e simulados existentes
+sem alterar seus corpos. Conta lê os resumos e o total da fila, e a busca
+por uma sessão filtra pelo percurso, tópico, modo e slots pendentes no índice. Simulado recém-criado
+usa a resposta já validada e registrada pelo servidor na abertura inicial.
+Curtir atualiza a linha local e reconcilia a contagem do ACK, com reversão
+quando o envio falha. O leitor carrega MathJax quando há delimitadores de
+matemática, mantendo o mesmo CSP, sanitização e protocolo de prontidão.

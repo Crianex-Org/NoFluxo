@@ -11,6 +11,7 @@ import 'package:nofluxo_estudos/data/controller.dart';
 import 'package:nofluxo_estudos/data/store.dart';
 import 'package:nofluxo_estudos/data/rewards.dart';
 import 'package:nofluxo_estudos/ui/stats_ui.dart';
+import 'package:nofluxo_estudos/ui/common.dart';
 
 class RecoveryAuth extends AuthGateway {
   String? id = 'A';
@@ -56,7 +57,7 @@ class PartialStatsController extends StudyController {
     bool persist = true,
   }) async => {'topics': [], 'nodes': []};
   @override
-  Future<Json> history(String subject, {bool refresh = false}) => slowHistory;
+  Future<Json> accuracy(String subject) => slowHistory;
   @override
   Future<Activity?> activity() async => const Activity(
     today: '2026-11-02',
@@ -71,6 +72,30 @@ class PartialStatsController extends StudyController {
 }
 
 void main() {
+  testWidgets('saved study content renders while its refresh is pending', (
+    tester,
+  ) async {
+    final fresh = Completer<Json>();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: LoadView(
+          future: fresh.future,
+          cached: () async => {'title': 'Versão salva'},
+          retry: () {},
+          builder: (value) =>
+              Text(value['title'], textDirection: TextDirection.ltr),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+    expect(find.text('Versão salva'), findsOneWidget);
+    expect(fresh.isCompleted, isFalse);
+    fresh.complete({'title': 'Versão atualizada'});
+    await tester.pumpAndSettle();
+    expect(find.text('Versão atualizada'), findsOneWidget);
+  });
+
   TestWidgetsFlutterBinding.ensureInitialized();
   sqfliteFfiInit();
   late StudyStore store;
@@ -184,33 +209,41 @@ void main() {
     expect((await c!.get('subjects'))['subjects'], hasLength(1));
     expect(calls, 2);
   });
-  test('concurrent resume signals once and invalidates recent reads', () async {
-    var reads = 0;
-    c = StudyController(
-      auth,
-      api((r) async {
-        if (r.method == 'GET') {
-          reads++;
-          return http.Response('{}', 200);
-        }
-        final batch = jsonDecode(r.body);
-        return http.Response(
-          jsonEncode({
-            'accepted': true,
-            'device_id': batch['device_id'],
-            'sequence': batch['sequence'],
-          }),
-          200,
-        );
-      }),
-      store,
-    );
-    await c!.get('subjects');
-    await Future.wait([c!.resume(), c!.resume()]);
-    expect(c!.resumeSignal.value, 1);
-    await c!.get('subjects');
-    expect(reads, 2);
-  });
+  test(
+    'resume retains fresh published content and invalidates progress',
+    () async {
+      final reads = <String, int>{};
+      c = StudyController(
+        auth,
+        api((r) async {
+          if (r.method == 'GET') {
+            reads.update(r.url.path, (n) => n + 1, ifAbsent: () => 1);
+            return http.Response('{}', 200);
+          }
+          final batch = jsonDecode(r.body);
+          return http.Response(
+            jsonEncode({
+              'accepted': true,
+              'device_id': batch['device_id'],
+              'sequence': batch['sequence'],
+            }),
+            200,
+          );
+        }),
+        store,
+      );
+      await c!.get('subjects');
+      await c!.get('subjects/s/progress');
+      await Future.wait([c!.resume(), c!.resume()]);
+      expect(c!.resumeSignal.value, 1);
+      await c!.get('subjects');
+      await c!.get('subjects/s/progress');
+      expect(reads, {
+        '/studies/subjects': 1,
+        '/studies/subjects/s/progress': 2,
+      });
+    },
+  );
   test(
     'concurrent and repeated study reads share a request; refresh bypasses it',
     () async {

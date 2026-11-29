@@ -136,14 +136,14 @@ class _AppleAccountDeletionState extends State<AppleAccountDeletionScreen> {
           padding: const EdgeInsets.all(24),
           children: [
             Text(
-              'Excluir sua conta NoFluxo',
+              'Excluir sua conta Project Agave',
               style: Theme.of(context).textTheme.headlineSmall,
             ),
             const SizedBox(height: 16),
             SelectableText(widget.c.auth.email ?? ''),
             const SizedBox(height: 16),
             const Text(
-              'A conta é compartilhada com o site NoFluxo. A exclusão remove seu perfil, planejamento acadêmico, atividades de estudo, comentários e anexos. É permanente e não pode ser desfeita.',
+              'A conta é compartilhada com o serviço de planejamento acadêmico da Crianex. A exclusão remove seu perfil, planejamento acadêmico, atividades de estudo, comentários e anexos. É permanente e não pode ser desfeita.',
             ),
             const SizedBox(height: 12),
             const Text(
@@ -294,7 +294,7 @@ class _DeletionStatusState extends State<DeletionStatusScreen> {
             const Padding(
               padding: EdgeInsets.only(top: 16),
               child: Text(
-                'Se o NoFluxo ainda aparecer em Ajustes > sua Conta Apple > Início de Sessão com Apple, selecione Parar de usar para remover a autorização restante.',
+                'Se a autorização deste app ainda aparecer em Ajustes > sua Conta Apple > Início de Sessão com Apple, selecione Parar de usar para removê-la.',
               ),
             ),
           const SizedBox(height: 16),
