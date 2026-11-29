@@ -88,6 +88,13 @@ PR4, config por universidade e tenant no backend; PR5, horários (M1-M6 da UFRN)
 (`DIM0541.1`); **PR7, filtro do catálogo (achado 1)**; PR8, um build do frontend por universidade; PR9, marca.
 Escopo detalhado no EPIC.
 
+Universidade do aluno (feito localmente em 28/11, decisão do mantenedor): é escolhida em `/primeiro-acesso`, que
+grava a linha de `public.users` já com `universidade`; o cadastro por email ou Google não a grava mais. As opções
+vêm de `PUBLIC_UNIVERSIDADES` (`unb,ufrn`); sem a variável só há a UnB e a página grava sem perguntar. O PR8 deixa
+de ser o que define a universidade: no máximo pré-seleciona. É provisório: o caminho previsto é o aluno ter vários
+vínculos, e hoje `users.universidade`, `contas_sigaa` (chave `id_user`) e `dados_users` (uma linha por usuário)
+supõem um só. Leitura da universidade no frontend: `UserModel.universidade`. Falta o PR7 usar esse valor.
+
 ### Dependem da API da UFRN
 
 F4 (turmas pela API), F5 ("Conectar SIGAA") e F6 (Darcy). Acesso resolvido em 28/11, segundo o mantenedor: as
@@ -139,6 +146,8 @@ turma não vêm (exigiriam uma chamada por turma); a menção é a média numér
 
 - `20261125` em produção antes de publicar o PR2: os scripts passam a filtrar pela coluna `universidade`.
 - Nenhuma linha da UFRN em produção antes de PR2, PR3 e PR7 estarem em produção.
+- `PUBLIC_UNIVERSIDADES` fica sem definir (só UnB) no build de produção até o PR7: com `ufrn`, qualquer cadastro
+  novo pode escolher a UFRN.
 - Push e merge só com autorização do mantenedor.
 
 ## Pendências do mantenedor

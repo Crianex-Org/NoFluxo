@@ -900,6 +900,9 @@ Amends: none
   via foreign key composta.
 - **Implementação:** `supabase/migrations/20261125_universidade_multi_tenant.sql` e suíte PGlite
   `backend/tests-ts/db/universidade-multi-tenant.pglite.test.ts`.
+- **Universidade do aluno (mantenedor, 28/11/2026):** escolhida no primeiro acesso e gravada no insert de
+  `users` (`frontend/src/routes/primeiro-acesso`, opções em `PUBLIC_UNIVERSIDADES`). Provisório: o caminho previsto
+  é um aluno com vários vínculos, ainda não modelado.
 
 
 ### DEC-UFRN-002 — Conexão SIGAA e guarda cifrada de refresh token
