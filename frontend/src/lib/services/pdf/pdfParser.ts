@@ -176,6 +176,33 @@ const MSG_NAO_E_HISTORICO =
 	'Baixe o histórico em SIGAA > Ensino > Emitir Histórico e envie o arquivo gerado.';
 
 /**
+ * Teto de texto extraído antes das regex de extração (que rodam no navegador do
+ * aluno). Um histórico real, mesmo com ~150 disciplinas, gera só dezenas de KB de
+ * texto; 2 MB é ~20x o pior caso real e ainda barra um PDF preparado para estourar
+ * tempo/memória nas regex (achado de segurança A16). O limite roda ANTES da extração.
+ */
+const LIMITE_TEXTO_CHARS = 2_000_000;
+
+const MSG_HISTORICO_GRANDE =
+	'Este PDF gerou texto demais para ser processado com segurança no navegador. ' +
+	'Envie o histórico escolar padrão do SIGAA (Ensino > Emitir Histórico), sem páginas ou anexos extras.';
+
+/**
+ * Barra texto extraído acima do teto seguro, com erro tratado em português (o
+ * uploadStore mostra `err.message` direto no toast). Exportada para teste direto:
+ * o pdf.js do harness de teste limita o texto que consegue reconstruir, então a
+ * guarda não dá para exercitar ponta-a-ponta por um PDF sintético.
+ */
+export function garantirTamanhoDeTextoSeguro(texto: string): void {
+	if (texto.length > LIMITE_TEXTO_CHARS) {
+		console.error(
+			`${LOG_PREFIX} Extracted text too large (${texto.length} chars > ${LIMITE_TEXTO_CHARS}) — aborting`
+		);
+		throw new Error(MSG_HISTORICO_GRANDE);
+	}
+}
+
+/**
  * Assinatura mínima do histórico do SIGAA. Qualquer outro PDF com texto
  * (declaração de matrícula, comprovante, ementa) era "processado com sucesso"
  * com 0 disciplinas e uma matriz inventada (pré-mortem R12). A regra é OR entre
@@ -213,6 +240,10 @@ export async function parsePdf(file: File): Promise<ParsedPdfResult> {
 				'O PDF pode ser uma imagem de baixa qualidade, estar vazio ou corrompido.'
 		);
 	}
+
+	// Guarda de tamanho ANTES das regex de extração: evita que um PDF preparado
+	// (texto muito maior que qualquer histórico real) trave o navegador do aluno.
+	garantirTamanhoDeTextoSeguro(textoTotal);
 
 	if (!pareceHistoricoSigaa(textoTotal)) {
 		console.error(`${LOG_PREFIX} Text does not look like a SIGAA histórico — aborting`);
