@@ -25,6 +25,7 @@ export const ROUTES = {
   // Auth routes
   AUTH_CALLBACK: '/auth/callback',
   AUTH_RESET_PASSWORD: '/auth/reset-password',
+  PRIMEIRO_ACESSO: '/primeiro-acesso',
 
   // Dynamic routes
   meuFluxograma: (courseName: string) => `/meu-fluxograma/${encodeURIComponent(courseName)}`,
@@ -40,6 +41,7 @@ export const PUBLIC_ROUTES = [
   '/login-anonimo',
   '/auth/callback',
   '/auth/reset-password',
+  '/primeiro-acesso',
   '/conheca',
   '/acessibilidade',
   '/estudos/regras',
@@ -94,6 +96,7 @@ export const AUTH_ROUTES = [
   '/signup',
   '/password-recovery',
   '/login-anonimo',
+  '/primeiro-acesso',
 ] as const;
 
 export function isAuthRoute(pathname: string): boolean {

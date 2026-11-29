@@ -4,7 +4,7 @@
 	import { page } from '$app/stores';
 	import { authService } from '$lib/services/auth.service';
 	import { hasFluxogramaData } from '$lib/types/guards';
-	import { resolvePostLoginRedirect } from '$lib/utils/post-login-redirect';
+	import { resolvePostLoginRedirect, rotaPrimeiroAcesso } from '$lib/utils/post-login-redirect';
 	import { concluirReautenticacaoGoogle } from '$lib/services/reauth-callback';
 	import { authStore } from '$lib/stores/auth';
 
@@ -51,6 +51,8 @@
 				if (result.success) {
 					status = 'Login realizado com sucesso!';
 					goto(resolvePostLoginRedirect(explicitNext, hasFluxogramaData(result.user)));
+				} else if (result.primeiroAcesso) {
+					goto(rotaPrimeiroAcesso(explicitNext), { replaceState: true });
 				} else {
 					error = result.error;
 				}
@@ -72,6 +74,8 @@
 				if (result.success) {
 					status = 'Login realizado com sucesso!';
 					goto(resolvePostLoginRedirect(explicitNext, hasFluxogramaData(result.user)));
+				} else if (result.primeiroAcesso) {
+					goto(rotaPrimeiroAcesso(explicitNext), { replaceState: true });
 				} else {
 					error = result.error;
 				}

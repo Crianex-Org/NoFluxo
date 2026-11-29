@@ -9,7 +9,11 @@
 	import GoogleIcon from '$lib/components/icons/GoogleIcon.svelte';
 	import { loginSchema } from '$lib/schemas/auth';
 	import { hasFluxogramaData } from '$lib/types/guards';
-	import { resolvePostLoginRedirect, buildGoogleRedirectTo } from '$lib/utils/post-login-redirect';
+	import {
+		resolvePostLoginRedirect,
+		buildGoogleRedirectTo,
+		rotaPrimeiroAcesso
+	} from '$lib/utils/post-login-redirect';
 
 	const REMEMBER_KEY = 'nofluxo_remember_email';
 
@@ -117,6 +121,8 @@
 
 		if (result.success) {
 			await goto(getSafeRedirect(hasFluxogramaData(result.user)));
+		} else if (result.primeiroAcesso) {
+			await goto(rotaPrimeiroAcesso(page.url?.searchParams?.get('redirect') ?? ''));
 		} else {
 			localError = result.error;
 		}

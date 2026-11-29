@@ -1,5 +1,15 @@
 import { describe, it, expect } from 'vitest';
-import { resolvePostLoginRedirect, buildGoogleRedirectTo } from './post-login-redirect';
+import { resolvePostLoginRedirect, buildGoogleRedirectTo, rotaPrimeiroAcesso } from './post-login-redirect';
+
+describe('rotaPrimeiroAcesso', () => {
+	it('leva o destino codificado em ?next= e, sem destino, vai só para a página', () => {
+		expect(rotaPrimeiroAcesso('/planejamento?aba=grade')).toBe(
+			'/primeiro-acesso?next=%2Fplanejamento%3Faba%3Dgrade'
+		);
+		expect(rotaPrimeiroAcesso('')).toBe('/primeiro-acesso');
+		expect(rotaPrimeiroAcesso()).toBe('/primeiro-acesso');
+	});
+});
 
 describe('resolvePostLoginRedirect', () => {
 	it('honra um redirect explícito interno válido, com ou sem fluxograma salvo', () => {

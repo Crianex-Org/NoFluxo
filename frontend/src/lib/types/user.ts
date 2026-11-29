@@ -3,6 +3,8 @@
  * Uses camelCase convention for TypeScript
  */
 
+import type { Universidade } from '$lib/config/universidades';
+
 export type SubjectStatus = 'APR' | 'CUMP' | 'DISP' | 'MATR' | 'REP' | 'TRC' | 'PLANEJADO' | '-';
 
 export type GradeMention = 'SS' | 'MS' | 'MM' | 'MI' | 'II' | 'SR' | '-';
@@ -99,6 +101,11 @@ export interface UserModel {
 	idUser: number;
 	email: string;
 	nomeCompleto: string;
+	/**
+	 * `users.universidade`, escolhida no primeiro acesso. Leia pela universidade do vínculo atual,
+	 * não como atributo fixo da pessoa: com vários vínculos, passa a vir do vínculo ativo.
+	 */
+	universidade?: Universidade;
 	dadosFluxograma?: DadosFluxogramaUser | null;
 	optativasManuais?: OptativaManual[];
 	/** Carga horária integralizada do histórico (obrigatória, optativa, complementar). */
