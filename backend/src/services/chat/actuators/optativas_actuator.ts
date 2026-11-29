@@ -20,16 +20,17 @@ import { medirTool } from "../../../utils/ai_usage_logger";
 import {
     cumpridasDoAluno as cumpridasDoAlunoPorFluxograma,
     obrigatoriasDaMatriz,
+    jaCumpridasPorEquivalencia as candidatosJaCumpridos,
+    matrizDoAlunoNoServidor,
+    matrizPorCurriculo,
     optativasDaMatrizComNome,
+    type MatrizDoAluno,
     resolveIdMatriz,
     substitutosDasOptativas,
 } from "../../agente/matriz_optativas";
 import { preRequisitosPendentes } from "../../agente/prerequisitos";
+import { buscarRanqueado, type TipoBusca } from "../../agente/busca_ranqueada";
 import { removeAccents } from "../../../utils/text.utils";
-import {
-    parseExpressaoLogicaFromDb,
-    satisfazExpressaoLogica,
-} from "../../../utils/expressao_logica";
 
 type MateriaBusca = {
     codigo: string;
@@ -85,55 +86,6 @@ export function filtrarJaCursadas(
     return materias.filter((m) => !cumpridas.has(norm(m.codigo)));
 }
 
-/**
- * Entre os candidatos da busca, quais o aluno já tem cumpridos — direto ou porque a
- * EQUIVALÊNCIA do candidato é satisfeita pelo que ele cursou ("quem fez X está
- * dispensado de Y": sugerir Y seria mandar cursar algo que ele já tem crédito).
- *
- * Passe único, igual a expandirCumpridasComEquivalencias (commit 7e7075f4): compara
- * sempre contra o que foi cursado de verdade. A busca semântica varre o catálogo
- * inteiro da UnB, não só a matriz, então a equivalência precisa ser resolvida aqui —
- * o fluxograma só pré-resolve as da matriz do aluno.
- */
-async function candidatosJaCumpridos(
-    codigosCandidatos: string[],
-    cumpridas: Set<string>
-): Promise<Set<string>> {
-    const jaCumpridos = new Set<string>();
-    if (cumpridas.size === 0) return jaCumpridos;
-
-    const codigos = codigosCandidatos.map((c) => norm(c)).filter(Boolean);
-    for (const c of codigos) if (cumpridas.has(c)) jaCumpridos.add(c);
-
-    try {
-        const supabase = SupabaseWrapper.get();
-        const { data: mats } = await supabase
-            .from("materias")
-            .select("id_materia, codigo_materia")
-            .in("codigo_materia", codigos);
-        const codigoPorId = new Map<number, string>(
-            (mats ?? []).map((m: any) => [Number(m.id_materia), norm(m.codigo_materia)])
-        );
-        if (codigoPorId.size === 0) return jaCumpridos;
-
-        const { data: equivs } = await supabase
-            .from("equivalencias")
-            .select("id_materia, expressao_logica")
-            .in("id_materia", [...codigoPorId.keys()]);
-
-        for (const row of (equivs ?? []) as any[]) {
-            const cod = codigoPorId.get(Number(row.id_materia));
-            if (!cod || jaCumpridos.has(cod)) continue;
-            const expr = parseExpressaoLogicaFromDb(row.expressao_logica) ?? row.expressao_logica;
-            if (expr && satisfazExpressaoLogica(expr, cumpridas)) jaCumpridos.add(cod);
-        }
-    } catch {
-        // Degrada: mantém só o filtro direto, sem a parte de equivalência.
-    }
-
-    return jaCumpridos;
-}
-
 // resolveIdMatriz e optativasDaMatriz vivem em agente/matriz_optativas.ts,
 // compartilhados com as tools de optativas do planejador.
 
@@ -152,10 +104,52 @@ export async function buscarOptativas(
      * inteiro da UnB (~26k linhas) e pode devolver obrigatória de outro curso, rotulada
      * como "optativa". Ausente = chat deslogado ou matriz desconhecida.
      */
-    curriculoCompleto?: string
+    curriculoCompleto?: string,
+    /** 'ambos' (padrão): optativas + algumas de módulo livre; 'optativas': só elas. */
+    tipo: Exclude<TipoBusca, "modulo_livre"> = "ambos"
 ): Promise<string> {
     if (termosBusca.length === 0) {
         return JSON.stringify({ erro: "Informe ao menos um termo de busca." });
+    }
+
+    // Busca ranqueada (agente/busca_ranqueada.ts), a mesma do planejador: as
+    // optativas da matriz são comparadas direto com os termos, sem disputar vaga
+    // com o catálogo. Para "inteligência artificial" a CIC0287 (com turma) ficava
+    // de fora das 25 da busca antiga. Sem matriz ou com o Python antigo, segue o
+    // caminho de antes, abaixo.
+    if (typeof sabia.buscarMateriasDetalhado === "function") {
+        const matriz = await matrizParaBusca(email, curriculoCompleto);
+        const r = matriz ? await buscarRanqueado({ termos: termosBusca, tipo, matriz, apenasComOferta, sabia }) : null;
+        if (r) {
+            const materias = r.optativas.map((o) => ({
+                codigo: o.codigo,
+                nome: o.nome,
+                similaridade: o.nota,
+                ...(o.equivale_a ? { equivale_a: o.equivale_a } : {}),
+                ...(o.pre_requisito_pendente ? { pre_requisito_pendente: o.pre_requisito_pendente } : {}),
+            }));
+            const moduloLivre = r.moduloLivre.map((m) => ({ codigo: m.codigo, nome: m.nome }));
+            const extra = moduloLivre.length > 0 ? { modulo_livre: moduloLivre } : {};
+            if (materias.length > 0) return JSON.stringify({ materias, ...extra });
+            if (!r.optativasJaCursadas && r.obrigatoriasDoTema.length > 0) {
+                return JSON.stringify({
+                    aviso:
+                        "Nenhuma OPTATIVA da matriz do aluno sobre esse tema. As matérias desse tema que estão na matriz dele são OBRIGATÓRIAS (listadas em obrigatorias_do_tema); as de 'modulo_livre' são de outros cursos e só valeriam como módulo livre.",
+                    obrigatorias_do_tema: r.obrigatoriasDoTema,
+                    materias: [],
+                    ...extra,
+                });
+            }
+            return JSON.stringify({
+                aviso: r.optativasJaCursadas
+                    ? "As optativas encontradas sobre esse tema você já cursou (ou está cursando)."
+                    : apenasComOferta
+                      ? "Nenhuma optativa da matriz do aluno sobre esse tema tem turma ofertada no período atual."
+                      : "Nenhuma optativa da matriz do aluno encontrada para esse tema.",
+                materias: [],
+                ...extra,
+            });
+        }
     }
 
     let materias: MateriaBusca[] = await sabia.buscarMaterias(termosBusca);
@@ -266,6 +260,17 @@ export async function buscarOptativas(
     return JSON.stringify({ materias });
 }
 
+/**
+ * Matriz do aluno para a busca ranqueada do Montador: pelo histórico do e-mail
+ * (fonte oficial) ou, sem ele, pelo currículo que o front mandou. null = sem
+ * matriz (a busca segue o caminho antigo).
+ */
+async function matrizParaBusca(email: string | undefined, curriculoCompleto: string | undefined): Promise<MatrizDoAluno | null> {
+    const peloHistorico = email ? await matrizDoAlunoNoServidor(email) : null;
+    if (peloHistorico) return peloHistorico;
+    return curriculoCompleto ? await matrizPorCurriculo(curriculoCompleto, email) : null;
+}
+
 export function createOptativasAgent(
     apenasComOferta: boolean = false,
     email?: string,
@@ -280,7 +285,7 @@ export function createOptativasAgent(
                 .array(z.string())
                 .min(1)
                 .max(4)
-                .describe("1 a 4 termos sobre o assunto (termo principal + sinônimos)."),
+                .describe("1 a 4 termos sobre o assunto: termo principal + SUBTEMAS e sinônimos. Evite sigla solta (ex: 'IA'); prefira subtemas (ex: para IA, 'aprendizado de máquina', 'redes neurais')."),
         }),
         execute: async ({ termos_busca }) =>
             medirTool("buscar_optativas", () => buscarOptativas(termos_busca, apenasComOferta, email, curriculoCompleto)),
@@ -295,7 +300,9 @@ export function createOptativasAgent(
             "não veio dela, e se vier só o campo 'aviso', repasse o aviso sem inventar sugestão. Se vier " +
             "'obrigatorias_do_tema', diga que essas matérias do tema são obrigatórias do curso do aluno (não optativas). " +
             "Matéria com 'pre_requisito_pendente' o aluno ainda não pode cursar: não a indique como a melhor opção; " +
-            "se citá-la, diga qual pré-requisito falta. 'equivale_a' é a optativa da matriz que o código substitui.",
+            "se citá-la, diga qual pré-requisito falta. 'equivale_a' é a optativa da matriz que o código substitui. " +
+            "'materias' são as optativas do curso, já em ordem de pertinência: liste-as primeiro. Se vier 'modulo_livre', " +
+            "acrescente UMA linha com até 3 delas, identificadas como módulo livre (matérias de fora do curso), nunca como optativas.",
         model: createMaritacaModel(),
         tools: [buscarOptativasTool],
     });

@@ -17,6 +17,7 @@
 import { SupabaseWrapper } from "../../supabase_wrapper";
 import { construirSubstitutosPorCodigo, parseFluxograma } from "../plano_formatura.service";
 import { hasPlanoContext, norm, type AgenteContexto } from "./context";
+import { parseExpressaoLogicaFromDb, satisfazExpressaoLogica } from "../../utils/expressao_logica";
 
 export interface OptativaDaMatriz {
     codigo: string;
@@ -221,7 +222,21 @@ export async function matrizDoAlunoNoServidor(email: string): Promise<MatrizDoAl
             .maybeSingle();
         const curriculoCompleto = (historico?.matriz_curricular ?? "").trim();
         if (!curriculoCompleto) return null;
+        return await matrizPorCurriculo(curriculoCompleto, email);
+    } catch {
+        return null;
+    }
+}
 
+/**
+ * Matriz de um currículo (`curriculo_completo`). Com `email`, liga o histórico
+ * do aluno (concluídas e em curso); sem ele, as duas vêm vazias. Usada pelo
+ * Montador, que recebe o currículo no corpo do /chat/send, quando o aluno não
+ * tem histórico salvo. null = matriz não encontrada. Nunca lança.
+ */
+export async function matrizPorCurriculo(curriculoCompleto: string, email?: string): Promise<MatrizDoAluno | null> {
+    try {
+        const supabase = SupabaseWrapper.get();
         const idMatriz = await resolveIdMatriz(curriculoCompleto);
         if (idMatriz == null) return null;
 
@@ -251,7 +266,7 @@ export async function matrizDoAlunoNoServidor(email: string): Promise<MatrizDoAl
         }
 
         const [{ concluidas, emCurso }, equivaleA] = await Promise.all([
-            cumpridasDoAluno(email),
+            email ? cumpridasDoAluno(email) : Promise.resolve({ concluidas: new Set<string>(), emCurso: new Set<string>() }),
             substitutosDasOptativas(idMatriz),
         ]);
         return {
@@ -305,6 +320,55 @@ export async function substitutosDasOptativas(idMatriz: number): Promise<Map<str
         // Degrada: sem equivalências, como antes.
     }
     return equivaleA;
+}
+
+/**
+ * Entre os candidatos de uma busca, quais o aluno já tem cumpridos — direto ou porque a
+ * EQUIVALÊNCIA do candidato é satisfeita pelo que ele cursou ("quem fez X está
+ * dispensado de Y": sugerir Y seria mandar cursar algo que ele já tem crédito).
+ *
+ * Passe único, igual a expandirCumpridasComEquivalencias (commit 7e7075f4): compara
+ * sempre contra o que foi cursado de verdade. A busca semântica varre o catálogo
+ * inteiro da UnB, não só a matriz, então a equivalência precisa ser resolvida aqui —
+ * o fluxograma só pré-resolve as da matriz do aluno.
+ */
+export async function jaCumpridasPorEquivalencia(
+    codigosCandidatos: string[],
+    cumpridas: Set<string>
+): Promise<Set<string>> {
+    const jaCumpridos = new Set<string>();
+    if (cumpridas.size === 0) return jaCumpridos;
+
+    const codigos = codigosCandidatos.map((c) => norm(c)).filter(Boolean);
+    for (const c of codigos) if (cumpridas.has(c)) jaCumpridos.add(c);
+
+    try {
+        const supabase = SupabaseWrapper.get();
+        const { data: mats } = await supabase
+            .from("materias")
+            .select("id_materia, codigo_materia")
+            .in("codigo_materia", codigos);
+        const codigoPorId = new Map<number, string>(
+            (mats ?? []).map((m: any) => [Number(m.id_materia), norm(m.codigo_materia)])
+        );
+        if (codigoPorId.size === 0) return jaCumpridos;
+
+        const { data: equivs } = await supabase
+            .from("equivalencias")
+            .select("id_materia, expressao_logica")
+            .in("id_materia", [...codigoPorId.keys()]);
+
+        for (const row of (equivs ?? []) as any[]) {
+            const cod = codigoPorId.get(Number(row.id_materia));
+            if (!cod || jaCumpridos.has(cod)) continue;
+            const expr = parseExpressaoLogicaFromDb(row.expressao_logica) ?? row.expressao_logica;
+            if (expr && satisfazExpressaoLogica(expr, cumpridas)) jaCumpridos.add(cod);
+        }
+    } catch {
+        // Degrada: mantém só o filtro direto, sem a parte de equivalência.
+    }
+
+    return jaCumpridos;
 }
 
 // Uma resolução por contexto (= por pergunta): as duas tools podem pedir a matriz.

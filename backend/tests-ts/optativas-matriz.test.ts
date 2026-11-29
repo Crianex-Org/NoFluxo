@@ -19,6 +19,7 @@ const db: Record<string, Row[]> = {
     materias_por_curso: [],
     pre_requisitos: [],
     equivalencias: [],
+    materias_vetorizadas: [],
 };
 
 function makeTable(rows: Row[]) {
@@ -59,11 +60,18 @@ jest.mock("../src/supabase_wrapper", () => ({
 }));
 
 const mockBuscarMaterias = jest.fn();
+// Modo detalhado (busca ranqueada): null por padrão = Python antigo, e as tools
+// seguem o caminho de antes. Os testes da busca ranqueada ligam por caso.
+const mockBuscarDetalhado = jest.fn();
 jest.mock("../src/services/sabia.service", () => ({
-    SabiaService: jest.fn().mockImplementation(() => ({ buscarMaterias: mockBuscarMaterias })),
+    SabiaService: jest.fn().mockImplementation(() => ({
+        buscarMaterias: mockBuscarMaterias,
+        buscarMateriasDetalhado: mockBuscarDetalhado,
+    })),
 }));
 
 import { defaultRegistry } from "../src/services/agente/tools";
+import { _limparCacheVetores } from "../src/services/agente/busca_ranqueada";
 import { criarContextoLeve, type AgenteContexto } from "../src/services/agente/context";
 import type { MateriaInput } from "../src/types/planejamento";
 
@@ -108,6 +116,8 @@ async function executar(tool: string, args: Record<string, unknown>, ctx: Agente
 beforeEach(() => {
     for (const k of Object.keys(db)) db[k].length = 0;
     mockBuscarMaterias.mockReset();
+    mockBuscarDetalhado.mockReset().mockResolvedValue(null);
+    _limparCacheVetores();
 });
 
 describe("buscar_materias_unb com a matriz no plano", () => {
@@ -415,5 +425,92 @@ describe("mesmas regras no Montador e no planejador sem plano (24/11/2026)", () 
         expect(r.optativas).toEqual([
             expect.objectContaining({ codigo: "OPT0001", tem_turma_no_periodo: false, pre_requisito_pendente: "OPT0009" }),
         ]);
+    });
+});
+
+describe("busca ranqueada nas três tools (29/11/2026)", () => {
+    /** Vetor de pertinência p ao termo [1,0,0]. */
+    const vetor = (p: number) => `[${p},${Math.sqrt(1 - p * p)},0]`;
+
+    /** Aluno logado sem plano; matriz 328 com CIC0287 (exige CIC0286) e CIC0193, ambas optativas. */
+    function aluno() {
+        db.users.push({ email: "aluno@unb.br", id_user: 42 });
+        db.historicos_usuarios.push({ id_user: 42, matriz_curricular: "1856/3 - 2025.1" });
+        db.matrizes.push({ id_matriz: 328, id_curso: 7, curriculo_completo: "1856/3 - 2025.1" });
+        db.materias_por_curso.push(
+            { id_matriz: 328, id_materia: 1, tipo_natureza: 1, materias: { codigo_materia: "CIC0287", nome_materia: "REDES NEURAIS ARTIFICIAIS", carga_horaria: 60 } },
+            { id_matriz: 328, id_materia: 2, tipo_natureza: 1, materias: { codigo_materia: "CIC0193", nome_materia: "FUNDAMENTOS DE SISTEMAS INTELIGENTES", carga_horaria: 60 } },
+            { id_matriz: 328, id_materia: 3, tipo_natureza: 0, materias: { codigo_materia: "CIC0135", nome_materia: "INTRODUCAO A INTELIGENCIA ARTIFICIAL", carga_horaria: 60 } }
+        );
+        db.materias.push(
+            { id_materia: 1, codigo_materia: "CIC0287" },
+            { id_materia: 2, codigo_materia: "CIC0193" },
+            { id_materia: 3, codigo_materia: "CIC0135" },
+            { id_materia: 4, codigo_materia: "ICE0006" },
+            { id_materia: 5, codigo_materia: "FGA0442" }
+        );
+        db.materias_vetorizadas.push(
+            { codigo_materia: "CIC0287", embedding: vetor(0.83) },
+            { codigo_materia: "CIC0193", embedding: vetor(0.82) }
+        );
+        db.turmas.push({ id_materia: 1, ano_periodo: "2026.2" }, { id_materia: 4, ano_periodo: "2026.2" });
+        db.pre_requisitos.push({ id_materia: 1, expressao_logica: "CIC0286" });
+        db.dados_users.push({ id_user: 42, fluxograma_atual: JSON.stringify({ dados_fluxograma: [[]] }) });
+        // Catálogo: a de outro curso com nota maior, uma genérica e a obrigatória do aluno.
+        mockBuscarDetalhado.mockResolvedValue({
+            termos: ["inteligência artificial"],
+            vetoresTermos: [[1, 0, 0]],
+            candidatas: [
+                { codigo: "ICE0006", nome: "FORMACAO EM INTELIGENCIA ARTIFICIAL", semelhancas: [0.85] },
+                { codigo: "FGA0442", nome: "MONITORIA EM INTELIGÊNCIA ARTIFICIAL", semelhancas: [0.84] },
+                { codigo: "CIC0135", nome: "INTRODUCAO A INTELIGENCIA ARTIFICIAL", semelhancas: [0.86] },
+            ],
+        });
+    }
+
+    it("planejador sem plano: optativas por vetor primeiro, módulo livre à parte, obrigatória em nao_recomendaveis", async () => {
+        aluno();
+        const r = await executar("buscar_materias_unb", { termos_busca: ["inteligência artificial"] }, { ...criarContextoLeve(), emailAluno: "aluno@unb.br" });
+
+        expect(mockBuscarDetalhado).toHaveBeenCalledWith(["inteligência artificial"], { candidatasPorTermo: 60 });
+        expect(mockBuscarMaterias).not.toHaveBeenCalled();
+        expect(r.optativas_do_curso.map((o: any) => [o.codigo, o.tem_turma_no_periodo, o.pre_requisito_pendente])).toEqual([
+            ["CIC0287", true, "CIC0286"],
+            ["CIC0193", false, undefined],
+        ]);
+        expect(r.outras_disciplinas_modulo_livre.map((m: any) => m.codigo)).toEqual(["ICE0006"]);
+        expect(r.nao_recomendaveis).toEqual([{ codigo: "CIC0135", nome: "INTRODUCAO A INTELIGENCIA ARTIFICIAL", motivo: "obrigatoria_do_curso" }]);
+    });
+
+    it("planejador com tipo 'modulo_livre': sem optativas_do_curso", async () => {
+        aluno();
+        const r = await executar("buscar_materias_unb", { termos_busca: ["ia"], tipo: "modulo_livre" }, { ...criarContextoLeve(), emailAluno: "aluno@unb.br" });
+        expect(r.optativas_do_curso).toBeUndefined();
+        expect(r.outras_disciplinas_modulo_livre.map((m: any) => m.codigo)).toEqual(["ICE0006"]);
+    });
+
+    it("Montador (buscar_optativas): só com turma, pré-requisito marcado e a linha de módulo livre", async () => {
+        aluno();
+        const { buscarOptativas } = await import("../src/services/chat/actuators/optativas_actuator");
+        const r = JSON.parse(await buscarOptativas(["inteligência artificial"], true, "aluno@unb.br", "1856/3 - 2025.1"));
+        expect(r.materias).toEqual([{ codigo: "CIC0287", nome: "REDES NEURAIS ARTIFICIAIS", similaridade: 0.83, pre_requisito_pendente: "CIC0286" }]);
+        expect(r.modulo_livre).toEqual([{ codigo: "ICE0006", nome: "FORMACAO EM INTELIGENCIA ARTIFICIAL" }]);
+    });
+
+    it("Montador (buscar_modulo_livre): só fora da matriz, sem genérica, com turma", async () => {
+        aluno();
+        const { sugerirModuloLivre } = await import("../src/services/chat/actuators/modulo_livre_actuator");
+        const r = await sugerirModuloLivre(["inteligência artificial"], true, "aluno@unb.br", "1856/3 - 2025.1");
+        expect(r.materias.map((m) => m.codigo)).toEqual(["ICE0006"]);
+    });
+
+    it("Python antigo (modo detalhado null): as três tools seguem o caminho de antes", async () => {
+        aluno();
+        mockBuscarDetalhado.mockResolvedValue(null);
+        mockBuscarMaterias.mockResolvedValue([{ codigo: "CIC0193", nome: "FUNDAMENTOS DE SISTEMAS INTELIGENTES", similaridade: 0.8 }]);
+        // "sistemas inteligentes": o complemento por nome do caminho antigo não acha a CIC0287.
+        const r = await executar("buscar_materias_unb", { termos_busca: ["sistemas inteligentes"] }, { ...criarContextoLeve(), emailAluno: "aluno@unb.br" });
+        expect(mockBuscarMaterias).toHaveBeenCalled();
+        expect(r.optativas_do_curso.map((o: any) => o.codigo)).toEqual(["CIC0193"]);
     });
 });

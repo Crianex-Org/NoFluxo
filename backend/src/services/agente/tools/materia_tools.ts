@@ -12,6 +12,7 @@ import { removeAccents } from "../../../utils/text.utils";
 import type { AgentTool } from "../tool_registry";
 import { resolverMateria, PROPRIEDADES_CODIGO_OU_NOME } from "../resolver_materia";
 import { descreverPreRequisitos, preRequisitosPendentes } from "../prerequisitos";
+import { buscarRanqueado, type ResultadoBusca, type TipoBusca } from "../busca_ranqueada";
 
 /**
  * Executor de tool que aceita `codigo` OU `nome`: resolve o código antes (ver
@@ -297,6 +298,24 @@ async function buscarMateriasUnb(args: Record<string, unknown>, ctx: AgenteConte
     if (termos.length === 0) {
         return JSON.stringify({ erro_de_uso: "Informe ao menos um termo de busca em 'termos_busca'." });
     }
+
+    // Busca ranqueada (busca_ranqueada.ts): com a matriz do aluno, as optativas
+    // são comparadas direto com os termos e não disputam vaga com o catálogo.
+    // Sem matriz ou com o Python antigo, segue o caminho de antes, abaixo.
+    const tipo: TipoBusca = args.tipo === "optativas" || args.tipo === "modulo_livre" ? args.tipo : "ambos";
+    const matrizRanqueada = await obterMatrizDoAluno(ctx);
+    if (matrizRanqueada) {
+        const termosOriginais = raw.filter((t): t is string => typeof t === "string" && t.trim().length > 0).map((t) => t.trim());
+        const r = await buscarRanqueado({
+            termos: termosOriginais,
+            tipo,
+            matriz: matrizRanqueada,
+            apenasComOferta: !!ctx.apenasComOferta,
+            sabia,
+        });
+        if (r) return respostaRanqueada(r, tipo);
+    }
+
     let materias = await sabia.buscarMaterias(termos);
 
     if (ctx.apenasComOferta && materias.length > 0) {
@@ -391,6 +410,43 @@ async function buscarMateriasUnb(args: Record<string, unknown>, ctx: AgenteConte
     });
 }
 
+/** Resposta da busca ranqueada no formato que o prompt do planejador já conhece. */
+function respostaRanqueada(r: ResultadoBusca, tipo: TipoBusca): string {
+    const optativas = r.optativas.map((o) => ({
+        codigo: o.codigo,
+        nome: o.nome,
+        similaridade: o.nota,
+        carga_horaria: o.carga_horaria ?? undefined,
+        tem_turma_no_periodo: o.tem_turma_no_periodo,
+        ...(o.equivale_a ? { equivale_a: o.equivale_a } : {}),
+        ...(o.pre_requisito_pendente ? { pre_requisito_pendente: o.pre_requisito_pendente } : {}),
+    }));
+    const moduloLivre = r.moduloLivre.map((m) => ({
+        codigo: m.codigo,
+        nome: m.nome,
+        similaridade: m.nota,
+        tem_turma_no_periodo: m.tem_turma_no_periodo,
+    }));
+    let aviso: string | undefined;
+    if (tipo !== "modulo_livre" && optativas.length === 0) {
+        aviso =
+            r.obrigatoriasDoTema.length > 0
+                ? "Nenhuma optativa da matriz do aluno sobre esse tema. As matérias do tema que estão na matriz dele são OBRIGATÓRIAS (em nao_recomendaveis); as de 'outras_disciplinas_modulo_livre' contam só como módulo livre."
+                : r.optativasJaCursadas
+                  ? "As optativas da matriz pertinentes a esse tema o aluno já cursou ou está cursando."
+                  : "Nenhuma optativa pendente da matriz do aluno é pertinente a esse tema. Tente outros termos ou listar_optativas_do_curso; as de 'outras_disciplinas_modulo_livre' contam só como módulo livre.";
+    } else if (tipo === "modulo_livre" && moduloLivre.length === 0) {
+        aviso = "Nenhuma disciplina de módulo livre pertinente a esse tema.";
+    }
+    return JSON.stringify({
+        matriz_considerada: true,
+        optativas_do_curso: tipo === "modulo_livre" ? undefined : optativas,
+        outras_disciplinas_modulo_livre: moduloLivre.length > 0 ? moduloLivre : undefined,
+        nao_recomendaveis: r.naoRecomendaveis.length > 0 ? r.naoRecomendaveis : undefined,
+        aviso,
+    });
+}
+
 export const buscarMateriasUnbTool: AgentTool = {
     name: "buscar_materias_unb",
     requiresPlano: false,
@@ -407,7 +463,13 @@ export const buscarMateriasUnbTool: AgentTool = {
                         type: "array",
                         items: { type: "string" },
                         description:
-                            "1 a 4 termos de busca sobre o assunto (o termo principal + sinônimos/termos relacionados melhoram a recall). Ex: ['redes de computadores', 'protocolos', 'internet'].",
+                            "1 a 4 termos de busca sobre o assunto: o termo principal + SUBTEMAS e sinônimos. Evite sigla solta (ex: 'IA'); prefira subtemas (ex: para IA, ['inteligência artificial', 'aprendizado de máquina', 'redes neurais', 'visão computacional']).",
+                    },
+                    tipo: {
+                        type: "string",
+                        enum: ["ambos", "optativas", "modulo_livre"],
+                        description:
+                            "'ambos' (padrão): use em QUALQUER pedido de optativas por tema; traz as optativas do curso e algumas de módulo livre. 'optativas': só quando o aluno pedir para NÃO sugerir módulo livre. 'modulo_livre': quando o aluno pedir só módulo livre (matérias de fora do curso).",
                     },
                 },
                 required: ["termos_busca"],

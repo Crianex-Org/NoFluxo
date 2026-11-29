@@ -22,6 +22,7 @@ import { Agent, tool, OutputGuardrailTripwireTriggered } from "@openai/agents";
 import type { OutputGuardrail, RunContext } from "@openai/agents";
 import { runSubAgente } from "../sub_run";
 import { SupabaseWrapper } from "../../../supabase_wrapper";
+import { cosineSimilarity, parseEmbeddingVector } from "../../../utils/vetores";
 import { montarDadosPlano } from "../../../controllers/PlanejamentoController";
 import {
     parseFluxograma,
@@ -99,19 +100,6 @@ async function resolveIdUserPorEmail(email: string): Promise<string | null> {
     return String(data.id_user);
 }
 
-function parseEmbeddingVector(raw: unknown): number[] | null {
-    if (Array.isArray(raw)) return raw.map(Number);
-    if (typeof raw === "string") {
-        try {
-            const parsed = JSON.parse(raw);
-            return Array.isArray(parsed) ? parsed.map(Number) : null;
-        } catch {
-            return null;
-        }
-    }
-    return null;
-}
-
 /** Vetor médio das matérias já concluídas — "perfil temático" do aluno. */
 async function calcularVetorPerfil(completedCodes: string[]): Promise<number[] | null> {
     if (completedCodes.length === 0) return null;
@@ -130,20 +118,6 @@ async function calcularVetorPerfil(completedCodes: string[]): Promise<number[] |
     const soma = new Array(dim).fill(0);
     for (const v of vetores) for (let i = 0; i < dim; i++) soma[i] += v[i] ?? 0;
     return soma.map((s) => s / vetores.length);
-}
-
-function cosineSimilarity(a: number[], b: number[]): number {
-    const dim = Math.min(a.length, b.length);
-    let dot = 0;
-    let normA = 0;
-    let normB = 0;
-    for (let i = 0; i < dim; i++) {
-        dot += a[i] * b[i];
-        normA += a[i] * a[i];
-        normB += b[i] * b[i];
-    }
-    if (normA === 0 || normB === 0) return 0;
-    return dot / (Math.sqrt(normA) * Math.sqrt(normB));
 }
 
 /**
