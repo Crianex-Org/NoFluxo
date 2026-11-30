@@ -60,27 +60,27 @@ describe('formatVagas - caixa-preta', () => {
 		expect(formatVagas(-1, 9, 7)).toBe('0');
 	});
 
-	it('CP-04: calcula a diferenca positiva quando vagas restantes nao sao informadas', () => {
+	it('CP-04: calcula a diferença positiva quando vagas restantes não são informadas', () => {
 		expect(formatVagas(null, 9, 8)).toBe('1');
 	});
 
-	it('CP-05: retorna zero quando vagas ofertadas e ocupadas sao iguais', () => {
+	it('CP-05: retorna zero quando vagas ofertadas e ocupadas são iguais', () => {
 		expect(formatVagas(null, 8, 8)).toBe('0');
 	});
 
-	it('CP-06: limita a zero a diferenca negativa entre vagas', () => {
+	it('CP-06: limita a zero a diferença negativa entre vagas', () => {
 		expect(formatVagas(null, 7, 8)).toBe('0');
 	});
 
-	it('CP-07: retorna hifen quando vagas ofertadas nao sao informadas', () => {
+	it('CP-07: retorna hífen quando vagas ofertadas não são informadas', () => {
 		expect(formatVagas(null, null, 8)).toBe('-');
 	});
 
-	it('CP-08: retorna hifen quando vagas ocupadas nao sao informadas', () => {
+	it('CP-08: retorna hífen quando vagas ocupadas não são informadas', () => {
 		expect(formatVagas(null, 8, null)).toBe('-');
 	});
 
-	it('CP-09: retorna hifen quando todas as informacoes estao ausentes', () => {
+	it('CP-09: retorna hífen quando todas as informações estão ausentes', () => {
 		expect(formatVagas(null, null, null)).toBe('-');
 	});
 
