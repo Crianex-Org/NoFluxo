@@ -227,8 +227,8 @@ export interface MateriaTurmas<T> {
 	obrigatoria?: boolean;
 	/**
 	 * Marca se a disciplina foi definida como essencial pelo usuário.
-	 * Disciplinas essenciais recebem um peso matemático muito maior durante 
-	 * a busca do solver, garantindo que vençam disputas de horário contra 
+	 * Disciplinas essenciais recebem um peso matemático muito maior durante
+	 * a busca do solver, garantindo que vençam disputas de horário contra
 	 * matérias comuns.
 	 */
 	essencial?: boolean;
@@ -319,7 +319,7 @@ export function autoMontarGrade<T>(
 		.map((m) => {
 			const porMask = new Map<bigint, TurmaCandidata<T>>();
 			//Adiciona Filter para respeitar os turnos permitidos
-			const turmasValidas = m.turmas.filter(t => turmaRespeitaTurnos(t.mask, turnosPermitidos));			
+			const turmasValidas = m.turmas.filter((t) => turmaRespeitaTurnos(t.mask, turnosPermitidos));
 			for (const t of turmasValidas.sort((x, y) => bonusDe(y) - bonusDe(x))) {
 				if (!porMask.has(t.mask)) porMask.set(t.mask, t);
 			}
@@ -441,16 +441,16 @@ export function atribuirBonusProfessores<T>(
 		const turmasComBonus = materia.turmas.map((t) => {
 			// Usamos a função de callback para descobrir os professores dessa turma
 			const professores = extrairProfessores(t.turma);
-			
+
 			// Checamos se algum dos professores da turma está na lista de preferidos
 			const temPreferido = professores.some((prof) => professoresPreferidos.has(prof));
-			
+
 			if (temPreferido) {
 				return { ...t, bonus: (t.bonus ?? 0) + 10 };
 			}
 			return t;
 		});
-		
+
 		return { ...materia, turmas: turmasComBonus };
 	});
 }

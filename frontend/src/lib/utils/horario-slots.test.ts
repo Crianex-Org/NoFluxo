@@ -112,18 +112,23 @@ describe('autoMontarGrade', () => {
 	it('filtra turmas que não respeitam os turnos permitidos (excluir noturno)', () => {
 		const slotDiurno = 1n << 0n; // Segunda, M1 (Diurno)
 		const slotNoturno = 1n << 12n; // Segunda, N1 (Noturno)
-		
-		const r = autoMontarGrade([
-			{ 
-				chave: 'MAT1', 
-				turmas: [
-					{ mask: slotDiurno, turma: { id_turmas: 1 }, bonus: 0 },
-					// Demos um bônus de 10 para a noturna! Sem o filtro, o algoritmo VAI escolher ela.
-					{ mask: slotNoturno, turma: { id_turmas: 2 }, bonus: 10 } 
-				], 
-				peso: 100 
-			}
-		], 0n, undefined, new Set(['M', 'T']));
+
+		const r = autoMontarGrade(
+			[
+				{
+					chave: 'MAT1',
+					turmas: [
+						{ mask: slotDiurno, turma: { id_turmas: 1 }, bonus: 0 },
+						// Demos um bônus de 10 para a noturna! Sem o filtro, o algoritmo VAI escolher ela.
+						{ mask: slotNoturno, turma: { id_turmas: 2 }, bonus: 10 }
+					],
+					peso: 100
+				}
+			],
+			0n,
+			undefined,
+			new Set(['M', 'T'])
+		);
 
 		expect(r.naoAlocadas).toEqual([]);
 		// O montador DEVE escolher a turma 1 (diurna) e NUNCA a 2 (noturna), apesar do bônus maior
@@ -132,14 +137,14 @@ describe('autoMontarGrade', () => {
 
 	it('prioriza matérias marcadas como essenciais em caso de conflito', () => {
 		const mesmoHorario = 1n << 5n; // Máscara de conflito idêntica para ambas
-		
+
 		const r = autoMontarGrade([
-			{ 
-				chave: 'COMUM', 
-				turmas: [{ mask: mesmoHorario, turma: { id_turmas: 1 }, bonus: 0 }] 
+			{
+				chave: 'COMUM',
+				turmas: [{ mask: mesmoHorario, turma: { id_turmas: 1 }, bonus: 0 }]
 			},
-			{ 
-				chave: 'ESSENCIAL', 
+			{
+				chave: 'ESSENCIAL',
 				turmas: [{ mask: mesmoHorario, turma: { id_turmas: 2 }, bonus: 0 }],
 				essencial: true // <-- Nossa nova flag!
 			}
@@ -153,22 +158,24 @@ describe('autoMontarGrade', () => {
 
 describe('atribuirBonusProfessores', () => {
 	it('atribui bônus matemático extra para a turma que tiver o professor preferido', () => {
-		const materias = [{
-			chave: 'MAT1',
-			turmas: [
-				{ mask: 1n, turma: { id: 1, prof: 'João' }, bonus: 0 },
-				{ mask: 2n, turma: { id: 2, prof: 'Maria' }, bonus: 0 }
-			]
-		}];
-		
+		const materias = [
+			{
+				chave: 'MAT1',
+				turmas: [
+					{ mask: 1n, turma: { id: 1, prof: 'João' }, bonus: 0 },
+					{ mask: 2n, turma: { id: 2, prof: 'Maria' }, bonus: 0 }
+				]
+			}
+		];
+
 		const preferidos = new Set(['Maria']);
-		
+
 		// Injetamos a lógica via callback para manter a função genérica <T>
 		const resultado = atribuirBonusProfessores(materias, preferidos, (t) => [t.prof]);
-		
+
 		// João não é preferido, o bônus dele deve continuar 0
-		expect(resultado[0].turmas[0].bonus).toBe(0); 
+		expect(resultado[0].turmas[0].bonus).toBe(0);
 		// Maria É preferida, a turma dela deve receber 10 pontos de bônus!
-		expect(resultado[0].turmas[1].bonus).toBe(10); 
+		expect(resultado[0].turmas[1].bonus).toBe(10);
 	});
 });
