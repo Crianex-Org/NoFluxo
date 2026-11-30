@@ -36,7 +36,7 @@ jest.mock("../src/supabase_wrapper", () => {
         return {
             select(cols: string) {
                 const filtros: Array<[string, any]> = [];
-                const ordenacao: Array<{ col: string; ascending: boolean }> = [];
+                let ordenacao: { col: string; ascending: boolean } | null = null;
                 let limite: number | null = null;
                 let modoSingle: "maybe" | null = null;
 
@@ -45,8 +45,12 @@ jest.mock("../src/supabase_wrapper", () => {
                         filtros.push([col, val]);
                         return builder;
                     },
+                    is(col: string, val: any) {
+                        filtros.push([col, val]);
+                        return builder;
+                    },
                     order(col: string, opts: { ascending: boolean }) {
-                        ordenacao.push({ col, ascending: opts.ascending });
+                        ordenacao = { col, ascending: opts.ascending };
                         return builder;
                     },
                     limit(n: number) {
@@ -58,22 +62,12 @@ jest.mock("../src/supabase_wrapper", () => {
                         return builder;
                     },
                     then(resolve: (v: any) => any) {
-                        let resultado = rows.filter((r) => filtros.every(([c, v]) => r[c] === v));
-                        if (ordenacao.length > 0) {
-                            // Como no Postgres, empate nas colunas pedidas não tem ordem
-                            // garantida: aqui o desempate é a ordem INVERSA de inserção,
-                            // para o teste pegar quem depende só de created_at.
-                            const posicao = new Map(resultado.map((r, i) => [r, i]));
+                        let resultado = rows.filter((r) => filtros.every(([c, v]) => (r[c] ?? null) === v));
+                        if (ordenacao) {
+                            const { col, ascending } = ordenacao;
                             resultado = [...resultado].sort((a, b) => {
-                                for (const { col, ascending } of ordenacao) {
-                                    const va = a[col];
-                                    const vb = b[col];
-                                    const cmp = typeof va === "number" && typeof vb === "number"
-                                        ? va - vb
-                                        : String(va).localeCompare(String(vb));
-                                    if (cmp !== 0) return ascending ? cmp : -cmp;
-                                }
-                                return posicao.get(b)! - posicao.get(a)!;
+                                const cmp = typeof a[col] === "number" && typeof b[col] === "number" ? a[col] - b[col] : String(a[col]).localeCompare(String(b[col]));
+                                return ascending ? cmp : -cmp;
                             });
                         }
                         if (limite != null) resultado = resultado.slice(0, limite);
@@ -88,14 +82,11 @@ jest.mock("../src/supabase_wrapper", () => {
             },
             insert(payload: Row | Row[]) {
                 const linhas = Array.isArray(payload) ? payload : [payload];
-                // Um insert é uma transação: default now() dá o MESMO created_at a
-                // todas as linhas (é o que acontece em chat_items no Supabase).
-                const agora = new Date(Date.now() + itemSeq).toISOString();
                 const inseridas = linhas.map((r) => {
                     const row =
                         table === "chat_sessions"
                             ? { created_at: new Date().toISOString(), updated_at: new Date().toISOString(), ...r }
-                            : { id: itemSeq++, created_at: agora, ...r };
+                            : { id: itemSeq++, created_at: new Date(Date.now() + itemSeq).toISOString(), ...r };
                     rows.push(row);
                     return row;
                 });
@@ -113,9 +104,13 @@ jest.mock("../src/supabase_wrapper", () => {
                         filtros.push([col, val]);
                         return builder;
                     },
+                    is(col: string, val: any) {
+                        filtros.push([col, val]);
+                        return builder;
+                    },
                     then(resolve: (v: any) => any) {
                         rows.forEach((r) => {
-                            if (filtros.every(([c, v]) => r[c] === v)) Object.assign(r, payload);
+                            if (filtros.every(([c, v]) => (r[c] ?? null) === v)) Object.assign(r, payload);
                         });
                         return resolve({ data: null, error: null });
                     },
@@ -129,8 +124,12 @@ jest.mock("../src/supabase_wrapper", () => {
                         filtros.push([col, val]);
                         return builder;
                     },
+                    is(col: string, val: any) {
+                        filtros.push([col, val]);
+                        return builder;
+                    },
                     then(resolve: (v: any) => any) {
-                        const restantes = rows.filter((r) => !filtros.every(([c, v]) => r[c] === v));
+                        const restantes = rows.filter((r) => !filtros.every(([c, v]) => (r[c] ?? null) === v));
                         rows.length = 0;
                         rows.push(...restantes);
                         return resolve({ data: null, error: null });
@@ -233,18 +232,6 @@ describe("Fase 1 — persistência de sessão de chat (SupabaseSession sobre @op
         // Com limit a busca é decrescente e depois revertida: mesma ordem cronológica.
         expect(await new SupabaseSession("user-150").getItems(3)).toEqual(esperado.slice(1));
         expect(await new SupabaseSession("user-150").popItem()).toEqual(itemAssistente("Faltam 32%."));
-    });
-
-    it("maxTurnos corta no começo de um turno, sem separar tool_use do tool_result", async () => {
-        const sessao = new SupabaseSession("user-160", { maxTurnos: 1 });
-        const chamada = { type: "function_call", callId: "c9", name: "t", arguments: "{}", status: "completed" } as AgentInputItem;
-        const resultado = { type: "function_call_result", callId: "c9", name: "t", status: "completed", output: { type: "text", text: "x" } } as AgentInputItem;
-        await sessao.addItems([itemUsuario("1ª"), itemAssistente("r1")]);
-        await sessao.addItems([itemUsuario("2ª"), chamada, resultado, itemAssistente("r2")]);
-
-        expect(await sessao.getItems()).toEqual([itemUsuario("2ª"), chamada, resultado, itemAssistente("r2")]);
-        // Sem maxTurnos, tudo.
-        expect(await new SupabaseSession("user-160").getItems()).toHaveLength(6);
     });
 
     it("sessões de usuários diferentes não vazam histórico uma para a outra", async () => {

@@ -161,6 +161,25 @@ recálculo por disciplinas usa grade, histórico e equivalências. Deduplica gra
 por código e natureza conservadora. `pct` só retorna 100 quando a exigência está
 cumprida; abaixo dela limita a 99. O serviço
 `mudanca-curso-requisitos.service.ts` suporta comparação/simulação de outro curso.
+`dupla-diplomacao-requisitos.service.ts` calcula o indicativo de dupla diplomação;
+os banners usam `RequisitosBanner.svelte` para apresentar os requisitos.
+A análise de dupla diplomação distingue o curso atual do segundo curso e explica
+os requisitos de provável formando, IRA e a exceção de verão a conferir no edital.
+`dupla-diplomacao-planejamento.ts::planejarDisciplinasPara70` informa as horas
+faltantes para os 70% e o menor número de disciplinas entre as pendentes conhecidas,
+com uma combinação expansível. Usa as cargas reais, deduplica códigos, exclui as
+concluídas/equivalentes, os estágios e as atividades complementares obrigatórias
+identificadas por nome, e respeita os saldos de obrigatórias e optativas. Não avalia
+oferta nem pré-requisitos. Sem carga suficiente na grade, mantém a quantidade
+indeterminada; não estima por carga média. A identificação de estágio/complementar
+por nome continua dependente da qualidade dos dados da matriz.
+`ProgressToolsSection.svelte` mantém acesso às duas simulações. Na branch
+`feat/requisitos-mobile`, essas ações ficam no cabeçalho por `simulationActions`;
+a análise de requisitos também é apresentada ali, sem repetir os banners no rodapé. A página
+`meu-fluxograma/[courseName]/+page.svelte` usa `escolherCargaFluxograma` no
+carregamento inicial e na tentativa após erro, preservando a escolha da matriz
+e iniciando as conexões no modo `direct` em qualquer dispositivo. A seleção de
+`chain`, `all` ou `off` continua disponível nos controles do fluxograma.
 
 Alterações de optativas e disciplinas manuais podem ficar locais no app:
 `historicoManualPendenteSalvar` sinaliza a necessidade de “Salvar no perfil”.
@@ -279,6 +298,17 @@ ações depende dos RPCs e políticas no banco, além do bloqueio de tela.
 
 ### Tema, acessibilidade e navegação
 
+No cabeçalho recolhido do fluxograma, a legenda compacta fica abaixo das
+informações do curso, alinhada ao título, em uma linha no desktop (`md+`). Sua
+faixa ocupa a largura do cabeçalho sem comprimir ou deslocar as ações à direita.
+O mobile mantém seu layout.
+
+
+`DuplaDiplomacaoModal.svelte` acompanha os tokens de tema de texto, borda e fundo,
+com cores de destaque adaptadas ao claro/escuro e superfícies escuras sob `.dark`,
+seguindo o padrão de `MudancaCursoModal.svelte`.
+
+
 Tokens ficam em `src/app.css`, utilitários em `lib/styles/nofluxo-ds.css`,
 primitivas em `components/ui`. `theme.ts` suporta claro/escuro/sistema, com escuro
 padrão e persistência local. `app.html` antecipa tema/acessibilidade antes do paint.
@@ -307,6 +337,7 @@ Os principais pontos para reconferir esta página são:
 | Renderizador e status acadêmico | `components/fluxograma/layout/{FluxogramContainer,SemesterColumn,PrerequisiteConnections}.svelte`; `stores/fluxograma.store.svelte.ts`; `types/{materia,user,equivalencia}.ts` |
 | Integralização e simulação | `services/integralizacao.service.ts::{getIntegralizacao,pct}`; `services/mudanca-curso-requisitos.service.ts`; `utils/expressao-logica.ts` |
 | Plano Motor 2 e montador | `services/plano-formatura.service.ts`; `stores/plano-formatura.store.svelte.ts`; `services/grade-pool.service.ts`; `stores/grade.store.svelte.ts::montarAutomatico`; `utils/horario-slots.ts::autoMontarGrade` |
+| Exportar PDF do plano de formatura | `components/plano-formatura/PlanoFormaturaView.svelte::handleExportPDF` → `utils/plano-pdf.ts` (jsPDF vetorial, entrega via `utils/grade-pdf.ts`); `PlanoFormaturaPrint.svelte` segue para Ctrl+P; dados de `plano-impressao.ts` |
 | Oferta, preferências e notificações | `services/{turmas,oferta-turmas,preferencias-grade,vaga-notificacao}.service.ts`; `routes/(protected)/planejamento/grade/+page.svelte` |
 | Clientes Darcy e cota | `stores/assistente-chat.store.svelte.ts`; `services/{assistente,chat}.service.ts`; `stores/darcy-cota.store.svelte.ts`; `utils/darcy-cota.ts` |
 | Admin/suporte e design | `services/{ticket,dashboard,system-settings}.service.ts`; `stores/{theme,a11y}.ts`; `src/app.css`; `src/app.html`; `components/layout/{Navbar.svelte,navbar/MobileDrawer.svelte}` |
@@ -750,6 +781,36 @@ O app consulta árvore e progresso em paralelo para a mesma conta. A correção 
 
 [Registro focado e recibos](../../nofluxo-dos-estudos/CALCULO1-CARREGAMENTO-20261020.md).
 
+
+### Plano de Formatura: exportar PDF pela impressão — 27/10/2026
+
+Issue #313. "Exportar PDF" em `/plano-formatura` deixou de fotografar o canvas
+xyflow (html2canvas + jsPDF carregado de `esm.sh`), que só capturava a área
+visível do zoom/pan e herdava o fundo escuro do tema. Agora chama
+`window.print()`; `PlanoFormaturaPrint.svelte` fica oculto na tela, é movido para
+o `<body>` e, em `@media print`, é o único filho visível: o plano inteiro por
+semestre (em curso + planejados, slots de optativa/complementar incluídos), em
+A4, com cores fixas claras independentes de `.dark`. Rótulos de semestre, horas e
+% integralizado vêm de `plano-impressao.ts`, compartilhado com o
+`PlannerSvelteFlow`. Testes unitários em `plano-impressao.test.ts`; PDF conferido
+localmente via Playwright (Chromium, tema dark) numa rota scratch com dados
+falsos, não na rota autenticada nem em produção.
+
+### Plano de Formatura: PDF vetorial como o do Montador — 26/11/2026
+
+Branch `feat/plano-formatura-pdf-vetorial` (a partir da `main`). O botão
+"Exportar PDF" passa a seguir o esquema do PDF do Montador de Grade da
+`release/v2.4.0`: `utils/plano-pdf.ts` desenha o PDF a partir dos dados
+(`montarSemestresImpressao`), com jsPDF + jspdf-autotable — A4 retrato, sempre
+claro, uma tabela por semestre (faixa laranja = crítica, azul = optativa),
+cabeçalho/rodapé no padrão do `grade-pdf.ts` e paginação. Um `Dialog` gera o
+arquivo ao abrir e oferece Compartilhar (Web Share) / Baixar / Visualizar,
+reaproveitando a entrega de `grade-pdf.ts` (copiado verbatim da release, junto
+com o teste, para o merge da release não conflitar). `PlanoFormaturaPrint`
+continua montado para quem imprime com Ctrl+P. Testes: `utils/plano-pdf.test.ts`
+(modelo + geração real em Node) e fiação em `plano-formatura-pdf.test.ts`. PDF de
+amostra conferido localmente com dados falsos; sem verificação na rota autenticada
+nem em produção.
 
 ## Revisão de primeiro acesso e prévia CGU — 2026-11-01
 

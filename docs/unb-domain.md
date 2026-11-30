@@ -38,6 +38,15 @@ foram removidos: não havia verificação normativa atual nessa documentação.
 Conversões de 15h por crédito usadas na implementação não substituem a CH real quando
 o algoritmo a conserva. Não usar percentual da UI como certificado de elegibilidade.
 
+## Simulação de dupla diplomação
+
+`frontend/src/lib/services/dupla-diplomacao-requisitos.service.ts` e
+`frontend/src/lib/components/fluxograma/controls/RequisitosDuplaDiplomacaoBanner.svelte`
+implementam o indicativo de dupla diplomação. A avaliação de provável formando
+considera a projeção de aprovação das disciplinas em curso; isso não equivale a
+integralização confirmada. Requisitos e percentuais exibidos precisam ser
+conferidos com o edital vigente e não certificam elegibilidade institucional.
+
 ## Oferta e horários
 
 `frontend/src/lib/utils/sigaa.ts` e parsers de slots implementam leitura de códigos

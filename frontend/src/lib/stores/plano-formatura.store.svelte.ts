@@ -7,15 +7,15 @@
 import { authStore } from '$lib/stores/auth';
 import { fluxogramaStore } from '$lib/stores/fluxograma.store.svelte';
 import { planoFormaturaService } from '$lib/services/plano-formatura.service';
-import { mensagemErroChat } from '$lib/utils/ai-errors';
-import { lerNomes } from '$lib/utils/nomes-materias';
-import { darcyCotaStore } from '$lib/stores/darcy-cota.store.svelte';
+import { darcyStore } from '$lib/stores/darcy.store.svelte';
 import type {
 	PlanoFormatura,
+	PlanoFormaturav2,
 	PreferenciasPlano,
 	PreferenciaModuloLivre,
 	PlannerChatMessage,
-	RestricoesPlano
+	RestricoesPlano,
+	SemestrePlano
 } from '$lib/types/plano-formatura';
 import {
 	DEFAULT_PREFERENCIAS,
@@ -26,6 +26,133 @@ import type { AuthState } from '$lib/types/auth';
 
 export type PlanoFormaturaStatus = 'idle' | 'loading' | 'success' | 'error';
 
+export interface IntegralizacaoSemestre {
+	/** Carga horária adicionada neste semestre (em horas). */
+	horasDoSemestre: number;
+	/** Total de créditos deste semestre. */
+	creditosDoSemestre: number;
+	/** Horas acumuladas integralizadas ao final deste semestre. */
+	horasAcumuladas: number;
+	/** Total de horas exigidas pela matriz curricular (0 quando indisponível). */
+	horasExigidasTotal: number;
+	/** Percentual integralizado ao fim do semestre (0–100), ou null se horasExigidasTotal <= 0. */
+	percentual: number | null;
+	/** Rótulo de horas integralizadas para o cabeçalho da coluna. */
+	rotuloIntegralizacao: string;
+}
+
+export interface IntegralizacaoColunas {
+	/** Horas já integralizadas antes do semestre em curso / plano. */
+	horasIniciais: number;
+	/** Total de horas exigidas pela matriz curricular. */
+	horasExigidasTotal: number;
+	/** Horas acumuladas ao final de todo o plano. */
+	horasFinais: number;
+	/** Percentual acumulado ao final de todo o plano (0–100), ou null. */
+	percentualFinal: number | null;
+	/** Coluna do semestre em curso (quando há matérias MATR). */
+	emCurso: IntegralizacaoSemestre | null;
+	/** Uma entrada para cada semestre planejado em `plano.plano`. */
+	plano: IntegralizacaoSemestre[];
+}
+
+/** Calcula a carga horária (em horas) de um semestre planejado. */
+export function calcularHorasSemestrePlano(semestre: SemestrePlano): number {
+	if (typeof semestre._horasInternas === 'number' && semestre._horasInternas > 0) {
+		return Math.round(semestre._horasInternas);
+	}
+	const somaItens = (semestre.materias ?? []).reduce(
+		(acc, m) => acc + ('codigo' in m ? (m.creditos ?? 4) * 15 : m.ch),
+		0
+	);
+	if (somaItens > 0) return Math.round(somaItens);
+	return Math.max(0, Math.round((semestre.creditos ?? 0) * 15));
+}
+
+/** Calcula o total de créditos de um semestre planejado. */
+export function calcularCreditosSemestrePlano(semestre: SemestrePlano): number {
+	if (typeof semestre.creditos === 'number' && semestre.creditos > 0) {
+		return semestre.creditos;
+	}
+	return Math.round(calcularHorasSemestrePlano(semestre) / 15);
+}
+
+/**
+ * Calcula a evolução das horas integralizadas por semestre (em curso + cada
+ * semestre futuro do plano).
+ */
+export function calcularIntegralizacaoPorSemestre(
+	plano: PlanoFormatura | null,
+	materiasMATROverride?: { creditos?: number }[]
+): IntegralizacaoColunas | null {
+	if (!plano || !plano.plano) return null;
+
+	const integ = 'integralizacao' in plano ? plano.integralizacao : undefined;
+	const horasIniciais = Math.max(0, Math.round(integ?.horasIntegralizadas ?? 0));
+	const horasExigidasTotal = Math.max(0, Math.round(integ?.horasExigidasTotal ?? 0));
+
+	const listaMatr =
+		materiasMATROverride ??
+		('semestreAtual' in plano && plano.semestreAtual?.materias
+			? plano.semestreAtual.materias
+			: []);
+	const temMATR = listaMatr.length > 0;
+
+	let horasAcumuladas = horasIniciais;
+
+	const criarEntrada = (
+		horasDoSemestre: number,
+		creditosDoSemestre: number
+	): IntegralizacaoSemestre => {
+		horasAcumuladas += horasDoSemestre;
+		const percentual =
+			horasExigidasTotal > 0
+				? Math.min(100, Math.round((horasAcumuladas / horasExigidasTotal) * 100))
+				: null;
+		const rotuloIntegralizacao =
+			horasExigidasTotal > 0
+				? `${horasAcumuladas}/${horasExigidasTotal}h (~${percentual}% integralizado)`
+				: `${horasAcumuladas}h integralizadas`;
+		return {
+			horasDoSemestre,
+			creditosDoSemestre,
+			horasAcumuladas,
+			horasExigidasTotal,
+			percentual,
+			rotuloIntegralizacao
+		};
+	};
+
+	let emCurso: IntegralizacaoSemestre | null = null;
+	if (temMATR) {
+		const creditosEmCurso = listaMatr.reduce((acc, m) => acc + (m.creditos ?? 4), 0);
+		const horasCalculadas = creditosEmCurso * 15;
+		const horasEmCurso =
+			integ?.horasEmCurso && integ.horasEmCurso > 0
+				? Math.round(integ.horasEmCurso)
+				: horasCalculadas;
+		emCurso = criarEntrada(horasEmCurso, creditosEmCurso);
+	}
+
+	const planoCols = plano.plano.map((sem) =>
+		criarEntrada(calcularHorasSemestrePlano(sem), calcularCreditosSemestrePlano(sem))
+	);
+
+	const percentualFinal =
+		horasExigidasTotal > 0
+			? Math.min(100, Math.round((horasAcumuladas / horasExigidasTotal) * 100))
+			: null;
+
+	return {
+		horasIniciais,
+		horasExigidasTotal,
+		horasFinais: horasAcumuladas,
+		percentualFinal,
+		emCurso,
+		plano: planoCols
+	};
+}
+
 export interface PlanoFormaturaStoreState {
 	status: PlanoFormaturaStatus;
 	plano: PlanoFormatura | null;
@@ -34,7 +161,7 @@ export interface PlanoFormaturaStoreState {
 	error: string | null;
 	/** Indica se o modal de onboarding deve estar aberto. */
 	showOnboarding: boolean;
-	/** Mensagens do chat agente planejador. */
+	/** Mensagens da conversa única com a Darcy (`darcyStore`). */
 	chatMessages: PlannerChatMessage[];
 	/** Restrições ativas (adiar/priorizar). */
 	restricoes: RestricoesPlano;
@@ -50,9 +177,7 @@ function createPlanoFormaturaStore() {
 	let preferencias = $state<PreferenciasPlano>({ ...DEFAULT_PREFERENCIAS });
 	let error = $state<string | null>(null);
 	let showOnboarding = $state(false);
-	let chatMessages = $state<PlannerChatMessage[]>([]);
 	let restricoes = $state<RestricoesPlano>({ adiar: [], priorizar: [] });
-	let chatLoading = $state(false);
 
 	// Mirror the Svelte 4 writable authStore into a $state variable so that
 	// $derived expressions can reactively track auth changes.
@@ -81,6 +206,9 @@ function createPlanoFormaturaStore() {
 
 	/** true quando o usuário ainda não concluiu o onboarding. */
 	const needsOnboarding = $derived(!preferencias.onboardingConcluido);
+
+	/** Horas integralizadas acumuladas por semestre do plano. */
+	const integralizacaoColunas = $derived(calcularIntegralizacaoPorSemestre(plano));
 
 	// ─── Internal helpers ─────────────────────────────────────────────────────
 
@@ -113,9 +241,11 @@ function createPlanoFormaturaStore() {
 		get semestresRestantes() { return semestresRestantes; },
 		get formaturaEstimada() { return formaturaEstimada; },
 		get needsOnboarding() { return needsOnboarding; },
-		get chatMessages() { return chatMessages; },
+		get integralizacaoColunas() { return integralizacaoColunas; },
+		/** Conversa única da Darcy (a mesma das outras telas). */
+		get chatMessages() { return darcyStore.mensagens; },
 		get restricoes() { return restricoes; },
-		get chatLoading() { return chatLoading; },
+		get chatLoading() { return darcyStore.carregando; },
 
 
 		/**
@@ -290,95 +420,71 @@ function createPlanoFormaturaStore() {
 
 
 		/**
-		 * Envia uma mensagem para o agente planejador e recebe resposta com possível atualização de plano.
+		 * Envia uma mensagem para a Darcy a partir do Plano de Formatura. A conversa é
+		 * a mesma de todas as telas (`darcyStore`); quem aplica `plano`/`restricoes`
+		 * da resposta é `aplicarPlanoDoChat`/`aplicarRestricoesDoChat`, registrados
+		 * pela rota do plano como handlers da superfície.
 		 */
 		async enviarMensagem(mensagem: string): Promise<void> {
-			chatMessages = [...chatMessages, { role: 'user', content: mensagem }];
-			chatLoading = true;
+			await darcyStore.enviar(mensagem);
+		},
 
-			try {
-				const curriculo = getCurriculoCompleto();
-				if (!curriculo) throw new Error('Dados do curso não carregados');
+		/** Plano que uma tool de plano da Darcy recalculou (adiar, mover, ajustar carga…). */
+		aplicarPlanoDoChat(novo: PlanoFormaturav2): void {
+			plano = novo;
+			status = 'success';
+		},
 
-				const resposta = await planoFormaturaService.chat(
-					chatMessages,
-					{
-						curriculoCompleto: curriculo,
-						codigosConcluidos: getCodigosConcluidos(),
-						semestreAtual: getSemestreAtual(),
-						limiteCreditos: preferencias.limiteCreditos,
-						objetivo: preferencias.objetivo,
-						trabalha: preferencias.trabalha
-					},
-					restricoes
-				);
+		/** Restrições que a Darcy alterou — atualiza e persiste em background. */
+		aplicarRestricoesDoChat(novas: RestricoesPlano): void {
+			restricoes = novas;
+			preferencias = { ...preferencias, restricoes: novas };
 
-				// Atualiza chat com resposta do agente
-				// fatos: o que as tools consultaram; volta no histórico do próximo turno.
-				const nomes = lerNomes(resposta.nomes);
-				chatMessages = [
-					...chatMessages,
-					{
-						role: 'assistant',
-						content: resposta.reply,
-						...(resposta.fatos?.length ? { fatos: resposta.fatos } : {}),
-						...(nomes ? { nomes } : {})
-					}
-				];
-				darcyCotaStore.atualizar(resposta.cota);
-
-				// Se o agente retornar um plano atualizado, usa-o
-				if (resposta.plano) {
-					plano = resposta.plano;
-				}
-
-				// Atualiza restrições e persiste no backend em background
-				if (resposta.restricoes) {
-					restricoes = resposta.restricoes;
-					preferencias = { ...preferencias, restricoes: resposta.restricoes };
-					
-					const idUser = getIdUser();
-					if (idUser) {
-						// Salva de forma silenciosa para o usuário não perder as edições do bot
-						planoFormaturaService.savePreferencias(idUser, preferencias).catch(() => {
-							console.warn('Falha ao persistir restrições do agente em background.');
-						});
-					}
-				}
-			} catch (err) {
-				// Login (401), cota (429) e teto global (503) viram modal/card do
-				// Darcy, não bolha de erro.
-				if (darcyCotaStore.tratarErro(err) !== 'outro') {
-					chatMessages = chatMessages.slice(0, -1);
-					return;
-				}
-				// Antes o chat ficava mudo em erro (só setava `error`, que ninguém
-				// renderiza). Agora responde com bolha: texto próprio pra "sem
-				// créditos" da Maritaca, fallback genérico pro resto.
-				const bolha = mensagemErroChat(err);
-				error = bolha;
-				chatMessages = [...chatMessages, { role: 'assistant', content: bolha }];
-			} finally {
-				chatLoading = false;
+			const idUser = getIdUser();
+			if (idUser) {
+				// Salva de forma silenciosa para o usuário não perder as edições do bot
+				planoFormaturaService.savePreferencias(idUser, preferencias).catch(() => {
+					console.warn('Falha ao persistir restrições do agente em background.');
+				});
 			}
 		},
 
 		/**
-		 * Remove um código das restrições de adiar ou priorizar.
+		 * Remove um código das restrições de adiar ou priorizar (o "x" do chip).
+		 * Persiste e regenera: antes só mudava a memória, o plano seguia adiado e a
+		 * restrição voltava no próximo carregamento.
 		 */
-		removerRestricao(codigo: string, tipo: 'adiar' | 'priorizar'): void {
+		async removerRestricao(codigo: string, tipo: 'adiar' | 'priorizar'): Promise<void> {
 			restricoes = {
 				...restricoes,
 				[tipo]: restricoes[tipo].filter((c) => c !== codigo)
 			};
+			preferencias = { ...preferencias, restricoes };
+
+			const idUser = getIdUser();
+			if (idUser) {
+				try {
+					await planoFormaturaService.savePreferencias(idUser, preferencias);
+				} catch {
+					// Falha silenciosa — a restrição removida vale nesta sessão
+				}
+			}
+
+			await this.gerar();
 		},
 
 		/**
-		 * Limpa o histórico do chat (ex: ao gerar novo plano).
+		 * Esquece o plano em memória sem gravar nada no backend — para troca de
+		 * conta na mesma aba, em que o plano carregado é do usuário anterior.
+		 * (`reset()` não serve: ele salva as preferências padrão do usuário atual.)
 		 */
-		clearChat(): void {
-			chatMessages = [];
-			chatLoading = false;
+		limparMemoria(): void {
+			status = 'idle';
+			plano = null;
+			preferencias = { ...DEFAULT_PREFERENCIAS };
+			error = null;
+			showOnboarding = false;
+			restricoes = { adiar: [], priorizar: [] };
 		},
 
 		/**
@@ -390,9 +496,7 @@ function createPlanoFormaturaStore() {
 			preferencias = { ...DEFAULT_PREFERENCIAS };
 			error = null;
 			showOnboarding = false;
-			chatMessages = [];
 			restricoes = { adiar: [], priorizar: [] };
-			chatLoading = false;
 
 			const idUser = getIdUser();
 			if (idUser) {

@@ -307,6 +307,28 @@ export function construirSubstitutosPorCodigo(
 }
 
 /**
+ * Codigos que repetiriam uma materia ja cumprida: os substitutos (ver
+ * construirSubstitutosPorCodigo) de cada materia em `cumpridas`.
+ *
+ * E a direcao que expandirCumpridasComEquivalencias nao cobre. La, "cursou C e
+ * Y ≡ C" marca Y como cumprida; aqui, "X ja esta cumprida e R ≡ X" faz R inutil —
+ * cursar R nao conta de novo, a secretaria nao aproveita duas materias
+ * equivalentes. Mesma regra do Montador (frontend, `jaAproveitadas` em
+ * grade-pool.service.ts) e de docs/montador-de-grade.md.
+ */
+export function substitutosDeCumpridas(
+    substitutosPorCodigo: Map<string, string[]>,
+    cumpridas: Set<string>
+): Set<string> {
+    const out = new Set<string>();
+    for (const [origem, substitutos] of substitutosPorCodigo) {
+        if (!cumpridas.has(origem)) continue;
+        for (const s of substitutos) out.add(s);
+    }
+    return out;
+}
+
+/**
  * Expande o conjunto de codigos com oferta real: uma materia da matriz tambem conta
  * como ofertada quando algum codigo que a substitui tem turma no periodo.
  *
@@ -678,6 +700,10 @@ export interface DisciplinaFluxo {
     tipo_dado?: string;
     nome?: string;
     creditos?: number;
+    /** Turma da matrícula real (MATR), como o histórico SIGAA registra (ex.: "01"). */
+    turma?: string;
+    /** Professor da matrícula real (MATR), como o histórico SIGAA registra. */
+    professor?: string;
 }
 
 /**
@@ -708,36 +734,118 @@ export function parseFluxograma(fluxograma_atual_str: string | null | undefined)
             return { completed, currentSemester };
         }
 
+        const todas: any[] = [];
         for (const semestre of dadosFluxograma) {
             if (!Array.isArray(semestre)) continue;
-
             for (const disc of semestre) {
                 if (!disc || typeof disc !== "object") continue;
-
-                const codigo = norm(disc.codigo);
-                if (!codigo) continue;
-
-                const status = disc.status?.toUpperCase();
-
-                if (status === "APR" || status === "CUMP") {
-                    completed.add(codigo);
-                } else if (status === "MATR") {
-                    currentSemester.push({
-                        codigo,
-                        status: "MATR",
-                        ano_periodo: disc.ano_periodo,
-                        tipo_dado: disc.tipo_dado,
-                        nome: disc.nome,
-                        creditos: disc.creditos,
-                    });
-                }
+                if (String(disc.tipo_dado ?? "").trim().toUpperCase() === TIPO_PENDENTE) continue;
+                if (!norm(disc.codigo)) continue;
+                todas.push(disc);
             }
         }
+
+        for (const disc of todas) {
+            const status = String(disc.status ?? "").toUpperCase();
+            if (status === "APR" || status === "CUMP") completed.add(norm(disc.codigo));
+        }
+
+        currentSemester.push(...matriculasEmCurso(todas));
     } catch (err) {
         console.error("Erro ao parsear fluxograma_atual:", err);
     }
 
     return { completed, currentSemester };
+}
+
+/** Linha da seção "Componentes pendentes" do histórico, não uma matrícula. */
+const TIPO_PENDENTE = "DISCIPLINA PENDENTE";
+const RE_PERIODO = /^(\d{4})\.(\d)$/;
+
+/** Valor ordenável de "AAAA.P"; null se o formato não for válido. */
+function ordemPeriodo(p: unknown): number | null {
+    const m = RE_PERIODO.exec(String(p ?? "").trim());
+    return m ? Number(m[1]) * 10 + Number(m[2]) : null;
+}
+
+/**
+ * Matrículas (MATR) do período em curso — mesma regra do frontend
+ * (`frontend/src/lib/utils/resumo-perfil.ts`, `resumirDisciplinas`).
+ *
+ * O parser do PDF guarda a MATR mais recente POR CÓDIGO, sem olhar o período
+ * global; uma matrícula que ficou sem consolidação num semestre passado chega
+ * aqui como MATR. Contá-la inflava o semestre corrente do plano, descontava
+ * horas que o aluno não está cursando e fazia `offsetSemestre` pular o semestre.
+ *
+ * - Em curso = MATR com período válido igual ao mais recente entre as MATR.
+ *   MATR de período anterior fica de fora; MATR sem período só conta quando
+ *   não há nenhuma MATR datada (dado legado/mínimo).
+ * - Se um semestre regular (.1/.2) POSTERIOR já tem APR/REP*, nem a MATR mais
+ *   recente é atual: nenhuma matrícula em curso.
+ * - Aprovação no mesmo período ou sem período (CUMP) do mesmo código — ou
+ *   como `codigo_equivalente` — tira a matéria; aprovação de período anterior é
+ *   disciplina repetível cursada de novo, e a matrícula vale.
+ * - O mesmo código (ou par matriz/equivalente) entra uma vez.
+ */
+function matriculasEmCurso(todas: any[]): DisciplinaFluxo[] {
+    const todasMatr = todas.filter((d) => String(d.status ?? "").toUpperCase() === "MATR");
+    let atual: number | null = null;
+    for (const d of todasMatr) {
+        const o = ordemPeriodo(d.ano_periodo);
+        if (o != null && (atual == null || o > atual)) atual = o;
+    }
+
+    // Sem nenhuma MATR datada (dado legado/mínimo), as MATR sem período são as
+    // matrículas em curso. Havendo MATR datada, a sem período não é atual.
+    const matr =
+        atual == null
+            ? todasMatr.filter((d) => ordemPeriodo(d.ano_periodo) == null)
+            : todasMatr.filter((d) => ordemPeriodo(d.ano_periodo) === atual);
+    if (matr.length === 0) return [];
+
+    if (atual != null) {
+        const superado = todas.some((d) => {
+            const o = ordemPeriodo(d.ano_periodo);
+            const st = String(d.status ?? "").toUpperCase();
+            const regular = o != null && (o % 10 === 1 || o % 10 === 2);
+            return regular && o! > atual! && (st === "APR" || st.startsWith("REP"));
+        });
+        if (superado) return [];
+    }
+
+    const codigosDe = (d: any): string[] => {
+        const c = norm(d.codigo);
+        const eq = d.codigo_equivalente ? norm(d.codigo_equivalente) : "";
+        return eq && eq !== c ? [c, eq] : [c];
+    };
+
+    const bloqueados = new Set<string>();
+    for (const d of todas) {
+        const st = String(d.status ?? "").toUpperCase();
+        if (st !== "APR" && st !== "CUMP" && st !== "DISP") continue;
+        const o = ordemPeriodo(d.ano_periodo);
+        if (o != null && atual != null && o < atual) continue;
+        for (const c of codigosDe(d)) bloqueados.add(c);
+    }
+
+    const vistos = new Set<string>();
+    const out: DisciplinaFluxo[] = [];
+    for (const d of matr) {
+        const cs = codigosDe(d);
+        if (cs.some((c) => bloqueados.has(c) || vistos.has(c))) continue;
+        for (const c of cs) vistos.add(c);
+        out.push({
+            codigo: cs[0],
+            status: "MATR",
+            ano_periodo: d.ano_periodo,
+            tipo_dado: d.tipo_dado,
+            nome: d.nome,
+            creditos: d.creditos,
+            turma: typeof d.turma === "string" && d.turma.trim() ? d.turma.trim() : undefined,
+            professor: typeof d.professor === "string" && d.professor.trim() ? d.professor.trim() : undefined,
+        });
+    }
+    return out;
 }
 
 function isEstagioOuTCC(materia: MateriaInput): boolean {
@@ -1005,7 +1113,8 @@ export function gerarPlanoCompletov2(
     fluxogramaAtualJson: string | null | undefined,
     materias: MateriaInput[],
     preferencias?: PreferenciasPlano,
-    codigosComOferta?: Set<string>
+    codigosComOferta?: Set<string>,
+    periodoAtivo?: string  // vem da RPC (calendario_academico); sem ele cai na fórmula por data
 ): PlanoFormaturav2 {
     
     const prefs: PreferenciasPlano = preferencias ?? {
@@ -1085,7 +1194,7 @@ export function gerarPlanoCompletov2(
     );
 
     // Calcular semestre atual como string "2026.1" para preencher labels das colunas
-    const semestreBaseStr = calcularSemestreAtualStr();
+    const semestreBaseStr = periodoAtivo ?? calcularSemestreAtualStr();
 
     // Se o aluno já tem MATR no semestre corrente, o semestre corrente já está "gasto"
     // (aparece à parte em resultado.semestreAtual) e o plano deve começar no seguinte.

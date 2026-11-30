@@ -8,7 +8,7 @@ com identidade derivada da autenticação. Não descrever todos como uma única 
 Os três passam pelo mesmo [filtro de escopo](darcy-filtro-de-escopo.md) depois da cota
 e antes do agente.
 
-A configuração Node de modelo está em `backend/src/config/maritaca.ts`; não repetir
+A configuração Node de modelo está em `backend/src/config/claude.ts`; não repetir
 nomes antigos nem inferir disponibilidade no provedor. Comandos diretos, ferramentas,
 cotas, timeout e limites de contexto estão no
 [dossier backend](kb/subsystems/backend-api-and-motor2.md).

@@ -31,6 +31,10 @@ import {
 import { preRequisitosPendentes } from "../../agente/prerequisitos";
 import { buscarRanqueado, type TipoBusca } from "../../agente/busca_ranqueada";
 import { removeAccents } from "../../../utils/text.utils";
+import { filtrarJaCursadas } from "./ja_cumpridas";
+
+// Reexportada: os testes deste atuador a importam daqui.
+export { filtrarJaCursadas };
 
 type MateriaBusca = {
     codigo: string;
@@ -74,16 +78,6 @@ export async function filtrarPorOfertaAtiva(materias: MateriaBusca[]): Promise<M
         const id = idPorCodigo.get(norm(m.codigo));
         return id != null && idsComOferta.has(id);
     });
-}
-
-/** Tira da lista as matérias que o aluno já cumpriu. Função pura. */
-export function filtrarJaCursadas(
-    materias: MateriaBusca[],
-    jaCumpridas: Set<string>
-): MateriaBusca[] {
-    if (jaCumpridas.size === 0) return materias;
-    const cumpridas = new Set([...jaCumpridas].map((c) => norm(c)));
-    return materias.filter((m) => !cumpridas.has(norm(m.codigo)));
 }
 
 // resolveIdMatriz e optativasDaMatriz vivem em agente/matriz_optativas.ts,

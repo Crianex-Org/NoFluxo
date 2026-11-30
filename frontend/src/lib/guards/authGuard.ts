@@ -135,7 +135,7 @@ export async function checkAlreadyAuthenticated(redirectTo = '/upload-historico'
 }
 
 /** Prefixos de rota que exigem conta real — login anônimo não é suficiente. */
-const REQUIRES_REAL_AUTH_PREFIXES = ['/plano-formatura', '/suporte', '/admin'];
+const REQUIRES_REAL_AUTH_PREFIXES = ['/plano-formatura', '/simulador-ira', '/suporte', '/admin'];
 
 function requiresRealAuth(pathname: string): boolean {
 	return REQUIRES_REAL_AUTH_PREFIXES.some(

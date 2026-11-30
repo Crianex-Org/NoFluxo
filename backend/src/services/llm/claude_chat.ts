@@ -158,18 +158,25 @@ export async function chamarClaudeChat(params: {
     };
 }
 
-/** Chamada única de texto (classificação). Devolve o texto e o uso cobrado. */
+/**
+ * Chamada única de texto (classificação, resumo). Devolve o texto e o uso cobrado.
+ * `timeoutMs` corta a espera (sem retentativa) para quem está no caminho da resposta.
+ */
 export async function chamarClaudeTexto(params: {
     model: string;
     prompt: string;
     maxTokens: number;
+    timeoutMs?: number;
 }): Promise<{ texto: string; usage: LlmUsage }> {
-    const resposta = await getClaudeClient().messages.create({
-        model: params.model,
-        max_tokens: params.maxTokens,
-        output_config: { effort: "low" },
-        messages: [{ role: "user", content: params.prompt }],
-    });
+    const resposta = await getClaudeClient().messages.create(
+        {
+            model: params.model,
+            max_tokens: params.maxTokens,
+            output_config: { effort: "low" },
+            messages: [{ role: "user", content: params.prompt }],
+        },
+        params.timeoutMs ? { timeout: params.timeoutMs, maxRetries: 0 } : undefined
+    );
     const texto = resposta.content
         .filter((b): b is Anthropic.TextBlock => b.type === "text")
         .map((b) => b.text)

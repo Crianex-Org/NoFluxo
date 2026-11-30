@@ -14,6 +14,7 @@
 	import OptativasAdicionadasSection from '$lib/components/fluxograma/dashboard/OptativasAdicionadasSection.svelte';
 	import PrerequisiteChainDialog from '$lib/components/fluxograma/modal/PrerequisiteChainDialog.svelte';
 	import RequisitosMudancaCursoBanner from '$lib/components/fluxograma/controls/RequisitosMudancaCursoBanner.svelte';
+	import RequisitosDuplaDiplomacaoBanner from '$lib/components/fluxograma/controls/RequisitosDuplaDiplomacaoBanner.svelte';
 	import MateriasConcluidasModal from '$lib/components/fluxograma/modal/MateriasConcluidasModal.svelte';
 	import { fluxogramaStore } from '$lib/stores/fluxograma.store.svelte';
 	import { matchesFluxogramCompactTouchMode } from '$lib/utils/fluxogram-viewport';
@@ -67,6 +68,8 @@ type EquivalenciaSimulacaoItem = {
 
 	let userFluxograma = $derived(store.userFluxograma);
 	let curriculoCompletoAtual = $derived(store.state.courseData?.curriculoCompleto ?? null);
+	/** ?modo=dupla → veio do fluxo de Dupla Diplomação; decide qual banner de requisitos mostrar. */
+	let modoSimulacaoDupla = $derived($page.url.searchParams.get('modo') === 'dupla');
 
 	function normalizarChaveMatriz(valor: string | null | undefined): string {
 		const s = (valor ?? '').trim().toUpperCase();
@@ -269,7 +272,7 @@ let equivalenciasSimulacao = $derived.by((): EquivalenciaSimulacaoItem[] => {
 
 	onMount(() => {
 		if (courseName) {
-			store.setConnectionMode(matchesFluxogramCompactTouchMode() ? 'direct' : 'all');
+			store.setConnectionMode('direct');
 		}
 		carregar();
 
@@ -358,6 +361,27 @@ let equivalenciasSimulacao = $derived.by((): EquivalenciaSimulacaoItem[] => {
 	});
 </script>
 
+{#snippet analiseRequisitos()}
+	{#if eSimulacaoOutroCurso && userFluxograma && store.state.courseData}
+		{#if modoSimulacaoDupla}
+			<RequisitosDuplaDiplomacaoBanner
+				dadosFluxograma={userFluxograma}
+				{integralizacao}
+				{integralizacaoLoading}
+				materiasDestino={store.state.courseData.materias}
+				cargaHorariaIntegralizada={store.cargaHorariaIntegralizada}
+			/>
+		{:else}
+			<RequisitosMudancaCursoBanner
+				dadosFluxograma={userFluxograma}
+				{integralizacao}
+				{integralizacaoLoading}
+				cargaHorariaIntegralizada={store.cargaHorariaIntegralizada}
+			/>
+		{/if}
+	{/if}
+{/snippet}
+
 <PageMeta
 	title="Fluxograma - {courseName}"
 	description="Visualize o fluxograma do curso {courseName} na UnB"
@@ -403,6 +427,7 @@ let equivalenciasSimulacao = $derived.by((): EquivalenciaSimulacaoItem[] => {
 						class="shrink-0 space-y-3 sm:space-y-3.5 md:space-y-4 [@media(orientation:landscape)_and_(max-height:560px)]:space-y-1.5 [@media(orientation:landscape)_and_(max-height:560px)]:sm:space-y-2"
 					>
 						<FluxogramaHeader
+							simulationActions={eSimulacaoOutroCurso && userFluxograma ? analiseRequisitos : undefined}
 							courseName={store.state.courseData.nomeCurso}
 							matrizCurricular={store.state.courseData.matrizCurricular}
 							tipoCurso={store.state.courseData.tipoCurso}
@@ -489,13 +514,6 @@ let equivalenciasSimulacao = $derived.by((): EquivalenciaSimulacaoItem[] => {
 				<div class="relative z-40 mt-2 shrink-0 space-y-4 border-t border-border pt-4" bind:this={progressSummaryRef}>
 					{#if userFluxograma && store.state.courseData}
 						<div class="space-y-2">
-							{#if eSimulacaoOutroCurso}
-								<RequisitosMudancaCursoBanner
-									dadosFluxograma={userFluxograma}
-									{integralizacao}
-									integralizacaoLoading={integralizacaoLoading}
-								/>
-							{/if}
 							<p class="flex items-center gap-1.5 text-xs text-foreground/70 sm:text-sm">
 								<ArrowRightLeft class="h-4 w-4 shrink-0 text-cyan-700 dark:text-cyan-400" />
 								<span
@@ -517,13 +535,6 @@ let equivalenciasSimulacao = $derived.by((): EquivalenciaSimulacaoItem[] => {
 				</div>
 			{:else if !fluxogramaFocusMode && userFluxograma && store.state.courseData}
 				<div class="relative z-40 mt-2 space-y-2 border-t border-border pt-4">
-					{#if eSimulacaoOutroCurso}
-						<RequisitosMudancaCursoBanner
-							dadosFluxograma={userFluxograma}
-							{integralizacao}
-							integralizacaoLoading={integralizacaoLoading}
-						/>
-					{/if}
 					<p class="flex items-center gap-1.5 text-xs text-foreground/70">
 						<ArrowRightLeft class="h-4 w-4 shrink-0 text-cyan-700 dark:text-cyan-400" />
 						<span

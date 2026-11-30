@@ -14,20 +14,11 @@ import { Agent, tool, OutputGuardrailTripwireTriggered } from "@openai/agents";
 import type { OutputGuardrail, RunContext } from "@openai/agents";
 import { runSubAgente } from "../sub_run";
 import { SupabaseWrapper } from "../../../supabase_wrapper";
+import { resolveIdUserPorEmail } from "../aluno_identidade";
 import { createMaritacaModel } from "../model_provider";
 import { medirTool } from "../../../utils/ai_usage_logger";
 import { calcularIntegralizacao, type CargaHorariaIntegralizada } from "../../integralizacao.service";
 
-async function resolveIdUserPorEmail(email: string): Promise<string | null> {
-    const { data, error } = await SupabaseWrapper.get()
-        .from("users")
-        .select("id_user")
-        .eq("email", email)
-        .maybeSingle();
-
-    if (error || !data?.id_user) return null;
-    return String(data.id_user);
-}
 
 export async function consultarIntegralizacao(email: string): Promise<string> {
     const idUser = await resolveIdUserPorEmail(email);

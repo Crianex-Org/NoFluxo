@@ -97,6 +97,10 @@ jobs:
           CLAUDE_MODEL_CLASSIFICACAO: ${{ vars.CLAUDE_MODEL_CLASSIFICACAO }}
           MARITACA_API_KEY: ${{ secrets.MARITACA_API_KEY }}
           GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
+          # Cifra as conversas da Darcy no banco (backend/src/utils/cripto_chat.ts)
+          CHAT_ENCRYPTION_KEY: ${{ secrets.CHAT_ENCRYPTION_KEY }}
+          # HMAC do DAU no analytics de uso (#353); sem ele o DAU fica em 0
+          ANALYTICS_HASH_SECRET: ${{ secrets.ANALYTICS_HASH_SECRET }}
           # Exclusão de conta (plano 2026-10-18): só liga com a variável do repositório
           # ACCOUNT_DELETION_ENABLED=true; vazio = desligada (padrão seguro).
           ACCOUNT_DELETION_ENABLED: ${{ vars.ACCOUNT_DELETION_ENABLED || 'false' }}

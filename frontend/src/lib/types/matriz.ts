@@ -14,6 +14,8 @@ export interface MatrizModel {
 	chOptativaExigida: number | null;
 	chComplementarExigida: number | null;
 	chTotalExigida: number | null;
+	/** Prazos oficiais de conclusão, em semestres, extraídos do SIGAA. */
+	formatura?: { minimo?: number | null; medio?: number | null; maximo?: number | null } | null;
 	status?: string | null;
 }
 

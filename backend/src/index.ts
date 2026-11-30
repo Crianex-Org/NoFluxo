@@ -22,6 +22,7 @@ import { MateriasController } from './controllers/materias_controller';
 import { AssistenteController } from './controllers/assistente_controller';
 import { PlanejamentoController } from './controllers/PlanejamentoController';
 import { ChatController } from './controllers/chat_controller';
+import { AnalyticsController } from './controllers/analytics_controller';
 import { ContaController, criarServicoConta } from './controllers/conta_controller';
 import { iniciarReconciliacaoExclusao } from './services/conta_exclusao_job';
 import { PerguntasTemasService } from './services/perguntas_temas.service';
@@ -65,6 +66,7 @@ const controllers: EndpointController[] = [
     AssistenteController,
     PlanejamentoController,
     ChatController,
+    AnalyticsController,
     ContaController,
 ];
 router.get('/', (_req: Request, res: Response) => {

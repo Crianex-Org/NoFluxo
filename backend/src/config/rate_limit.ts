@@ -32,6 +32,13 @@ export function resolveTrustProxy(env: NodeJS.ProcessEnv = process.env): number 
 /** Rotas que nunca devem levar 429 (probes do Kubernetes). */
 const SEM_LIMITE = new Set(["/", "/health"]);
 
+/**
+ * Ingestão de analytics (#353): uma chamada por tela aberta. Tem balde próprio
+ * para não gastar o limite global da API real (Wi-Fi do campus atrás de um IP
+ * só). Um 429 aqui só perde a métrica, nunca atrapalha o aluno.
+ */
+export const ROTAS_ANALYTICS = ["/analytics/acesso"];
+
 /** Rotas que disparam chamada a LLM pago. */
 export const ROTAS_IA_PAGA = [
     "/assistente/analyze",
@@ -45,6 +52,7 @@ export const ROTAS_IA_PAGA = [
 export interface RateLimitOptions {
     globalPorMinuto?: number;
     iaPorMinuto?: number;
+    analyticsPorMinuto?: number;
 }
 
 function inteiroPositivo(valor: string | undefined, padrao: number): number {
@@ -61,6 +69,7 @@ export function resolveLimits(env: NodeJS.ProcessEnv = process.env): Required<Ra
     return {
         globalPorMinuto: inteiroPositivo(env.RATE_LIMIT_GLOBAL_PER_MIN, 120),
         iaPorMinuto: inteiroPositivo(env.RATE_LIMIT_IA_PER_MIN, 20),
+        analyticsPorMinuto: inteiroPositivo(env.RATE_LIMIT_ANALYTICS_PER_MIN, 120),
     };
 }
 
@@ -70,7 +79,7 @@ export function createGlobalLimiter(opts: RateLimitOptions = {}): RateLimitReque
         limit: opts.globalPorMinuto ?? 120,
         standardHeaders: true,
         legacyHeaders: false,
-        skip: (req: Request) => SEM_LIMITE.has(req.path),
+        skip: (req: Request) => SEM_LIMITE.has(req.path) || ROTAS_ANALYTICS.includes(req.path),
         message: { error: "Muitas requisições. Tente novamente em instantes." },
     });
 }
@@ -82,6 +91,16 @@ export function createAiLimiter(opts: RateLimitOptions = {}): RateLimitRequestHa
         standardHeaders: true,
         legacyHeaders: false,
         message: { erro: "Você fez muitas perguntas ao assistente em pouco tempo. Aguarde um minuto e tente de novo." },
+    });
+}
+
+export function createAnalyticsLimiter(opts: RateLimitOptions = {}): RateLimitRequestHandler {
+    return rateLimit({
+        windowMs: 60 * 1000,
+        limit: opts.analyticsPorMinuto ?? 120,
+        standardHeaders: true,
+        legacyHeaders: false,
+        message: { error: "Muitas requisições." },
     });
 }
 
@@ -139,6 +158,7 @@ export function applyRateLimits(app: Express, env: NodeJS.ProcessEnv = process.e
     app.set("trust proxy", resolveTrustProxy(env));
     app.use(createGlobalLimiter(limites));
     app.use(ROTAS_IA_PAGA, createAiLimiter(limites));
+    app.use(ROTAS_ANALYTICS, createAnalyticsLimiter(limites));
     app.use(ROTAS_CONTA.excluir, createContaExcluirLimiter(conta));
     app.use(ROTAS_CONTA.resumo, createContaResumoLimiter(conta));
     app.use(ROTAS_CONTA.status, createContaStatusLimiter(conta));

@@ -13,6 +13,19 @@
 	import SemestreAtualColumn from './SemestreAtualColumn.svelte';
 	import PlannerChatPanel from './PlannerChatPanel.svelte';
 	import PlannerPrerequisiteConnections from './PlannerPrerequisiteConnections.svelte';
+	import { iraSimuladorStore } from '$lib/stores/ira-simulador.store.svelte';
+	import { formatarNumeroIra } from '$lib/utils/ira-simulador';
+	import { ROUTES } from '$lib/config/routes';
+	import PlanoFormaturaPrint from './PlanoFormaturaPrint.svelte';
+	import * as Dialog from '$lib/components/ui/dialog';
+	import { toast } from 'svelte-sonner';
+	import { gerarPlanoPdf, montarModeloPlanoPdf } from '$lib/utils/plano-pdf';
+	import {
+		abrirArquivo,
+		baixarArquivo,
+		compartilharArquivo,
+		podeCompartilharArquivo
+	} from '$lib/utils/grade-pdf';
 	import { fade, scale } from 'svelte/transition';
 	import { backOut, cubicOut } from 'svelte/easing';
 	import {
@@ -26,9 +39,11 @@
 		Bot,
 		Download,
 		Sparkles,
-		Minus
+		Minus,
+		Calculator,
+		Share2,
+		Eye
 	} from 'lucide-svelte';
-	import html2canvas from 'html2canvas-pro';
 
 	// Preferência compartilhada com o montador de grade e persistida no navegador.
 	let displayUnit = $derived(unidadeCargaStore.unidade);
@@ -198,48 +213,71 @@
 		}, 100);
 	}
 
-	let isExporting = $state(false);
+	/**
+	 * Exportar PDF — mesmo esquema do Montador de Grade: o PDF é desenhado a partir
+	 * dos dados do plano (jsPDF, vetorial, sempre claro, plano inteiro por semestre)
+	 * e entregue por uma folha com Compartilhar / Baixar / Visualizar. O arquivo é
+	 * gerado ao abrir a folha, ANTES do toque em "Compartilhar": o Safari só abre a
+	 * folha do sistema logo após um toque. (Ctrl+P continua imprimindo o
+	 * PlanoFormaturaPrint.)
+	 */
+	let exportAberto = $state(false);
+	let arquivoPronto = $state<File | null>(null);
+	let exportFalhou = $state(false);
+	/** Evita que uma geração lenta antiga sobrescreva a mais recente. */
+	let geracao = 0;
 
-	async function handleExportPDF() {
-		if (isExporting) return;
-		isExporting = true;
+	async function gerarArquivoPdf(): Promise<void> {
+		const plano = planoFormaturaStore.plano;
+		if (!plano) return;
+		const minha = ++geracao;
+		arquivoPronto = null;
+		exportFalhou = false;
 		try {
-			const element = document.querySelector('.svelte-flow') as HTMLElement;
-			if (!element) return;
-
-			// Oculta UI desnecessária temporariamente
-			const controls = document.querySelector('.svelte-flow__controls') as HTMLElement;
-			if (controls) controls.style.display = 'none';
-
-			// Fundo do PDF acompanha o tema: valor do canvas no dark, --background no light.
-			const isDark = document.documentElement.classList.contains('dark');
-			const canvas = await html2canvas(element, {
-				scale: 2,
-				backgroundColor: isDark ? '#090c12' : '#faf9fe',
-				useCORS: true,
-				logging: false
+			const modelo = montarModeloPlanoPdf({
+				plano,
+				materiasMATR,
+				semestreAtual,
+				nomeCurso: fluxogramaStore.state.courseData?.nomeCurso,
+				formaturaEstimada: planoFormaturaStore.formaturaEstimada,
+				semestresRestantes: planoFormaturaStore.semestresRestantes,
+				totalCriticas,
+				unidade: displayUnit
 			});
-			
-			if (controls) controls.style.display = '';
-
-			const imgData = canvas.toDataURL('image/jpeg', 0.95);
-			
-			// @ts-ignore
-			const { jsPDF } = await import('https://esm.sh/jspdf@2.5.1');
-			
-			const pdf = new jsPDF({
-				orientation: canvas.width > canvas.height ? 'landscape' : 'portrait',
-				unit: 'px',
-				format: [canvas.width, canvas.height]
-			});
-			
-			pdf.addImage(imgData, 'JPEG', 0, 0, canvas.width, canvas.height);
-			pdf.save('Meu_Plano_Formatura.pdf');
+			const arquivo = await gerarPlanoPdf(modelo);
+			if (minha === geracao) arquivoPronto = arquivo;
 		} catch (error) {
-			console.error("Erro ao exportar PDF:", error);
-		} finally {
-			isExporting = false;
+			console.error('Erro ao exportar PDF:', error);
+			if (minha === geracao) exportFalhou = true;
 		}
+	}
+
+	function handleExportPDF() {
+		if (planoFormaturaStore.status !== 'success') return;
+		exportAberto = true;
+		void gerarArquivoPdf();
+	}
+
+	const podeCompartilharArq = $derived(
+		arquivoPronto !== null && podeCompartilharArquivo(arquivoPronto)
+	);
+
+	async function compartilharArq(): Promise<void> {
+		if (!arquivoPronto) return;
+		const r = await compartilharArquivo(arquivoPronto, 'Plano de Formatura');
+		if (r === 'ok') exportAberto = false;
+		else if (r !== 'cancelado')
+			toast.error('Não consegui abrir o compartilhamento. Use "Baixar PDF".');
+	}
+	function baixarArq(): void {
+		if (!arquivoPronto) return;
+		baixarArquivo(arquivoPronto);
+		exportAberto = false;
+	}
+	function visualizarArq(): void {
+		if (!arquivoPronto) return;
+		if (!abrirArquivo(arquivoPronto)) baixarArquivo(arquivoPronto);
+		exportAberto = false;
 	}
 
 	/** Total de matérias críticas em todos os semestres. */
@@ -287,32 +325,14 @@
 	const semestreAtual = $derived(authState.user?.dadosFluxograma?.semestreAtual ?? 1);
 
 	/** Matérias MATR (em curso) — dados já enriquecidos do backend. */
-	const materiasMATR = $derived.by(() => {
-		if (!planoFormaturaStore.plano) {
-			console.log('[PlanoFormaturaView] No plano in store');
-			return [];
-		}
+	// O PlannerSvelteFlow tipa como MateriaPlano[], mas só lê código/nome/créditos
+	// (antes da extração isto já era `any`).
+	const materiasMATR = $derived(iraSimuladorStore.materiasMATR as any[]);
 
-		// Type guard: verificar se é PlanoFormaturav2 (tem semestreAtual)
-		const planoV2 = planoFormaturaStore.plano as any;
-		if (!('semestreAtual' in planoV2)) {
-			console.log('[PlanoFormaturaView] Plano is not v2 (no semestreAtual)');
-			return [];
-		}
-
-		if (!planoV2.semestreAtual) {
-			console.log('[PlanoFormaturaView] semestreAtual is null/undefined');
-			return [];
-		}
-
-		if (!planoV2.semestreAtual.materias) {
-			console.log('[PlanoFormaturaView] semestreAtual.materias is null/undefined');
-			return [];
-		}
-
-		console.log(`[PlanoFormaturaView] Found ${planoV2.semestreAtual.materias.length} MATR disciplines`, planoV2.semestreAtual.materias);
-		return planoV2.semestreAtual.materias;
-	});
+	// Simulador de IRA (#315): o estado mora no store, compartilhado com /simulador-ira.
+	const iraColunas = $derived(iraSimuladorStore.iraColunas);
+	const iraSimuladoFinal = $derived(iraSimuladorStore.iraSimuladoFinal);
+	const integralizacaoColunas = $derived(planoFormaturaStore.integralizacaoColunas);
 </script>
 
 <div class="flex h-full gap-0 bg-background text-foreground dark:bg-[#090c12]">
@@ -335,18 +355,29 @@
 			</p>
 		</div>
 
-		<div class="flex w-full items-center gap-2 sm:w-auto">
+		<div class="flex w-full flex-wrap items-center gap-2 sm:w-auto">
+			<a
+				href={ROUTES.SIMULADOR_IRA}
+				class="flex flex-1 touch-manipulation items-center justify-center gap-1.5 rounded-lg border border-blue-500/40 bg-blue-600/10 px-3 py-2 text-xs font-semibold text-blue-800 transition-colors hover:border-blue-500/60 hover:bg-blue-600/20 sm:flex-none sm:py-1.5 dark:text-blue-200"
+			>
+				<Calculator class="h-3.5 w-3.5" />
+				Simular IRA
+				{#if iraSimuladoFinal}
+					<span
+						class="rounded bg-blue-600/20 px-1.5 tabular-nums"
+						title="IRA estimado ao fim do plano, no cenário escolhido no simulador"
+					>
+						previsto {formatarNumeroIra(iraSimuladoFinal.ira, 2)}
+					</span>
+				{/if}
+			</a>
 			<button
 				type="button"
 				onclick={handleExportPDF}
-				disabled={isExporting}
+				disabled={planoFormaturaStore.status !== 'success'}
 				class="flex flex-1 touch-manipulation items-center justify-center gap-1.5 rounded-lg border border-border bg-foreground/5 px-3 py-2 text-xs font-medium text-muted-foreground transition-colors hover:border-border-strong hover:bg-foreground/10 hover:text-foreground/85 disabled:opacity-40 sm:flex-none sm:py-1.5"
 			>
-				{#if isExporting}
-					<Loader2 class="h-3.5 w-3.5 animate-spin" />
-				{:else}
-					<Download class="h-3.5 w-3.5" />
-				{/if}
+				<Download class="h-3.5 w-3.5" />
 				<span class="hidden sm:inline">Exportar PDF</span>
 				<span class="sm:hidden">PDF</span>
 			</button>
@@ -372,7 +403,7 @@
 
 	<!-- ─── Summary stats ────────────────────────────────────────────────── -->
 	{#if planoFormaturaStore.status === 'success' && planoFormaturaStore.plano}
-		<div class="grid grid-cols-3 gap-2 sm:gap-3" transition:fade={{ duration: 200 }}>
+		<div class="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3" transition:fade={{ duration: 200 }}>
 			<!-- Formatura estimada -->
 			<div class="rounded-xl border border-blue-500/20 bg-blue-600/8 px-2.5 py-2.5 sm:px-4 sm:py-3.5">
 				<p class="text-[10px] font-medium uppercase tracking-wider text-blue-700 dark:text-blue-400/70 sm:text-[11px]">Formatura</p>
@@ -389,6 +420,25 @@
 					{planoFormaturaStore.semestresRestantes ?? '—'}
 				</p>
 				<p class="mt-0.5 text-[10px] leading-tight text-muted-foreground dark:text-foreground/30">restantes até formatura</p>
+			</div>
+
+			<!-- Horas integralizadas ao fim do plano -->
+			<div class="rounded-xl border border-emerald-500/20 bg-emerald-600/8 px-2.5 py-2.5 sm:px-4 sm:py-3.5">
+				<p class="text-[10px] font-medium uppercase tracking-wider text-emerald-800 dark:text-emerald-400/70 sm:text-[11px]">Integralização</p>
+				<p class="mt-1 text-lg font-bold tabular-nums text-emerald-900 dark:text-emerald-200 sm:text-xl">
+					{#if integralizacaoColunas}
+						{integralizacaoColunas.horasExigidasTotal > 0
+							? `${integralizacaoColunas.horasFinais}/${integralizacaoColunas.horasExigidasTotal}h`
+							: `${integralizacaoColunas.horasFinais}h`}
+					{:else}
+						—
+					{/if}
+				</p>
+				<p class="mt-0.5 text-[10px] leading-tight text-emerald-800/80 dark:text-emerald-400/45">
+					{integralizacaoColunas?.percentualFinal != null
+						? `~${integralizacaoColunas.percentualFinal}% ao fim do plano`
+						: 'acumuladas no plano'}
+				</p>
 			</div>
 
 			<!-- Matérias críticas -->
@@ -573,6 +623,18 @@
 				{/if}
 			{/if}
 
+			<!-- Versão impressa (Exportar PDF): oculta na tela -->
+			<PlanoFormaturaPrint
+				plano={planoFormaturaStore.plano}
+				{materiasMATR}
+				{semestreAtual}
+				nomeCurso={fluxogramaStore.state.courseData?.nomeCurso}
+				formaturaEstimada={planoFormaturaStore.formaturaEstimada}
+				semestresRestantes={planoFormaturaStore.semestresRestantes}
+				{totalCriticas}
+				{displayUnit}
+			/>
+
 			<!-- Fluxo interativo Svelte Flow (Substitui scroll horizontal antigo) -->
 			<PlannerSvelteFlow 
 				plano={planoFormaturaStore.plano} 
@@ -581,6 +643,7 @@
 				{semestreAtual}
 				onChatAction={handleChatAction}
 				{displayUnit}
+				{iraColunas}
 			/>
 
 			{#if planoFormaturaStore.plano.plano.length === 0 && materiasMATR.length === 0}
@@ -598,7 +661,7 @@
 	<!-- Chat panel (floating fixed) -->
 	{#if isChatOpen}
 		<div 
-			class="fixed z-[100] flex flex-col bg-background/95 sm:bg-background/80 backdrop-blur-3xl overflow-hidden border border-border shadow-nofluxoLg origin-bottom-right dark:bg-[#090c12]/90 dark:sm:bg-[#090c12]/60 dark:border-foreground/10 dark:shadow-[0_8px_30px_rgb(0,0,0,0.5)]
+			class="fixed z-[var(--z-chat)] flex flex-col bg-background/95 sm:bg-background/80 backdrop-blur-3xl overflow-hidden border border-border shadow-nofluxoLg origin-bottom-right dark:bg-[#090c12]/90 dark:sm:bg-[#090c12]/60 dark:border-foreground/10 dark:shadow-[0_8px_30px_rgb(0,0,0,0.5)]
 				{isMobile ? 'bottom-0 left-0 right-0 w-full h-[85vh] rounded-t-3xl rounded-b-none' : 'rounded-2xl'}" 
 			style={isMobile
 				? ''
@@ -657,7 +720,7 @@
 		<button
 			type="button"
 			onclick={() => isChatOpen = true}
-			class="fixed z-[90] flex items-center justify-center bg-card/90 backdrop-blur-md shadow-nofluxoLg transition-all duration-300 hover:bg-muted hover:scale-105 active:scale-95 cursor-pointer border border-pink-500/50 hover:border-pink-600 dark:bg-[#1e1e24]/80 dark:shadow-[0_8px_30px_rgba(236,72,153,0.3)] dark:hover:bg-[#2a2a32] dark:hover:border-pink-400
+			class="fixed z-[var(--z-fab)] flex items-center justify-center bg-card/90 backdrop-blur-md shadow-nofluxoLg transition-all duration-300 hover:bg-muted hover:scale-105 active:scale-95 cursor-pointer border border-pink-500/50 hover:border-pink-600 dark:bg-[#1e1e24]/80 dark:shadow-[0_8px_30px_rgba(236,72,153,0.3)] dark:hover:bg-[#2a2a32] dark:hover:border-pink-400
 				{isMobile ? 'bottom-4 right-4 h-14 w-14 rounded-full' : 'bottom-6 right-6 h-12 w-12 rounded-xl'}"
 			aria-label="Toggle IA"
 			in:scale={{ start: 0.5, duration: 400, easing: backOut, delay: 100 }}
@@ -667,6 +730,79 @@
 		</button>
 	{/if}
 </div>
+
+<!-- Exportar PDF: mesma folha do Montador de Grade (Compartilhar / Baixar / Visualizar) -->
+<Dialog.Root bind:open={exportAberto}>
+	<Dialog.Content class="gap-3 text-foreground sm:max-w-sm">
+		<Dialog.Header>
+			<Dialog.Title class="text-base text-foreground">Exportar plano</Dialog.Title>
+			<Dialog.Description class="truncate text-xs text-muted-foreground">
+				{arquivoPronto?.name ?? (exportFalhou ? 'Não foi possível gerar' : 'Gerando…')}
+			</Dialog.Description>
+		</Dialog.Header>
+
+		{#if exportFalhou}
+			<p class="text-sm text-muted-foreground">Não consegui gerar o PDF deste plano.</p>
+			<button
+				type="button"
+				onclick={() => void gerarArquivoPdf()}
+				class="w-full touch-manipulation rounded-xl border border-primary/30 bg-primary/5 px-4 py-3 text-sm font-semibold text-foreground transition-colors hover:bg-primary/10"
+			>
+				Tentar de novo
+			</button>
+		{:else}
+			{#snippet opcaoExport(
+				Icone: typeof Share2,
+				rotulo: string,
+				detalhe: string,
+				onclick: () => void,
+				principal = false
+			)}
+				<button
+					type="button"
+					{onclick}
+					disabled={!arquivoPronto}
+					class="flex w-full touch-manipulation items-center gap-3 rounded-xl border px-4 py-3 text-left transition-colors disabled:opacity-60 {principal
+						? 'border-primary/30 bg-primary/5 hover:bg-primary/10 dark:border-purple-400/30 dark:bg-purple-500/10'
+						: 'border-border hover:bg-foreground/5'}"
+				>
+					{#if arquivoPronto}
+						<Icone
+							class="h-5 w-5 shrink-0 {principal
+								? 'text-primary dark:text-purple-300'
+								: 'text-muted-foreground'}"
+						/>
+					{:else}
+						<Loader2 class="h-5 w-5 shrink-0 animate-spin text-muted-foreground" />
+					{/if}
+					<span class="min-w-0">
+						<span class="block text-sm font-semibold text-foreground">{rotulo}</span>
+						<span class="block text-xs text-muted-foreground">{detalhe}</span>
+					</span>
+				</button>
+			{/snippet}
+			<div class="space-y-2">
+				{#if podeCompartilharArq || !arquivoPronto}
+					{@render opcaoExport(
+						Share2,
+						'Compartilhar',
+						'WhatsApp, e-mail, Arquivos, imprimir…',
+						compartilharArq,
+						true
+					)}
+				{/if}
+				{@render opcaoExport(
+					Download,
+					'Baixar PDF',
+					'Salva o arquivo no aparelho',
+					baixarArq,
+					!podeCompartilharArq && !!arquivoPronto
+				)}
+				{@render opcaoExport(Eye, 'Visualizar', 'Abre o PDF no navegador', visualizarArq)}
+			</div>
+		{/if}
+	</Dialog.Content>
+</Dialog.Root>
 
 <style>
 	:global(.overflow-x-auto::-webkit-scrollbar) {

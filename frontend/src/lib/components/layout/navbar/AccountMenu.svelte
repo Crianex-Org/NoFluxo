@@ -8,7 +8,7 @@
 	import { createSupabaseBrowserClient } from '$lib/supabase/client';
 	import { authStore } from '$lib/stores/auth';
 	import { ROUTES } from '$lib/config/routes';
-	import { LogOut, LayoutDashboard, LifeBuoy, ShieldCheck } from 'lucide-svelte';
+	import { LogOut, LayoutDashboard, LifeBuoy, ShieldCheck, UserRound } from 'lucide-svelte';
 	import type { UserModel } from '$lib/types';
 	import { onDestroy, onMount } from 'svelte';
 	import {
@@ -99,6 +99,10 @@
 				</div>
 			</DropdownMenu.Label>
 			<DropdownMenu.Separator />
+			<DropdownMenu.Item onclick={() => goto(ROUTES.PERFIL)}>
+				<UserRound class="mr-2 h-4 w-4" />
+				Meu perfil
+			</DropdownMenu.Item>
 			{#if !hasHistorico}
 				<DropdownMenu.Item onclick={() => goto(ROUTES.MEU_FLUXOGRAMA)}>
 					<LayoutDashboard class="mr-2 h-4 w-4" />

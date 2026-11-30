@@ -151,23 +151,20 @@ describe('ligação nas telas', () => {
 
 	it('o chip do ChatPanel usa o mapa com os nomes das mensagens', () => {
 		const painel = ler('../components/chat/ChatPanel.svelte');
-		expect(painel).toContain('juntarNomesMaterias(nomesMaterias, messages)');
-		expect(painel).toContain('nomesChips.get(segment.value)');
+		expect(painel).toContain('return juntarNomesMaterias(mapa, messages);');
 		// Nome com o código ao lado, e sem o nome repetido no texto.
-		expect(painel).toContain('parseMessage(semNomeRepetido(conteudo, nomesChips))');
-		expect(painel).toMatch(/\{#if nomeChip\}<span[\s\S]*?>\{segment\.value\}<\/span/);
-		// Nome longo quebra linha em vez de rolar num marquee de 220px (parecia cortado).
-		expect(painel).not.toContain('<MarqueeText text={rotulo}');
+		expect(painel).toContain('parseMensagemChat(semNomeRepetido(conteudo, nomes))');
+		expect(painel).toMatch(/\{#if nomeChip\}<span[\s\S]*?>\{segment\.valor\}<\/span/);
+		// Nome longo quebra linha em vez de ser cortado.
+		expect(painel).not.toContain('line-clamp-2 [overflow-wrap:anywhere]">{rotulo}');
 		expect(painel).toContain('whitespace-normal">{rotulo}</span>');
 	});
 
-	it('as duas stores guardam os nomes na mensagem da Darcy', () => {
-		expect(ler('../stores/assistente-chat.store.svelte.ts')).toMatch(/lerNomes\(resposta\.nomes\)[\s\S]*lerNomes\(resposta\.nomes\)/);
-		expect(ler('../stores/plano-formatura.store.svelte.ts')).toContain('lerNomes(resposta.nomes)');
+	it('a Darcy única (darcyStore, as três telas) guarda os nomes na mensagem', () => {
+		expect(ler('../stores/darcy.store.svelte.ts')).toContain('lerNomes(resposta.nomes)');
 	});
 
-	it('os serviços não reenviam os nomes ao backend', () => {
-		expect(ler('../services/assistente.service.ts')).toContain('messages: semNomes(messages)');
+	it('o chat legado do plano não reenvia os nomes ao backend', () => {
 		expect(ler('../services/plano-formatura.service.ts')).toContain('messages: semNomes(messages)');
 	});
 });

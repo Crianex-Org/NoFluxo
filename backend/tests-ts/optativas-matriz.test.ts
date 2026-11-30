@@ -418,7 +418,7 @@ describe("mesmas regras no Montador e no planejador sem plano (24/11/2026)", () 
         process.env.ANTHROPIC_API_KEY ??= "test-key";
         const { createOrquestradorAgent } = await import("../src/services/chat/orquestrador_agent");
         const { RunContext } = await import("@openai/agents");
-        const orquestrador = createOrquestradorAgent("aluno@unb.br", false, "1856/3 - 2025.1");
+        const orquestrador = createOrquestradorAgent({ email: "aluno@unb.br" });
         const listar = ((orquestrador as any).tools as any[]).find((t) => t.name === "listar_optativas_do_curso");
 
         const r = JSON.parse(await listar.invoke(new RunContext({}), JSON.stringify({ filtro: null })));
@@ -512,5 +512,53 @@ describe("busca ranqueada nas três tools (29/11/2026)", () => {
         const r = await executar("buscar_materias_unb", { termos_busca: ["sistemas inteligentes"] }, { ...criarContextoLeve(), emailAluno: "aluno@unb.br" });
         expect(mockBuscarMaterias).toHaveBeenCalled();
         expect(r.optativas_do_curso.map((o: any) => o.codigo)).toEqual(["CIC0193"]);
+    });
+});
+
+describe("matriz_optativas: helpers compartilhados com o atuador de optativas", () => {
+    // Importados direto: o atuador do /chat/send (optativas_actuator) e as tools do
+    // planejador usam os mesmos helpers desde o #432.
+    const { resolveIdMatriz, optativasDaMatriz } = jest.requireActual("../src/services/agente/matriz_optativas");
+
+    beforeEach(() => {
+        db.matrizes.push({ id_matriz: 7, curriculo_completo: "8117/-2 - 2018.2" });
+        db.materias_por_curso.push({ id_materia: 500, id_matriz: 7, tipo_natureza: 1 });
+        db.materias_por_curso.push({ id_materia: 501, id_matriz: 7, tipo_natureza: 0 });
+        db.materias.push({ id_materia: 500, codigo_materia: "fga0009 " });
+        db.materias.push({ id_materia: 501, codigo_materia: "FGA0124" });
+    });
+
+    it("resolveIdMatriz acha a matriz pelo currículo exato e devolve null sem currículo", async () => {
+        await expect(resolveIdMatriz("8117/-2 - 2018.2")).resolves.toBe(7);
+        await expect(resolveIdMatriz("   ")).resolves.toBeNull();
+    });
+
+    it("optativasDaMatriz devolve só as optativas (tipo_natureza 1), com o código normalizado", async () => {
+        const optativas = await optativasDaMatriz(7);
+        expect([...optativas]).toEqual(["FGA0009"]);
+    });
+
+    it("matriz sem optativa cadastrada é um conjunto vazio, não null", async () => {
+        const optativas = await optativasDaMatriz(99);
+        expect(optativas).toBeInstanceOf(Set);
+        expect(optativas.size).toBe(0);
+    });
+});
+
+describe("system prompt do planejador ensina a tool de optativas da matriz", () => {
+    const { montarSystemPrompt } = jest.requireActual("../src/services/agente/system_prompt");
+
+    it("com plano: lista listar_optativas_do_curso e diz que o sistema sabe as optativas da matriz", () => {
+        const prompt = montarSystemPrompt(ctxComPlano());
+        expect(prompt).toContain("**listar_optativas_do_curso**");
+        expect(prompt).toContain("o sistema SABE quais são as optativas da matriz do aluno");
+        expect(prompt).toContain("'outras_disciplinas_modulo_livre' NÃO são optativas do curso");
+    });
+
+    it("sem plano: oferece a tool e pede o histórico quando a matriz não está disponível", () => {
+        const prompt = montarSystemPrompt(criarContextoLeve("7"));
+        expect(prompt).toContain("**listar_optativas_do_curso**");
+        expect(prompt).toContain("OPTATIVAS DO CURSO");
+        expect(prompt).toContain("peça para o aluno enviar o histórico");
     });
 });
