@@ -22,18 +22,19 @@
 -- mas caro (several temp tables + ~9 consultas por item), lista PALAVRAS_CHAVE sem
 -- limite, e curso_extraido vazio (devolve todas as matrizes). Não feche o A21 só com isto.
 --
--- ANTES DE APLICAR (obrigatório): confirme que a função em PRODUÇÃO é a versão premortem,
--- senão este CREATE OR REPLACE embarca R5/R6/R7/R15/R17 (fora do escopo do A21) ou quebra
--- (se avalia_equivalencia não existir). Rode em produção, por leitura:
---   SELECT pg_get_functiondef('public.casar_disciplinas(jsonb)'::regprocedure);
---   SELECT proname FROM pg_proc WHERE proname IN
---     ('avalia_equivalencia','avalia_expressao','avalia_expressao_texto');
--- GUARDE a saída do 1º: é o rollback real. O corpo abaixo deve bater com o premortem.
+-- VERIFICADO EM PRODUÇÃO (leitura 2026-11-30, pentest #441):
+--   • casar_disciplinas é a versão premortem (R5/R6/R7/R15/R17 presentes);
+--   • as helpers avalia_equivalencia/avalia_expressao/avalia_expressao_texto existem;
+--   • papéis: anon statement_timeout=3s, authenticated=8s (NÃO mexer, já é o teto).
+--   • DIFERENÇA: produção ganhou a coluna `turma` DEPOIS da premortem (temp table
+--     _casadas + UPDATE/INSERT + jsonb_build_object). Este corpo INCLUI `turma` para
+--     casar com produção; não é mais idêntico ao arquivo premortem.
 --
--- O corpo abaixo é idêntico ao de 20260928_casar_disciplinas_premortem.sql, só com o
--- bloco do guard inserido. CREATE OR REPLACE preserva o GRANT a anon/authenticated.
--- REVERSÃO: reaplicar o pg_get_functiondef guardado acima (= a função que estava em
--- produção antes desta migration).
+-- O corpo abaixo = função de PRODUÇÃO (premortem + turma) + SÓ o bloco do guard.
+-- CREATE OR REPLACE preserva o GRANT a anon/authenticated.
+-- REVERSÃO: reaplicar a definição salva em
+--   docs/privado/pentest-441/casar_disciplinas_producao_2026-11-30.sql
+--   (= pg_get_functiondef de produção antes desta migration, sem o guard).
 CREATE OR REPLACE FUNCTION public.casar_disciplinas(p_dados jsonb)
  RETURNS jsonb
  LANGUAGE plpgsql
@@ -491,7 +492,8 @@ BEGIN
     id_materia bigint, codigo_materia text, nome_materia text,
     nome_historico text, codigo_historico text,
     encontrada boolean DEFAULT false, nivel int,
-    tipo text DEFAULT 'nao_encontrada'
+    tipo text DEFAULT 'nao_encontrada',
+    turma text
   ) ON COMMIT DROP;
 
   -- Pre-scan: IRA and pendencias
@@ -603,6 +605,7 @@ BEGIN
             carga_horaria = (v_item->>'carga_horaria')::int,
             ano_periodo = v_item->>'ano_periodo',
             professor = v_item->>'professor',
+            turma = v_item->>'turma',
             nome_historico = v_item->>'nome',
             codigo_historico = v_item->>'codigo'
           WHERE id_materia = v_match_id;
@@ -624,7 +627,8 @@ BEGIN
         -- entrava em materias_concluidas e inflava total_obrigatorias (2 obrigatórias
         -- viravam 3). Ela só integraliza uma obrigatória atual por equivalência (7b).
         CASE WHEN v_match_origem = 'outra_matriz' THEN 'outra_matriz'
-             WHEN v_match_tipo_natureza = 1 THEN 'optativa' WHEN v_match_nivel = 0 THEN 'optativa' ELSE 'obrigatoria' END
+             WHEN v_match_tipo_natureza = 1 THEN 'optativa' WHEN v_match_nivel = 0 THEN 'optativa' ELSE 'obrigatoria' END,
+        v_item->>'turma'
       );
     ELSE
       -- No match found
@@ -636,7 +640,8 @@ BEGIN
         v_item->>'ano_periodo', v_item->>'prefixo', v_item->>'professor',
         NULL, NULL, NULL,
         v_item->>'nome', v_item->>'codigo',
-        false, NULL, 'nao_encontrada'
+        false, NULL, 'nao_encontrada',
+        v_item->>'turma'
       );
     END IF;
   END LOOP;
@@ -654,7 +659,7 @@ BEGIN
       'tipo_dado', tipo_dado, 'nome', nome, 'codigo', codigo,
       'status', status, 'mencao', mencao, 'creditos', creditos,
       'carga_horaria', carga_horaria, 'ano_periodo', ano_periodo,
-      'prefixo', prefixo, 'professor', professor,
+      'prefixo', prefixo, 'professor', professor, 'turma', turma,
       'id_materia', id_materia, 'codigo_materia', codigo_materia,
       'nome_materia', nome_materia, 'nome_historico', nome_historico,
       'codigo_historico', codigo_historico,
