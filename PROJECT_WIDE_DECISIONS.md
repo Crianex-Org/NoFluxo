@@ -903,6 +903,12 @@ Amends: none
 - **Universidade do aluno (mantenedor, 28/11/2026):** escolhida no primeiro acesso e gravada no insert de
   `users` (`frontend/src/routes/primeiro-acesso`, opções em `PUBLIC_UNIVERSIDADES`). Provisório: o caminho previsto
   é um aluno com vários vínculos, ainda não modelado.
+- **Tenant das consultas (29/11/2026, PR4/PR7 do EPIC):** a universidade de uma operação é a do usuário autenticado
+  (`users.universidade`), resolvida no backend pelo token (`backend/src/services/universidade.service.ts`) e no
+  frontend pelo usuário da sessão; nenhum cabeçalho ou campo do corpo a define. Sem usuário, UnB. Como os ids
+  internos são globais, só as consultas de entrada filtram (cursos, matrizes pelo texto do currículo, matérias por
+  código ou nome), e o `casar_disciplinas` usa a universidade de `auth.uid()`
+  (`supabase/migrations/20261129_casar_disciplinas_universidade.sql`).
 
 
 ### DEC-UFRN-002 — Conexão SIGAA e guarda cifrada de refresh token

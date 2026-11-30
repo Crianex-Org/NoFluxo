@@ -73,7 +73,11 @@ aplica é o mantenedor, pelo SQL Editor.
    outra coisa (curso, turno e ênfase). A API devolve `disciplina-obrigatoria` nulo: obrigatória é
    `semestre-oferta > 0`, conferido no currículo 03/2019.1 noturno de Tecnologia da Informação (as 22 obrigatórias
    somam as 1.260 h de `ch-total − optativas − complementar`). As 274 matrizes sem curso da amostra de janeiro não
-   foram reexaminadas.
+   foram reexaminadas. Em 29/11 o portal voltou e os conjuntos acadêmicos foram baixados para
+   `DBA/dados/ufrn-dados-abertos/2026-11-29/` (fora do Git): cursos, estruturas curriculares, componentes,
+   currículo-componente da graduação, turmas de 2000.1 a 2025.2, unidades e docentes, com os dicionários; 73
+   arquivos, 209 MB, cada um com URL e sha256 em `manifesto.json`. Os conjuntos com dado pessoal de discente
+   (discentes, matrículas, situações, socioeconômico) ficaram de fora. Nada foi importado.
 8. **Feito nesta branch, só no ambiente local. F3, PR10, importador do catálogo pela API**
    (`DBA/ufrn/importar_catalogo.py`, `DBA/ufrn/api_ufrn.py`), com `--curriculo`, `--curso`, `--ativos`, `--dry-run` e
    relatório de rejeições. Recusa Supabase que não seja local sem `--permitir-remoto`. Contrato em
@@ -93,7 +97,36 @@ grava a linha de `public.users` já com `universidade`; o cadastro por email ou 
 vêm de `PUBLIC_UNIVERSIDADES` (`unb,ufrn`); sem a variável só há a UnB e a página grava sem perguntar. O PR8 deixa
 de ser o que define a universidade: no máximo pré-seleciona. É provisório: o caminho previsto é o aluno ter vários
 vínculos, e hoje `users.universidade`, `contas_sigaa` (chave `id_user`) e `dados_users` (uma linha por usuário)
-supõem um só. Leitura da universidade no frontend: `UserModel.universidade`. Falta o PR7 usar esse valor.
+supõem um só. Leitura da universidade no frontend: `UserModel.universidade`.
+
+**PR4 e PR7: feitos nesta branch, só no ambiente local (29/11).** A universidade de uma operação é a do usuário
+autenticado (`users.universidade`), nunca um cabeçalho; sem usuário, UnB. Os ids internos são globais, então o filtro
+fica nas entradas: listar cursos e matrizes, buscar matéria por nome ou código, achar matriz pelo texto do currículo.
+
+- Banco: `20261129_casar_disciplinas_universidade.sql` restringe o `casar_disciplinas` à universidade de
+  `auth.uid()` (sem login, UnB). Parte da definição da produção (dump de 28/11), que tem o campo `turma` ausente da
+  `20260928_casar_disciplinas_premortem.sql` do repositório: não reaplicar a de setembro depois desta.
+- Frontend: `universidadeDoCatalogo()` (`frontend/src/lib/services/universidade-atual.ts`) espera a sessão
+  carregar e devolve a universidade do usuário; `supabase-data.service`, `materias.service`, `turmas.service` e a
+  busca de `/disciplinas` filtram por ela, com cache separado por universidade.
+- Backend: `backend/src/services/universidade.service.ts` resolve pelo token (`universidadeDaRequisicao`) ou pelo
+  aluno (`universidadeDoUsuario`, `universidadeDoContexto`). Usam: `PlanejamentoController` (matriz, substitutos,
+  optativas adicionadas, nomes do semestre), a gravação da dificuldade (antes gravava pelo código nas duas), tools e
+  atuadores do Darcy, e as rotas públicas `/cursos`, `/materias`, `/fluxograma` e `/fluxograma/integralizacao`.
+- Evidência: `backend/tests-ts/db/casar-disciplinas-universidade.pglite.test.ts` (8 cenários; os 37 da suíte
+  antiga continuam passando), `backend/tests-ts/universidade-tenant.test.ts`,
+  `frontend/src/lib/services/catalogo-universidade.test.ts` (8 casos, todos falham sem o filtro) e
+  `universidade-atual.test.ts`. No ambiente local, com a 20261129 aplicada: o aluno da UFRN vê só os 3 cursos da
+  UFRN em `/fluxogramas` e abre o fluxograma de Tecnologia da Informação; o da UnB e o visitante veem só os da
+  UnB; a busca de `/disciplinas` por "CALCULO" não traz MAT0025/MAT0026 para o aluno da UFRN; a integralização
+  com currículo da UFRN responde 200 só com o token da UFRN (404 sem token, com token da UnB ou com
+  `X-Universidade: ufrn`).
+- **Fora do PR7, ainda sem universidade:** `periodo_letivo_atual`/`periodo_letivo_em` escolhem o período em
+  `calendario_academico` sem olhar a universidade; a busca semântica do Sabiá (`/buscar-materias`) varre
+  `materias_vetorizadas` inteira; as views `materias_estatisticas_avaliacoes` (lida por código na dificuldade) e
+  `materias_estatisticas_historico` agregam por código; a rota legada `GET /fluxograma/fluxograma` devolve as
+  equivalências genéricas das duas. Nenhuma afeta a UnB enquanto não houver calendário, vetores, avaliações e
+  equivalências genéricas da UFRN em produção.
 
 ### Dependem da API da UFRN
 
@@ -146,8 +179,12 @@ turma não vêm (exigiriam uma chamada por turma); a menção é a média numér
 
 - `20261125` em produção antes de publicar o PR2: os scripts passam a filtrar pela coluna `universidade`.
 - Nenhuma linha da UFRN em produção antes de PR2, PR3 e PR7 estarem em produção.
-- `PUBLIC_UNIVERSIDADES` fica sem definir (só UnB) no build de produção até o PR7: com `ufrn`, qualquer cadastro
-  novo pode escolher a UFRN.
+- `20261129` em produção depois da `20261125` (a função lê `matrizes.universidade` e recusa aplicar sem ela). Antes de
+  aplicar, guardar o `pg_get_functiondef` do `casar_disciplinas` de produção para poder voltar.
+- `PUBLIC_UNIVERSIDADES` fica sem definir (só UnB) no build de produção até o PR7 (frontend, backend e `20261129`)
+  estar em produção: com `ufrn`, qualquer cadastro novo pode escolher a UFRN.
+- Calendário da UFRN em `calendario_academico` só depois de `periodo_letivo_*` receberem a universidade; vetores,
+  avaliações e equivalências genéricas da UFRN, só depois de a busca do Sabiá e as views filtrarem por ela.
 - `20261125` em produção antes de publicar o frontend do primeiro acesso (`e03d9377`): ele grava `universidade` no
   insert de `users`, e sem a coluna todo cadastro novo falha. Alunos que já têm cadastro não passam pela página.
 - Push e merge só com autorização do mantenedor.
@@ -165,7 +202,7 @@ turma não vêm (exigiriam uma chamada por turma); a menção é a média numér
 
 - Schema conferido contra o dump da produção de 28/11, não contra o export de julho do repositório.
 - O catálogo local é sintético. Nenhum dado real da UFRN foi baixado; este plano não verificou chamadas à API.
-- Contagens dos dados abertos vêm da amostra de janeiro de 2026 citada no EPIC e precisam ser refeitas; o portal
-  estava fora do ar em 28/11.
+- Contagens dos dados abertos vêm da amostra de janeiro de 2026 citada no EPIC e precisam ser refeitas a partir do
+  download de 29/11 (item 7).
 - Códigos com ponto (`DIM0541.1`): o parser compartilhado corta o ponto, então o importador rejeita a expressão que
   os contém e a lista no relatório, até o PR6. No currículo 133797961 não houve nenhuma.
