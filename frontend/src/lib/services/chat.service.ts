@@ -55,6 +55,8 @@ export type EstadoSuperficie = EstadoMontador | EstadoPlano | EstadoAssistente;
 
 export interface ChatSendResponse {
 	reply: string;
+	/** Código → nome das matérias citadas em `reply`. */
+	nomes?: Record<string, string>;
 	/** Seleção que o solver do backend já resolveu (aplicada pelo botão "Montar grade"). */
 	opcaoGrade?: OpcaoGradeChat;
 	/** Todas as opções do solver (a escolhida inclusa), para comparar no chat. */

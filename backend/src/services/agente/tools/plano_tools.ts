@@ -13,6 +13,36 @@ import type { AgentTool, ToolResult } from "../tool_registry";
 import type { MateriaPlano } from "../../../types/planejamento";
 import { parseFluxograma } from "../../plano_formatura.service";
 import { SupabaseWrapper } from "../../../supabase_wrapper";
+import { getCodigosFromExpressaoLogica, parseExpressaoLogicaFromDb } from "../../../utils/expressao_logica";
+import { nomesDasMaterias } from "../prerequisitos";
+
+/**
+ * Por que uma optativa recém-adicionada não coube no plano: os códigos do
+ * pré-requisito dela que o aluno não concluiu, não está cursando e que também
+ * não estão em nenhum semestre do plano. Vazio = motivo desconhecido.
+ */
+export async function preRequisitosForaDoPlano(
+    codigo: string,
+    ctx: AgenteContexto,
+    plano: { plano: Array<{ materias: unknown[] }> }
+): Promise<Array<{ codigo: string; nome: string | null }>> {
+    const materia = ctx.materias.find((m) => norm(m.codigo) === codigo);
+    const expr = parseExpressaoLogicaFromDb(materia?.preRequisitos ?? null);
+    const codigos = [...new Set(getCodigosFromExpressaoLogica(expr))];
+    if (codigos.length === 0) return [];
+
+    const { completed, currentSemester } = parseFluxograma(ctx.fluxogramaAtual);
+    const noPlano = new Set<string>();
+    for (const s of plano.plano) {
+        for (const m of s.materias) {
+            if (m && typeof m === "object" && "codigo" in m) noPlano.add(norm(String((m as MateriaPlano).codigo)));
+        }
+    }
+    const emCurso = new Set(currentSemester.map((m) => norm(m.codigo)));
+    const faltando = codigos.filter((c) => !completed.has(c) && !emCurso.has(c) && !noPlano.has(c));
+    const nomes = await nomesDasMaterias(faltando);
+    return faltando.map((c) => ({ codigo: c, nome: nomes.get(c) ?? null }));
+}
 
 function consultarPlano(args: Record<string, unknown>, ctx: AgenteContexto): string {
     const plano = gerarPlanoDoContexto(ctx);
@@ -40,7 +70,8 @@ function consultarPlano(args: Record<string, unknown>, ctx: AgenteContexto): str
         }
     }
     return JSON.stringify({
-        erro: `Matéria ${codigo} não encontrada no plano. Ela pode já estar concluída, em curso, ou não pertencer ao currículo.`,
+        situacao: "fora_do_plano",
+        mensagem: `${codigo} não está no plano futuro: pode já estar concluída, em curso, ou não pertencer ao currículo (use consultar_status_materia para saber qual).`,
     });
 }
 
@@ -82,7 +113,7 @@ function ajustarCarga(args: Record<string, unknown>, ctx: AgenteContexto): ToolR
     const limite = Number(args.limiteCreditos);
     if (!Number.isFinite(limite) || limite < 8 || limite > 32) {
         return {
-            resultado: JSON.stringify({ erro: "limiteCreditos deve ser um inteiro entre 8 e 32." }),
+            resultado: JSON.stringify({ erro_de_uso: "limiteCreditos deve ser um inteiro entre 8 e 32." }),
         };
     }
     ctx.preferencias.limiteCreditos = Math.floor(limite);
@@ -98,10 +129,10 @@ function ajustarCargaSemestre(args: Record<string, unknown>, ctx: AgenteContexto
     const limite = Number(args.limiteCreditos);
 
     if (!Number.isFinite(indice) || indice < 0) {
-        return { resultado: JSON.stringify({ erro: "semestreIndice deve ser um inteiro positivo." }) };
+        return { resultado: JSON.stringify({ erro_de_uso: "semestreIndice deve ser um inteiro positivo." }) };
     }
     if (!Number.isFinite(limite) || limite < 0 || limite > 40) {
-        return { resultado: JSON.stringify({ erro: "limiteCreditos deve ser um inteiro entre 0 e 40." }) };
+        return { resultado: JSON.stringify({ erro_de_uso: "limiteCreditos deve ser um inteiro entre 0 e 40." }) };
     }
 
     if (!ctx.restricoes.limitesPersonalizados) {
@@ -121,7 +152,7 @@ function moverMateria(args: Record<string, unknown>, ctx: AgenteContexto): ToolR
     if (acao !== "adiar" && acao !== "priorizar" && acao !== "remover_restricao") {
         return {
             resultado: JSON.stringify({
-                erro: "acao deve ser 'adiar', 'priorizar' ou 'remover_restricao'.",
+                erro_de_uso: "acao deve ser 'adiar', 'priorizar' ou 'remover_restricao'.",
             }),
         };
     }
@@ -129,28 +160,32 @@ function moverMateria(args: Record<string, unknown>, ctx: AgenteContexto): ToolR
     if (!existe) {
         return {
             resultado: JSON.stringify({
-                erro: `Matéria ${codigo || "(vazio)"} não está entre as matérias faltantes do aluno.`,
+                situacao: "fora_do_curriculo",
+                mensagem: `${codigo || "(vazio)"} não faz parte do currículo do aluno: não há o que mover no plano.`,
             }),
         };
     }
 
-    // ctx.materias é a matriz inteira: sem isto, "Adiar" num card do semestre em
-    // curso (ou numa concluída) era aceito e o agente anunciava ter mexido no
-    // histórico. Adiar/priorizar só vale para o que falta; remover_restricao
-    // continua livre para limpar entrada antiga gravada antes desta checagem.
+    // ctx.materias é a matriz INTEIRA, não só o que falta: sem esta checagem a tool
+    // "adiava" matéria já concluída ou em curso e o modelo confirmava ao aluno
+    // ("CIC0004 foi adiada") sem nada mudar no plano. remover_restricao continua
+    // valendo para limpar uma restrição antiga.
     if (acao !== "remover_restricao") {
         const { completed, currentSemester } = parseFluxograma(ctx.fluxogramaAtual);
+        const verbo = acao === "adiar" ? "adiar" : "priorizar";
         if (completed.has(codigo)) {
             return {
                 resultado: JSON.stringify({
-                    erro: `${codigo} já foi concluída e faz parte do histórico do aluno — não pode ser adiada nem priorizada.`,
+                    situacao: "ja_concluida",
+                    mensagem: `${codigo} já foi concluída pelo aluno: não há o que ${verbo}. O plano não mudou.`,
                 }),
             };
         }
         if (currentSemester.some((m) => norm(m.codigo) === codigo)) {
             return {
                 resultado: JSON.stringify({
-                    erro: `${codigo} está em curso neste semestre e faz parte do histórico do aluno — não pode ser adiada nem priorizada pelo plano.`,
+                    situacao: "em_curso",
+                    mensagem: `${codigo} está em curso neste semestre: não entra no plano futuro, então não há o que ${verbo}. O plano não mudou.`,
                 }),
             };
         }
@@ -185,13 +220,13 @@ async function adicionarOptativa(
     const codigo = typeof args.codigo === "string" ? norm(args.codigo) : "";
     const acao = args.acao === "remover" ? "remover" : "adicionar";
     if (!codigo) {
-        return { resultado: JSON.stringify({ erro: "Informe o código da matéria em 'codigo'." }) };
+        return { resultado: JSON.stringify({ erro_de_uso: "Informe o código da matéria em 'codigo'." }) };
     }
 
     if (acao === "remover") {
         if (!ctx.restricoes.adicionar.includes(codigo)) {
             return {
-                resultado: JSON.stringify({ erro: `${codigo} não está entre as optativas adicionadas ao plano.` }),
+                resultado: JSON.stringify({ situacao: "nao_adicionada", mensagem: `${codigo} não está entre as optativas adicionadas ao plano.` }),
             };
         }
         ctx.restricoes.adicionar = ctx.restricoes.adicionar.filter((c) => c !== codigo);
@@ -209,17 +244,17 @@ async function adicionarOptativa(
     // Situação do aluno: não adicionar o que já foi vencido ou entra sozinho no plano.
     const { completed, currentSemester } = parseFluxograma(ctx.fluxogramaAtual);
     if (completed.has(codigo)) {
-        return { resultado: JSON.stringify({ erro: `${codigo} já foi concluída pelo aluno — não faz sentido adicionar.` }) };
+        return { resultado: JSON.stringify({ situacao: "ja_concluida", mensagem: `${codigo} já foi concluída pelo aluno — não faz sentido adicionar.` }) };
     }
     if (currentSemester.some((m) => norm(m.codigo) === codigo)) {
-        return { resultado: JSON.stringify({ erro: `${codigo} já está em curso neste semestre.` }) };
+        return { resultado: JSON.stringify({ situacao: "em_curso", mensagem: `${codigo} já está em curso neste semestre.` }) };
     }
     const daMatriz = ctx.materias.find((m) => norm(m.codigo) === codigo);
     if (daMatriz?.obrigatoria) {
-        return { resultado: JSON.stringify({ erro: `${codigo} é obrigatória do curso e já entra no plano automaticamente.` }) };
+        return { resultado: JSON.stringify({ situacao: "obrigatoria", mensagem: `${codigo} é obrigatória do curso e já entra no plano automaticamente.` }) };
     }
     if (ctx.restricoes.adicionar.includes(codigo)) {
-        return { resultado: JSON.stringify({ erro: `${codigo} já foi adicionada ao plano.` }) };
+        return { resultado: JSON.stringify({ situacao: "ja_adicionada", mensagem: `${codigo} já foi adicionada ao plano.` }) };
     }
 
     // Fora da matriz: busca os dados na base global para o alocador conhecer a matéria.
@@ -233,7 +268,7 @@ async function adicionarOptativa(
             | { id_materia: number; codigo_materia: string; nome_materia: string | null; carga_horaria: number | null }
             | undefined;
         if (!row) {
-            return { resultado: JSON.stringify({ erro: `Matéria ${codigo} não encontrada na base da UnB.` }) };
+            return { resultado: JSON.stringify({ situacao: "materia_inexistente", mensagem: `Não existe matéria com o código ${codigo}.` }) };
         }
         const { data: preRows } = await SupabaseWrapper.get()
             .from("pre_requisitos")
@@ -264,6 +299,9 @@ async function adicionarOptativa(
     );
     const pediuIndice = Number.isFinite(semestreIndice) && semestreIndice >= 0;
     const caiuOndePediu = !pediuIndice || semDestino?.indice === Math.floor(semestreIndice);
+    // Sem encaixe: diz QUAL pré-requisito falta, em vez de um "provável" sem nome.
+    const preFaltando = semDestino ? [] : await preRequisitosForaDoPlano(codigo, ctx, plano);
+    const listaPre = preFaltando.map((p) => (p.nome ? `${p.codigo} (${p.nome})` : p.codigo)).join(", ");
     return {
         resultado: JSON.stringify({
             mensagem: semDestino
@@ -271,7 +309,10 @@ async function adicionarOptativa(
                   (caiuOndePediu
                       ? ""
                       : " Não foi possível usar o semestre pedido (só dá para escolher um semestre IGUAL ou POSTERIOR ao mais cedo em que ela cabe) — explique isso ao aluno.")
-                : `Optativa ${codigo} registrada, mas o alocador não conseguiu encaixá-la (provável pré-requisito pendente) — avise o aluno.`,
+                : preFaltando.length > 0
+                  ? `Optativa ${codigo} registrada, mas não coube em nenhum semestre: o pré-requisito ${listaPre} não foi cursado e não está no plano. Diga isso ao aluno e ofereça adicionar o pré-requisito também.`
+                  : `Optativa ${codigo} registrada, mas o alocador não conseguiu encaixá-la em nenhum semestre (os pré-requisitos dela estão cumpridos ou no plano; o limite de créditos pode não comportar). Avise o aluno.`,
+            ...(preFaltando.length > 0 ? { prerequisitos_fora_do_plano: preFaltando } : {}),
             chOptativaFaltante: plano.chOptativaFaltante,
             planoAtualizado: resumoDoPlano(plano, ctx),
         }),

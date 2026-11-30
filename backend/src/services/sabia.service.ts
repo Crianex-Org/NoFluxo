@@ -142,6 +142,46 @@ function idsDaPergunta(): { user_id: string | null; pergunta_id: string | null }
     return { user_id: ctx.userId ?? null, pergunta_id: ctx.perguntaId ?? null };
 }
 
+/** Candidata do catálogo no modo detalhado: semelhança em cada termo (0 onde não apareceu). */
+export interface CandidataDetalhada {
+    codigo: string;
+    nome: string;
+    semelhancas: number[];
+}
+
+export interface BuscaDetalhada {
+    termos: string[];
+    vetoresTermos: number[][];
+    candidatas: CandidataDetalhada[];
+}
+
+/**
+ * Valida a resposta do modo detalhado. Resposta sem `vetores_termos` (versão
+ * antiga do Python, ou a busca falhou e voltou `materias: []`) vira null, e
+ * quem chama cai no caminho de hoje. Função pura.
+ */
+export function lerBuscaDetalhada(json: unknown): BuscaDetalhada | null {
+    const d = json as { termos?: unknown; vetores_termos?: unknown; candidatas?: unknown } | null;
+    if (!d || !Array.isArray(d.vetores_termos) || d.vetores_termos.length === 0 || !Array.isArray(d.candidatas)) {
+        return null;
+    }
+    const vetoresTermos = d.vetores_termos.map((v) => (Array.isArray(v) ? v.map(Number) : []));
+    if (vetoresTermos.some((v) => v.length === 0 || v.some((x) => !Number.isFinite(x)))) return null;
+    const n = vetoresTermos.length;
+    const candidatas: CandidataDetalhada[] = [];
+    for (const c of d.candidatas as any[]) {
+        const codigo = typeof c?.codigo === 'string' ? c.codigo.trim().toUpperCase() : '';
+        if (!/^[A-Z]{3}\d{4}$/.test(codigo)) continue;
+        const sem = Array.isArray(c.semelhancas) ? c.semelhancas.map(Number) : [];
+        candidatas.push({
+            codigo,
+            nome: typeof c.nome === 'string' ? c.nome : codigo,
+            semelhancas: Array.from({ length: n }, (_, i) => (Number.isFinite(sem[i]) ? sem[i] : 0)),
+        });
+    }
+    return { termos: Array.isArray(d.termos) ? d.termos.map(String) : [], vetoresTermos, candidatas };
+}
+
 export class SabiaService {
     private readonly apiUrl: string;
     private readonly available: boolean;
@@ -326,6 +366,51 @@ export class SabiaService {
             const msg = error instanceof Error ? error.message : String(error);
             logger.error(`[SabiaService] Falha em buscarMaterias: ${msg}`);
             return [];
+        }
+    }
+
+    /**
+     * Modo detalhado do /buscar-materias, para a busca ranqueada
+     * (services/agente/busca_ranqueada.ts): devolve os vetores dos termos e TODAS
+     * as candidatas do catálogo com a semelhança em cada termo, sem o corte em
+     * 25 que o Python faz no modo normal. O backend compara os vetores dos termos
+     * com as optativas do aluno e corta depois dos filtros dele.
+     *
+     * `null` quando o serviço está fora, falha ou é a versão antiga (responde sem
+     * `vetores_termos`): quem chama segue o caminho de `buscarMaterias`.
+     */
+    async buscarMateriasDetalhado(
+        termosBusca: string[],
+        opts: { candidatasPorTermo?: number } = {}
+    ): Promise<BuscaDetalhada | null> {
+        if (!this.available) return null;
+        const termos = [...new Set(
+            termosBusca
+                .filter((t) => typeof t === 'string' && t.trim().length > 0)
+                .map((t) => t.trim().slice(0, MAX_CHARS_TERMO).trim()),
+        )].slice(0, MAX_TERMOS_BUSCA);
+        if (termos.length === 0) return null;
+        try {
+            const response = await fetch(`${this.apiUrl}/buscar-materias`, {
+                method: 'POST',
+                headers: this.buildHeaders(),
+                body: JSON.stringify({
+                    termos_busca: termos,
+                    detalhado: true,
+                    ...(opts.candidatasPorTermo ? { candidatas_por_termo: opts.candidatasPorTermo } : {}),
+                    ...idsDaPergunta(),
+                }),
+                signal: AbortSignal.timeout(SABIA_BUSCA_TIMEOUT_MS),
+            });
+            if (!response.ok) {
+                logger.error(`[SabiaService] /buscar-materias (detalhado) retornou ${response.status}`);
+                return null;
+            }
+            return lerBuscaDetalhada(await response.json());
+        } catch (error) {
+            const msg = error instanceof Error ? error.message : String(error);
+            logger.error(`[SabiaService] Falha em buscarMateriasDetalhado: ${msg}`);
+            return null;
         }
     }
 

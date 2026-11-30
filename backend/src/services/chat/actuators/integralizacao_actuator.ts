@@ -16,18 +16,20 @@ import { runSubAgente } from "../sub_run";
 import { SupabaseWrapper } from "../../../supabase_wrapper";
 import { resolveIdUserPorEmail } from "../aluno_identidade";
 import { createMaritacaModel } from "../model_provider";
+import { medirTool } from "../../../utils/ai_usage_logger";
+import { calcularIntegralizacao, type CargaHorariaIntegralizada } from "../../integralizacao.service";
 
 
 export async function consultarIntegralizacao(email: string): Promise<string> {
     const idUser = await resolveIdUserPorEmail(email);
     if (!idUser) {
-        return JSON.stringify({ erro: "Não encontrei o cadastro deste usuário." });
+        return JSON.stringify({ situacao: "sem_cadastro", mensagem: "Não encontrei o cadastro deste usuário." });
     }
 
     const { data, error } = await SupabaseWrapper.get()
         .from("historicos_usuarios")
         .select(
-            "percentual_conclusao, carga_horaria_integralizada, total_obrigatorias, total_obrigatorias_concluidas, total_obrigatorias_pendentes"
+            "matriz_curricular, percentual_conclusao, carga_horaria_integralizada, total_obrigatorias, total_obrigatorias_concluidas, total_obrigatorias_pendentes"
         )
         .eq("id_user", idUser)
         .order("created_at", { ascending: false })
@@ -41,15 +43,48 @@ export async function consultarIntegralizacao(email: string): Promise<string> {
         return JSON.stringify({ aviso: "Nenhum histórico encontrado para este aluno ainda." });
     }
 
+    // Horas exigidas pela matriz, com o mesmo cálculo da tela do Fluxograma. Sem
+    // isso a resposta era "não consigo dizer quantas horas faltam", enquanto o
+    // Plano de Formatura respondia o número (bateria manual de 24/11/2026).
+    // Matriz não resolvida ou falha na consulta: segue só com o histórico.
+    let cargaHoraria: Record<string, unknown> | null = null;
+    try {
+        const r = await calcularIntegralizacao(
+            String(data.matriz_curricular ?? ""),
+            (data.carga_horaria_integralizada as CargaHorariaIntegralizada | null) ?? null
+        );
+        if (r) {
+            cargaHoraria = {
+                exigida: horas(r.exigido),
+                integralizada: horas(r.realizado),
+                faltam: horas(r.faltam),
+                faltamCreditos: Math.round(r.faltam.chTotal / 15),
+                percentualPorHoras: r.pctTotal,
+            };
+        }
+    } catch {
+        cargaHoraria = null;
+    }
+
     return JSON.stringify({
-        percentualConclusao: data.percentual_conclusao ?? null,
-        cargaHorariaIntegralizada: data.carga_horaria_integralizada ?? null,
+        // percentual_conclusao do histórico é por CONTAGEM de obrigatórias
+        // (concluídas ÷ total), não por horas: o nome antigo, percentualConclusao,
+        // fazia a resposta dizer "68,57% da integralização".
+        percentualObrigatoriasConcluidas: data.percentual_conclusao ?? null,
         obrigatorias: {
             total: data.total_obrigatorias ?? null,
             concluidas: data.total_obrigatorias_concluidas ?? null,
             pendentes: data.total_obrigatorias_pendentes ?? null,
         },
+        cargaHoraria: cargaHoraria ?? { integralizada: data.carga_horaria_integralizada ?? null, exigida: null },
+        nota:
+            "percentualObrigatoriasConcluidas conta disciplinas obrigatórias; cargaHoraria.percentualPorHoras é o progresso em horas. " +
+            "Ao citar um percentual, diga a base. faltam não desconta as matérias em curso (1 crédito = 15 h).",
     });
+}
+
+function horas(c: { chObrigatoria: number; chOptativa: number; chComplementar: number; chTotal: number }) {
+    return { total: c.chTotal, obrigatoria: c.chObrigatoria, optativa: c.chOptativa, complementar: c.chComplementar };
 }
 
 /**
@@ -60,6 +95,19 @@ export async function consultarIntegralizacao(email: string): Promise<string> {
  * aparecer literalmente nos dados consultados; senão, é tratado como possível
  * alucinação e o guardrail dispara.
  */
+/**
+ * Números citados num texto, como inteiros. Junta o separador de milhar do
+ * português ("2.130" → 2130): sem isso "2.130 horas" virava 2 e 130, nenhum dos
+ * dois nos dados, e o revisor reprovava TODA resposta de integralização
+ * (reexecução cobrada e, na 2ª reprovação, a resposta de escalonamento no lugar
+ * dos números certos). Decimais ("68,57" ou "68.57") continuam virando 68 e 57,
+ * dos dois lados. Função pura.
+ */
+export function numerosDoTexto(texto: string): Set<number> {
+    const semMilhar = texto.replace(/\b\d{1,3}(?:\.\d{3})+(?!\d|[.,]\d)/g, (m) => m.replace(/\./g, ""));
+    return new Set((semMilhar.match(/\d+/g) ?? []).map(Number));
+}
+
 function criarRevisorNumerico(getUltimoResultadoTool: () => string | null): OutputGuardrail {
     return {
         name: "revisor_numerico_integralizacao",
@@ -70,8 +118,8 @@ function criarRevisorNumerico(getUltimoResultadoTool: () => string | null): Outp
             }
 
             const texto = typeof agentOutput === "string" ? agentOutput : JSON.stringify(agentOutput);
-            const numerosNaResposta = new Set((texto.match(/\d+/g) ?? []).map(Number));
-            const numerosNosDados = new Set((ultimoResultadoTool.match(/\d+/g) ?? []).map(Number));
+            const numerosNaResposta = numerosDoTexto(texto);
+            const numerosNosDados = numerosDoTexto(ultimoResultadoTool);
 
             const numeroInventado = [...numerosNaResposta].find((n) => n > 1 && !numerosNosDados.has(n));
             if (numeroInventado !== undefined) {
@@ -96,7 +144,7 @@ export function createIntegralizacaoAgent(email: string): Agent {
             "Consulta o progresso de integralização REAL do aluno autenticado: percentual concluído, carga horária integralizada e obrigatórias pendentes.",
         parameters: z.object({}),
         execute: async () => {
-            const resultado = await consultarIntegralizacao(email);
+            const resultado = await medirTool("consultar_integralizacao", () => consultarIntegralizacao(email));
             ultimoResultadoTool = resultado;
             return resultado;
         },
@@ -106,7 +154,8 @@ export function createIntegralizacaoAgent(email: string): Agent {
         name: "AtuadorIntegralizacao",
         instructions:
             "Você responde SOMENTE perguntas sobre integralização, créditos, carga horária ou progresso do aluno. " +
-            "Sempre use a tool consultar_integralizacao antes de responder — nunca invente números. " +
+            "Chame a tool consultar_integralizacao UMA vez antes de responder — nunca invente números. " +
+            "Para \"quanto falta\", use cargaHoraria.faltam (horas) e faltamCreditos. Ao citar um percentual, diga se é por horas ou por obrigatórias. " +
             "Responda em português brasileiro, direto e conciso.",
         model: createMaritacaModel(),
         tools: [consultarIntegralizacaoTool],

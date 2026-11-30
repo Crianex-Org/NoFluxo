@@ -35,6 +35,7 @@
 		type SegmentoTexto
 	} from '$lib/utils/chat-markers';
 	import { acoesForaDoMontador, type AcoesChat } from '$lib/utils/chat-acoes';
+	import { juntarNomesMaterias, semNomeRepetido } from '$lib/utils/nomes-materias';
 	import type { Snippet } from 'svelte';
 	import type { AcaoGradeChat, OpcaoGradeChat } from '$lib/types/plano-formatura';
 
@@ -62,6 +63,8 @@
 		opcoesGrade?: OpcaoGradeChat[];
 		/** Mudanças pontuais propostas — card de diff com "Aplicar". */
 		acoesGrade?: AcaoGradeChat[];
+		/** Código → nome das matérias citadas (vem da rota de chat). */
+		nomes?: Record<string, string>;
 	}
 
 	let {
@@ -128,7 +131,10 @@
 
 	const acoesEfetivas = $derived<AcoesChat>(acoes ?? acoesForaDoMontador());
 
-	/** Matriz do curso + o mapa extra da tela: chip mostra nome em toda tela. */
+	/**
+	 * Matriz do curso + o mapa extra da tela + os nomes que cada resposta trouxe
+	 * (`nomes` da rota de chat: módulo livre de outro curso, por exemplo).
+	 */
 	const nomes = $derived.by(() => {
 		const mapa = new Map<string, string>();
 		for (const m of fluxogramaStore.state.courseData?.materias ?? []) {
@@ -137,7 +143,7 @@
 			}
 		}
 		for (const [c, n] of nomesMaterias ?? []) mapa.set(c.trim().toUpperCase(), n);
-		return mapa;
+		return juntarNomesMaterias(mapa, messages);
 	});
 
 	// ─── Login obrigatório + cota diária ──────────────────────────────────────
@@ -355,7 +361,10 @@
 							? ''
 							: 'font-mono'}"
 					>
-						<span class="line-clamp-2 [overflow-wrap:anywhere]">{rotulo}</span>
+						<!-- Nome inteiro, quebrando linha se preciso, e o código ao lado. -->
+						<span class="min-w-0 [overflow-wrap:anywhere] whitespace-normal">{rotulo}</span>{#if nomeChip}<span
+								class="ml-1 shrink-0 font-mono text-[10px] font-semibold opacity-70">{segment.valor}</span
+							>{/if}
 					</DropdownMenu.Trigger>
 					<DropdownMenu.Content
 						align="start"
@@ -528,7 +537,7 @@
 								? fatiaSegura(msg.content, typingShown)
 								: msg.content}
 						{@const viva = mi === respostaViva}
-						{#each parseMensagemChat(conteudo) as block, i}
+						{#each parseMensagemChat(semNomeRepetido(conteudo, nomes)) as block, i}
 							{#if block.tipo === 'bolha'}
 								<ChatBubble
 									role={msg.role}

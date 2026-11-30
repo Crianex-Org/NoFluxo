@@ -18,6 +18,7 @@ import { authStore } from '$lib/stores/auth';
 import { chatService, type EstadoSuperficie, type Superficie } from '$lib/services/chat.service';
 import { darcyCotaStore } from '$lib/stores/darcy-cota.store.svelte';
 import { mensagemErroChat } from '$lib/utils/ai-errors';
+import { lerNomes } from '$lib/utils/nomes-materias';
 import type {
 	OpcaoGradeChat,
 	PlannerChatMessage,
@@ -219,6 +220,8 @@ function createDarcyStore() {
 				);
 				// `opcaoGrade` fica na mensagem: o botão "Montar grade" do ChatPanel aplica
 				// a seleção exata que o backend resolveu, em vez de recomputar pela tag.
+				// `nomes`: código → nome das matérias citadas, para o chip do ChatPanel.
+				const nomes = lerNomes(resposta.nomes);
 				mensagens = [
 					...mensagens,
 					{
@@ -226,7 +229,8 @@ function createDarcyStore() {
 						content: resposta.reply,
 						opcaoGrade: resposta.opcaoGrade,
 						opcoesGrade: resposta.opcoesGrade,
-						acoesGrade: resposta.acoesGrade
+						acoesGrade: resposta.acoesGrade,
+						...(nomes ? { nomes } : {})
 					}
 				];
 				gravarCache(idUserAtual, mensagens);

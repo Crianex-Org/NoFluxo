@@ -139,6 +139,12 @@ classificação de dificuldade é a **Claude (Anthropic)**, pelo SDK oficial. As
   registrados batem com os cobrados; gasta crédito (centavos de dólar) e escreve o
   relatório em `e2e-relatorios/` (fora do git). A busca por nome ou tema depende do
   `mcp_agent` no ar.
+- **Busca de disciplinas com dados reais:** `npm run ia:busca` mede a busca da
+  Darcy (optativas esperadas, módulos livres com turma, genéricas e latência) com o
+  aluno de `IA_E2E_ALUNO_EMAIL`; `-- --bruto` imprime também o ranking por vetor.
+  Só leitura: chama o `mcp_agent` (`/buscar-materias`) e o banco do `.env`, gasta
+  embeddings do Gemini (centavos), não chama a Claude. O relatório vai para
+  `scripts/out/` (fora do git).
 
 Perguntas pagas dessas rotas exigem login, verificam teto de custo e reservam cota
 via [`ia_acesso.ts`](src/utils/ia_acesso.ts); falha tenta estornar. `/turmas COD` nos

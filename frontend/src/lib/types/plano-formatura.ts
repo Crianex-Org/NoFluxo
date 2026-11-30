@@ -66,6 +66,18 @@ export type AcaoGradeChat =
 	/** Volta ao estado guardado no navegador antes de uma alteração anterior da Darcy. */
 	| { tipo: 'desfazer'; pontoId: string; rotulo?: string };
 
+/**
+ * O que as tools do Darcy consultaram para produzir uma resposta. O backend
+ * devolve junto do `reply`; guardamos na mensagem do assistente e reenviamos no
+ * histórico, para o modelo não achar que inventou a resposta anterior.
+ * Conteúdo opaco para o frontend: só é guardado e reenviado.
+ */
+export interface FatoConsultado {
+	tool: string;
+	args?: string;
+	resumo: string;
+}
+
 export interface PlannerChatMessage {
 	role: PlannerChatRole;
 	content: string;
@@ -80,10 +92,17 @@ export interface PlannerChatMessage {
 	opcoesGrade?: OpcaoGradeChat[];
 	/** Mudanças pontuais propostas (card de diff com "Aplicar"). */
 	acoesGrade?: AcaoGradeChat[];
+	/** Só em mensagens do assistente (ver FatoConsultado). */
+	fatos?: FatoConsultado[];
+	/** Código → nome das matérias citadas, para o chip (não volta ao backend). */
+	nomes?: Record<string, string>;
 }
 
 export interface PlannerChatResponse {
 	reply: string;
+	fatos?: FatoConsultado[];
+	/** Código → nome das matérias citadas em `reply`. */
+	nomes?: Record<string, string>;
 	plano?: PlanoFormaturav2;
 	restricoes: RestricoesPlano;
 	/** Cota diária do Darcy já contando esta pergunta (rodinha do chat). */
