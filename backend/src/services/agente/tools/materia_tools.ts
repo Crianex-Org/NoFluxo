@@ -6,8 +6,8 @@
 
 import { SupabaseWrapper } from "../../../supabase_wrapper";
 import { SabiaService } from "../../sabia.service";
-import { parseFluxograma } from "../../plano_formatura.service";
-import { norm, type AgenteContexto } from "../context";
+import { hasPlanoContext, norm, type AgenteContexto } from "../context";
+import { obterMatrizDoAluno } from "../matriz_optativas";
 import { removeAccents } from "../../../utils/text.utils";
 import type { AgentTool } from "../tool_registry";
 
@@ -288,34 +288,67 @@ async function buscarMateriasUnb(args: Record<string, unknown>, ctx: AgenteConte
         });
     }
 
-    // Situação do aluno em cada resultado: já concluída, em curso ou obrigatória
-    // do curso não devem ser recomendadas como optativas — separá-las aqui evita
-    // que o modelo sugira matéria que o aluno já venceu (ex.: APC no 9º semestre).
-    const { completed, currentSemester } = parseFluxograma(ctx.fluxogramaAtual);
-    const emCurso = new Set(currentSemester.map((m) => norm(m.codigo)));
-    const pendentePorCodigo = new Map(ctx.materias.map((m) => [norm(m.codigo), m]));
-    const situacaoDe = (codigo: string): string => {
-        const cod = norm(codigo);
-        if (completed.has(cod)) return "ja_concluida";
-        if (emCurso.has(cod)) return "em_curso";
-        if (pendentePorCodigo.get(cod)?.obrigatoria) return "obrigatoria_do_curso";
-        return "disponivel";
-    };
-    const recomendaveis: (MateriaBusca & { situacao_aluno: string })[] = [];
+    const matriz = await obterMatrizDoAluno(ctx);
+    if (!matriz) {
+        // Sem plano e sem matriz achada pelo login: não há como dizer o que é
+        // optativa do curso — o modelo precisa saber disso para não afirmar.
+        return JSON.stringify({
+            matriz_considerada: false,
+            materias,
+            aviso_matriz:
+                "A matriz curricular do aluno não está disponível (sem histórico enviado ou sem login). Não diga que estas são optativas do curso dele; para recomendar optativas do curso, peça que ele envie o histórico.",
+        });
+    }
+
+    // Busca semântica é no catálogo inteiro e devolve até 25: completa com as
+    // optativas da matriz cujo nome contém algum termo (recall barato, sem I/O).
+    const vistos = new Set(materias.map((m) => norm(m.codigo)));
+    const porNome = [...matriz.optativas.values()]
+        .filter((o) => !vistos.has(o.codigo) && termos.some((t) => removeAccents(o.nome).toUpperCase().includes(t)))
+        .slice(0, 10)
+        .map((o) => ({ codigo: o.codigo, nome: o.nome, similaridade: 0 }));
+
+    const optativasDoCurso: Array<Record<string, unknown>> = [];
+    const foraDaMatriz: MateriaBusca[] = [];
     const naoRecomendaveis: { codigo: string; nome: string; motivo: string }[] = [];
-    for (const m of materias) {
-        const situacao = situacaoDe(m.codigo);
-        if (situacao === "disponivel") recomendaveis.push({ ...m, situacao_aluno: situacao });
-        else naoRecomendaveis.push({ codigo: m.codigo, nome: m.nome, motivo: situacao });
+    for (const m of [...materias, ...porNome]) {
+        const cod = norm(m.codigo);
+        // Código fora da matriz que substitui uma optativa dela (equivalência) conta como ela.
+        const alvo = matriz.optativas.has(cod) ? cod : matriz.equivaleA.get(cod);
+        const motivo =
+            matriz.concluidas.has(cod) || (alvo && matriz.concluidas.has(alvo)) ? "ja_concluida"
+            : matriz.emCurso.has(cod) || (alvo && matriz.emCurso.has(alvo)) ? "em_curso"
+            : matriz.obrigatorias.has(cod) ? "obrigatoria_do_curso"
+            : matriz.noPlano.has(cod) ? "ja_adicionada_ao_plano"
+            : null;
+        if (motivo) {
+            naoRecomendaveis.push({ codigo: m.codigo, nome: m.nome, motivo });
+        } else if (alvo) {
+            const info = matriz.optativas.get(alvo)!;
+            optativasDoCurso.push({
+                codigo: m.codigo,
+                nome: m.nome,
+                similaridade: m.similaridade,
+                carga_horaria: info.cargaHoraria,
+                ...(matriz.comOferta ? { tem_turma_no_periodo: matriz.comOferta.has(alvo) } : {}),
+                ...(alvo !== cod ? { equivale_a: alvo } : {}),
+            });
+        } else {
+            foraDaMatriz.push(m);
+        }
     }
 
     return JSON.stringify({
-        materias: recomendaveis,
+        matriz_considerada: true,
+        optativas_do_curso: optativasDoCurso,
+        outras_disciplinas_modulo_livre: foraDaMatriz.length > 0 ? foraDaMatriz : undefined,
         nao_recomendaveis: naoRecomendaveis.length > 0 ? naoRecomendaveis : undefined,
         aviso:
-            recomendaveis.length === 0
-                ? "Todas as disciplinas encontradas já foram concluídas, estão em curso ou são obrigatórias do curso — tente outros termos."
-                : undefined,
+            optativasDoCurso.length > 0
+                ? undefined
+                : matriz.optativas.size === 0
+                    ? "A matriz do aluno não tem optativas cadastradas no sistema."
+                    : "Nenhuma optativa pendente da matriz do aluno apareceu para esse tema. Tente outros termos ou listar_optativas_do_curso; as de 'outras_disciplinas_modulo_livre' contam só como módulo livre.",
     });
 }
 
@@ -327,7 +360,7 @@ export const buscarMateriasUnbTool: AgentTool = {
         function: {
             name: "buscar_materias_unb",
             description:
-                "Descobre/recomenda disciplinas da UnB sobre um assunto ou interesse usando busca semântica (embeddings). Use quando o aluno quiser explorar matérias por tema (ex: 'quero aprender sobre redes').",
+                "Descobre/recomenda disciplinas da UnB sobre um assunto ou interesse usando busca semântica (embeddings). Use quando o aluno quiser explorar matérias por tema (ex: 'quero aprender sobre redes'). Quando a matriz do aluno é conhecida, separa 'optativas_do_curso' (optativas da matriz dele, confirmadas pelo sistema) de 'outras_disciplinas_modulo_livre' e 'nao_recomendaveis'.",
             parameters: {
                 type: "object",
                 properties: {
@@ -343,6 +376,119 @@ export const buscarMateriasUnbTool: AgentTool = {
         },
     },
     execute: async (args, ctx) => ({ resultado: await buscarMateriasUnb(args, ctx) }),
+};
+
+const LIMITE_PADRAO_OPTATIVAS = 30;
+const LIMITE_MAX_OPTATIVAS = 60;
+
+/**
+ * Optativas pendentes da matriz do aluno, sem tema — "quais optativas eu posso
+ * fazer?". Com plano, tudo vem do contexto; sem plano, da matriz achada pelo login.
+ */
+async function listarOptativasDoCurso(args: Record<string, unknown>, ctx: AgenteContexto): Promise<string> {
+    const matriz = await obterMatrizDoAluno(ctx);
+    if (!matriz) {
+        return JSON.stringify({
+            aviso: "sem_matriz",
+            optativas: [],
+            instrucao_llm:
+                "Não há matriz curricular do aluno no sistema. Diga que, para listar as optativas do curso dele, ele precisa enviar o histórico acadêmico no NoFluxo. Não invente optativas.",
+        });
+    }
+    if (matriz.optativas.size === 0) {
+        return JSON.stringify({ aviso: "A matriz do aluno não tem optativas cadastradas no sistema.", optativas: [] });
+    }
+
+    const filtro = typeof args.filtro === "string" ? removeAccents(args.filtro.trim()).toUpperCase() : "";
+    const limiteBruto = Number(args.limite);
+    const limite = Number.isFinite(limiteBruto) && limiteBruto > 0
+        ? Math.min(Math.floor(limiteBruto), LIMITE_MAX_OPTATIVAS)
+        : LIMITE_PADRAO_OPTATIVAS;
+
+    let pendentes = [...matriz.optativas.values()].filter(
+        (o) => !matriz.concluidas.has(o.codigo) && !matriz.emCurso.has(o.codigo)
+    );
+    const totalPendentes = pendentes.length;
+    if (filtro) {
+        pendentes = pendentes.filter((o) =>
+            [o.codigo, o.nome, o.departamento ?? ""].some((c) => removeAccents(c).toUpperCase().includes(filtro))
+        );
+    }
+
+    // Oferta: com plano já vem no contexto; sem plano, consulta as turmas do período.
+    let comOferta = matriz.comOferta;
+    if (!comOferta && pendentes.length > 0) {
+        const ofertadas = await filtrarPorOfertaAtiva(pendentes.map((o) => ({ codigo: o.codigo, nome: o.nome, similaridade: 0 })));
+        comOferta = new Set(ofertadas.map((m) => norm(m.codigo)));
+    }
+    const apenasComOferta = args.apenas_com_oferta !== false;
+    const comTurma = pendentes.filter((o) => comOferta?.has(o.codigo));
+    const usarSoComTurma = apenasComOferta && comTurma.length > 0;
+    const lista = (usarSoComTurma ? comTurma : pendentes)
+        .sort((a, b) =>
+            Number(!!comOferta?.has(b.codigo)) - Number(!!comOferta?.has(a.codigo)) || a.codigo.localeCompare(b.codigo)
+        );
+
+    // Horas de optativa que faltam no currículo (dado oficial, só com plano).
+    const horasFaltantes = hasPlanoContext(ctx)
+        ? Math.max(0, Number(ctx.exigidaMatriz?.optativa || 0) - Number(ctx.cargaHorariaIntegralizada?.optativa || 0))
+        : undefined;
+
+    return JSON.stringify({
+        matriz: matriz.curriculoCompleto,
+        total_optativas_da_matriz: matriz.optativas.size,
+        total_pendentes: totalPendentes,
+        total_encontradas: lista.length,
+        mostrando: Math.min(lista.length, limite),
+        horas_optativas_faltantes_no_curriculo: horasFaltantes,
+        optativas: lista.slice(0, limite).map((o) => ({
+            codigo: o.codigo,
+            nome: o.nome,
+            carga_horaria: o.cargaHoraria,
+            departamento: o.departamento,
+            tem_turma_no_periodo: comOferta ? comOferta.has(o.codigo) : undefined,
+            dificuldade_estimada: o.dificuldadeEstimada,
+        })),
+        aviso:
+            lista.length === 0
+                ? filtro ? `Nenhuma optativa pendente da matriz corresponde a "${args.filtro}".` : "O aluno já cursou todas as optativas da matriz."
+                : apenasComOferta && !usarSoComTurma && comOferta
+                    ? "Nenhuma dessas optativas tem turma no período atual; a lista mostra todas as pendentes."
+                    : undefined,
+        instrucao_llm:
+            "Estas são optativas da matriz do aluno, confirmadas pelo sistema. Cite só os códigos (o app vira botão). Se forem muitas, pergunte a área de interesse ou destaque as com turma no período; depois ofereça adicionar ao plano.",
+    });
+}
+
+export const listarOptativasDoCursoTool: AgentTool = {
+    name: "listar_optativas_do_curso",
+    requiresPlano: false,
+    schema: {
+        type: "function",
+        function: {
+            name: "listar_optativas_do_curso",
+            description:
+                "Lista as optativas da MATRIZ CURRICULAR do aluno que ele ainda não cursou, com carga horária e se têm turma no período. Use quando ele pedir optativas sem um tema específico (ex: 'quais optativas posso fazer?', 'me recomenda optativas'). Para optativas sobre um assunto, use buscar_materias_unb.",
+            parameters: {
+                type: "object",
+                properties: {
+                    filtro: {
+                        type: "string",
+                        description: "Opcional: texto para filtrar por nome, código ou departamento (ex: 'estatística', 'CIC').",
+                    },
+                    apenas_com_oferta: {
+                        type: "boolean",
+                        description: "Padrão true: só as com turma no período atual (se nenhuma tiver, mostra todas).",
+                    },
+                    limite: {
+                        type: "number",
+                        description: `Quantas devolver (padrão ${LIMITE_PADRAO_OPTATIVAS}, máximo ${LIMITE_MAX_OPTATIVAS}).`,
+                    },
+                },
+            },
+        },
+    },
+    execute: async (args, ctx) => ({ resultado: await listarOptativasDoCurso(args, ctx) }),
 };
 
 /**

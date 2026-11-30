@@ -3,8 +3,8 @@
 	import { page } from '$app/state';
 
 	const contato = 'contato@crianex.com';
-	const assuntoSuporte = 'Suporte%20%E2%80%94%20NoFluxo%20dos%20Estudos';
-	const assuntoPrivacidade = 'Privacidade%20%E2%80%94%20NoFluxo%20dos%20Estudos';
+	const assuntoSuporte = 'Suporte%20%E2%80%94%20Project%20Agave';
+	const assuntoPrivacidade = 'Privacidade%20%E2%80%94%20Project%20Agave';
 
 	type Pergunta = { id: string; q: string; a: string; link?: { href: string; label: string } };
 
@@ -12,8 +12,8 @@
 		{
 			id: 'entrar',
 			q: 'Como entro no app?',
-			a: 'Use o email e a senha da sua conta NoFluxo. Se você entra no site com o Google, crie antes uma senha em “Redefinir senha” com o mesmo email. Se ainda não tem conta, crie uma no site; o app usa a mesma conta.',
-			link: { href: '/signup', label: 'Criar conta no site' }
+			a: 'Crie sua conta no Project Agave ou entre com email e senha, Google ou Apple (no iOS). Se você já usa a conta compartilhada da Crianex, entre com o mesmo email ou a mesma conta Google.',
+			link: { href: '/password-recovery', label: 'Recuperar acesso' }
 		},
 		{
 			id: 'senha',
@@ -78,14 +78,14 @@
 </script>
 
 <PageMeta
-	title="Suporte — NoFluxo dos Estudos"
-	description="Ajuda para usar o app NoFluxo dos Estudos: conta, estudo offline, simulados, comentários e privacidade."
+	title="Suporte — Project Agave"
+	description="Ajuda para usar o app Project Agave: conta, estudo offline, simulados, comentários e privacidade."
 />
 
 <div class="bg-background min-h-screen pb-16">
 	<div class="mx-auto max-w-3xl px-4 pt-10 sm:px-6 lg:px-8">
 		<article class="estudos-doc">
-			<p class="eyebrow">NoFluxo dos Estudos · suporte</p>
+			<p class="eyebrow">Project Agave · suporte</p>
 			<h1>Como podemos ajudar?</h1>
 			<p class="lead">
 				Respostas rápidas para as dúvidas mais comuns do app. Se não encontrar o que precisa, fale
@@ -117,7 +117,7 @@
 			<section id="excluir-conta">
 				<h2>Excluir sua conta ou seus dados</h2>
 				<p>
-					Para excluir sua conta NoFluxo, use a página
+					Para excluir sua conta compartilhada, use a página
 					<a href="https://no-fluxo.crianex.com/excluir-conta">no-fluxo.crianex.com/excluir-conta</a
 					>: entre com a sua conta, confirme sua identidade e digite EXCLUIR. A exclusão vale para o
 					site e para o app, que usam a mesma conta. No app, Conta → Excluir conta abre a mesma
@@ -127,45 +127,45 @@
 					São apagados: email e acesso à conta; atividade de estudo (respostas, teorias lidas,
 					revisões, simulados e notas); seus comentários, curtidas e as denúncias que você fez;
 					bloqueios e o aceite das regras; métricas de uso e registros de aparelhos; e os dados do
-					site NoFluxo ligados à conta. Respostas de outras pessoas a seus comentários continuam
-					visíveis, sem o comentário original.
+					serviço de planejamento acadêmico ligados à conta. Respostas de outras pessoas a seus
+					comentários continuam visíveis, sem o comentário original.
 				</p>
 				<p>
-					Ficam guardados: o registro do pedido (protocolo, datas e situação, sem email nem nome) por
-					5 anos; registros de acesso e de login por 6 meses (Marco Civil da Internet); cópias de
-					segurança (backups) do banco por até 7 dias, mantidas pelo provedor. Detalhes na
+					Ficam guardados: o registro do pedido (protocolo, datas e situação, sem email nem nome)
+					por 5 anos; registros de acesso e de login por 6 meses (Marco Civil da Internet); cópias
+					de segurança (backups) do banco por até 7 dias, mantidas pelo provedor. Detalhes na
 					<a href="/estudos/privacidade">política de privacidade do app</a>.
 				</p>
 				<p>
-					Pelo email: se a página não funcionar, se você administra o NoFluxo, se nunca confirmou o
-					email ou se quer excluir só os dados do app, escreva para
-					<a href="mailto:{contato}?subject={assuntoPrivacidade}">{contato}</a> a partir do email da
-					conta, com o assunto “Privacidade — NoFluxo dos Estudos”. Respondemos em até 15 dias.
+					Pelo email: se a página não funcionar, se você administra o serviço de planejamento
+					acadêmico, se nunca confirmou o email ou se quer excluir só os dados do app, escreva para
+					<a href="mailto:{contato}?subject={assuntoPrivacidade}">{contato}</a> a partir do email da conta,
+					com o assunto “Privacidade — Project Agave”. Respondemos em até 15 dias.
 				</p>
 				<p>
-					No aparelho: desinstale o app NoFluxo dos Estudos ou limpe os dados do app nas
-					configurações do sistema para apagar a cópia local.
+					No aparelho: desinstale o app Project Agave ou limpe os dados do app nas configurações do
+					sistema para apagar a cópia local.
 				</p>
 			</section>
 
 			<section>
 				<h2>Regras da comunidade</h2>
 				<p>
-					Leia as <a href="/estudos/regras">Regras da comunidade</a> do NoFluxo dos Estudos: conduta
-					nos comentários, denúncia, bloqueio e moderação.
+					Leia as <a href="/estudos/regras">Regras da comunidade</a> do Project Agave: conduta nos comentários,
+					denúncia, bloqueio e moderação.
 				</p>
 			</section>
 
 			<section>
 				<h2>Privacidade</h2>
 				<p>
-					Leia a <a href="/estudos/privacidade">política de privacidade do NoFluxo dos Estudos</a> para
-					saber quais dados o app trata e como exercer seus direitos pela LGPD.
+					Leia a <a href="/estudos/privacidade">política de privacidade do Project Agave</a> para saber
+					quais dados o app trata e como exercer seus direitos pela LGPD.
 				</p>
 			</section>
 
 			<p class="footer">
-				NoFluxo dos Estudos · desenvolvido por Otavio Oliveira de Maya Viana (Crianex).
+				Project Agave · desenvolvido por Otavio Oliveira de Maya Viana (Crianex).
 			</p>
 		</article>
 	</div>
@@ -177,6 +177,7 @@
 		line-height: 1.65;
 	}
 	.estudos-doc :global(a) {
+		overflow-wrap: anywhere;
 		color: hsl(var(--primary));
 		text-decoration: underline;
 		text-underline-offset: 2px;

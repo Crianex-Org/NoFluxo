@@ -615,7 +615,7 @@ class _StreakScreenState extends State<StreakScreen> {
                             ),
                           ),
                           Text(
-                            a.streak == 1 ? 'dia no fluxo' : 'dias no fluxo',
+                            a.streak == 1 ? 'dia de estudo' : 'dias de estudo',
                             style: t.titleMedium?.copyWith(color: p.onBrand),
                           ),
                           const SizedBox(height: 8),
@@ -841,7 +841,7 @@ class ProfileHero extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     spacing: 4,
                     children: [
-                      NoFluxoWordmark(
+                      ProjectAgaveWordmark(
                         key: const Key('account-wordmark'),
                         size: 26,
                         color: p.onBrand,

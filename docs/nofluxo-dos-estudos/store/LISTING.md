@@ -1,6 +1,6 @@
-# NoFluxo dos Estudos — textos das lojas (pt-BR)
+# Project Agave — textos das lojas (pt-BR)
 
-Rascunho para revisão do mantenedor antes de entrar nos consoles. Limites de caracteres conferidos
+Rascunho com a marca Project Agave; não aplicado aos consoles nesta alteração. Limites de caracteres conferidos
 (contagem entre parênteses). Fonte das afirmações: o app atual (`nofluxo_estudos/`) e a política em
 `/estudos/privacidade`.
 
@@ -8,8 +8,8 @@ Rascunho para revisão do mantenedor antes de entrar nos consoles. Limites de ca
 
 | Campo | Valor |
 |---|---|
-| Nome (ambas) | NoFluxo dos Estudos (19/30) |
-| iOS bundle / Play package | `com.crianex.nofluxoEstudos` / `com.crianex.nofluxoestudos` |
+| Nome (ambas) | Project Agave (13/30) |
+| iOS bundle / Play package | `com.crianex.nofluxoEstudos` / `com.crianex.nofluxo_estudos` |
 | Categoria | Educação |
 | Preço | Grátis, sem compras no app, sem anúncios |
 | Política de privacidade | https://no-fluxo.crianex.com/estudos/privacidade |
@@ -30,7 +30,7 @@ Rascunho para revisão do mantenedor antes de entrar nos consoles. Limites de ca
 
 Estude para concursos seguindo o fluxo do próprio edital.
 
-O NoFluxo dos Estudos organiza o conteúdo do programa em um caminho de cartões: cada disciplina mostra suas unidades na ordem do edital, ligadas por setas, e o app sugere o próximo conteúdo. Você decide por onde seguir.
+O Project Agave organiza o conteúdo do programa em um caminho de cartões: cada disciplina mostra suas unidades na ordem do edital, ligadas por setas, e o app sugere o próximo conteúdo. Você decide por onde seguir.
 
 • Teoria e prática no mesmo lugar: leia a teoria, responda questões Certo/Errado e de múltipla escolha e veja a correção com explicação logo depois de cada resposta.
 • “O que eu errei?”: classifique seus erros para entender onde focar.
@@ -41,9 +41,9 @@ O NoFluxo dos Estudos organiza o conteúdo do programa em um caminho de cartões
 • Estude offline: baixe um conteúdo e responda sem internet; a correção chega quando sincronizar.
 • Comentários em cada questão, com proteção contra spoilers e denúncia.
 
-Use a mesma conta do NoFluxo (crie a sua no site). O conteúdo de prática é original, produzido com apoio de inteligência artificial e baseado no edital; não reproduz provas oficiais e o resultado do simulado não equivale a aprovação.
+Crie sua conta no app ou use seu cadastro existente da Crianex. O conteúdo de prática é original, produzido com apoio de inteligência artificial e baseado no edital; não reproduz provas oficiais e o resultado do simulado não equivale a aprovação.
 
-NoFluxo, by Crianex.
+Project Agave, by Crianex.
 
 **URL de marketing**: https://no-fluxo.crianex.com
 
@@ -57,15 +57,15 @@ NoFluxo, by Crianex.
 
 ## Revisão (App Review / Acesso ao app)
 
-O app exige login com conta NoFluxo (criada no site). Fornecer **duas** contas demo no **ambiente de
+O app exige login com a conta compartilhada da Crianex. Fornecer **duas** contas demo no **ambiente de
 produção**: **conta A** (navegar e testar comentários) e **conta B** (reservada para testar a exclusão
 de conta). Email/senha: a criar pelo mantenedor (não versionar a senha). Preparar pelo runbook único
 (plano de comentários §8.4, `plans/2026-10-18_estudos-comentarios-bloqueio-filtro.md`).
 
 - Email/senha das contas A e B: a criar pelo mantenedor (não versionar a senha).
 - Notas para o revisor (pt/en):
-  > O NoFluxo dos Estudos usa a conta do site NoFluxo (https://no-fluxo.crianex.com). As contas são
-  > criadas só no site; o app só faz login. Use a **conta A** para navegar e a **conta B** para testar
+  > O Project Agave usa a conta compartilhada com o site acadêmico da Crianex (https://no-fluxo.crianex.com). As contas podem ser
+  > criadas no app. Use a **conta A** para navegar e a **conta B** para testar
   > a exclusão. Para testar: Estudar → CGU · Infraestrutura de TI
   > → abra um cartão do percurso → Ler teoria / Praticar 10 questões. Simulado: raiz do percurso →
   > Começar simulado. Estatísticas: raiz → Mais → Estatísticas. Comentários são discussões sob cada
@@ -77,8 +77,7 @@ de conta). Email/senha: a criar pelo mantenedor (não versionar a senha). Prepar
   > conta B e toque em Conta → Excluir conta (abre https://no-fluxo.crianex.com/excluir-conta).
   > Recriamos as duas contas depois de cada revisão.
   >
-  > The app uses the NoFluxo website account; accounts are created only on the website, and the app
-  > only signs in. Use **account A** to browse and **account B** to test account
+  > The app uses the shared Crianex account; accounts can be created in the app. Use **account A** to browse and **account B** to test account
   > deletion. Comments are threaded discussions under each study item, not chat: open an answered
   > question → Comentários, accept the community rules shown on first open, and turn on "Mostrar
   > spoilers" to read comment text. On a comment from another account, tap ⋯ → Denunciar (it

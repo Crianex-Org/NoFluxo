@@ -831,3 +831,48 @@ Complemento aceito em 04/11/2026 para DEC-STUDY-030: acrescentar gráficos útei
 para comparação de tópicos e provas, preservando os nomes curtos das abas,
 a origem dos dados e os limites da amostra. Implementação local; publicação
 continua separada.
+
+
+### DEC-STUDY-031 — Project Agave com o design system atual
+
+Decision status: effective
+Implementation status: verified-local
+Evidence class: owner-confirmed
+Accepted by: pedido explícito de nome Project Agave e preservação do design system
+Accepted at: 2026-11-04
+Supersedes: none
+Amends: none
+
+- **Estado:** aceito pelo mantenedor em 04/11/2026; implementação local.
+- **Decisão:** o app de estudos passa a se chamar **Project Agave**, com atualização
+  das referências visíveis e dos materiais de distribuição. Preservar o design
+  system atual: cores, tipografia, componentes, formas, ícone e movimento.
+- **Compatibilidade:** manter IDs de instalação, autenticação e persistência para
+  preservar contas e progresso. O produto acadêmico web NoFluxo conserva sua
+  identidade; páginas compartilhadas identificam os dois serviços corretamente.
+- **Evidência e distribuição:** ver [escopo e verificação](docs/nofluxo-dos-estudos/PROJECT-AGAVE.md).
+  Fonte e testes locais não equivalem a alteração de nome nas lojas ou em OAuth.
+
+
+### DEC-STUDY-032 — Project Agave somente com matérias da faculdade
+
+Decision status: effective
+Implementation status: partial
+Evidence class: owner-confirmed
+Accepted by: pedido explícito do mantenedor em chat ("remove the part about concursos and focus only on matérias da faculdade"; "lets not move it into avali")
+Accepted at: 2026-11-19
+Supersedes: none
+Amends: DEC-STUDY-031
+
+- **Decisão:** o Project Agave oferece apenas matérias com `study.subjects.kind =
+  'university'`. Concursos (CGU · Infraestrutura de TI — Prévia, Perito Criminal ·
+  Física e Química), simulados e ocorrência em provas saem do produto. O app não
+  migra para o Avali v2; continua no NoFluxo, com login NoFluxo.
+- **Arquivamento:** o conteúdo de concursos fica no backup de 13/11/2026; tabelas,
+  migrations e ferramentas editoriais locais de concurso permanecem.
+- **API:** o alvo de produção define `universityOnly`; catálogo, rotas por matéria e
+  comentários recusam matéria `concurso` mesmo pelo UUID (`NOT_FOUND`). O runtime local
+  e a ferramenta editorial seguem aceitando os datasets de concurso.
+- **Conteúdo:** Cálculo 1 foi restaurado na produção em 19/11/2026 a partir do backup.
+- **Plano e evidência:** `plans/2026-11-19_project-agave-somente-faculdade.md`.
+  App 1.0.8 sem telas de concurso e textos públicos ficam nas etapas C e D.

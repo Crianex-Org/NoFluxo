@@ -16,7 +16,7 @@ class SocialSignIn extends StatelessWidget {
       context: context,
       builder: (dialog) => StatefulBuilder(
         builder: (context, setState) => AlertDialog.adaptive(
-          title: const Text('Continuar no NoFluxo'),
+          title: const Text('Continuar no Project Agave'),
           content: Material(
             type: MaterialType.transparency,
             child: ConstrainedBox(
@@ -36,7 +36,7 @@ class SocialSignIn extends StatelessWidget {
                       onChanged: (v) => setState(() => accepted = v ?? false),
                       contentPadding: EdgeInsets.zero,
                       title: const Text(
-                        'Li e aceito os Termos de Uso e as Políticas de Privacidade do NoFluxo e do app.',
+                        'Li e aceito os Termos de Uso e as Políticas de Privacidade da conta compartilhada e do Project Agave.',
                       ),
                     ),
                     Wrap(

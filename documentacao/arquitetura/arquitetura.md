@@ -16,7 +16,7 @@ O acesso a dados é híbrido: o navegador usa Supabase diretamente para parte do
 
 O histórico PDF é processado no navegador por `pdfjs-dist`, em `frontend/src/lib/services/pdf/`. O casamento das disciplinas usa a RPC `casar_disciplinas` do Supabase. O parser Flask preservado em `DBA/parse_pdf/` atende a testes legados; ele não é o serviço de upload do produto atual.
 
-O planejamento acadêmico e o chat têm caminhos distintos no backend: Motor 2, agente planejador e orquestração em `services/chat/`. Há código RAGFlow preservado, mas sua existência não o torna o caminho principal do Darcy atual. A documentação interna registra a divisão por fluxo e seus consumidores.
+O planejamento acadêmico e o chat têm caminhos distintos no backend: Motor 2, agente planejador e orquestração em `services/chat/`. Há código RAGFlow preservado, mas sua existência não o torna o caminho principal do Darcy atual. Antes do agente, os chats do Darcy passam por um filtro de escopo: uma chamada curta a um modelo pequeno da Maritaca decide se a pergunta é acadêmica e, se não for, a API responde uma recusa padrão sem acionar o agente principal. A documentação interna registra a divisão por fluxo e seus consumidores.
 
 ## Hospedagem e publicação
 

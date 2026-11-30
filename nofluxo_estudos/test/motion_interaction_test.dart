@@ -144,7 +144,7 @@ void main() {
                     padding: EdgeInsets.all(24),
                     child: Align(
                       alignment: Alignment.topLeft,
-                      child: NoFluxoWordmark(),
+                      child: ProjectAgaveWordmark(),
                     ),
                   ),
                 ),
@@ -152,7 +152,7 @@ void main() {
             ),
           );
           await tester.pumpAndSettle();
-          expect(find.bySemanticsLabel('NoFluxo'), findsOneWidget);
+          expect(find.bySemanticsLabel('Project Agave'), findsOneWidget);
           expect(tester.takeException(), isNull);
         } finally {
           semantics.dispose();

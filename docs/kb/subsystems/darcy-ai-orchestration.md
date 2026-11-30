@@ -52,6 +52,8 @@ Esta página descreve o código local de `mcp_agent/` e suas fronteiras com o ba
 
 O Python expõe uma recomendação completa em `/recomendar` e `/recomendar-stream`: Sabiázinho escolhe uma ferramenta, a ferramenta lê o banco e Sabiá produz a resposta. O backend chama essas rotas por `SabiaService.analyzarInteresse` e pelo método de streaming do mesmo serviço.
 
+No frontend, os métodos que chamam `/assistente/analyze-sabia(-stream)` (`sendMessageToSabia`, `streamMessageFromSabia` em `assistente.service.ts`) e `lib/actions/chatActions.ts` não têm chamadores desde que a página `/assistente` passou para o planejador (`/assistente/chat`); por isso a tool Python `buscar_optativas_curso` não atende mais o chat. A recomendação de optativas pela matriz no planejador está no [dossier backend](backend-api-and-motor2.md).
+
 O backend também pode fazer a geração e a orquestração em TypeScript. Nesse caminho, `SabiaService.buscarMaterias` chama apenas `/buscar-materias`, que gera embeddings e consulta o RPC sem chamar um LLM Python. A busca é consumida pelo Darcy legado em [`services/agente/tools/materia_tools.ts`](../../../backend/src/services/agente/tools/materia_tools.ts) e pelos atuadores do orquestrador em [`services/chat/`](../../../backend/src/services/chat/). Não atribuir ao Python a persistência de conversa, as cotas do usuário ou o planejamento de formatura: essas responsabilidades estão no backend.
 
 O caminho `POST /chat/send`, implementado por [`ChatController`](../../../backend/src/controllers/chat_controller.ts), usa `SupabaseSession` com identidade extraída do usuário autenticado e `createOrquestradorAgent`. O provider [`createMaritacaModel`](../../../backend/src/services/chat/model_provider.ts) usa `OpenAIChatCompletionsModel` do SDK `@openai/agents` e o modelo `MARITACA_MODELS.AGENTE` definido em [`config/maritaca.ts`](../../../backend/src/config/maritaca.ts). O modelo atual dessa configuração é `sabia-4`.
@@ -108,7 +110,7 @@ Nos caminhos `/recomendar(-stream)`, `_buscar_materias_logando` usa termos norma
 | Variável | Leitura / finalidade |
 |---|---|
 | `ANTHROPIC_API_KEY` | Backend Node: planejador (`/assistente/chat`, `/planejamento/chat`), classificação de dificuldade e orquestrador `/chat/send` (adaptador `claude_agents_model.ts` para o SDK de agentes), pela Claude. Preços em USD e saldo: migration `20261113_ia_claude_precos_saldo.sql` (fonte; aplicação em produção exige verificação) |
-| `MARITACA_API_KEY` | Ainda usada só pelo serviço Python. Cliente OpenAI compatível com `https://chat.maritaca.ai/api`; Python usa `sabiazinho-4` para roteamento e `sabia-4` para geração |
+| `MARITACA_API_KEY` | Serviço Python e, no backend Node, o filtro de escopo da Darcy (`s5-free`, ver [backend](backend-api-and-motor2.md)). Cliente OpenAI compatível com `https://chat.maritaca.ai/api`; Python usa `sabiazinho-4` para roteamento e `sabia-4` para geração |
 | `GOOGLE_API_KEY` | Configuração global do SDK Gemini |
 | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | Cliente de banco servidor; nunca pertencem ao frontend |
 | `MCP_AGENT_API_KEY` | Chave compartilhada backend → FastAPI, carregada no startup |
