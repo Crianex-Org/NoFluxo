@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatLocalCompacto, horarioLegivel, formatVagas} from './sigaa';
+import { formatLocalCompacto, horarioLegivel, formatVagas } from './sigaa';
 
 /**
  * O campo `local` do SIGAA às vezes vem com o horário embutido, colado no nome da
@@ -98,4 +98,3 @@ describe('formatVagas - caixa-branca complementar', () => {
 		expect(formatVagas(2, null, null)).toBe('2');
 	});
 });
-
