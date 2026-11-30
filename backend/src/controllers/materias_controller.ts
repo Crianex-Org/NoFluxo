@@ -3,6 +3,7 @@ import { Pair } from "../utils";
 import { Request, Response } from "express";
 import { SupabaseWrapper } from "../supabase_wrapper";
 import { createControllerLogger } from '../utils/controller_logger';
+import { universidadeDaRequisicao } from "../services/universidade.service";
 
 
 export const MateriasController: EndpointController = {
@@ -20,7 +21,11 @@ export const MateriasController: EndpointController = {
                 return res.status(400).json({ error: "Códigos não informados" });
             }
 
-            const materias = await SupabaseWrapper.get().from("materias").select("*").in("codigo_materia", codes);
+            const materias = await SupabaseWrapper.get()
+                .from("materias")
+                .select("*")
+                .eq("universidade", await universidadeDaRequisicao(req))
+                .in("codigo_materia", codes);
 
             if (materias.error) {
                 logger.error(`Erro ao buscar matérias: ${materias.error.message}`);
@@ -70,6 +75,7 @@ export const MateriasController: EndpointController = {
             let { data: materias, error: errorMaterias } = await SupabaseWrapper.get()
                 .from("materias")
                 .select("*,materias_por_curso(id_curso,nivel)")
+                .eq("universidade", await universidadeDaRequisicao(req))
                 .in("codigo_materia", codigos);
 
             if (errorMaterias) {

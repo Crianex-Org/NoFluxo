@@ -5,7 +5,10 @@ import { SupabaseWrapper } from '../src/supabase_wrapper';
 // Mock do SupabaseWrapper
 jest.mock('../src/supabase_wrapper', () => {
   const mockIn = jest.fn();
+  // O código só é único dentro da universidade: .eq('universidade', ...) antes do .in.
+  const mockEq = jest.fn(() => ({ in: mockIn }));
   const mockSelect = jest.fn(() => ({
+    eq: mockEq,
     in: mockIn,
   }));
   const mockFrom = jest.fn(() => ({
@@ -28,6 +31,7 @@ describe('MateriasController', () => {
   let statusSpy: jest.SpyInstance;
   let jsonSpy: jest.SpyInstance;
   let mockIn: jest.Mock;
+  let mockEq: jest.Mock;
 
   beforeEach(() => {
     mockRequest = {};
@@ -39,6 +43,7 @@ describe('MateriasController', () => {
     jsonSpy = jest.spyOn(mockResponse, 'json');
     // Pega o mockIn do mock
     mockIn = (SupabaseWrapper.get().from('materias').select('*') as any).in;
+    mockEq = (SupabaseWrapper.get().from('materias').select('*') as any).eq;
   });
 
   afterEach(() => {
@@ -71,6 +76,7 @@ describe('MateriasController', () => {
     expect(jsonSpy).toHaveBeenCalledWith(mockData);
     expect(SupabaseWrapper.get().from).toHaveBeenCalledWith('materias');
     expect(SupabaseWrapper.get().from('materias').select).toHaveBeenCalledWith('*');
+    expect(mockEq).toHaveBeenCalledWith('universidade', 'unb');
     expect(mockIn).toHaveBeenCalledWith('codigo_materia', ['FGA0001', 'FGA0002']);
   });
 

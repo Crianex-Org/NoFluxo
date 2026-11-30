@@ -25,6 +25,7 @@ import { MARITACA_MODELS } from '../config/maritaca';
 import { CLAUDE_MODELS } from '../config/claude';
 import { usageDoRagflow, RAGFLOW_MODEL } from '../utils/ragflow_usage';
 import { exigirLoginIA, reservarPerguntaIA, MSG_COTA_INDISPONIVEL } from '../utils/ia_acesso';
+import { universidadeDaRequisicao, universidadeDoUsuario } from '../services/universidade.service';
 import { estadoCota } from '../services/darcy_cota.service';
 import { SupabaseWrapper } from '../supabase_wrapper';
 import { PlanejadorAgenteService, ehComandoDireto, type MensagemChat } from '../services/planejador_agente.service';
@@ -214,6 +215,8 @@ export const AssistenteController: EndpointController = {
                     ctx.apenasComOferta = body.contexto === 'montador';
                     // Sem planoInput o contexto é leve: as tools de optativas acham a matriz pelo login.
                     ctx.emailAluno = usuario.email ?? undefined;
+                    // Catálogo das tools: o da universidade do usuário do token (o plano já traz a dele).
+                    ctx.universidade ??= await universidadeDoUsuario({ authId: usuario.id });
 
                     return svc.conversar(historico, ctx);
                 });
@@ -523,6 +526,7 @@ export const AssistenteController: EndpointController = {
                 const { data: materiaRows, error: materiaError } = await SupabaseWrapper.get()
                     .from('materias')
                     .select('id_materia')
+                    .eq('universidade', await universidadeDaRequisicao(req))
                     .eq('codigo_materia', codigoRaw)
                     .limit(1);
 
@@ -585,6 +589,7 @@ export const AssistenteController: EndpointController = {
                 const { data: materiaRows, error: materiaError } = await SupabaseWrapper.get()
                     .from('materias')
                     .select('id_materia')
+                    .eq('universidade', await universidadeDaRequisicao(req))
                     .eq('codigo_materia', codigoRaw)
                     .limit(1);
 

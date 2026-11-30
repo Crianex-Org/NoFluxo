@@ -19,6 +19,9 @@ const db: { materias: Row[]; turmas: Row[]; users: Row[]; materias_vetorizadas: 
  * Por isso o mock aqui modela DUAS tabelas (materias e turmas) em vez da
  * versão otimista do brief que assumia `codigo_materia` direto em `turmas`.
  */
+// Coluna ausente na linha do teste = default do banco (users/cursos/matrizes/materias: 'unb').
+const valorDaColuna = (r: Record<string, any>, c: string) => (c === "universidade" ? r[c] ?? "unb" : r[c]);
+
 function makeTable(rows: Row[]) {
     return {
         select(_cols: string) {
@@ -41,7 +44,7 @@ function makeTable(rows: Row[]) {
                 then(resolve: (v: any) => any) {
                     const resultado = rows.filter(
                         (r) =>
-                            filtrosEq.every(([c, v]) => r[c] === v) &&
+                            filtrosEq.every(([c, v]) => valorDaColuna(r, c) === v) &&
                             filtrosIn.every(([c, vals]) => vals.includes(r[c]))
                     );
                     if (modoSingle === "maybe") {
@@ -93,6 +96,7 @@ const materiasMapeadasFake = [
 jest.mock("../src/controllers/PlanejamentoController", () => ({
     montarDadosPlano: jest.fn(async () => ({
         dados: {
+            universidade: "unb",
             idUser: "42",
             idCurso: "1",
             numeroPeriodo: 3,
@@ -190,6 +194,7 @@ describe("recomendarPorHorarioLivre — ranking por coerência temática (Task 7
         ];
         (montarDadosPlano as jest.Mock).mockResolvedValueOnce({
             dados: {
+                universidade: "unb",
                 fluxogramaAtual: JSON.stringify({ dados_fluxograma: [[{ codigo: "FGA0001", status: "APR" }]] }),
                 materiasMapeadas: materiasComQuarta,
                 codigosComOferta: new Set(["FGA0002", "FGA0004"]),
@@ -228,19 +233,19 @@ describe("recomendarPorHorarioLivre — ranking por coerência temática (Task 7
         getMock.mockImplementation(() => ({
             from: (t: string) => {
                 if (t !== "materias_vetorizadas") return tableFrom(t);
-                return {
-                    select: () => ({
-                        in: (_col: string, vals: string[]) => {
-                            if (vals.includes("FGA0002")) {
-                                return Promise.reject(new Error("timeout"));
-                            }
-                            return {
-                                then: (resolve: any) =>
-                                    resolve({ data: [{ codigo_materia: "FGA0001", embedding: [0.1, 0.2] }], error: null }),
-                            };
-                        },
-                    }),
+                const consulta = {
+                    in: (_col: string, vals: string[]) => {
+                        if (vals.includes("FGA0002")) {
+                            return Promise.reject(new Error("timeout"));
+                        }
+                        return {
+                            then: (resolve: any) =>
+                                resolve({ data: [{ codigo_materia: "FGA0001", embedding: [0.1, 0.2] }], error: null }),
+                        };
+                    },
                 };
+                // Os vetores também são da universidade do aluno: .eq("universidade") antes do .in.
+                return { select: () => ({ ...consulta, eq: () => consulta }) };
             },
             rpc: async () => ({ data: [], error: null }),
         }));
@@ -250,6 +255,7 @@ describe("recomendarPorHorarioLivre — ranking por coerência temática (Task 7
         // try/catch nunca seria exercido).
         (montarDadosPlano as jest.Mock).mockResolvedValueOnce({
             dados: {
+                universidade: "unb",
                 fluxogramaAtual: JSON.stringify({ dados_fluxograma: [[{ codigo: "FGA0001", status: "APR" }]] }),
                 materiasMapeadas: materiasMapeadasFake,
                 codigosComOferta: new Set(["FGA0002"]),
@@ -281,6 +287,7 @@ describe("recomendarPorHorarioLivre — dedupe de candidatos (Fix 4)", () => {
         ];
         (montarDadosPlano as jest.Mock).mockResolvedValueOnce({
             dados: {
+                universidade: "unb",
                 fluxogramaAtual: JSON.stringify({ dados_fluxograma: [] }),
                 materiasMapeadas: materiasComDuplicata,
                 codigosComOferta: new Set(["FGA0002"]),
@@ -325,6 +332,7 @@ describe("recomendarPorHorarioLivre — pré-requisitos e matérias já na grade
     function mockarPlano(fluxograma: unknown[], materias: unknown[], oferta: string[]) {
         (montarDadosPlano as jest.Mock).mockResolvedValueOnce({
             dados: {
+                universidade: "unb",
                 fluxogramaAtual: JSON.stringify({ dados_fluxograma: fluxograma }),
                 materiasMapeadas: materias,
                 codigosComOferta: new Set(oferta),
@@ -452,6 +460,7 @@ describe("recomendarPorHorarioLivre — co-requisitos", () => {
     function mockarPlano(fluxograma: unknown[], materias: unknown[]) {
         (montarDadosPlano as jest.Mock).mockResolvedValueOnce({
             dados: {
+                universidade: "unb",
                 fluxogramaAtual: JSON.stringify({ dados_fluxograma: fluxograma }),
                 materiasMapeadas: materias,
                 codigosComOferta: new Set(["FGA0002"]),
@@ -545,6 +554,7 @@ describe("recomendarPorHorarioLivre — equivalências", () => {
         };
         (montarDadosPlano as jest.Mock).mockResolvedValueOnce({
             dados: {
+                universidade: "unb",
                 // Aluno cursou CIC0234, que é equivalente a FGA0002.
                 fluxogramaAtual: JSON.stringify({
                     dados_fluxograma: [[{ codigo: "CIC0234", status: "APR" }]],
@@ -583,6 +593,7 @@ describe("recomendarPorHorarioLivre — equivalências", () => {
         };
         (montarDadosPlano as jest.Mock).mockResolvedValueOnce({
             dados: {
+                universidade: "unb",
                 fluxogramaAtual: JSON.stringify({
                     dados_fluxograma: [[{ codigo: "CIC0234", status: "APR" }]],
                 }),
@@ -744,6 +755,7 @@ describe("recomendarPorHorarioLivre — turma achada via equivalência", () => {
 
         (montarDadosPlano as jest.Mock).mockResolvedValueOnce({
             dados: {
+                universidade: "unb",
                 fluxogramaAtual: JSON.stringify({ dados_fluxograma: [] }),
                 materiasMapeadas: [
                     {
@@ -799,6 +811,7 @@ describe("recomendarPorHorarioLivre — turma achada via equivalência", () => {
 
         (montarDadosPlano as jest.Mock).mockResolvedValueOnce({
             dados: {
+                universidade: "unb",
                 fluxogramaAtual: JSON.stringify({ dados_fluxograma: [] }),
                 materiasMapeadas: [
                     {
@@ -828,6 +841,7 @@ describe("recomendarPorHorarioLivre — turma achada via equivalência", () => {
 
         (montarDadosPlano as jest.Mock).mockResolvedValueOnce({
             dados: {
+                universidade: "unb",
                 fluxogramaAtual: JSON.stringify({ dados_fluxograma: [] }),
                 materiasMapeadas: [
                     {
@@ -865,6 +879,7 @@ describe("recomendarPorHorarioLivre — turma achada via equivalência", () => {
 
         (montarDadosPlano as jest.Mock).mockResolvedValueOnce({
             dados: {
+                universidade: "unb",
                 fluxogramaAtual: JSON.stringify({ dados_fluxograma: [] }),
                 materiasMapeadas: [
                     {
@@ -898,6 +913,7 @@ describe("recomendarPorHorarioLivre — turma achada via equivalência", () => {
 
         (montarDadosPlano as jest.Mock).mockResolvedValueOnce({
             dados: {
+                universidade: "unb",
                 fluxogramaAtual: JSON.stringify({
                     dados_fluxograma: [[{ codigo: "FGA0900", status: "APR" }]],
                 }),

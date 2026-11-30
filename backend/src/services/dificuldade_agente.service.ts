@@ -6,6 +6,7 @@ import { CLAUDE_MODELS, isClaudeConfigured } from "../config/claude";
 import { isMaritacaSemCreditos } from "../config/maritaca_errors";
 import { chamarClaudeTexto } from "./llm/claude_chat";
 import type { MateriaInput } from "../types/planejamento";
+import type { Universidade } from "../config/universidade";
 
 const logger = createControllerLogger("DificuldadeAgenteService", "avaliar");
 
@@ -17,8 +18,15 @@ export class DificuldadeAgenteService {
     /**
      * Avalia a dificuldade de uma lista de matérias via LLM e salva no Supabase.
      * Atualiza o array original de matérias em memória com os resultados.
+     *
+     * `universidade` é a do aluno cujo plano trouxe as matérias: o código só é único dentro dela,
+     * então leitura de ementa e escrita da dificuldade filtram por ela para não gravar na matéria
+     * de mesmo código da outra universidade.
      */
-    static async avaliarESalvarDificuldades(materiasFaltantes: MateriaInput[]): Promise<void> {
+    static async avaliarESalvarDificuldades(
+        materiasFaltantes: MateriaInput[],
+        universidade: Universidade
+    ): Promise<void> {
         if (!materiasFaltantes || materiasFaltantes.length === 0) return;
 
         if (!isClaudeConfigured()) {
@@ -60,6 +68,7 @@ export class DificuldadeAgenteService {
                         dificuldade_calculada_em: new Date().toISOString(),
                         dificuldade_fonte: "default",
                     })
+                    .eq("universidade", universidade)
                     .eq("codigo_materia", materia.codigo)
             );
         }
@@ -208,6 +217,7 @@ export class DificuldadeAgenteService {
                         dificuldade_calculada_em: new Date().toISOString(),
                         dificuldade_fonte: "real",
                     })
+                    .eq("universidade", universidade)
                     .eq("codigo_materia", materia.codigo)
             );
         }
@@ -227,6 +237,7 @@ export class DificuldadeAgenteService {
         const { data: ementasRows } = await supabase
             .from("materias")
             .select("codigo_materia, ementa")
+            .eq("universidade", universidade)
             .in("codigo_materia", materiasViaLlm.map((m) => m.codigo));
         const ementaPorCodigo = new Map<string, string>(
             (ementasRows ?? [])
@@ -364,6 +375,7 @@ ${listaMaterias}`;
                                         dificuldade_calculada_em: new Date().toISOString(),
                                         dificuldade_fonte: ehHibrido ? "hibrido" : "llm",
                                     })
+                                    .eq("universidade", universidade)
                                     .eq("codigo_materia", materia.codigo)
                             );
                         } else {

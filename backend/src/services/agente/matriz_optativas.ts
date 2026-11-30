@@ -17,6 +17,7 @@
 import { SupabaseWrapper } from "../../supabase_wrapper";
 import { construirSubstitutosPorCodigo, parseFluxograma } from "../plano_formatura.service";
 import { hasPlanoContext, norm, type AgenteContexto } from "./context";
+import { UNIVERSIDADE_PADRAO, ehUniversidade, type Universidade } from "../../config/universidade";
 
 export interface OptativaDaMatriz {
     codigo: string;
@@ -49,9 +50,10 @@ export interface MatrizDoAluno {
 /**
  * Resolve id_matriz a partir do curriculo_completo do aluno: match exato, depois
  * prefixo (ex: "8117/-2" -> "8117/-2 - 2018.2"). Espelha resolveMatriz do
- * PlanejamentoController, só que devolve o id. Nunca lança.
+ * PlanejamentoController, só que devolve o id. Nunca lança. O texto do currículo só é único
+ * dentro da universidade (20261125c), por isso ela é obrigatória.
  */
-export async function resolveIdMatriz(curriculoCompleto: string): Promise<number | null> {
+export async function resolveIdMatriz(curriculoCompleto: string, universidade: Universidade): Promise<number | null> {
     const cc = curriculoCompleto.trim();
     if (!cc) return null;
     try {
@@ -60,6 +62,7 @@ export async function resolveIdMatriz(curriculoCompleto: string): Promise<number
         const { data: exato } = await supabase
             .from("matrizes")
             .select("id_matriz")
+            .eq("universidade", universidade)
             .eq("curriculo_completo", cc)
             .maybeSingle();
         if (exato?.id_matriz != null) return Number(exato.id_matriz);
@@ -69,6 +72,7 @@ export async function resolveIdMatriz(curriculoCompleto: string): Promise<number
             const { data: rows } = await supabase
                 .from("matrizes")
                 .select("id_matriz, curriculo_completo")
+                .eq("universidade", universidade)
                 .like("curriculo_completo", prefix + "%")
                 .order("curriculo_completo")
                 .limit(1);
@@ -186,10 +190,11 @@ export async function matrizDoAlunoNoServidor(email: string): Promise<MatrizDoAl
         const supabase = SupabaseWrapper.get();
         const { data: user } = await supabase
             .from("users")
-            .select("id_user")
+            .select("id_user, universidade")
             .eq("email", email)
             .maybeSingle();
         if (!user?.id_user) return null;
+        const universidade: Universidade = ehUniversidade(user.universidade) ? user.universidade : UNIVERSIDADE_PADRAO;
 
         // Mesma fonte de identificarAluno (PlanejamentoController): o upload do
         // histórico grava a matriz aqui; dados_users não tem essa coluna.
@@ -203,7 +208,7 @@ export async function matrizDoAlunoNoServidor(email: string): Promise<MatrizDoAl
         const curriculoCompleto = (historico?.matriz_curricular ?? "").trim();
         if (!curriculoCompleto) return null;
 
-        const idMatriz = await resolveIdMatriz(curriculoCompleto);
+        const idMatriz = await resolveIdMatriz(curriculoCompleto, universidade);
         if (idMatriz == null) return null;
 
         const { data: mpc, error } = await supabase

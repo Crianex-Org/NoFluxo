@@ -19,6 +19,9 @@ const db: Record<string, Row[]> = {
     materias_por_curso: [],
 };
 
+// Coluna ausente na linha do teste = default do banco (users/cursos/matrizes/materias: 'unb').
+const valorDaColuna = (r: Record<string, any>, c: string) => (c === "universidade" ? r[c] ?? "unb" : r[c]);
+
 function makeTable(rows: Row[]) {
     return {
         select(_cols: string) {
@@ -35,7 +38,7 @@ function makeTable(rows: Row[]) {
                 maybeSingle() { single = true; return builder; },
                 then(resolve: (v: any) => any) {
                     let out = rows.filter(
-                        (r) => filtrosEq.every(([c, v]) => r[c] === v) && filtrosIn.every(([c, vals]) => vals.includes(r[c]))
+                        (r) => filtrosEq.every(([c, v]) => valorDaColuna(r, c) === v) && filtrosIn.every(([c, vals]) => vals.includes(r[c]))
                     );
                     if (limitN != null) out = out.slice(0, limitN);
                     return resolve({ data: single ? out[0] ?? null : out, error: null });

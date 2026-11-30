@@ -32,6 +32,7 @@ import {
 } from "../utils/ai_usage_logger";
 import { montarSystemPrompt } from "./agente/system_prompt";
 import { consultarTurmasMateria } from "./agente/tools/materia_tools";
+import { universidadeDoContexto } from "./universidade.service";
 import { defaultRegistry } from "./agente/tools";
 
 // Re-exports para compatibilidade com quem importa do service (controllers, testes).
@@ -143,7 +144,7 @@ export class PlanejadorAgenteService {
         const lastUserMsg = historicoTruncado.slice().reverse().find(m => m.role === "user");
         if (ehComandoDireto(historicoTruncado) && lastUserMsg) {
             const codigo = lastUserMsg.content.trim().substring(8).trim().toUpperCase();
-            const turmasJson = await consultarTurmasMateria({ codigo });
+            const turmasJson = await consultarTurmasMateria({ codigo }, await universidadeDoContexto(ctx));
             const turmasData = JSON.parse(turmasJson);
 
             if (turmasData.erro) {

@@ -19,6 +19,13 @@ jest.mock('../src/supabase_wrapper', () => {
   };
 });
 
+// A lista de cursos termina em .eq('universidade', ...): sem token, a UnB.
+const mockEqUniversidade = jest.fn();
+function cursosDaUniversidade(resultado: unknown) {
+  mockEqUniversidade.mockResolvedValueOnce(resultado);
+  return { eq: mockEqUniversidade };
+}
+
 describe('CursosController', () => {
   let mockRequest: Partial<Request>;
   let mockResponse: Partial<Response>;
@@ -51,10 +58,10 @@ describe('CursosController', () => {
 
     // Mock first call to cursos table
     (SupabaseWrapper.get().from('cursos').select as jest.Mock)
-      .mockResolvedValueOnce({
+      .mockReturnValueOnce(cursosDaUniversidade({
         data: mockCursosData,
         error: null,
-      })
+      }))
       // Mock second call to creditos_por_curso table
       .mockResolvedValueOnce({
         data: mockCreditosData,
@@ -64,6 +71,7 @@ describe('CursosController', () => {
     const handler = CursosController.routes["all-cursos"].value;
     await handler(mockRequest as Request, mockResponse as Response);
 
+    expect(mockEqUniversidade).toHaveBeenCalledWith('universidade', 'unb');
     expect(statusSpy).toHaveBeenCalledWith(200);
     expect(jsonSpy).toHaveBeenCalledWith([
       { id_curso: 1, nome_curso: 'Administração', creditos: 180 },
@@ -75,10 +83,10 @@ describe('CursosController', () => {
     const mockError = { message: 'Database error' };
 
     (SupabaseWrapper.get().from('cursos').select as jest.Mock)
-      .mockResolvedValueOnce({
+      .mockReturnValueOnce(cursosDaUniversidade({
         data: null,
         error: mockError,
-      });
+      }));
 
     const handler = CursosController.routes["all-cursos"].value;
     await handler(mockRequest as Request, mockResponse as Response);
@@ -92,10 +100,10 @@ describe('CursosController', () => {
     const mockError = { message: 'Creditos query error' };
 
     (SupabaseWrapper.get().from('cursos').select as jest.Mock)
-      .mockResolvedValueOnce({
+      .mockReturnValueOnce(cursosDaUniversidade({
         data: mockCursosData,
         error: null,
-      })
+      }))
       .mockResolvedValueOnce({
         data: null,
         error: mockError,

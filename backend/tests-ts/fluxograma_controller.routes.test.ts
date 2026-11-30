@@ -203,9 +203,11 @@ describe('ROTA integralizacao (POST)', () => {
         await handler(req, res);
         expect(status).toHaveBeenCalledWith(200);
         expect(json).toHaveBeenCalledWith({ percentual: 85 });
+        // Sem token na requisição, a matriz é procurada no catálogo da UnB.
         expect(mockCalcularIntegralizacao).toHaveBeenCalledWith(
             '6912/1 - ENGENHARIA DE SOFTWARE',
             2400,
+            'unb',
         );
     });
 
@@ -222,7 +224,7 @@ describe('ROTA integralizacao (POST)', () => {
         mockCalcularIntegralizacao.mockResolvedValue({ percentual: 50 });
         const { req, res } = mockReqRes({ body: { curriculoCompleto: 'CURSO' } });
         await handler(req, res);
-        expect(mockCalcularIntegralizacao).toHaveBeenCalledWith('CURSO', null);
+        expect(mockCalcularIntegralizacao).toHaveBeenCalledWith('CURSO', null, 'unb');
     });
 
     it('CAIXA-BRANCA: servico lanca excecao -> 500', async () => {

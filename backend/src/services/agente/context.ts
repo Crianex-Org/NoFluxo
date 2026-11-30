@@ -16,6 +16,7 @@ import type {
     MateriaPlano,
 } from "../../types/planejamento";
 import type { LlmUsage } from "../../utils/ai_usage_logger";
+import type { Universidade } from "../../config/universidade";
 
 // =========================================================
 // Tipos Públicos
@@ -65,6 +66,12 @@ export interface AgenteContexto {
      * tools de optativas usam para achar a matriz no servidor (matriz_optativas.ts).
      */
     emailAluno?: string;
+    /**
+     * Universidade do aluno (users.universidade), escopo das tools que buscam matéria por código
+     * ou matriz pelo texto do currículo. O contexto com plano já vem com ela; no leve, as tools
+     * usam `universidadeDoContexto`, que resolve pelo idUser/emailAluno (sem aluno, UnB).
+     */
+    universidade?: Universidade;
 }
 
 export interface AgenteResultado {

@@ -25,13 +25,18 @@ import {
     parseExpressaoLogicaFromDb,
     satisfazExpressaoLogica,
 } from "../../../utils/expressao_logica";
+import { universidadeDoUsuario } from "../../universidade.service";
+import type { Universidade } from "../../../config/universidade";
 
 type MateriaBusca = { codigo: string; nome: string; similaridade: number };
 
 const sabia = new SabiaService();
 
 /** Mantém só as matérias com turma ofertada no período letivo ativo. */
-export async function filtrarPorOfertaAtiva(materias: MateriaBusca[]): Promise<MateriaBusca[]> {
+export async function filtrarPorOfertaAtiva(
+    materias: MateriaBusca[],
+    universidade: Universidade
+): Promise<MateriaBusca[]> {
     const codigos = materias.map((m) => norm(m.codigo)).filter(Boolean);
     if (codigos.length === 0) return [];
 
@@ -42,6 +47,7 @@ export async function filtrarPorOfertaAtiva(materias: MateriaBusca[]): Promise<M
     const { data: mats } = await supabase
         .from("materias")
         .select("id_materia, codigo_materia")
+        .eq("universidade", universidade)
         .in("codigo_materia", codigos);
     const idPorCodigo = new Map<string, number>(
         (mats ?? []).map((m: any) => [norm(m.codigo_materia), Number(m.id_materia)])
@@ -96,7 +102,8 @@ async function cumpridasDoAluno(email: string): Promise<Set<string>> {
  */
 async function candidatosJaCumpridos(
     codigosCandidatos: string[],
-    cumpridas: Set<string>
+    cumpridas: Set<string>,
+    universidade: Universidade
 ): Promise<Set<string>> {
     const jaCumpridos = new Set<string>();
     if (cumpridas.size === 0) return jaCumpridos;
@@ -109,6 +116,7 @@ async function candidatosJaCumpridos(
         const { data: mats } = await supabase
             .from("materias")
             .select("id_materia, codigo_materia")
+            .eq("universidade", universidade)
             .in("codigo_materia", codigos);
         const codigoPorId = new Map<number, string>(
             (mats ?? []).map((m: any) => [Number(m.id_materia), norm(m.codigo_materia)])
@@ -157,10 +165,12 @@ export async function buscarOptativas(
         return JSON.stringify({ erro: "Informe ao menos um termo de busca." });
     }
 
+    // Universidade do aluno pelo email do login; sem email (chat deslogado), UnB.
+    const universidade = await universidadeDoUsuario({ email });
     let materias = await sabia.buscarMaterias(termosBusca);
 
     if (apenasComOferta && materias.length > 0) {
-        materias = await filtrarPorOfertaAtiva(materias);
+        materias = await filtrarPorOfertaAtiva(materias, universidade);
     }
 
     // Filtra pelas optativas DA MATRIZ do aluno. Degrada sempre pra "não filtra": sem
@@ -171,7 +181,7 @@ export async function buscarOptativas(
     // que sobrou, o aviso dele continue prevalecendo naturalmente.
     let filtrouPorMatriz = false;
     if (curriculoCompleto && materias.length > 0) {
-        const idMatriz = await resolveIdMatriz(curriculoCompleto);
+        const idMatriz = await resolveIdMatriz(curriculoCompleto, universidade);
         if (idMatriz != null) {
             const optativasSet = await optativasDaMatriz(idMatriz);
             if (optativasSet && optativasSet.size > 0) {
@@ -187,7 +197,8 @@ export async function buscarOptativas(
         const cumpridas = await cumpridasDoAluno(email);
         const jaCumpridos = await candidatosJaCumpridos(
             materias.map((m) => m.codigo),
-            cumpridas
+            cumpridas,
+            universidade
         );
         if (jaCumpridos.size > 0) {
             const antes = materias.length;

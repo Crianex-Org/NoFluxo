@@ -64,7 +64,7 @@ function tableFrom(table: keyof typeof db) {
                     let resultado = rows.filter(
                         (r) =>
                             // eslint-disable-next-line eqeqeq
-                            filtros.every(([c, v]) => r[c] == v) &&
+                            filtros.every(([c, v]) => (c === "universidade" ? r[c] ?? "unb" : r[c]) == v) &&
                             filtrosIn.every(([c, vals]) => vals.some((val) => val == r[c]))
                     );
                     if (ordenacao) {
@@ -246,7 +246,7 @@ describe("Fase 2 — Atuador de Optativas (isolado) — investigação do bug de
         const materias = await filtrarPorOfertaAtiva([
             { codigo: "FGA0242", nome: "Redes de Computadores", similaridade: 0.9 },
             { codigo: "FGA0333", nome: "Segurança de Redes", similaridade: 0.8 },
-        ]);
+        ], "unb");
 
         expect(materias.map((m) => m.codigo)).toEqual(["FGA0242"]);
     });
@@ -258,7 +258,7 @@ describe("Fase 2 — Atuador de Optativas (isolado) — investigação do bug de
         const materias = await filtrarPorOfertaAtiva([
             { codigo: "FGA0242", nome: "Redes de Computadores", similaridade: 0.9 },
             { codigo: "FGA0333", nome: "Segurança de Redes", similaridade: 0.8 },
-        ]);
+        ], "unb");
 
         expect(materias).toEqual([]);
     });

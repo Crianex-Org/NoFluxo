@@ -255,7 +255,7 @@ describe("sem créditos na Maritaca: evento no ai_usage_log em cada rota de IA",
         try {
             await DificuldadeAgenteService.avaliarESalvarDificuldades([
                 { codigo: "CIC0004", nome: "Algoritmos e Programação de Computadores", creditos: 6, nivel: 1 } as any,
-            ]);
+            ], "unb");
             await esperarLog();
         } finally {
             create.mockRestore();

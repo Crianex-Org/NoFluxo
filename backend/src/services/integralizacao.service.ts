@@ -5,6 +5,7 @@
  */
 
 import { SupabaseWrapper } from '../supabase_wrapper';
+import { UNIVERSIDADE_PADRAO, type Universidade } from '../config/universidade';
 
 export interface CargaHorariaIntegralizada {
 	obrigatoria: number;
@@ -44,7 +45,8 @@ export interface IntegralizacaoResult {
 
 export async function calcularIntegralizacao(
 	curriculoCompleto: string,
-	cargaHorariaIntegralizada: CargaHorariaIntegralizada | null
+	cargaHorariaIntegralizada: CargaHorariaIntegralizada | null,
+	universidade: Universidade = UNIVERSIDADE_PADRAO
 ): Promise<IntegralizacaoResult | null> {
 	if (!curriculoCompleto?.trim() || !cargaHorariaIntegralizada) return null;
 
@@ -54,6 +56,7 @@ export async function calcularIntegralizacao(
 	let { data: matriz, error } = await SupabaseWrapper.get()
 		.from('matrizes')
 		.select('id_matriz, id_curso, curriculo_completo, ch_obrigatoria_exigida, ch_optativa_exigida, ch_complementar_exigida, ch_total_exigida')
+		.eq('universidade', universidade)
 		.eq('curriculo_completo', cc)
 		.maybeSingle();
 
@@ -65,6 +68,7 @@ export async function calcularIntegralizacao(
 		const { data: rows } = await SupabaseWrapper.get()
 			.from('matrizes')
 			.select('id_matriz, id_curso, curriculo_completo, ch_obrigatoria_exigida, ch_optativa_exigida, ch_complementar_exigida, ch_total_exigida')
+			.eq('universidade', universidade)
 			.like('curriculo_completo', prefix + '%')
 			.order('curriculo_completo')
 			.limit(1);
