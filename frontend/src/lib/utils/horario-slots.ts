@@ -226,10 +226,10 @@ export interface MateriaTurmas<T> {
 	 */
 	obrigatoria?: boolean;
 	/**
-	 * Marca se a disciplina foi definida como essencial pelo usuário.
-	 * Disciplinas essenciais recebem um peso matemático muito maior durante
-	 * a busca do solver, garantindo que vençam disputas de horário contra
-	 * matérias comuns.
+	 * Disciplina marcada como essencial pelo aluno. Soma `PESO_MAXIMO_ESSENCIAL`
+	 * ao `peso`, então vence a disputa de horário contra qualquer matéria cujo peso
+	 * não passe dessa margem (o default é 1). Contra pesos maiores, como a escada do
+	 * `gradeStore`, quem decide continua sendo o `peso`.
 	 */
 	essencial?: boolean;
 }
@@ -240,6 +240,16 @@ export interface MateriaTurmas<T> {
  * nenhuma entrada inesperada trave a aba do aluno.
  */
 const MAX_NOS_MONTAGEM = 200_000;
+
+/** Peso extra de uma matéria `essencial` (ver `MateriaTurmas.essencial`). */
+export const PESO_MAXIMO_ESSENCIAL = 10_000;
+
+/**
+ * Bônus que `atribuirBonusProfessores` soma a cada turma com docente preferido.
+ * Quem repassa ao solver deve escalar os bônus para a soma ficar abaixo do menor
+ * `peso` de matéria (ver `TurmaCandidata.bonus`).
+ */
+export const BONUS_DOCENTE_PREFERIDO = 10;
 
 export interface AutoMontarResult<T> {
 	/** Turma escolhida por matéria (chave → turma selecionada). */
@@ -284,6 +294,10 @@ export interface AutoMontarResult<T> {
  * alocada se couber no que sobra, e matéria `obrigatoria` entra de qualquer forma —
  * gastando do orçamento, o que pode saturá-lo e barrar todas as outras. Sem o
  * argumento os créditos são ignorados por completo.
+ *
+ * `turnosPermitidos` (default: os três) descarta, antes da busca, as turmas com
+ * algum horário fora desses turnos (ver `turmaRespeitaTurnos`), mesmo que tenham
+ * bônus maior. A matéria que ficar sem turma volta em `naoAlocadas`.
  */
 export function autoMontarGrade<T>(
 	materias: Array<MateriaTurmas<T>>,
@@ -291,8 +305,6 @@ export function autoMontarGrade<T>(
 	orcamentoCreditos?: number,
 	turnosPermitidos: Set<Turno> = new Set(['M', 'T', 'N'])
 ): AutoMontarResult<T> {
-	// Matérias essenciais ganham um peso massivo (+10000) para vencerem qualquer conflito de horário
-	const PESO_MAXIMO_ESSENCIAL = 10000;
 	const pesoDe = (m: MateriaTurmas<T>) => (m.peso ?? 1) + (m.essencial ? PESO_MAXIMO_ESSENCIAL : 0);
 	const creditosDe = (m: MateriaTurmas<T>) => m.creditos ?? 0;
 	const bonusDe = (t: TurmaCandidata<T>) => t.bonus ?? 0;
@@ -318,7 +330,7 @@ export function autoMontarGrade<T>(
 		.sort((a, b) => pesoDe(b) - pesoDe(a))
 		.map((m) => {
 			const porMask = new Map<bigint, TurmaCandidata<T>>();
-			//Adiciona Filter para respeitar os turnos permitidos
+			// Turmas fora dos turnos permitidos saem antes da busca, mesmo com bônus maior.
 			const turmasValidas = m.turmas.filter((t) => turmaRespeitaTurnos(t.mask, turnosPermitidos));
 			for (const t of turmasValidas.sort((x, y) => bonusDe(y) - bonusDe(x))) {
 				if (!porMask.has(t.mask)) porMask.set(t.mask, t);
@@ -426,8 +438,9 @@ export function autoMontarGrade<T>(
 }
 
 /**
- * Injeta um bônus matemático nas turmas que forem ministradas por professores
- * marcados como preferidos pelo aluno.
+ * Soma `BONUS_DOCENTE_PREFERIDO` ao bônus das turmas em que algum docente está em
+ * `professoresPreferidos`. `extrairProfessores` diz quem dá cada turma, o que
+ * mantém a função genérica em `T`. Não altera as matérias recebidas.
  */
 export function atribuirBonusProfessores<T>(
 	materias: Array<MateriaTurmas<T>>,
@@ -446,7 +459,7 @@ export function atribuirBonusProfessores<T>(
 			const temPreferido = professores.some((prof) => professoresPreferidos.has(prof));
 
 			if (temPreferido) {
-				return { ...t, bonus: (t.bonus ?? 0) + 10 };
+				return { ...t, bonus: (t.bonus ?? 0) + BONUS_DOCENTE_PREFERIDO };
 			}
 			return t;
 		});
