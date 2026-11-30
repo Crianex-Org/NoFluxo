@@ -5,6 +5,7 @@
  * `periodo_letivo_atual`).
  */
 import { createSupabaseBrowserClient } from '$lib/supabase/client';
+import { universidadeDoCatalogo } from '$lib/services/universidade-atual';
 import { searchMaterias } from './materias.service';
 
 export interface TurmaOferta {
@@ -112,7 +113,9 @@ export async function searchTurmas(
 	if (encontradas.size === 0) return [];
 
 	// Nomes das matérias de tudo que sobrou — inclusive das turmas achadas por docente,
-	// cuja matéria pode não ter casado com o termo.
+	// cuja matéria pode não ter casado com o termo. `turmas` não tem universidade: a busca
+	// por docente, horário e sala acha turmas de qualquer uma, e só ficam as cuja matéria é
+	// da universidade do aluno (as de `searchMaterias` já são).
 	const idsSemNome = [...new Set([...encontradas.values()].map((t) => t.id_materia))];
 	const nomePorId = new Map(materias.map((m) => [m.idMateria, m]));
 	const faltantes = idsSemNome.filter((id) => !nomePorId.has(id));
@@ -120,6 +123,7 @@ export async function searchTurmas(
 		const { data, error } = await supabase
 			.from('materias')
 			.select('id_materia, codigo_materia, nome_materia')
+			.eq('universidade', await universidadeDoCatalogo())
 			.in('id_materia', faltantes);
 		if (error) throw new Error(error.message);
 		for (const m of (data as Array<{
@@ -138,6 +142,7 @@ export async function searchTurmas(
 	}
 
 	return [...encontradas.values()]
+		.filter((t) => nomePorId.has(t.id_materia))
 		.map((t) => ({
 			...t,
 			codigoMateria: nomePorId.get(t.id_materia)?.codigo ?? '—',

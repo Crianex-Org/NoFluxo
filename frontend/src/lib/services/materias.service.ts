@@ -5,6 +5,7 @@
  * p/ optativas recomendadas pelo Darcy) → id_materia + créditos, p/ buscar turmas depois.
  */
 import { createSupabaseBrowserClient } from '$lib/supabase/client';
+import { universidadeDoCatalogo } from '$lib/services/universidade-atual';
 
 export interface MateriaBusca {
 	idMateria: number;
@@ -35,14 +36,16 @@ function mapRow(m: {
 	};
 }
 
-/** Busca global de matérias por código ou nome (mín. 2 caracteres). */
+/** Busca de matérias por código ou nome (mín. 2 caracteres), no catálogo da universidade do aluno. */
 export async function searchMaterias(query: string): Promise<MateriaBusca[]> {
 	const safe = query.replace(/[%,]/g, ' ').trim();
 	if (safe.length < 2) return [];
 	const up = safe.toUpperCase();
+	const universidade = await universidadeDoCatalogo();
 	const { data, error } = await supabase
 		.from('materias')
 		.select('id_materia, codigo_materia, nome_materia, carga_horaria')
+		.eq('universidade', universidade)
 		.or(`codigo_materia.ilike.%${up}%,nome_materia.ilike.%${safe}%`)
 		.order('codigo_materia')
 		.limit(60);
@@ -50,13 +53,15 @@ export async function searchMaterias(query: string): Promise<MateriaBusca[]> {
 	return ((data as Parameters<typeof mapRow>[0][] | null) ?? []).map(mapRow);
 }
 
-/** Resolve um conjunto de códigos (qualquer departamento) → dados da matéria. */
+/** Resolve códigos (qualquer departamento) → dados da matéria; o código só é único na universidade. */
 export async function getMateriasByCodigos(codigos: string[]): Promise<MateriaBusca[]> {
 	const norm = [...new Set(codigos.map((c) => c.trim().toUpperCase()).filter(Boolean))];
 	if (norm.length === 0) return [];
+	const universidade = await universidadeDoCatalogo();
 	const { data, error } = await supabase
 		.from('materias')
 		.select('id_materia, codigo_materia, nome_materia, carga_horaria')
+		.eq('universidade', universidade)
 		.in('codigo_materia', norm);
 	if (error) throw new Error(error.message);
 	return ((data as Parameters<typeof mapRow>[0][] | null) ?? []).map(mapRow);

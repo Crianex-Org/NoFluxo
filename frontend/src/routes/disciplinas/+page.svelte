@@ -5,6 +5,7 @@
 	import TurmasVagasPanel from '$lib/components/disciplinas/TurmasVagasPanel.svelte';
 	import { createSupabaseBrowserClient } from '$lib/supabase/client';
 	import { fluxogramaService } from '$lib/services/fluxograma.service';
+	import { universidadeDoCatalogo } from '$lib/services/universidade-atual';
 import {
 	getCodigosFromExpressaoLogica,
 	extractSubjectCodesFromExpression,
@@ -256,9 +257,11 @@ function courseInfoLabel(curriculo: string | null | undefined): string | null {
 			safeCompact.length >= 2
 				? `codigo_materia.ilike.%${safeCompact}%`
 					: `codigo_materia.ilike.%${safe.toUpperCase()}%`;
+			const universidade = await universidadeDoCatalogo();
 			const { data, error } = await supabase
 				.from('materias')
 				.select('id_materia, codigo_materia, nome_materia, carga_horaria')
+				.eq('universidade', universidade)
 				.or(`${codeOr},codigo_materia.ilike.%${safe.toUpperCase()}%,nome_materia.ilike.%${safe}%`)
 				.order('codigo_materia')
 				.limit(120);
@@ -293,15 +296,19 @@ function courseInfoLabel(curriculo: string | null | undefined): string | null {
 	async function ensureGlobalGraphData() {
 	if (materiasCache && preReqRowsCache && coreqRowsCache && idToCodeCache && codePrimaryItemCache) return;
 
-	async function fetchAllRows<T>(table: string, columns: string, step = 1000): Promise<T[]> {
+	async function fetchAllRows<T>(
+		table: string,
+		columns: string,
+		universidade?: string,
+		step = 1000
+	): Promise<T[]> {
 		let from = 0;
 		const all: T[] = [];
 		while (true) {
 			const to = from + step - 1;
-			const { data, error } = await supabase
-				.from(table)
-				.select(columns)
-				.range(from, to);
+			let consulta = supabase.from(table).select(columns);
+			if (universidade) consulta = consulta.eq('universidade', universidade);
+			const { data, error } = await consulta.range(from, to);
 			if (error) throw new Error(error.message);
 			const chunk = (data as T[] | null) ?? [];
 			all.push(...chunk);
@@ -311,8 +318,15 @@ function courseInfoLabel(curriculo: string | null | undefined): string | null {
 		return all;
 	}
 
+	// Só as matérias da universidade do aluno: o código só é único dentro dela, e os requisitos
+	// (sem a coluna) que apontam para ids de fora ficam sem matéria e não entram na cadeia.
+	const universidade = await universidadeDoCatalogo();
 	const [mats, prs, crs] = await Promise.all([
-		fetchAllRows<MateriaRow>('materias', 'id_materia, codigo_materia, nome_materia, carga_horaria'),
+		fetchAllRows<MateriaRow>(
+			'materias',
+			'id_materia, codigo_materia, nome_materia, carga_horaria',
+			universidade
+		),
 		fetchAllRows<PreReqRow>(
 			'pre_requisitos',
 			'id_materia, id_materia_requisito, expressao_logica, expressao_original'
