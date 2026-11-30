@@ -119,3 +119,28 @@ describe('IaSaudeLogCard', () => {
 		expect(t).toMatch(/chat-send agora 0% falha/);
 	});
 });
+
+describe('GraficoBarras', () => {
+	it('gráfico focável com descrição e eixo do primeiro ao último dia; tooltip só aparece no hover', async () => {
+		const { default: GraficoBarras } = await import('./GraficoBarras.svelte');
+		const { body } = render(GraficoBarras, {
+			props: {
+				rotuloAria: 'Novos cadastros por dia',
+				pontos: [
+					{ rotulo: 'seg, 03 de nov.', valor: 2, valorFmt: '2 cadastros' },
+					{ rotulo: 'ter, 04 de nov.', valor: 0, valorFmt: '0 cadastros' },
+					{ rotulo: 'qua, 05 de nov.', valor: 8, valorFmt: '8 cadastros' }
+				]
+			}
+		});
+		expect(body).toContain('role="img"');
+		expect(body).toContain('aria-label="Novos cadastros por dia"');
+		expect(body).toContain('tabindex="0"');
+		expect(texto(body)).toContain('seg, 03 de nov.');
+		expect(texto(body)).toContain('qua, 05 de nov.');
+		expect(body).not.toContain('class="tooltip');
+		// Dia zerado aparece como barra discreta, não some do eixo.
+		expect(body.match(/class="bar-col/g)).toHaveLength(3);
+		expect(body).toMatch(/class="bar [^"]*zero/);
+	});
+});

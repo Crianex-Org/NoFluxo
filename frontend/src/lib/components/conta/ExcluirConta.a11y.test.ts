@@ -48,6 +48,7 @@ vi.mock('$lib/services/reautenticar', async (orig) => {
 
 import { authStore } from '$lib/stores/auth';
 import Pagina from '../../../routes/excluir-conta/+page.svelte';
+import ExcluirContaFluxo from './ExcluirContaFluxo.svelte';
 
 function sessao(id = ESPERADO, providers = ['email']) {
 	return {
@@ -90,10 +91,10 @@ beforeEach(() => {
 });
 
 describe('/excluir-conta — topo fixo', () => {
-	it('h1 com NoFluxo dos Estudos, sem Crianex no título; 3 passos; vale para site e app', async () => {
+	it('h1 com Project Agave, sem Crianex no título; 3 passos; vale para site e app', async () => {
 		render(Pagina);
 		const h1 = screen.getByRole('heading', { level: 1 });
-		expect(h1.textContent).toBe('Excluir sua conta — NoFluxo e NoFluxo dos Estudos');
+		expect(h1.textContent).toBe('Excluir sua conta — NoFluxo e Project Agave');
 		expect(h1.textContent).not.toMatch(/crianex/i);
 		expect(screen.getByText('Entre com a sua conta nesta página.')).toBeTruthy();
 		expect(screen.getByText('Confirme sua identidade.')).toBeTruthy();
@@ -255,8 +256,9 @@ describe('/excluir-conta — pedido salvo na aba (regressões da revisão)', () 
 		sessionStorage.setItem('excluir_conta.pedido_id', PEDIDO_A);
 		sessionStorage.setItem('excluir_conta.user_id_esperado', ESPERADO);
 		mocks.consultarStatus.mockResolvedValue({ tipo: 'status', status: 'concluida' });
-		render(Pagina);
+		render(ExcluirContaFluxo);
 		await screen.findByText('Sua conta foi excluída');
+		expect(screen.getByText(/desinstale o app Project Agave/)).toBeTruthy();
 		expect(screen.getByText(PEDIDO_A)).toBeTruthy();
 		expect(sessionStorage.getItem('excluir_conta.pedido_id')).toBeNull();
 		expect(sessionStorage.getItem('excluir_conta.user_id_esperado')).toBeNull();

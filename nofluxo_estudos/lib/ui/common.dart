@@ -323,51 +323,113 @@ String friendlyError(Object? error) {
   return 'Não foi possível carregar. Tente novamente.';
 }
 
-class LoadView extends StatelessWidget {
+/// A resume signal retries failed loaders without replacing the current route
+/// or hiding already loaded content while the app reconnects.
+class StudyRecovery extends InheritedNotifier<ValueNotifier<int>> {
+  const StudyRecovery({
+    super.key,
+    required super.notifier,
+    required super.child,
+  });
+}
+
+class LoadView extends StatefulWidget {
   const LoadView({
     super.key,
     required this.future,
     required this.builder,
     required this.retry,
+    this.cached,
+    this.revalidate,
     this.title = 'Estudar',
     this.compact = false,
   });
   final String title;
   final bool compact;
   final Future<Json> future;
+  final Future<Json?> Function()? cached;
   final Widget Function(Json) builder;
   final VoidCallback retry;
+  final VoidCallback? revalidate;
+  @override
+  State<LoadView> createState() => _LoadViewState();
+}
+
+class _LoadViewState extends State<LoadView> {
+  int? seenResume;
+  bool failed = false;
+  bool waiting = true;
+  Future<Json?>? cached;
+
+  @override
+  void didUpdateWidget(LoadView oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.future != oldWidget.future) cached = null;
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final signal = context
+        .dependOnInheritedWidgetOfExactType<StudyRecovery>()
+        ?.notifier
+        ?.value;
+    final visible = TickerMode.valuesOf(context).enabled;
+    if (seenResume != null && signal != seenResume && visible) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        if (failed || waiting) {
+          widget.retry();
+        } else {
+          widget.revalidate?.call();
+        }
+      });
+    }
+    seenResume = signal;
+  }
+
   @override
   Widget build(BuildContext context) => FutureBuilder<Json>(
-    future: future,
+    future: widget.future,
     builder: (context, snapshot) {
-      if (snapshot.hasData) return builder(snapshot.data!);
-      if (snapshot.hasError) {
-        return StudyPage(
-          title: title,
-          compact: compact,
-          children: [
-            Text(
-              'Vamos tentar de novo',
-              style: Theme.of(context).textTheme.titleLarge,
-            ),
-            Notice(friendlyError(snapshot.error), error: true),
-            OutlinedButton(
-              onPressed: retry,
-              child: const Text('Tentar novamente'),
-            ),
-          ],
-        );
-      }
-      return StudyPage(
-        title: title,
-        compact: compact,
-        children: [
-          Semantics(liveRegion: true, child: const Notice('Carregando…')),
-          const StudyLoadingShape(),
-        ],
+      failed = snapshot.hasError;
+      waiting = snapshot.connectionState != ConnectionState.done;
+      if (waiting && !snapshot.hasData) cached ??= widget.cached?.call();
+      return FutureBuilder<Json?>(
+        future: cached,
+        builder: (context, saved) {
+          final data = snapshot.data ?? (waiting ? saved.data : null);
+          if (data != null) return widget.builder(data);
+          if (snapshot.hasError) {
+            return StudyPage(
+              title: widget.title,
+              compact: widget.compact,
+              children: [
+                Text(
+                  'Vamos tentar de novo',
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
+                Notice(friendlyError(snapshot.error), error: true),
+                OutlinedButton(
+                  onPressed: widget.retry,
+                  child: const Text('Tentar novamente'),
+                ),
+              ],
+            );
+          }
+          return loadingPage();
+        },
       );
     },
+  );
+
+  Widget loadingPage() => StudyPage(
+    title: widget.title,
+    compact: widget.compact,
+    children: [
+      Semantics(liveRegion: true, child: const Notice('Carregando…')),
+      const StudyLoadingShape(),
+    ],
   );
 }
 
@@ -697,10 +759,10 @@ class StudyFadeSwitch extends StatelessWidget {
   );
 }
 
-/// NoFluxo wordmark using the website font, without a university qualifier.
+/// Project Agave wordmark using the existing Permanent Marker brand style.
 /// It is a brand graphic; body text still follows the user's text scale.
-class NoFluxoWordmark extends StatelessWidget {
-  const NoFluxoWordmark({super.key, this.size = 36, this.color});
+class ProjectAgaveWordmark extends StatelessWidget {
+  const ProjectAgaveWordmark({super.key, this.size = 36, this.color});
   final double size;
 
   /// Defaults to onSurface; heroes pass the on-brand color.
@@ -708,14 +770,14 @@ class NoFluxoWordmark extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Semantics(
-    label: 'NoFluxo',
+    label: 'Project Agave',
     image: true,
     child: ExcludeSemantics(
       child: FittedBox(
         fit: BoxFit.scaleDown,
         alignment: Alignment.centerLeft,
         child: Text(
-          'NOFLX',
+          'PROJECT AGAVE',
           textScaler: TextScaler.noScaling,
           style: TextStyle(
             fontFamily: 'PermanentMarker',

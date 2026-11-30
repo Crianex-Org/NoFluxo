@@ -29,6 +29,14 @@ last_verified: 2026-10-08
 
 # Backend API, Motor 2 e portas de entrada do Darcy
 
+Scoped Studies theory review (2026-11-04): the existing learner topic-download
+contract exposes adopted theory `summary`/`body_markdown` through `teaches`
+alignments alongside questions assessed by the same immutable topic. The theory
+publication flow adds content and a new curriculum release without changing
+this API contract or question payloads. Private Claude review/provenance records
+remain outside the learner response. Source and deployment verification remain
+separate from content publication receipts.
+
 Esta página descreve o código do checkout revisado em 07/10/2026. `source-reviewed` significa leitura de implementação e inventário dos testes; não significa execução dos testes, confirmação das migrations no banco, observação do serviço publicado ou aceitação do comportamento da IA. Nenhum endpoint externo, banco de produção ou provedor pago foi chamado nesta revisão. O estado de deployment e a configuração efetiva de ambiente são **UNKNOWN**.
 
 ## Papel e inicialização
@@ -109,7 +117,7 @@ O endpoint `gerar-plano` chama `parseBody`, `montarDadosPlano`, [gerarPlanoCompl
 
 Oferta é consultada em `turmas` para um único período. `resolverPeriodoAtivo` chama a RPC `periodo_letivo_atual` e usa `calcularSemestreAtualStr` como fallback, pela fórmula janeiro–junho `.1`, julho–dezembro `.2`. É uma aproximação por data do sistema, não prova de calendário acadêmico oficial. `construirSubstitutosPorCodigo` e `expandirOfertaComEquivalencias` consideram oferta de códigos substitutos. Optativas pedidas via chat que estejam fora da matriz são injetadas com `injetarOptativasAdicionadas`.
 
-Matérias sem dificuldade passam por [DificuldadeAgenteService.avaliarESalvarDificuldades](../../../backend/src/services/dificuldade_agente.service.ts): o serviço combina avaliações/histórico, pode consultar LLM e grava estimativa, motivo, data e fonte em `materias`. Sem chave Maritaca, pula a avaliação. Erro nessa etapa é capturado e o plano continua. Assim, **gerar plano pode provocar gasto de IA e escrita em catálogo**, além das leituras. Essa classificação não consome pergunta diária e a rota não está em `ROTAS_IA_PAGA`; não há chamada a `reservarPerguntaIA` no handler `gerar-plano`.
+Matérias sem dificuldade passam por [DificuldadeAgenteService.avaliarESalvarDificuldades](../../../backend/src/services/dificuldade_agente.service.ts): o serviço combina avaliações/histórico, pode consultar LLM e grava estimativa, motivo, data e fonte em `materias`. A classificação usa a Claude (`CLAUDE_MODELS.CLASSIFICACAO`, padrão `claude-haiku-5-5`, em [config/claude.ts](../../../backend/src/config/claude.ts)); sem `ANTHROPIC_API_KEY`, pula a avaliação. Erro nessa etapa é capturado e o plano continua. Assim, **gerar plano pode provocar gasto de IA e escrita em catálogo**, além das leituras. Essa classificação não consome pergunta diária e a rota não está em `ROTAS_IA_PAGA`; não há chamada a `reservarPerguntaIA` no handler `gerar-plano`.
 
 O serviço do Motor 2 calcula o plano sem IO de rede/banco, embora escreva diagnósticos no console e use a data do sistema. `parseFluxograma` interpreta `dados_fluxograma`: APR/CUMP contam como concluídas e MATR compõe o semestre em curso. V2 trata MATR como cumprimento esperado para planejar semestres futuros e abate sua CH obrigatória/optativa. Isso é projeção de aprovação, não confirmação de integralização futura.
 
@@ -124,10 +132,14 @@ O plano começa no próximo semestre se houver MATR; sem MATR começa no semestr
 ## Três caminhos de chat/IA coexistem
 
 1. `assistente/analyze` usa [RagflowService](../../../backend/src/services/ragflow.service.ts), cria sessão, pede análise e formata ranking. `assistente/analyze-sabia`/stream usam [SabiaService](../../../backend/src/services/sabia.service.ts) como ponte HTTP ao Python, por `SABIA_API_URL` (fallback localhost:8000). Configuração local, `isAvailable`, não prova saúde do upstream; o ping tem prazo de 2s e cache 30s. A ponte define timeout normal 360s, busca 15s e ociosidade de stream 120s. O SSE aborta upstream ao desconectar, e o tratamento de cota distingue saída antes/depois do primeiro evento.
-2. `assistente/chat` e `planejamento/chat` usam [PlanejadorAgenteService](../../../backend/src/services/planejador_agente.service.ts), com até 5 iterações de tool calling e 20 mensagens de histórico enviadas pelo cliente. [createDefaultRegistry](../../../backend/src/services/agente/tools/index.ts) registra atualmente 13 tools de informações/turmas/busca/local/opiniões, histórico/status, consulta/simulação/ajuste de carga/movimentação e adição de optativa. `ToolRegistry.toolsFor` e `execute` restringem tools dependentes de plano pelo contexto. `/turmas COD` consulta o banco sem LLM e sem consumo de cota/log IA, embora o handler confira disponibilidade do serviço antes de executar.
+2. `assistente/chat` e `planejamento/chat` usam [PlanejadorAgenteService](../../../backend/src/services/planejador_agente.service.ts), com até 5 iterações de tool calling e 20 mensagens de histórico enviadas pelo cliente. Desde 13/11/2026 o modelo é a Claude (`CLAUDE_MODELS.AGENTE`, padrão `claude-haiku-5-5`, trocável por `CLAUDE_MODEL_AGENTE`; qualidade e custo conferidos por `npm run ia:e2e` no backend), chamada pelo SDK oficial em [claude_chat.ts](../../../backend/src/services/llm/claude_chat.ts); cada chamada grava tokens de entrada e saída em `ai_usage_log` com o nome do modelo, que precisa ter linha em `ai_pricing`. As chamadas usam cache de prompt (fim das tools, fim das instruções e fim da conversa); por isso `prompt_tokens` guarda a entrada equivalente a preço cheio (gravação a 1,25×, leitura a 0,1×, em [claude_usage.ts](../../../backend/src/services/llm/claude_usage.ts)) e `total_tokens` os tokens reais, de modo que o custo do dashboard fecha com a cobrança sem mudança de schema. [createDefaultRegistry](../../../backend/src/services/agente/tools/index.ts) registra atualmente 14 tools de informações/turmas/busca/listagem de optativas/local/opiniões, histórico/status, consulta/simulação/ajuste de carga/movimentação e adição de optativa. `ToolRegistry.toolsFor` e `execute` restringem tools dependentes de plano pelo contexto.
+
+   Optativas pela matriz do aluno (desde 17/11/2026; plano em `plans/2026-11-17_darcy-optativas-da-matriz.md`): [matriz_optativas.ts](../../../backend/src/services/agente/matriz_optativas.ts) dá às tools a matriz do aluno, vinda de `ctx.materias` (com `tipo_natureza`, fluxograma, `codigosComOferta` e equivalências) quando há plano, ou, sem plano, do `historicos_usuarios` mais recente achado pelo e-mail do login (`ctx.emailAluno`, preenchido por `/assistente/chat`; nunca do body). `buscar_materias_unb` separa o resultado da busca semântica em `optativas_do_curso` (com `tem_turma_no_periodo`, `carga_horaria` e `equivale_a` quando o código substitui uma optativa da matriz; completa com optativas da matriz cujo nome contém o termo), `outras_disciplinas_modulo_livre` e `nao_recomendaveis` (concluída, em curso, obrigatória, já adicionada ao plano); sem matriz devolve `matriz_considerada: false` com aviso. `listar_optativas_do_curso` (genérica) lista as optativas pendentes da matriz, com oferta primeiro, filtro por texto e limite (30, teto 60), ou `sem_matriz`. A regra 17 do prompt com plano e a regra 11 do prompt sem plano mandam usar essas listas e nunca dizer que o sistema não sabe as optativas. `resolveIdMatriz`, `optativasDaMatriz` e `cumpridasDoAluno` são compartilhadas com o `optativas_actuator` do orquestrador. Testes: `optativas-matriz.test.ts`; `ia:e2e` com `IA_E2E_ALUNO_EMAIL` roda os casos `optativas-tema-matriz` e `optativas-sem-tema`. `/turmas COD` consulta o banco sem LLM e sem consumo de cota/log IA, embora o handler confira disponibilidade do serviço antes de executar.
 3. `chat/send` usa `@openai/agents`, [createOrquestradorAgent](../../../backend/src/services/chat/orquestrador_agent.ts) e [SupabaseSession](../../../backend/src/services/chat/supabase_session.ts). O ID da sessão vem de `auth.users.id`, nunca do body. Uma sessão contínua por aluno persiste em `chat_sessions`/`chat_items`; o cliente manda só a nova mensagem. `getItems` sem limite lê todo o histórico; não presumir a janela de 20 mensagens do outro serviço aqui. `createDarcyAgent` permanece como referência da fase 1 e não é a entrada de `chat/send`.
 
 O orquestrador usa agentes como tools: integralização e optativas sempre; grade por horário livre e módulo livre apenas quando contexto montador + currículo + máscara/período estão disponíveis. [integralizacao_actuator](../../../backend/src/services/chat/actuators/integralizacao_actuator.ts) tem revisor numérico; [grade_actuator](../../../backend/src/services/chat/actuators/grade_actuator.ts) verifica códigos da tag contra candidatos filtrados. Os wrappers reexecutam uma vez em caso de reprovação e depois devolvem resposta de escalonamento. [runSubAgente](../../../backend/src/services/chat/sub_run.ts) soma uso dos sub-runs ao pai mesmo quando o guardrail lança. O revisor da grade atua na saída daquele atuador; o orquestrador não possui esse mesmo outputGuardrail global. As instruções de escopo e revisão não provam eficácia do modelo em todas as perguntas.
+
+Antes do agente, os três chats (`chat/send`, `/assistente/chat`, `/planejamento/chat`) passam pelo filtro de escopo (explicação completa em [darcy-filtro-de-escopo.md](../../darcy-filtro-de-escopo.md); fonte em [escopo_gate.ts](../../../backend/src/services/chat/escopo_gate.ts): depois da reserva de cota, `avaliarEscopo` manda só a mensagem nova (até 1.000 caracteres) e a última resposta do assistente (até 400) à Maritaca por `chamarMaritacaTexto` ([maritaca_texto.ts](../../../backend/src/services/llm/maritaca_texto.ts)), modelo `MARITACA_MODELS.FILTRO_ESCOPO` (`s5-free` por padrão, gratuito por tempo limitado, 60 req/min; `MARITACA_MODEL_FILTRO_ESCOPO` troca), com `reasoning_effort: "none"` (o S5 raciocina por padrão e o raciocínio conta em `max_tokens`), `max_tokens` 16 e timeout de 8 s, e lê `0` (dentro) ou `1` (fora). Sem `MARITACA_API_KEY` o filtro fica desligado. Textos de botão e continuações curtas (`classificarLocal`, o mesmo do job de temas) e comandos diretos sem LLM não chamam o filtro. Fora do escopo: HTTP 200 com `RESPOSTA_FORA_DE_ESCOPO` e `foraDeEscopo: true`, a pergunta conta na cota, e o uso do filtro é logado no endpoint da rota (o job de temas continua vendo a pergunta). Dentro: o uso do filtro soma na mesma linha de log do agente. Erro do provedor (inclusive 429 do limite do s5-free, 403 sem créditos e timeout) ou resposta ilegível deixam a pergunta seguir (fail-open); `DARCY_FILTRO_ESCOPO=false` desliga sem deploy. O guardrail de escopo nas instruções do orquestrador continua como segunda barreira e usa o mesmo texto de recusa. Testes: `escopo-gate.test.ts` e o bloco "filtro de escopo" de `darcy-login-cota.test.ts`; nenhuma medição de precisão do filtro com perguntas reais foi feita.
 
 Modelos Node ficam em [config/maritaca.ts](../../../backend/src/config/maritaca.ts): `sabia-4` para agente e `sabiazinho-4` para classificação. A KB registra os valores do código, não verifica o catálogo atual do provedor.
 
@@ -138,6 +150,8 @@ Modelos Node ficam em [config/maritaca.ts](../../../backend/src/config/maritaca.
 Reservas negadas devolvem 429 `COTA_DIARIA`; teto atingido, 503 `TETO_GLOBAL`. Falhas de IA tentam estornar a pergunta; sucesso após saída do cliente continua consumindo. O estorno no banco é best effort e não lança; o estado de cota devolvido pode ter sido ajustado em memória mesmo se a RPC de estorno falhar. [maritaca_errors.ts](../../../backend/src/config/maritaca_errors.ts) reconhece falta de saldo e padroniza resposta/evento.
 
 [logAiUsage](../../../backend/src/utils/ai_usage_logger.ts) grava uma linha por chamada/modelo em `ai_usage_log`, com tokens, endpoint, duração, sucesso, user/pergunta e trecho da solicitação limitado a 120 caracteres. `AsyncLocalStorage` propaga identidade e pergunta. A escrita é assíncrona, best effort, com fallback sem `erro_codigo` para schema antigo; não é prova independente de cobrança. RAGFlow usa modelo `ragflow` quando não informa modelo e pode informar zero tokens. Custo monetário depende dos dados/preços no banco, não de tarifa hardcoded nesse logger.
+
+[perguntas_temas.service.ts](../../../backend/src/services/perguntas_temas.service.ts) classifica por tema os trechos de `ai_usage_log` das rotas de pergunta, num job de 6 h iniciado em `index.ts` (inativo sem `ANTHROPIC_API_KEY` ou sem a migration `20261116_ia_perguntas_temas.sql`). Grava só tema/flags em `ai_pergunta_temas`; botões do site e continuações curtas são resolvidos por regex, o resto vai em lotes de 40 para o modelo de classificação, com a saída validada contra a lista de temas. Trecho marcado como sensível é substituído por `[removido: dado sensível]` no log pela RPC `registrar_ai_pergunta_temas`. A classificação é do modelo e não tem revisão humana; fonte/teste não provam que a migration está aplicada em produção.
 
 [logger.ts](../../../backend/src/logger.ts) usa JSON/stdout e nível warn fora de development; arquivos locais rotacionados e nível debug em development. Há também `console.log` direto no Motor 2/controller, fora desse filtro. Alguns controllers devolvem mensagens do erro do banco; o módulo [erro_publico.ts](../../../backend/src/utils/erro_publico.ts) e request IDs são usados nas falhas do assistente. Não generalizar sua sanitização para toda a API.
 
@@ -539,3 +553,91 @@ de fonte anterior à execução.
 `LearnerService.roster` separa `full`, `evidence` e `outline`: árvore sem payload/hash de evidência; progresso com o mesmo hash, sem payload. Outros consumidores conservam o modo completo. Os contratos públicos/visibilidade/locks permanecem iguais. Passaram 846 testes backend/177 ignorados, nove focados, TypeScript e ESLint sem erros (35 avisos nos arquivos tocados). As quatro respostas `tree`/`progress`/`reviews`/`history` foram integralmente iguais com serviço antigo/novo sobre histórico não vazio em PostgreSQL 15. Fonte f01 implantada; par HTTP concorrente mediano 6.947,738→2.085,242 ms em três amostras. O smoke verificou 1.020 questões/34 tópicos, duas respostas exatas, replay/recuperação/isolamento e histórico limit=1 em três páginas (dois itens e vazio terminal); duas contas sintéticas limpas.
 
 [Registro focado e recibos](../../nofluxo-dos-estudos/CALCULO1-CARREGAMENTO-20261020.md).
+
+
+## Revisão de primeiro acesso e prévia CGU — 2026-11-01
+
+A API de Estudos detecta a projeção opcional `maintainer_preview_access` no boot. Learner (catálogo, roster e atividade) e comentários aceitam `maintainer_preview` somente quando vinculado ao release habilitado da projeção. `local_review` continua inelegível em produção. A árvore informa aviso e validação pendente; usuário/JWT e RLS continuam obrigatórios. Baseline dos quatro módulos alterados foi confrontado byte a byte com a imagem produtiva, antes do overlay. Suíte backend completa: 1.798 aprovados/193 skips; ensaio real HTTP+RLS em PG15 passou 19 checks, incluindo prática, resposta e isolamento.
+
+Detalhes e limites: [primeiro acesso](../../nofluxo-dos-estudos/PRIMEIRO-ACESSO.md) e [prévia CGU](../../nofluxo-dos-estudos/CGU-PREVIA-PRODUCAO.md). Esta nota revisa apenas os caminhos desta entrega; não renova evidência de áreas alheias.
+
+
+## Consumidor Flutter: retomada e leituras repetidas — 02/11/2026
+
+Revisado o consumidor `StudyApi.request`: o único reenvio automático novo é após 401, mantendo corpo e event ID. Em `studies-production-http.ts`, autenticação precede os routers `/studies`; uma recusa de autenticação não executa a operação de estudo. Não há mudança de endpoint, autorização, rate limit, payload ou serviço nesta fatia. Leituras acadêmicas repetidas podem ser atendidas pelo cache Flutter de 30 segundos; POSTs e ACKs invalidam essa reutilização. [Revisão delimitada](../_provenance/LOADING_RECOVERY_20261102.md).
+
+
+## Superfícies das respostas e rolagem da explicação — 02/11/2026
+
+As correções de fundo de alternativas e rolagem da explicação são locais ao Flutter/HTML incorporado. O contrato de feedback continua posterior ao ACK; payloads de sessão, tentativa e resolução não mudam. A fixture nativa é sintética e verifica que abrir/rolar/fechar a explicação não envia uma segunda resposta.
+
+[Revisão delimitada e evidência](../_provenance/READER_SURFACES_20261102.md).
+
+Pós-voo da prévia CGU, 02/11/2026: publicação e rollout verificados após CI, com o mesmo selo do snapshot. Catálogo autenticado retorna CGU (validação pendente) e Cálculo 1; o curso anterior, sua taxonomia e os dados de estudo foram preservados. Namespace separado para as taxonomias locais evita sobrescrever dependências publicadas. Somente o Studies API recebeu nova imagem; UI de primeiro acesso ainda é fonte local e não houve submissão de loja ou merge. [Recibo delimitado](../../nofluxo-dos-estudos/evidence/cgu-production-20261102.json).
+
+
+## Transcrição de provas — revisão delimitada de 02/11/2026
+
+A especificação de transcrição usa os contratos editoriais atuais como destino futuro. Nenhuma rota, capability ou validador produtivo foi alterado; `local_review` não se torna aprovação semântica. Orçamento agregado de pré-editorial + editorial e exportador oficial permanecem gates pendentes. Ver [desenho e limites](../../nofluxo-dos-estudos/TRANSCRICAO-PROVAS.md) e [recibos do piloto](../../nofluxo-dos-estudos/TRANSCRICAO-PILOTO-20261102.json). A data desta nota não renova a revisão integral do dossier.
+
+
+## Fluxo completo de transcrição — revisão delimitada de 02/11/2026
+
+Consumidor conferido quanto a alignments por revisão/objetivo e explicações derivadas. O exportador não produz um manifest produtivo nem chama o serviço editorial/MCP. Gabarito reconciliado, classificação, solução e revisão são gates locais separados; nenhuma rota, capability ou comportamento de runtime foi alterado. Ver [implementação, comandos e limites](../../nofluxo-dos-estudos/TRANSCRICAO-FLUXO-COMPLETO.md). A nota não renova a revisão integral do dossier.
+
+
+## Questões de perícia — revisão delimitada de 03/11/2026
+
+O runtime Studies existente consome as 182 revisões pelo modo semantic, com recibo de replay explícito e projeção pública sem gabarito. Não há nova rota, Edge Function, Realtime de cliente ou deploy de API nesta entrega.
+
+[Contrato, fontes e limites](../../nofluxo-dos-estudos/TRANSCRICAO-FLUXO-COMPLETO.md). Esta nota não renova a revisão integral do dossier.
+
+
+## Concursos e estatísticas — revisão pontual 04/11/2026
+
+LearnerService.topicStatistics resolve unidade ou item adotado para tópicos da release; usa projeção anônima restrita e não retorna payloads privados. past-exam-occurrence calcula uniões por questão/prova e separa bases do mesmo concurso e relacionadas. O capability de prévia já estava na fonte, mas falta na imagem produtiva observada. Esta revisão não renova o restante do dossier. [Contrato e limites](../../nofluxo-dos-estudos/CONCURSOS-ESTATISTICAS.md).
+
+
+Complemento de gráficos (04/11/2026): Os gráficos Flutter consomem exclusivamente topicStatistics já implementado. Trocar gráfico, tocar em barra/célula e selecionar um ponto não faz novas chamadas de backend. Nenhuma série temporal ou campo inexistente é inferido. [Contrato](../../nofluxo-dos-estudos/CONCURSOS-ESTATISTICAS.md).
+
+
+Pós-voo Estudos 1.0.5 (04/11/2026): deploy-local específico `studies-api`,
+0035 e backfill 3 provas/182 questões/253 vínculos verificados; catálogo CGU
+restaurado, conteúdo/heads/nós preservados e smoke autenticado limpo. Apple
+substituiu a revisão 1.0.4 por 1.0.5/build26 (`WAITING_FOR_REVIEW`, liberação
+após aprovação); Google aceitou a submissão produtiva build26. Fonte, API/SQL,
+loja pública e merge são evidências distintas; esta nota não renova outras áreas.
+[Recibo e limites](../../nofluxo-dos-estudos/CONCURSOS-ESTATISTICAS.md#pós-voo-produtivo--04112026).
+
+## Estudos — projeções menores no fluxo de questões (06/11/2026)
+
+`LearnerService.roster` limita no SQL os itens, o tipo e as associações do tópico
+quando o consumidor já conhece esse recorte. Correção de resposta, leitura de
+teoria, validação de sessões e histórico pedem somente as evidências dos itens
+envolvidos. A seleção de prática carrega evidências antes de buscar os textos
+dos slots, e o download recebe conteúdo do tópico solicitado. A resolução
+canônica de adoções, os filtros de publicação, o hash de evidência e o ACK da
+revisão original continuam compartilhados. A mudança é de consulta e projeção,
+sem migration.
+
+### Leituras compactas e curtidas
+
+O endpoint de download mantém a resposta completa por padrão. Os modos
+`view=summary` e `view=lesson` selecionam o resumo do tópico ou a aula
+autorizada. Histórico oferece `view=list` paginado, `view=accuracy` com
+data e acerto da amostra recente e filtro `slot` para o detalhe aceito
+pelo próprio usuário. `GET /studies/review-counts` retorna contagens dos
+percursos visíveis, incluindo cartões com evidência desatualizada. Curtidas
+mantêm os filtros da comunidade e acrescentam estado e contagem ao ACK.
+Não há migration de servidor para essas projeções.
+
+### Somente faculdade (DEC-STUDY-032) — 19/11/2026
+
+`StudyRuntimeTarget.universityOnly` (definido em `PRODUCTION_STUDY_TARGET`) acrescenta
+`s.kind='university'` via `subjectKindGate` em `catalogVisibilitySql` (catálogo,
+`/review-counts`, atividade) e nos dois `context()` (`LearnerService`, `StudyCommunity`).
+Uma matéria `concurso` com head publicado responde `NOT_FOUND` em árvore, download,
+estatísticas, progresso, revisões, histórico, sessão e comentários; o runtime local
+não define a flag. Teste: `backend/tests-ts/studies-university-only.test.ts`.
+Simulados continuam desmontados em produção; o código de exames e o caminho local
+`cgu-infra-dev`/`local_review` permanecem para a ferramenta editorial.

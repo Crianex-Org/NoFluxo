@@ -90,6 +90,53 @@ Os caminhos de IA coexistem:
   [`SupabaseSession`](src/services/chat/supabase_session.ts); o histórico é persistido
   em `chat_sessions`/`chat_items`, com sessão derivada do usuário do token.
 
+### Provedor de IA e custo
+
+Desde 13/11/2026 o modelo de `assistente/chat`, `planejamento/chat`, `chat/send` e da
+classificação de dificuldade é a **Claude (Anthropic)**, pelo SDK oficial. As rotas
+`analyze-sabia*` continuam na Maritaca, via serviço Python.
+
+- **Configuração:** `ANTHROPIC_API_KEY` no `.env` (secret de mesmo nome no deploy).
+  Modelos em [`config/claude.ts`](src/config/claude.ts): padrão `claude-haiku-5-5`
+  para agente e classificação, trocáveis por `CLAUDE_MODEL_AGENTE` e
+  `CLAUDE_MODEL_CLASSIFICACAO`. Sem a chave, as rotas de chat respondem 503.
+- **Filtro de escopo:** nos três chats (`/chat/send`, `/assistente/chat`,
+  `/planejamento/chat`), depois da cota e antes do agente, a Maritaca
+  (`s5-free`, sem raciocínio; `MARITACA_MODEL_FILTRO_ESCOPO` troca) responde só
+  `0` (acadêmico) ou `1` (fora). Precisa de `MARITACA_API_KEY`. Fora do escopo a
+  rota devolve a recusa padrão com `foraDeEscopo: true`, sem montar contexto nem
+  chamar o agente; a pergunta conta na cota. Falha do filtro deixa seguir
+  (fail-open). `DARCY_FILTRO_ESCOPO=false` desliga.
+- **Código:** [`llm/claude_chat.ts`](src/services/llm/claude_chat.ts) (planejador e
+  classificação) e [`chat/claude_agents_model.ts`](src/services/chat/claude_agents_model.ts)
+  (adaptador para o SDK `@openai/agents`).
+- **Cache de prompt:** três pontos por chamada (fim das tools, fim das instruções,
+  fim da conversa). Gravação custa 1,25× e leitura 0,1× do preço de entrada.
+- **Rastreamento:** cada chamada grava uma linha em `ai_usage_log`. `prompt_tokens`
+  é a entrada **equivalente a preço cheio** (cache já ponderado, em
+  [`llm/claude_usage.ts`](src/services/llm/claude_usage.ts)), `total_tokens` são os
+  tokens reais, e `cache_read_tokens`/`cache_creation_tokens` guardam o detalhe.
+  O custo do dashboard admin é `ai_usage_log × ai_pricing`, em dólar. As ferramentas
+  chamadas pelo planejador vão para `ai_tool_calls` (nome, duração, tamanho do
+  resultado, vazio/erro; sem argumentos nem conteúdo).
+- **Perguntas mais feitas:** um job
+  ([`perguntas_temas_job.ts`](src/services/perguntas_temas_job.ts), a cada 6 h, fora
+  do caminho da resposta) classifica por tema o trecho já gravado em
+  `ai_usage_log.request_excerpt` e grava só o tema em `ai_pergunta_temas`. Textos de
+  botão do site e respostas curtas são resolvidos sem modelo; o resto vai em lotes de
+  40 para o modelo de classificação (rota `perguntas-temas` no log). Trecho com dado
+  pessoal tem o texto apagado do log. O dashboard admin lê `get_ai_perguntas_metrics`.
+- **Migrations:** `20261113_ia_claude_precos_saldo.sql` (preços, moeda e saldo),
+  `20261113b_ia_observabilidade.sql` (colunas de cache e `ai_tool_calls`) e
+  `20261116_ia_perguntas_temas.sql` (temas das perguntas).
+- **Modelo novo:** precisa de linha em `ai_pricing`, senão entra como custo zero e
+  aparece no alerta "sem preço" do dashboard.
+- **E2E com chamadas reais:** `npm run ia:e2e` roda perguntas de aluno pelo
+  planejador, confere ferramenta chamada, recusa de fora de escopo e se os tokens
+  registrados batem com os cobrados; gasta crédito (centavos de dólar) e escreve o
+  relatório em `e2e-relatorios/` (fora do git). A busca por nome ou tema depende do
+  `mcp_agent` no ar.
+
 Perguntas pagas dessas rotas exigem login, verificam teto de custo e reservam cota
 via [`ia_acesso.ts`](src/utils/ia_acesso.ts); falha tenta estornar. `/turmas COD` nos
 chats legados consulta o banco sem LLM/cota. A cota de perguntas **não cobre todo

@@ -22,7 +22,9 @@ import 'rewards_ui.dart';
 import '../data/rewards.dart';
 import 'session_ui.dart';
 import 'trail_ui.dart';
+import 'social_sign_in.dart';
 import 'theme.dart';
+import 'topic_statistics.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key, required this.c});
@@ -97,14 +99,14 @@ class _LoginScreenState extends State<LoginScreen> {
                     children: [
                       Align(
                         alignment: Alignment.centerLeft,
-                        child: NoFluxoWordmark(
+                        child: ProjectAgaveWordmark(
                           key: const Key('login-wordmark'),
                           color: p.onBrand,
                         ),
                       ),
                       const SizedBox(height: 12),
                       Text(
-                        'dos Estudos',
+                        'Estudos',
                         style: t.headlineMedium?.copyWith(
                           color: p.onBrand,
                           fontWeight: FontWeight.w800,
@@ -133,11 +135,18 @@ class _LoginScreenState extends State<LoginScreen> {
                   Text('Entrar', style: t.titleLarge),
                   const SizedBox(height: 4),
                   Text(
-                    'Use o email e a senha da sua conta NoFluxo.',
+                    'Entre com sua conta ou crie uma no primeiro acesso.',
                     style: t.bodyMedium?.copyWith(
                       color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
                   ),
+                  const SizedBox(height: 20),
+                  if (widget.c.auth.deletionProtocol != null)
+                    TextButton(
+                      onPressed: () => context.go('/deletion-status'),
+                      child: const Text('Acompanhar exclusão solicitada'),
+                    ),
+                  SocialSignIn(auth: widget.c.auth, disabled: busy),
                   const SizedBox(height: 20),
                   AutofillGroup(
                     child: Form(
@@ -213,13 +222,39 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                     ),
                   ),
-                  const SizedBox(height: 40),
+                  const SizedBox(height: 12),
+                  TextButton(
+                    key: const Key('login-register'),
+                    onPressed: busy
+                        ? null
+                        : () => context.push('/login/register'),
+                    child: const Text('Ainda não tem conta? Criar conta'),
+                  ),
+                  TextButton(
+                    key: const Key('login-recovery'),
+                    onPressed: busy
+                        ? null
+                        : () async {
+                            if (!await openExternal(StudyLinks.recovery) &&
+                                context.mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text(
+                                    'Abra a página de recuperação de senha no navegador.',
+                                  ),
+                                ),
+                              );
+                            }
+                          },
+                    child: const Text('Esqueci minha senha'),
+                  ),
+                  const SizedBox(height: 24),
                   Center(
                     child: Text.rich(
                       TextSpan(
                         children: [
                           TextSpan(
-                            text: 'NoFluxo',
+                            text: 'Project Agave',
                             style: TextStyle(
                               color: p.brandInk,
                               fontWeight: FontWeight.w800,
@@ -269,8 +304,8 @@ class _SubjectsScreenState extends State<SubjectsScreen> {
     super.dispose();
   }
 
-  void load() {
-    future = widget.c.get('subjects');
+  void load({bool refresh = false}) {
+    future = widget.c.get('subjects', refresh: refresh);
     unawaited(loadActivity());
   }
 
@@ -286,9 +321,17 @@ class _SubjectsScreenState extends State<SubjectsScreen> {
     if (mounted && widget.c.owner == owner) setState(() => activity = value);
   }
 
+  bool visible = true;
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    visible = TickerMode.valuesOf(context).enabled;
+    rewardsChanged();
+  }
+
   int seenRewards = 0;
   void rewardsChanged() {
-    if (widget.c.rewardsVersion != seenRewards) {
+    if (visible && widget.c.rewardsVersion != seenRewards) {
       seenRewards = widget.c.rewardsVersion;
       unawaited(loadActivity());
     }
@@ -305,13 +348,27 @@ class _SubjectsScreenState extends State<SubjectsScreen> {
   @override
   Widget build(BuildContext context) => LoadView(
     title: 'Estudar',
+    cached: () => widget.c.cachedContent('subjects'),
+    revalidate: () => setState(load),
     compact: false,
     future: future,
-    retry: () => setState(load),
+    retry: () => setState(() => load(refresh: true)),
     builder: (data) => ListenableBuilder(
       listenable: widget.c,
       builder: (context, _) {
-        final subjects = (data['subjects'] as List).cast<Json>();
+        final subjects = [...(data['subjects'] as List).cast<Json>()];
+        final selected =
+            widget.c.auth.studySetup?.subjectIds ?? const <String>{};
+        // Keep the entire published catalog discoverable, with chosen subjects
+        // first. This preference never grants or removes content access.
+        subjects.sort((a, b) {
+          final priority = (selected.contains(a['id']) ? 0 : 1).compareTo(
+            selected.contains(b['id']) ? 0 : 1,
+          );
+          return priority != 0
+              ? priority
+              : (a['title'] as String).compareTo(b['title'] as String);
+        });
         final prefs = widget.c.prefs;
         final gamified = prefs.gamification ? activity : null;
         final group = prefs.courseGroup;
@@ -327,7 +384,7 @@ class _SubjectsScreenState extends State<SubjectsScreen> {
           actions: [
             IconButton(
               tooltip: 'Atualizar',
-              onPressed: () => setState(load),
+              onPressed: () => setState(() => load(refresh: true)),
               icon: Icon(
                 symbol(context, CupertinoIcons.refresh, Icons.refresh),
               ),
@@ -533,8 +590,8 @@ class _TreeScreenState extends State<TreeScreen> {
     super.dispose();
   }
 
-  void load() {
-    future = widget.c.get('subjects/${widget.subject}/tree');
+  void load({bool refresh = false}) {
+    future = widget.c.get('subjects/${widget.subject}/tree', refresh: refresh);
     unawaited(loadProgress());
   }
 
@@ -577,8 +634,14 @@ class _TreeScreenState extends State<TreeScreen> {
     if (preparing) return;
     setState(() => preparing = true);
     try {
+      final epoch = widget.c.epoch;
       final exam = await widget.c.prepareExam(widget.subject);
-      if (mounted) await context.push('/exam/${exam['id']}');
+      if (mounted && epoch == widget.c.epoch) {
+        await context.push(
+          '/exam/${exam['id']}',
+          extra: (epoch: epoch, exam: exam),
+        );
+      }
     } catch (e) {
       if (mounted) setState(() => error = friendlyError(e));
     } finally {
@@ -782,7 +845,9 @@ class _TreeScreenState extends State<TreeScreen> {
     title: 'Percurso',
     compact: true,
     future: future,
-    retry: () => setState(load),
+    cached: () => widget.c.cachedContent('subjects/${widget.subject}/tree'),
+    revalidate: () => setState(load),
+    retry: () => setState(() => load(refresh: true)),
     builder: (data) {
       final nodes = (data['nodes'] as List).cast<Json>();
       final current = widget.node == null
@@ -806,7 +871,27 @@ class _TreeScreenState extends State<TreeScreen> {
               widget.node != preparation.unit['id']
           ? preparation.withoutPreparation(nodes)
           : nodes;
-      final entries = pathEntries(pathNodes, effectiveParent);
+      final historical = occurrenceGroup(data);
+      final hasOccurrence = historical?['status'] == 'available';
+      final byOccurrence =
+          hasOccurrence &&
+          widget.c.prefs.unitOrder[widget.subject] == 'occurrence';
+      int occurrenceCompare(Json a, Json b) {
+        final ac =
+            nodeOccurrence(historical, a['id'])?['question_count'] as num? ?? 0;
+        final bc =
+            nodeOccurrence(historical, b['id'])?['question_count'] as num? ?? 0;
+        final count = bc.compareTo(ac);
+        if (count != 0) return count;
+        final order = (a['position'] as num).compareTo(b['position'] as num);
+        return order != 0 ? order : '${a['id']}'.compareTo('${b['id']}');
+      }
+
+      final entries = pathEntries(
+        pathNodes,
+        effectiveParent,
+        compare: byOccurrence ? occurrenceCompare : null,
+      );
       final suggested = progressLoaded
           ? suggestedTopic(
               nodes,
@@ -815,7 +900,11 @@ class _TreeScreenState extends State<TreeScreen> {
               ((data['prerequisites'] as List?) ?? const []).cast<Json>(),
             )
           : null;
-      if (suggested != null && entries.length > 3 && !showPreparation) {
+      if (suggested != null &&
+          entries.length > 3 &&
+          !showPreparation &&
+          !byOccurrence &&
+          !hasOccurrence) {
         scrollToCurrent();
       }
       final siblings = childrenOf(nodes, widget.node).length;
@@ -839,6 +928,61 @@ class _TreeScreenState extends State<TreeScreen> {
         compact: true,
         children: [
           StudyIntro(title: current?['title'] ?? data['subject']['title']),
+          if (CourseGroup.forKind(data['subject']['kind']) ==
+              CourseGroup.concursos) ...[
+            const SizedBox(height: 12),
+            if (hasOccurrence) ...[
+              DropdownButtonFormField<String>(
+                key: ValueKey('unit-order-$byOccurrence'),
+                initialValue: byOccurrence ? 'occurrence' : 'program',
+                decoration: const InputDecoration(
+                  labelText: 'Ordenar unidades e tópicos',
+                ),
+                items: const [
+                  DropdownMenuItem(
+                    value: 'program',
+                    child: Text('Ordem do programa'),
+                  ),
+                  DropdownMenuItem(
+                    value: 'occurrence',
+                    child: Text('Mais frequentes nas provas'),
+                  ),
+                ],
+                onChanged: (value) {
+                  scrolled = true;
+                  unawaited(
+                    widget.c.updatePrefs(
+                      (p) => p.copyWith(
+                        unitOrder: {
+                          ...p.unitOrder,
+                          widget.subject: value ?? 'program',
+                        },
+                      ),
+                    ),
+                  );
+                },
+              ),
+              const SizedBox(height: 8),
+              Text(
+                '${historical!['mapped_question_count']} questões mapeadas · ${historical['total_exam_count']} provas'
+                '${data['past_exams']['default_relation'] == 'related_concurso' ? ' relacionadas' : ''}'
+                '${historical['partial'] == true ? ' · base parcial' : ''}',
+              ),
+            ] else
+              const Text('Ocorrência nas provas: base ainda não disponível.'),
+          ],
+          if (entries.isNotEmpty)
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 12),
+              child: Text(
+                'Segure uma unidade ou tópico para ver estatísticas.',
+              ),
+            ),
+          if (data['content_notice'] is String)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 16),
+              child: Notice(data['content_notice'] as String),
+            ),
           if (showPreparation)
             PreparationCard(
               preparation: preparation,
@@ -866,75 +1010,142 @@ class _TreeScreenState extends State<TreeScreen> {
           if (error != null) Notice(error!, error: true),
           if (entries.isNotEmpty) const SizedBox(height: 8),
           if (flow.isNotEmpty) const StatusLegend(),
-          if (style != PathStyle.fluxo && flow.isNotEmpty) const TrailLegend(),
+          if (style != PathStyle.fluxo && flow.isNotEmpty)
+            TrailLegend(byOccurrence: byOccurrence),
           for (final entry in entries)
-            if (entry is UnitEntry && !entry.inline)
-              BranchCard(
-                key: Key('node-${entry.node['id']}'),
-                title: bandTitle(entry.node, data, siblings),
-                highlight: siblings == 1,
-                overline:
-                    '${entry.count} ${entry.count == 1 ? 'parte' : 'partes'}',
-                learned: progress.isEmpty
-                    ? null
-                    : leafProgress(nodes, entry.node['id'], progress).$1,
-                total: progress.isEmpty
-                    ? null
-                    : leafProgress(nodes, entry.node['id'], progress).$2,
-                onTap: () => context.push(
-                  '/subject/${widget.subject}/node/${entry.node['id']}',
+            Semantics(
+              onLongPress: () => unawaited(
+                showTopicStatistics(
+                  context,
+                  widget.c,
+                  subject: widget.subject,
+                  title: entry.node['title'],
+                  node: entry.node['id'],
                 ),
-              )
-            else if (style != PathStyle.fluxo)
-              trailRow(entry, entries, nodes, suggested, scale, width, style)
-            else
-              FlowRow(
-                key: Key('node-${entry.node['id']}'),
-                first: identical(entry, flow.first),
-                last: identical(entry, flow.last),
-                node: entry is UnitEntry,
-                active: flow.indexOf(entry) <= activeUntil,
-                child: switch (entry) {
-                  UnitEntry(:final node) => UnitHeader(
-                    title: node['title'],
-                    learned: leafProgress(nodes, node['id'], progress).$1,
-                    total: leafProgress(nodes, node['id'], progress).$2,
-                  ),
-                  TopicEntry(:final node) => Builder(
-                    builder: (cardContext) {
-                      final topic = progress[node['topic_revision_id']];
-                      final state = nodeState(topic);
-                      final attempts = ((topic?['valid_attempts'] as num?) ?? 0)
-                          .toInt();
-                      final isCurrent = node['id'] == suggested;
-                      return StudyMateriaCard(
-                        key: isCurrent ? currentKey : null,
-                        title: node['title'],
-                        state: state,
-                        current: isCurrent,
-                        questions: (node['questions'] as num?)?.toInt(),
-                        recent: attempts == 0 ? null : recentLabel(topic),
-                        onTap: () {
-                          final box =
-                              cardContext.findRenderObject() as RenderBox;
-                          unawaited(
-                            showNodeCard(
-                              context,
-                              anchor: box.localToGlobal(Offset.zero) & box.size,
-                              title: node['title'],
-                              state: state,
-                              meta: counts(node),
-                              recent: attempts == 0 ? null : recentLabel(topic),
-                              current: isCurrent,
-                              onStudy: () => study(node),
-                            ),
-                          );
-                        },
-                      );
-                    },
-                  ),
-                },
               ),
+              child: GestureDetector(
+                onLongPress: () => unawaited(
+                  showTopicStatistics(
+                    context,
+                    widget.c,
+                    subject: widget.subject,
+                    title: entry.node['title'],
+                    node: entry.node['id'],
+                  ),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (entry is UnitEntry && !entry.inline)
+                      BranchCard(
+                        key: Key('node-${entry.node['id']}'),
+                        title: bandTitle(entry.node, data, siblings),
+                        highlight: siblings == 1,
+                        overline:
+                            '${entry.count} ${entry.count == 1 ? 'parte' : 'partes'}',
+                        learned: progress.isEmpty
+                            ? null
+                            : leafProgress(
+                                nodes,
+                                entry.node['id'],
+                                progress,
+                              ).$1,
+                        total: progress.isEmpty
+                            ? null
+                            : leafProgress(
+                                nodes,
+                                entry.node['id'],
+                                progress,
+                              ).$2,
+                        onTap: () => context.push(
+                          '/subject/${widget.subject}/node/${entry.node['id']}',
+                        ),
+                      )
+                    else if (style != PathStyle.fluxo)
+                      trailRow(
+                        entry,
+                        entries,
+                        nodes,
+                        suggested,
+                        scale,
+                        width,
+                        style,
+                      )
+                    else
+                      FlowRow(
+                        key: Key('node-${entry.node['id']}'),
+                        first: identical(entry, flow.first),
+                        last: identical(entry, flow.last),
+                        node: entry is UnitEntry,
+                        active: flow.indexOf(entry) <= activeUntil,
+                        child: switch (entry) {
+                          UnitEntry(:final node) => UnitHeader(
+                            title: node['title'],
+                            learned: leafProgress(
+                              nodes,
+                              node['id'],
+                              progress,
+                            ).$1,
+                            total: leafProgress(nodes, node['id'], progress).$2,
+                          ),
+                          TopicEntry(:final node) => Builder(
+                            builder: (cardContext) {
+                              final topic = progress[node['topic_revision_id']];
+                              final state = nodeState(topic);
+                              final attempts =
+                                  ((topic?['valid_attempts'] as num?) ?? 0)
+                                      .toInt();
+                              final isCurrent = node['id'] == suggested;
+                              return StudyMateriaCard(
+                                key: isCurrent ? currentKey : null,
+                                title: node['title'],
+                                state: state,
+                                current: isCurrent,
+                                questions: (node['questions'] as num?)?.toInt(),
+                                recent: attempts == 0
+                                    ? null
+                                    : recentLabel(topic),
+                                onTap: () {
+                                  final box =
+                                      cardContext.findRenderObject()
+                                          as RenderBox;
+                                  unawaited(
+                                    showNodeCard(
+                                      context,
+                                      anchor:
+                                          box.localToGlobal(Offset.zero) &
+                                          box.size,
+                                      title: node['title'],
+                                      state: state,
+                                      meta: counts(node),
+                                      recent: attempts == 0
+                                          ? null
+                                          : recentLabel(topic),
+                                      current: isCurrent,
+                                      onStudy: () => study(node),
+                                    ),
+                                  );
+                                },
+                              );
+                            },
+                          ),
+                        },
+                      ),
+                    if (hasOccurrence &&
+                        (entry is TopicEntry || entry is UnitEntry))
+                      Padding(
+                        padding: const EdgeInsets.only(left: 12, bottom: 16),
+                        child: Text(
+                          occurrenceLabel(
+                            nodeOccurrence(historical, entry.node['id']),
+                          ),
+                          style: Theme.of(context).textTheme.labelMedium,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
           if (widget.node == null &&
               CourseGroup.forKind(data['subject']['kind']) ==
                   CourseGroup.concursos)
@@ -1046,9 +1257,14 @@ class _TopicScreenState extends State<TopicScreen> {
   Future<void> openTheory(String item) async {
     final messenger = ScaffoldMessenger.of(context);
     final before = activityBefore;
-    await context.push('/theory/${widget.subject}/${widget.topic}/$item');
-    if (!mounted || !widget.c.prefs.gamification) return;
+    final completed = await context.push<bool>(
+      '/theory/${widget.subject}/${widget.topic}/$item',
+    );
+    if (completed != true || !mounted || !widget.c.prefs.gamification) return;
     try {
+      // The reader has already closed. Only the optional reward waits for ACK.
+      await widget.c.syncAnswers();
+      if (!mounted) return;
       final after = await widget.c.activity();
       if (!mounted || after == null || after.fromCache) return;
       activityBefore = after;
@@ -1071,16 +1287,22 @@ class _TopicScreenState extends State<TopicScreen> {
     }
   }
 
-  void load() {
-    future = widget.c.get(
-      'subjects/${widget.subject}/topics/${widget.topic}/download',
-    );
+  String get contentPath =>
+      'subjects/${widget.subject}/topics/${widget.topic}/download';
+
+  void load({bool refresh = false}) {
+    future = widget.c.get('$contentPath?view=summary', refresh: refresh);
   }
 
   Future<void> start(String mode, {bool prepareOnly = false}) async {
     if (busy) return;
     setState(() => busy = true);
     try {
+      if (prepareOnly) {
+        final epoch = widget.c.epoch;
+        await widget.c.get(contentPath);
+        if (!mounted || epoch != widget.c.epoch) return;
+      }
       final session = await widget.c.prepare(
         widget.subject,
         widget.topic,
@@ -1107,18 +1329,20 @@ class _TopicScreenState extends State<TopicScreen> {
   @override
   Widget build(BuildContext context) => LoadView(
     title: 'Aprender',
+    cached: () => widget.c.cachedContent('$contentPath?view=summary'),
+    revalidate: () => setState(load),
     compact: true,
     future: future,
-    retry: () => setState(load),
+    retry: () => setState(() => load(refresh: true)),
     builder: (data) => StudyPage(
       title: 'Aprender',
       compact: true,
       children: [
         TopicHero(
           title: data['topic']['title'],
-          questions: data['questions'] is List
-              ? (data['questions'] as List).length
-              : null,
+          questions:
+              (data['question_count'] as num?)?.toInt() ??
+              (data['questions'] as List?)?.length,
           theories: (data['theories'] as List).length,
         ),
         if (widget.c.cachedOffline)
@@ -1218,27 +1442,28 @@ class _TheoryScreenState extends State<TheoryScreen> {
   @override
   void initState() {
     super.initState();
-    future = widget.c.get(
-      'subjects/${widget.subject}/topics/${widget.topic}/download',
-    );
+    load();
     unawaited(widget.c.entered('theory'));
   }
 
+  String get contentPath =>
+      'subjects/${widget.subject}/topics/${widget.topic}'
+      '/download?view=lesson&item=${Uri.encodeQueryComponent(widget.item)}';
+
+  void load({bool refresh = false}) {
+    future = widget.c.get(contentPath, refresh: refresh);
+  }
+
   @override
-  Widget build(BuildContext context) => FutureBuilder<Json>(
+  Widget build(BuildContext context) => LoadView(
     future: future,
-    builder: (context, snapshot) {
-      if (!snapshot.hasData) {
-        return Scaffold(
-          appBar: AppBar(title: const Text('Teoria')),
-          body: Center(
-            child: snapshot.hasError
-                ? Text(friendlyError(snapshot.error))
-                : const CircularProgressIndicator.adaptive(),
-          ),
-        );
-      }
-      final theory = (snapshot.data!['theories'] as List)
+    title: 'Teoria',
+    cached: () => widget.c.cachedContent(contentPath),
+    revalidate: () => setState(load),
+    compact: true,
+    retry: () => setState(() => load(refresh: true)),
+    builder: (data) {
+      final theory = (data['theories'] as List)
           .cast<Json>()
           .where((t) => t['item_id'] == widget.item)
           .firstOrNull;
@@ -1286,7 +1511,7 @@ class _TheoryScreenState extends State<TheoryScreen> {
                           setState(() => busy = true);
                           try {
                             await widget.c.readTheory(widget.subject, theory);
-                            if (mounted) this.context.pop();
+                            if (mounted) this.context.pop(true);
                           } catch (_) {
                             if (mounted) {
                               setState(
@@ -1417,7 +1642,7 @@ class _SessionScreenState extends State<SessionScreen> {
   void initState() {
     super.initState();
     load();
-    widget.c.addListener(refreshAck);
+    widget.c.operationResult.addListener(onOperationResult);
     seenRewards = widget.c.rewardsVersion;
     widget.c.addListener(onRewards);
   }
@@ -1426,7 +1651,6 @@ class _SessionScreenState extends State<SessionScreen> {
   void onRewards() {
     if (widget.c.rewardsVersion == seenRewards || session == null) return;
     seenRewards = widget.c.rewardsVersion;
-    unawaited(recount());
     if (position >= slots.length) {
       unawaited(summarize());
       unawaited(loadActivityAfter());
@@ -1511,7 +1735,7 @@ class _SessionScreenState extends State<SessionScreen> {
 
   @override
   void dispose() {
-    widget.c.removeListener(refreshAck);
+    widget.c.operationResult.removeListener(onOperationResult);
     widget.c.removeListener(onRewards);
     super.dispose();
   }
@@ -1564,6 +1788,7 @@ class _SessionScreenState extends State<SessionScreen> {
         widget.c.epoch == epoch &&
         position == index &&
         session?['id'] == sessionId) {
+      if (op != null && (value == null || op!['state'] != 'queued')) return;
       setState(() => op = value);
       if (value?['state'] == 'acked' && value?['ack']?['correct'] is bool) {
         results[slots[index]['id']] = value!['ack']['correct'] as bool;
@@ -1571,32 +1796,64 @@ class _SessionScreenState extends State<SessionScreen> {
     }
   }
 
+  void onOperationResult() {
+    final value = widget.c.operationResult.value;
+    if (session == null ||
+        value?['kind'] != 'attempt' ||
+        value?['body']['session_id'] != widget.id) {
+      return;
+    }
+    final slot = value!['slot_id'] as String;
+    if (position < slots.length && slots[position]['id'] == slot) {
+      showOperation(value);
+    } else if (value['state'] == 'acked') {
+      setState(() => results[slot] = value['ack']['correct'] as bool);
+    } else if (position >= slots.length) {
+      unawaited(summarize());
+    }
+  }
+
+  void showOperation(Json value) {
+    final previous = op;
+    // A fast ACK can arrive before the submit continuation gets its queued row.
+    if (previous?['event_id'] == value['event_id'] &&
+        previous?['state'] != 'queued') {
+      return;
+    }
+    final graded = value['state'] == 'acked';
+    final correct = graded && value['ack']['correct'] == true;
+    setState(() {
+      op = value;
+      if (graded) {
+        results[slots[position]['id']] = correct;
+        if (correct) {
+          praiseIndex += 1 + DateTime.now().microsecond % (praise.length - 1);
+        }
+      }
+    });
+    if (graded) {
+      unawaited(
+        correct
+            ? HapticFeedback.successNotification()
+            : HapticFeedback.warningNotification(),
+      );
+    }
+  }
+
   List<Json> get slots => (session!['slots'] as List).cast<Json>();
   Future<void> submit() async {
-    if (busy || selected == null) return;
-    setState(() => busy = true);
+    if (busy || selected == null || op != null) return;
+    setState(() {
+      busy = true;
+      error = null;
+    });
     try {
       final result = await widget.c.answer(
         session!,
         slots[position],
         selected!,
       );
-      if (mounted) {
-        setState(() {
-          op = result;
-          if (result['state'] == 'acked' && result['ack']['correct'] is bool) {
-            results[slots[position]['id']] = result['ack']['correct'] as bool;
-          }
-        });
-        if (result['state'] == 'acked') {
-          if (result['ack']['correct'] == true) {
-            praiseIndex += 1 + DateTime.now().microsecond % (praise.length - 1);
-            unawaited(HapticFeedback.successNotification());
-          } else {
-            unawaited(HapticFeedback.warningNotification());
-          }
-        }
-      }
+      if (mounted) showOperation(result);
     } catch (_) {
       if (mounted) {
         setState(
@@ -1822,6 +2079,28 @@ class _SessionScreenState extends State<SessionScreen> {
     return Scaffold(
       appBar: AppBar(
         titleSpacing: 0,
+        actions: [
+          IconButton(
+            tooltip: 'Estatísticas dos tópicos',
+            key: const Key('question-statistics'),
+            onPressed: () => unawaited(
+              showTopicStatistics(
+                context,
+                widget.c,
+                subject: session!['subject_id'],
+                title: 'Tópicos desta questão',
+                item: q['item_id'],
+              ),
+            ),
+            icon: Icon(
+              symbol(
+                context,
+                CupertinoIcons.chart_bar,
+                Icons.bar_chart_rounded,
+              ),
+            ),
+          ),
+        ],
         title: Row(
           children: [
             Expanded(
@@ -2017,10 +2296,13 @@ class _ProgressScreenState extends State<ProgressScreen> {
   late Future<Json> future;
   String? filter;
   int visible = 20;
-  Future<Json> readProgress() async {
+  Future<Json> readProgress({bool refresh = false}) async {
     final owner = widget.c.owner;
     final epoch = widget.c.epoch;
-    final progress = await widget.c.get('subjects/${widget.subject}/progress');
+    final progress = await widget.c.get(
+      'subjects/${widget.subject}/progress',
+      refresh: refresh,
+    );
     final tree = owner == null
         ? null
         : await widget.c.store.cached(owner, 'subjects/${widget.subject}/tree');
@@ -2039,8 +2321,8 @@ class _ProgressScreenState extends State<ProgressScreen> {
     };
   }
 
-  void load() {
-    future = readProgress();
+  void load({bool refresh = false}) {
+    future = readProgress(refresh: refresh);
   }
 
   @override
@@ -2054,7 +2336,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
   Widget build(BuildContext context) => LoadView(
     title: 'Meu progresso',
     future: future,
-    retry: () => setState(load),
+    retry: () => setState(() => load(refresh: true)),
     builder: (data) {
       final topics = (data['topics'] as List).cast<Json>();
       final selected =
@@ -2094,7 +2376,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
             ),
           IconButton(
             tooltip: 'Atualizar progresso',
-            onPressed: () => setState(load),
+            onPressed: () => setState(() => load(refresh: true)),
             icon: Icon(symbol(context, CupertinoIcons.refresh, Icons.refresh)),
           ),
         ],
@@ -2269,17 +2551,56 @@ class ReviewTileState extends State<ReviewTile> {
   late Future<Json> future;
   bool busy = false;
   String? error;
+  bool visible = true;
+  int? seenResume;
+  int seenRewards = 0;
   @override
   void initState() {
     super.initState();
+    seenRewards = widget.c.rewardsVersion;
+    widget.c.addListener(rewardsChanged);
     fetch();
   }
 
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final wasVisible = visible;
+    visible = TickerMode.valuesOf(context).enabled;
+    final signal = context
+        .dependOnInheritedWidgetOfExactType<StudyRecovery>()
+        ?.notifier
+        ?.value;
+    if (visible &&
+        (!wasVisible || (seenResume != null && signal != seenResume))) {
+      seenRewards = widget.c.rewardsVersion;
+      fetch();
+    } else {
+      rewardsChanged();
+    }
+    seenResume = signal;
+  }
+
+  void rewardsChanged() {
+    if (visible && seenRewards != widget.c.rewardsVersion) {
+      seenRewards = widget.c.rewardsVersion;
+      if (mounted) setState(fetch);
+    }
+  }
+
+  @override
+  void dispose() {
+    widget.c.removeListener(rewardsChanged);
+    super.dispose();
+  }
+
   void fetch() {
-    future = widget.c.get('subjects/${widget.subject['id']}/reviews');
+    future = widget.c.reviewCount(widget.subject['id']);
     future.then(
-      (v) => widget.onCount?.call((v['items'] as List?)?.length ?? 0),
-      onError: (_) => widget.onCount?.call(-1),
+      (v) => widget.onCount?.call(v['count'] as int),
+      onError: (_) {
+        widget.onCount?.call(-1);
+      },
     );
   }
 
@@ -2305,7 +2626,7 @@ class ReviewTileState extends State<ReviewTile> {
   Widget build(BuildContext context) => FutureBuilder<Json>(
     future: future,
     builder: (context, s) {
-      final n = (s.data?['items'] as List?)?.length;
+      final n = s.data?['count'] as int?;
       return Column(
         children: [
           StudyTile(
@@ -2335,8 +2656,28 @@ class AccountScreen extends StatefulWidget {
 }
 
 class _AccountScreenState extends State<AccountScreen> {
-  late Future<List<Json>> pending, sessions, exams;
+  late Future<int> pending;
+  late Future<List<Json>> sessions, exams;
   Activity? activity;
+  bool visible = true;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final active = TickerMode.valuesOf(context).enabled;
+    if (active && !visible) {
+      load();
+      rewardsChangedOnReturn();
+    }
+    visible = active;
+  }
+
+  void rewardsChangedOnReturn() {
+    if (seenRewards == widget.c.rewardsVersion) return;
+    seenRewards = widget.c.rewardsVersion;
+    unawaited(loadActivity());
+  }
+
   @override
   void initState() {
     super.initState();
@@ -2351,14 +2692,14 @@ class _AccountScreenState extends State<AccountScreen> {
   void load() {
     final owner = widget.c.owner;
     pending = owner == null
-        ? Future.value(<Json>[])
-        : widget.c.store.pending(owner);
+        ? Future.value(0)
+        : widget.c.store.pendingCount(owner);
     sessions = owner == null
-        ? Future.value(<Json>[])
-        : widget.c.store.sessions(owner);
+        ? Future.value([])
+        : widget.c.store.studySummaries(owner, exams: false);
     exams = owner == null
-        ? Future.value(<Json>[])
-        : widget.c.store.exams(owner);
+        ? Future.value([])
+        : widget.c.store.studySummaries(owner, exams: true);
   }
 
   Future<void> loadActivity() async {
@@ -2374,14 +2715,17 @@ class _AccountScreenState extends State<AccountScreen> {
 
   int seenRewards = 0;
   void rewardsChanged() {
-    if (widget.c.rewardsVersion != seenRewards) {
-      seenRewards = widget.c.rewardsVersion;
-      unawaited(loadActivity());
-    }
+    if (visible) rewardsChangedOnReturn();
   }
 
   void refresh() {
-    if (mounted) setState(load);
+    if (!mounted || !visible) return;
+    final owner = widget.c.owner;
+    setState(() {
+      pending = owner == null
+          ? Future.value(0)
+          : widget.c.store.pendingCount(owner);
+    });
   }
 
   @override
@@ -2403,6 +2747,17 @@ class _AccountScreenState extends State<AccountScreen> {
       children: [
         ProfileHero(email: widget.c.auth.email, activity: a),
         const SectionLabel('Estudo'),
+        if (widget.c.auth.supportsStudySetup)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 16),
+            child: ListTile(
+              contentPadding: EdgeInsets.zero,
+              title: const Text('Meu caminho de estudo'),
+              subtitle: const Text('Alterar objetivo, concursos e matérias'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => context.push('/study-preferences'),
+            ),
+          ),
         StudyPanel(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -2495,7 +2850,7 @@ class _AccountScreenState extends State<AccountScreen> {
                   children: [
                     for (final exam in s.data ?? [])
                       StudyTile(
-                        title: exam['score'] != null
+                        title: exam['finished'] == 1
                             ? 'Resultado do simulado'
                             : 'Retomar simulado',
                         subtitle: 'O prazo continua correndo.',
@@ -2510,11 +2865,11 @@ class _AccountScreenState extends State<AccountScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: 12,
             children: [
-              FutureBuilder<List<Json>>(
+              FutureBuilder<int>(
                 future: pending,
                 builder: (context, s) {
                   // Only claim "all sent" once the queue was actually read.
-                  final n = s.data?.length;
+                  final n = s.data;
                   return Text(
                     n == null
                         ? 'Verificando atividades…'
@@ -2624,13 +2979,22 @@ class _AccountScreenState extends State<AccountScreen> {
           icon: symbol(context, CupertinoIcons.lock, Icons.lock_outline),
           uri: StudyLinks.privacy,
         ),
-        _LinkTile(
-          key: const Key('open-deletion'),
-          title: 'Excluir conta',
-          subtitle: 'Abre a página de exclusão no site',
-          icon: symbol(context, CupertinoIcons.trash, Icons.delete_outline),
-          uri: StudyLinks.deletion,
-        ),
+        if (widget.c.auth.usesApple && ios(context))
+          StudyTile(
+            key: const Key('open-deletion'),
+            title: 'Excluir conta',
+            subtitle: 'Excluir sua conta e os dados dela, no site e no app.',
+            icon: symbol(context, CupertinoIcons.trash, Icons.delete_outline),
+            onTap: () => context.push('/account/delete'),
+          )
+        else
+          _LinkTile(
+            key: const Key('open-deletion'),
+            title: 'Excluir conta',
+            subtitle: 'Abre a página de exclusão no site',
+            icon: symbol(context, CupertinoIcons.trash, Icons.delete_outline),
+            uri: StudyLinks.deletion,
+          ),
         const SizedBox(height: 18),
         const SizedBox(height: 14),
         _LogoutRow(onTap: widget.c.auth.logout),
@@ -2893,10 +3257,42 @@ class HistoryScreen extends StatefulWidget {
 
 class _HistoryScreenState extends State<HistoryScreen> {
   late Future<Json> future;
+  final older = <Json>[];
+  String? nextCursor;
+  bool loadingMore = false, requestedMore = false;
+  String? pageError;
+
+  Future<void> more(String cursor) async {
+    if (loadingMore) return;
+    final epoch = widget.c.epoch;
+    final firstPage = future;
+    bool current() =>
+        mounted && epoch == widget.c.epoch && identical(future, firstPage);
+    setState(() {
+      loadingMore = true;
+      pageError = null;
+    });
+    try {
+      final page = await widget.c.historyPage(widget.subject, before: cursor);
+      if (!current()) return;
+      setState(() {
+        older.addAll((page['items'] as List? ?? const []).cast<Json>());
+        requestedMore = true;
+        nextCursor = page['next_before'] as String?;
+      });
+    } catch (e) {
+      if (current()) {
+        setState(() => pageError = friendlyError(e));
+      }
+    } finally {
+      if (current()) setState(() => loadingMore = false);
+    }
+  }
+
   @override
   void initState() {
     super.initState();
-    future = widget.c.history(widget.subject);
+    future = widget.c.historyPage(widget.subject);
     unawaited(widget.c.entered('history'));
   }
 
@@ -2905,11 +3301,21 @@ class _HistoryScreenState extends State<HistoryScreen> {
     title: 'Histórico',
     compact: false,
     future: future,
-    retry: () => setState(() => future = widget.c.history(widget.subject)),
+    retry: () => setState(() {
+      older.clear();
+      requestedMore = false;
+      loadingMore = false;
+      nextCursor = null;
+      pageError = null;
+      future = widget.c.historyPage(widget.subject, refresh: true);
+    }),
     builder: (data) => StudyPage(
       title: 'Histórico',
       children: [
-        for (final attempt in (data['attempts'] ?? data['items'] ?? []) as List)
+        for (final attempt in [
+          ...(data['attempts'] ?? data['items'] ?? []) as List,
+          ...older,
+        ])
           Padding(
             padding: const EdgeInsets.only(bottom: 16),
             child: Card(
@@ -2925,12 +3331,32 @@ class _HistoryScreenState extends State<HistoryScreen> {
                           : 'Resposta incorreta',
                       style: Theme.of(context).textTheme.titleMedium,
                     ),
-                    if (attempt['stem'] != null)
+                    if (attempt['preview'] is String)
+                      Text(
+                        attempt['preview'],
+                        maxLines: 3,
+                        overflow: TextOverflow.ellipsis,
+                      )
+                    else if (attempt['stem'] != null)
                       RichStudyText(attempt['stem'], section: 'history'),
                     AnswerExplanationButton(
                       buttonKey: Key(
                         'history-explanation-${attempt['slot_id']}',
                       ),
+                      load: attempt.containsKey('preview')
+                          ? () async {
+                              final detail = await widget.c.historyDetail(
+                                widget.subject,
+                                attempt['slot_id'],
+                              );
+                              return AnswerExplanationData(
+                                question: detail['question'],
+                                acknowledgment: detail,
+                                selectedAnswer: detail['answer'],
+                                section: 'history',
+                              );
+                            }
+                          : null,
                       data: AnswerExplanationData(
                         question: attempt['question'] is Map
                             ? Map<String, dynamic>.from(
@@ -2951,6 +3377,15 @@ class _HistoryScreenState extends State<HistoryScreen> {
                   ],
                 ),
               ),
+            ),
+          ),
+        if (pageError != null) Notice(pageError!, error: true),
+        if ((requestedMore ? nextCursor : data['next_before'] as String?)
+            case final String cursor)
+          TextButton(
+            onPressed: loadingMore ? null : () => more(cursor),
+            child: Text(
+              loadingMore ? 'Carregando…' : 'Mostrar mais tentativas',
             ),
           ),
         if (((data['attempts'] ?? data['items'] ?? []) as List).isEmpty)

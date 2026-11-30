@@ -6,12 +6,18 @@
 	import IaSaldoAlertas from '$lib/components/admin/dashboard/IaSaldoAlertas.svelte';
 	import IaSaldoCard from '$lib/components/admin/dashboard/IaSaldoCard.svelte';
 	import IaSaudeLogCard from '$lib/components/admin/dashboard/IaSaudeLogCard.svelte';
+	import IaPerguntasCard from '$lib/components/admin/dashboard/IaPerguntasCard.svelte';
 	import IaSemPrecoAlerta from '$lib/components/admin/dashboard/IaSemPrecoAlerta.svelte';
 	import SuporteCard from '$lib/components/admin/dashboard/SuporteCard.svelte';
+	import GraficoBarras from '$lib/components/admin/dashboard/GraficoBarras.svelte';
+	import { preencherDias, resumirDias } from '$lib/components/admin/dashboard/serie-diaria';
+	import { custoModeloAtual } from '$lib/components/admin/dashboard/custo-modelo-atual';
 	import { ROUTES } from '$lib/config/routes';
 	import { dashboardService } from '$lib/services/dashboard.service';
+	import { buscarCotacaoDolar, emReais, textoCotacao, type CotacaoDolar } from '$lib/utils/cotacao-dolar';
 	import type {
 		AiCostMetrics,
+		AiPerguntasMetrics,
 		AiSaldoStatus,
 		AiSaldoTipoRegistro,
 		DarcyUsoMetrics,
@@ -50,6 +56,7 @@
 	let aiCost = $state<AiCostMetrics | null>(null);
 	let darcyUso = $state<DarcyUsoMetrics | null>(null);
 	let saldoIa = $state<AiSaldoStatus | null>(null);
+	let perguntasIa = $state<AiPerguntasMetrics | null>(null);
 	let turmas = $state<TurmasDemanda | null>(null);
 	let scraping = $state<ScrapingHealth | null>(null);
 	let security = $state<SecurityHealth | null>(null);
@@ -63,9 +70,10 @@
 		desconhecido: 'Calendário indisponível'
 	};
 
-	const maxGrowth = $derived(Math.max(1, ...growth.map((g) => g.novos)));
+	const DIAS_CRESCIMENTO = 30;
+	const cadastrosDia = $derived(preencherDias(growth, DIAS_CRESCIMENTO));
+	const resumoCadastros = $derived(resumirDias(cadastrosDia));
 	const maxCurso = $derived(Math.max(1, ...topCursos.map((c) => c.usuarios)));
-	const maxAiDay = $derived(Math.max(1, ...(aiCost?.por_dia ?? []).map((d) => d.custo)));
 	const moedaFmt = $derived((v: number) =>
 		new Intl.NumberFormat('pt-BR', {
 			style: 'currency',
@@ -73,7 +81,15 @@
 		}).format(v ?? 0)
 	);
 
+	// Custos de IA vêm em dólar (Anthropic): a cotação é só para leitura em reais.
+	let cotacao = $state<CotacaoDolar | null>(null);
+	const reaisDe = $derived((v: number | null | undefined) => emReais(v, aiCost?.moeda, cotacao));
+	// Destaque do card de custos: o provedor atual (Claude). Sem modelo claude-* no
+	// período, o destaque volta a ser o total.
+	const custoAtual = $derived(custoModeloAtual(aiCost?.por_modelo));
+
 	onMount(() => {
+		void buscarCotacaoDolar().then((c) => (cotacao = c));
 		void loadAll();
 	});
 
@@ -81,9 +97,9 @@
 		loading = true;
 		error = null;
 		try {
-			const [o, g, t, m, ai, tu, sc, se, pl, du, sd] = await Promise.all([
+			const [o, g, t, m, ai, tu, sc, se, pl, du, sd, pi] = await Promise.all([
 				dashboardService.getOverview(),
-				dashboardService.getUserGrowth(30, 'day'),
+				dashboardService.getUserGrowth(DIAS_CRESCIMENTO, 'day'),
 				dashboardService.getTopCursos(8),
 				dashboardService.getTicketMetrics(),
 				dashboardService.getAiCostMetrics(30),
@@ -95,7 +111,9 @@
 				// Só existe depois da migration 20260929_darcy_cota.sql
 				dashboardService.getDarcyUsoMetrics().catch(() => null),
 				// Só existe depois da migration 20260930_ai_saldo.sql
-				dashboardService.getAiSaldoStatus().catch(() => null)
+				dashboardService.getAiSaldoStatus().catch(() => null),
+				// Só existe depois da migration 20261116_ia_perguntas_temas.sql
+				dashboardService.getAiPerguntasMetrics(30).catch(() => null)
 			]);
 			overview = o;
 			growth = g;
@@ -108,6 +126,7 @@
 			periodo = pl;
 			darcyUso = du;
 			saldoIa = sd;
+			perguntasIa = pi;
 		} catch (e) {
 			error = e instanceof Error ? e.message : 'Erro ao carregar o dashboard.';
 		} finally {
@@ -118,6 +137,14 @@
 	/** Formulário do card de saldo: grava e já mostra o status recalculado. */
 	async function registrarSaldoIa(tipo: AiSaldoTipoRegistro, valor: number, observacao: string | null) {
 		saldoIa = await dashboardService.registrarAiSaldo(tipo, valor, observacao);
+	}
+
+	const plural = (n: number, um: string, varios: string) =>
+		`${n.toLocaleString('pt-BR')} ${n === 1 ? um : varios}`;
+
+	function fmtDiaSemana(iso: string): string {
+		const [a, m, d] = iso.split('-').map(Number);
+		return new Date(a, m - 1, d).toLocaleDateString('pt-BR', { weekday: 'short' }).replace('.', '');
 	}
 
 	function fmtDate(value: string): string {
@@ -209,7 +236,9 @@
 				<Users class="h-5 w-5 text-primary" />
 				<span class="stat-value">{overview.total_users.toLocaleString('pt-BR')}</span>
 				<span class="stat-label">Usuários</span>
-				<span class="stat-sub">+{overview.novos_users_30d} em 30d</span>
+				<span class="stat-sub" title="Mesma contagem do gráfico de novos cadastros (dias de Brasília)">
+					+{resumoCadastros.total.toLocaleString('pt-BR')} em {DIAS_CRESCIMENTO} dias
+				</span>
 			</div>
 			<div class="stat">
 				<FileCheck2 class="h-5 w-5 text-primary" />
@@ -245,7 +274,12 @@
 									: 0}%"
 							></div>
 						</div>
-						<span class="funnel-value">{step.v.toLocaleString('pt-BR')}</span>
+						<span class="funnel-value">
+							{step.v.toLocaleString('pt-BR')}
+							<span class="funnel-pct">
+								{overview.total_users > 0 ? Math.round((step.v / overview.total_users) * 100) : 0}%
+							</span>
+						</span>
 					</div>
 				{/each}
 			</div>
@@ -257,20 +291,35 @@
 				<h2 class="card-title">
 					<TrendingUp class="h-4 w-4" /> Novos cadastros (30 dias)
 				</h2>
-				{#if growth.length === 0}
+				{#if resumoCadastros.total === 0}
 					<p class="empty">Sem cadastros no período.</p>
 				{:else}
-					<div class="bars">
-						{#each growth as g}
-							<div class="bar-col" title={`${fmtDate(g.bucket)}: ${g.novos} novos`}>
-								<div class="bar" style="height: {(g.novos / maxGrowth) * 100}%"></div>
+					<div class="resumo">
+						<div>
+							<span class="resumo-valor">{resumoCadastros.total.toLocaleString('pt-BR')}</span>
+							<span class="resumo-label">no período</span>
+						</div>
+						<div>
+							<span class="resumo-valor">
+								{resumoCadastros.mediaDia.toLocaleString('pt-BR', { maximumFractionDigits: 1 })}
+							</span>
+							<span class="resumo-label">por dia, em média</span>
+						</div>
+						{#if resumoCadastros.pico}
+							<div>
+								<span class="resumo-valor">{resumoCadastros.pico.novos}</span>
+								<span class="resumo-label">pico, em {fmtDataISO(resumoCadastros.pico.dia)}</span>
 							</div>
-						{/each}
+						{/if}
 					</div>
-					<div class="bars-axis">
-						<span>{fmtDate(growth[0].bucket)}</span>
-						<span>{fmtDate(growth[growth.length - 1].bucket)}</span>
-					</div>
+					<GraficoBarras
+						rotuloAria={`Novos cadastros por dia nos últimos ${DIAS_CRESCIMENTO} dias: ${resumoCadastros.total} no total. Use as setas para ver cada dia.`}
+						pontos={cadastrosDia.map((d) => ({
+							rotulo: `${fmtDiaSemana(d.dia)}, ${fmtDataISO(d.dia)}`,
+							valor: d.novos,
+							valorFmt: plural(d.novos, 'cadastro', 'cadastros')
+						}))}
+					/>
 				{/if}
 			</section>
 
@@ -302,9 +351,9 @@
 			</div>
 		{/if}
 
-		<!-- Saldo da IA (Maritaca): estimativa e registro do saldo/recarga -->
+		<!-- Saldo da IA (Claude): estimativa e registro do saldo/recarga -->
 		<div class="mt-5">
-			<IaSaldoCard status={saldoIa} onRegistrar={registrarSaldoIa} />
+			<IaSaldoCard status={saldoIa} onRegistrar={registrarSaldoIa} {cotacao} />
 		</div>
 
 		<!-- Custos de IA -->
@@ -324,8 +373,71 @@
 				<IaSemPrecoAlerta modelos={aiCost.modelos_sem_preco} />
 				<div class="ticket-grid">
 					<div class="ticket-block">
-						<span class="block-title">Custo total</span>
-						<span class="block-big">{moedaFmt(aiCost.custo_total)}</span>
+						{#if custoAtual}
+							<span class="block-title" data-testid="custo-modelo-atual-titulo">Custo Claude (modelo atual)</span>
+							<span class="block-big" data-testid="custo-modelo-atual">{moedaFmt(custoAtual.custo)}</span>
+							{#if reaisDe(custoAtual.custo)}
+								<span class="block-sub">{reaisDe(custoAtual.custo)}</span>
+							{/if}
+							<span class="block-sub" title={custoAtual.modelos.join(', ')}>
+								{custoAtual.requisicoes.toLocaleString('pt-BR')} chamadas ·
+								{custoAtual.tokens.toLocaleString('pt-BR')} tokens
+							</span>
+							{#if custoAtual.semPreco}
+								<span class="block-sub sem-preco">Modelo sem preço em ai_pricing: custo parcial</span>
+							{/if}
+						{:else}
+							<span class="block-title">Custo total</span>
+							<span class="block-big">{moedaFmt(aiCost.custo_total)}</span>
+							{#if reaisDe(aiCost.custo_total)}
+								<span class="block-sub" data-testid="custo-total-reais">{reaisDe(aiCost.custo_total)}</span>
+							{/if}
+						{/if}
+					</div>
+					<div class="ticket-block">
+						<span class="block-title">Tokens</span>
+						<span class="block-big">{aiCost.total_tokens.toLocaleString('pt-BR')}</span>
+						{#if aiCost.tokens_medios_por_pergunta !== undefined}
+							<span
+								class="block-sub"
+								title="Soma das chamadas ao modelo de cada pergunta; perguntas e chamadas sem tokens (falhas, sem usage) ficam fora da média."
+							>
+								~{aiCost.tokens_medios_por_pergunta.toLocaleString('pt-BR')} por pergunta ·
+								~{aiCost.tokens_medios_por_req.toLocaleString('pt-BR')} por chamada
+							</span>
+						{:else}
+							<span class="block-sub">~{aiCost.tokens_medios_por_req} por requisição</span>
+						{/if}
+					</div>
+					<div class="ticket-block">
+						<span class="block-title">Por modelo</span>
+						{#if custoAtual}
+							<div class="total-modelos" data-testid="custo-total">
+								<span>Total</span>
+								<strong
+									>{moedaFmt(aiCost.custo_total)}{#if reaisDe(aiCost.custo_total)}<span
+											class="em-reais"
+											data-testid="custo-total-reais">{reaisDe(aiCost.custo_total)}</span
+										>{/if}</strong
+								>
+							</div>
+						{/if}
+						<ul class="kv">
+							{#each Object.entries(aiCost.por_modelo) as [model, m]}
+								<li>
+									<span>{model}</span>
+									{#if m.sem_preco}
+										<strong class="sem-preco" title="Sem preço em ai_pricing: custo não calculado">sem preço</strong>
+									{:else}
+										<strong title={reaisDe(m.custo) ?? undefined}
+											>{moedaFmt(m.custo)}{#if reaisDe(m.custo)}<span class="em-reais">{reaisDe(m.custo)}</span>{/if}</strong
+										>
+									{/if}
+								</li>
+							{:else}
+								<li><span>Sem dados</span></li>
+							{/each}
+						</ul>
 						<span
 							class="block-sub"
 							title={aiCost.total_perguntas !== undefined
@@ -347,40 +459,10 @@
 							</span>
 						{/if}
 						{#if aiCost.custo_hoje !== undefined}
-							<span class="block-sub">Hoje: {moedaFmt(aiCost.custo_hoje)}</span>
-						{/if}
-					</div>
-					<div class="ticket-block">
-						<span class="block-title">Tokens</span>
-						<span class="block-big">{aiCost.total_tokens.toLocaleString('pt-BR')}</span>
-						{#if aiCost.tokens_medios_por_pergunta !== undefined}
-							<span
-								class="block-sub"
-								title="Soma das chamadas ao modelo de cada pergunta; perguntas e chamadas sem tokens (falhas, sem usage) ficam fora da média."
+							<span class="block-sub"
+								>Hoje: {moedaFmt(aiCost.custo_hoje)}{reaisDe(aiCost.custo_hoje) ? ` (${reaisDe(aiCost.custo_hoje)})` : ''}</span
 							>
-								~{aiCost.tokens_medios_por_pergunta.toLocaleString('pt-BR')} por pergunta ·
-								~{aiCost.tokens_medios_por_req.toLocaleString('pt-BR')} por chamada
-							</span>
-						{:else}
-							<span class="block-sub">~{aiCost.tokens_medios_por_req} por requisição</span>
 						{/if}
-					</div>
-					<div class="ticket-block">
-						<span class="block-title">Por modelo</span>
-						<ul class="kv">
-							{#each Object.entries(aiCost.por_modelo) as [model, m]}
-								<li>
-									<span>{model}</span>
-									{#if m.sem_preco}
-										<strong class="sem-preco" title="Sem preço em ai_pricing: custo não calculado">sem preço</strong>
-									{:else}
-										<strong>{moedaFmt(m.custo)}</strong>
-									{/if}
-								</li>
-							{:else}
-								<li><span>Sem dados</span></li>
-							{/each}
-						</ul>
 					</div>
 					{#if aiCost.por_endpoint && Object.keys(aiCost.por_endpoint).length > 0}
 						<div class="ticket-block">
@@ -388,7 +470,9 @@
 							<ul class="kv">
 								{#each Object.entries(aiCost.por_endpoint).sort((a, b) => b[1].custo - a[1].custo) as [ep, e] (ep)}
 									<li title={`${e.perguntas} perguntas · ${e.requisicoes} chamadas`}>
-										<span>{ep}</span><strong>{moedaFmt(e.custo)}</strong>
+										<span>{ep}</span><strong
+											>{moedaFmt(e.custo)}{#if reaisDe(e.custo)}<span class="em-reais">{reaisDe(e.custo)}</span>{/if}</strong
+										>
 									</li>
 								{/each}
 							</ul>
@@ -401,17 +485,26 @@
 				{#if aiCost.por_dia.length > 0}
 					<div class="mt-4">
 						<span class="block-title">Custo por dia</span>
-						<div class="bars mt-2">
-							{#each aiCost.por_dia as d}
-								<div
-									class="bar-col"
-									title={`${fmtDate(d.dia)}: ${moedaFmt(d.custo)}${d.perguntas !== undefined ? ` · ${d.perguntas} perguntas` : ''}`}
-								>
-									<div class="bar" style="height: {(d.custo / maxAiDay) * 100}%"></div>
-								</div>
-							{/each}
+						<div class="mt-2">
+							<GraficoBarras
+								rotuloAria={`Custo de IA por dia: ${moedaFmt(aiCost.custo_total)} no total. Use as setas para ver cada dia.`}
+								pontos={aiCost.por_dia.map((d) => ({
+									rotulo: `${fmtDiaSemana(d.dia)}, ${fmtDataISO(d.dia)}`,
+									valor: d.custo,
+									valorFmt: reaisDe(d.custo)
+										? `${moedaFmt(d.custo)} (${reaisDe(d.custo)})`
+										: moedaFmt(d.custo),
+									detalhe:
+										d.perguntas !== undefined
+											? `${plural(d.perguntas, 'pergunta', 'perguntas')} · ${plural(d.requisicoes, 'chamada', 'chamadas')}`
+											: plural(d.requisicoes, 'requisição', 'requisições')
+								}))}
+							/>
 						</div>
 					</div>
+				{/if}
+				{#if cotacao && aiCost.moeda === 'USD'}
+					<p class="nota-cotacao" data-testid="nota-cotacao">{textoCotacao(cotacao)}</p>
 				{/if}
 			</section>
 		{/if}
@@ -419,6 +512,12 @@
 		{#if aiCost?.saude_log}
 			<div class="mt-5">
 				<IaSaudeLogCard saude={aiCost.saude_log} dias={30} />
+			</div>
+		{/if}
+
+		{#if perguntasIa}
+			<div class="mt-5">
+				<IaPerguntasCard metricas={perguntasIa} />
 			</div>
 		{/if}
 
@@ -430,7 +529,7 @@
 					<div class="ticket-block">
 						<span class="block-title">Perguntas hoje</span>
 						<span class="block-big">{darcyUso.perguntas_hoje}</span>
-						<span class="block-sub">{darcyUso.usuarios_hoje} alunos · {moedaFmt(darcyUso.custo_hoje)}</span>
+						<span class="block-sub">{darcyUso.usuarios_hoje} alunos · {moedaFmt(darcyUso.custo_hoje)}{reaisDe(darcyUso.custo_hoje) ? ` (${reaisDe(darcyUso.custo_hoje)})` : ''}</span>
 					</div>
 					<div class="ticket-block">
 						<span class="block-title">No limite</span>
@@ -716,7 +815,7 @@
 	}
 	.funnel-row {
 		display: grid;
-		grid-template-columns: 140px 1fr 60px;
+		grid-template-columns: 140px 1fr 96px;
 		align-items: center;
 		gap: 12px;
 	}
@@ -742,31 +841,30 @@
 		color: hsl(var(--foreground));
 		text-align: right;
 	}
-	/* Bars */
-	.bars {
-		display: flex;
-		align-items: flex-end;
-		gap: 3px;
-		height: 140px;
+	.funnel-pct {
+		margin-left: 4px;
+		font-weight: 500;
+		color: hsl(var(--muted-foreground));
 	}
-	.bar-col {
-		flex: 1;
+	/* Resumo do gráfico de cadastros */
+	.resumo {
 		display: flex;
-		align-items: flex-end;
-		height: 100%;
+		flex-wrap: wrap;
+		gap: 6px 20px;
+		margin-bottom: 14px;
 	}
-	.bar {
-		width: 100%;
-		min-height: 2px;
-		background: hsl(var(--primary));
-		border-radius: 3px 3px 0 0;
-		transition: height 400ms ease;
-	}
-	.bars-axis {
+	.resumo > div {
 		display: flex;
-		justify-content: space-between;
-		margin-top: 6px;
-		font-size: 11px;
+		align-items: baseline;
+		gap: 5px;
+	}
+	.resumo-valor {
+		font-size: 18px;
+		font-weight: 700;
+		color: hsl(var(--foreground));
+	}
+	.resumo-label {
+		font-size: 12px;
 		color: hsl(var(--muted-foreground));
 	}
 	/* Rank */
@@ -852,8 +950,53 @@
 	.kv strong {
 		color: hsl(var(--foreground));
 	}
-	.kv strong.sem-preco {
+	.kv li {
+		gap: 12px;
+	}
+	.kv strong {
+		flex-shrink: 0;
+		text-align: right;
+		white-space: nowrap;
+	}
+	.kv .em-reais {
+		display: block;
+		font-weight: 400;
+		font-size: 12px;
+		color: hsl(var(--muted-foreground));
+	}
+	.nota-cotacao {
+		margin-top: 14px;
+		font-size: 12px;
+		line-height: 1.5;
+		color: hsl(var(--muted-foreground));
+	}
+	.kv strong.sem-preco,
+	.block-sub.sem-preco {
 		color: hsl(var(--status-warning));
+	}
+	/* Total geral no topo da lista por modelo, separado das linhas por modelo. */
+	.total-modelos {
+		display: flex;
+		justify-content: space-between;
+		gap: 12px;
+		padding-bottom: 6px;
+		margin-bottom: 2px;
+		border-bottom: 1px solid hsl(var(--border));
+		font-size: 14px;
+		font-weight: 600;
+		color: hsl(var(--foreground));
+	}
+	.total-modelos strong {
+		flex-shrink: 0;
+		text-align: right;
+		white-space: nowrap;
+		font-size: 16px;
+	}
+	.total-modelos .em-reais {
+		display: block;
+		font-weight: 400;
+		font-size: 12px;
+		color: hsl(var(--muted-foreground));
 	}
 	.ticket-link {
 		display: inline-block;

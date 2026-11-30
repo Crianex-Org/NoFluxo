@@ -147,6 +147,38 @@ export interface DarcyUsoMetrics {
 	top_usuarios: DarcyUsoTopUsuario[];
 }
 
+/** Um tema do ranking de perguntas feitas à IA. */
+export interface AiPerguntasTema {
+	tema: string;
+	perguntas: number;
+	/** Quantas vieram de botão do site (texto pronto), não digitadas. */
+	automaticas: number;
+	/** Até 5 trechos recentes (120 caracteres), sem os apagados por dado sensível. */
+	exemplos: string[];
+}
+
+export interface AiPerguntaForaDeEscopo {
+	texto: string;
+	created_at: string;
+	endpoint: string;
+}
+
+/** Temas das perguntas feitas à IA (get_ai_perguntas_metrics, migration 20261116). */
+export interface AiPerguntasMetrics {
+	dias: number;
+	total: number;
+	digitadas: number;
+	automaticas: number;
+	continuacoes: number;
+	fora_de_escopo: number;
+	sensiveis_removidas: number;
+	ultima_classificacao: string | null;
+	/** Perguntas dos últimos 45 dias ainda na fila do job (teto de 200). */
+	pendentes: number;
+	por_tema: AiPerguntasTema[];
+	fora_de_escopo_exemplos: AiPerguntaForaDeEscopo[];
+}
+
 export interface TurmaConcorrida {
 	codigo: string;
 	nome: string;
@@ -236,8 +268,8 @@ export interface AiSaldoLimiares {
 }
 
 /**
- * Saldo estimado da Maritaca (RPC `get_ai_saldo_status`): último saldo
- * informado + recargas − custo dos modelos da Maritaca desde então, com a
+ * Saldo estimado da Claude (RPC `get_ai_saldo_status`): último saldo
+ * informado + recargas − custo dos modelos da Claude desde então, com a
  * previsão pela média dos últimos 7 dias de Brasília e os alertas já decididos
  * no banco (limiares em ai_saldo_config).
  */
@@ -261,12 +293,23 @@ export interface AiSaldoStatus {
 		horas_hoje?: number | null;
 		parcial: boolean;
 		custo_janela: number;
-		/** null = nenhum log da Maritaca; 0 = sem gasto na janela. */
+		/** null = nenhum log da Claude; 0 = sem gasto na janela. */
 		media_diaria: number | null;
 		/** null quando não há saldo informado ou não há gasto (sem previsão). */
 		dias_restantes: number | null;
 	};
-	sem_creditos: { janela_horas: number; eventos: number; ultimo_evento: string | null };
+	sem_creditos: {
+		janela_horas: number;
+		eventos: number;
+		ultimo_evento: string | null;
+		/**
+		 * Recusas da janela por modelo (migration 20261116). Ausente enquanto a
+		 * migration não for aplicada — aí não dá para dizer qual provedor recusou.
+		 */
+		por_modelo?: Record<string, { eventos: number; ultimo_evento: string }>;
+		/** Recusas do provedor acompanhado no painel (migration 20261117). */
+		eventos_principal?: number;
+	};
 	modelos_maritaca: string[];
 	modelos_maritaca_sem_preco: string[];
 	limiares: AiSaldoLimiares;

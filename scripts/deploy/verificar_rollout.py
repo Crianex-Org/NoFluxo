@@ -35,6 +35,12 @@ def commit_no_ar(cfg: AppConfig, timeout_s: float = 10.0) -> str | None:
             dados = json.loads(resp.read().decode("utf-8"))
     except (OSError, ValueError):
         return None
+    if cfg.required_features and (
+        not isinstance(dados, dict)
+        or not isinstance(dados.get("features"), list)
+        or any(feature not in dados["features"] for feature in cfg.required_features)
+    ):
+        return None
     commit = dados.get("commit") if isinstance(dados, dict) else None
     return commit or None
 

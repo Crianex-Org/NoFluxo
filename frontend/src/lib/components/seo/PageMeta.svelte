@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { page } from '$app/stores';
+	import { STUDY_APP_NAME, isStudyPublicPage } from '$lib/estudos/brand';
 
 	interface Props {
 		title: string;
@@ -9,20 +10,25 @@
 		type?: 'website' | 'article';
 	}
 
-	let {
-		title,
-		description = '',
-		image = '/og-image.png',
-		noIndex = false,
-		type = 'website'
-	}: Props = $props();
+	let { title, description = '', image, noIndex = false, type = 'website' }: Props = $props();
 
-	const siteName = 'NoFluxo UNB (No Fluxo UNB)';
+	const siteName = $derived(
+		isStudyPublicPage($page.url.pathname) ? STUDY_APP_NAME : 'NoFluxo UNB (No Fluxo UNB)'
+	);
 	const siteUrl = 'https://no-fluxo.crianex.com';
 
-	let fullTitle = $derived(title ? `${title} | ${siteName}` : siteName);
+	let fullTitle = $derived(
+		title
+			? isStudyPublicPage($page.url.pathname) && title.includes(STUDY_APP_NAME)
+				? title
+				: `${title} | ${siteName}`
+			: siteName
+	);
 	let canonicalUrl = $derived(`${siteUrl}${$page.url.pathname}`);
-	let imageUrl = $derived(image.startsWith('http') ? image : `${siteUrl}${image}`);
+	let shareImage = $derived(
+		image ?? (isStudyPublicPage($page.url.pathname) ? '/estudos/app-icon.png' : '/og-image.png')
+	);
+	let imageUrl = $derived(shareImage.startsWith('http') ? shareImage : `${siteUrl}${shareImage}`);
 </script>
 
 <svelte:head>

@@ -33,6 +33,14 @@ related:
 
 ## Scope and evidence level
 
+Scoped Studies review on 2026-11-04: theory publication replays real Claude API
+reviews in `study.theory_reviews`, with topic/payload/request/response bindings.
+The table and receipt writer deny learner, anon, authenticated and service-role
+access; an offline postgres operator publishes the exact sealed package. The
+native-authoring journal reserves all concurrent calls against one explicit cap,
+records usage before accepting content, and retains uncertain-delivery funds.
+No local receipt or public write endpoint is introduced by this flow.
+
 This document describes controls and data movement visible in the local source on
 2026-10-07. `source-reviewed` means the cited implementations and relevant tests
 were inspected; it does not assert that SQL migrations are applied, deployment
@@ -231,7 +239,12 @@ usage logs, backups, or an Auth account are deleted.
 `SupabaseSession.addItems` stores complete agent input items. `logAiUsage` in
 `backend/src/utils/ai_usage_logger.ts` records authenticated user/question IDs,
 token counts, duration/success, and the first 120 characters of `requestExcerpt`.
-The baseline restricts IA usage reads to dashboard admins. Python logs include
+The baseline restricts IA usage reads to dashboard admins. A backend job
+(`backend/src/services/perguntas_temas.service.ts`) sends those excerpts to the
+classification model in batches and stores only a theme per question in
+`ai_pergunta_temas`; excerpts the model flags as carrying personal data are
+overwritten in `ai_usage_log`. The flag is model output, not a guarantee that
+every sensitive excerpt is caught. Python logs include
 search terms and, on the non-stream recommendation path, the raw generated
 response. User-controller logs include email/application user identifiers.
 No evidence here establishes that every log sink redacts personal data.
@@ -670,3 +683,84 @@ de fonte anterior à execução.
 As projeções leves conservam autorização por conta/matéria, visibilidade e lock transacional. A migration 0031 mantém SECURITY DEFINER, owner postgres, STABLE, search_path vazio e ACLs revogadas; não introduz cache de autorização. Provas locais exercitaram docs/hashes e recusas; a aplicação produtiva confirmou os mesmos atributos e estado. O smoke conferiu 1.020 questões sem spoilers, duas respostas com feedback exato e isolamento; duas contas sintéticas excluídas, zero linhas nas 16 referências verificadas.
 
 [Registro focado e recibos](../../nofluxo-dos-estudos/CALCULO1-CARREGAMENTO-20261020.md).
+
+
+## Revisão de primeiro acesso e prévia CGU — 2026-11-01
+
+`study_setup_v1` é personalização em user_metadata, nunca autorização. `updateUser` modifica somente essa chave e exige acknowledgement igual ao pedido, preservando nome e consentimentos; épocas de conta e geração de identidade recusam retorno tardio. Barreiras de perfil social/Apple e exclusão permanecem. A migration 0032 vincula a dispensa do mantenedor a um único snapshot CGU; recibos são estruturais, `semantic_status=not_run`. A role learner recebe somente SELECT na projeção de catálogo habilitada; não lê a aprovação nem escreve/valida/sela. A allowlist de 14 EXECUTEs permanece igual. Sem retenção global, credenciais novas ou revisão paga.
+
+Detalhes e limites: [primeiro acesso](../../nofluxo-dos-estudos/PRIMEIRO-ACESSO.md) e [prévia CGU](../../nofluxo-dos-estudos/CGU-PREVIA-PRODUCAO.md). Esta nota revisa apenas os caminhos desta entrega; não renova evidência de áreas alheias.
+
+
+## Barreira de sessão dos Estudos — 02/11/2026
+
+`SupabaseAuthGateway.accessToken` usa a renovação concorrente do SDK fixado, com espera máxima de 12 segundos por chamada e margem de expiração de 60 segundos. Falha transitória preserva a sessão; revogação segue o encerramento do SDK. `StudyApi.request` verifica o dono antes do envio, depois de obter a credencial e depois da resposta; 401 admite uma repetição com o mesmo payload, 403/5xx/timeout não são repetidos automaticamente. Guardas de perfil social, Apple, onboarding e exclusão permanecem.
+
+A nova memória de estudo é delimitada pela época/geração da conta, não inclui controles de moderação, consentimento, aparelhos, sessões ou exames e não promove fallback offline a resposta recém-verificada. Nenhum token novo é persistido fora do armazenamento seguro existente. [Recibos e limites](../_provenance/LOADING_RECOVERY_20261102.md).
+
+
+## Superfícies das respostas e rolagem da explicação — 02/11/2026
+
+A correção visual dos leitores conserva sanitização, CSP sem rede e MathJax local. Sinais `resize` não concluem readiness antes do sinal `ready`, não repetem ACK de leitura e só afetam a geração atual. Não há nova superfície de autorização, credencial, dados ou publicação.
+
+[Revisão delimitada e evidência](../_provenance/READER_SURFACES_20261102.md).
+
+Pós-voo da prévia CGU, 02/11/2026: publicação e rollout verificados após CI, com o mesmo selo do snapshot. Catálogo autenticado retorna CGU (validação pendente) e Cálculo 1; o curso anterior, sua taxonomia e os dados de estudo foram preservados. Namespace separado para as taxonomias locais evita sobrescrever dependências publicadas. Somente o Studies API recebeu nova imagem; UI de primeiro acesso ainda é fonte local e não houve submissão de loja ou merge. [Recibo delimitado](../../nofluxo-dos-estudos/evidence/cgu-production-20261102.json).
+
+
+Preparação da entrega Estudos 1.0.3/build24 (02/11/2026): integra as correções de
+carregamento/sessão e leitor/explicações com a base de primeiro acesso. Push e
+submissão às lojas autorizados pelo mantenedor. Evidência de fonte/testes,
+artefatos assinados e estados de loja são distintos; ver
+[recibo delimitado](../_provenance/STORE_RELEASE_1_0_3_20261102.md).
+
+Pós-voo 1.0.3/build24: Apple `WAITING_FOR_REVIEW` com liberação automática após
+aprovação e Google production24/commit aceito, hash do bundle conferido.
+Disponibilidade pública depende das lojas; [recibo](../../nofluxo-dos-estudos/store/release-receipt-20261102-1.0.3.json).
+
+
+## Transcrição de provas — revisão delimitada de 02/11/2026
+
+O piloto mantém segredo somente no coordenador, usa resposta/uso duráveis antes do parse e conserva reserva de entrega incerta. Identidade de agente é afirmação do coordenador, não atestação; os subagentes compartilharam filesystem com limites por instrução. Sandbox real, allowlist de paths e política de direitos para transcrição oficial continuam pendentes. Ver [desenho e limites](../../nofluxo-dos-estudos/TRANSCRICAO-PROVAS.md) e [recibos do piloto](../../nofluxo-dos-estudos/TRANSCRICAO-PILOTO-20261102.json). A data desta nota não renova a revisão integral do dossier.
+
+
+## Fluxo completo de transcrição — revisão delimitada de 02/11/2026
+
+Consumidor conferido para pacotes fonte-only, chaves runtime-only e separação autor/revisor. URLs externas de provedores são fixas, sem redirects/retries, sem ferramentas comandadas por documentos. O journal conserva entrega incerta e interrompe admissões; identidade de agentes diretos é declaração do host, não isolamento ou atestação criptográfica. Sem credenciais copiadas, dados privados novos ou provider calls nesta etapa. Ver [implementação, comandos e limites](../../nofluxo-dos-estudos/TRANSCRICAO-FLUXO-COMPLETO.md). A nota não renova a revisão integral do dossier.
+
+
+## Questões de perícia — revisão delimitada de 03/11/2026
+
+A publicação de transcrições usa autoridade postgres delimitada e recibos privados; não amplia SELECT/EXECUTE do learner. Leitor só permite PNG data URI com limites de bytes/resolução, descartando URLs remotas, SVG e atributos de execução.
+
+[Contrato, fontes e limites](../../nofluxo-dos-estudos/TRANSCRICAO-FLUXO-COMPLETO.md). Esta nota não renova a revisão integral do dossier.
+
+
+## Concursos e estatísticas — revisão pontual 04/11/2026
+
+A estatística de uso entre contas cruza RLS somente na SECURITY DEFINER topic_usage_statistics, com head/tópicos restritos, search_path vazio e EXECUTE apenas study_learner. Cada agregado exige cinco usuários/vinte respostas; não expõe identidades nem concede leitura ampla. Allowlist de runtime passa a quinze funções; publicar API antes do grant. Esta revisão não renova o restante do dossier. [Contrato e limites](../../nofluxo-dos-estudos/CONCURSOS-ESTATISTICAS.md).
+
+
+Complemento de gráficos (04/11/2026): Os gráficos continuam suprimindo amostras insuficientes; dispersão exige pelo menos dois tópicos com os dois conjuntos válidos. Identidades e respostas individuais continuam ausentes. A mudança é de apresentação, sem privilégios ou endpoints novos. [Contrato](../../nofluxo-dos-estudos/CONCURSOS-ESTATISTICAS.md).
+
+
+Pós-voo Estudos 1.0.5 (04/11/2026): deploy-local específico `studies-api`,
+0035 e backfill 3 provas/182 questões/253 vínculos verificados; catálogo CGU
+restaurado, conteúdo/heads/nós preservados e smoke autenticado limpo. Apple
+substituiu a revisão 1.0.4 por 1.0.5/build26 (`WAITING_FOR_REVIEW`, liberação
+após aprovação); Google aceitou a submissão produtiva build26. Fonte, API/SQL,
+loja pública e merge são evidências distintas; esta nota não renova outras áreas.
+[Recibo e limites](../../nofluxo-dos-estudos/CONCURSOS-ESTATISTICAS.md#pós-voo-produtivo--04112026).
+
+
+## Project Agave — alteração pontual de identidade (04/11/2026)
+
+DEC-STUDY-031 renomeia somente o app de estudos e suas referências visíveis,
+preservando design tokens, fontes, ícone, navegação e identidade de instalação.
+Nome em Android/iOS, wordmark, consentimento, suporte/regras/privacidade e
+materiais das lojas foram alinhados na fonte. IDs OAuth, banco local, chaves de
+autenticação e a conta compartilhada não mudam. A seleção de IPA valida um único
+artefato independentemente do nome do arquivo, mantendo os guards existentes.
+[Escopo, testes e limites](../../nofluxo-dos-estudos/PROJECT-AGAVE.md). Versão
+1.0.6/build27 preparada localmente; nenhuma nova submissão/implantação nesta fatia.
+Esta revisão não renova o restante do dossier.

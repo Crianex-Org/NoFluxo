@@ -210,6 +210,7 @@ class StudyPrefs {
     this.pathStyle = 'cartoes',
     this.courseGroup = CourseGroup.all,
     this.skippedPreparation = const {},
+    this.unitOrder = const {},
   });
   final bool gamification;
   final int goal;
@@ -232,6 +233,9 @@ class StudyPrefs {
   /// Scoped to the authenticated account on this device.
   final Set<String> skippedPreparation;
 
+  /// Per-account, per-subject presentation; never changes curriculum order.
+  final Map<String, String> unitOrder;
+
   factory StudyPrefs.fromJson(Json? json) {
     if (json == null) return const StudyPrefs();
     final goal = json['goal'];
@@ -240,6 +244,17 @@ class StudyPrefs {
       goal: goal is int && dailyGoals.containsKey(goal) ? goal : defaultGoal,
       lastSubject: json['last_subject'] as String?,
       courseGroup: CourseGroup.fromId(json['course_group']),
+      unitOrder: json['unit_order'] is Map
+          ? Map.fromEntries(
+              (json['unit_order'] as Map).entries
+                  .where(
+                    (e) =>
+                        e.key is String &&
+                        {'program', 'occurrence'}.contains(e.value),
+                  )
+                  .map((e) => MapEntry(e.key as String, e.value as String)),
+            )
+          : const {},
       skippedPreparation: (json['skipped_preparation'] is List)
           ? (json['skipped_preparation'] as List).whereType<String>().toSet()
           : const {},
@@ -261,6 +276,7 @@ class StudyPrefs {
     'streak_shown_day': ?streakShownDay,
     'path_style': pathStyle,
     'course_group': courseGroup.id,
+    'unit_order': unitOrder,
     'skipped_preparation': skippedPreparation.toList()..sort(),
   };
 
@@ -274,6 +290,7 @@ class StudyPrefs {
     String? pathStyle,
     CourseGroup? courseGroup,
     Set<String>? skippedPreparation,
+    Map<String, String>? unitOrder,
   }) => StudyPrefs(
     gamification: gamification ?? this.gamification,
     goal: goal ?? this.goal,
@@ -284,5 +301,6 @@ class StudyPrefs {
     pathStyle: pathStyle ?? this.pathStyle,
     courseGroup: courseGroup ?? this.courseGroup,
     skippedPreparation: skippedPreparation ?? this.skippedPreparation,
+    unitOrder: unitOrder ?? this.unitOrder,
   );
 }

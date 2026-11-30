@@ -22,6 +22,7 @@ import { formatRanking, RankingFormatError } from '../utils/ranking.formatter';
 import { createControllerLogger } from '../utils/controller_logger';
 import { executarComContextoIA, logAiUsage, usageParcialDoErro, type ContextoIA, type LlmUsage } from '../utils/ai_usage_logger';
 import { MARITACA_MODELS } from '../config/maritaca';
+import { CLAUDE_MODELS } from '../config/claude';
 import { usageDoRagflow, RAGFLOW_MODEL } from '../utils/ragflow_usage';
 import { exigirLoginIA, reservarPerguntaIA, MSG_COTA_INDISPONIVEL } from '../utils/ia_acesso';
 import { estadoCota } from '../services/darcy_cota.service';
@@ -29,6 +30,7 @@ import { SupabaseWrapper } from '../supabase_wrapper';
 import { PlanejadorAgenteService, ehComandoDireto, type MensagemChat } from '../services/planejador_agente.service';
 import { criarContextoLeve } from '../services/agente/context';
 import { montarContextoAgente } from './PlanejamentoController';
+import { RESPOSTA_FORA_DE_ESCOPO, avaliarEscopo, ultimaRespostaDoHistorico } from '../services/chat/escopo_gate';
 import { AI_SEM_CREDITOS_BODY, isMaritacaSemCreditos } from '../config/maritaca_errors';
 import { ERRO_IA_GENERICO, registrarFalha } from '../utils/erro_publico';
 
@@ -148,6 +150,7 @@ export const AssistenteController: EndpointController = {
             let pergunta: Awaited<ReturnType<typeof reservarPerguntaIA>> = null;
             let ctxIA: ContextoIA = {};
             let excerpt = '';
+            let usageEscopo: LlmUsage[] = [];
             try {
                 const svc = new PlanejadorAgenteService();
                 if (!svc.isAvailable()) {
@@ -174,6 +177,24 @@ export const AssistenteController: EndpointController = {
                 ctxIA = { userId: usuario.id, perguntaId: pergunta?.perguntaId };
                 excerpt = historico.slice().reverse().find((m) => m.role === 'user')?.content ?? '';
 
+                // Filtro de escopo (escopo_gate.ts) antes de montar contexto e chamar o agente.
+                if (pergunta) {
+                    const escopo = await avaliarEscopo(excerpt, ultimaRespostaDoHistorico(historico.slice(0, -1)));
+                    usageEscopo = escopo.usage;
+                    if (!escopo.dentro) {
+                        logAiUsage({
+                            endpoint: 'assistente-chat',
+                            durationMs: Date.now() - startTime,
+                            success: true,
+                            requestExcerpt: excerpt,
+                            usage: usageEscopo,
+                            ...ctxIA,
+                        });
+                        if (pergunta.clienteSaiu()) return;
+                        return res.status(200).json({ reply: RESPOSTA_FORA_DE_ESCOPO, cota: pergunta.cota, foraDeEscopo: true });
+                    }
+                }
+
                 const resultado = await executarComContextoIA(ctxIA, async () => {
                     // Contexto sob demanda.
                     let ctx = criarContextoLeve();
@@ -191,6 +212,8 @@ export const AssistenteController: EndpointController = {
                     // Chat embutido no Montador de Grade: recomenda só matérias com turma
                     // ofertada no período ativo. O /assistente comum não manda esse contexto.
                     ctx.apenasComOferta = body.contexto === 'montador';
+                    // Sem planoInput o contexto é leve: as tools de optativas acham a matriz pelo login.
+                    ctx.emailAluno = usuario.email ?? undefined;
 
                     return svc.conversar(historico, ctx);
                 });
@@ -201,7 +224,7 @@ export const AssistenteController: EndpointController = {
                         durationMs: Date.now() - startTime,
                         success: true,
                         requestExcerpt: excerpt,
-                        usage: resultado.usage,
+                        usage: [...usageEscopo, ...(resultado.usage ?? [])],
                         ...ctxIA,
                     });
                 }
@@ -226,8 +249,8 @@ export const AssistenteController: EndpointController = {
                         durationMs: Date.now() - startTime,
                         success: false,
                         requestExcerpt: excerpt,
-                        usage: usageParcialDoErro(err),
-                        modeloPadrao: MARITACA_MODELS.AGENTE,
+                        usage: [...usageEscopo, ...usageParcialDoErro(err)],
+                        modeloPadrao: CLAUDE_MODELS.AGENTE,
                         erro: err,
                         ...ctxIA,
                     });

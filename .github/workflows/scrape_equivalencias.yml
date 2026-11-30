@@ -63,7 +63,7 @@ jobs:
 
       - name: Upload logs
         if: always()
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: logs-scrape-equivalencias
           # Só o log do scraping (sem segredos); o log do script de banco

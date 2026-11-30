@@ -60,6 +60,15 @@ FINGERPRINT_FROM = "202610120027"  # adopted prefixes ending here or later compa
 # SQL expression over objects that migration creates; an adopted prefix must pass the probe of every version it contains.
 # pg_roles is cluster-global, so no probe relies on the study_learner role alone.
 ADOPT_PROBES = {
+    "202610120035": "to_regclass('study.concurso_exam_corpora') IS NOT NULL AND to_regclass('study.past_exam_topic_mappings') IS NOT NULL AND to_regprocedure('study.topic_usage_statistics(uuid,uuid,uuid[])') IS NOT NULL",
+    "202610120034": "to_regclass('study.theory_reviews') IS NOT NULL AND to_regprocedure('study.record_theory_validation(uuid)') IS NOT NULL",
+    "202610120033": "to_regclass('study.transcription_reviews') IS NOT NULL AND to_regprocedure('study.record_transcription_validation(uuid)') IS NOT NULL",
+    "202610120032": (
+        "to_regclass('study.maintainer_previews') IS NOT NULL "
+        "AND to_regclass('study.maintainer_preview_access') IS NOT NULL "
+        "AND to_regprocedure('study.maintainer_preview_is_enabled(uuid)') IS NOT NULL "
+        "AND to_regprocedure('study.seal_maintainer_preview(uuid)') IS NOT NULL"
+    ),
     "202610120024": "to_regclass('study.production_runtime') IS NOT NULL AND to_regprocedure('study.learner_catalog_lock()') IS NOT NULL",
     "202610120025": "to_regclass('study.university_review_items') IS NOT NULL AND to_regprocedure('study.university_release_is_reviewed(uuid)') IS NOT NULL",
     "202610120026": (
@@ -95,6 +104,13 @@ ADOPT_PROBES = {
 # for prefixes that end at or after the first source that defines it (a function born in 0029 is not expected in a 0027
 # prefix); the expected body is the one of the highest source <= the prefix end that defines the function.
 FINGERPRINT_FUNCTIONS = (
+    "study.record_maintainer_preview_validation(uuid,uuid)",
+    "study._maintainer_preview_publication_guard()",
+    "study.seal_maintainer_preview(uuid)",
+    "study._freeze_maintainer_preview()",
+    "study._maintainer_preview_record_guard()",
+    "study.maintainer_preview_is_enabled(uuid)",
+    "study.disable_maintainer_preview(uuid,text)",
     "study.university_release_hash(uuid)",
     "study.university_release_hash_with_context(uuid,jsonb)",
     "study._comment_update_guard()",
@@ -168,6 +184,43 @@ INDEXES_0029 = (
     "study_admin_actions_actor",
 )
 REQUIRED_OBJECTS = {
+    "202610120033": [
+        (
+            "study.transcription_reviews",
+            "to_regclass('study.transcription_reviews') IS NOT NULL",
+        ),
+        (
+            "study.record_transcription_validation(uuid)",
+            "to_regprocedure('study.record_transcription_validation(uuid)') IS NOT NULL",
+        ),
+        (
+            "transcription_publication_guard",
+            "EXISTS(SELECT 1 FROM pg_trigger WHERE tgname='transcription_publication_guard' AND NOT tgisinternal)",
+        ),
+        (
+            "reviewed_transcription_draft_sealed",
+            "EXISTS(SELECT 1 FROM pg_trigger WHERE tgname='reviewed_transcription_draft_sealed' AND NOT tgisinternal)",
+        ),
+    ],
+    "202610120032": [
+        (
+            "study.maintainer_previews",
+            "to_regclass('study.maintainer_previews') IS NOT NULL",
+        ),
+        (
+            "study.maintainer_preview_access",
+            "to_regclass('study.maintainer_preview_access') IS NOT NULL",
+        ),
+        *[
+            (f, f"to_regprocedure('{f}') IS NOT NULL")
+            for f in (
+                "study.record_maintainer_preview_validation(uuid,uuid)",
+                "study.seal_maintainer_preview(uuid)",
+                "study.maintainer_preview_is_enabled(uuid)",
+                "study.disable_maintainer_preview(uuid,text)",
+            )
+        ],
+    ],
     "202610120027": (
         [
             (t, f"to_regclass('study.{t}') IS NOT NULL")

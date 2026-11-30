@@ -7,6 +7,10 @@ Integralização e optativas estão registradas; grade e módulo livre são regi
 quando `apenasComOferta && curriculoCompleto && horarioLivre`. Revisores/wrappers
 checados na fonte têm escopos específicos e não provam eficácia geral do modelo.
 
+Antes do orquestrador, o [filtro de escopo](darcy-filtro-de-escopo.md) (Maritaca
+`s5-free`, resposta `0`/`1`) barra perguntas fora do escopo acadêmico sem rodar o
+agente; ele também vale para `/assistente/chat` e `/planejamento/chat`.
+
 O Python em `mcp_agent/api_producao.py` oferece recomendação e busca semântica por
 HTTP, enquanto o backend também faz geração Maritaca diretamente. A documentação
 canônica é o [dossier IA](kb/subsystems/darcy-ai-orchestration.md) e o

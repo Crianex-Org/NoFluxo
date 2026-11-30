@@ -67,7 +67,7 @@
 			titulo: 'Darcy AI',
 			texto:
 				'Assistente que monta grade e tira dúvidas sobre o seu curso em linguagem natural. Conhece o currículo e o seu histórico.',
-			selo: 'Powered by Maritaca AI'
+			selo: 'Powered by Claude'
 		}
 	];
 
@@ -152,7 +152,7 @@
 			<ul class="hero-itens">
 				<li><GitBranch class="size-4" aria-hidden="true" /> Fluxograma interativo</li>
 				<li><GraduationCap class="size-4" aria-hidden="true" /> Plano de Formatura</li>
-				<li><Bot class="size-4" aria-hidden="true" /> Darcy AI <span class="hero-selo">Maritaca AI</span></li>
+				<li><Bot class="size-4" aria-hidden="true" /> Darcy AI <span class="hero-selo">Claude</span></li>
 			</ul>
 
 			{#if ALUNOS_ATIVOS !== null}
@@ -236,7 +236,7 @@
 								<li class="mock-formatura"><GraduationCap class="size-4" /> Formatura</li>
 							</ol>
 						{:else}
-							<div class="mock-barra"><span>Darcy AI</span><span class="mock-pill">Maritaca AI</span></div>
+							<div class="mock-barra"><span>Darcy AI</span><span class="mock-pill">Claude</span></div>
 							<div class="mock-chat">
 								<p class="balao balao-aluno">Monta uma grade pra mim com 5 matérias, sem aula na sexta?</p>
 								<p class="balao balao-darcy">
@@ -303,7 +303,7 @@
 			{/each}
 		</div>
 		<p class="nota">
-			A Darcy AI roda sobre o Maritaca AI, um modelo de linguagem brasileiro, treinado para o português.
+			A Darcy AI roda sobre a Claude, modelo de linguagem da Anthropic, e responde em português.
 		</p>
 	</section>
 

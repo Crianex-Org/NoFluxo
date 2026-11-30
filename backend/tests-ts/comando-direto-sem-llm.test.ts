@@ -64,20 +64,24 @@ describe("PlanejadorAgenteService.conversar com /turmas", () => {
     });
 });
 
-describe("resposta da Maritaca sem `usage`", () => {
-    const fetchOriginal = global.fetch;
+describe("resposta da Claude", () => {
+    let create: jest.SpyInstance;
     afterEach(() => {
-        global.fetch = fetchOriginal;
-        delete process.env.MARITACA_API_KEY;
+        create?.mockRestore();
+        delete process.env.ANTHROPIC_API_KEY;
     });
 
-    it("registra a chamada com o modelo certo em vez de sumir", async () => {
-        process.env.MARITACA_API_KEY = "fake";
-        global.fetch = jest.fn().mockResolvedValue(
-            new Response(JSON.stringify({ choices: [{ message: { role: "assistant", content: "oi" } }] }), { status: 200 })
-        ) as unknown as typeof fetch;
+    it("registra a chamada com o modelo e os tokens cobrados", async () => {
+        process.env.ANTHROPIC_API_KEY = "fake";
+        const { getClaudeClient } = await import("../src/config/claude");
+        create = jest.spyOn(getClaudeClient().messages, "create").mockResolvedValue({
+            stop_reason: "end_turn",
+            content: [{ type: "text", text: "oi" }],
+            usage: { input_tokens: 12, output_tokens: 3 },
+        } as never);
 
         const r = await new PlanejadorAgenteService().conversar([{ role: "user", content: "oi" }], ctx);
-        expect(r.usage).toEqual([{ model: "sabia-4", prompt_tokens: 0, completion_tokens: 0, total_tokens: 0 }]);
+        expect(r.reply).toBe("oi");
+        expect(r.usage).toEqual([{ model: "claude-haiku-5-5", prompt_tokens: 12, completion_tokens: 3, total_tokens: 15, cache_read_tokens: 0, cache_creation_tokens: 0 }]);
     });
 });

@@ -60,6 +60,11 @@ export interface AgenteContexto {
      * Grade (body.contexto === 'montador'); o /assistente comum deixa desligado.
      */
     apenasComOferta?: boolean;
+    /**
+     * E-mail do aluno logado (do token, não do body). Sem plano no contexto, as
+     * tools de optativas usam para achar a matriz no servidor (matriz_optativas.ts).
+     */
+    emailAluno?: string;
 }
 
 export interface AgenteResultado {
@@ -82,6 +87,8 @@ export interface LlmMessage {
         id: string;
         function: { name: string; arguments: string };
     }>;
+    /** Blocos crus do provedor, repassados no turno seguinte do loop de tools. */
+    provider_content?: unknown;
 }
 
 export type ChamarLlmFn = (

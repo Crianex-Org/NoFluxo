@@ -1,6 +1,6 @@
-# Nofluxo dos Estudos — Flutter local
+# Project Agave — Flutter
 
-Primeira jornada Android/iOS, com identidade NoFluxo e conta Supabase compartilhada. Este checkout é **somente local**: AppConfig aceita URLs HTTP de loopback e rejeita chaves privilegiadas. Não configura Auth hosted, não publica conteúdo e não é um build de distribuição.
+Aplicativo Android/iOS com a marca Project Agave, o design system existente e conta Supabase compartilhada. As instruções de execução abaixo descrevem o ambiente local e conservam o histórico das verificações. Para distribuição, use a seção **Builds e upload para as lojas**, com configuração pública de produção separada das credenciais privadas de assinatura/upload. Construir, enviar o binário, concluir os formulários e publicar são etapas distintas.
 
 ## Execução
 
@@ -120,3 +120,134 @@ O novo [visualizador e suas capturas](../docs/nofluxo-dos-estudos/EXPLICACOES-VI
 ### Explicações por alternativa — API implantada em 19/10/2026
 
 A projeção pós-resposta passou pelo [deploy e smoke produtivos](../docs/nofluxo-dos-estudos/EXPLICACOES-VISUALIZADOR-20261019.md#implantação-e-verificação-produtiva): 1.020 questões públicas sem spoilers e duas respostas com resolução, quatro refutações exatas por questão, replay, recuperação, histórico e isolamento entre contas. Os dois usuários sintéticos foram excluídos, com zero linhas relacionadas nas referências conferidas. A imagem preserva a base produtiva imutável e troca apenas `learner.js` da fonte `7acfca6`; o health anuncia essa revisão da funcionalidade, não uma reconstrução integral do backend a partir dela. Moderação e demais módulos produtivos foram preservados. O visualizador passou os testes/jornadas sintéticos e builds debug normais iOS/Android; não houve publicação em loja nem prova nativa autenticada contra produção nesta nova fatia. Curso, schema e a release `e2118501-0e6e-5f98-9954-4181e812170f` permaneceram inalterados. O parágrafo de prévia acima registra o estágio anterior ao deploy.
+
+## Builds e upload para as lojas — 20/10/2026
+
+Os scripts em `scripts/` seguem a operação build/upload usada no Runter e mantêm os identificadores desta aplicação: Android `com.crianex.nofluxo_estudos`, iOS `com.crianex.nofluxoEstudos`, equipe Apple `76MU4893XR`. Esses dois wrappers de build não enviam para revisão nem fazem rollout. O upload Android desse wrapper cria somente um rascunho da faixa interna. Para produção e revisão, use o fluxo novo abaixo.
+
+Prepare dois arquivos ignorados diferentes. `.env.production` aceita **somente** `SUPABASE_URL`, `SUPABASE_ANON_KEY` pública e `API_BASE_URL`, com os hosts de produção verificados. Nunca copie o `.env.production` da raiz do repositório para o aplicativo: ele contém configuração de servidor. Credenciais de loja ficam em `.env.store`, conforme `.env.store.example`, com permissões 0600 e chaves privadas fora do Git. Os scripts leem valores dotenv literais, sem executar shell. Variáveis do ambiente prevalecem.
+
+Requisitos: Flutter/Dart da versão usada pelo projeto, Android SDK/JDK, upload keystore configurado em `android/key.properties`; para iOS, Xcode, CocoaPods, identidade Apple Distribution válida e perfil App Store da equipe correta. Baixe `bundletool-all-1.18.3.jar` da [release oficial Google](https://github.com/google/bundletool/releases/tag/1.18.3) e configure `BUNDLETOOL_JAR`. Para upload Play, instale as dependências Python em um ambiente virtual:
+
+```sh
+python3 -m venv /private/tmp/nofluxo-store-venv
+/private/tmp/nofluxo-store-venv/bin/python -m pip install -r scripts/requirements-store.txt
+export PYTHON_BIN=/private/tmp/nofluxo-store-venv/bin/python
+bash scripts/build_aab.sh --check
+bash scripts/build_aab.sh --build-number 21
+bash scripts/build_ipa.sh --check
+bash scripts/build_ipa.sh --build-number 21
+```
+
+Execute a partir desta pasta, ou use o caminho completo do wrapper a partir da raiz. `--build-number` altera o número da entrega, sem editar `pubspec.yaml`; escolha um número ainda não utilizado na loja. `--build-name X.Y.Z` altera opcionalmente a versão comercial. `--clean` também limpa Android; iOS sempre limpa antes para evitar frameworks de simulador em um archive de aparelho. A opção `--no-tree-shake-icons` preserva a compatibilidade com o build desta máquina.
+
+```sh
+# Depois de inspecionar o artefato, validação local sem rede:
+bash scripts/build_aab.sh --upload-only /caminho/app-release.aab --dry-run
+# Upload separado, ou acrescente --upload ao comando de build:
+bash scripts/build_aab.sh --upload-only /caminho/app-release.aab
+bash scripts/build_ipa.sh --upload-only /caminho/Project Agave.ipa
+```
+
+O IPA é enviado pelo Transporter com `ASC_KEY_ID`, `ASC_ISSUER_ID` e o arquivo `.p8` existente; o upload termina em processamento no App Store Connect. Não publica o app. A conta de serviço Google precisa ter acesso ao app Project Agave no Play Console; não basta funcionar em outro produto. O primeiro binário pode precisar ser enviado pelo Console antes de a API de edição aceitar o app. Uma resposta 403 exige conferir essas duas condições; o script não amplia permissões. Não edite a mesma aplicação no Console durante um upload pela API, porque as edições podem conflitar.
+
+Os artefatos validados e recibos sanitizados permanecem em `.releases/X.Y.Z+N/android/` e `ios/`, fora de `build/`, sobrevivendo a `flutter clean`. AAB: certificado da chave configurada, pacote, versão, target SDK >=36, ausência de debuggable, ambiente público de produção e alinhamento ELF >=16KB de todas as bibliotecas nativas 64 bits. Isso não substitui testes em aparelho nem validação de alinhamento ZIP dos APKs gerados pelo Play. iOS: assinatura do archive, frameworks de aparelho, bundle ID, versão, equipe, perfil App Store válido e ambiente público. O recibo registra SHA256, HEAD e hash do diff rastreado do app; trabalho não commitado continua explícito e arquivos novos não rastreados precisam ser incluídos na revisão do mantenedor.
+
+O `.env` de desenvolvimento é restaurado byte a byte e com seu modo original mesmo se o build falhar. Se o processo for encerrado abruptamente, um `.release-backup.env` bloqueia a próxima execução: confira e recupere o arquivo antes de repetir. Uma tentativa incerta de commit da API Play preserva o recibo e exige conferir o Console; não repita automaticamente.
+
+```sh
+python3 -m unittest discover -s scripts -p 'test_*.py'
+bash -n scripts/build_aab.sh scripts/build_ipa.sh
+```
+
+Estado observado em 20/10/2026: AAB `1.0.0+20` construído e validado; o envio pelo Console foi aceito como rascunho interno. O403 inicial da API Play foi resolvido por acesso explicitamente autorizado, limitado a leitura/qualidade e releases de teste deste app; uma sonda criou edição vazia200, leu a faixa interna200 e descartou a edição204, sem upload ou mudança de release. O IPA foi enviado e o build20 ficou VALID no App Store Connect, anexado à versão em preparação. Certificado Apple Distribution e perfil App Store foram criados para a equipe `76MU4893XR`, sem revogar outras identidades. Build e aceite de upload são evidências separadas; conferir o recibo mais recente antes de afirmar distribuição.
+
+
+## Produção sem navegador — 30/10/2026
+
+`store_release.py` acrescenta build, upload, preparação e submissão para revisão por API. Os wrappers `deploy_android.sh` e `deploy_ios.sh` usam esse fluxo. Os wrappers preferem automaticamente `.venv-store/bin/python` e respeitam `PYTHON_BIN` quando definido. O ambiente foi instalado e validado nesta máquina. A configuração privada continua em `.env.store`, conforme o template existente; nenhuma chave nova é criada ou embutida no aplicativo.
+
+Execute na pasta `nofluxo_estudos` do checkout canônico. Prepare o ambiente uma vez:
+
+```sh
+python3 -m venv .venv-store
+.venv-store/bin/python -m pip install -r scripts/requirements-store.txt
+export PYTHON_BIN="$PWD/.venv-store/bin/python"
+"$PYTHON_BIN" scripts/store_release.py status
+```
+
+O status Apple informa o estado da versão. A API de tracks Google informa a configuração da faixa; `completed` **não comprova aprovação nem disponibilidade pública**. A consulta Google usa uma edição temporária, descartada sem commit. Ela não submete nem muda a release.
+
+Para a próxima atualização, escreva notas reais em pt-BR (máximo500 caracteres no Play), escolha versão/número inéditos e execute as plataformas em sequência. Exemplo de próxima versão — **não executado nesta entrega**:
+
+```sh
+# Mostra o plano sem rede ou alterações; é também o padrão sem --execute.
+bash scripts/deploy_android.sh --version 1.0.2 --build-number 22 \
+  --notes-file scripts/release-notes/1.0.2.pt-BR.txt --build --submit-review --dry-run
+
+# Constrói, valida a assinatura, envia e submete a produção para revisão.
+bash scripts/deploy_android.sh --version 1.0.2 --build-number 22 \
+  --notes-file scripts/release-notes/1.0.2.pt-BR.txt --build --submit-review --execute
+
+# Mesma versão/número no iOS. A declaração criptográfica exige confirmação explícita.
+bash scripts/deploy_ios.sh --version 1.0.2 --build-number 22 \
+  --notes-file scripts/release-notes/1.0.2.pt-BR.txt --build --submit-review \
+  --exempt-encryption --execute
+```
+
+Com `--build`, o fluxo atualiza somente a versão em `pubspec.yaml` e `lib/data/app_version.dart`, executa analyzer/testes Flutter e chama o builder assinado existente. Outros arquivos/edições locais são preservados. A versão permanece atualizada se o build falhar, permitindo investigar e repetir. Sem `--build`, reutiliza o artefato em `.releases/X.Y.Z+N/`; `--artifact /caminho` seleciona outro binário que também deve passar a validação. Não rode os builders antigos simultaneamente com esse fluxo; o lock do novo comando só coordena suas próprias execuções.
+
+Apple aguarda o processamento do IPA, cria/reutiliza a versão manual, anexa o build correto, preenche “O que há de novo” e verifica screenshots e acesso de revisão herdados. `--exempt-encryption` só é adequado enquanto a declaração de criptografia isenta continuar verdadeira; se ela já existir no build, não a altera. Sem `--submit-review`, prepara a versão sem enviá-la. A liberação posterior é um comando separado e só aceita `PENDING_DEVELOPER_RELEASE`:
+
+```sh
+# Para a atualização 1.0.1 atualmente em revisão: executar só depois da aprovação.
+bash scripts/deploy_ios.sh --version 1.0.1 --release-approved --dry-run
+bash scripts/deploy_ios.sh --version 1.0.1 --release-approved --execute
+```
+
+Google envia diretamente à faixa `production`, com rollout100%, preservando países/configurações existentes. Não cancela análise ativa: usa `changesInReviewBehavior=ERROR_IF_IN_REVIEW`. Com publicação gerenciada desligada, Google pode publicar após aprovar. Não substitui release parcial/pausada/rascunho existente nem reaproveita número antigo. O comando de upload interno anterior continua disponível separadamente.
+
+A conta de serviço Google precisa de permissão **Release to production** somente neste app. O diagnóstico abaixo escreve o mesmo payload em uma edição temporária, valida e descarta; nunca faz commit. É uma sonda de permissão, não uma release:
+
+```sh
+"$PYTHON_BIN" scripts/store_release.py permissions --execute
+```
+
+Os recibos ficam em `.releases/X.Y.Z+N/android-production.json` e `ios-production.json`; liberação Apple usa `.releases/X.Y.Z/ios-production.json`. Um commit Google com resultado incerto impede nova tentativa automática e preserva a edição. Consulte o status/recibo antes de qualquer recuperação. Os erros não imprimem tokens, senhas de revisão nem corpos privados das respostas.
+
+Esses comandos cobrem atualizações binárias normais de apps existentes. Novos acordos, verificações da conta, questionários de política e respostas a exigências de revisão ainda podem exigir o Console. Eles preservam o país Brasil e a publicação manual Apple; não alteram políticas, credenciais de revisão, permissões de terceiros nem configuração de backend.
+
+Validação local:
+
+```sh
+"$PYTHON_BIN" -m unittest discover -s scripts -p 'test_*.py'
+bash -n scripts/build_aab.sh scripts/build_ipa.sh scripts/deploy_android.sh scripts/deploy_ios.sh
+```
+
+Na entrega de30/10, 24 testes Python passaram. Apple1.0.1/build21 foi confirmada `WAITING_FOR_REVIEW`; Google21(1.0.1), “Alterações em análise”. A submissão efetiva desta entrega precedeu os novos wrappers de produção; não foi feito outro commit de produção apenas para testar o script. Recibo de evidências: `docs/nofluxo-dos-estudos/store/release-receipt-20261030.json` na raiz do repositório.
+
+
+Aviso Apple ITMS-90068 recebido para build21: entrega aceita, requisito futuro a partir de abril2027. O binário já submetido continua com mínimo13.0; as fontes do próximo build passam a iOS15.0 no projeto Xcode (Debug/Profile/Release), Podfile e AppFrameworkInfo.plist. O builder rejeita novos archives com mínimo inferior a15. O requisito Apple de SDK27 a partir de abril2027 continua separado; mudar o deployment target não atualiza o Xcode/SDK. Esta correção local não substitui nem cancela a revisão atual.
+
+
+Permissão produtiva concluída após o mantenedor confirmar “Apply it”: acesso do uploader existente ampliado somente para `com.crianex.nofluxo_estudos`, sem administrador/financeiro/outros apps. Google inclui política/links diretos no pacote de produção. Releitura no Console confirmou o estado salvo; sonda CLI aceitou PUT da faixa production e validate, descartando a edição sem commit. Isso verifica a permissão; não cria uma nova release nem cancela a revisão21.
+
+
+## Login social — fonte local de30/10/2026
+
+Google(Android/iOS) e Apple(iOS) foram implementados nas telas de entrada/cadastro, preservando email/senha e perfil compartilhado. A configuração produtiva Apple está incompleta e não existe novo binário distribuído deste recurso. Contratos, secrets server-only, custódia/revogação/exclusão e gates de entrega em [SOCIAL-AUTH-20261030.md](../docs/nofluxo-dos-estudos/SOCIAL-AUTH-20261030.md); evidência em `store/social-auth-receipt-20261030.json`.
+
+Fixture nativo sem credenciais, Auth/API sintéticos e SQLite em memória:
+
+```bash
+OAUTH_EVIDENCE_DIR=/private/tmp/nofluxo-social-evidence flutter drive --no-pub \
+  --driver=test_driver/social_entry.dart \
+  --target=integration_test/social_entry_journey_test.dart -d <device-id> --no-dds
+```
+
+Não usar esse target como app normal nem como binário de loja. O fixture valida interface/cancelamento/navegação, não autenticação real com Google/Apple. Builds normais continuam usando `lib/main.dart` pelos scripts existentes.
+
+
+## Primeiro acesso por objetivo
+
+Contas sem `user_metadata.study_setup_v1` escolhem Concursos ou Faculdade e os percursos retornados pela API publicada. A configuração acompanha a conta entre aparelhos e pode ser editada em Conta → Meu caminho de estudo. Escolher depois e sair continuam disponíveis; falha de rede não fabrica conclusão. Os escolhidos aparecem primeiro, preservando acesso ao restante do catálogo. Consulte [primeiro acesso](../docs/nofluxo-dos-estudos/PRIMEIRO-ACESSO.md) para pesquisa Appllama, contratos, testes e imagens. A [prévia CGU](../docs/nofluxo-dos-estudos/CGU-PREVIA-PRODUCAO.md) tem validação pendente por autorização explícita; não equivale aos modos de conteúdo revisado. Esta fonte ainda precisa de uma nova versão nas lojas para distribuir o onboarding.

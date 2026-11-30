@@ -284,7 +284,7 @@ void main() {
           c.prepare('subject', 'topic', 'practice'),
           throwsA(isA<ApiFailure>().having((e) => e.status, 'status', status)),
         );
-        expect(requests, 1);
+        expect(requests, status == 401 ? 2 : 1);
         expect(c.cachedOffline, isFalse);
       },
     );
@@ -300,11 +300,11 @@ void main() {
       final c = makeController(MockClient((_) async => ok(cached)));
       final prepared = c.prepare('subject', 'topic', 'practice');
       await delayed.entered.future;
-      c.syncing = true;
       auth.change('B');
       delayed.resume.complete();
       await expectLater(prepared, throwsA(isA<AccountChanged>()));
       expect(await store.cached('B', 'session/old-session'), isNull);
+      await c.sync();
     },
   );
 
@@ -324,11 +324,11 @@ void main() {
       );
       final prepared = c.prepare('subject', 'topic', 'practice');
       await delayed.entered.future;
-      c.syncing = true;
       auth.change('B');
       delayed.resume.complete();
       await expectLater(prepared, throwsA(isA<AccountChanged>()));
       expect(await store.cached('B', 'session/new-session'), isNull);
+      await c.sync();
     },
   );
 

@@ -29,6 +29,14 @@ last_verified: 2026-10-08
 
 # Frontend e planejamento acadêmico
 
+Revisão pontual de Estudos em 04/11/2026: as aulas originais de Perícia usam o
+leitor e a navegação existentes (`theoryName`, tela de tópico, `TheoryReader`).
+`integration_test/perito_theory_reader_test.dart` recebe conteúdo por define de
+teste e verifica MathJax, overflow e acesso ao rodapé/fontes, sem credenciais nem
+escritas remotas. Acrescentar adoções de teoria não altera revisões ou gabaritos
+das questões. A presença do teste não comprova publicação ou execução nativa;
+os recibos da campanha registram esses resultados separadamente.
+
 ## Purpose
 
 O frontend atual em `frontend/` implementa o produto web NoFluxo: catálogo de
@@ -70,7 +78,7 @@ qualidade visual atual ou o domínio/revisão servida em produção.
 | --- | --- | --- |
 | Apresentação e políticas | `/`, `/home`, `/conheca`, `/termos`, `/privacidade`, `/acessibilidade` | Públicas no guard; `/home` faz navegação cliente. |
 | Conta | `/login`, `/signup`, `/login-anonimo`, `/password-recovery`, `/auth/callback`, `/auth/reset-password` | Supabase Auth; callback OAuth troca o código no cliente. |
-| Consulta acadêmica | `/fluxogramas`, `/disciplinas`, `/meu-fluxograma/[courseName]` | Prefixos públicos em `authGuard.ts`; permitem explorar cursos. |
+| Consulta acadêmica | `/fluxogramas`, `/disciplinas`, `/meu-fluxograma/[courseName]` | Prefixos públicos em `authGuard.ts`; permitem explorar cursos. Desde 27/10/2026 (#368), `/disciplinas` está fora da navbar, do drawer mobile, do `nav-config.ts` e do `sitemap.xml`; a rota continua acessível por URL. |
 | Fluxograma pessoal | `/meu-fluxograma` | O `load` espera bootstrap e redireciona a `/upload-historico` quando não há `user.dadosFluxograma`. |
 | Histórico e planejamento | `/upload-historico`, `/planejamento/grade`, `/planejamento/turmas`, `/assistente` | Grupo `(protected)` admite conta ou modo anônimo; serviços e páginas podem exigir conta para ações específicas. |
 | Formatura e suporte | `/plano-formatura`, `/suporte` | Grupo protegido exige conta real, não apenas modo anônimo. |
@@ -267,7 +275,13 @@ do histórico para permitir reenvio; outros erros produzem resposta amigável.
 `ticketService` usa Supabase, RPCs e Storage para criação, listagem, mensagens,
 anexos assinados, mudança de status, leitura de tickets e aprovação/recusa de
 pedidos Darcy. `dashboardService` consulta métricas administrativas de usuários,
-cursos, tickets, IA/cota/saldo, demanda, scraping e segurança. `systemSettingsService`
+cursos, tickets, IA/cota/saldo, demanda, scraping e segurança. Os gráficos diários
+do dashboard usam `GraficoBarras` (tooltip por hover/toque/setas); a série de cadastros
+é preenchida com zeros por dia de Brasília em `serie-diaria.ts`, e a migration
+`20261105_user_growth_brasilia.sql` faz o mesmo na RPC `get_user_growth`. No card de custos de IA, o destaque
+à esquerda é o custo do provedor atual (modelos `claude-*` somados em
+`custo-modelo-atual.ts`); o total geral fica no topo da coluna "Por modelo". Sem
+nenhum modelo `claude-*` no período, o destaque volta a ser o total. `systemSettingsService`
 consulta/grava configuração e modo de scraping via RPCs. Autoridade real dessas
 ações depende dos RPCs e políticas no banco, além do bloqueio de tela.
 
@@ -278,6 +292,14 @@ primitivas em `components/ui`. `theme.ts` suporta claro/escuro/sistema, com escu
 padrão e persistência local. `app.html` antecipa tema/acessibilidade antes do paint.
 `a11y.ts` mantém alto contraste, texto grande, Lexend, movimento reduzido e foco
 mais forte. O layout possui skip link e foco no conteúdo após navegação SPA.
+`components/a11y/OuvirButton.svelte` (menu de acessibilidade e `/acessibilidade`) é
+só um marcador: leitura em voz alta não existe; o botão fica `aria-disabled` com o
+selo "Em implementação".
+Na navbar do visitante (`components/layout/Navbar.svelte`, variantes floating e
+bar), o centro tem só Fluxogramas (Disciplinas saiu em #368); **Entrar** (`Button` outline) fica
+à direita, logo antes de **Criar conta**, no snippet `visitorActions`. O drawer
+mobile (`navbar/MobileDrawer.svelte`) segue a mesma ordem. Coberto por
+`Navbar.a11y.test.ts`.
 Isso documenta a implementação; conformidade WCAG integral requer auditoria.
 
 ## Source evidence
@@ -293,9 +315,10 @@ Os principais pontos para reconferir esta página são:
 | Renderizador e status acadêmico | `components/fluxograma/layout/{FluxogramContainer,SemesterColumn,PrerequisiteConnections}.svelte`; `stores/fluxograma.store.svelte.ts`; `types/{materia,user,equivalencia}.ts` |
 | Integralização e simulação | `services/integralizacao.service.ts::{getIntegralizacao,pct}`; `services/mudanca-curso-requisitos.service.ts`; `utils/expressao-logica.ts` |
 | Plano Motor 2 e montador | `services/plano-formatura.service.ts`; `stores/plano-formatura.store.svelte.ts`; `services/grade-pool.service.ts`; `stores/grade.store.svelte.ts::montarAutomatico`; `utils/horario-slots.ts::autoMontarGrade` |
+| Exportar PDF do plano de formatura | `components/plano-formatura/PlanoFormaturaView.svelte::handleExportPDF` → `utils/plano-pdf.ts` (jsPDF vetorial, entrega via `utils/grade-pdf.ts`); `PlanoFormaturaPrint.svelte` segue para Ctrl+P; dados de `plano-impressao.ts` |
 | Oferta, preferências e notificações | `services/{turmas,oferta-turmas,preferencias-grade,vaga-notificacao}.service.ts`; `routes/(protected)/planejamento/grade/+page.svelte` |
 | Clientes Darcy e cota | `stores/assistente-chat.store.svelte.ts`; `services/{assistente,chat}.service.ts`; `stores/darcy-cota.store.svelte.ts`; `utils/darcy-cota.ts` |
-| Admin/suporte e design | `services/{ticket,dashboard,system-settings}.service.ts`; `stores/{theme,a11y}.ts`; `src/app.css`; `src/app.html` |
+| Admin/suporte e design | `services/{ticket,dashboard,system-settings}.service.ts`; `stores/{theme,a11y}.ts`; `src/app.css`; `src/app.html`; `components/layout/{Navbar.svelte,navbar/MobileDrawer.svelte}` |
 
 Todos os caminhos `src/...` acima são relativos a `frontend/`.
 
@@ -735,3 +758,144 @@ de fonte anterior à execução.
 O app consulta árvore e progresso em paralelo para a mesma conta. A correção é interna ao backend/SQL, sem alteração de telas/Dart. O mesmo par HTTP, com lock por usuário conservado, passou de mediana 6.947,738 para 2.085,242 ms (69,99% menor), três amostras por etapa; o primeiro par posterior 4.100,055 ms está incluído. Árvore/progresso públicos foram iguais antes/depois. São observações HTTP, sem nova jornada nativa, percentil ou prova de capacidade.
 
 [Registro focado e recibos](../../nofluxo-dos-estudos/CALCULO1-CARREGAMENTO-20261020.md).
+
+
+### Plano de Formatura: exportar PDF pela impressão — 27/10/2026
+
+Issue #313. "Exportar PDF" em `/plano-formatura` deixou de fotografar o canvas
+xyflow (html2canvas + jsPDF carregado de `esm.sh`), que só capturava a área
+visível do zoom/pan e herdava o fundo escuro do tema. Agora chama
+`window.print()`; `PlanoFormaturaPrint.svelte` fica oculto na tela, é movido para
+o `<body>` e, em `@media print`, é o único filho visível: o plano inteiro por
+semestre (em curso + planejados, slots de optativa/complementar incluídos), em
+A4, com cores fixas claras independentes de `.dark`. Rótulos de semestre, horas e
+% integralizado vêm de `plano-impressao.ts`, compartilhado com o
+`PlannerSvelteFlow`. Testes unitários em `plano-impressao.test.ts`; PDF conferido
+localmente via Playwright (Chromium, tema dark) numa rota scratch com dados
+falsos, não na rota autenticada nem em produção.
+
+### Plano de Formatura: PDF vetorial como o do Montador — 26/11/2026
+
+Branch `feat/plano-formatura-pdf-vetorial` (a partir da `main`). O botão
+"Exportar PDF" passa a seguir o esquema do PDF do Montador de Grade da
+`release/v2.4.0`: `utils/plano-pdf.ts` desenha o PDF a partir dos dados
+(`montarSemestresImpressao`), com jsPDF + jspdf-autotable — A4 retrato, sempre
+claro, uma tabela por semestre (faixa laranja = crítica, azul = optativa),
+cabeçalho/rodapé no padrão do `grade-pdf.ts` e paginação. Um `Dialog` gera o
+arquivo ao abrir e oferece Compartilhar (Web Share) / Baixar / Visualizar,
+reaproveitando a entrega de `grade-pdf.ts` (copiado verbatim da release, junto
+com o teste, para o merge da release não conflitar). `PlanoFormaturaPrint`
+continua montado para quem imprime com Ctrl+P. Testes: `utils/plano-pdf.test.ts`
+(modelo + geração real em Node) e fiação em `plano-formatura-pdf.test.ts`. PDF de
+amostra conferido localmente com dados falsos; sem verificação na rota autenticada
+nem em produção.
+
+## Revisão de primeiro acesso e prévia CGU — 2026-11-01
+
+Onboarding Flutter em `StudySetupScreen`, guard após disponibilidade real do perfil, duas perguntas Concursos/Faculdade e multisseleção do catálogo autorizado. Preferência portável em metadados da conta, edição em Conta, escolhidos primeiro e catálogo restante explorável. Pesquisa Appllama 26 imagens/2 vídeos; 364 testes Flutter aprovados, quatro skips, analyzer limpo e jornadas nativas iOS/Android aprovadas. O novo binário ainda não foi distribuído. A árvore mostra `content_notice` quando a API identifica prévia CGU.
+
+Detalhes e limites: [primeiro acesso](../../nofluxo-dos-estudos/PRIMEIRO-ACESSO.md) e [prévia CGU](../../nofluxo-dos-estudos/CGU-PREVIA-PRODUCAO.md). Esta nota revisa apenas os caminhos desta entrega; não renova evidência de áreas alheias.
+
+
+## Carregamento e retorno do background — 02/11/2026
+
+`AuthGateway.accessToken` é a barreira usada por `StudyApi.request`; o gateway Supabase renova JWTs expirados ou a até 60 segundos de expirar antes do envio. Uma resposta 401 pode renovar e repetir o pedido uma vez. `StudyController.get` compartilha leituras concorrentes do catálogo, árvore, progresso, revisões, histórico e download por tópico, com cópias independentes e reutilização em memória por até 30 segundos (24 entradas). Refresh explícito ignora a cópia; ACKs de estudo, POSTs, troca de conta e retomada invalidam a reutilização.
+
+`StudyApp` distingue background real de `inactive` transitório e preserva o router na retomada. `StudyRecovery` permite que `LoadView`, teorias, revisões e estatísticas com falha tentem carregar novamente sem toque. Estatísticas revelam cada fonte assim que termina. A fila de respostas e os IDs não são reconstruídos. Evidência e limites: [revisão delimitada](../_provenance/LOADING_RECOVERY_20261102.md).
+
+
+## Superfícies das respostas e rolagem da explicação — 02/11/2026
+
+O leitor MathJax embutido usa fundo nativo/HTML transparente, permitindo que a própria alternativa mostre sua cor de seleção/resultado. `ExplanationDrawer` mantém uma única rolagem Flutter (`SingleChildScrollView` com o controller da gaveta) e o rodapé separado. `ResizeObserver` atualiza a altura do conteúdo após mudança real de layout, com arredondamento/margem de 2 px, geração verificada e sem novo typesetting. O leitor independente de teoria conserva sua rolagem e fundo da página.
+
+[Revisão delimitada e evidência](../_provenance/READER_SURFACES_20261102.md).
+
+Pós-voo da prévia CGU, 02/11/2026: publicação e rollout verificados após CI, com o mesmo selo do snapshot. Catálogo autenticado retorna CGU (validação pendente) e Cálculo 1; o curso anterior, sua taxonomia e os dados de estudo foram preservados. Namespace separado para as taxonomias locais evita sobrescrever dependências publicadas. Somente o Studies API recebeu nova imagem; UI de primeiro acesso ainda é fonte local e não houve submissão de loja ou merge. [Recibo delimitado](../../nofluxo-dos-estudos/evidence/cgu-production-20261102.json).
+
+
+Preparação da entrega Estudos 1.0.3/build24 (02/11/2026): integra as correções de
+carregamento/sessão e leitor/explicações com a base de primeiro acesso. Push e
+submissão às lojas autorizados pelo mantenedor. Evidência de fonte/testes,
+artefatos assinados e estados de loja são distintos; ver
+[recibo delimitado](../_provenance/STORE_RELEASE_1_0_3_20261102.md).
+
+Pós-voo 1.0.3/build24: Apple `WAITING_FOR_REVIEW` com liberação automática após
+aprovação e Google production24/commit aceito, hash do bundle conferido.
+Disponibilidade pública depende das lojas; [recibo](../../nofluxo-dos-estudos/store/release-receipt-20261102-1.0.3.json).
+
+
+## Transcrição de provas — revisão delimitada de 02/11/2026
+
+Nenhuma tela mudou no piloto de transcrição. A leitura de `nofluxo_estudos/lib/ui/reader.dart` identificou a barreira atual para imagens/SVG; fidelidade de arquivo não prova compatibilidade do aluno. Proposta exige hold `blocked_unsupported_media` até implementação/renderização verificada. Fórmulas de um caso do piloto foram inspecionadas com KaTeX, sem aceite geral do app. Ver [desenho e limites](../../nofluxo-dos-estudos/TRANSCRICAO-PROVAS.md) e [recibos do piloto](../../nofluxo-dos-estudos/TRANSCRICAO-PILOTO-20261102.json). A data desta nota não renova a revisão integral do dossier.
+
+
+## Fluxo completo de transcrição — revisão delimitada de 02/11/2026
+
+Consumidor conferido para o formato `---`/`:::concept` das resoluções. O parser Dart real reconheceu quatro passos e um conceito no exemplo PF2025Q75. Não houve mudança de tela, leitor, ACK ou cache; figuras do arquivo local não demonstram compatibilidade de mídia no app ou publicação de conteúdo. Ver [implementação, comandos e limites](../../nofluxo-dos-estudos/TRANSCRICAO-FLUXO-COMPLETO.md). A nota não renova a revisão integral do dossier.
+
+
+## Concursos e estatísticas — revisão pontual 04/11/2026
+
+No Flutter, unidades/tópicos abrem estatísticas por pressão longa e a questão usa botão de gráfico. As abas pedidas são No app/Nas provas; há filtro por prova, base parcial/relacionada, estados de ausência/erro, ordenação de irmãos e preferência por conta/percurso. Fonte, testes nativos e build não representam distribuição nas lojas. Esta revisão não renova o restante do dossier. [Contrato e limites](../../nofluxo-dos-estudos/CONCURSOS-ESTATISTICAS.md).
+
+
+Complemento de gráficos (04/11/2026): Gráficos locais da gaveta: anel de acerto, ranking de erro/ocorrência, comparação por prova, mapa de calor e dispersão frequência × dificuldade. Barras/células mudam o filtro existente; pontos/legendas mostram os valores. Usa só o payload existente e a paleta/tipografia atuais, sem dependência de charts nova. [Contrato](../../nofluxo-dos-estudos/CONCURSOS-ESTATISTICAS.md).
+
+
+Pós-voo Estudos 1.0.5 (04/11/2026): deploy-local específico `studies-api`,
+0035 e backfill 3 provas/182 questões/253 vínculos verificados; catálogo CGU
+restaurado, conteúdo/heads/nós preservados e smoke autenticado limpo. Apple
+substituiu a revisão 1.0.4 por 1.0.5/build26 (`WAITING_FOR_REVIEW`, liberação
+após aprovação); Google aceitou a submissão produtiva build26. Fonte, API/SQL,
+loja pública e merge são evidências distintas; esta nota não renova outras áreas.
+[Recibo e limites](../../nofluxo-dos-estudos/CONCURSOS-ESTATISTICAS.md#pós-voo-produtivo--04112026).
+
+
+## Project Agave — alteração pontual de identidade (04/11/2026)
+
+DEC-STUDY-031 renomeia somente o app de estudos e suas referências visíveis,
+preservando design tokens, fontes, ícone, navegação e identidade de instalação.
+Nome em Android/iOS, wordmark, consentimento, suporte/regras/privacidade e
+materiais das lojas foram alinhados na fonte. IDs OAuth, banco local, chaves de
+autenticação e a conta compartilhada não mudam. A seleção de IPA valida um único
+artefato independentemente do nome do arquivo, mantendo os guards existentes.
+[Escopo, testes e limites](../../nofluxo-dos-estudos/PROJECT-AGAVE.md). Versão
+1.0.6/build27 preparada localmente; nenhuma nova submissão/implantação nesta fatia.
+Esta revisão não renova o restante do dossier.
+
+## Project Agave — respostas locais e cache de estudo (06/11/2026)
+
+Prática, diagnóstico, revisão, edições do simulado e conclusão de leitura usam
+a fila SQLite por conta antes de liberar a interface. O envio reaproveita o UUID
+do evento e drena em ordem, independentemente da telemetria. A abertura do app,
+a retomada, o temporizador e a ação manual retomam a fila. O ACK persistido
+atualiza a tela aberta e libera gabarito, explicação e recompensas conforme o
+contrato do servidor. No simulado, edição e limpeza preservam a sequência CAS e
+o encerramento aguarda a fila de respostas antes da nota oficial.
+
+O cache em memória limita a 24 projeções por conta. Catálogo, árvore e download
+reutilizam leituras por até dois minutos, estatísticas agregadas por um minuto
+e progresso/revisões/histórico por 30 segundos. ACKs invalidam progresso,
+revisões e histórico, preservando conteúdo publicado e estatísticas agregadas
+ainda válidos pelo TTL. Estatísticas por questão ficam apenas em memória.
+O cache SQLite anterior continua sendo a recuperação de conteúdo em falhas
+transitórias. Telas cobertas adiam novas leituras de recompensas até reaparecer.
+
+### Carregamento de páginas, revisões e listas locais
+
+Estudar, árvore, unidade e teoria mostram a cópia SQLite da conta enquanto
+a leitura autorizada atualiza a tela. A unidade solicita resumos e contagem
+de questões, e a leitura solicita uma aula. O botão de download mantém a
+cópia completa para acesso offline. Histórico carrega páginas de 20 itens e
+busca o detalhe aceito sob demanda, reaproveitando ACK e sessão locais ou
+um detalhe salvo. Estatísticas usa apenas data e acerto da amostra recente,
+mantendo o dia no fuso do dispositivo. Revisões compartilha a consulta de
+contagens. As rotas e os formatos anteriores servem de compatibilidade.
+
+A atualização do SQLite para v3 indexa as sessões e simulados existentes
+sem alterar seus corpos. Conta lê os resumos e o total da fila, e a busca
+por uma sessão filtra pelo percurso, tópico, modo e slots pendentes no índice. Simulado recém-criado
+usa a resposta já validada e registrada pelo servidor na abertura inicial.
+Curtir atualiza a linha local e reconcilia a contagem do ACK, com reversão
+quando o envio falha. O leitor carrega MathJax quando há delimitadores de
+matemática, mantendo o mesmo CSP, sanitização e protocolo de prontidão.

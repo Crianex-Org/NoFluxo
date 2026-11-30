@@ -9,6 +9,13 @@
 	import SvelteFlowMateriaNode from './SvelteFlowMateriaNode.svelte';
 	import SvelteFlowHeaderNode from './SvelteFlowHeaderNode.svelte';
 	import type { MateriaPlano } from '$lib/types/plano-formatura';
+	import {
+		criarPctIntegralizado,
+		horasDoSemestre,
+		integralizacaoDo,
+		rotuloSemestreEmCurso,
+		rotuloSemestrePlano
+	} from './plano-impressao';
 
 	interface Props {
 		plano: PlanoFormatura;
@@ -90,22 +97,12 @@
 		 * incondicionalmente e "queimava" um semestre que nem começou.
 		 */
 		const temMATR = Boolean(materiasMATR && materiasMATR.length > 0);
-		const offsetSemestre = temMATR ? 1 : 0;
 
 		// Projeção de integralização: acumula as horas da matriz já vencidas e as de
 		// cada coluna, mostrando no cabeçalho quantos % o aluno terá integralizado ao
 		// fim daquele semestre. Slots genéricos (optativa/complementar) contam pelo ch.
-		const integ = 'integralizacao' in plano ? plano.integralizacao : undefined;
-		const horasDoSemestre = (s: (typeof plano.plano)[number]): number =>
-			s._horasInternas ??
-			s.materias.reduce(
-				(acc, m) => acc + ('codigo' in m ? (m.creditos ?? 4) * 15 : m.ch),
-				0
-			);
-		const pctIntegralizado = (horas: number): string | undefined =>
-			integ && integ.horasExigidasTotal > 0
-				? `~${Math.min(100, Math.round((horas / integ.horasExigidasTotal) * 100))}% integralizado`
-				: undefined;
+		const integ = integralizacaoDo(plano);
+		const pctIntegralizado = criarPctIntegralizado(plano);
 		let horasAcumuladas = integ?.horasIntegralizadas ?? 0;
 
 		// 1. Renderiza a coluna do semestre ATUAL (materias matriculadas) se houver
@@ -118,7 +115,7 @@
 				type: 'header',
 				position: { x: xPos, y: START_Y - 100 },
 				data: {
-					label: `Semestre ${semestreAtual} (Em Curso)`,
+					label: rotuloSemestreEmCurso(semestreAtual),
 					sublabel: pctIntegralizado(horasAcumuladas)
 				},
 				draggable: false,
@@ -146,26 +143,13 @@
 		plano.plano.forEach((semestre, index) => {
 			const xPos = START_X + (currentColumnIndex * COLUMN_WIDTH);
 			
-			const numeroSemestre = semestreAtual + index + offsetSemestre;
-
-			// Sem MATR, a primeira coluna é o próprio semestre corrente — deixa explícito
-			// em vez de anunciá-la como um semestre futuro "recomendado".
-			const rotuloTipo =
-				!temMATR && index === 0
-					? 'Semestre atual'
-					: semestre.tipo === 'recomendado'
-						? 'Recomendado'
-						: 'Estimado';
-
-			// Renderiza um cabeçalho pro semestre
-			const semestreStr = semestre.semestre ? ` (${semestre.semestre})` : '';
 			horasAcumuladas += horasDoSemestre(semestre);
 			newNodes.push({
 				id: `header-${semestre.indice}`,
 				type: 'header',
 				position: { x: xPos, y: START_Y - 100 },
 				data: {
-					label: `Semestre ${numeroSemestre}${semestreStr} — ${rotuloTipo}`,
+					label: rotuloSemestrePlano(semestre, index, semestreAtual, temMATR),
 					sublabel: pctIntegralizado(horasAcumuladas)
 				},
 				draggable: false,

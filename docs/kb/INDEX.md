@@ -18,6 +18,21 @@ deploy, disponibilidade de provedores, migrations aplicadas ou aceitação do pr
 
 ## Nofluxo dos Estudos — plano e fundação local
 
+[Autoria de aulas em português](../../scripts/studies/theory_lessons.py) e
+[publicação guardada](../../scripts/studies/prepare_theory_publication.py): uma
+aula original por tópico, dois ou mais exemplos, referências/edições e revisão
+Claude separada, com cap compartilhado de US$20. Migration0034 guarda evidência
+privada de revisão; o leitor e os downloads existentes entregam a teoria junto
+às questões alinhadas, sem alterar suas revisões. Autoria, ensaio, publicação e
+observação nativa são evidências distintas, registradas nos recibos da campanha.
+
+[Transcrição completa de provas — 02/11/2026](../nofluxo-dos-estudos/TRANSCRICAO-FLUXO-COMPLETO.md):
+extensão local com reconciliação de gabarito, Voyage/top60/Jev, resolução separada,
+revisão e exportação. Inclui os ensaios nativos de fluxo completo e comparação de
+provedores, com retenções editoriais explícitas e sem publicação. Após os ensaios,
+Claude permanece adotado para os passos LLM ([DEC-STUDY-027](../../PROJECT_WIDE_DECISIONS.md));
+Voyage/top60/Jev permanecem nos passos de recuperação e identificação de conteúdo.
+
 [Rascunho do app Flutter](../nofluxo-dos-estudos/PLANO.md): árvore didática,
 repetição espaçada, MathJax, MCP de autoria, admin web, observabilidade e RPG na fase 2.
 Escopo aceito em DEC-STUDY-001–011; Voyage4/512, Claude atéUS$50/mês; CGU Infraestrutura de TI primeiro, simulado objetivo agora, Cálculo/discursiva depois. Split/deficit20 não bloqueante com Telegram posterior; dominado≥80% nas últimas10 tentativas incluindo repetição. Status dos contratos N01–N15 em OPEN-STUDY-001.
@@ -126,3 +141,14 @@ resultados de produção anteriores permanecem históricos, sem novo deploy.
 [Resoluções corretas: publicação e aceitação produtivas](../nofluxo-dos-estudos/CALCULO1-RESOLUCOES-ETAPAS-PRODUCAO.md): DEC-STUDY-022, fonte 855a e imagem imutável, migration 0030/release 1bcb publicadas após revisão. HTTP autenticado conferiu 1.020 questões públicas/34 tópicos sem spoilers e 68 respostas com feedback/replay/recuperação/histórico/isolamento exatos (histórico com limite 100 e 68 registros, uma página); duas contas sintéticas excluídas e limpeza verificada. Evidência nativa/loja permanece fora desta rodada.
 
 [Carregamento de Cálculo 1](../nofluxo-dos-estudos/CALCULO1-CARREGAMENTO-20261020.md): migration 0031 e projeções leves implantadas; par HTTP concorrente mediano 6.947,738→2.085,242 ms (69,99% menor em três amostras). Hashes/contratos/conteúdo preservados, revisão/testes e smoke autenticado/limpeza aprovados; sem alegação de percentil ou capacidade.
+
+
+[Transcrição de provas por Claude API ou agentes diretos](../nofluxo-dos-estudos/TRANSCRICAO-PROVAS.md): desenho baseado no Avali v1/v2 e piloto local com crítica cega, 30 testes e oito chamadas (US$0,119656). Fonte fiel, gabarito, mídia, árvore e publicação têm gates separados; sem ingestão produtiva. [Recibos](../nofluxo-dos-estudos/TRANSCRICAO-PILOTO-20261102.json).
+
+
+[Concursos e estatísticas](../nofluxo-dos-estudos/CONCURSOS-ESTATISTICAS.md): DEC-STUDY-030, origem versionada, No app/Nas provas, filtro por prova, ordenação e gaveta unidade/questão. API/schema/backfill verificados em produção; 1.0.5/build26 enviado às lojas, revisão e merge com estados separados.
+
+
+[Project Agave](../nofluxo-dos-estudos/PROJECT-AGAVE.md): DEC-STUDY-031 renomeia
+o app de estudos preservando o design system, IDs e progresso. Código e prévias
+locais em 1.0.6/build27; envio/revisão 1.0.5 permanecem fatos separados.

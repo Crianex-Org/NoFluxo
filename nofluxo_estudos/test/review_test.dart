@@ -44,13 +44,24 @@ class ReviewAuth extends AuthGateway {
 
 class DelayedSessionsStore extends StudyStore {
   DelayedSessionsStore(super.db);
-  final waiting = Completer<List<Json>>();
+  final waiting = Completer<List<String>>();
   @override
-  Future<List<Json>> sessions(String owner) => waiting.future;
+  Future<List<String>> sessionKeys(
+    String owner,
+    String subject,
+    String? topic,
+    String mode,
+  ) => waiting.future;
 }
 
 class RouterMemoryStore extends StudyStore {
   RouterMemoryStore(super.db);
+  @override
+  Future<void> removeAccount(String owner) async {
+    prefsByOwner.remove(owner);
+    values.removeWhere((key, value) => key.startsWith('$owner/'));
+  }
+
   // Preferences stay in memory like the rest of this fake.
   final prefsByOwner = <String, Json>{};
   @override
@@ -70,6 +81,13 @@ class RouterMemoryStore extends StudyStore {
   Future<Json?> cached(String owner, String key) async => values['$owner/$key'];
   @override
   Future<List<Json>> sessions(String owner) async => [];
+  @override
+  Future<List<Json>> studySummaries(
+    String owner, {
+    required bool exams,
+  }) async => [];
+  @override
+  Future<int> pendingCount(String owner) async => 0;
   @override
   Future<List<Json>> pending(String owner) async => [];
   @override
@@ -101,13 +119,19 @@ class ReadingMemoryStore extends RouterMemoryStore {
       'owner': owner,
       'kind': kind,
       'event_id': body['event_id'],
+      'slot_id': slot,
       'body': body,
       'state': 'queued',
       'ack': null,
     };
     operations.add(op);
-    return op;
+    return {...op};
   }
+
+  @override
+  Future<Json?> forSlot(String owner, String slot) async => operations
+      .where((op) => op['owner'] == owner && op['slot_id'] == slot)
+      .lastOrNull;
 
   @override
   Future<List<Json>> pending(String owner) async => operations
@@ -161,8 +185,6 @@ class RendererTelemetryStore extends SessionAnswerStore {
 class DelayedSlotStore extends RouterMemoryStore {
   DelayedSlotStore(super.db);
   int firstReads = 0;
-  bool delay = false;
-  final oldRead = Completer<Json?>();
   final firstAnswer = <String, dynamic>{
     'event_id': 'event-first',
     'state': 'acked',
@@ -176,7 +198,6 @@ class DelayedSlotStore extends RouterMemoryStore {
   Future<Json?> forSlot(String owner, String slot) async {
     if (slot != 'first-slot') return null;
     firstReads++;
-    if (delay) return oldRead.future;
     return firstReads == 1 ? null : firstAnswer;
   }
 }
@@ -217,6 +238,8 @@ class ReaderTestController extends PlatformWebViewController {
   ReaderTestNavigation? navigation;
   JavaScriptChannelParams? renderChannel;
   int documentGeneration = 0;
+  Color? background;
+  WebViewOverScrollMode? overScroll;
   @override
   Future<void> setJavaScriptMode(JavaScriptMode mode) async {}
   @override
@@ -232,7 +255,15 @@ class ReaderTestController extends PlatformWebViewController {
   }
 
   @override
-  Future<void> setBackgroundColor(Color color) async {}
+  Future<void> setBackgroundColor(Color color) async {
+    background = color;
+  }
+
+  @override
+  Future<void> setOverScrollMode(WebViewOverScrollMode mode) async {
+    overScroll = mode;
+  }
+
   @override
   Future<void> loadHtmlString(String html, {String? baseUrl}) async {
     documentGeneration++;
@@ -312,12 +343,23 @@ void main() {
     // control the bridge protocol and avoid decoding a large asset in fake time.
     rootBundle.evict('assets/mathjax/tex-svg-full.js');
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMessageHandler(
-          'flutter/assets',
-          (message) async => ByteData.sublistView(
-            Uint8List.fromList(utf8.encode('// trusted protocol fixture')),
-          ),
-        );
+        .setMockMessageHandler('flutter/assets', (message) async {
+          final asset = utf8.decode(
+            message!.buffer.asUint8List(
+              message.offsetInBytes,
+              message.lengthInBytes,
+            ),
+          );
+          if (asset.startsWith('assets/mathjax/')) {
+            return ByteData.sublistView(
+              Uint8List.fromList(utf8.encode('// trusted protocol fixture')),
+            );
+          }
+          final file = File('build/unit_test_assets/$asset');
+          return file.existsSync()
+              ? ByteData.sublistView(file.readAsBytesSync())
+              : null;
+        });
     directory = await Directory.systemTemp.createTemp('nofluxo-review-');
     store = await StudyStore.open(
       factory: databaseFactoryFfi,
@@ -342,6 +384,40 @@ void main() {
     'answer': 'A',
     'client_answered_at': '2026-10-13T00:00:00Z',
   };
+
+  testWidgets(
+    'embedded math is transparent and resizes without acknowledging a new read',
+    (tester) async {
+      final platform = ControlledReaderPlatform();
+      WebViewPlatform.instance = platform;
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: studyTheme(Brightness.dark),
+          home: const Scaffold(body: RichStudyText(r'$\frac{1}{x}$')),
+        ),
+      );
+      await tester.pump();
+      expect(platform.reader.background, Colors.transparent);
+      expect(platform.reader.overScroll, WebViewOverScrollMode.never);
+      expect(
+        platform.reader.documents.single,
+        contains('background:transparent'),
+      );
+      platform.reader.signal(1, 'resize', height: 999);
+      await tester.pump();
+      expect(tester.getSize(find.byType(RichStudyText)).height, 64);
+      platform.reader.signal(1, 'ready', height: 80);
+      await tester.pump();
+      expect(tester.getSize(find.byType(RichStudyText)).height, 80);
+      platform.reader.signal(1, 'resize', height: 144);
+      await tester.pump();
+      expect(tester.getSize(find.byType(RichStudyText)).height, 144);
+      platform.reader.signal(0, 'resize', height: 400);
+      await tester.pump();
+      expect(tester.getSize(find.byType(RichStudyText)).height, 144);
+      await tester.pumpWidget(const SizedBox.shrink());
+    },
+  );
 
   test(
     'feedback ACK identifies its attempt and cannot block later answers',
@@ -511,17 +587,7 @@ void main() {
       final prepared = controller!.prepare('subject', 'topic', 'practice');
       final expectation = expectLater(prepared, throwsA(isA<AccountChanged>()));
       auth.change('B');
-      delayed.waiting.complete([
-        {
-          'id': 'session-A',
-          'subject_id': 'subject',
-          'topic_revision_id': 'topic',
-          'mode': 'practice',
-          'slots': [
-            {'id': 'slot-A', 'ack': null},
-          ],
-        },
-      ]);
+      delayed.waiting.complete(['session/session-A']);
       await expectation;
       await controller!.sync();
     },
@@ -581,97 +647,95 @@ void main() {
     );
   }
 
-  testWidgets(
-    'complete reading returns to topic after sync notifications while ACK is awaited',
-    (tester) async {
-      final previousPlatform = WebViewPlatform.instance;
-      WebViewPlatform.instance = ReaderTestPlatform();
-      addTearDown(() {
-        if (previousPlatform != null) {
-          WebViewPlatform.instance = previousPlatform;
-        }
-      });
-      final memory = ReadingMemoryStore(store.db);
-      final ack = Completer<http.Response>();
-      Json? submitted;
-      final content = <String, dynamic>{
-        'topic': {'title': 'Topic full title'},
-        'theories': [
-          {
-            'item_id': 'theory',
-            'revision_id': 'revision',
-            'summary': 'Read scope',
-            'body_markdown': 'Plain text',
-          },
-        ],
-      };
-      controller = StudyController(
+  testWidgets('complete reading returns to topic before the server ACK', (
+    tester,
+  ) async {
+    final previousPlatform = WebViewPlatform.instance;
+    WebViewPlatform.instance = ReaderTestPlatform();
+    addTearDown(() {
+      if (previousPlatform != null) {
+        WebViewPlatform.instance = previousPlatform;
+      }
+    });
+    final memory = ReadingMemoryStore(store.db);
+    final ack = Completer<http.Response>();
+    Json? submitted;
+    final content = <String, dynamic>{
+      'topic': {'title': 'Topic full title'},
+      'theories': [
+        {
+          'item_id': 'theory',
+          'revision_id': 'revision',
+          'summary': 'Read scope',
+          'body_markdown': 'Plain text',
+        },
+      ],
+    };
+    controller = StudyController(
+      auth,
+      StudyApi(
+        Uri.parse('http://127.0.0.1:58430'),
         auth,
-        StudyApi(
-          Uri.parse('http://127.0.0.1:58430'),
-          auth,
-          client: MockClient((request) async {
-            if (request.url.path.endsWith('/theory-reads')) {
-              submitted = jsonDecode(request.body) as Json;
-              return ack.future;
-            }
-            if (request.url.path.endsWith('/download')) {
-              return http.Response(jsonEncode(content), 200);
-            }
-            return http.Response('{"subjects":[]}', 200);
-          }),
-        ),
-        memory,
-      );
-      await tester.pumpWidget(StudyApp(controller: controller!));
-      await tester.pumpAndSettle();
-      final router = GoRouter.of(tester.element(find.byType(StudyShell)));
-      unawaited(router.push('/topic/subject/topic'));
-      await tester.pumpAndSettle();
-      final topicState = tester.state(find.byType(TopicScreen));
-      unawaited(router.push('/theory/subject/topic/theory'));
-      for (
-        var i = 0;
-        i < 20 && find.byKey(const Key('finish-theory')).evaluate().isEmpty;
-        i++
-      ) {
-        await tester.pump(const Duration(milliseconds: 100));
-      }
-      final finish = find.byKey(const Key('finish-theory'));
-      expect(finish, findsOneWidget);
-      for (
-        var i = 0;
-        i < 20 && tester.widget<FilledButton>(finish).onPressed == null;
-        i++
-      ) {
-        await tester.pump(const Duration(milliseconds: 100));
-      }
-      expect(tester.widget<FilledButton>(finish).onPressed, isNotNull);
-      await tester.tap(finish);
-      await tester.pump();
-      expect(submitted, isNotNull);
-      expect(controller!.syncing, isTrue);
-      final theoryState = tester.state(find.byType(TheoryScreen));
-      auth.change('A');
-      await tester.pump();
-      expect(tester.state(find.byType(TheoryScreen)), same(theoryState));
-      ack.complete(
-        http.Response(
-          jsonEncode({'event_id': submitted!['event_id'], 'accepted': true}),
-          200,
-        ),
-      );
-      await tester.pumpAndSettle();
-      expect(find.byType(TheoryScreen), findsNothing);
-      expect(tester.state(find.byType(TopicScreen)), same(topicState));
-      expect(memory.operations.single['state'], 'acked');
-      expect(memory.operations.single['ack']['accepted'], isTrue);
-      expect(tester.takeException(), isNull);
-      await tester.pumpWidget(const SizedBox());
-      controller!.dispose();
-      controller = null;
-    },
-  );
+        client: MockClient((request) async {
+          if (request.url.path.endsWith('/theory-reads')) {
+            submitted = jsonDecode(request.body) as Json;
+            return ack.future;
+          }
+          if (request.url.path.endsWith('/download')) {
+            return http.Response(jsonEncode(content), 200);
+          }
+          return http.Response('{"subjects":[]}', 200);
+        }),
+      ),
+      memory,
+    );
+    await tester.pumpWidget(StudyApp(controller: controller!));
+    await tester.pumpAndSettle();
+    final router = GoRouter.of(tester.element(find.byType(StudyShell)));
+    unawaited(router.push('/topic/subject/topic'));
+    await tester.pumpAndSettle();
+    final topicState = tester.state(find.byType(TopicScreen));
+    unawaited(router.push('/theory/subject/topic/theory'));
+    for (
+      var i = 0;
+      i < 20 && find.byKey(const Key('finish-theory')).evaluate().isEmpty;
+      i++
+    ) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    final finish = find.byKey(const Key('finish-theory'));
+    expect(finish, findsOneWidget);
+    for (
+      var i = 0;
+      i < 20 && tester.widget<FilledButton>(finish).onPressed == null;
+      i++
+    ) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(tester.widget<FilledButton>(finish).onPressed, isNotNull);
+    await tester.tap(finish);
+    await tester.pumpAndSettle();
+    expect(submitted, isNotNull);
+    expect(controller!.syncing, isTrue);
+    expect(find.byType(TheoryScreen), findsNothing);
+    expect(tester.state(find.byType(TopicScreen)), same(topicState));
+    expect(memory.operations.single['state'], 'queued');
+    ack.complete(
+      http.Response(
+        jsonEncode({'event_id': submitted!['event_id'], 'accepted': true}),
+        200,
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(TheoryScreen), findsNothing);
+    expect(tester.state(find.byType(TopicScreen)), same(topicState));
+    expect(memory.operations.single['state'], 'acked');
+    expect(memory.operations.single['ack']['accepted'], isTrue);
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox());
+    controller!.dispose();
+    controller = null;
+  });
 
   testWidgets('theory completion requires the current reader to be ready', (
     tester,
@@ -798,13 +862,15 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('explanation-drawer')), findsNothing);
     expect(find.text('First question'), findsOneWidget);
-    memory.delay = true;
-    auth.change('A');
-    await tester.pump();
     await tester.tap(find.byKey(const Key('next-question')));
     await tester.pumpAndSettle();
     expect(find.text('Second question'), findsOneWidget);
-    memory.oldRead.complete(memory.firstAnswer);
+    controller!.operationResult.value = {
+      ...memory.firstAnswer,
+      'kind': 'attempt',
+      'slot_id': 'first-slot',
+      'body': {'session_id': 'session'},
+    };
     await tester.pumpAndSettle();
     expect(find.text('First explanation'), findsNothing);
     expect(find.text('Resposta correta'), findsNothing);
@@ -890,7 +956,9 @@ void main() {
     testWidgets(
       '${fixture['format']} correct answer appears only after acknowledged grading',
       (tester) async {
-        final memory = SessionAnswerStore(store.db);
+        final memory = ReadingMemoryStore(store.db);
+        final correction = Completer<http.Response>();
+        Json? submitted;
         await memory.cache('A', 'session/session', {
           'id': 'session',
           'subject_id': 'subject',
@@ -915,9 +983,13 @@ void main() {
           StudyApi(
             Uri.parse('http://127.0.0.1:58430'),
             auth,
-            client: MockClient(
-              (_) async => http.Response('{"subjects":[]}', 200),
-            ),
+            client: MockClient((request) async {
+              if (request.url.path.endsWith('/attempts')) {
+                submitted = jsonDecode(request.body) as Json;
+                return correction.future;
+              }
+              return http.Response('{"subjects":[]}', 200);
+            }),
           ),
           memory,
         );
@@ -930,8 +1002,10 @@ void main() {
           (w) => w is Text && (w.data ?? '').startsWith('Resposta correta:'),
         );
         expect(correctLabel(), findsNothing);
-        memory.answer = {'event_id': 'answer', 'state': 'queued', 'ack': null};
-        auth.change('A');
+        final option = fixture['format'] == 'CE' ? 'true' : 'A';
+        await tester.tap(find.byKey(Key('answer-$option')));
+        await tester.pump();
+        await tester.tap(find.byKey(const Key('confirm-answer')));
         await tester.pumpAndSettle();
         expect(correctLabel(), findsNothing);
         expect(
@@ -940,17 +1014,25 @@ void main() {
           ),
           findsOneWidget,
         );
-        memory.answer = {
-          'event_id': 'answer',
-          'state': 'acked',
-          'ack': {
-            'event_id': 'answer',
-            'correct': false,
-            'correct_answer': fixture['correct_answer'],
-            'explanation': 'Explanation',
-          },
-        };
-        auth.change('A');
+        expect(submitted, isNotNull);
+        expect(memory.operations.single['state'], 'queued');
+        expect(
+          tester
+              .widget<FilledButton>(find.byKey(const Key('next-question')))
+              .onPressed,
+          isNotNull,
+        );
+        correction.complete(
+          http.Response(
+            jsonEncode({
+              'event_id': submitted!['event_id'],
+              'correct': false,
+              'correct_answer': fixture['correct_answer'],
+              'explanation': 'Explanation',
+            }),
+            200,
+          ),
+        );
         await tester.pumpAndSettle();
         expect(
           find.byWidgetPredicate(

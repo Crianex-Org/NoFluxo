@@ -12,7 +12,9 @@
  *    mockado.
  */
 
-process.env.MARITACA_API_KEY = "test-key";
+process.env.ANTHROPIC_API_KEY = "test-key";
+// O filtro de escopo (escopo_gate.ts, Maritaca) tem teste próprio; aqui só o orquestrador.
+process.env.DARCY_FILTRO_ESCOPO = "false";
 
 import { Request, Response } from "express";
 import type { AgentInputItem } from "@openai/agents";
@@ -152,14 +154,10 @@ const mockCreate = jest.fn();
 
 // Login/cota fora do escopo deste arquivo (ver darcy-login-cota.test.ts).
 jest.mock("../src/utils/ia_acesso", () => require("./utils/ia_acesso_liberado").iaAcessoLiberado());
-jest.mock("openai", () => {
-    return {
-        __esModule: true,
-        default: jest.fn().mockImplementation(() => ({
-            chat: { completions: { create: mockCreate } },
-        })),
-    };
-});
+jest.mock("../src/config/claude", () => ({
+    ...jest.requireActual("../src/config/claude"),
+    getClaudeClient: () => require("./utils/claude_fake").clienteClaudeFake(mockCreate),
+}));
 
 import { SupabaseSession } from "../src/services/chat/supabase_session";
 

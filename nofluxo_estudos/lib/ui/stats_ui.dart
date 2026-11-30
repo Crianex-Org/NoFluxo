@@ -109,6 +109,7 @@ class _StatsScreenState extends State<StatsScreen> {
   Activity? activity;
   Json? progress, tree, history;
   bool loading = true;
+  int? seenResume;
 
   @override
   void initState() {
@@ -117,31 +118,54 @@ class _StatsScreenState extends State<StatsScreen> {
     unawaited(widget.c.entered('progress'));
   }
 
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final signal = context
+        .dependOnInheritedWidgetOfExactType<StudyRecovery>()
+        ?.notifier
+        ?.value;
+    if (seenResume != null &&
+        signal != seenResume &&
+        !loading &&
+        activity == null &&
+        progress == null) {
+      loading = true;
+      unawaited(load());
+    }
+    seenResume = signal;
+  }
+
   /// Each source is independent: a failure hides only its own block.
   Future<void> load() async {
-    Future<T?> safe<T>(Future<T?> Function() f) async {
+    final owner = widget.c.owner, epoch = widget.c.epoch;
+    var remaining = 4;
+    Future<void> reveal<T>(
+      Future<T?> Function() f,
+      void Function(T?) save,
+    ) async {
+      T? value;
       try {
-        return await f();
+        value = await f();
       } catch (_) {
-        return null;
+        // The other blocks can still finish and render.
       }
+      if (!mounted || owner != widget.c.owner || epoch != widget.c.epoch) {
+        return;
+      }
+      setState(() {
+        save(value);
+        loading = --remaining > 0;
+      });
     }
 
     final s = widget.subject;
-    final results = await Future.wait([
-      safe(() => widget.c.activity()),
-      safe(() => widget.c.get('subjects/$s/progress')),
-      safe(() => widget.c.get('subjects/$s/tree')),
-      safe(() => widget.c.history(s)),
+    await Future.wait([
+      reveal(() => widget.c.activity(), (v) => activity = v),
+      reveal(() => widget.c.get('subjects/$s/progress'), (v) => progress = v),
+      reveal(() => widget.c.get('subjects/$s/tree'), (v) => tree = v),
+      reveal(() => widget.c.accuracy(s), (v) => history = v),
     ]);
-    if (!mounted) return;
-    setState(() {
-      activity = results[0] as Activity?;
-      progress = results[1] as Json?;
-      tree = results[2] as Json?;
-      history = results[3] as Json?;
-      loading = false;
-    });
   }
 
   @override

@@ -5,6 +5,7 @@ import 'auth.dart';
 import 'rewards.dart';
 import 'api.dart';
 import 'store.dart';
+import 'study_setup.dart';
 
 class StudyController extends ChangeNotifier {
   StudyController(
@@ -28,7 +29,13 @@ class StudyController extends ChangeNotifier {
   String? _owner;
   int epoch = 0;
   bool _disposed = false;
-  bool syncing = false;
+  Future<void>? _answerFlight, _metricsFlight;
+  int? _answerEpoch;
+  bool _drainRequested = false;
+  bool get syncing => _answerFlight != null || _metricsFlight != null;
+
+  /// Emitted after SQLite commits the result, including permanent rejections.
+  final operationResult = ValueNotifier<Json?>(null);
   bool cachedOffline = false;
   String? syncError;
 
@@ -36,19 +43,123 @@ class StudyController extends ChangeNotifier {
   String? metricsError;
   String currentSection = 'subjects';
   StudyPrefs prefs = const StudyPrefs();
+  bool _savingSetup = false;
+  bool _finishingInitialSetup = false;
+  int _prefsRevision = 0;
+  bool get needsStudySetup =>
+      owner != null &&
+      auth.supportsStudySetup &&
+      (auth.studySetup == null || _finishingInitialSetup);
+
+  Future<void> completeStudySetup(StudySetup value) async {
+    final account = owner, e = epoch;
+    if (account == null) throw AccountChanged();
+    if (_savingSetup) throw StateError('Setup already saving');
+    final requiredAtStart = needsStudySetup;
+    var succeeded = false;
+    _savingSetup = true;
+    _finishingInitialSetup = requiredAtStart;
+    _notify();
+    try {
+      await auth.saveStudySetup(value);
+      if (e != epoch || owner != account) throw AccountChanged();
+      await updatePrefs((p) => p.copyWith(courseGroup: value.group));
+      succeeded = true;
+    } finally {
+      if (e == epoch && owner == account) {
+        _savingSetup = false;
+        _finishingInitialSetup = requiredAtStart && !succeeded;
+        _notify();
+      }
+    }
+  }
 
   /// Bumped when the server accepts XP-bearing events, so reward surfaces
   /// kept alive in other tabs refetch instead of showing stale numbers.
   int rewardsVersion = 0;
+  final resumeSignal = ValueNotifier<int>(0);
+  Future<void>? _resumeFlight;
+  int _readGeneration = 0;
+  int _contentGeneration = 0;
+  final _reads = <String, ({DateTime at, Json value})>{};
+  final _readFlights = <String, Future<Json>>{};
+
+  void _invalidateReads({bool progressOnly = false}) {
+    _readGeneration++;
+    if (progressOnly) {
+      _reads.removeWhere((path, _) => _dependsOnProgress(path));
+    } else {
+      _contentGeneration++;
+      _reads.clear();
+    }
+    if (!progressOnly) _readFlights.clear();
+    _activityLast = null;
+    _activityFlight = null;
+  }
+
+  /// Only reusable study projections. Exams, sessions, moderation, consent and
+  /// device controls must always consult their authoritative source.
+  bool _dependsOnProgress(String path) =>
+      path == 'review-counts' ||
+      RegExp(
+        r'^subjects/[^/?]+/(progress|reviews|history)(\?|$)',
+      ).hasMatch(path);
+
+  Duration? _readLifetime(String path) {
+    if (_dependsOnProgress(path)) return const Duration(seconds: 30);
+    if (RegExp(r'^subjects/[^/?]+/topic-statistics\?').hasMatch(path)) {
+      return const Duration(minutes: 1);
+    }
+    if (path == 'subjects' ||
+        RegExp(r'^subjects/[^/?]+/tree$').hasMatch(path) ||
+        RegExp(
+          r'^subjects/[^/?]+/topics/[^/?]+/download(\?|$)',
+        ).hasMatch(path)) {
+      return const Duration(minutes: 2);
+    }
+    return null;
+  }
+
+  Json _copy(Json value) =>
+      value.map((key, value) => MapEntry(key, _copyValue(value)));
+
+  Object? _copyValue(Object? value) => switch (value) {
+    Json map => _copy(map),
+    List list => list.map(_copyValue).toList(),
+    _ => value,
+  };
+
+  /// Native resume preserves the navigator and pending answer IDs. Requests
+  /// themselves await auth readiness; failed page loaders can then recover.
+  Future<void> resume() {
+    return _resumeFlight ??= _resume().whenComplete(() => _resumeFlight = null);
+  }
+
+  Future<void> _resume() async {
+    final account = owner, e = epoch;
+    if (_disposed || account == null) return;
+    _invalidateReads(progressOnly: true);
+    await auth.checkProviderCredential();
+    if (_disposed || owner != account || e != epoch) return;
+    // Recover the visible page while a potentially long answer backlog syncs.
+    resumeSignal.value++;
+    await sync();
+  }
+
   String? get owner => auth.account;
   void _authChanged() {
     if (_owner != owner) {
       _owner = owner;
       epoch++;
+      operationResult.value = null;
+      _invalidateReads();
       cachedOffline = false;
       syncError = null;
       metricsError = null;
       prefs = const StudyPrefs();
+      _savingSetup = false;
+      _finishingInitialSetup = false;
+      _prefsRevision++;
       unawaited(_loadPrefs());
     }
     _notify();
@@ -57,10 +168,77 @@ class StudyController extends ChangeNotifier {
 
   /// [persist] false keeps the answer off the device and never serves an older
   /// copy on a failure (the blocked-authors list may carry offensive excerpts).
-  Future<Json> get(
+  Future<Json> get(String path, {bool refresh = false, bool persist = true}) {
+    final account = owner;
+    if (account == null) return Future.error(AccountChanged());
+    final lifetime = persist ? _readLifetime(path) : null;
+    final reusable = lifetime != null;
+    final key =
+        '$epoch/${_dependsOnProgress(path) ? _readGeneration : _contentGeneration}/$path';
+    if (reusable) {
+      if (refresh) _reads.remove(path);
+      final saved = _reads[path];
+      if (!refresh &&
+          saved != null &&
+          DateTime.now().difference(saved.at) < lifetime) {
+        _reads.remove(path);
+        _reads[path] = saved;
+        return SynchronousFuture(_copy(saved.value));
+      }
+      final flight = _readFlights[key];
+      if (flight != null) return flight.then(_copy);
+    }
+    final e = epoch, generation = _readGeneration, content = _contentGeneration;
+    final request =
+        _get(
+          path,
+          // Statistics can have a key per question, so keep them in bounded memory.
+          persist: persist && !path.contains('/topic-statistics?'),
+          generation: generation,
+          content: content,
+        ).then((result) {
+          final value = result.value;
+          if (reusable &&
+              e == epoch &&
+              content == _contentGeneration &&
+              (generation == _readGeneration || !_dependsOnProgress(path)) &&
+              result.fresh) {
+            _reads.remove(path);
+            _reads[path] = (at: DateTime.now(), value: _copy(value));
+            // Large downloads are bounded rather than growing for an entire login.
+            if (_reads.length > 24) _reads.remove(_reads.keys.first);
+          }
+          return value;
+        });
+    if (!reusable) return request;
+    final tracked = request.whenComplete(() {
+      _readFlights.remove(key);
+    });
+    _readFlights[key] = tracked;
+    return tracked.then(_copy);
+  }
+
+  /// Only content already authorized for this account can render before a GET.
+  Future<Json?> cachedContent(String path) async {
+    final account = owner, e = epoch;
+    if (account == null) return null;
+    try {
+      final value =
+          await store.cached(account, path) ??
+          (path.contains('/download?')
+              ? await store.cached(account, path.split('?').first)
+              : null);
+      return e == epoch && owner == account ? value : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<({Json value, bool fresh})> _get(
     String path, {
-    bool refresh = false,
-    bool persist = true,
+    required bool persist,
+    required int generation,
+    required int content,
   }) async {
     final account = owner;
     if (account == null) throw AccountChanged();
@@ -69,9 +247,15 @@ class StudyController extends ChangeNotifier {
     try {
       final value = await api.request(account, path);
       if (e != epoch) throw AccountChanged();
-      if (persist) await store.cache(account, path, value);
+      if (persist &&
+          content == _contentGeneration &&
+          (!_dependsOnProgress(path) || generation == _readGeneration)) {
+        // A successful read can render even if the optional cache write fails.
+        unawaited(store.cache(account, path, value).catchError((Object _) {}));
+      }
+      if (e != epoch) throw AccountChanged();
       cachedOffline = false;
-      return value;
+      return (value: value, fresh: true);
     } on ApiFailure catch (error) {
       if (e != epoch) throw AccountChanged();
       await store.record(
@@ -79,19 +263,17 @@ class StudyController extends ChangeNotifier {
         _section(path),
         error.code == 'TIMEOUT' ? 'timeout' : 'network',
       );
-      final value = persist ? await store.cached(account, path) : null;
+      final value = persist ? await cachedContent(path) : null;
+      if (e != epoch) throw AccountChanged();
       if (error.transient && value != null) {
         cachedOffline = true;
-        return value;
+        return (value: value, fresh: false);
       }
       rethrow;
     } finally {
       if (e == epoch) {
-        await store.record(
-          account,
-          _section(path),
-          'load',
-          durationMs: watch.elapsedMilliseconds,
+        unawaited(
+          report(_section(path), 'load', durationMs: watch.elapsedMilliseconds),
         );
       }
     }
@@ -237,24 +419,22 @@ class StudyController extends ChangeNotifier {
     }
 
     Future<bool> hasUnansweredSlot(Json session) async {
-      for (final slot in (session['slots'] as List).cast<Json>()) {
-        if (slot['ack'] != null) continue;
-        final saved = await store.forSlot(account, slot['id']);
-        checkAccount();
-        if (saved == null) return true;
-      }
-      return false;
+      final slots = (session['slots'] as List)
+          .cast<Json>()
+          .where((slot) => slot['ack'] == null)
+          .map((slot) => slot['id'] as String)
+          .toList();
+      final answered = await store.attemptedSlots(account, slots);
+      checkAccount();
+      return answered.length < slots.length;
     }
 
-    final sessions = await store.sessions(account);
+    final keys = await store.sessionKeys(account, subject, topic, mode);
     checkAccount();
-    for (final session in sessions.reversed) {
-      if (session['subject_id'] != subject ||
-          session['topic_revision_id'] != topic ||
-          session['mode'] != mode ||
-          !await hasUnansweredSlot(session)) {
-        continue;
-      }
+    for (final key in keys) {
+      final session = await store.cached(account, key);
+      checkAccount();
+      if (session == null || !await hasUnansweredSlot(session)) continue;
       Json fresh;
       try {
         fresh = await api.request(account, 'sessions/${session['id']}');
@@ -306,13 +486,14 @@ class StudyController extends ChangeNotifier {
       'client_answered_at': DateTime.now().toUtc().toIso8601String(),
     }, slot: slot['id']);
     if (e != epoch) throw AccountChanged();
-    await sync();
-    return (await store.forSlot(account, slot['id'])) ?? row;
+    if (row['state'] == 'queued') unawaited(syncAnswers());
+    return row;
   }
 
   Future<void> readTheory(String subject, Json theory) async {
     final account = owner;
     if (account == null) throw AccountChanged();
+    final e = epoch;
     await store.enqueue(account, 'theory', {
       'event_id': const Uuid().v4(),
       'subject_id': subject,
@@ -320,7 +501,8 @@ class StudyController extends ChangeNotifier {
       'revision_id': theory['revision_id'],
       'client_read_at': DateTime.now().toUtc().toIso8601String(),
     });
-    await sync();
+    if (e != epoch) throw AccountChanged();
+    unawaited(syncAnswers());
   }
 
   Future<Json> post(String path, Json body) async {
@@ -331,11 +513,9 @@ class StudyController extends ChangeNotifier {
     try {
       final result = await api.request(account, path, body: body);
       if (e != epoch || owner != account) throw AccountChanged();
-      await store.record(
-        account,
-        _section(path),
-        'load',
-        durationMs: watch.elapsedMilliseconds,
+      if (!path.endsWith('/like')) _invalidateReads();
+      unawaited(
+        report(_section(path), 'load', durationMs: watch.elapsedMilliseconds),
       );
       return result;
     } on ApiFailure catch (failure) {
@@ -422,9 +602,8 @@ class StudyController extends ChangeNotifier {
       'expected_event_id': expected,
     }, slot: slot['id']);
     if (e != epoch) throw AccountChanged();
-    await sync();
-    if (e != epoch || owner != account) throw AccountChanged();
-    return (await store.forSlot(account, slot['id'])) ?? row;
+    unawaited(syncAnswers());
+    return row;
   }
 
   Future<void> examFeedback(
@@ -441,7 +620,7 @@ class StudyController extends ChangeNotifier {
       'exam_answer_event_id': event,
       'classification': classification,
     });
-    await sync();
+    await syncAnswers();
     if (owner != account || epoch != feedbackEpoch) throw AccountChanged();
     final result = await store.forEvent(account, row['event_id']);
     if (result == null || result['state'] != 'acked') {
@@ -456,25 +635,37 @@ class StudyController extends ChangeNotifier {
   Future<void> feedback(String event, String classification) async {
     final account = owner;
     if (account == null) throw AccountChanged();
+    final e = epoch;
     await store.enqueue(account, 'feedback', {
       'event_id': const Uuid().v4(),
       'attempt_event_id': event,
       'classification': classification,
     });
-    await sync();
+    if (e != epoch) throw AccountChanged();
+    unawaited(syncAnswers());
   }
 
   Future<void> _loadPrefs() async {
     final account = owner;
     if (account == null) return;
     final e = epoch;
+    final revision = _prefsRevision;
     StudyPrefs value;
     try {
-      value = StudyPrefs.fromJson(await store.prefs(account));
+      final saved = await store.prefs(account);
+      value = StudyPrefs.fromJson(saved);
+      if (saved == null && auth.studySetup != null) {
+        value = value.copyWith(courseGroup: auth.studySetup!.group);
+      }
     } catch (_) {
       value = const StudyPrefs();
     }
-    if (e != epoch || owner != account || _disposed) return;
+    if (e != epoch ||
+        owner != account ||
+        _disposed ||
+        revision != _prefsRevision) {
+      return;
+    }
     prefs = value;
     _notify();
   }
@@ -484,6 +675,7 @@ class StudyController extends ChangeNotifier {
     final account = owner;
     if (account == null) return;
     final e = epoch;
+    _prefsRevision++;
     prefs = change(prefs);
     _notify();
     try {
@@ -567,162 +759,335 @@ class StudyController extends ChangeNotifier {
     }
   }
 
-  Future<void> sync() async {
-    final account = owner;
-    if (_disposed || account == null || syncing) return;
+  /// Join the active drain. New rows queued after its snapshot request a
+  /// second pass, even when the previous answer is still on the wire.
+  Future<void> syncAnswers() {
+    if (_disposed || owner == null) return Future.value();
     final e = epoch;
-    syncing = true;
-    syncError = null;
-    metricsError = null;
-    var metricsPhase = false;
+    final running = _answerFlight;
+    if (running != null && _answerEpoch != e) {
+      return running.then((_) async {
+        if (e == epoch) await syncAnswers();
+      });
+    }
+    _drainRequested = true;
+    if (running != null) return running;
+    final flight = Future<void>.microtask(_drainAnswers).whenComplete(() {
+      _answerFlight = null;
+      _answerEpoch = null;
+      _notify();
+    });
+    _answerFlight = flight;
+    _answerEpoch = e;
     _notify();
+    return flight;
+  }
+
+  Future<void> _drainAnswers() async {
+    final account = owner, e = epoch;
+    if (_disposed || account == null) return;
+    syncError = null;
     try {
-      for (final op in await store.pending(account)) {
-        if (e != epoch) throw AccountChanged();
-        try {
-          final body = op['body'] as Json;
-          final path = op['kind'] == 'exam_feedback'
-              ? 'exams/${body['session_id']}/answers/${body['exam_answer_event_id']}/feedback'
-              : op['kind'] == 'exam'
-              ? 'exams/${body['session_id']}/answers'
-              : op['kind'] == 'attempt'
-              ? 'attempts'
-              : op['kind'] == 'theory'
-              ? 'theory-reads'
-              : 'attempts/${body['attempt_event_id']}/feedback';
-          final payload = op['kind'] == 'exam_feedback'
-              ? <String, dynamic>{'classification': body['classification']}
-              : op['kind'] == 'exam'
-              ? <String, dynamic>{
-                  'event_id': body['event_id'],
-                  'slot_id': body['slot_id'],
-                  'answer': body['answer'],
-                  if (body.containsKey('expected_event_id'))
-                    'expected_event_id': body['expected_event_id'],
-                }
-              : op['kind'] == 'feedback'
-              ? <String, dynamic>{'classification': body['classification']}
-              : body;
-          final ack = await api.request(account, path, body: payload);
+      do {
+        _drainRequested = false;
+        for (final op in await store.pending(account)) {
           if (e != epoch) throw AccountChanged();
-          if (op['kind'] == 'attempt' &&
-              (ack['correct'] is! bool || ack['explanation'] is! String)) {
-            throw StateError('INVALID_ATTEMPT_ACK');
-          }
-          if ((op['kind'] == 'theory' || op['kind'] == 'exam') &&
-              ack['accepted'] != true) {
-            throw StateError('INVALID_THEORY_ACK');
-          }
-          if ((op['kind'] == 'feedback' || op['kind'] == 'exam_feedback') &&
-              ack['classification'] != body['classification']) {
-            throw StateError('INVALID_FEEDBACK_ACK');
-          }
-          if (const {'attempt', 'theory', 'exam'}.contains(op['kind'])) {
-            rewardsVersion++;
-          }
-          await store.acknowledge(
-            account,
-            op['event_id'],
-            ack,
-            expectedAckEventId: op['kind'] == 'exam_feedback'
-                ? body['exam_answer_event_id']
+          try {
+            final body = op['body'] as Json;
+            final path = op['kind'] == 'exam_feedback'
+                ? 'exams/${body['session_id']}/answers/${body['exam_answer_event_id']}/feedback'
+                : op['kind'] == 'exam'
+                ? 'exams/${body['session_id']}/answers'
+                : op['kind'] == 'attempt'
+                ? 'attempts'
+                : op['kind'] == 'theory'
+                ? 'theory-reads'
+                : 'attempts/${body['attempt_event_id']}/feedback';
+            final payload = op['kind'] == 'exam_feedback'
+                ? <String, dynamic>{'classification': body['classification']}
+                : op['kind'] == 'exam'
+                ? <String, dynamic>{
+                    'event_id': body['event_id'],
+                    'slot_id': body['slot_id'],
+                    'answer': body['answer'],
+                    if (body.containsKey('expected_event_id'))
+                      'expected_event_id': body['expected_event_id'],
+                  }
                 : op['kind'] == 'feedback'
-                ? body['attempt_event_id']
-                : null,
-          );
-        } on ApiFailure catch (error) {
-          if (error.status == 409 ||
-              error.status == 400 ||
-              error.status == 404) {
-            await store.reject(account, op['event_id'], error.code);
-            await store.record(account, 'sync', 'sync_conflict');
-            continue;
+                ? <String, dynamic>{'classification': body['classification']}
+                : body;
+            final ack = await api.request(account, path, body: payload);
+            if (e != epoch) throw AccountChanged();
+            if (op['kind'] == 'attempt' &&
+                (ack['correct'] is! bool || ack['explanation'] is! String)) {
+              throw StateError('INVALID_ATTEMPT_ACK');
+            }
+            if ((op['kind'] == 'theory' || op['kind'] == 'exam') &&
+                ack['accepted'] != true) {
+              throw StateError('INVALID_THEORY_ACK');
+            }
+            if ((op['kind'] == 'feedback' || op['kind'] == 'exam_feedback') &&
+                ack['classification'] != body['classification']) {
+              throw StateError('INVALID_FEEDBACK_ACK');
+            }
+            await store.acknowledge(
+              account,
+              op['event_id'],
+              ack,
+              expectedAckEventId: op['kind'] == 'exam_feedback'
+                  ? body['exam_answer_event_id']
+                  : op['kind'] == 'feedback'
+                  ? body['attempt_event_id']
+                  : null,
+            );
+            if (e != epoch) throw AccountChanged();
+            if (const {'attempt', 'theory', 'exam'}.contains(op['kind'])) {
+              rewardsVersion++;
+              _invalidateReads(progressOnly: true);
+            }
+            operationResult.value = {...op, 'state': 'acked', 'ack': ack};
+            _notify();
+          } on ApiFailure catch (error) {
+            if (e != epoch) throw AccountChanged();
+            if (error.status == 409 ||
+                error.status == 400 ||
+                error.status == 404) {
+              await store.reject(account, op['event_id'], error.code);
+              if (e != epoch) throw AccountChanged();
+              operationResult.value = {
+                ...op,
+                'state': 'rejected',
+                'ack': {'code': error.code},
+              };
+              _notify();
+              unawaited(report('sync', 'sync_conflict'));
+              continue;
+            }
+            rethrow;
           }
-          rethrow;
         }
-      }
-      // Every answer above was acknowledged or rejected; only metrics remain.
-      metricsPhase = true;
-      await store.freezeTelemetry(account, platform);
-      for (final batch in await store.telemetry(account)) {
         if (e != epoch) throw AccountChanged();
-        final ack = await api.request(
-          account,
-          'telemetry/batches',
-          body: batch,
-        );
-        if (e != epoch) throw AccountChanged();
-        await store.ackTelemetry(account, batch, ack);
-      }
-      cachedOffline = false;
+      } while (_drainRequested);
     } on AccountChanged {
       /* No new account may adopt another account's response. */
     } on ApiFailure catch (error) {
       if (e == epoch) {
-        cachedOffline = error.transient;
-        await report(
-          'sync',
-          error.code == 'TIMEOUT'
-              ? 'timeout'
-              : error.transient
-              ? 'network'
-              : 'unexpected',
-        );
-        if (metricsPhase && !error.transient && error.status != 401) {
-          // A permanent metrics rejection: the answers are already sent.
-          metricsError = error.code == 'TELEMETRY_DEVICE_LIMIT'
-              ? 'Limite de 8 aparelhos atingido: as métricas deste aparelho estão pausadas.'
-              : 'As métricas deste aparelho não puderam ser enviadas.';
-        } else {
-          syncError = error.status == 401
-              ? 'Entre novamente para sincronizar.'
-              : error.transient
-              ? 'Sem conexão. Suas respostas continuam salvas.'
-              : 'Não foi possível sincronizar agora. Suas respostas continuam salvas.';
-        }
+        await report('sync', _syncErrorCode(error));
+        if (e != epoch) return;
+        syncError = error.status == 401
+            ? 'Entre novamente para sincronizar.'
+            : error.transient
+            ? 'Sem conexão. Suas respostas continuam salvas.'
+            : 'Não foi possível sincronizar agora. Suas respostas continuam salvas.';
       }
     } catch (_) {
       if (e == epoch) {
         syncError = 'Não foi possível sincronizar. Tente novamente.';
       }
-    } finally {
-      syncing = false;
-      _notify();
     }
   }
 
-  Future<Json> history(String subject) async {
-    final account = owner;
-    if (account == null) throw AccountChanged();
+  String _syncErrorCode(ApiFailure error) => error.code == 'TIMEOUT'
+      ? 'timeout'
+      : error.transient
+      ? 'network'
+      : 'unexpected';
+
+  /// Full sync is reserved for lifecycle, scheduled and manual calls.
+  /// New answers can drain independently of an in-flight telemetry request.
+  Future<void> sync() async {
+    final account = owner, e = epoch;
+    if (_disposed || account == null) return;
+    await syncAnswers();
+    if (e != epoch || syncError != null) return;
+    final flight = _metricsFlight;
+    if (flight != null) return flight;
+    final request = _syncMetrics(account, e).whenComplete(() {
+      _metricsFlight = null;
+      _notify();
+    });
+    _metricsFlight = request;
+    _notify();
+    await request;
+  }
+
+  Future<void> _syncMetrics(String account, int e) async {
+    metricsError = null;
     try {
-      return await get('subjects/$subject/history');
+      await store.freezeTelemetry(account, platform);
+      for (final batch in await store.telemetry(account)) {
+        if (e != epoch) return;
+        final ack = await api.request(
+          account,
+          'telemetry/batches',
+          body: batch,
+        );
+        if (e != epoch) return;
+        await store.ackTelemetry(account, batch, ack);
+      }
+    } on AccountChanged {
+      /* Discard stale results. */
+    } on ApiFailure catch (error) {
+      if (e != epoch) return;
+      unawaited(report('sync', _syncErrorCode(error)));
+      if (error.transient) {
+        syncError ??= 'Sem conexão. Suas respostas continuam salvas.';
+        return;
+      }
+      if (error.status == 401) {
+        syncError ??= 'Entre novamente para sincronizar.';
+        return;
+      }
+      metricsError = error.code == 'TELEMETRY_DEVICE_LIMIT'
+          ? 'Limite de 8 aparelhos atingido: as métricas deste aparelho estão pausadas.'
+          : 'As métricas deste aparelho não puderam ser enviadas.';
+    } catch (_) {
+      if (e == epoch) {
+        metricsError = 'As métricas deste aparelho não puderam ser enviadas.';
+      }
+    }
+  }
+
+  Future<Json> reviewCount(String subject) async {
+    try {
+      final summary = await get('review-counts');
+      final count = summary['counts']?[subject];
+      if (count is int) return {'count': count};
+    } on ApiFailure catch (error) {
+      if (error.transient) {
+        final saved = await cachedContent('subjects/$subject/reviews');
+        if (saved?['items'] case final List items) {
+          return {'count': items.length};
+        }
+        rethrow;
+      }
+      if (error.status != 404) rethrow;
+    }
+    // Compatibility with a learner API that predates the summary route.
+    final legacy = await get('subjects/$subject/reviews');
+    return {'count': (legacy['items'] as List?)?.length ?? 0};
+  }
+
+  Future<Json> historyPage(
+    String subject, {
+    String? before,
+    bool refresh = false,
+  }) async {
+    final path =
+        'subjects/$subject/history?view=list&limit=20'
+        "${before == null ? '' : '&before=${Uri.encodeQueryComponent(before)}'}";
+    try {
+      return await get(path, refresh: refresh);
+    } on ApiFailure catch (error) {
+      if (before != null || !error.transient) rethrow;
+      return _offlineHistory(subject, limit: 20);
+    }
+  }
+
+  Future<Json> accuracy(String subject) async {
+    try {
+      return await get('subjects/$subject/history?view=accuracy');
     } on ApiFailure catch (error) {
       if (!error.transient) rethrow;
-      final sessions = await store.sessions(account);
-      final selected = {
-        for (final session in sessions.where((s) => s['subject_id'] == subject))
-          session['id']: session,
-      };
-      final rows = await store.history(account);
-      final result = <Json>[];
-      for (final row in rows) {
-        final body = row['body'] as Json;
-        final session = selected[body['session_id']];
-        if (session != null && row['state'] == 'acked') {
-          final slot = (session['slots'] as List).cast<Json>().firstWhere(
-            (s) => s['id'] == body['slot_id'],
-          );
-          result.add({
+      final legacy = await _offlineHistory(subject, limit: 100);
+      return {'items': legacy['items'] ?? legacy['attempts'] ?? const []};
+    }
+  }
+
+  Future<Json> historyDetail(String subject, String slot) async {
+    final account = owner, e = epoch;
+    if (account == null) throw AccountChanged();
+    final path =
+        'subjects/$subject/history?slot=${Uri.encodeQueryComponent(slot)}';
+    Json? matchingItem(Json? data) => (data?['items'] as List? ?? const [])
+        .cast<Json>()
+        .where((item) => item['slot_id'] == slot)
+        .firstOrNull;
+    final cached = matchingItem(await cachedContent(path));
+    if (e != epoch) throw AccountChanged();
+    if (cached != null) return cached;
+
+    final row = await store.forSlot(account, slot);
+    if (e != epoch) throw AccountChanged();
+    if (row?['state'] == 'acked' && row?['kind'] == 'attempt') {
+      final body = row!['body'] as Json;
+      final session = await store.cached(
+        account,
+        "session/${body['session_id']}",
+      );
+      if (e != epoch) throw AccountChanged();
+      if (session?['subject_id'] == subject) {
+        final question = (session!['slots'] as List)
+            .cast<Json>()
+            .where((q) => q['id'] == slot)
+            .firstOrNull?['question'];
+        if (question is Json) {
+          return {
             ...row['ack'] as Json,
-            'stem': slot['question']['stem'],
-            'question': slot['question'],
+            'question': question,
             'answer': body['answer'],
-            'slot_id': slot['id'],
-          });
+          };
         }
       }
-      return {'attempts': result};
     }
+    final legacy = matchingItem(
+      await cachedContent('subjects/$subject/history'),
+    );
+    if (e != epoch) throw AccountChanged();
+    if (legacy != null) return legacy;
+
+    final item = matchingItem(await get(path));
+    if (item == null) throw const ApiFailure(404, 'NOT_FOUND');
+    return item;
+  }
+
+  Future<Json> history(String subject, {bool refresh = false}) async {
+    try {
+      return await get('subjects/$subject/history', refresh: refresh);
+    } on ApiFailure catch (error) {
+      if (!error.transient) rethrow;
+      return _offlineHistory(subject);
+    }
+  }
+
+  Future<Json> _offlineHistory(String subject, {int? limit}) async {
+    final account = owner, e = epoch;
+    if (account == null) throw AccountChanged();
+    final cached = await cachedContent('subjects/$subject/history');
+    if (e != epoch) throw AccountChanged();
+    if (cached != null) {
+      if (limit == null || cached['items'] is! List) return cached;
+      return {'items': (cached['items'] as List).take(limit).toList()};
+    }
+
+    final sessions = await store.sessions(account);
+    final selected = {
+      for (final session in sessions.where((s) => s['subject_id'] == subject))
+        session['id']: session,
+    };
+    final rows = await store.history(account);
+    if (e != epoch) throw AccountChanged();
+    final result = <Json>[];
+    for (final row in rows) {
+      final body = row['body'] as Json;
+      final session = selected[body['session_id']];
+      if (session == null || row['state'] != 'acked') continue;
+      final slot = (session['slots'] as List)
+          .cast<Json>()
+          .where((s) => s['id'] == body['slot_id'])
+          .firstOrNull;
+      if (slot == null) continue;
+      result.add({
+        ...row['ack'] as Json,
+        'stem': slot['question']['stem'],
+        'question': slot['question'],
+        'answer': body['answer'],
+        'client_answered_at': body['client_answered_at'],
+        'slot_id': slot['id'],
+      });
+      if (result.length == limit) break;
+    }
+    return {'attempts': result};
   }
 
   Future<void> report(String section, String code, {int durationMs = 0}) async {
@@ -752,6 +1117,10 @@ class StudyController extends ChangeNotifier {
     _disposed = true;
     epoch++;
     _timer?.cancel();
+    _reads.clear();
+    _readFlights.clear();
+    resumeSignal.dispose();
+    operationResult.dispose();
     auth.removeListener(_authChanged);
     super.dispose();
   }

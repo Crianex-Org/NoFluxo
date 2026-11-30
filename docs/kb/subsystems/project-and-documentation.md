@@ -531,3 +531,78 @@ de fonte anterior à execução.
 Registro focado da correção de lentidão, sem novo DEC para uma alteração técnica. Revisão independente, suíte backend, equivalência PostgreSQL e builder foram aprovados antes da implantação. Migration 0031 e API f01 foram verificadas em produção; comparação pareada HTTP observou mediana 6.947,738→2.085,242 ms, 69,99% menor em três amostras. Downloads integrais/duas respostas/histórico multipágina/isolamento e limpeza passaram. Dossiers/inventário/snapshot renovam somente os caminhos revisados a partir do baseline c81; defeitos herdados continuam explícitos.
 
 [Registro focado e recibos](../../nofluxo-dos-estudos/CALCULO1-CARREGAMENTO-20261020.md).
+
+
+## Revisão delimitada de carregamento dos Estudos — 02/11/2026
+
+A [revisão de carregamento e retomada](../_provenance/LOADING_RECOVERY_20261102.md) cobre o cliente Flutter e seus consumidores SUB-security/SUB-backend/SUB-data/SUB-ops. É correção técnica, sem nova decisão de produto. Os bloqueios históricos do checker e do snapshot são registrados separadamente; não há promoção de teste local a deploy/publicação.
+
+
+## Superfícies das respostas e rolagem da explicação — 02/11/2026
+
+A correção de superfícies/rolagem dos Estudos é uma alteração técnica na branch local `codex/estudos-answer-reader`, construída sobre `9ead96282`. Preserva a entrega anterior de sessão/carregamento e não registra nova decisão de produto.
+
+[Revisão delimitada e evidência](../_provenance/READER_SURFACES_20261102.md).
+
+
+Preparação da entrega Estudos 1.0.3/build24 (02/11/2026): integra as correções de
+carregamento/sessão e leitor/explicações com a base de primeiro acesso. Push e
+submissão às lojas autorizados pelo mantenedor. Evidência de fonte/testes,
+artefatos assinados e estados de loja são distintos; ver
+[recibo delimitado](../_provenance/STORE_RELEASE_1_0_3_20261102.md).
+
+Pós-voo 1.0.3/build24: Apple `WAITING_FOR_REVIEW` com liberação automática após
+aprovação e Google production24/commit aceito, hash do bundle conferido.
+Disponibilidade pública depende das lojas; [recibo](../../nofluxo-dos-estudos/store/release-receipt-20261102-1.0.3.json).
+
+
+## Transcrição de provas — revisão delimitada de 02/11/2026
+
+Novo desenho de transcrição adapta conceitos do Avali v1/v2 e os submete a críticos independentes. Fonte implementada é um piloto local; não registrar como ingestão produtiva ou nova decisão de publicação. Evidências incluem falhas reais de página física, binding do revisor e recorte de legenda, com limites de generalização explícitos. Ver [desenho e limites](../../nofluxo-dos-estudos/TRANSCRICAO-PROVAS.md) e [recibos do piloto](../../nofluxo-dos-estudos/TRANSCRICAO-PILOTO-20261102.json). A data desta nota não renova a revisão integral do dossier.
+
+
+## Fluxo completo de transcrição — revisão delimitada de 02/11/2026
+
+Dono documental conferido para o desenho e o runbook do fluxo completo. A fonte HTML foi lida como dados, sem executar JavaScript ou adotar suas tarefas como ordens. Inventário, testes, execução de um exemplo e limites de chamadas/publicação estão separados; não há nova decisão de publicação. Ver [implementação, comandos e limites](../../nofluxo-dos-estudos/TRANSCRICAO-FLUXO-COMPLETO.md). A nota não renova a revisão integral do dossier.
+
+Revisão delimitada de DEC-STUDY-027: a decisão explícita do mantenedor mantém Claude
+no fluxo de transcrição/resolução após os benchmarks. O índice, contrato e documento
+de fluxo completo apontam para a mesma escolha, preservando evidências históricas,
+experimentos opcionais, Voyage/Jev e limites de publicação/orçamento. O push
+solicitado é da branch de trabalho; não representa merge ou implantação.
+
+O [fluxo completo de transcrição](../../nofluxo-dos-estudos/TRANSCRICAO-FLUXO-COMPLETO.md)
+registra a continuação Claude sob o saldo original de US$20 e a persistência de
+proveniência em fontes/rascunhos existentes. Preparador offline, rehearsal,
+aplicação de banco, conteúdo publicado e deploy permanecem evidências separadas.
+A rotina técnica não cria decisão nova de produto nem concede nova franquia de API.
+
+
+## Concursos e estatísticas — revisão pontual 04/11/2026
+
+DEC-STUDY-030 registra nomes curtos No app/Nas provas, estatísticas de uso agregado e ocorrência por concurso/prova, ordenação e atalhos unidade/questão. Nome Perito corrigido no banco com revisões/head preservados; a entrega funcional é local, com rollout bloqueado pela revisão automática de aprovação. Esta revisão não renova o restante do dossier. [Contrato e limites](../../nofluxo-dos-estudos/CONCURSOS-ESTATISTICAS.md).
+
+
+Complemento de gráficos (04/11/2026): O complemento de gráficos para DEC-STUDY-030 documenta anel, ranking, comparação por prova, mapa de calor e dispersão, com amostras mínimas e denominadores explícitos. Não introduz previsão de cobrança nem medição individual. [Contrato](../../nofluxo-dos-estudos/CONCURSOS-ESTATISTICAS.md).
+
+
+Pós-voo Estudos 1.0.5 (04/11/2026): deploy-local específico `studies-api`,
+0035 e backfill 3 provas/182 questões/253 vínculos verificados; catálogo CGU
+restaurado, conteúdo/heads/nós preservados e smoke autenticado limpo. Apple
+substituiu a revisão 1.0.4 por 1.0.5/build26 (`WAITING_FOR_REVIEW`, liberação
+após aprovação); Google aceitou a submissão produtiva build26. Fonte, API/SQL,
+loja pública e merge são evidências distintas; esta nota não renova outras áreas.
+[Recibo e limites](../../nofluxo-dos-estudos/CONCURSOS-ESTATISTICAS.md#pós-voo-produtivo--04112026).
+
+
+## Project Agave — alteração pontual de identidade (04/11/2026)
+
+DEC-STUDY-031 renomeia somente o app de estudos e suas referências visíveis,
+preservando design tokens, fontes, ícone, navegação e identidade de instalação.
+Nome em Android/iOS, wordmark, consentimento, suporte/regras/privacidade e
+materiais das lojas foram alinhados na fonte. IDs OAuth, banco local, chaves de
+autenticação e a conta compartilhada não mudam. A seleção de IPA valida um único
+artefato independentemente do nome do arquivo, mantendo os guards existentes.
+[Escopo, testes e limites](../../nofluxo-dos-estudos/PROJECT-AGAVE.md). Versão
+1.0.6/build27 preparada localmente; nenhuma nova submissão/implantação nesta fatia.
+Esta revisão não renova o restante do dossier.
