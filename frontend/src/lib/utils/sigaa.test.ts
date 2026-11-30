@@ -61,7 +61,7 @@ describe('formatVagas - caixa-preta', () => {
 	});
 
 	it('CP-04: calcula a diferença positiva quando vagas restantes não são informadas', () => {
-		expect(formatVagas(null, 9, 8)).toBe('1');
+		expect(formatVagas(null, 9, 8)).toBe('1'); // D2 caso 1: C2 V, C3 V
 	});
 
 	it('CP-05: retorna zero quando vagas ofertadas e ocupadas são iguais', () => {
@@ -73,15 +73,15 @@ describe('formatVagas - caixa-preta', () => {
 	});
 
 	it('CP-07: retorna hífen quando vagas ofertadas não são informadas', () => {
-		expect(formatVagas(null, null, 8)).toBe('-');
+		expect(formatVagas(null, null, 8)).toBe('-'); // D2 caso 3: C2 F, C3 V
 	});
 
 	it('CP-08: retorna hífen quando vagas ocupadas não são informadas', () => {
-		expect(formatVagas(null, 8, null)).toBe('-');
+		expect(formatVagas(null, 8, null)).toBe('-'); // D2 caso 2: C2 V, C3 F
 	});
 
 	it('CP-09: retorna hífen quando todas as informações estão ausentes', () => {
-		expect(formatVagas(null, null, null)).toBe('-');
+		expect(formatVagas(null, null, null)).toBe('-'); // D2 caso 4: C2 F, C3 F
 	});
 
 	it('CP-10: trata vagas ofertadas negativas conforme comportamento atual', () => {
@@ -93,8 +93,30 @@ describe('formatVagas - caixa-preta', () => {
 	});
 });
 
+// ---------------------------------------------------------------------------
+// Caixa-branca: decisões de formatVagas (L = linha de sigaa.ts)
+//
+// D1 (L157): vagasSobrando != null
+//   C1: vagas restantes informadas. Verdadeira em CP-01 a CP-03 e CB-01;
+//   falsa em CP-04 a CP-11.
+//
+// D2 (L158): vagasOfertadas != null && vagasOcupadas != null
+//   C2: vagas ofertadas informadas; C3: vagas ocupadas informadas.
+//
+//   Caso | C2 | C3 | D2 | Teste
+//     1  | V  | V  | V  | CP-04
+//     2  | V  | F  | F  | CP-08
+//     3  | F  | V  | F  | CP-07
+//     4  | F  | F  | F  | CP-09
+//
+//   MC/DC: o par 1 e 3 mostra a independência de C2 e o par 1 e 2 mostra a
+//   de C3. O caso 4 não faz parte do conjunto mínimo.
+//
+// Esses casos já estão na caixa-preta acima. O único cenário estrutural que
+// faltava é o retorno antecipado de D1 com os dois valores auxiliares nulos.
+// ---------------------------------------------------------------------------
 describe('formatVagas - caixa-branca complementar', () => {
 	it('CB-01: retorna antecipadamente com vagas restantes e dados auxiliares nulos', () => {
-		expect(formatVagas(2, null, null)).toBe('2');
+		expect(formatVagas(2, null, null)).toBe('2'); // D1 verdadeira, D2 não é avaliada
 	});
 });
