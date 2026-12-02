@@ -1,0 +1,155 @@
+---
+name: NoFluxo ARC first batch
+on:
+  push:
+    branches:
+    - codex/arc-nofluxo-first-batch-20261202
+    paths:
+    - ".github/workflows/arc-nofluxo-first-batch.yml"
+permissions:
+  contents: read
+jobs:
+  changes:
+    name: Detectar mudanças
+    runs-on: nofluxo-ci-canary
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      python: "${{ steps.filter.outputs.python }}"
+      backend: "${{ steps.filter.outputs.backend }}"
+      frontend: "${{ steps.filter.outputs.frontend }}"
+      studies: "${{ steps.filter.outputs.studies }}"
+      flutter: "${{ steps.filter.outputs.flutter }}"
+    steps:
+    - name: Verify runner placement
+      env:
+        JOB_RUNNER: "${{ runner.name }}"
+      run: |
+        test "$CI_WORKER_NODE" = ci-staging-01
+        test ! -e /var/run/secrets/kubernetes.io/serviceaccount/token
+        printf 'Runner %s on Kubernetes node %s\n' "$JOB_RUNNER" "$CI_WORKER_NODE" | tee -a "$GITHUB_STEP_SUMMARY"
+    - uses: actions/checkout@v7
+    - uses: dorny/paths-filter@v4
+      id: filter
+      with:
+        filters: |
+          python:
+            - '**/*.py'
+            - 'DBA/tests/**'
+            - 'requirements*.txt'
+            - 'setup.cfg'
+            - '.github/workflows/pipelineCI.yml'
+          backend:
+            - 'backend/**'
+            - '.github/workflows/pipelineCI.yml'
+            # tests-ts/ci-workflows.test.ts valida estes workflows
+            - '.github/workflows/deploy.yml'
+            - '.github/workflows/security-and-quality.yml'
+            - '.github/workflows/dependabot-auto-merge.yml'
+            - '.github/dependabot.yml'
+          studies:
+            - 'backend/**'
+            - 'supabase/migrations/*_study*.sql'
+            - 'supabase/prod-apply/**'
+            - 'supabase/fixtures/studies/**'
+            - 'supabase/study-content/**'
+            - 'supabase/local-study/**'
+            - 'scripts/studies/**'
+            - 'scripts/studies/ci/**'
+            - 'nofluxo_estudos/tool/**'
+            - '.github/workflows/pipelineCI.yml'
+          flutter:
+            - 'nofluxo_estudos/**'
+            - 'frontend/src/app.css'
+            - 'scripts/design/**'
+            - 'backend/src/services/studies/comment-filter*'
+            - 'scripts/studies/generate_comment_filter_dart.py'
+            - '.github/workflows/pipelineCI.yml'
+          frontend:
+            - 'frontend/**'
+            - '.github/workflows/pipelineCI.yml'
+  qualidade-python:
+    name: Qualidade Python (Black + Flake8)
+    runs-on: nofluxo-ci-canary
+    timeout-minutes: 10
+    needs: changes
+    if: github.event_name == 'push' || needs.changes.outputs.python == 'true'
+    steps:
+    - name: Verify runner placement
+      env:
+        JOB_RUNNER: "${{ runner.name }}"
+      run: |
+        test "$CI_WORKER_NODE" = ci-staging-01
+        test ! -e /var/run/secrets/kubernetes.io/serviceaccount/token
+        printf 'Runner %s on Kubernetes node %s\n' "$JOB_RUNNER" "$CI_WORKER_NODE" | tee -a "$GITHUB_STEP_SUMMARY"
+    - uses: actions/checkout@v7
+    - uses: actions/setup-python@v7
+      with:
+        python-version: '3.11'
+    - run: pip install black==25.11.0 flake8==7.3.0
+    - name: Black (verificação de formatação)
+      run: black --check .
+    - name: Flake8 (lint)
+      run: flake8 .
+  testes-backend:
+    name: Testes Backend TS (Jest)
+    runs-on: nofluxo-ci-canary
+    timeout-minutes: 15
+    needs: changes
+    if: github.event_name == 'push' || needs.changes.outputs.backend == 'true'
+    steps:
+    - name: Verify runner placement
+      env:
+        JOB_RUNNER: "${{ runner.name }}"
+      run: |
+        test "$CI_WORKER_NODE" = ci-staging-01
+        test ! -e /var/run/secrets/kubernetes.io/serviceaccount/token
+        printf 'Runner %s on Kubernetes node %s\n' "$JOB_RUNNER" "$CI_WORKER_NODE" | tee -a "$GITHUB_STEP_SUMMARY"
+    - uses: actions/checkout@v7
+    - uses: actions/setup-node@v7
+      with:
+        node-version: 22.x
+        cache: npm
+        cache-dependency-path: backend/package-lock.json
+    - name: Instalar dependências
+      working-directory: backend
+      run: npm ci
+    - name: Lint (ESLint)
+      working-directory: backend
+      run: npm run lint
+    - name: Jest
+      working-directory: backend
+      run: npm test
+  testes-frontend:
+    name: Testes Frontend Svelte (Vitest)
+    runs-on: nofluxo-ci-canary
+    timeout-minutes: 15
+    needs: changes
+    if: github.event_name == 'push' || needs.changes.outputs.frontend == 'true'
+    env:
+      PUBLIC_SUPABASE_URL: https://example.supabase.co
+      PUBLIC_SUPABASE_ANON_KEY: ci-fake-anon-key
+      PUBLIC_API_URL: http://localhost:3000
+      PUBLIC_REDIRECT_URL: http://localhost:5173
+    steps:
+    - name: Verify runner placement
+      env:
+        JOB_RUNNER: "${{ runner.name }}"
+      run: |
+        test "$CI_WORKER_NODE" = ci-staging-01
+        test ! -e /var/run/secrets/kubernetes.io/serviceaccount/token
+        printf 'Runner %s on Kubernetes node %s\n' "$JOB_RUNNER" "$CI_WORKER_NODE" | tee -a "$GITHUB_STEP_SUMMARY"
+    - uses: actions/checkout@v7
+    - uses: actions/setup-node@v7
+      with:
+        node-version: 20.x
+        cache: npm
+        cache-dependency-path: frontend/package-lock.json
+    - name: Instalar dependências
+      working-directory: frontend
+      run: npm ci
+    - name: Vitest
+      working-directory: frontend
+      run: npx vitest run --passWithNoTests
