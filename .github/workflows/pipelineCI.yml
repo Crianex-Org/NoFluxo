@@ -27,7 +27,7 @@ jobs:
   # Detecta o que mudou para pular jobs irrelevantes em PRs.
   changes:
     name: Detectar mudanças
-    runs-on: ubuntu-latest
+    runs-on: ${{ (github.event_name == 'push' || (github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]' && github.event.pull_request.user.login != 'dependabot[bot]')) && 'nofluxo-ci-canary' || 'ubuntu-latest' }}
     timeout-minutes: 5
     # O paths-filter lista os arquivos do PR pela API. Sem pull-requests: read
     # o token restrito dos PRs do Dependabot falha com "Resource not accessible
@@ -86,7 +86,7 @@ jobs:
   # Análise estática Python (não é teste funcional: formatação + lint)
   qualidade-python:
     name: Qualidade Python (Black + Flake8)
-    runs-on: ubuntu-latest
+    runs-on: ${{ (github.event_name == 'push' || (github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]' && github.event.pull_request.user.login != 'dependabot[bot]')) && 'nofluxo-ci-canary' || 'ubuntu-latest' }}
     timeout-minutes: 10
     needs: changes
     if: github.event_name == 'push' || needs.changes.outputs.python == 'true'
@@ -132,7 +132,7 @@ jobs:
   # Testes de unidade do backend TypeScript (Jest)
   testes-backend:
     name: Testes Backend TS (Jest)
-    runs-on: ubuntu-latest
+    runs-on: ${{ (github.event_name == 'push' || (github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]' && github.event.pull_request.user.login != 'dependabot[bot]')) && 'nofluxo-ci-canary' || 'ubuntu-latest' }}
     timeout-minutes: 15
     needs: changes
     if: github.event_name == 'push' || needs.changes.outputs.backend == 'true'
@@ -157,7 +157,7 @@ jobs:
   # Testes de unidade do frontend Svelte (Vitest)
   testes-frontend:
     name: Testes Frontend Svelte (Vitest)
-    runs-on: ubuntu-latest
+    runs-on: ${{ (github.event_name == 'push' || (github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]' && github.event.pull_request.user.login != 'dependabot[bot]')) && 'nofluxo-ci-canary' || 'ubuntu-latest' }}
     timeout-minutes: 15
     needs: changes
     if: github.event_name == 'push' || needs.changes.outputs.frontend == 'true'
