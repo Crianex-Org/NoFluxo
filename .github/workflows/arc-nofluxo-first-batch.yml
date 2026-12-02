@@ -153,3 +153,5 @@ jobs:
     - name: Vitest
       working-directory: frontend
       run: npx vitest run --passWithNoTests
+
+# Repeat the same jobs after correcting the PPC scraper formatting.
