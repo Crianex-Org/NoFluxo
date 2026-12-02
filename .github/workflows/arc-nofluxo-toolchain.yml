@@ -136,3 +136,5 @@ jobs:
         name: playwright-a11y-report
         path: frontend/playwright-report
         retention-days: 7
+
+# Recheck the entire batch on the runner image with the SQLite library installed.
