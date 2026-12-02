@@ -1,0 +1,135 @@
+---
+name: NoFluxo ARC toolchain batch
+on:
+  push:
+    branches:
+    - codex/arc-nofluxo-toolchain-20261202
+    paths:
+    - ".github/workflows/arc-nofluxo-toolchain.yml"
+permissions:
+  contents: read
+jobs:
+  testes-python:
+    name: Testes Python (Pytest)
+    runs-on: nofluxo-ci-toolchain
+    timeout-minutes: 15
+    steps:
+    - name: Verify runner placement
+      env:
+        JOB_RUNNER: "${{ runner.name }}"
+      run: |
+        test "$CI_WORKER_NODE" = ci-staging-01
+        test ! -e /var/run/secrets/kubernetes.io/serviceaccount/token
+        test "$(id -u)" -ne 0
+        printf 'Runner %s on Kubernetes node %s\n' "$JOB_RUNNER" "$CI_WORKER_NODE" | tee -a "$GITHUB_STEP_SUMMARY"
+    - uses: actions/checkout@v7
+    - uses: actions/setup-python@v7
+      with:
+        python-version: '3.11'
+        cache: pip
+        cache-dependency-path: DBA/tests/requirements.txt
+    - name: Dependências de sistema (OCR/PDF)
+      if: runner.environment == 'github-hosted'
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y tesseract-ocr tesseract-ocr-por poppler-utils
+    - name: Verificar OCR/PDF da imagem ARC
+      if: runner.environment == 'self-hosted'
+      run: |
+        command -v tesseract
+        command -v pdftoppm
+        tesseract --list-langs | grep -Fx por
+    - name: Dependências Python
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r DBA/tests/requirements.txt
+        pip install pytest pytest-cov pytest-mock
+    - name: Pytest
+      working-directory: DBA/tests
+      run: python -m pytest
+  testes-flutter:
+    name: Flutter analyse e testes
+    runs-on: nofluxo-ci-toolchain
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: nofluxo_estudos
+    steps:
+    - name: Verify runner placement
+      env:
+        JOB_RUNNER: "${{ runner.name }}"
+      run: |
+        test "$CI_WORKER_NODE" = ci-staging-01
+        test ! -e /var/run/secrets/kubernetes.io/serviceaccount/token
+        test "$(id -u)" -ne 0
+        printf 'Runner %s on Kubernetes node %s\n' "$JOB_RUNNER" "$CI_WORKER_NODE" | tee -a "$GITHUB_STEP_SUMMARY"
+    - uses: actions/checkout@v7
+    - uses: actions/setup-python@v7
+      with:
+        python-version: '3.12'
+    - uses: subosito/flutter-action@v2
+      with:
+        flutter-version: 3.41.4
+        channel: stable
+        cache: true
+    - uses: actions/setup-python@v7
+      with:
+        python-version: '3.12'
+    - name: Website and Flutter token parity
+      working-directory: "."
+      run: python3 scripts/design/generate_flutter_tokens.py --check && python3 -m
+        unittest discover -s scripts/design
+    - name: Comment filter Dart parity
+      working-directory: "."
+      run: python3 scripts/studies/generate_comment_filter_dart.py --check
+    - name: Public configuration fixture
+      run: cp .env.example .env
+    - run: flutter pub get --enforce-lockfile
+    - run: flutter analyze
+    - run: flutter test
+  axe:
+    name: axe (Vitest + Playwright)
+    runs-on: nofluxo-ci-toolchain
+    timeout-minutes: 20
+    env:
+      PUBLIC_SUPABASE_URL: https://example.supabase.co
+      PUBLIC_SUPABASE_ANON_KEY: ci-fake-anon-key
+      PUBLIC_API_URL: http://localhost:3000
+      PUBLIC_REDIRECT_URL: http://localhost:5173
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+    - name: Verify runner placement
+      env:
+        JOB_RUNNER: "${{ runner.name }}"
+      run: |
+        test "$CI_WORKER_NODE" = ci-staging-01
+        test ! -e /var/run/secrets/kubernetes.io/serviceaccount/token
+        test "$(id -u)" -ne 0
+        printf 'Runner %s on Kubernetes node %s\n' "$JOB_RUNNER" "$CI_WORKER_NODE" | tee -a "$GITHUB_STEP_SUMMARY"
+    - uses: actions/checkout@v7
+    - uses: actions/setup-node@v7
+      with:
+        node-version: 20.x
+        cache: npm
+        cache-dependency-path: frontend/package-lock.json
+    - name: Instalar dependências
+      run: npm ci
+    - name: Testes unitários de acessibilidade (axe + jsdom)
+      run: npm run test:a11y
+    - name: Instalar Chromium do Playwright
+      if: runner.environment == 'github-hosted'
+      run: npx playwright install --with-deps chromium
+    - name: Instalar Chromium na imagem ARC
+      if: runner.environment == 'self-hosted'
+      run: npx playwright install chromium
+    - name: Varredura axe nas rotas públicas
+      run: npm run test:e2e:a11y
+    - name: Relatório do Playwright
+      if: always()
+      uses: actions/upload-artifact@v7
+      with:
+        name: playwright-a11y-report
+        path: frontend/playwright-report
+        retention-days: 7
