@@ -15,6 +15,7 @@ jobs:
     timeout-minutes: 15
     steps:
     - name: Verify runner placement
+      working-directory: .
       env:
         JOB_RUNNER: "${{ runner.name }}"
       run: |
@@ -56,6 +57,7 @@ jobs:
         working-directory: nofluxo_estudos
     steps:
     - name: Verify runner placement
+      working-directory: .
       env:
         JOB_RUNNER: "${{ runner.name }}"
       run: |
@@ -101,6 +103,7 @@ jobs:
         working-directory: frontend
     steps:
     - name: Verify runner placement
+      working-directory: .
       env:
         JOB_RUNNER: "${{ runner.name }}"
       run: |
