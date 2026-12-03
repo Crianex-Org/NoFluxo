@@ -25,25 +25,32 @@ describe('camadasStore dentro de $effect', () => {
 		g.limpar();
 	});
 
-	it('o padrão antigo (ler e escrever o mesmo $state) realmente laça — documenta a causa', () => {
-		const ingenuo = storeIngenuo();
-		const g = montarEfeitoDaGaveta(ingenuo);
-		flushSync();
-		g.abrir();
-		let laco = false;
-		try {
+	// O Svelte só interrompe o laço depois de ~1000 reexecuções do efeito
+	// (effect_update_depth_exceeded), e no Svelte 5.57 em modo dev isso leva mais de
+	// 10 s — acima dos 5 s padrão do Vitest. O teste termina sozinho; só precisa de prazo.
+	it(
+		'o padrão antigo (ler e escrever o mesmo $state) realmente laça — documenta a causa',
+		{ timeout: 60_000 },
+		() => {
+			const ingenuo = storeIngenuo();
+			const g = montarEfeitoDaGaveta(ingenuo);
 			flushSync();
-		} catch {
-			laco = true;
+			g.abrir();
+			let laco = false;
+			try {
+				flushSync();
+			} catch {
+				laco = true;
+			}
+			// Ou estoura o limite de atualizações, ou o modal terminou desregistrado.
+			expect(laco || !ingenuo.temModal || g.execucoes > 2).toBe(true);
+			try {
+				g.limpar();
+			} catch {
+				/* ok */
+			}
 		}
-		// Ou estoura o limite de atualizações, ou o modal terminou desregistrado.
-		expect(laco || !ingenuo.temModal || g.execucoes > 2).toBe(true);
-		try {
-			g.limpar();
-		} catch {
-			/* ok */
-		}
-	});
+	);
 
 	it('vários modais: só libera quando o último fecha', () => {
 		const a = camadasStore.abrir();

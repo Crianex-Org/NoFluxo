@@ -825,7 +825,7 @@
 												>
 												{#if abrir || opcao}
 													<span
-														class="mt-0.5 block text-[12px] break-words text-emerald-900/70 dark:text-emerald-100/70"
+														class="mt-0.5 block text-[12px] break-words text-emerald-900/80 dark:text-emerald-100/70"
 													>
 														{resumoMaterias(block.codigos)}
 													</span>

@@ -14,7 +14,7 @@
 
 <div class="flex flex-col mb-4 {isUser ? 'items-end' : 'items-start'} relative z-10">
 	{#if name}
-		<span class="text-[10px] font-medium mb-1.5 px-1 uppercase tracking-widest {isUser ? 'text-muted-foreground dark:text-white/40' : 'text-accent-foreground dark:text-white/40'}">{name}</span>
+		<span class="text-[10px] font-medium mb-1.5 px-1 uppercase tracking-widest {isUser ? 'text-muted-foreground dark:text-white/60' : 'text-accent-foreground dark:text-white/60'}">{name}</span>
 	{/if}
 	
 	<div
