@@ -292,6 +292,13 @@ operaram em produção.
 
 ### Darcy, suporte e administração
 
+**Aviso de resposta do suporte (derived-code).** O sino (`NotificationsMenu`,
+no desktop e na barra do celular, só para conta real) soma as notificações de
+vaga aos chamados com `unread_count > 0` vindos de `get_my_tickets`
+(`stores/ticketsNaoLidas.ts`, polling de 60 s). O item leva a
+`/suporte?tab=meus&ticket=<id>`, que abre o chat; a leitura do chat remove o aviso.
+Não há migration, push nem e-mail.
+
 Há três clientes de chat distintos em uso no código:
 
 | Contexto | Cliente / endpoint | Estado |

@@ -127,7 +127,12 @@
 						{@render visitorActions()}
 					{/if}
 				</div>
-				<!-- Celular: acessibilidade sempre à mão na barra, sem abrir o menu -->
+				<!-- Celular: sino e acessibilidade sempre à mão na barra, sem abrir o menu -->
+				{#if isAuthenticated && !isAnonymous}
+					<div class="shrink-0 lg:hidden">
+						<NotificationsMenu />
+					</div>
+				{/if}
 				<A11yMenu class="lg:hidden" />
 				<button
 					type="button"
@@ -171,7 +176,12 @@
 					</div>
 				{/if}
 			</div>
-			<A11yMenu class="ml-auto lg:hidden" />
+			<div class="ml-auto flex shrink-0 items-center lg:hidden">
+				{#if isAuthenticated && !isAnonymous}
+					<NotificationsMenu />
+				{/if}
+				<A11yMenu />
+			</div>
 			<button
 				type="button"
 				class="text-foreground/90 hover:text-foreground ring-offset-background focus-visible:ring-ring/40 inline-flex shrink-0 touch-manipulation items-center justify-center rounded-lg p-1.5 outline-none focus-visible:ring-2 lg:hidden"
