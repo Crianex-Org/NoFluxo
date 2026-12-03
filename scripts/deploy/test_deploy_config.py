@@ -67,6 +67,57 @@ class FrontendConfigTest(unittest.TestCase):
         )
 
 
+class FrontendSecurityHeadersTest(unittest.TestCase):
+    """#441: o nginx do frontend precisa mandar os headers de segurança."""
+
+    def setUp(self):
+        self.dockerfile = (
+            Path(__file__).resolve().parents[2] / "k8s.frontend-svelte.Dockerfile"
+        ).read_text()
+
+    def _heredoc(self, marcador):
+        return self.dockerfile.split(f"<<'{marcador}'", 1)[1].split(f"\n{marcador}", 1)[
+            0
+        ]
+
+    def test_snippet_tem_os_headers_com_always(self):
+        snippet = self._heredoc("NGINX_SEC")
+        for header in (
+            "Strict-Transport-Security",
+            "X-Content-Type-Options",
+            "X-Frame-Options",
+            "Referrer-Policy",
+            "Permissions-Policy",
+            "Content-Security-Policy",
+        ):
+            self.assertIn(f"add_header {header} ", snippet)
+        # Sem "always" as páginas de erro (404, 5xx) saem sem os headers.
+        for linha in snippet.strip().splitlines():
+            self.assertTrue(linha.rstrip().endswith("always;"), linha)
+
+    def test_todo_location_com_add_header_inclui_o_snippet(self):
+        # location com add_header próprio não herda os do server no nginx.
+        include = "include /etc/nginx/snippets/seguranca.conf;"
+        server = self._heredoc("NGINX_CFG")
+        blocos = server.split("location ")[1:]
+        self.assertTrue(blocos)
+        for bloco in blocos:
+            # Corpo até a chave que fecha o location (conta chaves de if/aninhados).
+            nivel, fim = 0, len(bloco)
+            for i, c in enumerate(bloco):
+                if c == "{":
+                    nivel += 1
+                elif c == "}":
+                    nivel -= 1
+                    if nivel == 0:
+                        fim = i
+                        break
+            corpo = bloco[:fim]
+            if "add_header" in corpo:
+                self.assertIn(include, corpo, f"location sem snippet: {bloco[:40]}")
+        self.assertIn(include, server.split("location ", 1)[0])
+
+
 class RedeployDryRunTest(unittest.TestCase):
     def test_dry_run_masks_env_values(self):
         cfg = dc.APPS["studies-api"]

@@ -54,8 +54,8 @@
 			return;
 		}
 
-		if (newPassword.length < 6) {
-			localError = 'A senha deve ter pelo menos 6 caracteres';
+		if (newPassword.length < 8) {
+			localError = 'A senha deve ter pelo menos 8 caracteres';
 			return;
 		}
 
@@ -126,7 +126,7 @@
 							id="newPassword"
 							class="auth-input"
 							bind:value={newPassword}
-							placeholder="Mínimo 6 caracteres"
+							placeholder="Mínimo 8 caracteres"
 							disabled={submitting}
 							required
 						/>

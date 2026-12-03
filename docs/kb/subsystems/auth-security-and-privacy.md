@@ -219,6 +219,35 @@ The following are source gaps, not confirmed live vulnerability diagnoses:
 | Export is a snapshot, not applied-state proof | Baseline policies and subsequent SQL files do not establish what has been manually applied to Supabase. |
 | Session schema is not reconstructible from tracked migration files | Runtime `SupabaseSession` names tables absent from the baseline and references historical migration names via the orchestrator document. |
 
+### Auditoria do estado real de produção — 26/11/2026 (#441)
+
+Consulta só de leitura ao catálogo do Postgres de produção (`pg_class`, `pg_policies`,
+grants e `pg_proc`), feita pela Management API. Detalhes e reprodução ficam no relatório
+privado da #441, fora do Git, como pede o `SECURITY.md`.
+
+- As 45 tabelas do `public` têm RLS ligado. Isso fecha, em produção, as lacunas de
+  `materias_vetorizadas` (política de leitura pública, como o resto do catálogo) e de
+  `preferencias_grade` (RLS sem política: só o backend acessa). O SQL versionado continua
+  sem provar isso.
+- Políticas `using=true` só aparecem em tabelas de catálogo acadêmico.
+- `materias_estatisticas_historico` e `materias_estatisticas_avaliacoes` foram criadas direto
+  em produção e rodavam como o dono, contornando o RLS das tabelas de origem. Desde
+  26/11/2026 usam `security_invoker` e só o `service_role` as lê
+  (`supabase/migrations/20261126_views_estatisticas_security_invoker.sql`). O único leitor é o
+  backend (`dificuldade_agente.service.ts`, `agente/tools/materia_tools.ts`).
+- Das funções `SECURITY DEFINER` que o papel `anon` executa, as que escrevem checam o escopo de
+  admin na primeira linha. `get_system_setting` não checa nada: não guarde segredo em
+  `system_settings`.
+- Cadastro por e-mail: o frontend aceita a confirmação de e-mail ligada. Sem sessão no
+  `signUp`, o perfil em `public.users` nasce no primeiro login (`signIn` ou
+  `handleOAuthCallback`), e o link volta para `/auth/callback?confirmacao=1`. A senha mínima
+  no frontend é 8. Os valores de Auth no Supabase (confirmação, mínimo, HIBP) dependem de
+  Owner/Admin da organização. Confira o painel; o repositório não prova o que está aplicado.
+- Headers do site (27/11/2026): o nginx do frontend não mandava nenhum header de segurança.
+  Agora manda HSTS, nosniff, `X-Frame-Options`, Referrer-Policy, Permissions-Policy e CSP
+  mínima (sem `script-src`). Detalhe e regra do `include`: `deployment-ci-and-operations.md`.
+  A API e a API de Estudos já mandavam os headers via `helmet()`.
+
 ## Academic data, chat content, logs, and deletion
 
 The current upload path parses the PDF in-browser using

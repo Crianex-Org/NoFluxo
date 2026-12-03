@@ -14,6 +14,15 @@
 	let localError = $state('');
 	let submitting = $state(false);
 	let success = $state(false);
+	// true quando o Supabase pede confirmação de e-mail (cadastro sem sessão).
+	let precisaConfirmar = $state(false);
+	// Login preservando o ?redirect= (ex.: veio do modal "Faça login" do Darcy).
+	function montarLinkLogin(): string {
+		if (typeof window === 'undefined') return '/login';
+		const redirect = new URLSearchParams(window.location.search).get('redirect');
+		return redirect ? `/login?redirect=${encodeURIComponent(redirect)}` : '/login';
+	}
+	const linkLogin = montarLinkLogin();
 	let showPassword = $state(false);
 	let showConfirm = $state(false);
 
@@ -96,13 +105,22 @@
 		submitting = true;
 		localError = '';
 
-		const result = await authService.signUp(email, password, displayName || undefined);
+		const redirectParam = new URLSearchParams(window.location.search).get('redirect') ?? undefined;
+		const result = await authService.signUp(
+			email,
+			password,
+			displayName || undefined,
+			redirectParam
+		);
 
-		if (result.success) {
+		if (result.success && result.confirmationRequired) {
+			// Fica na tela: o aluno precisa ler o aviso e abrir o e-mail.
+			success = true;
+			precisaConfirmar = true;
+		} else if (result.success) {
 			success = true;
 			// Preserva o ?redirect= (ex.: veio do modal "Faça login" do Darcy).
-			const redirect = new URLSearchParams(window.location.search).get('redirect');
-			const destino = redirect ? `/login?redirect=${encodeURIComponent(redirect)}` : '/login';
+			const destino = linkLogin;
 			setTimeout(() => {
 				goto(destino);
 			}, 3000);
@@ -128,10 +146,19 @@
 <form onsubmit={handleSignup} class="w-full" novalidate>
 	<h2 class="mb-6 text-center text-[28px] font-bold text-primary dark:text-blue-600">Criar Conta</h2>
 
-	{#if success}
+	{#if success && precisaConfirmar}
+		<div class="auth-success flex items-center gap-3" role="status">
+			<CheckCircle class="h-5 w-5 shrink-0 text-emerald-600" />
+			<span>
+				Enviamos um link de confirmação para <strong>{email}</strong>. Abra o e-mail e clique no
+				link para ativar sua conta. Não chegou? Confira a caixa de spam.
+			</span>
+		</div>
+		<a href={linkLogin} class="auth-link mt-4 block text-center">Já confirmei, ir para o login</a>
+	{:else if success}
 		<div class="auth-success flex items-center gap-3">
 			<CheckCircle class="h-5 w-5 shrink-0 text-emerald-600" />
-			<span>Conta criada com sucesso! Verifique seu email para confirmar o cadastro. Redirecionando...</span>
+			<span>Conta criada com sucesso! Redirecionando...</span>
 		</div>
 	{:else}
 		{#if localError}

@@ -122,8 +122,12 @@ export class AuthService {
 	async signUp(
 		email: string,
 		password: string,
-		displayName?: string
-	): Promise<{ success: true; user: User } | { success: false; error: string }> {
+		displayName?: string,
+		next?: string
+	): Promise<
+		| { success: true; user: User; confirmationRequired: boolean }
+		| { success: false; error: string }
+	> {
 		try {
 			authStore.setLoading(true);
 
@@ -131,7 +135,15 @@ export class AuthService {
 				email,
 				password,
 				options: {
-					data: displayName ? { display_name: displayName } : undefined
+					data: displayName ? { display_name: displayName } : undefined,
+					// confirmacao=1: o callback sabe que veio do e-mail. Se o link for aberto
+					// em outro aparelho, a troca PKCE falha, mas o e-mail já está confirmado.
+					emailRedirectTo:
+						typeof window !== 'undefined'
+							? `${window.location.origin}/auth/callback?confirmacao=1${
+									next ? `&next=${encodeURIComponent(next)}` : ''
+								}`
+							: undefined
 				}
 			});
 
@@ -145,6 +157,15 @@ export class AuthService {
 				const msg = 'Erro ao criar conta. Tente novamente.';
 				authStore.setError(msg);
 				return { success: false, error: msg };
+			}
+
+			// Com a confirmação de e-mail ligada o Supabase não devolve sessão, então
+			// ainda não dá para criar o perfil em public.users (o RLS exige sessão).
+			// O perfil nasce no primeiro login (signIn / handleOAuthCallback).
+			// E-mail já cadastrado também cai aqui (o Supabase não revela a conta).
+			if (!data.session) {
+				authStore.setLoading(false);
+				return { success: true, user: data.user, confirmationRequired: true };
 			}
 
 			// Register in database (direct Supabase insert)
@@ -162,7 +183,7 @@ export class AuthService {
 			}
 
 			authStore.setUser(dbResult.user);
-			return { success: true, user: data.user };
+			return { success: true, user: data.user, confirmationRequired: false };
 		} catch (error) {
 			const msg = parseAuthError(error).message;
 			authStore.setError(msg);
@@ -198,7 +219,18 @@ export class AuthService {
 			}
 
 			// Fetch user from database (direct Supabase query)
-			const result = await this.databaseSearchUser();
+			let result = await this.databaseSearchUser();
+
+			// Conta que confirmou o e-mail ainda não tem perfil: o cadastro não cria
+			// o perfil sem sessão. Só cria quando a busca não achou a linha; erro de
+			// banco ou de rede continua sendo erro.
+			if (!result.success && result.error === 'User not found') {
+				const meta = data.user.user_metadata ?? {};
+				result = await this.databaseRegisterUser(
+					data.user.email ?? email,
+					meta.display_name || meta.name || meta.full_name || email.split('@')[0]
+				);
+			}
 
 			if (!result.success) {
 				authStore.setError(
@@ -294,6 +326,7 @@ export class AuthService {
 			if (sessionOptional?.user?.email) {
 				email = sessionOptional.user.email;
 				displayName =
+					sessionOptional.user.user_metadata?.display_name ||
 					sessionOptional.user.user_metadata?.name ||
 					sessionOptional.user.user_metadata?.full_name ||
 					'';
@@ -306,6 +339,7 @@ export class AuthService {
 				}
 				email = authData.user.email;
 				displayName =
+					authData.user.user_metadata?.display_name ||
 					authData.user.user_metadata?.name ||
 					authData.user.user_metadata?.full_name ||
 					'';

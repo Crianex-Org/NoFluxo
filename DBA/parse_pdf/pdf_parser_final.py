@@ -1,6 +1,7 @@
 import pypdf
 import re
 import io
+import os
 from flask import Flask, request, jsonify
 from flask_cors import CORS
 from pdf2image import convert_from_bytes  # Para converter PDF para imagem
@@ -394,4 +395,6 @@ def upload_pdf():
 
 
 if __name__ == "__main__":
-    app.run(debug=True, port=3001)
+    # O depurador do Werkzeug executa código de quem acessa a página de erro:
+    # só liga com FLASK_DEBUG=1, nunca por padrão (#441, bandit B201).
+    app.run(debug=os.getenv("FLASK_DEBUG") == "1", port=3001)
