@@ -2,17 +2,26 @@
 	import { gradeStore } from '$lib/stores/grade.store.svelte';
 	import { DIAS_SEMANA, SLOTS_DIA, bitIndex, agruparBlocosDia } from '$lib/utils/horario-slots';
 	import { CalendarClock, ChevronRight, ChevronsUpDown } from 'lucide-svelte';
+	import type { Snippet } from 'svelte';
 
 	/**
 	 * A semana da grade ativa. `grade` é a visão semanal do desktop (dias em
 	 * colunas, módulos SIGAA em linhas); `agenda` é a lista por dia do celular,
 	 * onde seis colunas em 360px ficariam ilegíveis. Quem escolhe é a view — ela já
 	 * sabe se está no layout compacto. Clicar num bloco abre os detalhes da matéria.
+	 *
+	 * `acaoVazia` é o que a view quer oferecer no meio da semana enquanto não há
+	 * aula nenhuma (o botão "Montar grade").
 	 */
 	let {
 		onBlocoClick,
-		modo = 'grade'
-	}: { onBlocoClick: (codigo: string) => void; modo?: 'grade' | 'agenda' } = $props();
+		modo = 'grade',
+		acaoVazia
+	}: {
+		onBlocoClick: (codigo: string) => void;
+		modo?: 'grade' | 'agenda';
+		acaoVazia?: Snippet;
+	} = $props();
 
 	let mostrarTudo = $state(false);
 
@@ -115,6 +124,7 @@
 			Use “Montar grade” para a gente encaixar tudo sem conflito, ou adicione matérias e escolha as
 			turmas manualmente.
 		</p>
+		{#if acaoVazia}<div class="mt-2">{@render acaoVazia()}</div>{/if}
 	</div>
 {:else if modo === 'grade'}
 	<div class="mg-sunken overflow-x-auto rounded-xl">
