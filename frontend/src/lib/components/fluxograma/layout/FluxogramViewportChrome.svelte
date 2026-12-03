@@ -12,7 +12,8 @@
 		Calendar,
 		TrendingUp,
 		SlidersHorizontal,
-		Loader2
+		Loader2,
+		Palette
 	} from 'lucide-svelte';
 	import { browser } from '$app/environment';
 	import { fluxogramaStore, type ConnectionMode } from '$lib/stores/fluxograma.store.svelte';
@@ -120,6 +121,8 @@
 
 	/** Mobile + landscape estreito: FAB e faixa de conexões (evita barra “desktop” em tela deitada). */
 	let compactTouch = $state(false);
+	/** No toque, a legenda da tela cheia fica recolhida para não cobrir o diagrama. */
+	let legendaAberta = $state(false);
 
 	/** Semestres com conteúdo — chips de navegação rápida no rodapé mobile. */
 	let semesterList = $derived.by(() => {
@@ -230,11 +233,15 @@
 	     da legenda não aparecem na tela cheia -->
 	{#if focusMode}
 		<div
-			class="pointer-events-none absolute top-[max(0.75rem,env(safe-area-inset-top,0px))] right-0 left-0 z-[40] flex flex-col items-center gap-1.5 px-16"
+			class="pointer-events-none absolute top-[max(0.75rem,env(safe-area-inset-top,0px))] right-0 left-0 z-[40] flex flex-col items-center gap-1.5 {compactTouch
+				? 'px-2'
+				: 'px-16'}"
 		>
 			{#if courseData && userFluxograma}
 				<div
-					class="pointer-events-auto flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 rounded-full border border-border bg-background/80 px-4 py-2 text-xs backdrop-blur-md dark:bg-black/50 sm:text-sm"
+					class="pointer-events-auto flex items-center justify-center whitespace-nowrap rounded-full border border-border bg-background/80 text-xs backdrop-blur-md dark:bg-black/50 sm:text-sm {compactTouch
+						? 'gap-x-2 px-3 py-1'
+						: 'gap-x-3 px-4 py-2'}"
 				>
 					<div class="flex items-center gap-1.5 text-foreground">
 						{#if integralizacaoLoading}
@@ -268,13 +275,27 @@
 							<span class="font-medium text-muted-foreground">{IRA_NAO_ENCONTRADO}</span>
 						{/if}
 					</div>
+					{#if compactTouch}
+						<button
+							type="button"
+							onclick={() => (legendaAberta = !legendaAberta)}
+							class="-my-1 -mr-2 flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-muted-foreground active:bg-foreground/10"
+							aria-expanded={legendaAberta}
+							aria-label="Legenda de cores"
+						>
+							<Palette class="h-4 w-4" />
+						</button>
+					{/if}
 				</div>
 			{/if}
-			<div
-				class="pointer-events-auto max-w-full rounded-2xl border border-border bg-background/80 px-3 py-1.5 backdrop-blur-md dark:bg-black/50"
-			>
-				<FluxogramaLegendaStatus compacta class="justify-center" />
-			</div>
+			<!-- Sem progresso (anónimo) não há botão: a legenda fica sempre visível -->
+			{#if !compactTouch || legendaAberta || !(courseData && userFluxograma)}
+				<div
+					class="pointer-events-auto max-w-full rounded-2xl border border-border bg-background/80 px-3 py-1.5 backdrop-blur-md dark:bg-black/50"
+				>
+					<FluxogramaLegendaStatus compacta class="justify-center" />
+				</div>
+			{/if}
 		</div>
 	{/if}
 
@@ -432,19 +453,28 @@
 		     a barra de controles vive abaixo do fluxograma (SemesterNavChips). -->
 		<!-- Scrim: os cards desvanecem sob os controles do rodapé em vez de ficarem cortados -->
 		<div
-			class="pointer-events-none absolute inset-x-0 bottom-0 z-30 h-40 bg-gradient-to-t from-background/90 via-background/55 to-transparent"
+			class="pointer-events-none absolute inset-x-0 bottom-0 z-30 h-24 bg-gradient-to-t from-background/90 via-background/55 to-transparent"
 			aria-hidden="true"
 		></div>
 		<div
-			class="pointer-events-none absolute inset-x-0 bottom-[max(1rem,env(safe-area-inset-bottom,0px))] z-40 flex flex-col gap-2 pr-[max(0.75rem,env(safe-area-inset-right,0px))] pl-[max(0.75rem,env(safe-area-inset-left,0px))]"
+			class="pointer-events-none absolute inset-x-0 bottom-[max(0.75rem,env(safe-area-inset-bottom,0px))] z-40 flex items-center gap-2 pr-[max(0.75rem,env(safe-area-inset-right,0px))] pl-[max(0.75rem,env(safe-area-inset-left,0px))]"
 		>
-			<!-- Mapa-índice: chips de semestre — no modo foco ficam no overlay;
-			     fora dele vivem no fluxo da página (SemesterNavChips) -->
-			{#if focusMode && semesterList.length > 1}
-				<div
-					bind:this={overlayChipsEl}
-					class="semester-chips pointer-events-auto -mx-1 flex gap-1.5 overflow-x-auto px-1 pb-0.5"
-				>
+			<!-- Uma linha só: painel, chips de semestre e sair da tela cheia -->
+			<button
+				type="button"
+				onclick={() => (controlsOpen = !controlsOpen)}
+				class="pointer-events-auto shrink-0 border-primary/35 bg-primary text-primary-foreground shadow-primary/25 flex h-11 w-11 items-center justify-center rounded-full border shadow-lg transition-transform active:scale-95"
+				aria-expanded={controlsOpen}
+				aria-label="Painel de controle do fluxograma"
+				title="Painel de controle"
+			>
+				<SlidersHorizontal class="h-5 w-5" />
+			</button>
+			<div
+				bind:this={overlayChipsEl}
+				class="semester-chips pointer-events-auto relative flex min-w-0 flex-1 gap-1.5 overflow-x-auto py-1"
+			>
+				{#if semesterList.length > 1}
 					{#each semesterList as sem (sem)}
 						<button
 							type="button"
@@ -459,39 +489,21 @@
 							{sem}º
 						</button>
 					{/each}
-				</div>
-			{/if}
-			<div class="flex items-end justify-between gap-3">
-				<div class="pointer-events-auto shrink-0">
-					<button
-						type="button"
-						onclick={() => (controlsOpen = !controlsOpen)}
-						class="border-primary/35 bg-primary text-primary-foreground shadow-primary/25 flex h-11 w-11 items-center justify-center rounded-full border shadow-lg transition-transform active:scale-95"
-						aria-expanded={controlsOpen}
-						aria-label="Painel de controle do fluxograma"
-						title="Painel de controle"
-					>
-						<SlidersHorizontal class="h-5 w-5" />
-					</button>
-				</div>
-				<div
-					class="pointer-events-auto flex min-w-0 shrink-0 items-center justify-end gap-2 pb-0.5"
-				>
-					<button
-						type="button"
-						onclick={handleToggleFocusMode}
-						class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-cyan-500/35 bg-cyan-500/15 text-cyan-800 shadow-lg backdrop-blur-md transition-colors active:scale-95 dark:text-cyan-100"
-						aria-label={focusMode ? 'Sair do modo foco do fluxograma' : 'Modo foco do fluxograma'}
-						title={focusMode ? 'Sair do modo foco' : 'Modo foco'}
-					>
-						{#if focusMode}
-							<Minimize2 class="h-5 w-5" />
-						{:else}
-							<Maximize2 class="h-5 w-5" />
-						{/if}
-					</button>
-				</div>
+				{/if}
 			</div>
+			<button
+				type="button"
+				onclick={handleToggleFocusMode}
+				class="pointer-events-auto inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-cyan-500/35 bg-cyan-500/15 text-cyan-800 shadow-lg backdrop-blur-md transition-colors active:scale-95 dark:text-cyan-100"
+				aria-label={focusMode ? 'Sair do modo foco do fluxograma' : 'Modo foco do fluxograma'}
+				title={focusMode ? 'Sair do modo foco' : 'Modo foco'}
+			>
+				{#if focusMode}
+					<Minimize2 class="h-5 w-5" />
+				{:else}
+					<Maximize2 class="h-5 w-5" />
+				{/if}
+			</button>
 		</div>
 	{:else if !compactTouch}
 		<!--
