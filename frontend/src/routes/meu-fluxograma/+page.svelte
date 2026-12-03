@@ -340,7 +340,7 @@
 
 				<!-- z-0: diagrama na base; modais ficam em z-[500]+ e a faixa de progresso em z-40 para não ficarem sob o transform dos cards -->
 				<div
-					class="relative z-0 h-[calc(100dvh-9.5rem)] shrink-0 overflow-hidden md:h-auto md:min-h-0 md:flex-1 md:shrink md:basis-0 [@media(orientation:landscape)_and_(max-height:560px)]:h-auto [@media(orientation:landscape)_and_(max-height:560px)]:min-h-0 [@media(orientation:landscape)_and_(max-height:560px)]:flex-1 [@media(orientation:landscape)_and_(max-height:560px)]:shrink [@media(orientation:landscape)_and_(max-height:560px)]:basis-0"
+					class="relative z-0 overflow-hidden {fluxogramaFocusMode ? 'h-auto min-h-0 flex-1 basis-0' : 'h-[calc(100dvh-9.5rem)] shrink-0'} md:h-auto md:min-h-0 md:flex-1 md:shrink md:basis-0 [@media(orientation:landscape)_and_(max-height:560px)]:h-auto [@media(orientation:landscape)_and_(max-height:560px)]:min-h-0 [@media(orientation:landscape)_and_(max-height:560px)]:flex-1 [@media(orientation:landscape)_and_(max-height:560px)]:shrink [@media(orientation:landscape)_and_(max-height:560px)]:basis-0"
 					bind:this={fluxogramaViewportRef}
 				>
 					<FluxogramContainer
