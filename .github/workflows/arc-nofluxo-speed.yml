@@ -1,8 +1,6 @@
 name: NoFluxo ARC capacity validation
 on:
-  pull_request:
-    paths:
-      - .github/workflows/arc-nofluxo-speed.yml
+  workflow_dispatch:
 permissions:
   contents: read
   pull-requests: read
