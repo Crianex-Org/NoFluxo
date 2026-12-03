@@ -1,0 +1,151 @@
+name: NoFluxo ARC capacity validation
+on:
+  pull_request:
+    paths:
+      - .github/workflows/arc-nofluxo-speed.yml
+permissions:
+  contents: read
+  pull-requests: read
+jobs:
+  paths:
+    name: Compare PR path filters
+    if: ${{ github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'codex/arc-nofluxo-speed-20261203' }}
+    runs-on: nofluxo-ci-canary
+    timeout-minutes: 15
+    steps:
+      - uses: dorny/paths-filter@v4
+        id: without-checkout
+        with:
+          filters: |
+            python:
+              - '**/*.py'
+              - 'DBA/tests/**'
+              - 'requirements*.txt'
+              - 'setup.cfg'
+              - '.github/workflows/pipelineCI.yml'
+            backend:
+              - 'backend/**'
+              - '.github/workflows/pipelineCI.yml'
+              # tests-ts/ci-workflows.test.ts valida estes workflows
+              - '.github/workflows/deploy.yml'
+              - '.github/workflows/security-and-quality.yml'
+              - '.github/workflows/dependabot-auto-merge.yml'
+              - '.github/dependabot.yml'
+            studies:
+              - 'backend/**'
+              - 'supabase/migrations/*_study*.sql'
+              - 'supabase/prod-apply/**'
+              - 'supabase/fixtures/studies/**'
+              - 'supabase/study-content/**'
+              - 'supabase/local-study/**'
+              - 'scripts/studies/**'
+              - 'scripts/studies/ci/**'
+              - 'nofluxo_estudos/tool/**'
+              - '.github/workflows/pipelineCI.yml'
+            flutter:
+              - 'nofluxo_estudos/**'
+              - 'frontend/src/app.css'
+              - 'scripts/design/**'
+              - 'backend/src/services/studies/comment-filter*'
+              - 'scripts/studies/generate_comment_filter_dart.py'
+              - '.github/workflows/pipelineCI.yml'
+            frontend:
+              - 'frontend/**'
+              - '.github/workflows/pipelineCI.yml'
+      - uses: actions/checkout@v7
+      - uses: dorny/paths-filter@v4
+        id: with-checkout
+        with:
+          filters: |
+            python:
+              - '**/*.py'
+              - 'DBA/tests/**'
+              - 'requirements*.txt'
+              - 'setup.cfg'
+              - '.github/workflows/pipelineCI.yml'
+            backend:
+              - 'backend/**'
+              - '.github/workflows/pipelineCI.yml'
+              # tests-ts/ci-workflows.test.ts valida estes workflows
+              - '.github/workflows/deploy.yml'
+              - '.github/workflows/security-and-quality.yml'
+              - '.github/workflows/dependabot-auto-merge.yml'
+              - '.github/dependabot.yml'
+            studies:
+              - 'backend/**'
+              - 'supabase/migrations/*_study*.sql'
+              - 'supabase/prod-apply/**'
+              - 'supabase/fixtures/studies/**'
+              - 'supabase/study-content/**'
+              - 'supabase/local-study/**'
+              - 'scripts/studies/**'
+              - 'scripts/studies/ci/**'
+              - 'nofluxo_estudos/tool/**'
+              - '.github/workflows/pipelineCI.yml'
+            flutter:
+              - 'nofluxo_estudos/**'
+              - 'frontend/src/app.css'
+              - 'scripts/design/**'
+              - 'backend/src/services/studies/comment-filter*'
+              - 'scripts/studies/generate_comment_filter_dart.py'
+              - '.github/workflows/pipelineCI.yml'
+            frontend:
+              - 'frontend/**'
+              - '.github/workflows/pipelineCI.yml'
+      - name: Verify identical path outputs
+        env:
+          WITHOUT_CHECKOUT: ${{ toJSON(steps.without-checkout.outputs) }}
+          WITH_CHECKOUT: ${{ toJSON(steps.with-checkout.outputs) }}
+        run: |
+          test "$WITHOUT_CHECKOUT" = "$WITH_CHECKOUT"
+          echo "The API-only path filter matched all outputs on $CI_WORKER_NODE."
+  axe:
+    name: axe (Vitest + Playwright)
+    # O Playwright do frontend (1.58) não instala o Chromium no ubuntu-26.04
+    # ("does not support chromium on ubuntu26.04-x64"). Voltar para
+    # ubuntu-latest junto com a atualização do Playwright nos dois lockfiles.
+    if: ${{ github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'codex/arc-nofluxo-speed-20261203' }}
+    runs-on: nofluxo-ci-toolchain
+    timeout-minutes: 20
+    env:
+      PUBLIC_SUPABASE_URL: https://example.supabase.co
+      PUBLIC_SUPABASE_ANON_KEY: ci-fake-anon-key
+      PUBLIC_API_URL: http://localhost:3000
+      PUBLIC_REDIRECT_URL: http://localhost:5173
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - name: Verify placement and preinstalled Flutter
+        working-directory: .
+        run: |
+          test "$CI_WORKER_NODE" = ci-staging-01
+          test ! -e /var/run/secrets/kubernetes.io/serviceaccount/token
+          test "$(id -u)" -ne 0
+          /opt/flutter/bin/flutter --no-version-check --version --machine | grep -F '"frameworkVersion": "3.41.4"'
+          echo "Runner ${RUNNER_NAME} on ${CI_WORKER_NODE}"
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "20.x"
+          cache: "npm"
+          cache-dependency-path: frontend/package-lock.json
+      - name: Instalar dependências
+        run: npm ci
+      - name: Testes unitários de acessibilidade (axe + jsdom)
+        run: npm run test:a11y
+      - name: Instalar Chromium do Playwright
+        if: runner.environment == 'github-hosted'
+        run: npx playwright install --with-deps chromium
+      - name: Instalar Chromium na imagem ARC
+        if: runner.environment == 'self-hosted'
+        run: npx playwright install chromium
+      - name: Varredura axe nas rotas públicas
+        run: npm run test:e2e:a11y
+      - name: Relatório do Playwright
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-a11y-report
+          path: frontend/playwright-report
+          retention-days: 7
