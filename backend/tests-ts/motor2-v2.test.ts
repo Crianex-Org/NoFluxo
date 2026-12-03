@@ -171,6 +171,30 @@ describe("Motor 2 v2", () => {
         expect(comMatr.plano[0].semestre).not.toBe(semMatr.plano[0].semestre);
     });
 
+    test("gerarPlanoCompletov2 — monitoria em curso nao abate as optativas faltantes", () => {
+        const faltante = (nome_materia: string) => {
+            const r = gerarPlanoCompletov2(
+                "user-123",
+                "curso-001",
+                3,
+                mockCargaIntegralizada,
+                mockExigidaMatriz,
+                JSON.stringify({
+                    dados_fluxograma: [[{ codigo: "XYZ0001", status: "MATR", ano_periodo: "2026.2", nome_materia, creditos: 2 }]],
+                }),
+                mockMaterias,
+                mockPreferencias
+            );
+            const emSlots = r.plano
+                .flatMap((s) => s.materias as any[])
+                .filter((m) => m.tipo === "optativa_slot")
+                .reduce((total, m) => total + m.ch, 0);
+            return emSlots + r.chOptativaFaltante;
+        };
+
+        expect(faltante("MONITORIA EM ESTRUTURAS DE DADOS 2") - faltante("TÓPICOS ESPECIAIS")).toBe(30);
+    });
+
     test("gerarPlanoCompletov2 — calcula CH faltante corretamente", () => {
         const resultado = gerarPlanoCompletov2(
             "user-123",

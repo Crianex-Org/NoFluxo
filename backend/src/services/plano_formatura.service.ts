@@ -699,6 +699,8 @@ export interface DisciplinaFluxo {
     ano_periodo?: string;
     tipo_dado?: string;
     nome?: string;
+    /** Nome como o fluxograma_atual salvo no banco o grava. */
+    nome_materia?: string;
     creditos?: number;
     /** Turma da matrícula real (MATR), como o histórico SIGAA registra (ex.: "01"). */
     turma?: string;
@@ -840,6 +842,7 @@ function matriculasEmCurso(todas: any[]): DisciplinaFluxo[] {
             ano_periodo: d.ano_periodo,
             tipo_dado: d.tipo_dado,
             nome: d.nome,
+            nome_materia: d.nome_materia,
             creditos: d.creditos,
             turma: typeof d.turma === "string" && d.turma.trim() ? d.turma.trim() : undefined,
             professor: typeof d.professor === "string" && d.professor.trim() ? d.professor.trim() : undefined,
@@ -1146,7 +1149,8 @@ export function gerarPlanoCompletov2(
 
         if (matInfo?.obrigatoria) {
             horasSemestreAtual.obrigatoria += chMateria;
-        } else {
+        } else if (matInfo || !/^MONITORIA\b/i.test(m.nome_materia ?? m.nome ?? "")) {
+            // Monitoria em curso não abate as optativas a escolher.
             horasSemestreAtual.optativa += chMateria;
         }
     }

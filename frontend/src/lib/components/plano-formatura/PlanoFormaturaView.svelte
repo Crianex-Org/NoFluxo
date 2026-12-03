@@ -599,12 +599,13 @@
 					<div class="flex flex-wrap items-center gap-2.5 rounded-xl border border-red-500/25 bg-red-600/8 px-4 py-3">
 						<AlertTriangle class="h-4 w-4 shrink-0 text-red-700 dark:text-red-400" />
 						<p class="min-w-[200px] flex-1 text-xs text-red-900/80 leading-relaxed dark:text-red-200/80">
-							Faltam <strong class="text-red-900 dark:text-red-200">{chOptativaNaoCoberta}h de optativas</strong> fora do plano.
-							Adicione optativas para bater as horas e conseguir se formar.
+							Faltam <strong class="text-red-900 dark:text-red-200">{chOptativaNaoCoberta + chOptativaEmSlots}h de optativas</strong> para se formar.
+							O cálculo do plano encaixa {chOptativaEmSlots}h nos semestres (as matérias ainda não foram
+							escolhidas e não aparecem no diagrama) e {chOptativaNaoCoberta}h não couberam no seu limite de créditos.
 						</p>
 						<button
 							type="button"
-							onclick={() => handleChatAction(`Preciso completar ${chOptativaNaoCoberta}h de optativas para me formar. Me pergunte meus interesses dentro da minha área e sugira optativas da UnB que combinem com eles e batam essas horas.`)}
+							onclick={() => handleChatAction(`Preciso completar ${chOptativaNaoCoberta + chOptativaEmSlots}h de optativas para me formar. Me pergunte meus interesses dentro da minha área e sugira optativas da UnB que combinem com eles e batam essas horas.`)}
 							class="flex shrink-0 touch-manipulation items-center gap-1.5 rounded-lg border border-pink-500/30 bg-pink-500/10 px-3 py-1.5 text-xs font-medium text-pink-700 transition-colors hover:border-pink-500/50 hover:bg-pink-500/20 dark:text-pink-300"
 						>
 							<Sparkles class="h-3.5 w-3.5" />
