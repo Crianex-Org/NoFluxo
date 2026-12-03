@@ -159,6 +159,13 @@ export function extrairCurso(texto: string): string | null {
 }
 
 /**
+ * Janela, em caracteres, varrida após o rótulo "Currículo:" para achar a matriz no
+ * layout de coluna (rótulos numa coluna, valores noutra). O bloco de cabeçalho do
+ * SIGAA onde a matriz aparece cabe com folga nessa janela (poucas dezenas de linhas).
+ */
+const JANELA_MATRIZ_CHARS = 2000;
+
+/**
  * Extrai o campo Currículo do histórico (informação principal para achar a estrutura no banco).
  * Formato: código do curso / versão da matriz (ex.: "60810/1", "8150/-2").
  * O ano (ex.: " - 2017.2") é opcional e só visual; a comparação no banco usa só código + versão.
@@ -170,9 +177,18 @@ export function extrairMatrizCurricular(texto: string): string | null {
   let m = normalizedText.match(/Curr[ií]culo:\s*\n?\s*(\d+\/-?\d+)(?:\s*-\s*\d{4}\.\d)?/mi);
   if (m) return m[1].trim();
 
-  // "Currículo:" em uma linha e "8184/1 - 2019.2" várias linhas depois (layout com labels no meio)
-  m = normalizedText.match(/Curr[ií]culo:[\s\S]*?(\d+\/-?\d+)\s*-\s*(\d{4}\.\d)/mi);
-  if (m) return `${m[1].trim()} - ${m[2]}`;
+  // "Currículo:" em uma linha e "8184/1 - 2019.2" várias linhas depois (layout com
+  // os rótulos numa coluna e os valores noutra). Ancorado numa janela após o rótulo:
+  // o `/Curr[ií]culo:[\s\S]*?.../` anterior era quadrático no tamanho do texto, e um
+  // PDF preparado com o campo "Currículo:" malformado travava a aba do aluno por
+  // minutos (achado de segurança A16). Achar o 1º "Currículo:" e varrer só a janela
+  // seguinte é linear e cobre o cabeçalho real, onde a matriz sempre está.
+  const idxCurriculo = normalizedText.search(/Curr[ií]culo:/i);
+  if (idxCurriculo !== -1) {
+    const janela = normalizedText.slice(idxCurriculo, idxCurriculo + JANELA_MATRIZ_CHARS);
+    const comAno = janela.match(/(\d+\/-?\d+)\s*-\s*(\d{4}\.\d)/);
+    if (comAno) return `${comAno[1].trim()} - ${comAno[2]}`;
+  }
 
   // "Currículo:    6360/1 - 2017.1" (com ano)
   m = normalizedText.match(/Curr[ií]culo:\s*\n?(\d+\/-?\d+)\s*-\s*(\d{4}\.\d)/mi);

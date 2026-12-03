@@ -69,7 +69,7 @@ export async function resolverMateria(
 
     // 2. Base inteira, com preferência pela matriz do aluno entre homônimos.
     const padroes = padroesIlikeDoNome(alvo);
-    let candidatos: Array<{ codigo: string; nome: string; departamento: string | null }> = [];
+    const candidatos: Array<{ codigo: string; nome: string; departamento: string | null }> = [];
     if (padroes.length > 0) {
         const respostas = await Promise.all(
             padroes.map((p) =>

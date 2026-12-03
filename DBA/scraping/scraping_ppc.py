@@ -76,7 +76,9 @@ MAX_RETRIES = 4
 RETRY_DELAY_SEC = 12
 
 
-def request_with_retry(session, url, max_retries=MAX_RETRIES, delay=RETRY_DELAY_SEC, **kwargs):
+def request_with_retry(
+    session, url, max_retries=MAX_RETRIES, delay=RETRY_DELAY_SEC, **kwargs
+):
     """Mesmo padrão de scraping_ementa.py: retentativas em SSL/conexão."""
     for attempt in range(max_retries):
         try:
@@ -88,7 +90,9 @@ def request_with_retry(session, url, max_retries=MAX_RETRIES, delay=RETRY_DELAY_
         ) as e:
             if attempt == max_retries - 1:
                 raise
-            print(f"  Erro de conexão/SSL (tentativa {attempt + 1}/{max_retries}): {type(e).__name__}. Aguardando {delay}s...")
+            print(
+                f"  Erro de conexão/SSL (tentativa {attempt + 1}/{max_retries}): {type(e).__name__}. Aguardando {delay}s..."
+            )
             time.sleep(delay)
     raise RuntimeError("max_retries deve ser maior que zero")
 
@@ -96,7 +100,11 @@ def request_with_retry(session, url, max_retries=MAX_RETRIES, delay=RETRY_DELAY_
 def slugify(texto):
     import unicodedata
 
-    t = unicodedata.normalize("NFKD", texto or "").encode("ASCII", "ignore").decode("ASCII")
+    t = (
+        unicodedata.normalize("NFKD", texto or "")
+        .encode("ASCII", "ignore")
+        .decode("ASCII")
+    )
     t = re.sub(r"[^a-z0-9]+", "-", t.lower()).strip("-")
     return t or "curso"
 
@@ -133,7 +141,11 @@ def _carregar_cache(out_dir):
     try:
         with open(path, encoding="utf-8") as f:
             for reg in json.load(f):
-                if isinstance(reg, dict) and reg.get("status") in ("ok", "ok_cached") and reg.get("pdf_local"):
+                if (
+                    isinstance(reg, dict)
+                    and reg.get("status") in ("ok", "ok_cached")
+                    and reg.get("pdf_local")
+                ):
                     cache[reg.get("id_sigaa")] = reg
     except (OSError, ValueError):
         pass
@@ -148,8 +160,11 @@ def _tentar_head(session, url):
             r = session.head(url, timeout=30, allow_redirects=True)
             if r.status_code == 200:
                 length = r.headers.get("Content-Length")
-                return (r.url, int(length) if length and length.isdigit() else None,
-                        r.headers.get("Content-Type", ""))
+                return (
+                    r.url,
+                    int(length) if length and length.isdigit() else None,
+                    r.headers.get("Content-Type", ""),
+                )
             return None
         except Exception:
             if attempt == 2:
@@ -190,7 +205,9 @@ def _extrair_texto_pdf(pdf_path):
         return None, None
 
 
-def coletar_curso(session, alvo, out_dir, cache=None, cache_vivo=None, lock=None, force=False):
+def coletar_curso(
+    session, alvo, out_dir, cache=None, cache_vivo=None, lock=None, force=False
+):
     """Coleta o PPC de UMA LINHA do site (um curso/turno).
 
     Cada linha de lista.jsf é um alvo separado — mesmo nome, outro turno
@@ -208,11 +225,17 @@ def coletar_curso(session, alvo, out_dir, cache=None, cache_vivo=None, lock=None
     print(f"[{id_curso}] {rotulo} -> {ppp_url}")
     resp = request_with_retry(session, ppp_url)
     if resp.status_code != 200:
-        return {"id_sigaa": id_curso, "nome": nome_curso, "turno": turno,
-                "ppp_url": ppp_url, "status": f"http_{resp.status_code}_ppp"}
+        return {
+            "id_sigaa": id_curso,
+            "nome": nome_curso,
+            "turno": turno,
+            "ppp_url": ppp_url,
+            "status": f"http_{resp.status_code}_ppp",
+        }
 
     verprod = extrair_verproducao(resp.text)
     import html as _html
+
     _ppp_txt = _html.unescape(resp.text)
     registro = {
         "id_sigaa": id_curso,
@@ -232,41 +255,71 @@ def coletar_curso(session, alvo, out_dir, cache=None, cache_vivo=None, lock=None
         txt_path = os.path.join(out_dir, f"{slug}-{id_curso}-ppp.txt")
         with open(txt_path, "w", encoding="utf-8") as f:
             f.write(texto_limpo(resp.text))
-        registro.update({"status": "sem_pdf_no_sigaa", "ppp_txt": txt_path,
-                         "fallback": "buscar PDF no site do curso/unidade, em arquivos.unb.br ou no SEI/Boletim (ver README.md)"})
-        print(f"  sem link 'Baixar Arquivo' no SIGAA — texto do ppp.jsf salvo em {txt_path}")
+        registro.update(
+            {
+                "status": "sem_pdf_no_sigaa",
+                "ppp_txt": txt_path,
+                "fallback": "buscar PDF no site do curso/unidade, em arquivos.unb.br ou no SEI/Boletim (ver README.md)",
+            }
+        )
+        print(
+            f"  sem link 'Baixar Arquivo' no SIGAA — texto do ppp.jsf salvo em {txt_path}"
+        )
         return registro
 
-    pdf_url = requests.compat.urljoin("https://sigaa.unb.br/", verprod.replace("&&", "&"))
+    pdf_url = requests.compat.urljoin(
+        "https://sigaa.unb.br/", verprod.replace("&&", "&")
+    )
     registro["verproducao_url"] = pdf_url
 
     # Cache em memória (mesma execução): outra linha com o mesmo verProducao
     # já baixou este PDF — reaproveita sem nem pedir o HEAD.
     if not force and verprod in cache_vivo:
         anterior = cache_vivo[verprod]
-        registro.update({"status": "ok_cached", "pdf_local": anterior["pdf_local"],
-                         "pdf_bytes": anterior["pdf_bytes"], "pdf_sha256": anterior["pdf_sha256"],
-                         "pdf_url_final": anterior.get("pdf_url_final")})
-        print(f"  cache (mesma execução): {os.path.basename(anterior['pdf_local'])} ({anterior['pdf_bytes']/1e6:.1f} MB)")
+        registro.update(
+            {
+                "status": "ok_cached",
+                "pdf_local": anterior["pdf_local"],
+                "pdf_bytes": anterior["pdf_bytes"],
+                "pdf_sha256": anterior["pdf_sha256"],
+                "pdf_url_final": anterior.get("pdf_url_final"),
+            }
+        )
+        print(
+            f"  cache (mesma execução): {os.path.basename(anterior['pdf_local'])} ({anterior['pdf_bytes']/1e6:.1f} MB)"
+        )
         return registro
 
     # Cache em disco (execuções anteriores): HEAD confere URL final e tamanho.
     anterior = None if force else cache.get(id_curso)
-    if anterior and anterior.get("verproducao_href") == verprod and anterior.get("pdf_local"):
+    if (
+        anterior
+        and anterior.get("verproducao_href") == verprod
+        and anterior.get("pdf_local")
+    ):
         local = anterior["pdf_local"]
-        if os.path.exists(local) and os.path.getsize(local) == anterior.get("pdf_bytes"):
+        if os.path.exists(local) and os.path.getsize(local) == anterior.get(
+            "pdf_bytes"
+        ):
             head = _tentar_head(session, pdf_url)
             if head is None or (head[1] is None or head[1] == anterior["pdf_bytes"]):
-                registro.update({"status": "ok_cached", "pdf_local": local,
-                                 "pdf_bytes": anterior["pdf_bytes"],
-                                 "pdf_sha256": anterior.get("pdf_sha256"),
-                                 "pdf_url_final": anterior.get("pdf_url_final")})
+                registro.update(
+                    {
+                        "status": "ok_cached",
+                        "pdf_local": local,
+                        "pdf_bytes": anterior["pdf_bytes"],
+                        "pdf_sha256": anterior.get("pdf_sha256"),
+                        "pdf_url_final": anterior.get("pdf_url_final"),
+                    }
+                )
                 if lock:
                     with lock:
                         cache_vivo[verprod] = registro
                 else:
                     cache_vivo[verprod] = registro
-                print(f"  cache: {os.path.basename(local)} ({anterior['pdf_bytes']/1e6:.1f} MB) — sem baixar de novo")
+                print(
+                    f"  cache: {os.path.basename(local)} ({anterior['pdf_bytes']/1e6:.1f} MB) — sem baixar de novo"
+                )
                 return registro
 
     # Download em streaming para arquivo temporário, só depois renomeia.
@@ -285,13 +338,15 @@ def coletar_curso(session, alvo, out_dir, cache=None, cache_vivo=None, lock=None
         print(f"  verProducao não devolveu PDF: {ctype} -> {final_url}")
         return registro
     os.replace(tmp_path, pdf_path)
-    registro.update({
-        "status": "ok",
-        "pdf_local": pdf_path,
-        "pdf_bytes": total,
-        "pdf_sha256": sha,
-        "pdf_url_final": final_url,
-    })
+    registro.update(
+        {
+            "status": "ok",
+            "pdf_local": pdf_path,
+            "pdf_bytes": total,
+            "pdf_sha256": sha,
+            "pdf_url_final": final_url,
+        }
+    )
     print(f"  OK: {nome_pdf} ({total/1e6:.1f} MB) <- {final_url}")
     if lock:
         with lock:
@@ -349,19 +404,23 @@ def descobrir_cursos(session):
         m_link = re.search(r"portal\.jsf\?id=(\d+)", bloco)
         if not m_link:
             continue
-        tds = [re.sub(r"\s+", " ", re.sub(r"(?is)<[^>]+>", " ", td)).strip()
-               for td in re.findall(r"(?is)<td[^>]*>(.*?)</td>", bloco)]
+        tds = [
+            re.sub(r"\s+", " ", re.sub(r"(?is)<[^>]+>", " ", td)).strip()
+            for td in re.findall(r"(?is)<td[^>]*>(.*?)</td>", bloco)
+        ]
         if not tds:
             continue
         nome = _reparar_nome(tds[0])
         if nome.lower() in {"curso", "cursos", "nome", "visualizar página do curso"}:
             continue
-        cursos.append({
-            "id_sigaa": int(m_link.group(1)),
-            "nome": nome,
-            "grau": _reparar_nome(tds[1]) if len(tds) > 1 else "",
-            "turno": _reparar_nome(tds[2]) if len(tds) > 2 else "",
-        })
+        cursos.append(
+            {
+                "id_sigaa": int(m_link.group(1)),
+                "nome": nome,
+                "grau": _reparar_nome(tds[1]) if len(tds) > 1 else "",
+                "turno": _reparar_nome(tds[2]) if len(tds) > 2 else "",
+            }
+        )
     # dedup só da linha exata repetida
     vistos, out = set(), []
     for c in cursos:
@@ -373,16 +432,45 @@ def descobrir_cursos(session):
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Coletor de PPC da UnB (SIGAA -> verProducao -> PDF)")
-    ap.add_argument("--ids", nargs="+", type=int, default=[], help="IDs SIGAA dos cursos (ex.: 414924)")
-    ap.add_argument("--nomes", nargs="+", default=[], help="Nomes (na mesma ordem dos --ids), opcional")
-    ap.add_argument("--lista", action="store_true", help="Descobrir todos os cursos em lista.jsf")
-    ap.add_argument("--somente-lista", action="store_true",
-                    help="Com --lista, só valida a descoberta (nomes/ids) e grava o manifest, sem baixar PDFs")
-    ap.add_argument("--out", default="ppc", help="Diretório de saída (PDFs + manifest.json)")
+    ap = argparse.ArgumentParser(
+        description="Coletor de PPC da UnB (SIGAA -> verProducao -> PDF)"
+    )
+    ap.add_argument(
+        "--ids",
+        nargs="+",
+        type=int,
+        default=[],
+        help="IDs SIGAA dos cursos (ex.: 414924)",
+    )
+    ap.add_argument(
+        "--nomes",
+        nargs="+",
+        default=[],
+        help="Nomes (na mesma ordem dos --ids), opcional",
+    )
+    ap.add_argument(
+        "--lista", action="store_true", help="Descobrir todos os cursos em lista.jsf"
+    )
+    ap.add_argument(
+        "--somente-lista",
+        action="store_true",
+        help="Com --lista, só valida a descoberta (nomes/ids) e grava o manifest, sem baixar PDFs",
+    )
+    ap.add_argument(
+        "--out", default="ppc", help="Diretório de saída (PDFs + manifest.json)"
+    )
     ap.add_argument("--delay", type=float, default=2.0, help="Pausa entre cursos (s)")
-    ap.add_argument("--workers", type=int, default=3, help="Downloads em paralelo (padrão 3; 1 = sequencial)")
-    ap.add_argument("--force", action="store_true", help="Ignora o cache e baixa todos os PDFs de novo")
+    ap.add_argument(
+        "--workers",
+        type=int,
+        default=3,
+        help="Downloads em paralelo (padrão 3; 1 = sequencial)",
+    )
+    ap.add_argument(
+        "--force",
+        action="store_true",
+        help="Ignora o cache e baixa todos os PDFs de novo",
+    )
     args = ap.parse_args()
 
     os.makedirs(args.out, exist_ok=True)
@@ -398,7 +486,12 @@ def main():
         if args.somente_lista:
             manifest_path = os.path.join(args.out, "manifest.json")
             with open(manifest_path, "w", encoding="utf-8") as f:
-                json.dump([{**c, "status": "descoberto"} for c in alvos], f, ensure_ascii=False, indent=2)
+                json.dump(
+                    [{**c, "status": "descoberto"} for c in alvos],
+                    f,
+                    ensure_ascii=False,
+                    indent=2,
+                )
             print(f"Descoberta validada, sem baixar PDFs. Manifest: {manifest_path}")
             return 0
     for i, cid in enumerate(args.ids):
@@ -409,7 +502,9 @@ def main():
 
     cache = _carregar_cache(args.out)
     if cache and not args.force:
-        print(f"Cache: {len(cache)} PDFs já baixados antes (serão pulados se não mudaram)")
+        print(
+            f"Cache: {len(cache)} PDFs já baixados antes (serão pulados se não mudaram)"
+        )
     cache_vivo, lock = {}, threading.Lock()
 
     def _rodar(alvo):
@@ -418,12 +513,23 @@ def main():
         sess = requests.Session()
         sess.headers.update({"User-Agent": "Mozilla/5.0"})
         try:
-            reg = coletar_curso(sess, alvo, args.out, cache=cache,
-                                cache_vivo=cache_vivo, lock=lock, force=args.force)
+            reg = coletar_curso(
+                sess,
+                alvo,
+                args.out,
+                cache=cache,
+                cache_vivo=cache_vivo,
+                lock=lock,
+                force=args.force,
+            )
         except Exception as e:
             print(f"  ERRO [{alvo['id_sigaa']}]: {e}")
-            reg = {"id_sigaa": alvo["id_sigaa"], "nome": alvo.get("nome"),
-                   "turno": alvo.get("turno"), "status": f"erro: {e}"}
+            reg = {
+                "id_sigaa": alvo["id_sigaa"],
+                "nome": alvo.get("nome"),
+                "turno": alvo.get("turno"),
+                "status": f"erro: {e}",
+            }
         time.sleep(args.delay)
         return reg
 
@@ -439,7 +545,9 @@ def main():
     ok = sum(1 for m in manifest if m.get("status") == "ok")
     cached = sum(1 for m in manifest if m.get("status") == "ok_cached")
     sem = sum(1 for m in manifest if m.get("status") == "sem_pdf_no_sigaa")
-    print(f"\n{ok} PDFs baixados, {cached} reaproveitados do cache, {sem} linhas sem PDF no SIGAA, {len(manifest)-ok-cached-sem} com erro. Manifest: {manifest_path}")
+    print(
+        f"\n{ok} PDFs baixados, {cached} reaproveitados do cache, {sem} linhas sem PDF no SIGAA, {len(manifest)-ok-cached-sem} com erro. Manifest: {manifest_path}"
+    )
     return 0
 
 
