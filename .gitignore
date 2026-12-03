@@ -219,3 +219,7 @@ DBA/turmas_2026_1/
 # Any other private study environment at the root (e.g. past-stage QA configs).
 /.env.study-*
 frontend/package-lock.json
+
+# PPCs baixados (material local)
+DBA/scraping/ppc/
+DBA/scraping/ppc.zip
