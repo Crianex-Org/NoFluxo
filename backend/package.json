@@ -3,6 +3,9 @@
   "version": "3.0.0",
   "description": "Backend do projeto No Fluxo com TypeScript, Express.js e Supabase",
   "main": "dist/index.js",
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "build": "tsc",
     "build-and-start": "npm run build && npm run start",
