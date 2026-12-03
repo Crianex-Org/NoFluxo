@@ -147,16 +147,16 @@
 	{#if progresso?.podeAvaliar && plano}
 		<section
 			aria-label="Disciplinas para atingir 70%"
-			class="rounded-xl border border-l-4 border-purple-400/80 bg-[#2d1748] p-4 shadow-lg shadow-black/30"
+			class="border-primary/60 bg-accent rounded-xl border border-l-4 p-4 shadow-[var(--nf-shadow-card)]"
 		>
 			<div class="flex items-center justify-between gap-3">
-				<h3 class="text-base font-bold text-white">Para chegar a 70%</h3>
-				<span class="text-sm font-semibold text-white/90 tabular-nums"
+				<h3 class="text-foreground text-base font-bold">Para chegar a 70%</h3>
+				<span class="text-foreground text-sm font-semibold tabular-nums"
 					>{pctFmt(progresso.pctIntegralizacaoDupla)} / 70%</span
 				>
 			</div>
 			<div
-				class="mt-3 h-1.5 overflow-hidden rounded-full bg-white/10"
+				class="bg-primary/15 mt-3 h-1.5 overflow-hidden rounded-full"
 				role="progressbar"
 				aria-label="Progresso até a meta de 70%"
 				aria-valuemin={0}
@@ -164,31 +164,31 @@
 				aria-valuenow={Math.min(70, progresso.pctIntegralizacaoDupla * 100)}
 			>
 				<div
-					class="h-full rounded-full bg-purple-400"
+					class="bg-primary h-full rounded-full"
 					style:width="{Math.min(100, (progresso.pctIntegralizacaoDupla / 0.7) * 100)}%"
 				></div>
 			</div>
 			{#if progresso.atende70porcento}
-				<p class="mt-3 text-xl font-semibold text-emerald-300">Meta atingida</p>
-				<p class="mt-1 text-sm text-white/90">Nenhuma matéria adicional para este requisito.</p>
+				<p class="text-status-success mt-3 text-xl font-semibold">Meta atingida</p>
+				<p class="text-foreground mt-1 text-sm">Nenhuma matéria adicional para este requisito.</p>
 			{:else if plano.quantidadeMinima !== null}
-				<p class="mt-3 text-2xl font-semibold text-white">
+				<p class="text-foreground mt-3 text-2xl font-semibold">
 					{plano.quantidadeMinima}
 					{plano.quantidadeMinima === 1 ? 'matéria' : 'matérias'}
 				</p>
-				<p class="mt-1 text-sm text-white/90">
+				<p class="text-foreground mt-1 text-sm">
 					Estimativa mínima · faltam {horasFmt(plano.horasFaltantes)}
 				</p>
-				<details class="mt-3 border-t border-white/10 pt-1">
+				<details class="border-border mt-3 border-t pt-1">
 					<summary
-						class="flex min-h-11 cursor-pointer items-center text-sm font-medium text-purple-100"
+						class="text-accent-foreground flex min-h-11 cursor-pointer items-center text-sm font-medium"
 						>Ver matérias sugeridas</summary
 					>
-					<ul class="divide-y divide-white/10">
+					<ul class="divide-border divide-y">
 						{#each plano.disciplinas as disciplina (disciplina.codigo)}
 							<li class="py-2 text-sm">
-								<p class="font-medium text-white/90">{disciplina.nome || disciplina.codigo}</p>
-								<p class="mt-0.5 text-xs text-white/60">
+								<p class="text-foreground font-medium">{disciplina.nome || disciplina.codigo}</p>
+								<p class="text-muted-foreground mt-0.5 text-xs">
 									{disciplina.codigo} · {horasFmt(disciplina.horas)} · {disciplina.optativa
 										? 'Optativa'
 										: 'Obrigatória'}
@@ -196,21 +196,23 @@
 							</li>
 						{/each}
 					</ul>
-					<p class="mt-2 text-xs leading-relaxed text-white/60">
+					<p class="text-muted-foreground mt-2 text-xs leading-relaxed">
 						Exemplo de combinação. Confira a oferta e os pré-requisitos antes de montar sua grade.
 					</p>
 				</details>
 			{:else}
-				<p class="mt-3 text-xl font-semibold text-white">Faltam {horasFmt(plano.horasFaltantes)}</p>
-				<p class="mt-1 text-sm text-white/90">
+				<p class="text-foreground mt-3 text-xl font-semibold">
+					Faltam {horasFmt(plano.horasFaltantes)}
+				</p>
+				<p class="text-foreground mt-1 text-sm">
 					A grade disponível não permite estimar quantas matérias.
 				</p>
 			{/if}
 			<details class="mt-2">
-				<summary class="flex min-h-11 cursor-pointer items-center text-xs text-white/60"
+				<summary class="text-muted-foreground flex min-h-11 cursor-pointer items-center text-xs"
 					>Como calculamos?</summary
 				>
-				<p class="mt-1 text-xs leading-relaxed text-white/60">
+				<p class="text-muted-foreground mt-1 text-xs leading-relaxed">
 					A meta é de {horasFmt(plano.horasMeta)}. Contam obrigatórias e optativas, até o limite
 					exigido. Estágios e atividades complementares obrigatórias ficam fora. A estimativa usa o
 					menor número de matérias pendentes conhecidas; outras escolhas podem exigir mais.

@@ -131,12 +131,12 @@
 		dupla: {
 			titulo: 'Dupla diplomação',
 			Icone: GraduationCap,
-			cor: 'text-emerald-400'
+			cor: 'text-status-success'
 		},
 		mudanca: {
 			titulo: 'Mudança de curso',
 			Icone: Scale,
-			cor: 'text-cyan-400'
+			cor: 'text-status-info'
 		}
 	};
 	let config = $derived(variantes[tipo]);
@@ -177,88 +177,87 @@
 	);
 	const tons: Record<Tom, { card: string; texto: string }> = {
 		roxo: {
-			card: 'border-[#2a2142] bg-[#1d1630]',
-			texto: 'text-[#c9a6ff]'
+			card: 'border-primary/25 bg-primary/5',
+			texto: 'text-ai'
 		},
 		verde: {
-			card: 'border-[#1a3a2b] bg-[#0f2319]',
-			texto: 'text-emerald-400'
+			card: 'border-status-success/30 bg-status-success/10',
+			texto: 'text-status-success'
 		},
 		laranja: {
-			card: 'border-[#3b2518] bg-[#2a1a12]',
-			texto: 'text-orange-400'
+			card: 'border-status-warning/30 bg-status-warning/10',
+			texto: 'text-status-warning'
 		},
 		azul: {
-			card: 'border-[#1c2c48] bg-[#111c30]',
-			texto: 'text-[#6aa5ff]'
+			card: 'border-status-info/30 bg-status-info/10',
+			texto: 'text-status-info'
 		},
 		vermelho: {
-			card: 'border-[#3d1a20] bg-[#2a1216]',
-			texto: 'text-[#ff6b7a]'
+			card: 'border-status-danger/30 bg-status-danger/10',
+			texto: 'text-status-danger'
 		}
 	};
 	const destaqueResultado = {
-		apto: 'border-emerald-400/70 bg-[#12382e]',
-		'nao-apto': 'border-rose-400/80 bg-[#4a1928]',
-		incompleto: 'border-sky-400/70 bg-[#12344a]'
+		apto: 'border-status-success/70 bg-status-success/10',
+		'nao-apto': 'border-status-danger/70 bg-status-danger/10',
+		incompleto: 'border-status-info/70 bg-status-info/10'
 	};
 	let resultadoClasses = $derived(
 		tipo === 'dupla'
-			? `border-l-4 shadow-lg shadow-black/30 ${destaqueResultado[status]}`
+			? `border-l-4 shadow-[var(--nf-shadow-card)] ${destaqueResultado[status]}`
 			: tons[veredito.tom].card
 	);
 </script>
 
 {#snippet lista(itens: Requisito[])}
-	<ul class="divide-y divide-white/10">
+	<ul class="divide-border divide-y">
 		{#each itens as requisito (requisito.id)}
 			<li class="py-3 first:pt-0 last:pb-0">
 				<div class="flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
-					<p class="min-w-0 flex-1 text-sm font-medium text-white/90">{requisito.titulo}</p>
+					<p class="text-foreground min-w-0 flex-1 text-sm font-medium">{requisito.titulo}</p>
 					{#if requisito.valor}
-						<span class="rounded-md bg-white/5 px-2 py-0.5 text-xs font-semibold text-white/80"
+						<span class="bg-muted text-foreground rounded-md px-2 py-0.5 text-xs font-semibold"
 							>{requisito.valor}</span
 						>
 					{/if}
 				</div>
-				<p class="mt-1 text-sm leading-relaxed text-white/60">{requisito.detalhe}</p>
+				<p class="text-muted-foreground mt-1 text-sm leading-relaxed">{requisito.detalhe}</p>
 			</li>
 		{/each}
 	</ul>
 {/snippet}
 
 {#snippet checklistDupla()}
-	<section
-		aria-label="Requisitos de dupla diplomação"
-		class="rounded-xl border border-white/10 px-4"
-	>
-		<ul class="divide-y divide-white/10">
+	<section aria-label="Requisitos de dupla diplomação" class="border-border rounded-xl border px-4">
+		<ul class="divide-border divide-y">
 			{#each requisitos.filter((requisito) => requisito.status !== 'manual') as requisito (requisito.id)}
 				<li class="flex gap-3 py-3">
 					<span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center">
 						{#if requisito.status === 'ok'}
-							<Check class="h-4 w-4 text-emerald-400" aria-hidden="true" /><span class="sr-only"
+							<Check class="text-status-success h-4 w-4" aria-hidden="true" /><span class="sr-only"
 								>Atendido</span
 							>
 						{:else if requisito.status === 'fail'}
-							<CircleX class="h-5 w-5 text-red-400" strokeWidth={2.5} aria-hidden="true" /><span
-								class="sr-only">Não atendido</span
-							>
+							<CircleX
+								class="text-status-danger h-5 w-5"
+								strokeWidth={2.5}
+								aria-hidden="true"
+							/><span class="sr-only">Não atendido</span>
 						{:else}
-							<Minus class="h-4 w-4 text-blue-400" aria-hidden="true" /><span class="sr-only"
+							<Minus class="text-status-info h-4 w-4" aria-hidden="true" /><span class="sr-only"
 								>Dados a conferir</span
 							>
 						{/if}
 					</span>
 					<div class="min-w-0 flex-1">
 						<div class="flex items-start justify-between gap-3 text-sm">
-							<p class="font-medium text-white/90">{requisito.titulo}</p>
-							{#if requisito.valor}<span class="shrink-0 text-white/70 tabular-nums"
+							<p class="text-foreground font-medium">{requisito.titulo}</p>
+							{#if requisito.valor}<span class="text-muted-foreground shrink-0 tabular-nums"
 									>{requisito.valor}</span
 								>{/if}
 						</div>
 						{#if requisito.status !== 'ok' && (requisito.id !== 'integ70' || requisito.status === 'unknown')}
-							<p class="mt-1 text-xs leading-relaxed text-white/60">{requisito.detalhe}</p>
+							<p class="text-muted-foreground mt-1 text-xs leading-relaxed">{requisito.detalhe}</p>
 						{/if}
 					</div>
 				</li>
@@ -288,8 +287,8 @@
 	<Dialog.Trigger
 		bind:ref={botaoAnalise}
 		aria-label="Ver análise de {config.titulo.toLowerCase()}"
-		class="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-lg border border-purple-400/40 bg-purple-600 px-3 py-2 text-xs font-semibold text-white transition-colors hover:bg-purple-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-300 md:min-h-10 {dicaAberta
-			? 'ring-2 ring-purple-300 ring-offset-2 ring-offset-zinc-950'
+		class="border-primary/40 bg-primary text-primary-foreground hover:bg-primary/90 focus-visible:outline-ring inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-lg border px-3 py-2 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 md:min-h-10 {dicaAberta
+			? 'ring-ring ring-offset-background ring-2 ring-offset-2'
 			: ''}"
 	>
 		<config.Icone class="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -298,7 +297,7 @@
 			<LoaderCircle class="h-3.5 w-3.5 animate-spin" aria-label="Analisando seu histórico" />
 		{:else if avaliacaoPronta}
 			<span
-				class="rounded bg-black/20 px-1.5 py-0.5 text-[10px] tabular-nums"
+				class="bg-primary-foreground/20 rounded px-1.5 py-0.5 text-[10px] tabular-nums"
 				aria-label="{cumpridos.length} de {totalVerificaveis} requisitos verificados atendidos"
 				>{cumpridos.length}/{totalVerificaveis}</span
 			>
@@ -307,21 +306,19 @@
 
 	<Dialog.Content
 		showCloseButton={false}
-		class="top-auto bottom-0 left-0 flex max-h-[90dvh] w-full max-w-full translate-x-0 translate-y-0 flex-col gap-0 overflow-hidden rounded-t-2xl rounded-b-none border-white/15 bg-zinc-950 p-0 text-white sm:top-1/2 sm:bottom-auto sm:left-1/2 sm:max-h-[85dvh] sm:max-w-xl sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-2xl"
+		class="border-border bg-popover text-popover-foreground top-auto bottom-0 left-0 flex max-h-[90dvh] w-full max-w-full translate-x-0 translate-y-0 flex-col gap-0 overflow-hidden rounded-t-2xl rounded-b-none p-0 sm:top-1/2 sm:bottom-auto sm:left-1/2 sm:max-h-[85dvh] sm:max-w-xl sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-2xl"
 	>
 		<div
-			class="mx-auto mt-2 h-1 w-10 shrink-0 rounded-full bg-white/20 sm:hidden"
+			class="bg-muted-foreground/30 mx-auto mt-2 h-1 w-10 shrink-0 rounded-full sm:hidden"
 			aria-hidden="true"
 		></div>
-		<div
-			class="flex shrink-0 items-start justify-between gap-3 border-b border-white/10 p-4 sm:p-5"
-		>
+		<div class="border-border flex shrink-0 items-start justify-between gap-3 border-b p-4 sm:p-5">
 			<div class="min-w-0">
 				<Dialog.Title class="flex items-center gap-2 text-base font-semibold">
 					<config.Icone class="h-5 w-5 shrink-0 {config.cor}" aria-hidden="true" />
 					Análise de {config.titulo.toLowerCase()}
 				</Dialog.Title>
-				<Dialog.Description class="mt-1 text-sm text-white/60">
+				<Dialog.Description class="text-muted-foreground mt-1 text-sm">
 					{#if tipo === 'dupla'}
 						Confira os 3 requisitos para solicitar o segundo curso.
 					{:else}
@@ -330,7 +327,7 @@
 				</Dialog.Description>
 			</div>
 			<Dialog.Close
-				class="flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-lg text-white/70 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-purple-400"
+				class="text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-ring flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-lg transition-colors focus-visible:outline-2"
 				aria-label="Fechar análise"
 			>
 				<X class="h-5 w-5" />
@@ -341,36 +338,36 @@
 			class="min-h-0 space-y-4 overflow-y-auto overscroll-contain p-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:p-5"
 		>
 			{#if carregando}
-				<p class="flex items-center gap-2 py-6 text-sm text-white/70" role="status">
+				<p class="text-muted-foreground flex items-center gap-2 py-6 text-sm" role="status">
 					<LoaderCircle class="h-5 w-5 animate-spin" /> Analisando seu histórico…
 				</p>
 			{:else if erro}
 				<p
-					class="rounded-xl border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-200"
+					class="border-status-danger/30 bg-status-danger/10 text-status-danger rounded-xl border p-4 text-sm"
 					role="alert"
 				>
 					{erro}
 				</p>
 			{:else if !temIntegralizacao}
-				<p class="py-4 text-sm text-white/70">
+				<p class="text-muted-foreground py-4 text-sm">
 					Carregue a integralização para ver o indicativo de elegibilidade.
 				</p>
 			{:else if avaliacaoPronta}
 				<div class="rounded-xl border p-4 {resultadoClasses}">
 					<p
 						class="flex items-center gap-2 {tipo === 'dupla'
-							? 'text-base font-bold text-white'
+							? 'text-foreground text-base font-bold'
 							: `text-sm font-semibold ${tons[veredito.tom].texto}`}"
 					>
 						{#if tipo === 'dupla' && status === 'nao-apto'}
-							<CircleX class="h-5 w-5 shrink-0 text-rose-200" strokeWidth={2.5} />
+							<CircleX class="text-status-danger h-5 w-5 shrink-0" strokeWidth={2.5} />
 						{:else}
 							<veredito.Icone class="h-4 w-4 shrink-0" />
 						{/if}
 						{tituloResultado}
 					</p>
 					{#if tipo !== 'dupla'}
-						<p class="mt-2 text-sm font-medium text-white/90">
+						<p class="text-foreground mt-2 text-sm font-medium">
 							{#if status === 'nao-apto'}
 								Você ainda não atende a todos os requisitos verificados.
 							{:else if status === 'incompleto'}
@@ -382,8 +379,8 @@
 					{/if}
 					<p
 						class="mt-1 {tipo === 'dupla'
-							? 'text-sm font-medium text-white/90'
-							: 'text-xs text-white/60'}"
+							? 'text-foreground text-sm font-medium'
+							: 'text-muted-foreground text-xs'}"
 					>
 						{cumpridos.length} de {totalVerificaveis} requisitos verificados atendidos.
 					</p>
@@ -393,16 +390,18 @@
 
 				{#if tipo === 'dupla'}
 					{@render checklistDupla()}
-					<details class="group rounded-xl border border-white/10">
+					<details class="group border-border rounded-xl border">
 						<summary
-							class="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-sm text-white/70 [&::-webkit-details-marker]:hidden"
+							class="text-muted-foreground flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-sm [&::-webkit-details-marker]:hidden"
 						>
 							Requisitos a conferir no edital
 							<ChevronDown class="h-4 w-4 transition-transform group-open:rotate-180" />
 						</summary>
-						<div class="border-t border-white/10 p-4">{@render lista(doEdital)}</div>
+						<div class="border-border border-t p-4">{@render lista(doEdital)}</div>
 					</details>
-					<p class="text-xs text-white/50">Simulação indicativa. Confirme as regras no edital.</p>
+					<p class="text-muted-foreground text-xs">
+						Simulação indicativa. Confirme as regras no edital.
+					</p>
 				{:else}
 					{@render grupo('O que falta', naoCumpridos, 'laranja')}
 					{@render grupo('Dados a conferir', aConferir, 'azul')}
@@ -410,21 +409,21 @@
 					{#if cumpridos.length}
 						<details class="group rounded-xl border {tons.verde.card}">
 							<summary
-								class="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 p-4 text-sm font-semibold text-emerald-400 [&::-webkit-details-marker]:hidden"
+								class="text-status-success flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 p-4 text-sm font-semibold [&::-webkit-details-marker]:hidden"
 							>
 								Requisitos atendidos ({cumpridos.length})
 								<ChevronDown class="h-4 w-4 shrink-0 transition-transform group-open:rotate-180" />
 							</summary>
-							<div class="border-t border-white/10 p-4">{@render lista(cumpridos)}</div>
+							<div class="border-border border-t p-4">{@render lista(cumpridos)}</div>
 						</details>
 					{/if}
-					<p class="text-xs leading-relaxed text-white/50">
+					<p class="text-muted-foreground text-xs leading-relaxed">
 						Este resultado é indicativo. A decisão oficial depende das regras institucionais, do
 						histórico no SIGAA e do edital vigente.
 					</p>
 				{/if}
 			{:else}
-				<p class="py-4 text-sm text-white/70" role="status">Preparando a análise…</p>
+				<p class="text-muted-foreground py-4 text-sm" role="status">Preparando a análise…</p>
 			{/if}
 		</div>
 	</Dialog.Content>
