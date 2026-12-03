@@ -675,3 +675,84 @@ describe("atalho /turmas e histórico", () => {
         expect(res.statusCode).toBe(401);
     });
 });
+
+// ---------------------------------------------------------------------------
+// #321: "Nova conversa" e "Esquecer tudo" exigem login e só mexem no que é do
+// próprio aluno. O modelo deixa de receber o histórico da conversa encerrada.
+// ---------------------------------------------------------------------------
+describe("nova conversa e esquecer: autenticação e isolamento", () => {
+    const AUTH = { authorization: "Bearer token-valido" };
+    const ROTAS = ["nova-conversa", "esquecer"] as const;
+
+    /** Aluno com uma conversa aberta, uma arquivada e memória consolidada. */
+    async function semearConversas(sessionId: string, prefixo: string): Promise<SupabaseSession> {
+        const session = new SupabaseSession(sessionId);
+        await session.addItems([{ role: "user", content: `${prefixo} arquivada` } as any]);
+        await session.arquivarConversa();
+        await session.addItems([{ role: "user", content: `${prefixo} aberta` } as any]);
+        const linha = db.chat_sessions.find((s) => s.session_id === sessionId)!;
+        linha.memoria = `- memória de ${prefixo}`;
+        return session;
+    }
+
+    const memoriaDe = (sessionId: string) => db.chat_sessions.find((s) => s.session_id === sessionId)?.memoria ?? null;
+
+    it.each(ROTAS)("%s sem header Authorization é 401 e não mexe em nada", async (rota) => {
+        const session = await semearConversas("auth-uuid-1", "minha");
+        const res = fakeRes();
+        await ChatController.routes[rota].value({ headers: {} } as any, res);
+        expect(res.statusCode).toBe(401);
+        expect(await session.listarMensagensVisiveis()).toEqual([{ role: "user", content: "minha aberta" }]);
+        expect(await session.listarConversas()).toHaveLength(1);
+        expect(memoriaDe("auth-uuid-1")).toBe("- memória de minha");
+    });
+
+    it.each(ROTAS)("%s com token inválido é 401 e não mexe em nada", async (rota) => {
+        const session = await semearConversas("auth-uuid-1", "minha");
+        const res = fakeRes();
+        await ChatController.routes[rota].value({ headers: { authorization: "Bearer x" } } as any, res);
+        expect(res.statusCode).toBe(401);
+        expect(await session.listarMensagensVisiveis()).toEqual([{ role: "user", content: "minha aberta" }]);
+        expect(await session.listarConversas()).toHaveLength(1);
+        expect(memoriaDe("auth-uuid-1")).toBe("- memória de minha");
+    });
+
+    it("nova-conversa arquiva só a conversa de quem pediu", async () => {
+        const minha = await semearConversas("auth-uuid-1", "minha");
+        const outro = await semearConversas("auth-uuid-2", "outro");
+
+        const res = fakeRes();
+        await ChatController.routes["nova-conversa"].value({ headers: AUTH } as any, res);
+        expect(res.statusCode).toBe(200);
+
+        expect(await minha.listarMensagensVisiveis()).toEqual([]);
+        expect(await minha.listarConversas()).toHaveLength(2);
+        expect(await outro.listarMensagensVisiveis()).toEqual([{ role: "user", content: "outro aberta" }]);
+        expect((await outro.listarConversas()).map((c) => c.titulo)).toEqual(["outro arquivada"]);
+        expect(memoriaDe("auth-uuid-2")).toBe("- memória de outro");
+    });
+
+    it("depois de nova-conversa o modelo não recebe o histórico anterior", async () => {
+        const session = await semearConversas("auth-uuid-1", "minha");
+        expect(await session.getItems()).toHaveLength(1);
+
+        await ChatController.routes["nova-conversa"].value({ headers: AUTH } as any, fakeRes());
+        expect(await session.getItems()).toEqual([]);
+    });
+
+    it("esquecer apaga conversa, arquivadas e memória só de quem pediu", async () => {
+        const minha = await semearConversas("auth-uuid-1", "minha");
+        const outro = await semearConversas("auth-uuid-2", "outro");
+
+        const res = fakeRes();
+        await ChatController.routes.esquecer.value({ headers: AUTH } as any, res);
+        expect(res.statusCode).toBe(200);
+
+        expect(await minha.getItems()).toEqual([]);
+        expect(await minha.listarConversas()).toEqual([]);
+        expect(memoriaDe("auth-uuid-1")).toBeNull();
+        expect(await outro.listarMensagensVisiveis()).toEqual([{ role: "user", content: "outro aberta" }]);
+        expect((await outro.listarConversas()).map((c) => c.titulo)).toEqual(["outro arquivada"]);
+        expect(memoriaDe("auth-uuid-2")).toBe("- memória de outro");
+    });
+});
