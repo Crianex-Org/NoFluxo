@@ -202,6 +202,37 @@ describe('avaliarRequisitosDuplaDiplomacao', () => {
 		expect(resultado?.elegivel).toBe(false);
 	});
 
+	const destinoCompleto = () =>
+		integralizacao({
+			exigido: { chObrigatoria: 900, chOptativa: 100, chComplementar: 0, chTotal: 1000 },
+			realizado: { chObrigatoria: 900, chOptativa: 100, chComplementar: 0, chTotal: 1000 },
+			codigosConcluidos: []
+		});
+
+	it.each([
+		[2.99, false],
+		[3.0, true],
+		[3.01, true]
+	])('compara o IRA com o mínimo de 3,0 sem arredondar (%s)', async (ira, atende) => {
+		const resultado = await avaliarRequisitosDuplaDiplomacao(
+			dadosFluxograma({ ira }),
+			destinoCompleto(),
+			[]
+		);
+		expect(resultado?.ira.atendeIra).toBe(atende);
+	});
+
+	it('IRA ausente no histórico não vira IRA zero: fica sem leitura e não é elegível', async () => {
+		const resultado = await avaliarRequisitosDuplaDiplomacao(
+			dadosFluxograma({ ira: null }),
+			destinoCompleto(),
+			[]
+		);
+		expect(Number.isFinite(resultado?.ira.ira)).toBe(false);
+		expect(resultado?.ira.atendeIra).toBe(false);
+		expect(resultado?.elegivel).toBe(false);
+	});
+
 	it('reprova por não ser provável formando quando as matriculadas não cobrem o que falta', async () => {
 		gradeOrigemMock = [{ codigoMateria: 'ORI0001', cargaHoraria: 180, categoria: 'obrigatoria' }];
 		cursoOrigemMock = {

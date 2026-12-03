@@ -56,7 +56,7 @@
 				<h2 class="text-2xl font-semibold text-foreground mt-6 mb-4">3. Assistente Darcy: conversas e memória</h2>
 				<p class="text-foreground/80 leading-relaxed">
 					As conversas com a Darcy ficam salvas na sua conta, para continuarem em qualquer tela. As
-					mensagens são processadas pela Maritaca AI, que gera as respostas. Para a tela abrir mais
+					mensagens são processadas pela Claude, da Anthropic, que gera as respostas. Para a tela abrir mais
 					rápido, as últimas mensagens também ficam guardadas no seu navegador, e são apagadas quando
 					você sai da conta.
 				</p>
