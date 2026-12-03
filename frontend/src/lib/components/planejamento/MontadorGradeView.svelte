@@ -765,7 +765,7 @@
 <!--
 	"Montar grade" mora no centro da semana (#322): no meio do quadro enquanto ele
 	está vazio e, com aulas, centralizado logo acima delas, sem cobrir nenhuma. Só
-	uma das duas posições existe por vez, então o alvo `data-tour="montar"` é único.
+	uma das duas posições existe por vez, então o alvo do tour ("montar") é único.
 -->
 {#snippet botaoMontar()}
 	<button
