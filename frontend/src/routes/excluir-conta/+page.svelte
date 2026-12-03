@@ -3,18 +3,18 @@
 	import ExcluirContaFluxo from '$lib/components/conta/ExcluirContaFluxo.svelte';
 
 	const contato = 'contato@crianex.com';
-	const assuntoPrivacidade = 'Privacidade%20%E2%80%94%20NoFluxo%20dos%20Estudos';
+	const assuntoPrivacidade = 'Privacidade%20%E2%80%94%20Project%20Agave';
 </script>
 
 <PageMeta
-	title="Excluir sua conta — NoFluxo e NoFluxo dos Estudos"
-	description="Como excluir sua conta NoFluxo e NoFluxo dos Estudos e os dados dela: entre, confirme sua identidade e digite EXCLUIR."
+	title="Excluir sua conta — NoFluxo e Project Agave"
+	description="Como excluir sua conta NoFluxo e Project Agave e os dados dela: entre, confirme sua identidade e digite EXCLUIR."
 />
 
 <div class="bg-background min-h-screen pb-16">
 	<div class="mx-auto max-w-3xl px-4 pt-10 sm:px-6 lg:px-8">
 		<article class="estudos-doc">
-			<h1>Excluir sua conta — NoFluxo e NoFluxo dos Estudos</h1>
+			<h1>Excluir sua conta — NoFluxo e Project Agave</h1>
 
 			<h2 class="passos-titulo">Como excluir</h2>
 			<ol class="passos">
@@ -29,7 +29,7 @@
 			<section id="apagado">
 				<h2>O que é apagado</h2>
 				<p><strong>No site NoFluxo:</strong> email e acesso à conta; dados do perfil; histórico escolar e fluxograma salvos; conversas com a Darcy; chamados de suporte e seus anexos; notificações e avisos de vagas; preferências de grade.</p>
-				<p><strong>No app NoFluxo dos Estudos:</strong> atividade de estudo (respostas, teorias lidas, revisões, simulados e notas); seus comentários (inclusive os denunciados), curtidas e as denúncias que você fez; bloqueios e o aceite das regras; métricas de uso e registros de aparelhos.</p>
+				<p><strong>No app Project Agave:</strong> atividade de estudo (respostas, teorias lidas, revisões, simulados e notas); seus comentários (inclusive os denunciados), curtidas e as denúncias que você fez; bloqueios e o aceite das regras; métricas de uso e registros de aparelhos.</p>
 				<p>Respostas de outras pessoas a seus comentários continuam visíveis, sem o comentário original. Dados gravados por um aparelho ainda conectado no momento da exclusão são apagados em até cerca de 1 h 10 min.</p>
 			</section>
 
@@ -61,7 +61,10 @@
 						<strong>Google Gemini</strong> (plano pago da API; usado pela Darcy só no site): prompts e respostas não são usados para melhorar produtos do Google; ficam registrados por até 55 dias, só para monitoramento de abuso e obrigações legais (<a href="https://ai.google.dev/gemini-api/terms" rel="noopener noreferrer">termos da API Gemini</a>).
 					</li>
 					<li>
-						<strong>Maritaca (Sabiá)</strong> (API; usada pela Darcy só no site): o conteúdo é descartado logo após a resposta; registros de erro podem guardar dados da requisição por até 30 dias; sem treinamento de modelos, salvo acordo expresso; registros técnicos por 18 meses; dados de clientes da API ficam no Brasil (<a href="https://www.maritaca.ai/en/privacy" rel="noopener noreferrer">política da Maritaca</a>). A exclusão da conta não alcança esse tratamento nos provedores. O app não envia dados a serviços de IA.
+						<strong>Anthropic (Claude)</strong> (API comercial; usada pela Darcy só no site): perguntas e respostas não são usadas para treinar modelos; são apagadas em até 30 dias, salvo retenção maior para aplicar a política de uso da Anthropic (até 2 anos para conteúdo sinalizado) ou por obrigação legal; ficam armazenadas nos Estados Unidos (<a href="https://privacy.claude.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data" rel="noopener noreferrer">retenção</a>, <a href="https://privacy.claude.com/en/articles/7996868-is-my-data-used-for-model-training" rel="noopener noreferrer">treinamento</a>, <a href="https://privacy.claude.com/en/articles/7996890-where-are-your-servers-located-do-you-host-your-models-on-eu-servers" rel="noopener noreferrer">localização</a>).
+					</li>
+					<li>
+						<strong>Maritaca (Sabiá)</strong> (API; usada só por rotas antigas da Darcy no site): o conteúdo é descartado logo após a resposta; registros de erro podem guardar dados da requisição por até 30 dias; sem treinamento de modelos, salvo acordo expresso; registros técnicos por 18 meses; dados de clientes da API ficam no Brasil (<a href="https://www.maritaca.ai/en/privacy" rel="noopener noreferrer">política da Maritaca</a>). A exclusão da conta não alcança esse tratamento nos provedores. O app não envia dados a serviços de IA.
 					</li>
 					<li>
 						<strong>Google AdSense/DoubleClick</strong> (site): usa cookies do navegador, sem vínculo com a sua conta; não é alcançado pela exclusão. Limpe os cookies do site nas configurações do navegador.

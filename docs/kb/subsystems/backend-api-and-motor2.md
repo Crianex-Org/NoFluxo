@@ -117,7 +117,7 @@ O endpoint `gerar-plano` chama `parseBody`, `montarDadosPlano`, [gerarPlanoCompl
 
 Oferta é consultada em `turmas` para um único período. `resolverPeriodoAtivo` chama a RPC `periodo_letivo_atual` e usa `calcularSemestreAtualStr` como fallback, pela fórmula janeiro–junho `.1`, julho–dezembro `.2`. É uma aproximação por data do sistema, não prova de calendário acadêmico oficial. `construirSubstitutosPorCodigo` e `expandirOfertaComEquivalencias` consideram oferta de códigos substitutos. Optativas pedidas via chat que estejam fora da matriz são injetadas com `injetarOptativasAdicionadas`.
 
-Matérias sem dificuldade passam por [DificuldadeAgenteService.avaliarESalvarDificuldades](../../../backend/src/services/dificuldade_agente.service.ts): o serviço combina avaliações/histórico, pode consultar LLM e grava estimativa, motivo, data e fonte em `materias`. Sem chave Maritaca, pula a avaliação. Erro nessa etapa é capturado e o plano continua. Assim, **gerar plano pode provocar gasto de IA e escrita em catálogo**, além das leituras. Essa classificação não consome pergunta diária e a rota não está em `ROTAS_IA_PAGA`; não há chamada a `reservarPerguntaIA` no handler `gerar-plano`.
+Matérias sem dificuldade passam por [DificuldadeAgenteService.avaliarESalvarDificuldades](../../../backend/src/services/dificuldade_agente.service.ts): o serviço combina avaliações/histórico, pode consultar LLM e grava estimativa, motivo, data e fonte em `materias`. A classificação usa a Claude (`CLAUDE_MODELS.CLASSIFICACAO`, padrão `claude-haiku-5-5`, em [config/claude.ts](../../../backend/src/config/claude.ts)); sem `ANTHROPIC_API_KEY`, pula a avaliação. Erro nessa etapa é capturado e o plano continua. Assim, **gerar plano pode provocar gasto de IA e escrita em catálogo**, além das leituras. Essa classificação não consome pergunta diária e a rota não está em `ROTAS_IA_PAGA`; não há chamada a `reservarPerguntaIA` no handler `gerar-plano`.
 
 O serviço do Motor 2 calcula o plano sem IO de rede/banco, embora escreva diagnósticos no console e use a data do sistema. `parseFluxograma` interpreta `dados_fluxograma`: APR/CUMP contam como concluídas e MATR compõe o semestre em curso. V2 trata MATR como cumprimento esperado para planejar semestres futuros e abate sua CH obrigatória/optativa. Isso é projeção de aprovação, não confirmação de integralização futura.
 
@@ -132,12 +132,56 @@ O plano começa no próximo semestre se houver MATR; sem MATR começa no semestr
 ## Três caminhos de chat/IA coexistem
 
 1. `assistente/analyze` usa [RagflowService](../../../backend/src/services/ragflow.service.ts), cria sessão, pede análise e formata ranking. `assistente/analyze-sabia`/stream usam [SabiaService](../../../backend/src/services/sabia.service.ts) como ponte HTTP ao Python, por `SABIA_API_URL` (fallback localhost:8000). Configuração local, `isAvailable`, não prova saúde do upstream; o ping tem prazo de 2s e cache 30s. A ponte define timeout normal 360s, busca 15s e ociosidade de stream 120s. O SSE aborta upstream ao desconectar, e o tratamento de cota distingue saída antes/depois do primeiro evento.
-2. `assistente/chat` e `planejamento/chat` usam [PlanejadorAgenteService](../../../backend/src/services/planejador_agente.service.ts), com até 5 iterações de tool calling e 20 mensagens de histórico enviadas pelo cliente. [createDefaultRegistry](../../../backend/src/services/agente/tools/index.ts) registra atualmente 13 tools de informações/turmas/busca/local/opiniões, histórico/status, consulta/simulação/ajuste de carga/movimentação e adição de optativa. `ToolRegistry.toolsFor` e `execute` restringem tools dependentes de plano pelo contexto. `/turmas COD` consulta o banco sem LLM e sem consumo de cota/log IA, embora o handler confira disponibilidade do serviço antes de executar.
-3. `chat/send` usa `@openai/agents`, [createOrquestradorAgent](../../../backend/src/services/chat/orquestrador_agent.ts) e [SupabaseSession](../../../backend/src/services/chat/supabase_session.ts). O ID da sessão vem de `auth.users.id`, nunca do body. Uma sessão contínua por aluno persiste em `chat_sessions`/`chat_items`; o cliente manda só a nova mensagem. `getItems` sem limite lê todo o histórico; não presumir a janela de 20 mensagens do outro serviço aqui. `createDarcyAgent` permanece como referência da fase 1 e não é a entrada de `chat/send`.
+2. `assistente/chat` e `planejamento/chat` usam [PlanejadorAgenteService](../../../backend/src/services/planejador_agente.service.ts), com até 5 iterações de tool calling e 20 mensagens de histórico enviadas pelo cliente. Desde 13/11/2026 o modelo é a Claude (`CLAUDE_MODELS.AGENTE`, padrão `claude-haiku-5-5`, trocável por `CLAUDE_MODEL_AGENTE`; qualidade e custo conferidos por `npm run ia:e2e` no backend), chamada pelo SDK oficial em [claude_chat.ts](../../../backend/src/services/llm/claude_chat.ts); cada chamada grava tokens de entrada e saída em `ai_usage_log` com o nome do modelo, que precisa ter linha em `ai_pricing`. As chamadas usam cache de prompt (fim das tools, fim das instruções e fim da conversa); por isso `prompt_tokens` guarda a entrada equivalente a preço cheio (gravação a 1,25×, leitura a 0,1×, em [claude_usage.ts](../../../backend/src/services/llm/claude_usage.ts)) e `total_tokens` os tokens reais, de modo que o custo do dashboard fecha com a cobrança sem mudança de schema. [createDefaultRegistry](../../../backend/src/services/agente/tools/index.ts) registra atualmente 14 tools de informações/turmas/busca/listagem de optativas/local/opiniões, histórico/status, consulta/simulação/ajuste de carga/movimentação e adição de optativa. `ToolRegistry.toolsFor` e `execute` restringem tools dependentes de plano pelo contexto.
+
+   Optativas pela matriz do aluno (desde 17/11/2026; plano em `plans/2026-11-17_darcy-optativas-da-matriz.md`): [matriz_optativas.ts](../../../backend/src/services/agente/matriz_optativas.ts) dá às tools a matriz do aluno, vinda de `ctx.materias` (com `tipo_natureza`, fluxograma, `codigosComOferta` e equivalências) quando há plano, ou, sem plano, do `historicos_usuarios` mais recente achado pelo e-mail do login (`ctx.emailAluno`, preenchido por `/assistente/chat`; nunca do body). `buscar_materias_unb` separa o resultado da busca semântica em `optativas_do_curso` (com `tem_turma_no_periodo`, `carga_horaria` e `equivale_a` quando o código substitui uma optativa da matriz; completa com optativas da matriz cujo nome contém o termo), `outras_disciplinas_modulo_livre` e `nao_recomendaveis` (concluída, em curso, obrigatória, já adicionada ao plano); sem matriz devolve `matriz_considerada: false` com aviso. `listar_optativas_do_curso` (genérica) lista as optativas pendentes da matriz, com oferta primeiro, filtro por texto e limite (30, teto 60), ou `sem_matriz`. A regra 17 do prompt com plano e a regra 11 do prompt sem plano mandam usar essas listas e nunca dizer que o sistema não sabe as optativas. `resolveIdMatriz`, `optativasDaMatriz` e `cumpridasDoAluno` são compartilhadas com o `optativas_actuator` do orquestrador. Testes: `optativas-matriz.test.ts`; `ia:e2e` com `IA_E2E_ALUNO_EMAIL` roda os casos `optativas-tema-matriz` e `optativas-sem-tema`. `/turmas COD` consulta o banco sem LLM e sem consumo de cota/log IA, embora o handler confira disponibilidade do serviço antes de executar.
+3. `chat/send` usa `@openai/agents`, [createOrquestradorAgent](../../../backend/src/services/chat/orquestrador_agent.ts) e [SupabaseSession](../../../backend/src/services/chat/supabase_session.ts). O ID da sessão vem de `auth.users.id`, nunca do body. Uma sessão contínua por aluno persiste em `chat_sessions`/`chat_items`; o cliente manda só a nova mensagem. `getItems` ordena por `created_at` e `id` (itens do mesmo turno têm o mesmo `created_at`). Sem limite, devolve só os últimos `maxTurnos` turnos (10 no `ChatController`), cortando no começo de um turno. `createDarcyAgent` permanece como referência da fase 1 e não é a entrada de `chat/send`.
 
 O orquestrador usa agentes como tools: integralização e optativas sempre; grade por horário livre e módulo livre apenas quando contexto montador + currículo + máscara/período estão disponíveis. [integralizacao_actuator](../../../backend/src/services/chat/actuators/integralizacao_actuator.ts) tem revisor numérico; [grade_actuator](../../../backend/src/services/chat/actuators/grade_actuator.ts) verifica códigos da tag contra candidatos filtrados. Os wrappers reexecutam uma vez em caso de reprovação e depois devolvem resposta de escalonamento. [runSubAgente](../../../backend/src/services/chat/sub_run.ts) soma uso dos sub-runs ao pai mesmo quando o guardrail lança. O revisor da grade atua na saída daquele atuador; o orquestrador não possui esse mesmo outputGuardrail global. As instruções de escopo e revisão não provam eficácia do modelo em todas as perguntas.
 
-Modelos Node ficam em [config/maritaca.ts](../../../backend/src/config/maritaca.ts): `sabia-4` para agente e `sabiazinho-4` para classificação. A KB registra os valores do código, não verifica o catálogo atual do provedor.
+Antes do agente, os três chats (`chat/send`, `/assistente/chat`, `/planejamento/chat`) passam pelo filtro de escopo (explicação completa em [darcy-filtro-de-escopo.md](../../darcy-filtro-de-escopo.md); fonte em [escopo_gate.ts](../../../backend/src/services/chat/escopo_gate.ts): depois da reserva de cota, `avaliarEscopo` manda só a mensagem nova (até 1.000 caracteres) e a última resposta do assistente (até 400) à Claude por `chamarClaudeTexto` ([claude_chat.ts](../../../backend/src/services/llm/claude_chat.ts)), modelo `CLAUDE_MODELS.FILTRO_ESCOPO` (`claude-haiku-5-5` por padrão; `CLAUDE_MODEL_FILTRO_ESCOPO` troca), com esforço baixo, `max_tokens` 16 e timeout de 8 s sem retentativa, e lê `0` (dentro) ou `1` (fora). Sem `ANTHROPIC_API_KEY` o filtro fica desligado. Até 19/11/2026 o filtro usava a Maritaca (`s5-free`), descontinuada (#430). A consolidação de memória do chat (`memoria_aluno.ts`, endpoint `chat-memoria`) também usa a Claude (`CLAUDE_MODELS.CLASSIFICACAO`) desde então. Textos de botão e continuações curtas (`classificarLocal`, o mesmo do job de temas) e comandos diretos sem LLM não chamam o filtro. Fora do escopo: HTTP 200 com `RESPOSTA_FORA_DE_ESCOPO` e `foraDeEscopo: true`, a pergunta conta na cota, e o uso do filtro é logado no endpoint da rota (o job de temas continua vendo a pergunta). Dentro: o uso do filtro soma na mesma linha de log do agente. Erro do provedor (inclusive limite, sem créditos e timeout) ou resposta ilegível deixam a pergunta seguir (fail-open); `DARCY_FILTRO_ESCOPO=false` desliga sem deploy. O guardrail de escopo nas instruções do orquestrador continua como segunda barreira e usa o mesmo texto de recusa. Testes: `escopo-gate.test.ts` e o bloco "filtro de escopo" de `darcy-login-cota.test.ts`; nenhuma medição de precisão do filtro com perguntas reais foi feita.
+
+Modelos Node ficam em [config/claude.ts](../../../backend/src/config/claude.ts): `claude-haiku-5-5` por padrão para agente, classificação e filtro de escopo (`CLAUDE_MODEL_AGENTE`, `CLAUDE_MODEL_CLASSIFICACAO`, `CLAUDE_MODEL_FILTRO_ESCOPO`). `config/maritaca.ts` saiu em 19/11/2026 (#430); `maritaca_errors.ts` fica pelo nome histórico do detector de falta de crédito. A KB registra os valores do código, não verifica o catálogo atual do provedor.
+
+### Darcy no planejador: contrato, fatos e formato — 24/11/2026
+
+Mudanças locais do plano [`2026-11-23_darcy-respostas-diretas.md`](../../../plans/2026-11-23_darcy-respostas-diretas.md) (branch `correcao_darcyAI`, sem deploy).
+
+- **Contrato do resultado das tools** (comentário de [tool_registry.ts](../../../backend/src/services/agente/tool_registry.ts), regra 7 do prompt):
+  - `erro` = falha do sistema;
+  - `erro_de_uso` = argumento inválido do modelo;
+  - `situacao` + `mensagem` = resultado de negócio (`materia_inexistente`, `sem_turmas`, `fora_do_plano`, `fora_do_curriculo`, `ja_concluida`, `em_curso`, `obrigatoria`, `ja_adicionada`, `nao_adicionada`, `requer_plano`, `sem_cadastro`).
+
+  `classificarResultadoTool` conta `erro`/`erro_de_uso` como erro e `situacao` como vazio. **A série `erro` de `ai_tool_calls` muda de significado a partir do deploy**: antes, "matéria sem turma" era erro (~63% de `consultar_turmas_materia`). As buscas em `materias` usam `maybeSingle` e separam falha de linha ausente.
+- **`mover_materia`** recusa matéria concluída ou em curso (`parseFluxograma`). Antes aceitava qualquer código da matriz e o modelo confirmava o adiamento.
+- **Fatos entre turnos** ([fatos.ts](../../../backend/src/services/agente/fatos.ts)):
+  - o loop devolve `fatos`, um resumo compacto por tool (itens de matéria só com código, nome, `tem_turma_no_periodo`, situação; 900 caracteres por tool, 2.500 no total, corte marcado);
+  - os dois controllers devolvem e validam `fatos` (só em mensagem do assistente, via `mensagemDoCliente`);
+  - as stores do frontend guardam e reenviam;
+  - no turno seguinte, os fatos voltam colados ao texto da resposta anterior (regra 10 do prompt).
+
+  Corrige a "autocorreção" falsa ("não tinha consultado o sistema"). Os fatos vêm do cliente: são dado, nunca system.
+- **Nome no chip do código (29/11/2026, local):** o prompt continua mandando citar só o código (regra 4), e o chip do chat mostra o nome. Antes só o chat do Plano de Formatura tinha um mapa código → nome (matriz e plano); em `/assistente`, no Montador e para módulo livre o chip mostrava só o código.
+  - [nomes_materias.ts](../../../backend/src/services/chat/nomes_materias.ts): `nomesDasMaterias(reply)` acha os códigos no padrão do chip (até 40) e busca os nomes em `materias` numa consulta só; erro de banco devolve `{}`;
+  - `/assistente/chat`, `/planejamento/chat` e `/chat/send` devolvem `nomes` junto com `reply` (a recusa do filtro de escopo não consulta);
+  - no frontend ([nomes-materias.ts](../../../frontend/src/lib/utils/nomes-materias.ts)), as stores guardam `nomes` na mensagem da Darcy, o `ChatPanel` junta ao mapa da tela (o da tela vence) e os serviços tiram `nomes` do histórico reenviado;
+  - o chip mostra o nome com o código ao lado. Os atuadores de optativas e módulo livre do Montador pedem "código e nome" no texto (e o histórico precisa dos nomes), então `semNomeRepetido` tira, só na exibição, o nome do catálogo que o modelo repetiu ao lado do código (`CÓDIGO - Nome`, `**CÓDIGO - Nome**`, `**CÓDIGO**: Nome`, `**CÓDIGO** (Nome)`, `(Nome, com turma)` vira `(com turma)`, `Nome (CÓDIGO)`; nome encurtado pelo modelo conta se 3/4 das palavras estão no nome do catálogo), sem mexer em `[BOTAO|...]`, `[TURMA|...]` e `[MONTAR_GRADE|...]`; texto que não bate com o nome fica;
+  - testes: `tests-ts/nomes-materias.test.ts`, bloco "nomes das matérias citadas na resposta" de `darcy-login-cota.test.ts` (`/assistente/chat` e `/chat/send`; `/planejamento/chat` sem teste de rota, porque o caminho de sucesso exige montar o contexto do banco) e `frontend/src/lib/utils/nomes-materias.test.ts`.
+- **Pré-requisitos e nome:**
+  - `consultar_informacoes_materia` traz `pre_requisitos` (expressão legível, nomes, status do aluno e `aluno_cumpre`), via [prerequisitos.ts](../../../backend/src/services/agente/prerequisitos.ts);
+  - as tools de informação, turmas, status e opiniões aceitam `nome`, resolvido por nome exato em [resolver_materia.ts](../../../backend/src/services/agente/resolver_materia.ts) (sem acento/caixa, romano = arábico, ILIKE de palavra inteira, homônimo resolvido pela matriz ou devolvido como `ambiguo`);
+  - `consultar_turmas_materia` aceita `codigos` (até 8);
+  - `adicionar_optativa` sem encaixe diz qual pré-requisito não foi cursado nem está no plano (`prerequisitos_fora_do_plano`);
+  - `buscar_materias_unb` e `listar_optativas_do_curso` marcam `pre_requisito_pendente` na optativa que o aluno ainda não pode cursar (`preRequisitosPendentes`; em curso conta como cumprida). A regra 9 do prompt proíbe indicá-la como a melhor opção ou oferecer botão para ela;
+  - sem plano, a matriz montada no servidor (`matrizDoAlunoNoServidor`) carrega `equivaleA` por `substitutosDasOptativas`, com o mesmo escopo de curso do plano. Antes vinha vazio, e a optativa substituta era tratada como de outro curso;
+  - com `apenasComOferta`, as optativas achadas pelo nome em `buscar_materias_unb` também passam pelo filtro de oferta;
+  - desde 29/11/2026, `buscar_materias_unb` usa primeiro a busca ranqueada (`buscarRanqueado`, [busca_ranqueada.ts](../../../backend/src/services/agente/busca_ranqueada.ts)), com o parâmetro `tipo` (`ambos`, o padrão, `optativas` ou `modulo_livre`). As optativas vêm do cosseno dos vetores dos termos com os das optativas da matriz, e o módulo livre do catálogo, sem as genéricas (`ehDisciplinaGenerica`). O formato da resposta é o de antes (`optativas_do_curso`, `outras_disciplinas_modulo_livre`, `nao_recomendaveis`). Sem matriz ou com o Python antigo, cai no caminho anterior. A regra de formato e a regra 20 do prompt permitem, em recomendação por tema, uma linha com até 3 módulos livres identificados. `matrizPorCurriculo` (matriz pelo currículo, sem histórico) e `jaCumpridasPorEquivalencia` (movida do `optativas_actuator`) ficam em `matriz_optativas.ts`; `parseEmbeddingVector` e `cosineSimilarity` saíram do `grade_actuator` para `utils/vetores.ts`.
+- **Prompt** ([system_prompt.ts](../../../backend/src/services/agente/system_prompt.ts)): seção "Formato da resposta" (1 a 3 frases, só o perguntado, sem extras, no máximo uma pergunta ou 2 botões, cita o código da matéria uma vez); regras renumeradas (1-23); explicações de percentual, horas reservadas e amostra só quando o assunto aparece; contexto do aluno no fim.
+- **Medição:**
+  - `npm run ia:conversas` ([darcy_conversas.ts](../../../backend/scripts/darcy_conversas.ts); `--http` passa pelo backend local e gasta cota) foi de 13 para 23 de 23 turnos OK, de 8.322 para 4.271 caracteres e de 13.191 para 6.885 tokens de saída;
+  - `ia:e2e` com 13 de 13 casos.
+
+  São medições locais com um aluno de teste, não qualidade comprovada em produção.
 
 ## Cota, custo, erros e logs
 
@@ -146,6 +190,8 @@ Modelos Node ficam em [config/maritaca.ts](../../../backend/src/config/maritaca.
 Reservas negadas devolvem 429 `COTA_DIARIA`; teto atingido, 503 `TETO_GLOBAL`. Falhas de IA tentam estornar a pergunta; sucesso após saída do cliente continua consumindo. O estorno no banco é best effort e não lança; o estado de cota devolvido pode ter sido ajustado em memória mesmo se a RPC de estorno falhar. [maritaca_errors.ts](../../../backend/src/config/maritaca_errors.ts) reconhece falta de saldo e padroniza resposta/evento.
 
 [logAiUsage](../../../backend/src/utils/ai_usage_logger.ts) grava uma linha por chamada/modelo em `ai_usage_log`, com tokens, endpoint, duração, sucesso, user/pergunta e trecho da solicitação limitado a 120 caracteres. `AsyncLocalStorage` propaga identidade e pergunta. A escrita é assíncrona, best effort, com fallback sem `erro_codigo` para schema antigo; não é prova independente de cobrança. RAGFlow usa modelo `ragflow` quando não informa modelo e pode informar zero tokens. Custo monetário depende dos dados/preços no banco, não de tarifa hardcoded nesse logger.
+
+[perguntas_temas.service.ts](../../../backend/src/services/perguntas_temas.service.ts) classifica por tema os trechos de `ai_usage_log` das rotas de pergunta, num job de 6 h iniciado em `index.ts` (inativo sem `ANTHROPIC_API_KEY` ou sem a migration `20261116_ia_perguntas_temas.sql`). Grava só tema/flags em `ai_pergunta_temas`; botões do site e continuações curtas são resolvidos por regex, o resto vai em lotes de 40 para o modelo de classificação, com a saída validada contra a lista de temas. Trecho marcado como sensível é substituído por `[removido: dado sensível]` no log pela RPC `registrar_ai_pergunta_temas`. A classificação é do modelo e não tem revisão humana; fonte/teste não provam que a migration está aplicada em produção.
 
 [logger.ts](../../../backend/src/logger.ts) usa JSON/stdout e nível warn fora de development; arquivos locais rotacionados e nível debug em development. Há também `console.log` direto no Motor 2/controller, fora desse filtro. Alguns controllers devolvem mensagens do erro do banco; o módulo [erro_publico.ts](../../../backend/src/utils/erro_publico.ts) e request IDs são usados nas falhas do assistente. Não generalizar sua sanitização para toda a API.
 
@@ -602,3 +648,36 @@ substituiu a revisão 1.0.4 por 1.0.5/build26 (`WAITING_FOR_REVIEW`, liberação
 após aprovação); Google aceitou a submissão produtiva build26. Fonte, API/SQL,
 loja pública e merge são evidências distintas; esta nota não renova outras áreas.
 [Recibo e limites](../../nofluxo-dos-estudos/CONCURSOS-ESTATISTICAS.md#pós-voo-produtivo--04112026).
+
+## Estudos — projeções menores no fluxo de questões (06/11/2026)
+
+`LearnerService.roster` limita no SQL os itens, o tipo e as associações do tópico
+quando o consumidor já conhece esse recorte. Correção de resposta, leitura de
+teoria, validação de sessões e histórico pedem somente as evidências dos itens
+envolvidos. A seleção de prática carrega evidências antes de buscar os textos
+dos slots, e o download recebe conteúdo do tópico solicitado. A resolução
+canônica de adoções, os filtros de publicação, o hash de evidência e o ACK da
+revisão original continuam compartilhados. A mudança é de consulta e projeção,
+sem migration.
+
+### Leituras compactas e curtidas
+
+O endpoint de download mantém a resposta completa por padrão. Os modos
+`view=summary` e `view=lesson` selecionam o resumo do tópico ou a aula
+autorizada. Histórico oferece `view=list` paginado, `view=accuracy` com
+data e acerto da amostra recente e filtro `slot` para o detalhe aceito
+pelo próprio usuário. `GET /studies/review-counts` retorna contagens dos
+percursos visíveis, incluindo cartões com evidência desatualizada. Curtidas
+mantêm os filtros da comunidade e acrescentam estado e contagem ao ACK.
+Não há migration de servidor para essas projeções.
+
+### Somente faculdade (DEC-STUDY-032) — 19/11/2026
+
+`StudyRuntimeTarget.universityOnly` (definido em `PRODUCTION_STUDY_TARGET`) acrescenta
+`s.kind='university'` via `subjectKindGate` em `catalogVisibilitySql` (catálogo,
+`/review-counts`, atividade) e nos dois `context()` (`LearnerService`, `StudyCommunity`).
+Uma matéria `concurso` com head publicado responde `NOT_FOUND` em árvore, download,
+estatísticas, progresso, revisões, histórico, sessão e comentários; o runtime local
+não define a flag. Teste: `backend/tests-ts/studies-university-only.test.ts`.
+Simulados continuam desmontados em produção; o código de exames e o caminho local
+`cgu-infra-dev`/`local_review` permanecem para a ferramenta editorial.

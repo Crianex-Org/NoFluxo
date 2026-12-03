@@ -19,13 +19,13 @@ import {
 } from "../src/services/sabia.service";
 import { executarComContextoIA, usageParcialDoErro } from "../src/utils/ai_usage_logger";
 
-const ENV_KEYS = ["MARITACA_API_KEY", "GOOGLE_API_KEY", "SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY", "SABIA_API_URL"];
+const ENV_KEYS = ["ANTHROPIC_API_KEY", "GOOGLE_API_KEY", "SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY", "SABIA_API_URL"];
 const envOriginal: Record<string, string | undefined> = {};
 const fetchOriginal = global.fetch;
 
 beforeAll(() => {
     for (const k of ENV_KEYS) envOriginal[k] = process.env[k];
-    process.env.MARITACA_API_KEY = "fake";
+    process.env.ANTHROPIC_API_KEY = "fake";
     process.env.GOOGLE_API_KEY = "fake";
     process.env.SUPABASE_URL = "https://example.supabase.co";
     process.env.SUPABASE_SERVICE_ROLE_KEY = "fake";

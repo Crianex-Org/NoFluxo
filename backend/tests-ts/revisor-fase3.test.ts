@@ -8,7 +8,7 @@
  *    injetado no prompt, e a segunda tentativa (que usa o número certo) passa.
  */
 
-process.env.MARITACA_API_KEY = "test-key";
+process.env.ANTHROPIC_API_KEY = "test-key";
 
 import { run, OutputGuardrailTripwireTriggered, RunContext } from "@openai/agents";
 
@@ -65,16 +65,16 @@ jest.mock("../src/supabase_wrapper", () => ({
 }));
 
 const mockCreate = jest.fn();
-jest.mock("openai", () => ({
-    __esModule: true,
-    default: jest.fn().mockImplementation(() => ({ chat: { completions: { create: mockCreate } } })),
+jest.mock("../src/config/claude", () => ({
+    ...jest.requireActual("../src/config/claude"),
+    getClaudeClient: () => require("./utils/claude_fake").clienteClaudeFake(mockCreate),
 }));
 
 import {
     createIntegralizacaoAgent,
     runIntegralizacaoComRevisao,
     RESPOSTA_ESCALONAMENTO_FASE4,
-} from "../src/services/chat/actuators/integralizacao_actuator";
+ numerosDoTexto } from "../src/services/chat/actuators/integralizacao_actuator";
 
 beforeEach(() => {
     mockCreate.mockReset();
@@ -135,6 +135,13 @@ describe("Fase 3 — Revisor numérico (guardrail)", () => {
         const resultado = await run(agente, "quantos créditos faltam?");
 
         expect(String(resultado.finalOutput)).toContain("65%");
+    });
+});
+
+describe("Fase 3 — números com separador de milhar (falso positivo de 24/11/2026)", () => {
+    it("numerosDoTexto junta o milhar e mantém decimais e fim de frase", () => {
+        expect([...numerosDoTexto("Você tem 2.130 h, 68,57% e faltam 1.440.")]).toEqual([2130, 68, 57, 1440]);
+        expect([...numerosDoTexto('{"total":2130,"percentual":68.57}')]).toEqual([2130, 68, 57]);
     });
 });
 

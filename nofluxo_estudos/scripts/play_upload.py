@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""NoFluxo AAB upload to the bundle library or an internal draft; no production track writes."""
+"""Project Agave AAB upload to the bundle library or an internal draft; no production track writes."""
 from __future__ import annotations
 
 import argparse
@@ -70,7 +70,7 @@ def draft_track(track, version_code, name, existing):
                 "releaseNotes": [
                     {
                         "language": "pt-BR",
-                        "text": "Primeira versão do NoFluxo dos Estudos: teoria, questões explicadas, revisões e progresso.",
+                        "text": "Primeira versão do Project Agave: teoria, questões explicadas, revisões e progresso.",
                     }
                 ],
             },
@@ -112,7 +112,7 @@ def upload(
     code, edit = call("POST", base + "/edits", access_token, {})
     require(
         code == 200,
-        f"Play edits.insert HTTP {code}. Check permission on NoFluxo; first bundle may require Console upload.",
+        f"Play edits.insert HTTP {code}. Check permission on Project Agave; first bundle may require Console upload.",
     )
     edit_id = edit["id"]
     committed = False
@@ -156,7 +156,7 @@ def upload(
             payload = draft_track(
                 "internal",
                 identity["version_code"],
-                f"NoFluxo build {identity['version_code']}",
+                f"Project Agave build {identity['version_code']}",
                 state.get("releases", []),
             )
         url = f"{API}/upload/androidpublisher/v3/applications/{PACKAGE}/edits/{edit_id}/bundles?uploadType=media"

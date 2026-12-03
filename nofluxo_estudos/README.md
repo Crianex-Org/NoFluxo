@@ -1,6 +1,6 @@
-# NoFluxo dos Estudos — Flutter
+# Project Agave — Flutter
 
-Aplicativo Android/iOS com identidade NoFluxo e conta Supabase compartilhada. As instruções de execução abaixo descrevem o ambiente local e conservam o histórico das verificações. Para distribuição, use a seção **Builds e upload para as lojas**, com configuração pública de produção separada das credenciais privadas de assinatura/upload. Construir, enviar o binário, concluir os formulários e publicar são etapas distintas.
+Aplicativo Android/iOS com a marca Project Agave, o design system existente e conta Supabase compartilhada. As instruções de execução abaixo descrevem o ambiente local e conservam o histórico das verificações. Para distribuição, use a seção **Builds e upload para as lojas**, com configuração pública de produção separada das credenciais privadas de assinatura/upload. Construir, enviar o binário, concluir os formulários e publicar são etapas distintas.
 
 ## Execução
 
@@ -146,10 +146,10 @@ Execute a partir desta pasta, ou use o caminho completo do wrapper a partir da r
 bash scripts/build_aab.sh --upload-only /caminho/app-release.aab --dry-run
 # Upload separado, ou acrescente --upload ao comando de build:
 bash scripts/build_aab.sh --upload-only /caminho/app-release.aab
-bash scripts/build_ipa.sh --upload-only /caminho/Nofluxo.ipa
+bash scripts/build_ipa.sh --upload-only /caminho/Project Agave.ipa
 ```
 
-O IPA é enviado pelo Transporter com `ASC_KEY_ID`, `ASC_ISSUER_ID` e o arquivo `.p8` existente; o upload termina em processamento no App Store Connect. Não publica o app. A conta de serviço Google precisa ter acesso ao app NoFluxo no Play Console; não basta funcionar em outro produto. O primeiro binário pode precisar ser enviado pelo Console antes de a API de edição aceitar o app. Uma resposta 403 exige conferir essas duas condições; o script não amplia permissões. Não edite a mesma aplicação no Console durante um upload pela API, porque as edições podem conflitar.
+O IPA é enviado pelo Transporter com `ASC_KEY_ID`, `ASC_ISSUER_ID` e o arquivo `.p8` existente; o upload termina em processamento no App Store Connect. Não publica o app. A conta de serviço Google precisa ter acesso ao app Project Agave no Play Console; não basta funcionar em outro produto. O primeiro binário pode precisar ser enviado pelo Console antes de a API de edição aceitar o app. Uma resposta 403 exige conferir essas duas condições; o script não amplia permissões. Não edite a mesma aplicação no Console durante um upload pela API, porque as edições podem conflitar.
 
 Os artefatos validados e recibos sanitizados permanecem em `.releases/X.Y.Z+N/android/` e `ios/`, fora de `build/`, sobrevivendo a `flutter clean`. AAB: certificado da chave configurada, pacote, versão, target SDK >=36, ausência de debuggable, ambiente público de produção e alinhamento ELF >=16KB de todas as bibliotecas nativas 64 bits. Isso não substitui testes em aparelho nem validação de alinhamento ZIP dos APKs gerados pelo Play. iOS: assinatura do archive, frameworks de aparelho, bundle ID, versão, equipe, perfil App Store válido e ambiente público. O recibo registra SHA256, HEAD e hash do diff rastreado do app; trabalho não commitado continua explícito e arquivos novos não rastreados precisam ser incluídos na revisão do mantenedor.
 

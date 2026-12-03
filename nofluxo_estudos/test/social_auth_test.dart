@@ -472,7 +472,7 @@ void main() {
           await tester.tap(find.byKey(const Key('google-sign-in')));
           await tester.pumpAndSettle();
           expect(gateway.google, 0);
-          expect(find.text('Continuar no NoFluxo'), findsOneWidget);
+          expect(find.text('Continuar no Project Agave'), findsOneWidget);
           final checkbox = find.descendant(
             of: find.byKey(const Key('social-consent')),
             matching: find.byType(Checkbox),

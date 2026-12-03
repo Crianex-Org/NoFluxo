@@ -402,7 +402,12 @@ void main() {
           'explanation': 'Because',
         },
       };
-      auth.change('A');
+      controller!.operationResult.value = {
+        ...memory.answer!,
+        'kind': 'attempt',
+        'slot_id': 'slot-0',
+        'body': {'answer': true, 'session_id': 'session'},
+      };
       await tester.pumpAndSettle();
       expect(find.text('Resposta correta: Errado.'), findsOneWidget);
       // The tinted panel never covers the comments action in the body.

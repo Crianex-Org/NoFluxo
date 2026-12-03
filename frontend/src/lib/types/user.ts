@@ -3,6 +3,8 @@
  * Uses camelCase convention for TypeScript
  */
 
+import type { HistoricoIra } from '$lib/utils/ira-simulador';
+
 export type SubjectStatus = 'APR' | 'CUMP' | 'DISP' | 'MATR' | 'REP' | 'TRC' | 'PLANEJADO' | '-';
 
 export type GradeMention = 'SS' | 'MS' | 'MM' | 'MI' | 'II' | 'SR' | '-';
@@ -53,6 +55,8 @@ export interface DadosFluxogramaUser {
 	anoAtual: string;
 	matrizCurricular: string;
 	semestreAtual: number;
+	/** Quantidade de semestres cursados/decorridos no curso de origem. */
+    semestresCursados?: number;
 	dadosFluxograma: DadosMateria[][];
 	/** Planejamento de optativas no fluxograma (semestre + código). */
 	optativasPlanejadas?: OptativaPlanejadaRef[];
@@ -62,6 +66,12 @@ export interface DadosFluxogramaUser {
 	 * injetando entradas CUMP/equivalencia no dados_fluxograma no upload.
 	 */
 	equivalenciasPdf?: EquivalenciaPdf[];
+	/**
+	 * Todas as tentativas com menção (inclusive reprovações já superadas) e o
+	 * período de ingresso — base do IRA recalculado/simulado (#315). Ausente em
+	 * uploads anteriores ao simulador.
+	 */
+	historicoIra?: HistoricoIra;
 	/**
 	 * Versão do schema com que o upload gerou este dado (ver
 	 * FLUXOGRAMA_SCHEMA_VERSION em $lib/config/release). Ausente = upload

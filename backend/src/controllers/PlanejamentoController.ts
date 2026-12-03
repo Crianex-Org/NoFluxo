@@ -22,8 +22,9 @@ import { EndpointController, RequestType } from "../interfaces";
 import { Pair, Utils } from "../utils";
 import { Request, Response } from "express";
 import { SupabaseWrapper } from "../supabase_wrapper";
+import { invalidarPerfilAluno } from "../services/chat/perfil_cache";
 import { createControllerLogger } from "../utils/controller_logger";
-import { MARITACA_MODELS } from "../config/maritaca";
+import { CLAUDE_MODELS } from "../config/claude";
 import { executarComContextoIA, logAiUsage, usageParcialDoErro, type ContextoIA, type LlmUsage } from "../utils/ai_usage_logger";
 import { autenticarUsuarioIA, exigirLoginIA, reservarPerguntaIA } from "../utils/ia_acesso";
 import { estadoCota } from "../services/darcy_cota.service";
@@ -36,7 +37,19 @@ import {
 import { PlanejadorAgenteService, ehComandoDireto, type MensagemChat, type AgenteContexto } from "../services/planejador_agente.service";
 import { AI_SEM_CREDITOS_BODY, isMaritacaSemCreditos } from "../config/maritaca_errors";
 import { sugerirModuloLivre } from "../services/chat/actuators/modulo_livre_actuator";
+import {
+    apagarPeriodoGrade,
+    lerEstadoGrade,
+    listarPeriodosGrade,
+    periodosParaApagar,
+    periodoValido,
+    salvarEstadoGrade,
+    validarEstadoGrade,
+} from "../services/grade/grade_estado.service";
+import { RESPOSTA_FORA_DE_ESCOPO, avaliarEscopo, ultimaRespostaDoHistorico } from "../services/chat/escopo_gate";
+import { nomesDasMaterias } from "../services/chat/nomes_materias";
 import { DificuldadeAgenteService } from "../services/dificuldade_agente.service";
+import { mensagemDoCliente } from "../services/agente/fatos";
 import type {
     MateriaInput,
     PlanoInput,
@@ -174,6 +187,8 @@ interface DadosPlano {
     fluxogramaAtual: string | null | undefined;
     materiasMapeadas: MateriaInput[];
     codigosComOferta: Set<string>;
+    /** Período letivo vigente (RPC `periodo_letivo_atual`), base dos rótulos das colunas do plano. */
+    periodoAtivo: string;
 }
 
 /**
@@ -201,11 +216,40 @@ export async function resolverPeriodoAtivo(supabase: any): Promise<string> {
     return calcularSemestreAtualStr();
 }
 
+/** Período seguinte: AAAA.1 → AAAA.2 → (AAAA+1).1. Mesma regra do frontend (`proximoPeriodo`). */
+export function proximoPeriodo(periodo: string): string {
+    const [ano, sem] = periodo.split(".");
+    return sem === "1" ? `${ano}.2` : `${Number(ano) + 1}.1`;
+}
+
+/**
+ * Período cuja oferta o Montador deve usar. Com `proximoSemestre`, procura na tabela
+ * `turmas` o período seguinte ao atual; se o SIGAA ainda não publicou, cai no atual
+ * (a grade vira estimativa) — mesmo comportamento da tela do Montador.
+ */
+export async function resolverPeriodoOferta(
+    supabase: any,
+    periodoAtual: string,
+    proximoSemestre: boolean
+): Promise<string> {
+    if (!proximoSemestre) return periodoAtual;
+    const seguinte = proximoPeriodo(periodoAtual);
+    const { count, error } = await supabase
+        .from("turmas")
+        .select("id_turmas", { count: "exact", head: true })
+        .eq("ano_periodo", seguinte);
+    return !error && (count ?? 0) > 0 ? seguinte : periodoAtual;
+}
+
 /**
  * Injeta no pool do alocador as optativas que o aluno adicionou via chat e que
  * não estão na matriz do curso: busca nome/carga/pré-requisitos na tabela
  * global de matérias e as inclui como optativa (nivel 0). Degrada em silêncio —
  * sem os dados, a optativa apenas não entra no plano.
+ *
+ * A dificuldade já salva vai junto: sem ela o lazy load de montarDadosPlano
+ * achava que a optativa nunca tinha sido avaliada e chamava o LLM de dificuldade
+ * de novo em TODA mensagem do chat (o valor já estava no banco).
  */
 export async function injetarOptativasAdicionadas(
     pool: MateriaInput[],
@@ -219,7 +263,7 @@ export async function injetarOptativasAdicionadas(
 
     const { data, error } = await SupabaseWrapper.get()
         .from("materias")
-        .select("id_materia, codigo_materia, nome_materia, carga_horaria")
+        .select("id_materia, codigo_materia, nome_materia, carga_horaria, dificuldade_estimada, motivo_dificuldade")
         .in("codigo_materia", faltando);
     if (error || !data) return;
 
@@ -247,6 +291,8 @@ export async function injetarOptativasAdicionadas(
             obrigatoria: false,
             tipo_natureza: 1,
             carga_horaria: carga,
+            dificuldadeEstimada: r.dificuldade_estimada || undefined,
+            motivoDificuldade: r.motivo_dificuldade || undefined,
             preRequisitos: preByMateria.get(r.id_materia) ?? null,
             coRequisitos: null,
         });
@@ -492,6 +538,7 @@ export async function montarDadosPlano(
                 fluxogramaAtual: usuarioData.fluxograma_atual as string | null | undefined,
                 materiasMapeadas,
                 codigosComOferta,
+                periodoAtivo,
             }
         };
     } catch (err: any) {
@@ -551,6 +598,7 @@ export async function montarContextoAgente(
             adicionarEm: restricoes.adicionarEm ?? {},
         },
         codigosComOferta: dados.codigosComOferta,
+        periodoAtivo: dados.periodoAtivo,
     };
     return { ctx };
 }
@@ -758,7 +806,8 @@ export const PlanejamentoController: EndpointController = {
                         dados.fluxogramaAtual,
                         dados.materiasMapeadas,
                         dados.preferencias,
-                        dados.codigosComOferta
+                        dados.codigosComOferta,
+                        dados.periodoAtivo
                     );
 
                     await resolverNomesSemestreAtual(plano);
@@ -785,6 +834,7 @@ export const PlanejamentoController: EndpointController = {
                 let pergunta: Awaited<ReturnType<typeof reservarPerguntaIA>> = null;
                 let ctxIA: ContextoIA = {};
                 let excerpt = "";
+                let usageEscopo: LlmUsage[] = [];
                 // Pergunta reservada que falhou: entra no log como falha, com o
                 // que o modelo já tiver cobrado (0 tokens se nem chegou a ele).
                 const logarFalha = (usage: LlmUsage[], erro?: unknown) =>
@@ -794,7 +844,7 @@ export const PlanejamentoController: EndpointController = {
                         success: false,
                         requestExcerpt: excerpt,
                         usage,
-                        modeloPadrao: MARITACA_MODELS.AGENTE,
+                        modeloPadrao: CLAUDE_MODELS.AGENTE,
                         erro,
                         ...ctxIA,
                     });
@@ -813,10 +863,10 @@ export const PlanejamentoController: EndpointController = {
 
                     logger.info(`Chat agente planejador para usuário: ${id_user}`);
 
-                    // ========== VERIFICAR DISPONIBILIDADE DO MARITACA ==========
+                    // ========== VERIFICAR DISPONIBILIDADE DO PROVEDOR (CLAUDE) ==========
                     const svc = new PlanejadorAgenteService();
                     if (!svc.isAvailable()) {
-                        logger.warn("Maritaca API não disponível");
+                        logger.warn("Provedor de IA (Claude) não disponível");
                         return res.status(503).json({
                             error: "Serviço de agente temporariamente indisponível",
                         });
@@ -843,9 +893,7 @@ export const PlanejamentoController: EndpointController = {
                         });
                     }
 
-                    const historico: MensagemChat[] = messages.map(
-                        (m: any) => ({ role: m.role, content: m.content })
-                    );
+                    const historico: MensagemChat[] = messages.map(mensagemDoCliente);
 
                     // ========== COTA DIÁRIA ==========
                     // Comando direto (/turmas COD) responde do banco, sem LLM: não
@@ -859,13 +907,32 @@ export const PlanejamentoController: EndpointController = {
                     ctxIA = { userId: usuario.id, perguntaId: pergunta?.perguntaId };
                     excerpt = historico.slice().reverse().find((m) => m.role === "user")?.content ?? "";
 
+                    // ========== FILTRO DE ESCOPO (escopo_gate.ts) ==========
+                    // Antes de montar o contexto: fora do escopo não monta plano nem chama o agente.
+                    if (pergunta) {
+                        const escopo = await avaliarEscopo(excerpt, ultimaRespostaDoHistorico(historico.slice(0, -1)));
+                        usageEscopo = escopo.usage;
+                        if (!escopo.dentro) {
+                            logAiUsage({
+                                endpoint: "planejamento-chat",
+                                durationMs: Date.now() - startTime,
+                                success: true,
+                                requestExcerpt: excerpt,
+                                usage: usageEscopo,
+                                ...ctxIA,
+                            });
+                            if (pergunta.clienteSaiu()) return;
+                            return res.status(200).json({ reply: RESPOSTA_FORA_DE_ESCOPO, cota: pergunta.cota, foraDeEscopo: true });
+                        }
+                    }
+
                     // ========== MONTAR CONTEXTO DO AGENTE (com plano) ==========
                     const { ctx, status: statusErr, error: erroMontagem } = await executarComContextoIA(ctxIA, () =>
                         montarContextoAgente(id_user as string, body.planoInput, body.restricoes)
                     );
                     if (erroMontagem || !ctx) {
                         await pergunta?.estornar();
-                        if (pergunta) logarFalha([]);
+                        if (pergunta) logarFalha(usageEscopo);
                         logger.warn(`Erro ao montar contexto: ${erroMontagem}`);
                         return res.status(statusErr || 500).json({ error: erroMontagem || "Erro interno ao montar contexto" });
                     }
@@ -882,12 +949,16 @@ export const PlanejamentoController: EndpointController = {
                             durationMs: Date.now() - startTime,
                             success: true,
                             requestExcerpt: excerpt,
-                            usage: resultado.usage,
+                            usage: [...usageEscopo, ...(resultado.usage ?? [])],
                             ...ctxIA,
                         });
                     }
 
-                    await resolverNomesSemestreAtual(resultado.plano);
+                    // nomes: códigos citados na resposta, para o chip do chat (ver nomes_materias.ts).
+                    const [, nomes] = await Promise.all([
+                        resolverNomesSemestreAtual(resultado.plano),
+                        nomesDasMaterias(resultado.reply),
+                    ]);
 
                     // O modelo já respondeu (e cobrou): quem saiu gasta a pergunta, só não recebe a resposta.
                     if (pergunta?.clienteSaiu()) return;
@@ -895,6 +966,8 @@ export const PlanejamentoController: EndpointController = {
                     const cota = pergunta ? pergunta.cota : await estadoCota(usuario.id).catch(() => undefined);
                     return res.status(200).json({
                         reply: resultado.reply,
+                        nomes,
+                        ...(resultado.fatos ? { fatos: resultado.fatos } : {}),
                         plano: resultado.plano ?? undefined,
                         restricoes: resultado.restricoes,
                         cota,
@@ -903,7 +976,7 @@ export const PlanejamentoController: EndpointController = {
                     await pergunta?.estornar();
                     // Custo do que o modelo já respondeu antes da falha (a
                     // pergunta continua estornada). Comando direto não tem pergunta.
-                    if (pergunta) logarFalha(usageParcialDoErro(err), err);
+                    if (pergunta) logarFalha([...usageEscopo, ...usageParcialDoErro(err)], err);
                     if (isMaritacaSemCreditos(err)) {
                         logger.error("Chat do planejador: Maritaca sem créditos ativos");
                         return res.status(503).json(AI_SEM_CREDITOS_BODY);
@@ -970,6 +1043,96 @@ export const PlanejamentoController: EndpointController = {
                 }
             }
         ),
+        "grade-estado": new Pair(
+            RequestType.GET,
+            async (req: Request, res: Response) => {
+                const logger = createControllerLogger("PlanejamentoController", "grade-estado");
+                try {
+                    if (!await Utils.checkAuthorization(req as Request)) {
+                        return res.status(401).json({ error: "Usuário não autorizado" });
+                    }
+                    const id_user = req.headers["user-id"] || req.headers["User-ID"];
+                    if (!id_user) return res.status(401).json({ error: "User-ID não informado" });
+
+                    const periodo = req.query.periodo;
+                    if (!periodoValido(periodo)) return res.status(400).json({ error: "periodo inválido" });
+
+                    const atual = await lerEstadoGrade(id_user as string, periodo);
+                    const periodos = await listarPeriodosGrade(id_user as string);
+                    const vencidos = new Set(periodosParaApagar(periodos.map((p) => p.periodo), periodo));
+                    return res.status(200).json({
+                        estado: atual?.estado ?? null,
+                        versao: atual?.versao ?? 0,
+                        // Outros semestres salvos; `vencido` = além de "atual + anterior".
+                        outrosPeriodos: periodos
+                            .filter((p) => p.periodo !== periodo)
+                            .map((p) => ({ ...p, vencido: vencidos.has(p.periodo) })),
+                    });
+                } catch (err: any) {
+                    logger.error(`Erro ao ler grade: ${err?.message || String(err)}`);
+                    return res.status(500).json({ error: err?.message || "Erro ao ler grade" });
+                }
+            }
+        ),
+        "grade-estado-salvar": new Pair(
+            RequestType.POST,
+            async (req: Request, res: Response) => {
+                const logger = createControllerLogger("PlanejamentoController", "grade-estado-salvar");
+                try {
+                    if (!await Utils.checkAuthorization(req as Request)) {
+                        return res.status(401).json({ error: "Usuário não autorizado" });
+                    }
+                    const id_user = req.headers["user-id"] || req.headers["User-ID"];
+                    if (!id_user) return res.status(401).json({ error: "User-ID não informado" });
+
+                    const body = req.body;
+                    if (!isObject(body) || !periodoValido(body.periodo)) {
+                        return res.status(400).json({ error: "periodo inválido" });
+                    }
+                    const versaoBase = Number(body.versaoBase ?? 0);
+                    if (!Number.isInteger(versaoBase) || versaoBase < 0) {
+                        return res.status(400).json({ error: "versaoBase inválida" });
+                    }
+                    const v = validarEstadoGrade(body.estado);
+                    if (!v.ok) return res.status(v.status).json({ error: v.erro });
+
+                    const r = await salvarEstadoGrade(id_user as string, body.periodo, v.estado, versaoBase);
+                    if (r.ok) {
+                        invalidarPerfilAluno(id_user as string);
+                        return res.status(200).json({ versao: r.versao });
+                    }
+                    if (r.conflito) return res.status(409).json({ estado: r.estado, versao: r.versao });
+                    return res.status(r.status).json({ error: r.erro });
+                } catch (err: any) {
+                    logger.error(`Erro ao salvar grade: ${err?.message || String(err)}`);
+                    return res.status(500).json({ error: err?.message || "Erro ao salvar grade" });
+                }
+            }
+        ),
+        "grade-estado-apagar": new Pair(
+            RequestType.POST,
+            async (req: Request, res: Response) => {
+                const logger = createControllerLogger("PlanejamentoController", "grade-estado-apagar");
+                try {
+                    if (!await Utils.checkAuthorization(req as Request)) {
+                        return res.status(401).json({ error: "Usuário não autorizado" });
+                    }
+                    const id_user = req.headers["user-id"] || req.headers["User-ID"];
+                    if (!id_user) return res.status(401).json({ error: "User-ID não informado" });
+
+                    const body = req.body;
+                    if (!isObject(body) || !periodoValido(body.periodo)) {
+                        return res.status(400).json({ error: "periodo inválido" });
+                    }
+                    await apagarPeriodoGrade(id_user as string, body.periodo);
+                    invalidarPerfilAluno(id_user as string);
+                    return res.status(200).json({ ok: true });
+                } catch (err: any) {
+                    logger.error(`Erro ao apagar grade: ${err?.message || String(err)}`);
+                    return res.status(500).json({ error: err?.message || "Erro ao apagar grade" });
+                }
+            }
+        ),
         "preferencias-grade-listar": new Pair(
             RequestType.GET,
             async (req: Request, res: Response) => {
@@ -1032,6 +1195,7 @@ export const PlanejamentoController: EndpointController = {
                         logger.error(`Erro ao salvar preferência: ${error.message}`);
                         return res.status(500).json({ error: error.message });
                     }
+                    invalidarPerfilAluno(id_user as string);
                     return res.status(200).json({ ok: true });
                 } catch (err: any) {
                     logger.error(`Erro ao salvar preferência: ${err?.message || String(err)}`);
@@ -1065,6 +1229,7 @@ export const PlanejamentoController: EndpointController = {
                         logger.error(`Erro ao remover preferência: ${error.message}`);
                         return res.status(500).json({ error: error.message });
                     }
+                    invalidarPerfilAluno(id_user as string);
                     return res.status(200).json({ ok: true });
                 } catch (err: any) {
                     logger.error(`Erro ao remover preferência: ${err?.message || String(err)}`);

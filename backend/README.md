@@ -90,6 +90,62 @@ Os caminhos de IA coexistem:
   [`SupabaseSession`](src/services/chat/supabase_session.ts); o histórico é persistido
   em `chat_sessions`/`chat_items`, com sessão derivada do usuário do token.
 
+### Provedor de IA e custo
+
+Desde 13/11/2026 o modelo de `assistente/chat`, `planejamento/chat`, `chat/send` e da
+classificação de dificuldade é a **Claude (Anthropic)**, pelo SDK oficial. As rotas
+`analyze-sabia*` continuam na Maritaca, via serviço Python.
+
+- **Configuração:** `ANTHROPIC_API_KEY` no `.env` (secret de mesmo nome no deploy).
+  Modelos em [`config/claude.ts`](src/config/claude.ts): padrão `claude-haiku-5-5`
+  para agente e classificação, trocáveis por `CLAUDE_MODEL_AGENTE` e
+  `CLAUDE_MODEL_CLASSIFICACAO`. Sem a chave, as rotas de chat respondem 503.
+- **Filtro de escopo:** nos três chats (`/chat/send`, `/assistente/chat`,
+  `/planejamento/chat`), depois da cota e antes do agente, a Claude
+  (`CLAUDE_MODELS.FILTRO_ESCOPO`, Haiku com esforço baixo; `CLAUDE_MODEL_FILTRO_ESCOPO`
+  troca) responde só `0` (acadêmico) ou `1` (fora). Precisa de `ANTHROPIC_API_KEY`. Fora do escopo a
+  rota devolve a recusa padrão com `foraDeEscopo: true`, sem montar contexto nem
+  chamar o agente; a pergunta conta na cota. Falha do filtro deixa seguir
+  (fail-open). `DARCY_FILTRO_ESCOPO=false` desliga.
+- **Memória do chat:** a consolidação de `chat_sessions.memoria`
+  ([`chat/memoria_aluno.ts`](src/services/chat/memoria_aluno.ts), rota `chat-memoria`
+  no log) também usa a Claude (`CLAUDE_MODELS.CLASSIFICACAO`) desde 19/11/2026.
+- **Código:** [`llm/claude_chat.ts`](src/services/llm/claude_chat.ts) (planejador e
+  classificação) e [`chat/claude_agents_model.ts`](src/services/chat/claude_agents_model.ts)
+  (adaptador para o SDK `@openai/agents`).
+- **Cache de prompt:** três pontos por chamada (fim das tools, fim das instruções,
+  fim da conversa). Gravação custa 1,25× e leitura 0,1× do preço de entrada.
+- **Rastreamento:** cada chamada grava uma linha em `ai_usage_log`. `prompt_tokens`
+  é a entrada **equivalente a preço cheio** (cache já ponderado, em
+  [`llm/claude_usage.ts`](src/services/llm/claude_usage.ts)), `total_tokens` são os
+  tokens reais, e `cache_read_tokens`/`cache_creation_tokens` guardam o detalhe.
+  O custo do dashboard admin é `ai_usage_log × ai_pricing`, em dólar. As ferramentas
+  chamadas pelo planejador vão para `ai_tool_calls` (nome, duração, tamanho do
+  resultado, vazio/erro; sem argumentos nem conteúdo).
+- **Perguntas mais feitas:** um job
+  ([`perguntas_temas_job.ts`](src/services/perguntas_temas_job.ts), a cada 6 h, fora
+  do caminho da resposta) classifica por tema o trecho já gravado em
+  `ai_usage_log.request_excerpt` e grava só o tema em `ai_pergunta_temas`. Textos de
+  botão do site e respostas curtas são resolvidos sem modelo; o resto vai em lotes de
+  40 para o modelo de classificação (rota `perguntas-temas` no log). Trecho com dado
+  pessoal tem o texto apagado do log. O dashboard admin lê `get_ai_perguntas_metrics`.
+- **Migrations:** `20261113_ia_claude_precos_saldo.sql` (preços, moeda e saldo),
+  `20261113b_ia_observabilidade.sql` (colunas de cache e `ai_tool_calls`) e
+  `20261116_ia_perguntas_temas.sql` (temas das perguntas).
+- **Modelo novo:** precisa de linha em `ai_pricing`, senão entra como custo zero e
+  aparece no alerta "sem preço" do dashboard.
+- **E2E com chamadas reais:** `npm run ia:e2e` roda perguntas de aluno pelo
+  planejador, confere ferramenta chamada, recusa de fora de escopo e se os tokens
+  registrados batem com os cobrados; gasta crédito (centavos de dólar) e escreve o
+  relatório em `e2e-relatorios/` (fora do git). A busca por nome ou tema depende do
+  `mcp_agent` no ar.
+- **Busca de disciplinas com dados reais:** `npm run ia:busca` mede a busca da
+  Darcy (optativas esperadas, módulos livres com turma, genéricas e latência) com o
+  aluno de `IA_E2E_ALUNO_EMAIL`; `-- --bruto` imprime também o ranking por vetor.
+  Só leitura: chama o `mcp_agent` (`/buscar-materias`) e o banco do `.env`, gasta
+  embeddings do Gemini (centavos), não chama a Claude. O relatório vai para
+  `scripts/out/` (fora do git).
+
 Perguntas pagas dessas rotas exigem login, verificam teto de custo e reservam cota
 via [`ia_acesso.ts`](src/utils/ia_acesso.ts); falha tenta estornar. `/turmas COD` nos
 chats legados consulta o banco sem LLM/cota. A cota de perguntas **não cobre todo
@@ -112,6 +168,38 @@ npm run lint
 
 A existência dos testes não confirma resultado atual ou comportamento publicado.
 Specs em `../docs/` são referências de intenção; use a KB para a implementação.
+
+- `src/index.ts` — entrada; `src/controllers/` — rotas por domínio
+  (`fluxograma_controller.ts`, `PlanejamentoController.ts`, `assistente_controller.ts`,
+  `chat_controller.ts`, `cursos/materias/users`).
+- `src/services/` — regras de negócio: `plano_formatura.service.ts` (Motor 2),
+  `sabia.service.ts` (ponte com o mcp_agent), `services/chat/`, `services/agente/`.
+  Specs do Motor 2 e do orquestrador de chat em `docs/` na raiz do repo.
+- `docs/` (desta pasta) — dumps do schema Supabase (`database_schema.json`,
+  `database_functions.sql`, RLS, triggers), gerados com `npm run export-schema`;
+  o baseline de migration gerado vai para `supabase/migrations/` na raiz do repo.
+
+### Analytics de uso (#353)
+
+`POST /analytics/acesso` (`controllers/analytics_controller.ts`,
+`services/analytics/acessos.ts`) recebe `{ rota }` a cada tela aberta no
+frontend e responde `204` antes de gravar. A rota é o padrão do SvelteKit
+(`/meu-fluxograma/:courseName`), nunca a URL. Com Bearer válido, o usuário entra
+no DAU como `HMAC-SHA256(ANALYTICS_HASH_SECRET, "dia:id")`, que muda a cada dia.
+Tem limite por IP próprio (`RATE_LIMIT_ANALYTICS_PER_MIN`, padrão 120), fora do
+global. Os contadores ficam em `analytics_acessos_dia` / `analytics_usuarios_dia`
+(migration `supabase/migrations/20261117000000_analytics_acessos.sql`), e o
+dashboard admin lê pela RPC `get_analytics_acessos`.
+
+- `ANALYTICS_HASH_SECRET` (≥ 32 caracteres) precisa estar no secret do GitHub e
+  chega ao pod pelo `deploy.yml`. Sem ela, os acessos contam por rota, mas o DAU
+  fica em 0.
+- Sem a migration, o backend avisa uma vez no log e descarta os acessos.
+
+O parse de histórico em PDF **não passa pelo backend**: é client-side no frontend
+(`pdfjs-dist`) seguido da RPC `casar_disciplinas` no Supabase. O antigo serviço
+Python `parse-pdf/` e a UI manual `testes-web/` foram removidos na reorganização
+(fase 3); o histórico está no git.
 
 `npm run export-schema` executa [`scripts/export_schema.ts`](scripts/export_schema.ts):
 consulta o Supabase configurado e sobrescreve os snapshots em `backend/docs/`

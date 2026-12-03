@@ -36,7 +36,7 @@ export function statusSaldo(parcial: Partial<AiSaldoStatus> = {}): AiSaldoStatus
 			dias_restantes: 50
 		},
 		sem_creditos: { janela_horas: 24, eventos: 0, ultimo_evento: null },
-		modelos_maritaca: ['sabia-4', 'sabiazinho-4'],
+		modelos_maritaca: ['claude-haiku-5-5', 'claude-sonnet-5-5', 'claude-opus-5-5'],
 		modelos_maritaca_sem_preco: [],
 		limiares: { urgente_reais: 10, urgente_dias: 5, atencao_reais: 30, atencao_dias: 14, desatualizado_dias: 15 },
 		alertas: [],

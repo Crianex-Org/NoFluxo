@@ -71,6 +71,21 @@ class ExamReviewMemoryStore extends StudyStore {
   }
 
   @override
+  Future<Map<String, List<Json>>> examOperations(
+    String owner,
+    List<String> slots,
+  ) async {
+    if (owner == 'A' && delayedSlot != null) await delayedSlot!.future;
+    return {
+      for (final slot in slots)
+        slot: operations
+            .where((r) => r['owner'] == owner && r['slot_id'] == slot)
+            .map(copyJson)
+            .toList(),
+    };
+  }
+
+  @override
   Future<Json?> forEvent(String owner, String event) async {
     final rows = operations.where(
       (r) => r['owner'] == owner && r['event_id'] == event,
@@ -243,137 +258,154 @@ void main() {
     expect(html, isNot(contains('NFBRLCURRENCYEND')));
   });
 
-  test(
-    'SQLite1 actual upgrade preserves attempts ACK cache device telemetry and allows only exam revisions',
-    () async {
-      await store.close();
-      final path = '${directory.path}/legacy.db';
-      final old = await databaseFactoryFfi.openDatabase(
-        path,
-        options: OpenDatabaseOptions(
-          version: 1,
-          onCreate: (db, _) async {
-            await db.execute(
-              'CREATE TABLE cache(owner TEXT NOT NULL,key TEXT NOT NULL,body TEXT NOT NULL,PRIMARY KEY(owner,key))',
-            );
-            await db.execute(
-              'CREATE TABLE operations(seq INTEGER PRIMARY KEY AUTOINCREMENT,owner TEXT NOT NULL,event_id TEXT NOT NULL,kind TEXT NOT NULL,slot_id TEXT,body TEXT NOT NULL,state TEXT NOT NULL,ack TEXT,UNIQUE(owner,event_id),UNIQUE(owner,slot_id))',
-            );
-            await db.execute(
-              'CREATE TABLE meta(key TEXT PRIMARY KEY,value TEXT NOT NULL)',
-            );
-            await db.execute(
-              'CREATE TABLE counters(owner TEXT NOT NULL,day TEXT NOT NULL,section TEXT NOT NULL,code TEXT NOT NULL,count INTEGER NOT NULL,total INTEGER NOT NULL,max INTEGER NOT NULL,PRIMARY KEY(owner,day,section,code))',
-            );
-            await db.execute(
-              'CREATE TABLE telemetry(owner TEXT NOT NULL,sequence INTEGER NOT NULL,body TEXT NOT NULL,PRIMARY KEY(owner,sequence))',
-            );
-          },
-        ),
-      );
-      final previousAck = {
-        'event_id': 'prior',
-        'correct': true,
-        'explanation': 'Immutable correction',
-      };
-      await old.insert('operations', {
-        'seq': 7,
-        'owner': 'A',
-        'event_id': 'prior',
-        'kind': 'attempt',
-        'slot_id': 'practice',
-        'body': jsonEncode({'event_id': 'prior', 'answer': true}),
-        'state': 'acked',
-        'ack': jsonEncode(previousAck),
-      });
-      await old.insert('operations', {
-        'seq': 9,
-        'owner': 'A',
-        'event_id': 'pending',
-        'kind': 'attempt',
-        'slot_id': 'pending-practice',
-        'body': jsonEncode({'event_id': 'pending', 'answer': false}),
-        'state': 'queued',
-        'ack': null,
-      });
-      await old.insert('cache', {
-        'owner': 'A',
-        'key': 'session/old',
-        'body': '{"id":"old"}',
-      });
-      await old.insert('cache', {
-        'owner': 'B',
-        'key': 'session/old',
-        'body': '{"id":"B-only"}',
-      });
-      await old.insert('meta', {'key': 'device', 'value': 'stable-device'});
-      await old.insert('meta', {'key': 'sequence/A', 'value': '6'});
-      await old.insert('meta', {'key': 'dropped/A', 'value': '3'});
-      await old.insert('telemetry', {
-        'owner': 'A',
-        'sequence': 5,
-        'body': '{"sequence":5,"device_id":"stable-device"}',
-      });
-      await old.insert('counters', {
-        'owner': 'A',
-        'day': '2026-10-14',
-        'section': 'practice',
-        'code': 'render',
-        'count': 2,
-        'total': 10,
-        'max': 6,
-      });
-      final before = <String, List<Map<String, Object?>>>{};
-      for (final table in [
-        'operations',
-        'cache',
-        'meta',
-        'telemetry',
-        'counters',
-      ]) {
-        before[table] = await old.query(table);
-      }
-      await old.close();
-      store = await StudyStore.open(factory: databaseFactoryFfi, path: path);
-      for (final entry in before.entries) {
-        expect(
-          await store.db.query(entry.key),
-          entry.value,
-          reason: '${entry.key} must survive upgrade unchanged',
-        );
-      }
-      expect((await store.forSlot('A', 'practice'))!['ack'], previousAck);
-      expect(await store.device(), 'stable-device');
-      expect((await store.cached('B', 'session/old'))!['id'], 'B-only');
-      await expectLater(
-        store.enqueue('A', 'attempt', {
-          'event_id': 'alternative',
-          'answer': false,
-        }, slot: 'practice'),
-        throwsStateError,
-      );
-      final first = await store.enqueue('A', 'exam', {
-        'event_id': 'exam-first',
-        'answer': true,
-      }, slot: 'exam-slot');
-      final second = await store.enqueue('A', 'exam', {
-        'event_id': 'exam-second',
-        'answer': null,
-        'expected_event_id': 'exam-first',
-      }, slot: 'exam-slot');
-      expect(first['seq'], greaterThan(9));
-      expect(second['seq'], greaterThan(first['seq'] as int));
+  test('SQLite upgrade preserves receipts and indexes existing saved sessions', () async {
+    await store.close();
+    final path = '${directory.path}/legacy.db';
+    final old = await databaseFactoryFfi.openDatabase(
+      path,
+      options: OpenDatabaseOptions(
+        version: 1,
+        onCreate: (db, _) async {
+          await db.execute(
+            'CREATE TABLE cache(owner TEXT NOT NULL,key TEXT NOT NULL,body TEXT NOT NULL,PRIMARY KEY(owner,key))',
+          );
+          await db.execute(
+            'CREATE TABLE operations(seq INTEGER PRIMARY KEY AUTOINCREMENT,owner TEXT NOT NULL,event_id TEXT NOT NULL,kind TEXT NOT NULL,slot_id TEXT,body TEXT NOT NULL,state TEXT NOT NULL,ack TEXT,UNIQUE(owner,event_id),UNIQUE(owner,slot_id))',
+          );
+          await db.execute(
+            'CREATE TABLE meta(key TEXT PRIMARY KEY,value TEXT NOT NULL)',
+          );
+          await db.execute(
+            'CREATE TABLE counters(owner TEXT NOT NULL,day TEXT NOT NULL,section TEXT NOT NULL,code TEXT NOT NULL,count INTEGER NOT NULL,total INTEGER NOT NULL,max INTEGER NOT NULL,PRIMARY KEY(owner,day,section,code))',
+          );
+          await db.execute(
+            'CREATE TABLE telemetry(owner TEXT NOT NULL,sequence INTEGER NOT NULL,body TEXT NOT NULL,PRIMARY KEY(owner,sequence))',
+          );
+        },
+      ),
+    );
+    final previousAck = {
+      'event_id': 'prior',
+      'correct': true,
+      'explanation': 'Immutable correction',
+    };
+    await old.insert('operations', {
+      'seq': 7,
+      'owner': 'A',
+      'event_id': 'prior',
+      'kind': 'attempt',
+      'slot_id': 'practice',
+      'body': jsonEncode({'event_id': 'prior', 'answer': true}),
+      'state': 'acked',
+      'ack': jsonEncode(previousAck),
+    });
+    await old.insert('operations', {
+      'seq': 9,
+      'owner': 'A',
+      'event_id': 'pending',
+      'kind': 'attempt',
+      'slot_id': 'pending-practice',
+      'body': jsonEncode({'event_id': 'pending', 'answer': false}),
+      'state': 'queued',
+      'ack': null,
+    });
+    await old.insert('cache', {
+      'owner': 'A',
+      'key': 'session/old',
+      'body':
+          '{"id":"old","subject_id":"subject","topic_revision_id":"topic","mode":"practice","slots":[{"id":"unanswered"}]}',
+    });
+    await old.insert('cache', {
+      'owner': 'B',
+      'key': 'session/old',
+      'body': '{"id":"B-only"}',
+    });
+    await old.insert('meta', {'key': 'device', 'value': 'stable-device'});
+    await old.insert('meta', {'key': 'sequence/A', 'value': '6'});
+    await old.insert('meta', {'key': 'dropped/A', 'value': '3'});
+    await old.insert('telemetry', {
+      'owner': 'A',
+      'sequence': 5,
+      'body': '{"sequence":5,"device_id":"stable-device"}',
+    });
+    await old.insert('counters', {
+      'owner': 'A',
+      'day': '2026-10-14',
+      'section': 'practice',
+      'code': 'render',
+      'count': 2,
+      'total': 10,
+      'max': 6,
+    });
+    final before = <String, List<Map<String, Object?>>>{};
+    for (final table in [
+      'operations',
+      'cache',
+      'meta',
+      'telemetry',
+      'counters',
+    ]) {
+      before[table] = await old.query(table);
+    }
+    await old.close();
+    store = await StudyStore.open(factory: databaseFactoryFfi, path: path);
+    for (final entry in before.entries) {
       expect(
-        (await store.forSlot('A', 'exam-slot'))!['body']['answer'],
-        isNull,
+        await store.db.query(entry.key),
+        entry.value,
+        reason: '${entry.key} must survive upgrade unchanged',
       );
-      expect((await store.pending('A')).map((r) => r['event_id']), [
-        'pending',
-        'exam-first',
-        'exam-second',
-      ]);
-    },
-  );
+    }
+    expect((await store.forSlot('A', 'practice'))!['ack'], previousAck);
+    expect(await store.device(), 'stable-device');
+    expect((await store.cached('B', 'session/old'))!['id'], 'B-only');
+    expect(await store.sessionKeys('A', 'subject', 'topic', 'practice'), [
+      'session/old',
+    ]);
+    expect(
+      await store.sessionKeys('B', 'subject', 'topic', 'practice'),
+      isEmpty,
+    );
+    expect(await store.pendingCount('A'), 1);
+    expect(await store.attemptedSlots('A', ['practice', 'unanswered']), {
+      'practice',
+    });
+    expect((await store.studySummaries('A', exams: false)).single['id'], 'old');
+    await store.enqueue('A', 'attempt', {
+      'event_id': 'latest',
+      'answer': true,
+    }, slot: 'unanswered');
+    expect(
+      await store.sessionKeys('A', 'subject', 'topic', 'practice'),
+      isEmpty,
+    );
+
+    await expectLater(
+      store.enqueue('A', 'attempt', {
+        'event_id': 'alternative',
+        'answer': false,
+      }, slot: 'practice'),
+      throwsStateError,
+    );
+    final first = await store.enqueue('A', 'exam', {
+      'event_id': 'exam-first',
+      'answer': true,
+    }, slot: 'exam-slot');
+    final second = await store.enqueue('A', 'exam', {
+      'event_id': 'exam-second',
+      'answer': null,
+      'expected_event_id': 'exam-first',
+    }, slot: 'exam-slot');
+    expect(first['seq'], greaterThan(9));
+    expect(second['seq'], greaterThan(first['seq'] as int));
+    expect((await store.forSlot('A', 'exam-slot'))!['body']['answer'], isNull);
+    expect((await store.pending('A')).map((r) => r['event_id']), [
+      'pending',
+      'latest',
+      'exam-first',
+      'exam-second',
+    ]);
+  });
 
   test(
     'lost ACK followed by offline edit and clear survives reopen and replays CAS chain exactly once',
@@ -412,8 +444,10 @@ void main() {
       });
       final c = makeController(client);
       final one = await c.answerExam({'id': 'paper'}, {'id': 'slot'}, true);
+      await c.syncAnswers();
       final two = await c.answerExam({'id': 'paper'}, {'id': 'slot'}, false);
       final three = await c.answerExam({'id': 'paper'}, {'id': 'slot'}, null);
+      await c.syncAnswers();
       expect(one['state'], 'queued');
       expect(two['body']['expected_event_id'], one['event_id']);
       expect(three['body']['expected_event_id'], two['event_id']);
@@ -482,12 +516,82 @@ void main() {
         {'id': 'slot', 'event_id': 'remote-new'},
         true,
       );
-      expect(sent, isNotNull);
+      expect(row['state'], 'queued');
+      await c.syncAnswers();
       expect(sent!['expected_event_id'], 'remote-new');
-      expect(row['state'], 'acked');
+      expect((await store.forEvent('A', row['event_id']))!['state'], 'acked');
       expect(row['event_id'], isNot('old'));
     },
   );
+
+  testWidgets('a freshly prepared exam opens without a duplicate GET', (
+    tester,
+  ) async {
+    final memory = ExamReviewMemoryStore(store.db);
+    var requests = 0;
+    final c = makeController(
+      MockClient((_) async {
+        requests++;
+        return response(paper());
+      }),
+      memory,
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        home: ExamScreen(c: c, id: 'paper', prepared: paper()),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Controlled question A'), findsOneWidget);
+    expect(requests, 0);
+    await disposeWidget(tester);
+  });
+
+  testWidgets('exam advances locally and finish waits for the answer receipt', (
+    tester,
+  ) async {
+    final memory = ExamReviewMemoryStore(store.db);
+    final held = Completer<http.Response>();
+    Json? submitted;
+    var finished = false;
+    final c = makeController(
+      MockClient((request) async {
+        if (request.method == 'GET') return response(paper());
+        if (request.url.path.endsWith('/answers')) {
+          submitted = jsonDecode(request.body) as Json;
+          return held.future;
+        }
+        if (request.url.path.endsWith('/finish')) {
+          finished = true;
+          return response(
+            paper(answer: true, event: submitted!['event_id'], finished: true),
+          );
+        }
+        return telemetryAck(request);
+      }),
+      memory,
+    );
+    await mount(tester, c);
+    await tester.tap(find.byKey(const Key('exam-answer-true')));
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('exam-confirm')));
+    await tester.pumpAndSettle();
+    expect(find.text('Você chegou ao fim'), findsOneWidget);
+    expect(memory.operations.single['state'], 'queued');
+    await tester.tap(find.byKey(const Key('exam-finish')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Encerrar').last);
+    await tester.pump();
+    expect(finished, isFalse);
+    held.complete(
+      response({'event_id': submitted!['event_id'], 'accepted': true}),
+    );
+    await tester.pumpAndSettle();
+    expect(finished, isTrue);
+    expect(memory.operations.single['state'], 'acked');
+    expect(find.byKey(const ValueKey('exam-paper-true')), findsOneWidget);
+    await disposeWidget(tester);
+  });
 
   testWidgets(
     'rejected edit after offline reload restores server choice rather than cached optimistic choice',

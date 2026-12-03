@@ -13,7 +13,7 @@ jest.mock("../src/utils/ai_usage_logger", () => ({ ...jest.requireActual("../src
 jest.mock("../src/utils/ia_acesso", () => require("./utils/ia_acesso_liberado").iaAcessoLiberado());
 
 const ENV = {
-    MARITACA_API_KEY: "fake",
+    ANTHROPIC_API_KEY: "fake",
     GOOGLE_API_KEY: "fake",
     SUPABASE_URL: "https://example.supabase.co",
     SUPABASE_SERVICE_ROLE_KEY: "fake",

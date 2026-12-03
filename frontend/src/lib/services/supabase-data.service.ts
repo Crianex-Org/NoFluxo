@@ -160,6 +160,7 @@ export class SupabaseDataService {
 				chOptativaExigida: byExact.ch_optativa_exigida ?? null,
 				chComplementarExigida: byExact.ch_complementar_exigida ?? null,
 				chTotalExigida: byExact.ch_total_exigida ?? null,
+				formatura: byExact.formatura ?? null,
 				status: byExact.status ?? null
 			};
 		}
@@ -193,6 +194,7 @@ export class SupabaseDataService {
 			chOptativaExigida: byCodeVersao.ch_optativa_exigida ?? null,
 			chComplementarExigida: byCodeVersao.ch_complementar_exigida ?? null,
 			chTotalExigida: byCodeVersao.ch_total_exigida ?? null,
+			formatura: byCodeVersao.formatura ?? null,
 			status: byCodeVersao.status ?? null
 		};
 	}
@@ -842,19 +844,30 @@ export class SupabaseDataService {
 	/**
 	 * Persiste as preferências de planejamento de formatura do usuário em dados_users.
 	 * Usa a coluna JSONB `preferencias_plano` (adicionada para o Motor 2).
+	 *
+	 * A linha é a mesma que guarda `fluxograma_atual` (o histórico): por isso é um
+	 * UPDATE só desta coluna, e o INSERT fica para quem ainda não tem linha.
 	 */
 	async savePreferenciasPlano(
 		idUser: number,
 		preferencias: import('$lib/types/plano-formatura').PreferenciasPlano
 	): Promise<void> {
-		const { error } = await this.supabase
+		const { data, error } = await this.supabase
 			.from('dados_users')
-			.upsert(
-				{ id_user: idUser, preferencias_plano: preferencias },
-				{ onConflict: 'id_user' }
-			);
+			.update({ preferencias_plano: preferencias })
+			.eq('id_user', idUser)
+			.select('id_user');
 
 		if (error) throw new Error(`Erro ao salvar preferências do plano: ${error.message}`);
+		if (data && data.length > 0) return;
+
+		const { error: insertError } = await this.supabase
+			.from('dados_users')
+			.insert({ id_user: idUser, preferencias_plano: preferencias });
+
+		if (insertError) {
+			throw new Error(`Erro ao salvar preferências do plano: ${insertError.message}`);
+		}
 	}
 
 	/**

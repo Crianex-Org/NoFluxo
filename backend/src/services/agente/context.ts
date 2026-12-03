@@ -8,6 +8,7 @@
  * Design: docs/chat-agente-planejador-spec.md
  */
 
+import type { FatoConsultado } from "./fatos";
 import { gerarPlanoCompletov2 } from "../plano_formatura.service";
 import type {
     MateriaInput,
@@ -24,6 +25,11 @@ import type { LlmUsage } from "../../utils/ai_usage_logger";
 export interface MensagemChat {
     role: "user" | "assistant";
     content: string;
+    /**
+     * Só em mensagem do assistente: o que as tools devolveram naquele turno
+     * (ver agente/fatos.ts). Vem do cliente, já validado pelo controller.
+     */
+    fatos?: FatoConsultado[];
 }
 
 export interface RestricoesPlanoInternas {
@@ -54,16 +60,25 @@ export interface AgenteContexto {
     preferencias: PreferenciasPlano;
     restricoes: RestricoesPlanoInternas;
     codigosComOferta: Set<string>;
+    /** Período vigente (RPC `periodo_letivo_atual`); ausente no contexto leve. */
+    periodoAtivo?: string;
     /**
      * Quando true, tools de recomendação (buscar_materias_unb) devolvem só matérias
      * com turma ofertada no período ativo. Ligado pelo chat embutido no Montador de
      * Grade (body.contexto === 'montador'); o /assistente comum deixa desligado.
      */
     apenasComOferta?: boolean;
+    /**
+     * E-mail do aluno logado (do token, não do body). Sem plano no contexto, as
+     * tools de optativas usam para achar a matriz no servidor (matriz_optativas.ts).
+     */
+    emailAluno?: string;
 }
 
 export interface AgenteResultado {
     reply: string;
+    /** Resumo do que as tools devolveram neste turno; o cliente reenvia no histórico. */
+    fatos?: FatoConsultado[];
     plano?: PlanoFormaturav2;
     restricoes: RestricoesPlanoInternas;
     /** Uso de tokens por chamada ao LLM (tracking de custo no dashboard admin). */
@@ -82,6 +97,8 @@ export interface LlmMessage {
         id: string;
         function: { name: string; arguments: string };
     }>;
+    /** Blocos crus do provedor, repassados no turno seguinte do loop de tools. */
+    provider_content?: unknown;
 }
 
 export type ChamarLlmFn = (
@@ -144,7 +161,8 @@ export function gerarPlanoDoContexto(ctx: AgenteContexto): PlanoFormaturav2 {
                 adicionarEm: ctx.restricoes.adicionarEm,
             },
         },
-        ctx.codigosComOferta
+        ctx.codigosComOferta,
+        ctx.periodoAtivo
     );
 }
 

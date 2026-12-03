@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -68,6 +69,13 @@ class _MemStore extends StudyStore {
   @override
   Future<List<Json>> sessions(String owner) async => [];
   @override
+  Future<List<Json>> studySummaries(
+    String owner, {
+    required bool exams,
+  }) async => [];
+  @override
+  Future<int> pendingCount(String owner) async => 0;
+  @override
   Future<List<Json>> pending(String owner) async => [];
   @override
   Future<List<Json>> exams(String owner) async => [];
@@ -92,7 +100,7 @@ const cp = 'subjects/s/content/i/comments';
 class _Backend {
   final calls = <String>[];
   final bodies = <String, List<Json>>{};
-  final routes = <String, http.Response Function(http.Request)>{};
+  final routes = <String, FutureOr<http.Response> Function(http.Request)>{};
   Json status = {'comments': true, 'rules_version': 'v1'};
   int statusCode = 200;
   Json page = {'terms_required': false, 'terms_version': 'v1'};
@@ -287,6 +295,28 @@ void main() {
       c = null;
     });
   }
+
+  scenario(
+    'likes render before the reply, reconcile and roll back without reloading',
+    (tester) async {
+      final response = Completer<http.Response>();
+      b.routes['POST $cp/c1/like'] = (_) => response.future;
+      await launch(tester);
+      final initialReads = b.count('GET $cp');
+      await tester.tap(find.text('Curtir · 2'));
+      await tester.pump();
+      expect(find.text('Curtido · 3'), findsOneWidget);
+      expect(response.isCompleted, isFalse);
+      response.complete(b.json({'accepted': true, 'liked': true, 'likes': 4}));
+      await tester.pumpAndSettle();
+      expect(find.text('Curtido · 4'), findsOneWidget);
+      b.routes['POST $cp/c1/like'] = (_) => b.fail(503, 'UNAVAILABLE');
+      await tester.tap(find.text('Curtido · 4'));
+      await tester.pumpAndSettle();
+      expect(find.text('Curtido · 4'), findsOneWidget);
+      expect(b.count('GET $cp'), initialReads);
+    },
+  );
 
   group('menu', () {
     for (final platform in platforms) {

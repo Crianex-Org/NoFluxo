@@ -1,7 +1,7 @@
 # Darcy — API FastAPI de busca e recomendação
 
 O serviço atual roda em `api_producao.py`, com Gemini para embeddings,
-Supabase/pgvector para catálogo e Maritaca para roteamento e geração. O backend
+Supabase/pgvector para catálogo e Claude (Anthropic) para roteamento e geração (até 11/2026 era a Maritaca). O backend
 TypeScript chama esta API; o orquestrador de chat também existe no backend. O nome
 da pasta não indica um servidor MCP por stdin/stdout no caminho atual.
 
@@ -36,12 +36,20 @@ nesses POSTs Python.
   A busca deduplica por código, mantém a maior similaridade, ordena e limita o
   resultado combinado a **25** disciplinas. Isso depende de catálogo vetorizado
   compatível no banco; este README não confirma sua atualização em produção.
-- Os endpoints de recomendação usam `sabiazinho-4` com `tool_choice="auto"`
+- **Modo detalhado** (`/buscar-materias` com `detalhado: true`, desde 29/11/2026;
+  só o backend pede, para a busca ranqueada de `backend/src/services/agente/busca_ranqueada.ts`):
+  - `candidatas_por_termo` entre 20 e 100 (padrão 20) vira o `match_count`;
+  - a resposta é `{ termos, vetores_termos, candidatas: [{ codigo, nome, semelhancas }] }`,
+    com a semelhança em cada termo (0 onde não apareceu) e **sem** o corte em 25;
+  - sem `detalhado`, a resposta e o corte são os de sempre (o `/recomendar` não muda);
+  - funções puras em `sabia_utils.py` (`combinar_candidatas_por_termo`,
+    `limitar_candidatas_por_termo`), com testes em `test_sabia_utils.py`.
+- Os endpoints de recomendação usam `CLAUDE_MODEL_CLASSIFICACAO` (padrão `claude-haiku-5-5`) com `tool_choice` auto
   para escolher `buscar_materias_unb`, `buscar_optativas_curso` ou
   `explicar_materia`. Apesar do prompt pedir uma ferramenta, o código trata
   resposta direta sem tool call. Tool calls textuais também têm recuperação em
   `tool_call_utils.py`.
-- Após uma ferramenta, `sabia-4` gera lista ou explicação, com `max_tokens=5000`.
+- Após uma ferramenta, `CLAUDE_MODEL_AGENTE` (padrão `claude-haiku-5-5`) gera lista ou explicação, com `max_tokens=5000`.
   Optativas exigem `matriz_curricular`; explicações usam a ementa recuperada.
   O parser de listas deduplica e restringe cards aos códigos da ferramenta
   quando ela retorna uma lista JSON válida. Esse filtro não é uma garantia sobre
@@ -57,7 +65,7 @@ no ambiente ou `.env` fora do Git:
 | --- | --- |
 | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | Acesso privilegiado ao catálogo e gravação de uso de IA. |
 | `GOOGLE_API_KEY` | Embeddings Gemini. |
-| `MARITACA_API_KEY` | Cliente OpenAI-compatible em `https://chat.maritaca.ai/api`. |
+| `ANTHROPIC_API_KEY` | Cliente da Claude (SDK `anthropic`). `CLAUDE_MODEL_CLASSIFICACAO` e `CLAUDE_MODEL_AGENTE` trocam os modelos. |
 | `MCP_AGENT_API_KEY` | Chave compartilhada para os POSTs; deve coincidir com a configuração do backend. |
 | `ALLOWED_ORIGINS` | Lista separada por vírgulas; defaults locais são `http://localhost:5173,http://localhost:3000`. |
 | `GIT_SHA` | Identificação opcional de commit em `/health`. |
@@ -75,7 +83,7 @@ a conexão com esta API. `npm run dev:full` no backend oferece a subida conjunta
 [`k8s.mcp-agent.Dockerfile`](../k8s.mcp-agent.Dockerfile) é um alvo separado:
 Uvicorn na porta 8000, dois workers e cópia dos módulos Python da raiz da pasta.
 
-`sabia_utils.py` configura Maritaca sem retries: conexão de 10 segundos,
+`sabia_utils.py` configura o cliente da Claude sem retries: conexão de 10 segundos,
 roteamento sem stream com read timeout de 60 segundos, geração final sem stream
 com 240 segundos e stream com 90 segundos de inatividade de leitura. São limites
 de cliente, não medições de latência nem um prazo total de busca+geração; chamadas

@@ -48,6 +48,16 @@ describe('decideProtectedRouteAccess', () => {
 		});
 	});
 
+	it('bloqueia anônimo e deslogado em /simulador-ira (exige conta real)', () => {
+		const esperado = { action: 'redirect', to: '/login?redirect=%2Fsimulador-ira' };
+		expect(decideProtectedRouteAccess('/simulador-ira', anonymous)).toEqual(esperado);
+		expect(decideProtectedRouteAccess('/simulador-ira', loggedOut)).toEqual(esperado);
+	});
+
+	it('permite conta real em /simulador-ira', () => {
+		expect(decideProtectedRouteAccess('/simulador-ira', realUser())).toEqual({ action: 'allow' });
+	});
+
 	it('permite conta real (sem escopo admin) em /plano-formatura e /suporte', () => {
 		expect(decideProtectedRouteAccess('/plano-formatura', realUser())).toEqual({ action: 'allow' });
 		expect(decideProtectedRouteAccess('/suporte', realUser())).toEqual({ action: 'allow' });

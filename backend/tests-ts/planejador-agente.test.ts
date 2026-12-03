@@ -84,7 +84,7 @@ describe("planejador_agente — Executores de Tools", () => {
         const ctx = ctxBase();
         const r = await executarTool("ferramenta_inexistente", {}, ctx);
         const parsed = JSON.parse(r.resultado);
-        expect(parsed.erro).toContain("desconhecida");
+        expect(parsed.erro_de_uso).toContain("desconhecida");
     });
 
     test("consultar_plano sem código retorna resumo", async () => {
@@ -104,11 +104,11 @@ describe("planejador_agente — Executores de Tools", () => {
         expect(parsed.chRestanteTotalHoras).toBe(1800);
     });
 
-    test("consultar_plano com código inválido retorna erro", async () => {
+    test("consultar_plano com código fora do plano retorna situacao", async () => {
         const ctx = ctxBase();
         const r = await executarTool("consultar_plano", { codigo: "ZZZZZ000" }, ctx);
         const parsed = JSON.parse(r.resultado);
-        expect(parsed.erro).toContain("não encontrada");
+        expect(parsed.situacao).toBe("fora_do_plano");
     });
 
     test("simular_cenario com mudança de carga retorna antes e depois", async () => {
@@ -134,7 +134,7 @@ describe("planejador_agente — Executores de Tools", () => {
             ctx
         );
         const parsed = JSON.parse(r.resultado);
-        expect(parsed.erro).toContain("8 e 32");
+        expect(parsed.erro_de_uso).toContain("8 e 32");
     });
 
     test("ajustar_carga com limite válido retorna plano e atualiza contexto", async () => {
@@ -157,7 +157,7 @@ describe("planejador_agente — Executores de Tools", () => {
             ctx
         );
         const parsed = JSON.parse(r.resultado);
-        expect(parsed.erro).toContain("acao");
+        expect(parsed.erro_de_uso).toContain("acao");
     });
 
     test("mover_materia adiar funciona e atualiza contexto", async () => {
@@ -186,7 +186,35 @@ describe("planejador_agente — Executores de Tools", () => {
         expect(ctx.restricoes.priorizar).not.toContain("AAA0001");
     });
 
-    test("mover_materia com código inexistente retorna erro", async () => {
+    test("mover_materia não adia nem prioriza matéria concluída ou em curso", async () => {
+        const ctx = ctxBase();
+        ctx.fluxogramaAtual = JSON.stringify({
+            dados_fluxograma: [[
+                { codigo: "AAA0001", status: "APR" },
+                { codigo: "BBB0002", status: "MATR" },
+            ]],
+        });
+
+        const concluida = await executarTool("mover_materia", { codigo: "AAA0001", acao: "adiar" }, ctx);
+        expect(JSON.parse(concluida.resultado).situacao).toBe("ja_concluida");
+        expect(concluida.planoAtualizado).toBeUndefined();
+
+        const emCurso = await executarTool("mover_materia", { codigo: "BBB0002", acao: "priorizar" }, ctx);
+        expect(JSON.parse(emCurso.resultado).situacao).toBe("em_curso");
+
+        expect(ctx.restricoes.adiar).toEqual([]);
+        expect(ctx.restricoes.priorizar).toEqual([]);
+    });
+
+    test("mover_materia remover_restricao vale mesmo para matéria já concluída", async () => {
+        const ctx = ctxBase();
+        ctx.restricoes.adiar = ["AAA0001"];
+        ctx.fluxogramaAtual = JSON.stringify({ dados_fluxograma: [[{ codigo: "AAA0001", status: "APR" }]] });
+        await executarTool("mover_materia", { codigo: "AAA0001", acao: "remover_restricao" }, ctx);
+        expect(ctx.restricoes.adiar).not.toContain("AAA0001");
+    });
+
+    test("mover_materia com código fora do currículo retorna situacao", async () => {
         const ctx = ctxBase();
         const r = await executarTool(
             "mover_materia",
@@ -194,7 +222,67 @@ describe("planejador_agente — Executores de Tools", () => {
             ctx
         );
         const parsed = JSON.parse(r.resultado);
-        expect(parsed.erro).toContain("não está entre");
+        expect(parsed.situacao).toBe("fora_do_curriculo");
+    });
+
+    // Regressão (#317): "Adiar" não pode tocar o histórico do aluno.
+    describe("mover_materia não altera o histórico", () => {
+        const fluxograma = JSON.stringify({
+            dados_fluxograma: [
+                [{ codigo: "AAA0001", status: "APR" }],
+                [{ codigo: "BBB0002", status: "MATR", creditos: 4 }],
+            ],
+        });
+
+        function ctxComHistorico(): AgenteContexto {
+            return { ...ctxBase(), fluxogramaAtual: fluxograma };
+        }
+
+        test.each([
+            ["concluída", "AAA0001", "concluída"],
+            ["em curso", "BBB0002", "em curso"],
+        ])("adiar matéria %s é recusado e não muda restrições", async (_rotulo, codigo, trecho) => {
+            const ctx = ctxComHistorico();
+            const r = await executarTool("mover_materia", { codigo, acao: "adiar" }, ctx);
+            // Resultado de negócio (situacao/mensagem), não falha do sistema (erro).
+            expect(JSON.parse(r.resultado).mensagem).toContain(trecho);
+            expect(r.planoAtualizado).toBeUndefined();
+            expect(ctx.restricoes.adiar).toEqual([]);
+            expect(ctx.fluxogramaAtual).toBe(fluxograma);
+        });
+
+        test("adiar e desfazer matéria faltante preserva concluídas e em curso", async () => {
+            const ctx = ctxComHistorico();
+            const semAdiar = await executarTool("consultar_plano", {}, ctx);
+
+            const adiada = await executarTool("mover_materia", { codigo: "CCC0003", acao: "adiar" }, ctx);
+            expect(ctx.restricoes.adiar).toEqual(["CCC0003"]);
+            expect(adiada.planoAtualizado?.semestreAtual?.materias.map((m) => m.codigo)).toEqual(["BBB0002"]);
+            const alocadas = adiada.planoAtualizado!.plano.flatMap((s) =>
+                s.materias.filter((m) => "codigo" in m).map((m) => (m as { codigo: string }).codigo)
+            );
+            expect(alocadas).not.toContain("AAA0001");
+            expect(alocadas).not.toContain("BBB0002");
+
+            const desfeita = await executarTool(
+                "mover_materia",
+                { codigo: "CCC0003", acao: "remover_restricao" },
+                ctx
+            );
+            expect(ctx.restricoes.adiar).toEqual([]);
+            expect(desfeita.planoAtualizado?.semestreAtual?.materias.map((m) => m.codigo)).toEqual(["BBB0002"]);
+            expect(ctx.fluxogramaAtual).toBe(fluxograma);
+            expect(JSON.parse((await executarTool("consultar_plano", {}, ctx)).resultado)).toEqual(
+                JSON.parse(semAdiar.resultado)
+            );
+        });
+
+        test("remover_restricao ainda limpa adiamento antigo de matéria do histórico", async () => {
+            const ctx = ctxComHistorico();
+            ctx.restricoes.adiar = ["BBB0002"];
+            await executarTool("mover_materia", { codigo: "BBB0002", acao: "remover_restricao" }, ctx);
+            expect(ctx.restricoes.adiar).toEqual([]);
+        });
     });
 });
 
@@ -299,12 +387,12 @@ describe("planejador_agente — Loop de Conversa", () => {
         expect(naoSystem).toHaveLength(20);
     });
 
-    test("isAvailable retorna false sem MARITACA_API_KEY", () => {
-        const oldKey = process.env.MARITACA_API_KEY;
-        delete process.env.MARITACA_API_KEY;
+    test("isAvailable retorna false sem ANTHROPIC_API_KEY", () => {
+        const oldKey = process.env.ANTHROPIC_API_KEY;
+        delete process.env.ANTHROPIC_API_KEY;
         const svc = new PlanejadorAgenteService();
         expect(svc.isAvailable()).toBe(false);
-        if (oldKey) process.env.MARITACA_API_KEY = oldKey;
+        if (oldKey) process.env.ANTHROPIC_API_KEY = oldKey;
     });
 
     test("múltiplas tool calls em sequência", async () => {
@@ -327,23 +415,32 @@ describe("planejador_agente — Loop de Conversa", () => {
 });
 
 describe("planejador_agente — uso parcial quando a conversa falha", () => {
-    const fetchOriginal = global.fetch;
-    const keyOriginal = process.env.MARITACA_API_KEY;
+    const keyOriginal = process.env.ANTHROPIC_API_KEY;
+    let create: jest.SpyInstance;
+    beforeEach(async () => {
+        process.env.ANTHROPIC_API_KEY = "test-key";
+        const { getClaudeClient } = await import("../src/config/claude");
+        create = jest.spyOn(getClaudeClient().messages, "create");
+    });
     afterEach(() => {
-        global.fetch = fetchOriginal;
-        process.env.MARITACA_API_KEY = keyOriginal;
+        create.mockRestore();
+        if (keyOriginal === undefined) delete process.env.ANTHROPIC_API_KEY;
+        else process.env.ANTHROPIC_API_KEY = keyOriginal;
     });
 
-    test("erro na 3ª chamada à Maritaca leva junto o usage das duas já pagas", async () => {
+    /** Resposta da Messages API pedindo uma tool, com o uso cobrado. */
+    const pedeTool = (id: string, input_tokens: number, output_tokens: number) => ({
+        stop_reason: "tool_use",
+        content: [{ type: "tool_use", id, name: "consultar_plano", input: {} }],
+        usage: { input_tokens, output_tokens },
+    });
+
+    test("erro na 3ª chamada à Claude leva junto o usage das duas já pagas", async () => {
         const { usageParcialDoErro } = await import("../src/utils/ai_usage_logger");
-        process.env.MARITACA_API_KEY = "test-key";
-        const ok = (message: LlmMessage, usage: Record<string, number>) =>
-            new globalThis.Response(JSON.stringify({ choices: [{ message }], usage }), { status: 200 });
-        global.fetch = jest
-            .fn()
-            .mockResolvedValueOnce(ok(respostaComTool("consultar_plano", {}, "c1"), { prompt_tokens: 900, completion_tokens: 40, total_tokens: 940 }))
-            .mockResolvedValueOnce(ok(respostaComTool("consultar_plano", {}, "c2"), { prompt_tokens: 1200, completion_tokens: 30 }))
-            .mockResolvedValueOnce(new globalThis.Response("upstream error", { status: 500 })) as any;
+        create
+            .mockResolvedValueOnce(pedeTool("c1", 900, 40))
+            .mockResolvedValueOnce(pedeTool("c2", 1200, 30))
+            .mockRejectedValueOnce(new Error("upstream 500"));
 
         const svc = new PlanejadorAgenteService();
         const erro = await svc
@@ -351,17 +448,52 @@ describe("planejador_agente — uso parcial quando a conversa falha", () => {
             .then(() => null, (e: unknown) => e);
 
         expect(erro).toBeInstanceOf(Error);
-        expect((erro as Error).message).toMatch(/Maritaca API error: 500/);
+        expect((erro as Error).message).toMatch(/upstream 500/);
         expect(usageParcialDoErro(erro)).toEqual([
-            { model: "sabia-4", prompt_tokens: 900, completion_tokens: 40, total_tokens: 940 },
-            { model: "sabia-4", prompt_tokens: 1200, completion_tokens: 30, total_tokens: 1230 },
+            { model: "claude-haiku-5-5", prompt_tokens: 900, completion_tokens: 40, total_tokens: 940, cache_read_tokens: 0, cache_creation_tokens: 0 },
+            { model: "claude-haiku-5-5", prompt_tokens: 1200, completion_tokens: 30, total_tokens: 1230, cache_read_tokens: 0, cache_creation_tokens: 0 },
+        ]);
+    });
+
+    test("os blocos da resposta voltam intactos junto do resultado da tool", async () => {
+        const blocos = [
+            { type: "thinking", thinking: "", signature: "sig" },
+            { type: "tool_use", id: "c1", name: "consultar_plano", input: {} },
+        ];
+        create
+            .mockResolvedValueOnce({ stop_reason: "tool_use", content: blocos, usage: { input_tokens: 10, output_tokens: 5 } })
+            .mockResolvedValueOnce({
+                stop_reason: "end_turn",
+                content: [{ type: "text", text: "Seu plano está em dia." }],
+                usage: { input_tokens: 20, output_tokens: 8, cache_read_input_tokens: 100 },
+            });
+
+        const r = await new PlanejadorAgenteService().conversar([{ role: "user", content: "como está meu plano?" }], ctxBase());
+
+        expect(r.reply).toBe("Seu plano está em dia.");
+        const segunda = create.mock.calls[1][0];
+        expect(segunda.model).toBe("claude-haiku-5-5");
+        // Cache de prompt: fim das tools, fim das instruções e marcador de topo.
+        expect(segunda.cache_control).toEqual({ type: "ephemeral" });
+        expect(segunda.system).toEqual([expect.objectContaining({ type: "text", cache_control: { type: "ephemeral" } })]);
+        expect(segunda.tools.map((t: any) => !!t.cache_control)).toEqual(
+            segunda.tools.map((_: unknown, i: number) => i === segunda.tools.length - 1)
+        );
+        expect(segunda.messages.slice(-2)).toEqual([
+            { role: "assistant", content: blocos },
+            { role: "user", content: [expect.objectContaining({ type: "tool_result", tool_use_id: "c1" })] },
+        ]);
+        // Leitura de cache custa 10% do preço de entrada: 20 + 0,1 × 100 = 30 no
+        // custo (prompt_tokens); total_tokens guarda os 128 tokens reais.
+        expect(r.usage).toEqual([
+            { model: "claude-haiku-5-5", prompt_tokens: 10, completion_tokens: 5, total_tokens: 15, cache_read_tokens: 0, cache_creation_tokens: 0 },
+            { model: "claude-haiku-5-5", prompt_tokens: 30, completion_tokens: 8, total_tokens: 128, cache_read_tokens: 100, cache_creation_tokens: 0 },
         ]);
     });
 
     test("uma conversa nova não herda o parcial da anterior", async () => {
         const { usageParcialDoErro } = await import("../src/utils/ai_usage_logger");
-        process.env.MARITACA_API_KEY = "test-key";
-        global.fetch = jest.fn().mockResolvedValue(new globalThis.Response("x", { status: 500 })) as any;
+        create.mockRejectedValue(new Error("x"));
         const svc = new PlanejadorAgenteService();
         const e1 = await svc.conversar([{ role: "user", content: "a" }], ctxBase()).catch((e) => e);
         const e2 = await svc.conversar([{ role: "user", content: "b" }], ctxBase()).catch((e) => e);

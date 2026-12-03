@@ -13,6 +13,7 @@ const GENERICAS = [
     "consultar_informacoes_materia",
     "consultar_turmas_materia",
     "buscar_materias_unb",
+    "listar_optativas_do_curso",
     "buscar_materias_por_local",
     "consultar_opinioes_disciplina",
 ];
@@ -61,13 +62,14 @@ describe("ToolRegistry — gating por contexto", () => {
     test("tool de plano chamada em contexto leve retorna erro amigável (não executa)", async () => {
         const r = await defaultRegistry.execute("consultar_plano", {}, criarContextoLeve());
         const parsed = JSON.parse(r.resultado);
-        expect(parsed.erro).toContain("plano de formatura");
+        expect(parsed.situacao).toBe("requer_plano");
+        expect(parsed.mensagem).toContain("plano de formatura");
         expect(r.planoAtualizado).toBeUndefined();
     });
 
     test("tool desconhecida retorna erro", async () => {
         const r = await defaultRegistry.execute("ferramenta_inexistente", {}, criarContextoLeve());
-        expect(JSON.parse(r.resultado).erro).toContain("desconhecida");
+        expect(JSON.parse(r.resultado).erro_de_uso).toContain("desconhecida");
     });
 
     test("consultar_status_materia classifica pelo histórico real (fluxograma_atual)", async () => {

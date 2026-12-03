@@ -125,7 +125,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(tester.binding.transientCallbackCount, 0);
       expect(find.text('4'), findsOneWidget);
-      expect(find.text('dias no fluxo'), findsOneWidget);
+      expect(find.text('dias de estudo'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   }

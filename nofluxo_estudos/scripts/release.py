@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""NoFluxo store builds. No review submission or production rollout."""
+"""Project Agave store builds. No review submission or production rollout."""
 from __future__ import annotations
 
 import argparse
@@ -83,7 +83,7 @@ def configuration(app=APP, environ=None):
     for key, expected in ORIGINS.items():
         require(
             values.get(key, "").rstrip("/") == expected,
-            f"{key} must identify the approved NoFluxo production origin",
+            f"{key} must identify the approved Project Agave production origin",
         )
         values[key] = expected
     key = values.get("SUPABASE_ANON_KEY", "")
@@ -407,7 +407,7 @@ def ipa_identity(path):
 def require_apple_sign_in(entitlements):
     require(
         entitlements.get("com.apple.developer.applesignin") == ["Default"],
-        "New NoFluxo iOS builds require the Sign in with Apple entitlement",
+        "New Project Agave iOS builds require the Sign in with Apple entitlement",
     )
 
 

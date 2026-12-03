@@ -1,5 +1,5 @@
 import {CGU_BLUEPRINT,CGU_BLUEPRINT_HASH,selectCguPaper,scoreCguPaper,ExamCandidate} from './exam-blueprint';
-import {Pool,PoolClient} from 'pg';import {z} from 'zod';import {digest,uuid,requireCondition,EditorialError} from './contracts';import {checkComment,COMMENT_FILTER_VERSION} from './comment-filter';import {LOCAL_STUDY_TARGET,StudyRuntimeTarget} from './runtime-target';import {gradeAnswer,publicQuestion,correctSolutionEquivalenceAvailable} from './learner';
+import {Pool,PoolClient} from 'pg';import {z} from 'zod';import {digest,uuid,requireCondition,EditorialError} from './contracts';import {checkComment,COMMENT_FILTER_VERSION} from './comment-filter';import {LOCAL_STUDY_TARGET,StudyRuntimeTarget,subjectKindGate} from './runtime-target';import {gradeAnswer,publicQuestion,correctSolutionEquivalenceAvailable} from './learner';
 export const examCreate=z.object({event_id:uuid,subject_id:uuid,preset:z.enum(['infra_training_v1','cgu_2026_infra_objective_v1']).optional()}).strict();
 export const examAnswer=z.object({event_id:uuid,slot_id:uuid,answer:z.union([z.boolean(),z.string().length(1),z.null()]),expected_event_id:uuid.nullable().optional()}).strict();
 /** Node bindings pin this CGU Infra curriculum, never arbitrary subjects (independent of development mode). */
@@ -49,7 +49,7 @@ export class StudyCommunity {
  /** Transaction frame: verify target, 5 s lock budget, the caller as `app.study_user` (functions and RLS read it), advisory lock of the caller. */
  private async open<T>(user:string|undefined,action:(c:PoolClient)=>Promise<T>):Promise<T>{const c=await this.pool.connect();try{await c.query('BEGIN ISOLATION LEVEL READ COMMITTED');await this.target.verify(c,user);await c.query("SET LOCAL lock_timeout='5s'");if(user!==undefined)await c.query("SELECT set_config('app.study_user',$1,true)",[user]);if(this.target.local)await c.query("SET LOCAL study.environment='local'");if(user!==undefined)await c.query('SELECT pg_advisory_xact_lock(hashtextextended($1,812041))',[user]);const result=await action(c);await c.query('COMMIT');return result;}catch(e){await c.query('ROLLBACK').catch(()=>undefined);throw communityError(e);}finally{c.release();}}
  private async run<T>(user:string,action:(c:PoolClient)=>Promise<T>):Promise<T>{requireCondition(uuid.safeParse(user).success,'LOGIN_REQUIRED');return this.open(user,action);}
- private async context(c:PoolClient,subject:string){this.parse(uuid,subject);const s=(await c.query('SELECT s.*,h.release_id FROM study.subjects s JOIN study.subject_heads h ON h.subject_id=s.id WHERE s.id=$1',[subject])).rows[0];requireCondition(s&&(!s.context.test_fixture||this.allowSyntheticFixtures),'NOT_FOUND');return s;}
+ private async context(c:PoolClient,subject:string){this.parse(uuid,subject);const s=(await c.query('SELECT s.*,h.release_id FROM study.subjects s JOIN study.subject_heads h ON h.subject_id=s.id WHERE s.id=$1'+subjectKindGate(this.target),[subject])).rows[0];requireCondition(s&&(!s.context.test_fixture||this.allowSyntheticFixtures),'NOT_FOUND');return s;}
  private mode(s:any){return this.allowDevelopment&&s.slug.startsWith('cgu-infra-dev-')&&s.context.local_development_dataset===true;}
  private modes(s:any):string[]{return visibleModes(this.mode(s));}
  /** `university_review` is accepted here only (comments), never in modes(): exam coverage keeps the official receipts. */
@@ -91,7 +91,9 @@ export class StudyCommunity {
     requireCondition(row.status==='visible'&&!row.hidden,'NOT_FOUND');
     const r=(await c.query('SELECT study.comment_report($1,$2,$3,$4) AS r',[id,subject,item,(p as any).reason])).rows[0].r;if(r?.alert)alert={comment_id:id,reason:(p as any).reason,pending:Number(r.pending)||0,held:Number(r.held)||0};return {accepted:true};}
    requireCondition((await c.query(`SELECT 1 FROM study.comments m WHERE m.id=$1 AND m.subject_id=$2 AND m.item_id=$3 AND m.status='visible' AND NOT ${hiddenFor('m','$4')}`,[id,subject,item,user])).rowCount,'NOT_FOUND');
-   if((p as any).liked)await c.query('INSERT INTO study.comment_likes VALUES($1,$2) ON CONFLICT DO NOTHING',[id,user]);else await c.query('DELETE FROM study.comment_likes WHERE comment_id=$1 AND user_id=$2',[id,user]);return {accepted:true};});
+   if((p as any).liked)await c.query('INSERT INTO study.comment_likes VALUES($1,$2) ON CONFLICT DO NOTHING',[id,user]);else await c.query('DELETE FROM study.comment_likes WHERE comment_id=$1 AND user_id=$2',[id,user]);
+   const likes=(await c.query('SELECT count(*)::int AS count FROM study.comment_likes WHERE comment_id=$1',[id])).rows[0].count;
+   return {accepted:true,liked:(p as any).liked,likes};});
   if(alert)try{this.notifier?.notify(alert);}catch{/* alerting is best effort and never changes the response */}
   return result;}
  /** Author is derived from the comment; the response never carries `blocked_id` or the block id (no authorship oracle beyond §2.2). */
