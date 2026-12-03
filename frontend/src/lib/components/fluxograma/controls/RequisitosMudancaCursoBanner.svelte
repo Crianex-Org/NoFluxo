@@ -139,12 +139,60 @@
 		}
 		return lista;
 	});
+
+	/**
+	 * Critérios de desempate entre candidatos (docs/simulador-ira.md, CEPE 130/2026,
+	 * art. 12). São só informação: não entram no veredito nem na contagem de requisitos.
+	 * A média ponderada no curso pretendido vem primeiro, mas não é calculada aqui.
+	 */
+	let desempate = $derived.by(() => {
+		if (!avaliacao) return null;
+		const ira = dadosFluxograma.ira;
+		return {
+			cargaHoraria: `${avaliacao.destino.horasObrigatoriasEOptativas.toLocaleString('pt-BR')} h`,
+			ira:
+				typeof ira === 'number' && Number.isFinite(ira)
+					? ira.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 4 })
+					: null
+		};
+	});
 </script>
+
+{#snippet complemento()}
+	{#if desempate}
+		<section
+			aria-label="Critérios de desempate"
+			class="border-border bg-muted/40 rounded-xl border p-4"
+		>
+			<h3 class="text-foreground text-sm font-semibold">Critérios de desempate</h3>
+			<p class="text-muted-foreground mt-1 text-xs leading-relaxed">
+				Só informação: não são requisitos e não mudam o resultado acima. Havendo empate entre
+				candidatos, valem nesta ordem a média ponderada no curso pretendido, a carga horária e o
+				IRA.
+			</p>
+			<dl class="divide-border mt-3 divide-y text-sm">
+				<div class="flex items-start justify-between gap-3 py-2">
+					<dt class="text-foreground">Carga horária aproveitada no curso pretendido</dt>
+					<dd class="text-foreground shrink-0 font-semibold tabular-nums">
+						{desempate.cargaHoraria}
+					</dd>
+				</div>
+				<div class="flex items-start justify-between gap-3 py-2">
+					<dt class="text-foreground">Seu IRA</dt>
+					<dd class="text-foreground shrink-0 font-semibold tabular-nums">
+						{desempate.ira ?? 'Não informado no histórico'}
+					</dd>
+				</div>
+			</dl>
+		</section>
+	{/if}
+{/snippet}
 
 <RequisitosBanner
 	tipo="mudanca"
 	{requisitos}
 	{erro}
+	{complemento}
 	avaliacaoPronta={!!avaliacao && !avaliacaoRodando}
 	carregando={avaliacaoRodando || integralizacaoLoading}
 	temIntegralizacao={!!integralizacao}
