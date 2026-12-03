@@ -117,6 +117,25 @@ describe('getIntegralizacao recalculando por disciplinas (R46)', () => {
 		expect(r?.pctTotal).toBe(50);
 	});
 
+	// #326: a simulação de mudança de curso despejava no console os códigos de
+	// disciplina do histórico do aluno, inclusive em produção.
+	it('não escreve o histórico do aluno no console', async () => {
+		const log = vi.spyOn(console, 'log').mockImplementation(() => {});
+		matriz = criarMatriz({ obr: 60, opt: 60, total: 120 });
+		grade = [
+			{ codigoMateria: 'OB', cargaHoraria: 60, categoria: 'obrigatoria' },
+			{ codigoMateria: 'O1', cargaHoraria: 60, categoria: 'optativa' },
+			{ codigoMateria: 'O2', cargaHoraria: 60, categoria: 'optativa' }
+		];
+		await getIntegralizacao({
+			curriculoCompleto: '6360/1 - 2017.1',
+			dadosFluxograma: alunoCom(['O1', 'O2']),
+			recalcularPorDisciplinas: true
+		});
+		expect(log).not.toHaveBeenCalled();
+		log.mockRestore();
+	});
+
 	it('sem exigido por categoria (0), não aplica teto', async () => {
 		matriz = criarMatriz({ obr: 0, opt: 0, total: 120 });
 		grade = [

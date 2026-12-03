@@ -92,25 +92,6 @@ type EquivalenciaSimulacaoItem = {
 		return nomeUsuario !== nomeExibido;
 	});
 
-	let ultimaAssinaturaDebugSimulacao = $state('');
-	$effect(() => {
-		const fluxo = userFluxograma;
-		const course = store.state.courseData;
-		if (!fluxo || !course) return;
-		const matrizOrigem = normalizarChaveMatriz(fluxo.matrizCurricular);
-		const matrizExibida = normalizarChaveMatriz(course.curriculoCompleto);
-		const assinatura = `${matrizOrigem}|${matrizExibida}|${String(eSimulacaoOutroCurso)}`;
-		if (assinatura === ultimaAssinaturaDebugSimulacao) return;
-		ultimaAssinaturaDebugSimulacao = assinatura;
-		console.log('[MudancaCurso:DebugSimulacao]', {
-			matrizOrigem,
-			matrizExibida,
-			modoSimulacao: eSimulacaoOutroCurso,
-			nomeCursoOrigem: fluxo.nomeCurso ?? '',
-			nomeCursoExibido: course.nomeCurso ?? ''
-		});
-	});
-
 	// Count only completed codes that match subjects in this course's curriculum
 	let matchingCompletedCount = $derived.by(() => {
 		if (!store.state.courseData) return 0;
