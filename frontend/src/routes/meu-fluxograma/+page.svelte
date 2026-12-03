@@ -211,6 +211,10 @@
 	});
 </script>
 
+{#snippet ferramentasSimulacao()}
+	<ProgressToolsSection />
+{/snippet}
+
 <PageMeta
 	title="Meu Fluxograma"
 	description="Visualize e gerencie seu progresso acadêmico na UnB"
@@ -267,6 +271,22 @@
 				Importar Histórico
 			</button>
 		</div>
+	{:else if !store.state.courseData && !courseName.trim() && !matrizCurricular.trim()}
+		<!-- Histórico salvo sem curso nem matriz: não há o que carregar (antes ficava tela em branco). -->
+		<div class="mx-auto max-w-md rounded-2xl border border-border bg-card p-8 text-center backdrop-blur-md dark:bg-background/80">
+			<AlertTriangle class="mx-auto mb-3 h-8 w-8 text-amber-700 dark:text-amber-400" />
+			<h2 class="mb-2 text-lg font-semibold text-foreground">Não identificamos seu curso</h2>
+			<p class="mb-4 text-sm text-muted-foreground">
+				Seu histórico foi salvo sem o curso ou a matriz curricular. Envie o histórico novamente para gerar o fluxograma.
+			</p>
+			<button
+				onclick={() => goto(ROUTES.UPLOAD_HISTORICO)}
+				class="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-blue-600 to-blue-800 px-6 py-3 font-semibold text-white transition-transform dark:from-blue-500 dark:to-blue-700 hover:scale-105"
+			>
+				<Upload class="h-4 w-4" />
+				Enviar histórico novamente
+			</button>
+		</div>
 	{:else if store.state.courseData}
 		<!--
 			Optativas planejadas: só aparece com itens (componente interno); no topo para destaque.
@@ -299,6 +319,7 @@
 							</div>
 						{/if}
 						<FluxogramaHeader
+							simulationActions={!store.state.isAnonymous ? ferramentasSimulacao : undefined}
 							courseName={store.state.courseData.nomeCurso}
 							matrizCurricular={store.state.courseData.matrizCurricular}
 							tipoCurso={store.state.courseData.tipoCurso}
@@ -319,7 +340,7 @@
 
 				<!-- z-0: diagrama na base; modais ficam em z-[500]+ e a faixa de progresso em z-40 para não ficarem sob o transform dos cards -->
 				<div
-					class="relative z-0 h-[calc(100dvh-9.5rem)] shrink-0 overflow-hidden md:h-auto md:min-h-0 md:flex-1 md:shrink md:basis-0 [@media(orientation:landscape)_and_(max-height:560px)]:h-auto [@media(orientation:landscape)_and_(max-height:560px)]:min-h-0 [@media(orientation:landscape)_and_(max-height:560px)]:flex-1 [@media(orientation:landscape)_and_(max-height:560px)]:shrink [@media(orientation:landscape)_and_(max-height:560px)]:basis-0"
+					class="relative z-0 overflow-hidden {fluxogramaFocusMode ? 'h-auto min-h-0 flex-1 basis-0' : 'h-[calc(100dvh-9.5rem)] shrink-0'} md:h-auto md:min-h-0 md:flex-1 md:shrink md:basis-0 [@media(orientation:landscape)_and_(max-height:560px)]:h-auto [@media(orientation:landscape)_and_(max-height:560px)]:min-h-0 [@media(orientation:landscape)_and_(max-height:560px)]:flex-1 [@media(orientation:landscape)_and_(max-height:560px)]:shrink [@media(orientation:landscape)_and_(max-height:560px)]:basis-0"
 					bind:this={fluxogramaViewportRef}
 				>
 					<FluxogramContainer
@@ -360,7 +381,6 @@
 						{curriculoCompletoAtual}
 						onMatrizChange={handleMatrizChange}
 					/>
-					<ProgressToolsSection />
 				</div>
 			{:else if !fluxogramaFocusMode}
 				<div class="relative z-40 border-t border-border pt-4">
