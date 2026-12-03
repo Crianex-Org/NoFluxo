@@ -29,7 +29,14 @@ beforeAll(() => {
 	}));
 	HTMLElement.prototype.scrollIntoView = vi.fn();
 });
-afterEach(cleanup);
+// O Dialog do bits-ui devolve o scroll do <body> num setTimeout de 24 ms depois de
+// desmontar. Se o arquivo termina antes disso, o timer roda com o jsdom já desfeito
+// ("document is not defined") e o Vitest reprova a execução mesmo com todos os testes
+// passando. Espera o timer antes de seguir.
+afterEach(async () => {
+	cleanup();
+	await new Promise((resolve) => setTimeout(resolve, 50));
+});
 
 const dados: DadosFluxogramaUser = {
 	nomeCurso: 'Curso atual',
