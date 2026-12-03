@@ -120,6 +120,28 @@ describe('calcularIntegralizacaoDupla', () => {
 		expect(resultado.atende70porcento).toBe(true);
 	});
 
+	it.each([
+		[699.9, false],
+		[700, true],
+		[700.1, true]
+	])('na fronteira dos 70%%: %d h de 1000 h -> atende = %s', (chRealizada, atende) => {
+		const resultado = calcularIntegralizacaoDupla(
+			integralizacao({
+				exigido: { chObrigatoria: 1000, chOptativa: 0, chComplementar: 0, chTotal: 1000 },
+				realizado: {
+					chObrigatoria: chRealizada,
+					chOptativa: 0,
+					chComplementar: 0,
+					chTotal: chRealizada
+				},
+				codigosConcluidos: []
+			}),
+			[]
+		);
+		expect(resultado.podeAvaliar).toBe(true);
+		expect(resultado.atende70porcento).toBe(atende);
+	});
+
 	it('limita CH optativa realizada ao exigido no destino (não infla o percentual)', () => {
 		const base = {
 			exigido: { chObrigatoria: 1000, chOptativa: 100, chComplementar: 0, chTotal: 1100 },
