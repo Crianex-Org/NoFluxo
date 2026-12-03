@@ -155,6 +155,24 @@ describe("recomendarPorHorarioLivre — filtro determinístico de horário", () 
         expect(candidatos.map((c) => c.codigo)).toEqual(["FGA0001"]);
     });
 
+    /**
+     * #318: a suspeita da demo era recomendação com turma de outro semestre. Uma
+     * turma de `ano_periodo` diferente do período da montagem não é oferta: não
+     * recomenda a matéria nem conta como "tem oferta própria".
+     */
+    it("turma de outro período não vira recomendação", async () => {
+        // FGA0001 só tem turma no semestre anterior e no seguinte; FGA0002, no atual.
+        db.turmas.push({ id_materia: 1, ano_periodo: "2026.1", horario: "2M12" });
+        db.turmas.push({ id_materia: 1, ano_periodo: "2027.1", horario: "2M12" });
+        db.turmas.push({ id_materia: 2, ano_periodo: "2026.2", horario: "3T12" });
+
+        const livreTotal = maskLivre(0n, ["M", "T", "N"]);
+        const resultado = await recomendarPorHorarioLivre("aluno@unb.br", "8117/-2 - 2018.2", livreTotal.toString(), "2026.2");
+
+        const candidatos = (resultado as any).candidatos as Array<{ codigo: string }>;
+        expect(candidatos.map((c) => c.codigo)).toEqual(["FGA0002"]);
+    });
+
     it("FGA0003 (optativa sem oferta) nunca aparece como candidata, mesmo com horário livre total", async () => {
         db.turmas.push({ id_materia: 1, ano_periodo: "2026.2", horario: "2M12" });
         db.turmas.push({ id_materia: 2, ano_periodo: "2026.2", horario: "3T12" });
