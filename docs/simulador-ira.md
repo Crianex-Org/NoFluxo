@@ -35,7 +35,7 @@ Resolução CEG 0001/2020, já implementada em `frontend/src/lib/utils/ira-simul
 | Iniciação científica voluntária | IRA ≥ 2,8 | Edital PIBIC 2026/27 |
 | PIBIC / PIBITI com bolsa | IRA ≥ 3,0 | Editais ProIC 2025 e 2026/27 |
 | Dupla diplomação | IRA ≥ 3,0 (requisito) e desempate final | CEPE 130/2026, art. 14–15 |
-| Mudança de curso | Desempate: MP no curso pretendido → carga horária → IRA | CEPE 130/2026, art. 12 |
+| Mudança de curso | Classificação pela carga horária em obrigatórias do curso pretendido. Desempate: MP nas obrigatórias e optativas do curso pretendido cursadas na UnB → carga horária total no curso pretendido → IRA | Edital DEG/SAA 04/2026, itens 3.3 e 3.5; CEPE 0130/2026, art. 12, IV (lidos em 03/12/2026) |
 | Matrícula em turma | Último desempate, depois de DACES, formando, posição no curso e aderência ao fluxo | Notícia SIGAA (2022) e página da SAA |
 | Monitoria | IRA e MP entram na seleção; varia por unidade | Edital FE 2024 |
 | Editais específicos | Podem exigir bem mais (ex.: IRA 4,0 no edital IL/UCD 2026) | Edital IL 01/2026 |

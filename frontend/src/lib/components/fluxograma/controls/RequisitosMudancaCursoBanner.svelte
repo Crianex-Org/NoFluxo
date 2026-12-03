@@ -141,15 +141,18 @@
 	});
 
 	/**
-	 * Critérios de desempate entre candidatos (docs/simulador-ira.md, CEPE 130/2026,
-	 * art. 12). São só informação: não entram no veredito nem na contagem de requisitos.
-	 * A média ponderada no curso pretendido vem primeiro, mas não é calculada aqui.
+	 * Classificação e desempate da mudança de curso (Edital DEG/SAA 04/2026, itens 3.3 e
+	 * 3.5; Resolução CEPE 0130/2026, art. 12, IV). São só informação: não entram no
+	 * veredito nem na contagem de requisitos. A média ponderada (Resolução CEG 0001/2020)
+	 * não é calculada aqui.
 	 */
-	let desempate = $derived.by(() => {
-		if (!avaliacao) return null;
+	const horas = (h: number) => `${(Math.round(h * 10) / 10).toLocaleString('pt-BR')} h`;
+	let classificacao = $derived.by(() => {
+		if (!avaliacao || !integralizacao?.realizado) return null;
 		const ira = dadosFluxograma.ira;
 		return {
-			cargaHoraria: `${avaliacao.destino.horasObrigatoriasEOptativas.toLocaleString('pt-BR')} h`,
+			chObrigatoria: horas(integralizacao.realizado.chObrigatoria ?? 0),
+			chTotal: horas(avaliacao.destino.horasObrigatoriasEOptativas),
 			ira:
 				typeof ira === 'number' && Number.isFinite(ira)
 					? ira.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 4 })
@@ -159,31 +162,60 @@
 </script>
 
 {#snippet complemento()}
-	{#if desempate}
+	{#if classificacao}
 		<section
-			aria-label="Critérios de desempate"
+			aria-label="Classificação e desempate"
 			class="border-border bg-muted/40 rounded-xl border p-4"
 		>
-			<h3 class="text-foreground text-sm font-semibold">Critérios de desempate</h3>
+			<h3 class="text-foreground text-sm font-semibold">Classificação e desempate</h3>
 			<p class="text-muted-foreground mt-1 text-xs leading-relaxed">
-				Só informação: não são requisitos e não mudam o resultado acima. Havendo empate entre
-				candidatos, valem nesta ordem a média ponderada no curso pretendido, a carga horária e o
-				IRA.
+				Só informação: não são requisitos e não mudam o resultado acima. Os valores são estimados a
+				partir do seu histórico nesta simulação.
 			</p>
-			<dl class="divide-border mt-3 divide-y text-sm">
-				<div class="flex items-start justify-between gap-3 py-2">
-					<dt class="text-foreground">Carga horária aproveitada no curso pretendido</dt>
-					<dd class="text-foreground shrink-0 font-semibold tabular-nums">
-						{desempate.cargaHoraria}
-					</dd>
-				</div>
-				<div class="flex items-start justify-between gap-3 py-2">
-					<dt class="text-foreground">Seu IRA</dt>
-					<dd class="text-foreground shrink-0 font-semibold tabular-nums">
-						{desempate.ira ?? 'Não informado no histórico'}
-					</dd>
-				</div>
-			</dl>
+
+			<h4 class="text-muted-foreground mt-3 text-xs font-semibold tracking-wide uppercase">
+				Classificação
+			</h4>
+			<div class="flex items-start justify-between gap-3 py-2 text-sm">
+				<p class="text-foreground">Carga horária em obrigatórias do curso pretendido</p>
+				<p class="text-foreground shrink-0 font-semibold tabular-nums">
+					{classificacao.chObrigatoria}
+				</p>
+			</div>
+			<p class="text-muted-foreground text-xs leading-relaxed">
+				Os candidatos são ordenados da maior para a menor.
+			</p>
+
+			<h4 class="text-muted-foreground mt-4 text-xs font-semibold tracking-wide uppercase">
+				Desempate, nesta ordem
+			</h4>
+			<ol class="divide-border divide-y text-sm">
+				<li class="flex items-start justify-between gap-3 py-2">
+					<p class="text-foreground">
+						1. Média ponderada das menções nas obrigatórias e optativas do curso pretendido cursadas
+						na UnB
+					</p>
+					<p class="text-muted-foreground shrink-0">Não calculada aqui</p>
+				</li>
+				<li class="flex items-start justify-between gap-3 py-2">
+					<p class="text-foreground">
+						2. Carga horária total no curso pretendido (obrigatórias e optativas)
+					</p>
+					<p class="text-foreground shrink-0 font-semibold tabular-nums">
+						{classificacao.chTotal}
+					</p>
+				</li>
+				<li class="flex items-start justify-between gap-3 py-2">
+					<p class="text-foreground">3. IRA</p>
+					<p class="text-foreground shrink-0 font-semibold tabular-nums">
+						{classificacao.ira ?? 'Não informado no histórico'}
+					</p>
+				</li>
+			</ol>
+			<p class="text-muted-foreground mt-2 text-xs leading-relaxed">
+				Fonte: Edital DEG/SAA 04/2026, itens 3.3 e 3.5, e Resolução CEPE 0130/2026, art. 12. As
+				regras mudam entre editais; confira o vigente na página da SAA.
+			</p>
 		</section>
 	{/if}
 {/snippet}
