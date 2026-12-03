@@ -192,6 +192,35 @@ sem linhas ou com todas as conexões, aguarda atualização de layout e restaura
 modo/hover em `finally`. Isso é exportação de imagem do fluxograma, não exportação
 do histórico acadêmico em PDF.
 
+Exportações com setas (PNG "Com todas as conexões" e PDF "Quadro com conexões"
+do Plano de Formatura) usam um renderizador próprio, separado da tela:
+`utils/export-arestas.ts` (`arestasDiretas`: pré/co-requisitos diretos pela
+expressão completa, como o PlannerSvelteFlow; as funções de grupos OU existem e
+têm teste, mas não são desenhadas — exibir alternativas piorou a leitura na
+iteração 12 e foi revertido, então alternativas OU ainda aparecem como
+setas/textos comuns), `utils/export-conexoes.ts` (funções puras: portas próprias
+por aresta, um tronco por origem e vão com ponto de divisão, faixas sem x
+compartilhado entre origens, pontes em arco nos cruzamentos, rotas estritamente
+ortogonais, colchete tracejado para co-requisito do mesmo semestre com pares
+adjacentes, cor por disciplina de origem — paleta de 12 cores, 6 matizes × 2
+luminosidades, com coloração por conflito; substitui a cor por trilha — e rodapé
+"Também requer/Cursar junto com" com "(sem. N)" do cabeçalho) e
+`utils/export-conexoes-dom.ts` (cópia fora da tela, SVG sem `var()`, legenda).
+`screenshot.ts::capturarCanvas` limita a área (≤ 16 Mpx). Pré-requisitos de
+semestre não vizinho viram texto no card com toco de seta. A tela
+(PrerequisiteConnections, prerequisite-routing, canvas do Planner) não usa esse
+código.
+
+A folha "Exportar plano" do `PlanoFormaturaView` oferece dois formatos, gerados
+ao escolher: **Lista** (padrão; `plano-pdf.ts`, vetorial A4, sempre claro, para
+imprimir) e **Quadro com conexões** (`plano-pdf-conexoes.ts`): o quadro é montado
+dos dados por `utils/export-plano-quadro.ts` (MATR, slots, rótulos), passa pelo
+renderizador acima e vira uma página do tamanho do conteúdo com PNG comprimido
+(`'FAST'`, ~1 MB), no tema da tela; arquivo `plano-formatura-<curso>-conexoes.pdf`.
+Compartilhar/Baixar/Visualizar valem para os dois. Evidência e notas por
+iteração: `plans/_implemented/2026-12-02_setas-exportacao-fluxograma*.md`; e2e
+determinístico `tests-e2e/exportacao-setas.spec.ts` (HAR de leituras públicas).
+
 ### Plano de formatura e montador de grade
 
 `planoFormaturaStore` mantém plano Motor 2, preferências, onboarding, limite de
@@ -366,6 +395,12 @@ execução ou cobertura completa.
 - `npm run test:integration` usa Playwright Chromium, um worker, sem retries,
   `localhost:5173` e servidor `npm run dev`. Há specs de a11y, impersonação,
   setas, montagem manual, regressão mobile e exploração de login/upload/IA.
+  `exportacao-setas.spec.ts` confere o PNG com conexões e o PDF "Quadro com
+  conexões" com HAR fixa. Em 2026-12-02, `setas-prereq.spec.ts` passou no modo
+  "Todas" e falhou nos modos Diretas/Cadeia por causa preexistente: compara
+  `stroke` com hex, e a tela usa `var(--edge-…)` desde os tokens de tema. No
+  Node 25 local, as suítes `LoginForm`/`ExcluirConta.a11y` falham ao importar
+  `stores/auth.ts` (`localStorage` global do Node).
   Specs exploratórios podem depender de ambiente/dados; revisar seus fixtures
   antes de interpretar um resultado como integração isolada.
 - `npm run check`, lint, format e cobertura são scripts disponíveis. Não há

@@ -20,6 +20,7 @@
 	import * as Dialog from '$lib/components/ui/dialog';
 	import { toast } from 'svelte-sonner';
 	import { gerarPlanoPdf, montarModeloPlanoPdf } from '$lib/utils/plano-pdf';
+	import { gerarPlanoPdfConexoes } from '$lib/utils/plano-pdf-conexoes';
 	import {
 		abrirArquivo,
 		baixarArquivo,
@@ -220,7 +221,13 @@
 	 * gerado ao abrir a folha, ANTES do toque em "Compartilhar": o Safari só abre a
 	 * folha do sistema logo após um toque. (Ctrl+P continua imprimindo o
 	 * PlanoFormaturaPrint.)
+	 *
+	 * Dois formatos, escolhidos na própria folha: "Lista" (o PDF vetorial acima,
+	 * padrão) e "Quadro com conexões" (colunas por semestre com as setas de pré e
+	 * co-requisito, ver plano-pdf-conexoes.ts).
 	 */
+	type FormatoPdf = 'lista' | 'conexoes';
+	let formatoPdf = $state<FormatoPdf>('lista');
 	let exportAberto = $state(false);
 	let arquivoPronto = $state<File | null>(null);
 	let exportFalhou = $state(false);
@@ -234,6 +241,17 @@
 		arquivoPronto = null;
 		exportFalhou = false;
 		try {
+			if (formatoPdf === 'conexoes') {
+				const arquivo = await gerarPlanoPdfConexoes({
+					plano,
+					materiasMATR,
+					semestreAtual,
+					unidade: displayUnit,
+					curso: fluxogramaStore.state.courseData
+				});
+				if (minha === geracao) arquivoPronto = arquivo;
+				return;
+			}
 			const modelo = montarModeloPlanoPdf({
 				plano,
 				materiasMATR,
@@ -250,6 +268,12 @@
 			console.error('Erro ao exportar PDF:', error);
 			if (minha === geracao) exportFalhou = true;
 		}
+	}
+
+	function escolherFormatoPdf(formato: FormatoPdf): void {
+		if (formato === formatoPdf) return;
+		formatoPdf = formato;
+		void gerarArquivoPdf();
 	}
 
 	function handleExportPDF() {
@@ -740,6 +764,29 @@
 				{arquivoPronto?.name ?? (exportFalhou ? 'Não foi possível gerar' : 'Gerando…')}
 			</Dialog.Description>
 		</Dialog.Header>
+
+		<div
+			role="radiogroup"
+			aria-label="Formato do PDF"
+			class="grid grid-cols-2 gap-1 rounded-xl border border-border p-1"
+		>
+			{#each [{ valor: 'lista', rotulo: 'Lista', detalhe: 'Para imprimir' }, { valor: 'conexoes', rotulo: 'Quadro com conexões', detalhe: 'Setas de pré-requisito' }] as op (op.valor)}
+				<button
+					type="button"
+					role="radio"
+					aria-checked={formatoPdf === op.valor}
+					data-formato-pdf={op.valor}
+					onclick={() => escolherFormatoPdf(op.valor as FormatoPdf)}
+					class="touch-manipulation rounded-lg px-2 py-2 text-left transition-colors {formatoPdf ===
+					op.valor
+						? 'bg-primary/10 text-foreground dark:bg-purple-500/15'
+						: 'text-muted-foreground hover:bg-foreground/5'}"
+				>
+					<span class="block text-sm font-semibold">{op.rotulo}</span>
+					<span class="block text-xs text-muted-foreground">{op.detalhe}</span>
+				</button>
+			{/each}
+		</div>
 
 		{#if exportFalhou}
 			<p class="text-sm text-muted-foreground">Não consegui gerar o PDF deste plano.</p>

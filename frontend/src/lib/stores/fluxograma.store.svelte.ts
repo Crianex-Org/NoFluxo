@@ -32,6 +32,7 @@ import {
 } from '$lib/types/equivalencia';
 import { getSubjectsBySemester } from '$lib/types/curso';
 import { captureScreenshot } from '$lib/utils/screenshot';
+import { arestasDiretas } from '$lib/utils/export-arestas';
 import { toast } from 'svelte-sonner';
 import type { AuthState } from '$lib/types/auth';
 
@@ -1011,11 +1012,19 @@ function createFluxogramaStore() {
 			// "Todas as conexões": a imagem usa o desenho próprio da exportação (setas só
 			// entre vizinhos + "também requer"), então a tela fica sem setas durante a captura.
 			const comConexoes = captureOptions?.connectionMode === 'all';
-			const conexoes = comConexoes
-				? (state.courseData?.materias ?? []).flatMap((m) =>
-						(m.preRequisitos ?? []).map((pr) => ({ de: pr.codigoMateria, para: m.codigoMateria }))
-					)
-				: undefined;
+			// Fonte única das arestas (mesma do PDF do plano): expressão completa de
+			// pré/co-requisitos, sem ancestrais transitivos. O filtro de "cards presentes"
+			// acontece na cópia do DOM.
+			const curso = state.courseData;
+			const conexoes =
+				comConexoes && curso
+					? arestasDiretas(
+							curso,
+							curso.materias.map((m) => m.codigoMateria)
+						)
+					: comConexoes
+						? []
+						: undefined;
 			const nomes = comConexoes
 				? Object.fromEntries(
 						(state.courseData?.materias ?? []).map((m) => [m.codigoMateria.trim().toUpperCase(), m.nomeMateria])
