@@ -98,7 +98,9 @@ export async function avaliarRequisitosDuplaDiplomacao(
 
 	const integralizacao = calcularIntegralizacaoDupla(integralizacaoDestino, materiasDestino);
 
-	const ira = dadosFluxograma.ira ?? 0;
+	// IRA ausente no histórico não é IRA zero: fica NaN, e a tela mostra
+	// "não foi possível ler" em vez de reprovar o aluno com "0,00".
+	const ira = dadosFluxograma.ira ?? Number.NaN;
 	const avaliacaoIra: AvaliacaoIra = {
 		ira,
 		minimoIra: IRA_MINIMO_DUPLA_DIPLOMACAO,
