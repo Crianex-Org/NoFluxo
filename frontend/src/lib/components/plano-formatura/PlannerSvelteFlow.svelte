@@ -163,6 +163,8 @@
 			const colSemestre = integColunas?.plano[index];
 			const iraSemestre =
 				iraColunas?.plano?.[index] ?? (!temMATR && index === 0 ? iraColunas?.emCurso : undefined);
+
+			// Renderiza um cabeçalho pro semestre
 			newNodes.push({
 				id: `header-${semestre.indice}`,
 				type: 'header',

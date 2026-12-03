@@ -11,6 +11,7 @@ import { SupabaseWrapper } from "../../../supabase_wrapper";
 import { parseFluxograma } from "../../plano_formatura.service";
 import { norm, type AgenteContexto } from "../context";
 import type { AgentTool } from "../tool_registry";
+import { resolverMateria, PROPRIEDADES_CODIGO_OU_NOME } from "../resolver_materia";
 
 /**
  * Situação acadêmica resumida a partir do contexto (fluxograma + integralização).
@@ -92,7 +93,7 @@ async function consultarHistoricoAluno(ctx: AgenteContexto): Promise<string> {
 
 function consultarStatusMateria(args: Record<string, unknown>, ctx: AgenteContexto): string {
     const codigo = typeof args.codigo === "string" ? norm(args.codigo) : "";
-    if (!codigo) return JSON.stringify({ erro: "Código da matéria não fornecido." });
+    if (!codigo) return JSON.stringify({ erro_de_uso: "Código da matéria não fornecido." });
 
     const { completed, currentSemester } = parseFluxograma(ctx.fluxogramaAtual);
     const pertenceAoCurriculo = ctx.materias.some((m) => norm(m.codigo) === codigo);
@@ -129,18 +130,16 @@ export const consultarStatusMateriaTool: AgentTool = {
         function: {
             name: "consultar_status_materia",
             description:
-                "Diz o status de UMA matéria no histórico do aluno: 'concluida', 'em_curso', 'pendente' (falta cursar, está no currículo) ou 'fora_do_curriculo'. Use para responder 'já fiz X?' ou 'ainda preciso de X?'.",
+                "Diz o status de UMA matéria no histórico do aluno: 'concluida', 'em_curso', 'pendente' (falta cursar, está no currículo) ou 'fora_do_curriculo'. Use para responder 'já fiz X?' ou 'ainda preciso de X?'. Aceita o código ou o nome da matéria.",
             parameters: {
                 type: "object",
-                properties: {
-                    codigo: {
-                        type: "string",
-                        description: "Código da matéria (ex: MAT0025). Obrigatório.",
-                    },
-                },
-                required: ["codigo"],
+                properties: { ...PROPRIEDADES_CODIGO_OU_NOME },
             },
         },
     },
-    execute: async (args, ctx) => ({ resultado: consultarStatusMateria(args, ctx) }),
+    execute: async (args, ctx) => {
+        const r = await resolverMateria(args, ctx);
+        if ("resultado" in r) return { resultado: r.resultado };
+        return { resultado: consultarStatusMateria({ codigo: r.codigo }, ctx) };
+    },
 };

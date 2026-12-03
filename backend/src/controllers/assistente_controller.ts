@@ -28,8 +28,10 @@ import { estadoCota } from '../services/darcy_cota.service';
 import { SupabaseWrapper } from '../supabase_wrapper';
 import { PlanejadorAgenteService, ehComandoDireto, type MensagemChat } from '../services/planejador_agente.service';
 import { criarContextoLeve } from '../services/agente/context';
+import { mensagemDoCliente } from '../services/agente/fatos';
 import { montarContextoAgente } from './PlanejamentoController';
 import { RESPOSTA_FORA_DE_ESCOPO, avaliarEscopo, ultimaRespostaDoHistorico } from '../services/chat/escopo_gate';
+import { nomesDasMaterias } from '../services/chat/nomes_materias';
 import { AI_SEM_CREDITOS_BODY, isMaritacaSemCreditos } from '../config/maritaca_errors';
 import { ERRO_IA_GENERICO, registrarFalha } from '../utils/erro_publico';
 
@@ -165,7 +167,7 @@ export const AssistenteController: EndpointController = {
                 if (!messages.every((m: any) => m && (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string')) {
                     return res.status(400).json({ error: 'messages deve ser array de { role, content }.' });
                 }
-                const historico: MensagemChat[] = messages.map((m: any) => ({ role: m.role, content: m.content }));
+                const historico: MensagemChat[] = messages.map(mensagemDoCliente);
 
                 // Comando direto (/turmas COD) responde do banco, sem LLM: não gasta cota.
                 const semLlm = ehComandoDireto(historico);
@@ -228,12 +230,17 @@ export const AssistenteController: EndpointController = {
                     });
                 }
 
+                // Nomes dos códigos citados, para o chip do chat (ver nomes_materias.ts).
+                const nomes = await nomesDasMaterias(resultado.reply);
+
                 // O modelo já respondeu (e cobrou): quem saiu gasta a pergunta, só não recebe a resposta.
                 if (pergunta?.clienteSaiu()) return;
 
                 const cota = pergunta ? pergunta.cota : await estadoCota(usuario.id).catch(() => undefined);
                 return res.status(200).json({
                     reply: resultado.reply,
+                    nomes,
+                    ...(resultado.fatos ? { fatos: resultado.fatos } : {}),
                     plano: resultado.plano ?? undefined,
                     restricoes: resultado.restricoes,
                     cota,

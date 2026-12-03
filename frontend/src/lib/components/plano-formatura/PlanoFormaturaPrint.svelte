@@ -3,7 +3,6 @@
 	import {
 		formatarCarga,
 		montarSemestresImpressao,
-		type IntegralizacaoImpressao,
 		type MateriaEmCurso
 	} from './plano-impressao';
 
@@ -24,8 +23,6 @@
 		semestresRestantes?: number | null;
 		totalCriticas: number;
 		displayUnit: 'creditos' | 'horas';
-		/** Integralização por coluna, a mesma do cabeçalho do canvas. */
-		integralizacao?: IntegralizacaoImpressao | null;
 	}
 
 	let {
@@ -36,13 +33,10 @@
 		formaturaEstimada,
 		semestresRestantes,
 		totalCriticas,
-		displayUnit,
-		integralizacao
+		displayUnit
 	}: Props = $props();
 
-	const semestres = $derived(
-		montarSemestresImpressao(plano, materiasMATR, semestreAtual, integralizacao)
-	);
+	const semestres = $derived(montarSemestresImpressao(plano, materiasMATR, semestreAtual));
 	const geradoEm = new Date().toLocaleDateString('pt-BR');
 
 	/** Move o nó para o <body>: a impressão esconde todos os outros filhos do body. */

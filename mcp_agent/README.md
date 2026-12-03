@@ -36,6 +36,14 @@ nesses POSTs Python.
   A busca deduplica por código, mantém a maior similaridade, ordena e limita o
   resultado combinado a **25** disciplinas. Isso depende de catálogo vetorizado
   compatível no banco; este README não confirma sua atualização em produção.
+- **Modo detalhado** (`/buscar-materias` com `detalhado: true`, desde 29/11/2026;
+  só o backend pede, para a busca ranqueada de `backend/src/services/agente/busca_ranqueada.ts`):
+  - `candidatas_por_termo` entre 20 e 100 (padrão 20) vira o `match_count`;
+  - a resposta é `{ termos, vetores_termos, candidatas: [{ codigo, nome, semelhancas }] }`,
+    com a semelhança em cada termo (0 onde não apareceu) e **sem** o corte em 25;
+  - sem `detalhado`, a resposta e o corte são os de sempre (o `/recomendar` não muda);
+  - funções puras em `sabia_utils.py` (`combinar_candidatas_por_termo`,
+    `limitar_candidatas_por_termo`), com testes em `test_sabia_utils.py`.
 - Os endpoints de recomendação usam `CLAUDE_MODEL_CLASSIFICACAO` (padrão `claude-haiku-5-5`) com `tool_choice` auto
   para escolher `buscar_materias_unb`, `buscar_optativas_curso` ou
   `explicar_materia`. Apesar do prompt pedir uma ferramenta, o código trata

@@ -27,6 +27,11 @@ function horasDaMateria(m: { creditos?: number }): number {
 	return (m.creditos ?? 4) * 15;
 }
 
+/** Dados de integralização do plano (só existem no PlanoFormaturav2). */
+export function integralizacaoDo(plano: PlanoFormatura) {
+	return 'integralizacao' in plano ? plano.integralizacao : undefined;
+}
+
 /**
  * Rótulo do semestre `index` do plano. Sem matrícula (MATR) no semestre corrente,
  * é ele que o plano preenche — espelha `offsetSemestre` do backend
@@ -53,14 +58,15 @@ export function rotuloSemestreEmCurso(semestreAtual: number): string {
 	return `Semestre ${semestreAtual} (Em Curso)`;
 }
 
-/**
- * Rótulos de integralização por coluna, já calculados para o canvas
- * (`calcularIntegralizacaoPorSemestre`, no store do plano). A impressão recebe os
- * mesmos, para tela e PDF não divergirem.
- */
-export interface IntegralizacaoImpressao {
-	emCurso: { rotuloIntegralizacao: string } | null;
-	plano: { rotuloIntegralizacao: string }[];
+/** Projeção "~N% integralizado" a partir das horas acumuladas. */
+export function criarPctIntegralizado(
+	plano: PlanoFormatura
+): (horas: number) => string | undefined {
+	const integ = integralizacaoDo(plano);
+	return (horas) =>
+		integ && integ.horasExigidasTotal > 0
+			? `~${Math.min(100, Math.round((horas / integ.horasExigidasTotal) * 100))}% integralizado`
+			: undefined;
 }
 
 export interface LinhaImpressao {
@@ -85,13 +91,16 @@ export interface SemestreImpressao {
 export function montarSemestresImpressao(
 	plano: PlanoFormatura,
 	materiasMATR: MateriaEmCurso[],
-	semestreAtual: number,
-	integColunas?: IntegralizacaoImpressao | null
+	semestreAtual: number
 ): SemestreImpressao[] {
+	const pct = criarPctIntegralizado(plano);
+	const integ = integralizacaoDo(plano);
+	let acumuladas = integ?.horasIntegralizadas ?? 0;
 	const temMATR = materiasMATR.length > 0;
 	const saida: SemestreImpressao[] = [];
 
 	if (temMATR) {
+		acumuladas += integ?.horasEmCurso ?? 0;
 		const linhas = materiasMATR.map((m) => ({
 			codigo: m.codigo,
 			nome: m.nome ?? m.codigo,
@@ -101,7 +110,7 @@ export function montarSemestresImpressao(
 		}));
 		saida.push({
 			titulo: rotuloSemestreEmCurso(semestreAtual),
-			integralizado: integColunas?.emCurso?.rotuloIntegralizacao,
+			integralizado: pct(acumuladas),
 			horas: linhas.reduce((acc, l) => acc + l.horas, 0),
 			linhas
 		});
@@ -109,9 +118,10 @@ export function montarSemestresImpressao(
 
 	plano.plano.forEach((semestre, index) => {
 		const horas = horasDoSemestre(semestre);
+		acumuladas += horas;
 		saida.push({
 			titulo: rotuloSemestrePlano(semestre, index, semestreAtual, temMATR),
-			integralizado: integColunas?.plano[index]?.rotuloIntegralizacao,
+			integralizado: pct(acumuladas),
 			horas,
 			linhas: semestre.materias.map((m) =>
 				'codigo' in m

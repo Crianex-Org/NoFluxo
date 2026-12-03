@@ -4,7 +4,7 @@
  * Completions, requisição com cache de prompt e leitura da resposta.
  */
 
-import { getClaudeClient } from "../src/config/claude";
+import { esforcoDoChat, getClaudeClient } from "../src/config/claude";
 import {
     chamarClaudeChat,
     chamarClaudeTexto,
@@ -129,6 +129,25 @@ describe("chamadas à API", () => {
             model: "claude-haiku-5-5", prompt_tokens: 5050, completion_tokens: 30, total_tokens: 4080,
             cache_read_tokens: 0, cache_creation_tokens: 4000,
         }]);
+    });
+
+    it("chat: effort vem de CLAUDE_EFFORT_CHAT (padrão low; inválido cai no padrão)", async () => {
+        const original = process.env.CLAUDE_EFFORT_CHAT;
+        create.mockResolvedValue({ stop_reason: "end_turn", content: [{ type: "text", text: "ok" }], usage: { input_tokens: 1, output_tokens: 1 } });
+        const chamar = () => chamarClaudeChat({ model: "claude-haiku-5-5", messages: [{ role: "user", content: "oi" }], tools: [TOOL], onUsage: () => undefined });
+        try {
+            delete process.env.CLAUDE_EFFORT_CHAT;
+            await chamar();
+            process.env.CLAUDE_EFFORT_CHAT = "Medium";
+            await chamar();
+            process.env.CLAUDE_EFFORT_CHAT = "max";
+            await chamar();
+            expect(create.mock.calls.map((c) => c[0].output_config.effort)).toEqual(["low", "medium", "low"]);
+            expect(esforcoDoChat()).toBe("low");
+        } finally {
+            if (original === undefined) delete process.env.CLAUDE_EFFORT_CHAT;
+            else process.env.CLAUDE_EFFORT_CHAT = original;
+        }
     });
 
     it("chat: resposta final vira texto; recusa vira a frase padrão", async () => {

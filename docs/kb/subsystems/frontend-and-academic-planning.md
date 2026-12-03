@@ -337,7 +337,7 @@ Os principais pontos para reconferir esta página são:
 | Renderizador e status acadêmico | `components/fluxograma/layout/{FluxogramContainer,SemesterColumn,PrerequisiteConnections}.svelte`; `stores/fluxograma.store.svelte.ts`; `types/{materia,user,equivalencia}.ts` |
 | Integralização e simulação | `services/integralizacao.service.ts::{getIntegralizacao,pct}`; `services/mudanca-curso-requisitos.service.ts`; `utils/expressao-logica.ts` |
 | Plano Motor 2 e montador | `services/plano-formatura.service.ts`; `stores/plano-formatura.store.svelte.ts`; `services/grade-pool.service.ts`; `stores/grade.store.svelte.ts::montarAutomatico`; `utils/horario-slots.ts::autoMontarGrade` |
-| Exportar PDF do plano de formatura | `components/plano-formatura/PlanoFormaturaView.svelte::handleExportPDF` (`window.print`); `components/plano-formatura/{PlanoFormaturaPrint.svelte,plano-impressao.ts}` |
+| Exportar PDF do plano de formatura | `components/plano-formatura/PlanoFormaturaView.svelte::handleExportPDF` → `utils/plano-pdf.ts` (jsPDF vetorial, entrega via `utils/grade-pdf.ts`); `PlanoFormaturaPrint.svelte` segue para Ctrl+P; dados de `plano-impressao.ts` |
 | Oferta, preferências e notificações | `services/{turmas,oferta-turmas,preferencias-grade,vaga-notificacao}.service.ts`; `routes/(protected)/planejamento/grade/+page.svelte` |
 | Clientes Darcy e cota | `stores/assistente-chat.store.svelte.ts`; `services/{assistente,chat}.service.ts`; `stores/darcy-cota.store.svelte.ts`; `utils/darcy-cota.ts` |
 | Admin/suporte e design | `services/{ticket,dashboard,system-settings}.service.ts`; `stores/{theme,a11y}.ts`; `src/app.css`; `src/app.html`; `components/layout/{Navbar.svelte,navbar/MobileDrawer.svelte}` |
@@ -795,6 +795,22 @@ A4, com cores fixas claras independentes de `.dark`. Rótulos de semestre, horas
 `PlannerSvelteFlow`. Testes unitários em `plano-impressao.test.ts`; PDF conferido
 localmente via Playwright (Chromium, tema dark) numa rota scratch com dados
 falsos, não na rota autenticada nem em produção.
+
+### Plano de Formatura: PDF vetorial como o do Montador — 26/11/2026
+
+Branch `feat/plano-formatura-pdf-vetorial` (a partir da `main`). O botão
+"Exportar PDF" passa a seguir o esquema do PDF do Montador de Grade da
+`release/v2.4.0`: `utils/plano-pdf.ts` desenha o PDF a partir dos dados
+(`montarSemestresImpressao`), com jsPDF + jspdf-autotable — A4 retrato, sempre
+claro, uma tabela por semestre (faixa laranja = crítica, azul = optativa),
+cabeçalho/rodapé no padrão do `grade-pdf.ts` e paginação. Um `Dialog` gera o
+arquivo ao abrir e oferece Compartilhar (Web Share) / Baixar / Visualizar,
+reaproveitando a entrega de `grade-pdf.ts` (copiado verbatim da release, junto
+com o teste, para o merge da release não conflitar). `PlanoFormaturaPrint`
+continua montado para quem imprime com Ctrl+P. Testes: `utils/plano-pdf.test.ts`
+(modelo + geração real em Node) e fiação em `plano-formatura-pdf.test.ts`. PDF de
+amostra conferido localmente com dados falsos; sem verificação na rota autenticada
+nem em produção.
 
 ## Revisão de primeiro acesso e prévia CGU — 2026-11-01
 

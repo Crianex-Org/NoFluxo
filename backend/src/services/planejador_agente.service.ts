@@ -33,6 +33,7 @@ import {
 import { montarSystemPrompt } from "./agente/system_prompt";
 import { consultarTurmasMateria } from "./agente/tools/materia_tools";
 import { defaultRegistry } from "./agente/tools";
+import { blocoDeFatos, limitarFatos, removerBlocoDeFatos, resumirResultadoTool, type FatoConsultado } from "./agente/fatos";
 
 // Re-exports para compatibilidade com quem importa do service (controllers, testes).
 export type {
@@ -146,9 +147,10 @@ export class PlanejadorAgenteService {
             const turmasJson = await consultarTurmasMateria({ codigo });
             const turmasData = JSON.parse(turmasJson);
 
-            if (turmasData.erro) {
+            // erro = falha; situacao = matéria inexistente ou sem turma (ver contrato no tool_registry).
+            if (turmasData.erro || turmasData.situacao) {
                 return {
-                    reply: turmasData.erro,
+                    reply: turmasData.erro ?? turmasData.mensagem,
                     restricoes: ctx.restricoes,
                     usage: this.usageCalls,
                     semLlm: true,
@@ -172,13 +174,19 @@ export class PlanejadorAgenteService {
         const tools = defaultRegistry.schemasFor(ctx);
 
         // Montar mensagens para o LLM
+        // Respostas anteriores voltam com o que as tools devolveram naquele turno:
+        // sem isso o modelo não via consulta nenhuma no histórico e "corrigia" a
+        // resposta anterior dizendo que não tinha consultado (ver agente/fatos.ts).
         const mensagensLlm: any[] = [
             { role: "system", content: systemPrompt },
             ...historicoTruncado.map((m) => ({
                 role: m.role,
-                content: m.content,
+                content: m.role === "assistant" && m.fatos?.length
+                    ? `${m.content}\n\n${blocoDeFatos(m.fatos)}`
+                    : m.content,
             })),
         ];
+        const fatos: FatoConsultado[] = [];
 
         let planoAtualizado: PlanoFormaturav2 | undefined;
         let iteracao = 0;
@@ -199,8 +207,10 @@ export class PlanejadorAgenteService {
                 logger.info(
                     `[Iteração ${iteracao}] Resposta final (sem tool call): ${resposta.content.slice(0, 50)}...`
                 );
+                const fatosDoTurno = limitarFatos(fatos);
                 return {
-                    reply: resposta.content,
+                    reply: removerBlocoDeFatos(resposta.content),
+                    ...(fatosDoTurno.length > 0 ? { fatos: fatosDoTurno } : {}),
                     plano: planoAtualizado,
                     restricoes: ctx.restricoes,
                     usage: this.usageCalls,
@@ -249,6 +259,7 @@ export class PlanejadorAgenteService {
                         throw erroTool;
                     }
                     const { resultado, planoAtualizado: novoPlano } = execucao;
+                    fatos.push(resumirResultadoTool(nome, args, resultado));
                     this.toolCalls.push({
                         tool: nome,
                         durationMs: Date.now() - inicioTool,

@@ -22,6 +22,7 @@ import { Agent, tool, OutputGuardrailTripwireTriggered } from "@openai/agents";
 import type { OutputGuardrail, RunContext } from "@openai/agents";
 import { runSubAgente } from "../sub_run";
 import { SupabaseWrapper } from "../../../supabase_wrapper";
+import { cosineSimilarity, parseEmbeddingVector } from "../../../utils/vetores";
 import { resolveIdUserPorEmail } from "../aluno_identidade";
 import { montarDadosPlano } from "../../../controllers/PlanejamentoController";
 import {
@@ -38,6 +39,7 @@ import {
 } from "../../../utils/expressao_logica";
 import { slotMaskFromHorario, type ErroMontagem, type OpcaoGrade } from "../../../utils/horario_slots";
 import { createMaritacaModel } from "../model_provider";
+import { medirTool } from "../../../utils/ai_usage_logger";
 import type { PlanoInput } from "../../../types/planejamento";
 import { montarGrade, type ParametrosMontador, type TurmaOferta } from "../../grade/montador_grade.service";
 
@@ -85,19 +87,6 @@ function parseExprOrNull(raw: unknown): ExpressaoLogicaRecursiva | null {
 }
 
 
-function parseEmbeddingVector(raw: unknown): number[] | null {
-    if (Array.isArray(raw)) return raw.map(Number);
-    if (typeof raw === "string") {
-        try {
-            const parsed = JSON.parse(raw);
-            return Array.isArray(parsed) ? parsed.map(Number) : null;
-        } catch {
-            return null;
-        }
-    }
-    return null;
-}
-
 /** Vetor médio das matérias já concluídas — "perfil temático" do aluno. */
 async function calcularVetorPerfil(completedCodes: string[]): Promise<number[] | null> {
     if (completedCodes.length === 0) return null;
@@ -116,20 +105,6 @@ async function calcularVetorPerfil(completedCodes: string[]): Promise<number[] |
     const soma = new Array(dim).fill(0);
     for (const v of vetores) for (let i = 0; i < dim; i++) soma[i] += v[i] ?? 0;
     return soma.map((s) => s / vetores.length);
-}
-
-function cosineSimilarity(a: number[], b: number[]): number {
-    const dim = Math.min(a.length, b.length);
-    let dot = 0;
-    let normA = 0;
-    let normB = 0;
-    for (let i = 0; i < dim; i++) {
-        dot += a[i] * b[i];
-        normA += a[i] * a[i];
-        normB += b[i] * b[i];
-    }
-    if (normA === 0 || normB === 0) return 0;
-    return dot / (Math.sqrt(normA) * Math.sqrt(normB));
 }
 
 /**
@@ -636,11 +611,12 @@ export function createGradeAgent(
         name: "recomendar_por_horario_livre",
         description: "Lista matérias (obrigatórias pendentes e optativas com oferta) cuja turma cabe inteira no horário livre atual do aluno, já com pré-requisitos cumpridos, ordenadas por afinidade com o que ele já cursou.",
         parameters: z.object({}),
-        execute: async () => {
-            const resultado = await recomendarPorHorarioLivre(email, curriculoCompleto, freeMaskStr, periodoAtivo, codigosNaGrade);
-            ultimosCandidatos = "candidatos" in resultado ? resultado.candidatos : [];
-            return JSON.stringify(resultado);
-        },
+        execute: async () =>
+            medirTool("recomendar_por_horario_livre", async () => {
+                const resultado = await recomendarPorHorarioLivre(email, curriculoCompleto, freeMaskStr, periodoAtivo, codigosNaGrade);
+                ultimosCandidatos = "candidatos" in resultado ? resultado.candidatos : [];
+                return JSON.stringify(resultado);
+            }),
     });
 
     const montarGradeTool = tool({

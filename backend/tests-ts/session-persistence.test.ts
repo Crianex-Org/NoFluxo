@@ -206,6 +206,34 @@ describe("Fase 1 — persistência de sessão de chat (SupabaseSession sobre @op
         ]);
     });
 
+    it("itens gravados no mesmo insert (mesmo created_at) voltam na ordem de inserção", async () => {
+        // Turno com tool: o SDK grava pergunta, function_call, resultado e resposta num
+        // addItems só. Fora de ordem, o tool_result chega antes do tool_use e a Claude
+        // recusa a requisição (400) — o /chat/send quebrava na 2ª mensagem.
+        const sessao = new SupabaseSession("user-150");
+        const chamada = {
+            type: "function_call",
+            callId: "toolu_1",
+            name: "consultar_integralizacao",
+            arguments: "{}",
+            status: "completed",
+        } as AgentInputItem;
+        const resultado = {
+            type: "function_call_result",
+            callId: "toolu_1",
+            name: "consultar_integralizacao",
+            status: "completed",
+            output: { type: "text", text: "68%" },
+        } as AgentInputItem;
+        await sessao.addItems([itemUsuario("quanto falta?"), chamada, resultado, itemAssistente("Faltam 32%.")]);
+
+        const esperado = [itemUsuario("quanto falta?"), chamada, resultado, itemAssistente("Faltam 32%.")];
+        expect(await new SupabaseSession("user-150").getItems()).toEqual(esperado);
+        // Com limit a busca é decrescente e depois revertida: mesma ordem cronológica.
+        expect(await new SupabaseSession("user-150").getItems(3)).toEqual(esperado.slice(1));
+        expect(await new SupabaseSession("user-150").popItem()).toEqual(itemAssistente("Faltam 32%."));
+    });
+
     it("sessões de usuários diferentes não vazam histórico uma para a outra", async () => {
         const sessaoUsuarioA = new SupabaseSession("user-201");
         const sessaoUsuarioB = new SupabaseSession("user-202");

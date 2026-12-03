@@ -38,7 +38,8 @@ import { Pair } from "../utils";
 import { Request, Response } from "express";
 import { run, RunContext } from "@openai/agents";
 import { createControllerLogger } from "../utils/controller_logger";
-import { executarComContextoIA, logAiUsage, usageDoAgente, type LlmUsage } from "../utils/ai_usage_logger";
+import { executarComContextoIA, logAiToolCalls, logAiUsage, usageDoAgente, type LlmUsage, type ToolCallLog } from "../utils/ai_usage_logger";
+import { nomesDasMaterias } from "../services/chat/nomes_materias";
 import { exigirLoginIA, reservarPerguntaIA } from "../utils/ia_acesso";
 import { SupabaseWrapper } from "../supabase_wrapper";
 import { SupabaseSession } from "../services/chat/supabase_session";
@@ -148,6 +149,8 @@ export const ChatController: EndpointController = {
             const pergunta = await reservarPerguntaIA(res, usuario);
             if (!pergunta) return;
             const ctxIA = { userId: usuario.id, perguntaId: pergunta.perguntaId };
+            // Tools (medirTool): vão para ai_tool_calls, como no planejador.
+            const toolCalls: ToolCallLog[] = [];
             const contextoRun = new RunContext<unknown>();
             let usageEscopo: LlmUsage[] = [];
 
@@ -200,7 +203,7 @@ export const ChatController: EndpointController = {
                     memoria,
                     cenariosSalvos,
                 });
-                const resultado = await executarComContextoIA(ctxIA, () =>
+                const resultado = await executarComContextoIA({ ...ctxIA, toolCalls }, () =>
                     run(orquestrador, corpo.message, { session, context: contextoRun })
                 );
 
@@ -235,6 +238,9 @@ export const ChatController: EndpointController = {
                     }
                 }
 
+                // Nomes dos códigos citados, para o chip do chat (ver nomes_materias.ts).
+                const nomes = await nomesDasMaterias(reply);
+
                 // Depois da resposta, sem segurar o aluno: o que saiu da janela vira memória.
                 void consolidarMemoria(usuario.id);
 
@@ -249,6 +255,7 @@ export const ChatController: EndpointController = {
                     plano: efeitos.plano ?? undefined,
                     restricoes: efeitos.restricoes ?? undefined,
                     cota: pergunta.cota,
+                    nomes,
                 });
             } catch (error) {
                 await pergunta.estornar();
@@ -271,6 +278,8 @@ export const ChatController: EndpointController = {
                 const msg = error instanceof Error ? error.message : String(error);
                 logger.error(`Erro no chat: ${msg}`);
                 return res.status(500).json({ error: `Erro interno no servidor: ${msg}` });
+            } finally {
+                logAiToolCalls(toolCalls, ctxIA.perguntaId);
             }
         }),
 

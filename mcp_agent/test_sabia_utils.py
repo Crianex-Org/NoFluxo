@@ -31,8 +31,12 @@ from sabia_utils import (
     LLM_CONNECT_TIMEOUT_S,
     LLM_GERACAO_SEM_STREAM_TIMEOUT_S,
     MAX_TERMOS_BUSCA,
+    CANDIDATAS_POR_TERMO_MAX,
+    CANDIDATAS_POR_TERMO_PADRAO,
     claude_client_kwargs,
     codigos_validos_de,
+    combinar_candidatas_por_termo,
+    limitar_candidatas_por_termo,
     modelo_geracao,
     modelo_roteamento,
     opcoes_geracao_sem_stream,
@@ -516,6 +520,55 @@ def test_busca_logada_registra_falha_e_termos_validos():
     assert "estado['ok']" in fonte
     busca = _funcao_api_producao("ferramenta_buscar_materias_unb")
     assert "estado['ok'] = False" in ast.unparse(busca)
+
+
+# --- Modo detalhado do /buscar-materias (busca ranqueada, 24/11/2026) ---
+
+
+def test_limitar_candidatas_por_termo():
+    assert limitar_candidatas_por_termo(None) == CANDIDATAS_POR_TERMO_PADRAO
+    assert limitar_candidatas_por_termo("x") == CANDIDATAS_POR_TERMO_PADRAO
+    assert limitar_candidatas_por_termo(5) == CANDIDATAS_POR_TERMO_PADRAO
+    assert limitar_candidatas_por_termo(60) == 60
+    assert limitar_candidatas_por_termo(10_000) == CANDIDATAS_POR_TERMO_MAX
+
+
+def test_combinar_candidatas_por_termo_semelhanca_por_termo_sem_corte():
+    # A CIC0287 só aparece no 2º termo; a ICE0006 no 1º. Nenhuma some, e cada
+    # uma traz a semelhança alinhada à ordem dos termos.
+    por_termo = [
+        [
+            {"codigo_materia": "ICE0006", "nome_materia": "IA", "similaridade": 0.83},
+            {"codigo_materia": "cic0193 ", "nome_materia": "SI", "similaridade": 0.80},
+        ],
+        [
+            {"codigo_materia": "CIC0193", "nome_materia": "SI", "similaridade": 0.81},
+            {"codigo_materia": "CIC0287", "nome_materia": "RN", "similaridade": 0.79},
+        ],
+    ]
+    r = combinar_candidatas_por_termo(por_termo)
+    assert [c["codigo"] for c in r] == ["ICE0006", "CIC0193", "CIC0287"]
+    por_codigo = {c["codigo"]: c["semelhancas"] for c in r}
+    assert por_codigo["ICE0006"] == [0.83, 0.0]
+    assert por_codigo["CIC0193"] == [0.8, 0.81]
+    assert por_codigo["CIC0287"] == [0.0, 0.79]
+
+
+def test_combinar_candidatas_por_termo_ignora_codigo_vazio_e_lista_nula():
+    r = combinar_candidatas_por_termo(
+        [None, [{"codigo_materia": "", "similaridade": 1}]]
+    )
+    assert r == []
+
+
+def test_busca_detalhada_preserva_o_formato_antigo():
+    # Sem `detalhado`, continua 20 por termo e o corte em 25 (o /recomendar e os
+    # clientes antigos não mudam); o ramo detalhado devolve vetores e candidatas.
+    fonte = ast.unparse(_funcao_api_producao("ferramenta_buscar_materias_unb"))
+    assert "if detalhado else 20" in fonte
+    assert "[:25]" in fonte
+    assert "'vetores_termos'" in fonte
+    assert "combinar_candidatas_por_termo(resultados_por_termo)" in fonte
 
 
 if __name__ == "__main__":

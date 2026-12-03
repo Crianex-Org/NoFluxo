@@ -90,7 +90,10 @@ describe("detalhe de cache em ai_usage_log", () => {
 
 describe("classificarResultadoTool", () => {
     it.each([
-        ['{"erro":"Matéria ZZZ9999 não encontrada"}', { vazio: false, erro: true }],
+        ['{"erro":"Falha ao consultar turmas da matéria MAT0026."}', { vazio: false, erro: true }],
+        ['{"erro_de_uso":"Código da matéria não fornecido."}', { vazio: false, erro: true }],
+        // Resultado de negócio (sem turma, inexistente, já concluída) é vazio, não erro.
+        ['{"situacao":"sem_turmas","mensagem":"Nenhuma turma registrada"}', { vazio: true, erro: false }],
         ['{"materias":[],"total":0}', { vazio: true, erro: false }],
         ["[]", { vazio: true, erro: false }],
         ['{"codigo":"MAT0026","turmas_recentes":["T01"]}', { vazio: false, erro: false }],

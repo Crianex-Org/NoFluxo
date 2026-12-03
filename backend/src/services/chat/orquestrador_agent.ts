@@ -29,6 +29,7 @@ import { renderizarMemoria } from "./memoria_aluno";
 import type { CenarioPersistido } from "../grade/grade_estado.service";
 import { MASCARA_SEMANA_LIVRE, type EstadoMontador as EstadoMontadorTipo, type EstadoSuperficie, type Superficie } from "./superficie";
 import { RESPOSTA_FORA_DE_ESCOPO } from "./escopo_gate";
+import { medirTool } from "../../utils/ai_usage_logger";
 
 // =========================================================
 // Canal lateral: efeitos que a resposta devolve além do texto
@@ -89,6 +90,7 @@ const INSTRUCOES = `Você é a Darcy, assistente de planejamento acadêmico do N
 
 ## Tools
 - Créditos, integralização, progresso, obrigatórias pendentes (detalhe além do perfil): "consultar_integralizacao" ou "consultar_historico_aluno".
+- Optativas SEM tema ("quais optativas eu posso fazer?"): "listar_optativas_do_curso"; se forem muitas, cite até 5 (as com turma primeiro) e pergunte a área de interesse. Optativa com pre_requisito_pendente não é a melhor opção; se citar, diga qual pré-requisito falta.
 - Buscar/sugerir optativas por tema: "buscar_optativas". Módulo livre (fora da matriz) por área de interesse: "buscar_modulo_livre".
 - Turmas de uma matéria: "consultar_turmas_materia". Ementa/dados: "consultar_informacoes_materia". Opiniões: "consultar_opinioes_disciplina". Status de uma matéria: "consultar_status_materia". Matérias por local: "buscar_materias_por_local".
 - Plano de formatura: "consultar_plano" (detalhe), "simular_cenario" (e se...? sem alterar), "mover_materia" (adiar/priorizar), "ajustar_carga", "ajustar_carga_semestre", "adicionar_optativa". Só altere o plano quando o aluno pedir ou confirmar.
@@ -182,6 +184,9 @@ export const TOOLS_DO_REGISTRY = [
     "consultar_turmas_materia",
     "buscar_materias_por_local",
     "consultar_opinioes_disciplina",
+    // Optativas da matriz sem tema ("quais optativas eu posso fazer?"): sem ela o
+    // Montador jogava um termo genérico na busca semântica (24/11/2026).
+    "listar_optativas_do_curso",
     "consultar_historico_aluno",
     "consultar_status_materia",
     "consultar_plano",
@@ -216,9 +221,12 @@ function adaptarToolDoRegistry(
         execute: async (args: unknown) => {
             const argumentos = args && typeof args === "object" ? (args as Record<string, unknown>) : {};
             // `execute` do registry guarda: tool de plano sem plano devolve erro legível.
-            const r = await defaultRegistry.execute(nome, argumentos, ctx);
-            if (r.planoAtualizado) aoAtualizarPlano(r.planoAtualizado);
-            return r.resultado;
+            // medirTool: a chamada vai para ai_tool_calls, como no planejador.
+            return medirTool(nome, async () => {
+                const r = await defaultRegistry.execute(nome, argumentos, ctx);
+                if (r.planoAtualizado) aoAtualizarPlano(r.planoAtualizado);
+                return r.resultado;
+            });
         },
     }) as FunctionTool<any, any, any>;
 }
@@ -289,6 +297,8 @@ export function createOrquestradorAgent(opts: OpcoesOrquestrador | string): Agen
 
     // Tools de plano mutam o contexto (ex.: mover_materia): cópia por run, nunca o do cache.
     const ctx: AgenteContexto = perfil?.ctx ? clonarContexto(perfil.ctx) : criarContextoLeve(perfil?.idUser ?? "");
+    // Sem plano no contexto, listar_optativas_do_curso acha a matriz pelo e-mail.
+    ctx.emailAluno = ctx.emailAluno ?? email;
     const restricoesAntes = assinaturaRestricoes(ctx);
     const capturarPlano = (plano: PlanoFormaturav2) => {
         efeitos.plano = plano;
