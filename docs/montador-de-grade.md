@@ -152,7 +152,11 @@ Dentro do mesmo degrau, a matéria de semestre mais baixo vale até 50% a mais
   vagas aparece na turma para o aluno decidir. Na extraordinária o aluno liga "Só
   turmas com vaga" (cenário S3).
 - **Turnos**: só turmas inteiramente dentro dos turnos permitidos.
-- **Turma travada**: a escolha manual é mantida.
+- **Turma travada**: a escolha manual é mantida. A trava é salva junto com a
+  grade (campo `travadas`, no navegador e no servidor), então continua valendo
+  depois de recarregar a página, até o aluno clicar em "Destravar".
+- **Sem as cursando**: ao abrir a tela, a matrícula em curso não é posta de volta
+  na grade ativa. Ela fica guardada na aba "Grade atual".
 - **Limite de créditos**: ao baixar o limite, as matérias saem na ordem inversa
   da escada acima (`ajustarParaLimite`).
 

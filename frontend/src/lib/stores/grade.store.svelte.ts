@@ -611,7 +611,10 @@ function createGradeStore() {
 				prioritarias: [...prioritarias],
 				turnos: [...turnosPermitidos],
 				dispensadas: [...dispensadas],
-				incluirCursando
+				incluirCursando,
+				// A trava é uma escolha do aluno ("Montar grade" não troca esta turma):
+				// sem salvar, recarregar a página a desfazia sem aviso (#462).
+				travadas: [...travadas]
 			})
 		);
 		agendarEnvio(idUser, periodo);
@@ -1392,9 +1395,10 @@ function createGradeStore() {
 			idUser = ctx.idUser;
 			periodo = ctx.periodo;
 			ultimaMontagem = null;
-			// Não persistem no localStorage: um init novo (navegação SPA de volta ao
-			// montador) não pode herdar travas/cursando da sessão anterior do store —
-			// quem sabe o estado atual é a rota, via `definirCursandoAtual` logo após.
+			// Um init novo (navegação SPA de volta ao montador) não pode herdar
+			// cursando/turmas reais da sessão anterior do store — quem sabe o estado
+			// atual é a rota, via `definirCursandoAtual` logo após. As travas voltam do
+			// que foi salvo, mais abaixo.
 			cursandoAtual = new Set();
 			turmasReais = {};
 			travadas = new Set();
@@ -1417,6 +1421,8 @@ function createGradeStore() {
 				/** Nome antigo — cache salvo antes da troca. */
 				removidas?: string[];
 				incluirCursando?: boolean;
+				/** Ausente em cenário salvo antes de a trava ser persistida. */
+				travadas?: string[];
 			} | null = null;
 			if (key && typeof localStorage !== 'undefined') {
 				try {
@@ -1458,6 +1464,15 @@ function createGradeStore() {
 				grades = [{ id, nome: 'Grade 1', selecao: {}, origem: 'usuario' }];
 				activeId = id;
 			}
+
+			// Trava só faz sentido para matéria que ainda está na lista e tem turma em
+			// alguma grade — o resto é sobra de uma oferta que mudou.
+			const comTurma = new Set(grades.flatMap((g) => Object.keys(g.selecao)));
+			travadas = new Set(
+				(Array.isArray(restaurado?.travadas) ? restaurado!.travadas : []).filter(
+					(c) => typeof c === 'string' && comTurma.has(c) && pool.some((m) => m.codigo === c)
+				)
+			);
 
 			persistPool();
 			persistCenarios();
@@ -1551,22 +1566,22 @@ function createGradeStore() {
 			if (!tg) return { ok: false, conflitaCom: null };
 			const conflito = this.conflitaCom(codigo, tg);
 			if (conflito) return { ok: false, conflitaCom: conflito };
-			updateAtivo((sel) => ({ ...sel, [codigo]: idTurma }));
 			if (!travadas.has(codigo)) travadas = new Set([...travadas, codigo]);
+			updateAtivo((sel) => ({ ...sel, [codigo]: idTurma }));
 			return { ok: true, conflitaCom: null };
 		},
 
 		/** Tira a turma escolhida — e destrava, se era uma matéria travada. */
 		removerTurma(codigo: string): void {
-			updateAtivo((sel) => {
-				const { [codigo]: _omit, ...rest } = sel;
-				return rest;
-			});
 			if (travadas.has(codigo)) {
 				const nt = new Set(travadas);
 				nt.delete(codigo);
 				travadas = nt;
 			}
+			updateAtivo((sel) => {
+				const { [codigo]: _omit, ...rest } = sel;
+				return rest;
+			});
 		},
 
 		isCursandoAtual(codigo: string): boolean {
@@ -1586,13 +1601,17 @@ function createGradeStore() {
 		definirCursandoAtual(codigos: Iterable<string>): void {
 			cursandoAtual = new Set([...codigos].map((c) => c.trim().toUpperCase()));
 			const jaEscolhidas = [...cursandoAtual].filter((c) => selecaoAtiva.has(c));
-			if (jaEscolhidas.length > 0) travadas = new Set([...travadas, ...jaEscolhidas]);
+			if (jaEscolhidas.some((c) => !travadas.has(c))) {
+				travadas = new Set([...travadas, ...jaEscolhidas]);
+				persistCenarios();
+			}
 		},
 
 		/**
 		 * Registra a turma real de cada matéria em curso e corrige o cenário ativo:
 		 * seleção restaurada que aponta outra turma (ex.: escolhida por uma montagem
-		 * antiga) volta para a da matrícula, e a matéria trava. Seleção que conflitaria
+		 * antiga) volta para a da matrícula, quem está sem turma ganha a real (só com
+		 * as em curso incluídas) e a matéria trava. Seleção que conflitaria
 		 * com outra matéria não é forçada aqui — a próxima montagem já respeita a
 		 * turma real e resolve em volta dela.
 		 */
@@ -1606,6 +1625,10 @@ function createGradeStore() {
 				if (!cursandoAtual.has(codigo)) continue;
 				const atual = cenarioAtivo?.selecao[codigo];
 				if (atual === idReal) continue;
+				// "Sem as cursando": a matrícula não ocupa esta grade. Só se corrige a
+				// turma de quem já está nela; pôr a matéria de volta a cada carregamento
+				// estourava o limite que o aluno escolheu (#465).
+				if (atual === undefined && !incluirCursando) continue;
 				const tg = pool
 					.find((m) => m.codigo === codigo)
 					?.turmas.find((t) => t.turma.id_turmas === idReal);
@@ -1616,8 +1639,8 @@ function createGradeStore() {
 				if (!conflita) corrigir[codigo] = idReal;
 			}
 			if (Object.keys(corrigir).length > 0) {
-				updateAtivo((sel) => ({ ...sel, ...corrigir }));
 				travadas = new Set([...travadas, ...Object.keys(corrigir)]);
+				updateAtivo((sel) => ({ ...sel, ...corrigir }));
 			}
 		},
 
@@ -1627,6 +1650,7 @@ function createGradeStore() {
 			const nt = new Set(travadas);
 			nt.delete(codigo);
 			travadas = nt;
+			persistCenarios();
 		},
 
 		/**
@@ -1767,8 +1791,8 @@ function createGradeStore() {
 		 * a matéria sumir da montagem seguinte sem nenhum aviso.
 		 */
 		limpar(): void {
-			updateAtivo(() => ({}));
 			travadas = new Set();
+			updateAtivo(() => ({}));
 			const { [activeId]: _omit, ...outras } = trancadasPorCenario;
 			trancadasPorCenario = outras;
 		},
@@ -1879,14 +1903,14 @@ function createGradeStore() {
 				atual -= c.creditos;
 			}
 			if (remover.size === 0) return;
+			if ([...remover].some((c) => travadas.has(c))) {
+				travadas = new Set([...travadas].filter((c) => !remover.has(c)));
+			}
 			updateAtivo((sel) => {
 				const out = { ...sel };
 				for (const codigo of remover) delete out[codigo];
 				return out;
 			});
-			if ([...remover].some((c) => travadas.has(c))) {
-				travadas = new Set([...travadas].filter((c) => !remover.has(c)));
-			}
 			ultimaMontagem = null;
 		},
 

@@ -34,6 +34,8 @@ export interface EstadoGrade {
     turnos: Array<(typeof TURNOS)[number]>;
     dispensadas: string[];
     incluirCursando: boolean;
+    /** Matérias cuja turma o aluno travou ("Montar grade" não troca). */
+    travadas: string[];
 }
 
 export type ResultadoValidacao = { ok: true; estado: EstadoGrade } | { ok: false; status: 400 | 413; erro: string };
@@ -86,7 +88,9 @@ export function validarEstadoGrade(bruto: unknown): ResultadoValidacao {
     const prioritarias = codigos(bruto.prioritarias, MAX_POOL);
     // `removidas` é o nome antigo do campo (linhas já gravadas e clientes em cache).
     const dispensadas = codigos(bruto.dispensadas ?? bruto.removidas, MAX_POOL);
-    if (!pool || !prioritarias || !dispensadas) return falha("lista de matérias inválida");
+    // Ausente em linha gravada (ou cliente em cache) de antes de a trava ser salva.
+    const travadas = codigos(bruto.travadas, MAX_POOL);
+    if (!pool || !prioritarias || !dispensadas || !travadas) return falha("lista de matérias inválida");
 
     const turnosBrutos = Array.isArray(bruto.turnos) ? bruto.turnos : [...TURNOS];
     const turnos = TURNOS.filter((t) => turnosBrutos.includes(t));
@@ -102,6 +106,7 @@ export function validarEstadoGrade(bruto: unknown): ResultadoValidacao {
         turnos: turnos.length > 0 ? turnos : [...TURNOS],
         dispensadas,
         incluirCursando: bruto.incluirCursando !== false,
+        travadas,
     };
     if (Buffer.byteLength(JSON.stringify(estado), "utf8") > MAX_BYTES) {
         return falha("Estado da grade grande demais.", 413);
