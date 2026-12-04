@@ -290,6 +290,13 @@ carregadas e turma com vagas conhecidas esgotadas. A chegada de aviso depende do
 pipeline de dados/servidor; o frontend não prova que o scraper ou notificações
 operaram em produção.
 
+Movimentos da semana (`ScheduleGrid.svelte`, biblioteca `motion`): entrada em ordem
+aleatória, deslizamento (`animate:flip`) quando o bloco muda de lugar e balanço no
+hover (`utils/grade-motion.ts`). Enquanto a Darcy responde, ou por um intervalo curto
+após montagem/ação do chat (`stores/embaralho.store.svelte.ts`), os blocos da visão
+semanal desfocam e flutuam. É só visual; “reduzir movimento” desliga. A agenda do
+celular tem apenas a entrada. Não houve verificação visual automatizada.
+
 ### Darcy, suporte e administração
 
 **Aviso de resposta do suporte (derived-code).** O sino (`NotificationsMenu`,

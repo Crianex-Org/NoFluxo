@@ -6,6 +6,7 @@
 	import { darcyCotaStore } from '$lib/stores/darcy-cota.store.svelte';
 	import { authStore } from '$lib/stores/auth';
 	import { gradeStore } from '$lib/stores/grade.store.svelte';
+	import { embaralhoStore } from '$lib/stores/embaralho.store.svelte';
 	import type { EstadoMontador } from '$lib/services/chat.service';
 	import { Bot, X, RefreshCw } from 'lucide-svelte';
 	import { scale } from 'svelte/transition';
@@ -46,18 +47,21 @@
 		verTurmas: false,
 		adicionarAGrade: onAddToGrade,
 		usarTurma: (codigo, idTurma) => {
+			embaralhoStore.pedir();
 			onUsarTurma(codigo, idTurma);
 			recolherNoCelular();
 		},
 		grade: {
 			modo: 'aplicar',
 			executar: (codigos, opcaoGrade) => {
+				embaralhoStore.pedir();
 				onAplicarGrade(codigos, opcaoGrade);
 				recolherNoCelular();
 			}
 		},
 		aplicarAcoes: onAplicarAcoes
 			? async (lista: AcaoGradeChat[]) => {
+					embaralhoStore.pedir();
 					const r = await onAplicarAcoes(lista);
 					recolherNoCelular();
 					return r;

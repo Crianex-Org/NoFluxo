@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { browser } from '$app/environment';
 	import ScheduleGrid from './ScheduleGrid.svelte';
+	import { embaralhoStore } from '$lib/stores/embaralho.store.svelte';
 	import MateriasPanel from './MateriasPanel.svelte';
 	import AnaliseGradePanel from './AnaliseGradePanel.svelte';
 	import MateriaSearchAdd from './MateriaSearchAdd.svelte';
@@ -238,6 +239,7 @@
 	async function handleGerarOpcoes(params: ParametrosMontagem): Promise<void> {
 		if (gerandoOpcoes) return;
 		gerandoOpcoes = true;
+		embaralhoStore.pedir();
 		const pontoMontar = desfazerStore.registrar('Montar grade');
 		parametrosAtuais = params;
 		try {
@@ -365,6 +367,7 @@
 	async function remontar(): Promise<void> {
 		if (remontando) return;
 		remontando = true;
+		embaralhoStore.pedir();
 		const pontoRemontar = desfazerStore.registrar('Remontar a grade');
 		try {
 			const semeadas = (await onSemear?.({ limiteCreditos: limiteSessao })) ?? {
