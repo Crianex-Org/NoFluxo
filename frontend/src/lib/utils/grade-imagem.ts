@@ -8,6 +8,7 @@
  */
 import { SLOTS_DIA } from '$lib/utils/horario-slots';
 import { corPdf, nomeLegivel, type ModeloGradePdf } from '$lib/utils/grade-pdf';
+import { formatLocalCompacto } from '$lib/utils/sigaa';
 
 /** Resolução 2x: nítido em tela retina sem estourar o tamanho do arquivo. */
 const ESCALA = 2;
@@ -164,15 +165,17 @@ export async function gerarGradePng(modelo: ModeloGradePdf, nomeArquivo: string)
 			const maxW = bw - 14;
 			ctx.fillStyle = cor.texto;
 			ctx.font = fonte('bold', 12);
-			ctx.fillText(caber(ctx, m.codigo, maxW), tx, by + 15);
-			if (bh >= 36) {
-				ctx.font = fonte(400, 10.5);
-				ctx.fillText(caber(ctx, nomeLegivel(m.nome), maxW), tx, by + 29);
+			ctx.fillText(caber(ctx, `${m.codigo}  T${m.turma.turma}`, maxW), tx, by + 15);
+			// Sala logo abaixo do código: cabe até no bloco de um horário só.
+			const sala = formatLocalCompacto(m.turma.local);
+			if (sala && bh >= 30) {
+				ctx.font = fonte(600, 10.5);
+				ctx.fillText(caber(ctx, sala, maxW), tx, by + 28);
 			}
-			if (bh >= 52) {
-				ctx.font = fonte(400, 10);
-				ctx.fillStyle = cor.texto;
-				ctx.fillText(caber(ctx, `Turma ${m.turma.turma}`, maxW), tx, by + 43);
+			const yNome = sala ? by + 42 : by + 29;
+			if (bh >= yNome - by + 6) {
+				ctx.font = fonte(400, 10.5);
+				ctx.fillText(caber(ctx, nomeLegivel(m.nome), maxW), tx, yNome);
 			}
 		}
 	});

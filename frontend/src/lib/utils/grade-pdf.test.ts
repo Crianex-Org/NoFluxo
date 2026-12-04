@@ -4,6 +4,7 @@ import {
 	nomeLegivel,
 	textoPdf,
 	nomeArquivoGradePdf,
+	gerarGradePdf,
 	type MateriaPdf
 } from './grade-pdf';
 import { slotMaskFromHorario, SLOTS_DIA } from './horario-slots';
@@ -97,5 +98,21 @@ describe('texto do PDF', () => {
 
 	it('nome do arquivo sem acento nem espaço', () => {
 		expect(nomeArquivoGradePdf('2026.1', 'Opção Manhã')).toBe('grade-2026-1-opcao-manha.pdf');
+	});
+});
+
+describe('gerarGradePdf — sala no bloco', () => {
+	it('bloco baixo com nome longo mantém a sala (na semana e na tabela)', async () => {
+		const m = materia('MAT0025', '2M12', { nome: 'NOME MUITO LONGO '.repeat(8) });
+		m.turma.local = 'SALA Z9';
+		// Muitos horários ocupados: encolhe as linhas, como numa semana cheia.
+		const outra = materia('CIC0004', '3M12345T1234567N1234');
+
+		const arquivo = await gerarGradePdf(
+			montarModeloGradePdf({ titulo: 'G', periodo: '2026.1', materias: [m, outra] })
+		);
+
+		// Uma vez na tabela e outra no bloco da semana.
+		expect((await arquivo.text()).match(/SALA Z9/g)).toHaveLength(2);
 	});
 });
