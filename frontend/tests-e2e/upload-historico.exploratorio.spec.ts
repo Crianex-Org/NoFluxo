@@ -13,9 +13,14 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const FIXTURES = path.resolve(__dirname, '../../docs/testes/fixtures');
 const EVID = path.resolve(__dirname, '../../docs/testes/evidencias');
 
-async function asAnon(page: Page) {
+// Importar histórico exige conta real (#469): usa a impersonação de desenvolvimento.
+async function asUser(page: Page) {
 	await page.addInitScript(() => {
-		localStorage.setItem('nofluxo_anonimo', 'true');
+		localStorage.setItem('nofluxo_dev_impersonate', 'true');
+		localStorage.setItem(
+			'nofluxo_user',
+			JSON.stringify({ idUser: 1, email: 'estudante@dev.local', nomeCompleto: 'Estudante de Teste' })
+		);
 	});
 }
 
@@ -48,7 +53,7 @@ async function shotToast(page: Page, name: string): Promise<string> {
 
 test.describe('Upload Histórico — Sessão Exploratória', () => {
 	test.beforeEach(async ({ page }) => {
-		await asAnon(page);
+		await asUser(page);
 	});
 
 	test('BASELINE: estado initial do dropzone', async ({ page }) => {
