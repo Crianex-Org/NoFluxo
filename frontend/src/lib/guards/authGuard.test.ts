@@ -32,9 +32,16 @@ describe('decideProtectedRouteAccess', () => {
 		});
 	});
 
-	it('permite anônimo em /assistente e /upload-historico', () => {
+	it('permite anônimo em /assistente', () => {
 		expect(decideProtectedRouteAccess('/assistente', anonymous)).toEqual({ action: 'allow' });
-		expect(decideProtectedRouteAccess('/upload-historico', anonymous)).toEqual({ action: 'allow' });
+	});
+
+	// #469: visitante enviava o PDF, processava tudo e só falhava ao salvar.
+	it('bloqueia anônimo em /upload-historico (importar histórico exige conta real)', () => {
+		expect(decideProtectedRouteAccess('/upload-historico', anonymous)).toEqual({
+			action: 'redirect',
+			to: '/login?redirect=%2Fupload-historico'
+		});
 	});
 
 	it('bloqueia anônimo em /plano-formatura e /suporte (exigem conta real)', () => {

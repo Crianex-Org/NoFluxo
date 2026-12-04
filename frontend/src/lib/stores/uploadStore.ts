@@ -302,7 +302,12 @@ function createUploadStore() {
 			const currentState = get({ subscribe });
 			const user = authStore.getUser();
 
-			if (!currentState.disciplinasCasadas || !user) {
+			if (!user) {
+				toast.error('Entre na sua conta para salvar o fluxograma.');
+				return;
+			}
+
+			if (!currentState.disciplinasCasadas) {
 				toast.error('Dados insuficientes para salvar.');
 				return;
 			}

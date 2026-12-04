@@ -81,8 +81,8 @@ The protected route group's `frontend/src/routes/(protected)/+layout.ts:load`
 calls `guardProtectedRoute` before page mount. It waits for
 `AuthService.ensureSessionBootstrapped`, checks authenticated session validity,
 then applies `decideProtectedRouteAccess`. Anonymous mode can enter routes such
-as `/assistente` and `/upload-historico`; `/plano-formatura`, `/suporte`, and
-`/admin` require a real authenticated user. Access to the assistant screen does
+as `/assistente`; `/upload-historico` (history import, #469), `/plano-formatura`,
+`/simulador-ira`, `/suporte`, and `/admin` require a real authenticated user. Access to the assistant screen does
 not grant paid model access: the backend requires login for those requests.
 
 Admin navigation maps `/admin/tickets` to `tickets`, `/admin/configuracoes` to
