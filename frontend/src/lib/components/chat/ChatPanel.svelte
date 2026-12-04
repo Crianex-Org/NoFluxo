@@ -10,6 +10,7 @@
 		Bot,
 		CalendarPlus,
 		MessageSquarePlus,
+		RotateCcw,
 		MessageCircleQuestion,
 		CalendarSearch,
 		Plus,
@@ -79,6 +80,7 @@
 		onSend,
 		nomesMaterias,
 		emptyState,
+		acoesJanela,
 		prefillText,
 		prefillNonce,
 		onNovaConversa,
@@ -106,6 +108,11 @@
 		nomesMaterias?: Map<string, string>;
 		emptyState?: Snippet;
 		/**
+		 * Botões da janela flutuante (restaurar, fechar). Quando vem, as ações do chat
+		 * saem do cabeçalho e viram um dock; o snippet recebe a classe dos botões.
+		 */
+		acoesJanela?: Snippet<[string]>;
+		/**
 		 * Texto pra preencher o campo de mensagem sem enviar — usado por quem abre o
 		 * chat de fora (ex.: botão "Pedir pra Darcy" numa matéria) já com um começo de
 		 * frase. Só some efeito quando `prefillNonce` muda, pra dar pra pedir o mesmo
@@ -126,6 +133,10 @@
 		 */
 		controleDeUso?: boolean;
 	} = $props();
+
+	// Minimalista: só o traço do ícone tem cor; o fundo tingido aparece no hover.
+	const BOTAO_DOCK =
+		'focus-visible:ring-ring flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg transition duration-150 ease-out focus-visible:ring-2 focus-visible:outline-none enabled:hover:-translate-y-px enabled:active:scale-95 disabled:cursor-default disabled:opacity-40 motion-reduce:transform-none motion-reduce:transition-none';
 
 	let vendoConversas = $state(false);
 
@@ -425,7 +436,7 @@
 	<!-- Header -->
 	<div
 		class="border-border bg-background/60 relative z-10 flex shrink-0 items-center border-b px-4 py-3 backdrop-blur-xl dark:border-white/5 dark:bg-black/20 {draggable
-			? 'chat-drag-handle cursor-move pr-20 select-none'
+			? `chat-drag-handle cursor-move select-none ${acoesJanela ? '' : 'pr-20'}`
 			: ''}"
 	>
 		<div
@@ -435,18 +446,20 @@
 			<span class="text-foreground shrink-0 text-[11px] font-bold tracking-[0.16em] uppercase"
 				>{title.toUpperCase()}</span
 			>
-			<span class="min-w-0 truncate text-[10.5px] font-normal text-muted-foreground dark:text-white/60"
-				>Powered by Claude</span
-			>
+			{#if !acoesJanela}
+				<span class="min-w-0 truncate text-[10.5px] font-normal text-muted-foreground dark:text-white/60"
+					>Powered by Claude</span
+				>
+			{/if}
 		</div>
-		{#if cotaAtual || (onNovaConversa && messages.length > 0 && !vendoConversas) || (conversasAnteriores && !precisaLogin)}
+		{#if cotaAtual || (!acoesJanela && ((onNovaConversa && messages.length > 0 && !vendoConversas) || (conversasAnteriores && !precisaLogin)))}
 			<div class="ml-auto flex shrink-0 items-center gap-1 pl-2">
 				{#if cotaAtual}
 					<!-- Uso diário no cabeçalho: dentro do campo de texto ela cobria o que
 					     o aluno digitava. -->
 					<DarcyUsoRing cota={cotaAtual} tooltip="baixo" />
 				{/if}
-				{#if conversasAnteriores && !precisaLogin}
+				{#if !acoesJanela && conversasAnteriores && !precisaLogin}
 					<button
 						type="button"
 						onclick={() => (vendoConversas = !vendoConversas)}
@@ -460,7 +473,7 @@
 						<History class="h-3.5 w-3.5" />
 					</button>
 				{/if}
-				{#if onNovaConversa && messages.length > 0 && !vendoConversas}
+				{#if !acoesJanela && onNovaConversa && messages.length > 0 && !vendoConversas}
 					<button
 						type="button"
 						onclick={() => onNovaConversa?.()}
@@ -473,6 +486,47 @@
 						<span class="hidden sm:inline">Nova conversa</span>
 					</button>
 				{/if}
+			</div>
+		{/if}
+		{#if acoesJanela}
+			<!-- Dock: ações da conversa | ações da janela. -->
+			<div
+				role="toolbar"
+				aria-label="Ações do chat"
+				class="{cotaAtual ? 'ml-1' : 'ml-auto'} border-border bg-card/90 flex shrink-0 cursor-default items-center gap-1 rounded-xl border p-1 shadow-sm backdrop-blur-xl dark:border-white/10 dark:bg-white/5"
+			>
+				{#if onNovaConversa}
+					<button
+						type="button"
+						class="{BOTAO_DOCK} text-emerald-700 enabled:hover:bg-emerald-500/12 dark:text-emerald-400"
+						onclick={() => {
+							vendoConversas = false;
+							// Conversa vazia não tem o que arquivar.
+							if (messages.length > 0) onNovaConversa?.();
+						}}
+						disabled={loading}
+						title="Reiniciar conversa (esta fica em Conversas anteriores)"
+						aria-label="Reiniciar conversa"
+					>
+						<RotateCcw class="h-4 w-4" />
+					</button>
+				{/if}
+				{#if conversasAnteriores && !precisaLogin}
+					<button
+						type="button"
+						class="{BOTAO_DOCK} text-blue-700 hover:bg-blue-500/12 dark:text-blue-400 {vendoConversas
+							? 'bg-blue-500/15'
+							: ''}"
+						onclick={() => (vendoConversas = !vendoConversas)}
+						aria-pressed={vendoConversas}
+						title="Conversas anteriores"
+						aria-label="Conversas anteriores"
+					>
+						<History class="h-4 w-4" />
+					</button>
+				{/if}
+				<span class="bg-border mx-0.5 h-4 w-px dark:bg-white/10" aria-hidden="true"></span>
+				{@render acoesJanela(BOTAO_DOCK)}
 			</div>
 		{/if}
 	</div>

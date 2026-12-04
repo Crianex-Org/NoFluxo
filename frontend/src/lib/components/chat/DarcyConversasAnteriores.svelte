@@ -2,14 +2,15 @@
 	/**
 	 * "Conversas anteriores" da Darcy — ocupa o corpo do ChatPanel no lugar das
 	 * mensagens. Lista as conversas arquivadas (por "Nova conversa" ou por horas sem
-	 * falar com a Darcy), abre uma para ler, retoma ou apaga. A conversa atual não
+	 * falar com a Darcy), abre uma para ler, retoma ou apaga (uma, várias ou todas). A conversa atual não
 	 * aparece aqui: ela é a que está no chat.
 	 *
 	 * Só leitura ao abrir: chips, cards de turma e botões de uma conversa antiga não
 	 * agem (a grade/turmas de então podem nem existir mais) — viram texto.
 	 */
 	import { onMount } from 'svelte';
-	import { ArrowLeft, Trash2, MessageSquareText, RotateCcw } from 'lucide-svelte';
+	import { SvelteSet } from 'svelte/reactivity';
+	import { ArrowLeft, Trash2, MessageSquareText, RotateCcw, ListChecks } from 'lucide-svelte';
 	import ChatBubble from '$lib/components/chat/ChatBubble.svelte';
 	import {
 		chatService,
@@ -29,6 +30,10 @@
 	let ocupado = $state(false);
 	let confirmandoApagar = $state<string | null>(null);
 	let confirmandoEsquecer = $state(false);
+	let selecionando = $state(false);
+	const marcadas = new SvelteSet<string>();
+	/** Exclusão em lote aguardando confirmação. */
+	let confirmandoLote = $state<'marcadas' | 'todas' | null>(null);
 
 	async function carregar() {
 		erro = null;
@@ -81,6 +86,47 @@
 		} finally {
 			ocupado = false;
 			confirmandoApagar = null;
+		}
+	}
+
+	function sairDaSelecao() {
+		selecionando = false;
+		confirmandoLote = null;
+		marcadas.clear();
+	}
+
+	function alternar(id: string) {
+		if (!marcadas.delete(id)) marcadas.add(id);
+		confirmandoLote = null;
+	}
+
+	/**
+	 * Apaga uma a uma as marcadas ou todas. A lista vem em páginas, então "todas"
+	 * recarrega até não sobrar nenhuma. A memória da Darcy fica.
+	 */
+	async function apagarLote(alvo: 'marcadas' | 'todas') {
+		ocupado = true;
+		erro = null;
+		try {
+			let ids = alvo === 'todas' ? (conversas ?? []).map((c) => c.id) : [...marcadas];
+			const feitas = new Set<string>();
+			while (ids.length > 0) {
+				for (const id of ids) {
+					await chatService.apagarConversa(id);
+					feitas.add(id);
+					marcadas.delete(id);
+					conversas = (conversas ?? []).filter((c) => c.id !== id);
+				}
+				conversas = await chatService.conversas();
+				// Só o que ainda não foi apagado: evita girar se o servidor repetir um id.
+				ids = alvo === 'todas' ? conversas.map((c) => c.id).filter((id) => !feitas.has(id)) : [];
+			}
+			sairDaSelecao();
+		} catch {
+			erro = 'Não deu para apagar todas. As que continuam na lista não foram apagadas.';
+		} finally {
+			ocupado = false;
+			confirmandoLote = null;
 		}
 	}
 
@@ -191,8 +237,74 @@
 			>
 				<ArrowLeft class="h-4 w-4" />
 			</button>
-			<p class="text-foreground text-sm font-semibold">Conversas anteriores</p>
+			<p class="text-foreground min-w-0 flex-1 truncate text-sm font-semibold">
+				Conversas anteriores
+			</p>
+			{#if conversas && conversas.length > 0}
+				<button
+					type="button"
+					onclick={() => (selecionando ? sairDaSelecao() : (selecionando = true))}
+					disabled={ocupado}
+					aria-pressed={selecionando}
+					class="text-muted-foreground hover:bg-foreground/10 hover:text-foreground focus-visible:ring-ring flex h-8 shrink-0 items-center gap-1 rounded-full px-2 text-[12px] transition-colors focus-visible:ring-2 focus-visible:outline-none disabled:opacity-50"
+				>
+					<ListChecks class="h-3.5 w-3.5" />
+					{selecionando ? 'Cancelar' : 'Selecionar'}
+				</button>
+				<button
+					type="button"
+					onclick={() => (confirmandoLote = 'todas')}
+					disabled={ocupado}
+					class="text-muted-foreground focus-visible:ring-ring flex h-8 shrink-0 items-center gap-1 rounded-full px-2 text-[12px] transition-colors hover:bg-red-500/15 hover:text-red-600 focus-visible:ring-2 focus-visible:outline-none disabled:opacity-50 dark:hover:text-red-300"
+				>
+					<Trash2 class="h-3.5 w-3.5" />
+					Excluir todas
+				</button>
+			{/if}
 		</div>
+
+		{#if confirmandoLote || (selecionando && conversas?.length)}
+			<div
+				class="border-border flex shrink-0 flex-wrap items-center gap-2 border-b px-4 py-2 dark:border-white/5"
+			>
+				{#if confirmandoLote}
+					<span class="text-foreground mr-auto text-[12px]">
+						{confirmandoLote === 'todas'
+							? 'Excluir todas as conversas anteriores?'
+							: `Excluir ${marcadas.size} ${marcadas.size === 1 ? 'conversa' : 'conversas'}?`}
+					</span>
+					<button
+						type="button"
+						onclick={() => confirmandoLote && apagarLote(confirmandoLote)}
+						disabled={ocupado}
+						class="rounded-full border border-red-400/40 bg-red-500/15 px-3 py-1 text-[12px] font-medium text-red-700 transition-colors hover:bg-red-500/25 disabled:opacity-50 dark:text-red-100"
+					>
+						{ocupado ? 'Excluindo…' : 'Excluir'}
+					</button>
+					<button
+						type="button"
+						onclick={() => (confirmandoLote = null)}
+						disabled={ocupado}
+						class="text-muted-foreground hover:bg-foreground/10 hover:text-foreground rounded-full px-3 py-1 text-[12px] transition-colors disabled:opacity-50"
+					>
+						Cancelar
+					</button>
+				{:else}
+					<span class="text-muted-foreground mr-auto text-[12px]" aria-live="polite">
+						{marcadas.size}
+						{marcadas.size === 1 ? 'selecionada' : 'selecionadas'}
+					</span>
+					<button
+						type="button"
+						onclick={() => (confirmandoLote = 'marcadas')}
+						disabled={marcadas.size === 0}
+						class="rounded-full border border-red-400/40 bg-red-500/15 px-3 py-1 text-[12px] font-medium text-red-700 transition-colors hover:bg-red-500/25 disabled:opacity-50 dark:text-red-100"
+					>
+						Excluir selecionadas
+					</button>
+				{/if}
+			</div>
+		{/if}
 
 		<div class="flex-1 overflow-y-auto p-3">
 			{#if erro}
@@ -226,7 +338,25 @@
 						<li
 							class="group hover:bg-foreground/5 flex items-center gap-1 rounded-xl transition-colors"
 						>
-							{#if confirmandoApagar === conversa.id}
+							{#if selecionando}
+								<label class="flex min-h-14 min-w-0 flex-1 cursor-pointer items-center gap-3 px-3 py-2">
+									<input
+										type="checkbox"
+										checked={marcadas.has(conversa.id)}
+										onchange={() => alternar(conversa.id)}
+										disabled={ocupado}
+										class="accent-primary h-4 w-4 shrink-0"
+									/>
+									<span class="min-w-0">
+										<span class="text-foreground block truncate text-[13px] font-medium"
+											>{conversa.titulo}</span
+										>
+										<span class="text-muted-foreground block text-[11px]"
+											>{quando(conversa.fim)}</span
+										>
+									</span>
+								</label>
+							{:else if confirmandoApagar === conversa.id}
 								<div class="flex min-h-14 flex-1 flex-wrap items-center gap-2 px-3 py-2">
 									<span class="text-foreground mr-auto text-[12px]"
 										>Apagar “{conversa.titulo}”?</span
