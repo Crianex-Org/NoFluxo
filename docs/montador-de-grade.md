@@ -76,6 +76,10 @@ A Darcy segue as mesmas regras, com as mesmas funções de equivalência do back
 | `montar_grade` / `recomendar_por_horario_livre` | `backend/src/services/chat/actuators/grade_actuator.ts` |
 | Busca de optativas e de módulo livre | `backend/src/services/chat/actuators/ja_cumpridas.ts` (compartilhado) |
 
+Na `montar_grade` da Darcy o teto é o `limiteCreditos` pedido na conversa ou, sem
+ele, o limite salvo do aluno (o slider da tela). Matéria em curso e essencial entram
+mesmo acima do teto.
+
 ## 2. Ordem da semeadura
 
 A lista é preenchida até o **limite de créditos** escolhido, nesta ordem:

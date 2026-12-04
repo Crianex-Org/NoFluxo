@@ -1097,6 +1097,34 @@ describe("AtuadorGrade — tool montar_grade (Fase 3)", () => {
         expect(opcaoGrade).toBeUndefined();
     });
 
+    /** Regressão: a tool não repassava o teto e o solver montava 46 créditos num limite de 24. */
+    it.each([
+        ["usa o limite salvo do aluno quando o modelo não passa nenhum", {}, 1, 1, false],
+        ["o limite pedido na conversa vence o salvo", { limiteCreditos: 40 }, 1, 40, true],
+    ])("limite de créditos: %s", async (_nome, args, salvo, esperado, entra) => {
+        let resultadoTool = "";
+        mockCreate.mockImplementation(async (req: any) => {
+            const tool = req.messages.find((m: any) => m.role === "tool");
+            if (!tool) {
+                return {
+                    choices: [{ message: { role: "assistant", content: null, tool_calls: [{ id: "c1", type: "function", function: { name: "montar_grade", arguments: JSON.stringify(args) } }] } }],
+                };
+            }
+            resultadoTool = String(tool.content);
+            return { choices: [{ message: { role: "assistant", content: "Pronto." } }] };
+        });
+
+        const freeMaskTotal = (1n << 96n) - 1n;
+        const agente = createGradeAgent(
+            "aluno@unb.br", "8117/-2 - 2018.2", freeMaskTotal.toString(), "2026.2",
+            [], undefined, [], [], [], undefined, salvo
+        );
+        const { opcaoGrade } = await runGradeComRevisao(agente, "monta minha grade");
+
+        expect(JSON.parse(resultadoTool).limiteCreditos).toBe(esperado);
+        expect(opcaoGrade?.selecao.some((s) => s.codigo === "FGA0001") ?? false).toBe(entra);
+    });
+
     /**
      * Regressão: com "Próximo semestre" na tela (matérias em curso fora), o Montador
      * carrega a oferta do semestre seguinte. A Darcy montava com a do período atual

@@ -600,7 +600,9 @@ export function createGradeAgent(
      * o `incluirCursando` do modelo — senão as turmas devolvidas não existem na lista
      * do Montador e "Aplicar esta grade" é recusado. `undefined` fora do Montador.
      */
-    incluirCursandoTela?: boolean
+    incluirCursandoTela?: boolean,
+    /** Teto de créditos do aluno (preferência salva pelo slider do Montador). */
+    limiteCreditosAluno?: number
 ): Agent {
     let ultimosCandidatos: CandidatoGrade[] | null = null;
     let ultimasOpcoes: OpcaoGrade<TurmaOferta>[] | null = null;
@@ -640,6 +642,13 @@ export function createGradeAgent(
                 .array(z.enum(["seg", "ter", "qua", "qui", "sex", "sab"]))
                 .optional()
                 .describe("Dias da semana SEM aula (ex.: ['sex'] para 'grade sem sexta'). Turmas com horário nesses dias não entram. Matéria que o aluno já cursa e tem aula nesse dia continua na grade — avise isso."),
+            limiteCreditos: z
+                .number()
+                .int()
+                .min(1)
+                .max(40)
+                .optional()
+                .describe("Teto de créditos da grade (1 crédito = 15h no semestre). Passe quando o aluno pedir um limite ou menos matérias ('diminui um pouco' = um valor abaixo do que a grade anterior teve). Omitido = o limite salvo do aluno."),
             essencial: z
                 .string()
                 .optional()
@@ -661,7 +670,7 @@ export function createGradeAgent(
                 .optional()
                 .describe("Qual das opções retornadas destacar como a escolhida. Padrão: a 1ª opção devolvida."),
         }),
-        execute: async ({ escopo, turnos, cenario, diasSemAula, essencial, docente, incluirCursando, apenasObrigatorias, estrategia }) => {
+        execute: async ({ escopo, turnos, cenario, diasSemAula, limiteCreditos, essencial, docente, incluirCursando, apenasObrigatorias, estrategia }) => {
             // Base da comparação: a grade que o aluno está vendo, ou a que ele nomeou.
             const aberta = cenarios.find((c) => c.ativo);
             let base: CenarioNaConversa | undefined = aberta;
@@ -690,6 +699,9 @@ export function createGradeAgent(
                       `Se o aluno quiser o outro, diga para trocar em "Para qual semestre?" no Montador e pedir de novo.`
                     : null;
 
+            // Sem teto o solver enche a semana inteira (46 créditos num limite de 24).
+            const limiteEfetivo = limiteCreditos ?? limiteCreditosAluno;
+
             const params: ParametrosMontador = {
                 email,
                 curriculoCompleto,
@@ -699,6 +711,7 @@ export function createGradeAgent(
                 diasSemAula: diasSemAula && diasSemAula.length > 0 ? diasSemAula.map((d) => DIA_PARA_COD[d]) : undefined,
                 gradeAberta: gradeBase.length > 0 ? gradeBase : undefined,
                 prioritarias: prioritarias.length > 0 ? prioritarias : undefined,
+                limiteCreditos: limiteEfetivo,
                 essencial: essencial || undefined,
                 professorPreferidoEssencial: docente || undefined,
                 incluirCursando: incluirCursandoEfetivo,
@@ -729,6 +742,7 @@ export function createGradeAgent(
             return JSON.stringify({
                 opcoes: resultado.opcoes.map(formatarOpcaoParaLlm),
                 escolhida: opcaoEscolhida?.estrategia ?? null,
+                limiteCreditos: limiteEfetivo ?? null,
                 errosEssencial: resultado.erros.map(formatarErroEssencial),
                 ...(resultado.impactoDias ? { impacto: resultado.impactoDias } : {}),
                 ...(resultado.prioritarias ? { prioritarias: resultado.prioritarias } : {}),
@@ -768,6 +782,10 @@ export function createGradeAgent(
             "Confirme a opção escolhida ('escolhida') em uma frase curta e inclua no final o marcador de GRADE PRONTA [MONTAR_GRADE|CODIGO:IDTURMA,CODIGO:IDTURMA,...] com CADA " +
             "par código:idTurma exatamente como veio em 'materias' da opção escolhida — nunca invente um idTurma, nunca omita o ':idTurma'. " +
             "(O backend reescreve esse marcador a partir da opção calculada, então ele nunca diverge da grade real.) " +
+            "LIMITE DE CRÉDITOS é SUPORTADO: a montagem já respeita o limite salvo do aluno ('limiteCreditos' na resposta); para outro valor, passe limiteCreditos. Nunca diga que o montador não aceita limite. " +
+            "Matéria em curso e a essencial entram mesmo que passem do limite — se isso acontecer, avise. " +
+            "Chame montar_grade no máximo UMA vez por resposta: o app mostra só o card da última montagem, então nunca ofereça 'opção A/B' de montagens diferentes. " +
+            "Você não aplica grades: se o aluno pedir para aplicar, diga para clicar em 'Aplicar esta grade' no card. " +
             "Responda em português brasileiro, direto e conciso.",
         model: createMaritacaModel(),
         tools: [recomendarTool, montarGradeTool],
