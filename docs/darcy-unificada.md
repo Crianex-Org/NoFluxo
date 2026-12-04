@@ -16,6 +16,10 @@ Uma Darcy só para as três telas que têm chat — **Assistente**, **Plano de F
 - **o perfil do aluno na janela de contexto** de toda mensagem, montado no servidor a
   partir do banco (`perfil_aluno.ts`).
 
+O layout também é um só: o cabeçalho com o dock de ações (reiniciar, conversas
+anteriores e, em janela flutuante, restaurar e fechar) é do `ChatPanel`. A tela só
+informa `onFechar`/`onRestaurar`; não desenha botão próprio sobre o chat.
+
 O fluxograma não tem chat (decisão de produto).
 
 ## Mapa: o que entra no contexto, o que vira tool, o que nunca entra

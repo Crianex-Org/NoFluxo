@@ -24,7 +24,7 @@ const CHIP = achar(PAINEL, /class="chip-materia ([^{"]+)/, 'chip de matéria');
 const HEADER = achar(PAINEL, /<!-- Header -->\s*<div\s+class="([^"{]+)/, 'header do chat');
 const BOTAO_HEADER = achar(
 	PAINEL,
-	/class="([^"{]+)"\s*title="Começar uma conversa nova/,
+	/\{BOTAO_DOCK\} (text-blue-700[^"{]+)/,
 	'botão do header'
 );
 
@@ -50,7 +50,7 @@ describe.each(['light', 'dark'] as Tema[])('chat da Darcy no tema %s', (tema) =>
 		expect(r, `${r.toFixed(2)}:1`).toBeGreaterThanOrEqual(4.5);
 	});
 
-	it('botões do header (Conversas anteriores / Nova conversa) ≥ 4,5:1', () => {
+	it('botões do header (dock: Conversas anteriores) ≥ 4,5:1', () => {
 		const r = piorContraste(tema, BOTAO_HEADER, [SHELL[tema], HEADER]);
 		expect(r, `${r.toFixed(2)}:1`).toBeGreaterThanOrEqual(4.5);
 	});

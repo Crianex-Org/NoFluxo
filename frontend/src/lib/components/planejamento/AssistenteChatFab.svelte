@@ -8,7 +8,7 @@
 	import { gradeStore } from '$lib/stores/grade.store.svelte';
 	import { embaralhoStore } from '$lib/stores/embaralho.store.svelte';
 	import type { EstadoMontador } from '$lib/services/chat.service';
-	import { Bot, X, Scaling } from 'lucide-svelte';
+	import { Bot } from 'lucide-svelte';
 	import { scale } from 'svelte/transition';
 	import { backOut, cubicOut } from 'svelte/easing';
 	import type { AcaoGradeChat, OpcaoGradeChat } from '$lib/types/plano-formatura';
@@ -295,29 +295,9 @@
 			{prefillNonce}
 			onNovaConversa={(o) => darcyStore.novaConversa(o)}
 			conversasAnteriores
+			onFechar={() => (isChatOpen = false)}
+			onRestaurar={resetChat}
 		>
-			{#snippet acoesJanela(classeBotao: string)}
-				{#if !isMobile}
-					<button
-						type="button"
-						class="{classeBotao} text-amber-700 hover:bg-amber-500/12 dark:text-amber-400"
-						onclick={resetChat}
-						aria-label="Restaurar tamanho e posição"
-						title="Restaurar tamanho e posição"
-					>
-						<Scaling class="h-4 w-4" />
-					</button>
-				{/if}
-				<button
-					type="button"
-					class="{classeBotao} text-red-600 hover:bg-red-500/12 dark:text-red-400"
-					onclick={() => (isChatOpen = false)}
-					aria-label="Fechar chat"
-					title="Fechar chat"
-				>
-					<X class="h-4 w-4" />
-				</button>
-			{/snippet}
 			{#snippet emptyState()}
 				<div
 					class="border-ai/40 bg-ai-soft mb-4 flex h-16 w-16 shrink-0 items-center justify-center rounded-3xl border backdrop-blur-md dark:border-pink-500/50 dark:bg-pink-500/10 dark:shadow-[0_0_30px_rgba(236,72,153,0.15)]"

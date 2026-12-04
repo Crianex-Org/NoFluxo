@@ -9,7 +9,8 @@
 		SendHorizontal,
 		Bot,
 		CalendarPlus,
-		MessageSquarePlus,
+		Scaling,
+		X,
 		RotateCcw,
 		MessageCircleQuestion,
 		CalendarSearch,
@@ -80,7 +81,8 @@
 		onSend,
 		nomesMaterias,
 		emptyState,
-		acoesJanela,
+		onFechar,
+		onRestaurar,
 		prefillText,
 		prefillNonce,
 		onNovaConversa,
@@ -107,11 +109,9 @@
 		 */
 		nomesMaterias?: Map<string, string>;
 		emptyState?: Snippet;
-		/**
-		 * Botões da janela flutuante (restaurar, fechar). Quando vem, as ações do chat
-		 * saem do cabeçalho e viram um dock; o snippet recebe a classe dos botões.
-		 */
-		acoesJanela?: Snippet<[string]>;
+		/** Chat em janela flutuante: põe "Fechar" (e "Restaurar") no dock do cabeçalho. */
+		onFechar?: () => void;
+		onRestaurar?: () => void;
 		/**
 		 * Texto pra preencher o campo de mensagem sem enviar — usado por quem abre o
 		 * chat de fora (ex.: botão "Pedir pra Darcy" numa matéria) já com um começo de
@@ -435,8 +435,8 @@
 <ChatWrapper>
 	<!-- Header -->
 	<div
-		class="border-border bg-background/60 relative z-10 flex shrink-0 items-center border-b px-4 py-3 backdrop-blur-xl dark:border-white/5 dark:bg-black/20 {draggable
-			? `chat-drag-handle cursor-move select-none ${acoesJanela ? '' : 'pr-20'}`
+		class="border-border bg-background/60 @container relative z-10 flex shrink-0 items-center border-b px-4 py-3 backdrop-blur-xl dark:border-white/5 dark:bg-black/20 {draggable
+			? 'chat-drag-handle cursor-move select-none'
 			: ''}"
 	>
 		<div
@@ -446,49 +446,19 @@
 			<span class="text-foreground shrink-0 text-[11px] font-bold tracking-[0.16em] uppercase"
 				>{title.toUpperCase()}</span
 			>
-			{#if !acoesJanela}
-				<span class="min-w-0 truncate text-[10.5px] font-normal text-muted-foreground dark:text-white/60"
-					>Powered by Claude</span
-				>
-			{/if}
+			<!-- Em janela estreita o selo daria lugar a reticências: some. -->
+			<span class="hidden min-w-0 truncate text-[10.5px] font-normal text-muted-foreground @md:inline dark:text-white/60"
+				>Powered by Claude</span
+			>
 		</div>
-		{#if cotaAtual || (!acoesJanela && ((onNovaConversa && messages.length > 0 && !vendoConversas) || (conversasAnteriores && !precisaLogin)))}
-			<div class="ml-auto flex shrink-0 items-center gap-1 pl-2">
-				{#if cotaAtual}
-					<!-- Uso diário no cabeçalho: dentro do campo de texto ela cobria o que
-					     o aluno digitava. -->
-					<DarcyUsoRing cota={cotaAtual} tooltip="baixo" />
-				{/if}
-				{#if !acoesJanela && conversasAnteriores && !precisaLogin}
-					<button
-						type="button"
-						onclick={() => (vendoConversas = !vendoConversas)}
-						aria-pressed={vendoConversas}
-						class="text-muted-foreground hover:bg-foreground/10 hover:text-foreground focus-visible:ring-ring flex h-8 items-center gap-1 rounded-full px-2 text-[11px] transition-colors focus-visible:ring-2 focus-visible:outline-none dark:text-white/50 dark:hover:bg-white/10 dark:hover:text-white dark:focus-visible:ring-white/40 {vendoConversas
-							? 'bg-foreground/10 text-foreground dark:bg-white/10 dark:text-white'
-							: ''}"
-						title="Conversas anteriores"
-						aria-label="Conversas anteriores"
-					>
-						<History class="h-3.5 w-3.5" />
-					</button>
-				{/if}
-				{#if !acoesJanela && onNovaConversa && messages.length > 0 && !vendoConversas}
-					<button
-						type="button"
-						onclick={() => onNovaConversa?.()}
-						disabled={loading}
-						class="text-muted-foreground hover:bg-foreground/10 hover:text-foreground focus-visible:ring-ring flex h-8 items-center gap-1 rounded-full px-2 text-[11px] transition-colors focus-visible:ring-2 focus-visible:outline-none disabled:opacity-40 dark:text-white/50 dark:hover:bg-white/10 dark:hover:text-white dark:focus-visible:ring-white/40"
-						title="Começar uma conversa nova — esta fica em Conversas anteriores e a Darcy lembra do que importa"
-						aria-label="Nova conversa"
-					>
-						<MessageSquarePlus class="h-3.5 w-3.5" />
-						<span class="hidden sm:inline">Nova conversa</span>
-					</button>
-				{/if}
+		{#if cotaAtual}
+			<!-- Uso diário no cabeçalho: dentro do campo de texto ela cobria o que
+			     o aluno digitava. -->
+			<div class="ml-auto flex shrink-0 items-center pl-2">
+				<DarcyUsoRing cota={cotaAtual} tooltip="baixo" />
 			</div>
 		{/if}
-		{#if acoesJanela}
+		{#if onNovaConversa || (conversasAnteriores && !precisaLogin) || onFechar}
 			<!-- Dock: ações da conversa | ações da janela. -->
 			<div
 				role="toolbar"
@@ -525,8 +495,29 @@
 						<History class="h-4 w-4" />
 					</button>
 				{/if}
-				<span class="bg-border mx-0.5 h-4 w-px dark:bg-white/10" aria-hidden="true"></span>
-				{@render acoesJanela(BOTAO_DOCK)}
+				{#if onFechar}
+					<span class="bg-border mx-0.5 h-4 w-px dark:bg-white/10" aria-hidden="true"></span>
+					{#if onRestaurar}
+						<button
+							type="button"
+							class="{BOTAO_DOCK} text-amber-700 hover:bg-amber-500/12 max-md:hidden dark:text-amber-400"
+							onclick={onRestaurar}
+							aria-label="Restaurar tamanho e posição"
+							title="Restaurar tamanho e posição"
+						>
+							<Scaling class="h-4 w-4" />
+						</button>
+					{/if}
+					<button
+						type="button"
+						class="{BOTAO_DOCK} text-red-600 hover:bg-red-500/12 dark:text-red-400"
+						onclick={onFechar}
+						aria-label="Fechar chat"
+						title="Fechar chat"
+					>
+						<X class="h-4 w-4" />
+					</button>
+				{/if}
 			</div>
 		{/if}
 	</div>

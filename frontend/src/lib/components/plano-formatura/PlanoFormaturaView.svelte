@@ -36,11 +36,9 @@
 		Loader2,
 		AlertTriangle,
 		BookOpenCheck,
-		X,
 		Bot,
 		Download,
 		Sparkles,
-		Minus,
 		Calculator,
 		Share2,
 		Eye
@@ -706,37 +704,7 @@
 					<div class="absolute top-1.5 left-1.5 h-2.5 w-2.5 rounded-tl border-t-2 border-l-2 border-foreground/25 transition-colors group-hover/resize:border-foreground/60"></div>
 				</div>
 			{/if}
-			<div class="absolute top-4 right-4 z-50 flex items-center gap-1">
-				{#if !isMobile}
-					<button
-						type="button"
-						onclick={resetChat}
-						class="p-1 rounded-md text-muted-foreground hover:text-foreground/80 hover:bg-foreground/5 transition-colors cursor-pointer"
-						aria-label="Restaurar tamanho e posição"
-						title="Restaurar tamanho e posição"
-					>
-						<RefreshCw class="h-4 w-4" />
-					</button>
-					<button
-						type="button"
-						onclick={fecharChat}
-						class="p-1 rounded-md text-muted-foreground hover:text-foreground/80 hover:bg-foreground/5 transition-colors cursor-pointer"
-						aria-label="Minimizar chat"
-						title="Minimizar chat"
-					>
-						<Minus class="h-4 w-4" />
-					</button>
-				{/if}
-				<button
-					type="button"
-					onclick={fecharChat}
-					class="p-1 rounded-md text-muted-foreground hover:text-foreground/80 hover:bg-foreground/5 transition-colors cursor-pointer"
-					aria-label="Fechar chat"
-				>
-					<X class="h-4 w-4" />
-				</button>
-			</div>
-			<PlannerChatPanel />
+			<PlannerChatPanel onFechar={fecharChat} onRestaurar={resetChat} />
 		</div>
 	{/if}
 
