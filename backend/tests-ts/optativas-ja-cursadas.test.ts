@@ -1,3 +1,4 @@
+/// <reference types="jest" />
 /**
  * O atuador de optativas fazia busca semântica por tema e devolvia o resultado sem
  * olhar o histórico do aluno — então sugeria matéria que ele já tinha sido aprovado.
@@ -195,6 +196,37 @@ describe("buscarOptativas — filtro por histórico do aluno", () => {
         expect(out.aviso).toBeTruthy();
     });
 
+    /**
+     * A direção inversa: a linha está cadastrada na matéria que o aluno CURSOU
+     * ("CIC0004 equivale a FGA0009"). FGA0009 substitui sozinha algo já feito —
+     * cursá-la não contaria de novo.
+     */
+    it("não sugere matéria que substitui sozinha uma que o aluno já cursou", async () => {
+        db.equivalencias.push({
+            id_materia: 398,
+            expressao_logica: { operador: "OU", condicoes: ["FGA0009", "XYZ0001"] },
+        });
+        mockBuscarMaterias.mockResolvedValue([
+            { codigo: "FGA0009", nome: "SUBSTITUI CIC0004", similaridade: 0.9 },
+        ]);
+
+        const out = JSON.parse(await buscarOptativas(["tema"], false, "aluno@unb.br"));
+        expect(out.materias).toEqual([]);
+    });
+
+    it("metade de um ramo E da matéria cursada não é substituta: continua sugerida", async () => {
+        db.equivalencias.push({
+            id_materia: 398,
+            expressao_logica: { operador: "E", condicoes: ["FGA0009", "XYZ0001"] },
+        });
+        mockBuscarMaterias.mockResolvedValue([
+            { codigo: "FGA0009", nome: "METADE", similaridade: 0.9 },
+        ]);
+
+        const out = JSON.parse(await buscarOptativas(["tema"], false, "aluno@unb.br"));
+        expect(out.materias.map((m: any) => m.codigo)).toEqual(["FGA0009"]);
+    });
+
     it("equivalência com operador E não dispensa com só uma das pernas cursada", async () => {
         db.equivalencias.push({
             id_materia: 500,
@@ -234,6 +266,44 @@ describe("buscarOptativas — filtro por histórico do aluno", () => {
         const out = JSON.parse(await buscarOptativas(["algoritmos"], false, "aluno@unb.br"));
         expect(out.materias).toEqual([]);
         expect(String(out.aviso)).toMatch(/já/i);
+    });
+});
+
+describe("buscarOptativas — validações, limites e oferta ativa (MC/DC D1, D2, AVL)", () => {
+    it("busca com lista de termos vazia retorna erro de parâmetro", async () => {
+        const out = JSON.parse(await buscarOptativas([], false));
+        expect(out).toEqual({ erro: "Informe ao menos um termo de busca." });
+    });
+
+    it("busca com limite superior de 4 termos funciona normalmente", async () => {
+        mockBuscarMaterias.mockResolvedValue([
+            { codigo: "FGA0009", nome: "OUTRA COISA", similaridade: 0.7 },
+        ]);
+        const out = JSON.parse(
+            await buscarOptativas(["termo1", "termo2", "termo3", "termo4"], false)
+        );
+        expect(out.materias.map((m: any) => m.codigo)).toEqual(["FGA0009"]);
+    });
+
+    it("apenas com oferta filtra matérias sem turma no período", async () => {
+        db.materias.push({ id_materia: 999, codigo_materia: "SEM_OFERTA" });
+        // id_materia 999 não possui turma cadastrada no período ativo 2026.2
+        mockBuscarMaterias.mockResolvedValue([
+            { codigo: "FGA0009", nome: "COM TURMA", similaridade: 0.9 },
+            { codigo: "SEM_OFERTA", nome: "SEM TURMA", similaridade: 0.8 },
+        ]);
+
+        const out = JSON.parse(await buscarOptativas(["tema"], true));
+        expect(out.materias.map((m: any) => m.codigo)).toEqual(["FGA0009"]);
+    });
+
+    it("busca semântica que não retorna matérias não executa filtros internos", async () => {
+        mockBuscarMaterias.mockResolvedValue([]);
+        const out = JSON.parse(
+            await buscarOptativas(["tema_vazio"], false, "aluno@unb.br", "8117/-2 - 2018.2")
+        );
+        expect(out.materias).toEqual([]);
+        expect(String(out.aviso)).toMatch(/nenhuma optativa encontrada/i);
     });
 });
 
