@@ -80,6 +80,23 @@ describe("períodos", () => {
     });
 });
 
+describe("travadas: a turma que o aluno travou (#462)", () => {
+    it("guarda as travas normalizadas e sem repetição", () => {
+        const r = validarEstadoGrade({ grades: [cenario("a")], travadas: [" fga0060 ", "FGA0060", "IFD0171"] });
+        expect(r.ok && r.estado.travadas).toEqual(["FGA0060", "IFD0171"]);
+    });
+
+    it("estado gravado antes do campo existir volta sem travas", () => {
+        const r = validarEstadoGrade({ grades: [cenario("a")] });
+        expect(r.ok && r.estado.travadas).toEqual([]);
+    });
+
+    it("recusa trava que não é código de matéria", () => {
+        expect(validarEstadoGrade({ grades: [cenario("a")], travadas: ["<script>"] }).ok).toBe(false);
+        expect(validarEstadoGrade({ grades: [cenario("a")], travadas: "FGA0060" }).ok).toBe(false);
+    });
+});
+
 describe("compatibilidade: removidas → dispensadas", () => {
     it("aceita o nome antigo (linhas já gravadas e clientes em cache) e devolve o novo", () => {
         const r = validarEstadoGrade({ grades: [cenario("a")], removidas: ["fga0060"] });

@@ -35,6 +35,8 @@ export interface EstadoServidor {
 	turnos: Array<'M' | 'T' | 'N'>;
 	dispensadas: string[];
 	incluirCursando: boolean;
+	/** Matérias cuja turma o aluno travou ("Montar grade" não troca). */
+	travadas: string[];
 }
 
 export interface PeriodoSalvo {
@@ -106,6 +108,7 @@ interface CenariosLocais {
 	/** Nome antigo do campo — o cache de quem já usava a tela antes da troca. */
 	removidas?: string[];
 	incluirCursando?: boolean;
+	travadas?: string[];
 }
 
 function lerLocal(idUser: number, periodo: string): EstadoServidor | null {
@@ -121,7 +124,8 @@ function lerLocal(idUser: number, periodo: string): EstadoServidor | null {
 			prioritarias: c.prioritarias ?? [],
 			turnos: c.turnos ?? ['M', 'T', 'N'],
 			dispensadas: c.dispensadas ?? c.removidas ?? [],
-			incluirCursando: c.incluirCursando !== false
+			incluirCursando: c.incluirCursando !== false,
+			travadas: c.travadas ?? []
 		});
 	} catch {
 		return null;
@@ -138,7 +142,8 @@ function escreverLocal(idUser: number, periodo: string, e: EstadoServidor): void
 			prioritarias: e.prioritarias,
 			turnos: e.turnos,
 			dispensadas: e.dispensadas,
-			incluirCursando: e.incluirCursando
+			incluirCursando: e.incluirCursando,
+			travadas: e.travadas
 		})
 	);
 }
@@ -175,7 +180,8 @@ export function normalizar(e: EstadoServidor): EstadoServidor {
 		prioritarias: cods(e.prioritarias),
 		turnos: (['M', 'T', 'N'] as const).filter((t) => (e.turnos ?? []).includes(t)),
 		dispensadas: cods(e.dispensadas),
-		incluirCursando: e.incluirCursando !== false
+		incluirCursando: e.incluirCursando !== false,
+		travadas: cods(e.travadas)
 	};
 }
 

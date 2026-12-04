@@ -38,6 +38,7 @@ const estado = (extra: Partial<EstadoServidor> = {}): EstadoServidor => ({
 	turnos: ['M', 'T', 'N'],
 	dispensadas: [],
 	incluirCursando: true,
+	travadas: [],
 	...extra
 });
 
@@ -51,7 +52,8 @@ function gravarLocal(mem: Map<string, string>, e: EstadoServidor) {
 			prioritarias: e.prioritarias,
 			turnos: e.turnos,
 			dispensadas: e.dispensadas,
-			incluirCursando: e.incluirCursando
+			incluirCursando: e.incluirCursando,
+			travadas: e.travadas
 		})
 	);
 }

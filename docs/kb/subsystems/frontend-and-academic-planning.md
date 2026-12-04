@@ -182,10 +182,12 @@ e iniciando as conexões no modo `direct` em qualquer dispositivo. A seleção d
 `chain`, `all` ou `off` continua disponível nos controles do fluxograma.
 
 Alterações de optativas e disciplinas manuais podem ficar locais no app:
-`historicoManualPendenteSalvar` sinaliza a necessidade de “Salvar no perfil”.
-`saveOptativasPlanejadas` efetiva a persistência para conta com fluxograma;
-a função de compatibilidade `removeOptativaPlanejadaESalvar` apenas chama a
-remoção local atual. Nomes históricos de métodos não garantem gravação imediata.
+`historicoManualPendenteSalvar` sinaliza a necessidade de “Salvar no perfil”,
+botão da barra `AlteracoesPendentesSection.svelte` (só aparece com alteração
+pendente). `salvarAlteracoesPerfil` efetiva a persistência para conta com
+fluxograma. A antiga seção “Disciplinas planejadas” do dashboard e a CH
+“planejada” do card de carga horária foram removidas da UI; os dados
+`PLANEJADO` em `optativas_manuais` continuam no banco e no diagrama.
 
 `saveScreenshot` captura o DOM em PNG via `utils/screenshot.ts`, escolhe captura
 sem linhas ou com todas as conexões, aguarda atualização de layout e restaura
@@ -239,8 +241,14 @@ O montador em `/planejamento/grade`:
 - Inclui matrícula atual e, quando o histórico permite, pré-seleciona a turma
   real. `gradeStore` trava essa seleção para não trocar a matrícula no solver.
   O aluno pode desligar `incluirCursando`, liberando horário e crédito dessas
-  disciplinas para a montagem, sem apagar o conjunto factual de cursando.
-- Mantém pool, seleções, cenários, prioridades, filtros de turno e removidas.
+  disciplinas para a montagem, sem apagar o conjunto factual de cursando; com o
+  modo desligado, `definirTurmasReais` não recoloca a matrícula na grade ativa
+  ao carregar (só mantém a aba "Grade atual").
+- O botão "Montar grade" fica na visão semanal: no centro do quadro vazio
+  (snippet `acaoVazia` do `ScheduleGrid`) e centralizado acima das aulas quando
+  há grade. O alvo `data-tour="montar"` existe uma vez só.
+- Mantém pool, seleções, cenários, prioridades, filtros de turno, removidas e
+  as travas manuais (`travadas`, validadas também em `grade_estado.service.ts`).
   Persistência local é por usuário e período (`nofluxo:grade:...`); isso não
   significa sincronização de todos os cenários entre dispositivos.
 - Usa máscaras `bigint` de horários SIGAA para conflitos. `autoMontarGrade` em

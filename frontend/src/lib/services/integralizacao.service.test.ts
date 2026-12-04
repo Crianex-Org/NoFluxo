@@ -94,6 +94,21 @@ describe('getIntegralizacao com CH do PDF', () => {
 		expect(r?.faltam.chTotal).toBe(0);
 		expect(r?.pctTotal).toBe(100);
 	});
+
+	it('#320: o resultado não traz mais campos de optativa "planejada"', async () => {
+		matriz = criarMatriz({ obr: 3000, opt: 855, total: 3855 });
+		grade = [{ codigoMateria: 'A', cargaHoraria: 60, categoria: 'obrigatoria' }];
+		const r = await getIntegralizacao({
+			curriculoCompleto: '6360/1 - 2017.1',
+			dadosFluxograma: null,
+			cargaHorariaIntegralizada: { obrigatoria: 2990, optativa: 800, complementar: 0, total: 3790 }
+		});
+		expect(r).not.toBeNull();
+		expect(Object.keys(r!).filter((k) => /planej/i.test(k))).toEqual([]);
+		// A optativa continua valendo pelo que foi realizado.
+		expect(r?.faltam.chOptativa).toBe(55);
+		expect(r?.pctOptativa).toBe(93);
+	});
 });
 
 describe('getIntegralizacao recalculando por disciplinas (R46)', () => {

@@ -193,8 +193,8 @@
 	/**
 	 * Pré-seleciona a turma em que o aluno já está matriculado (histórico SIGAA)
 	 * para cada matéria em curso que ainda está sem turma na grade ativa — o
-	 * calendário abre já espelhando a matrícula real, e `selecionarTurma` trava a
-	 * matéria para "Montar grade" não trocar uma matrícula que já aconteceu.
+	 * calendário abre já espelhando a matrícula real, e o store trava a matéria
+	 * para "Montar grade" não trocar uma matrícula que já aconteceu.
 	 * Matéria que já tem turma escolhida (salva ou manual) fica como está.
 	 */
 	function preencherTurmasReais(): void {
@@ -209,12 +209,10 @@
 			const idTurma = encontrarTurmaReal(m, reais, professores);
 			if (idTurma != null) ids[m.codigo] = idTurma;
 		}
-		// Registra no store (fonte de verdade para a montagem) e corrige seleção
-		// restaurada que apontava outra turma; quem está sem turma ganha a real.
+		// Registra no store (fonte de verdade para a montagem). É ele quem corrige a
+		// seleção restaurada que apontava outra turma e dá a turma real a quem está
+		// sem, respeitando "Sem as cursando".
 		gradeStore.definirTurmasReais(ids);
-		for (const [codigo, idTurma] of Object.entries(ids)) {
-			if (!gradeStore.turmaSelecionada(codigo)) gradeStore.selecionarTurma(codigo, idTurma);
-		}
 	}
 
 	/**

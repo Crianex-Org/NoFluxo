@@ -173,11 +173,6 @@ export async function getIntegralizacao(input: IntegralizacaoInput): Promise<Int
 		chTotal: Math.max(0, exigido.chTotal - realizado.chTotal)
 	};
 
-	/** Optativas “adicionadas” no fluxo não entram no cálculo (rever depois se necessário). */
-	const chOptativaPlanejada = 0;
-	const pctOptativaComPlanejamento = pct(exigido.chOptativa, realizado.chOptativa);
-	const faltamChOptativaAposPlanejamento = faltam.chOptativa;
-
 	return {
 		curriculoCompleto: matriz.curriculoCompleto,
 		idMatriz: matriz.idMatriz,
@@ -190,9 +185,6 @@ export async function getIntegralizacao(input: IntegralizacaoInput): Promise<Int
 		pctObrigatoria: pct(exigido.chObrigatoria, realizado.chObrigatoria),
 		pctOptativa: pct(exigido.chOptativa, realizado.chOptativa),
 		pctComplementar: pct(exigido.chComplementar, realizado.chComplementar),
-		pctTotal: pct(exigido.chTotal, realizado.chTotal),
-		chOptativaPlanejada,
-		pctOptativaComPlanejamento,
-		faltamChOptativaAposPlanejamento
+		pctTotal: pct(exigido.chTotal, realizado.chTotal)
 	};
 }
