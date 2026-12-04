@@ -189,7 +189,7 @@ export class SabiaService {
     private pingEmVoo: Promise<boolean> | null = null;
 
     constructor() {
-        this.apiUrl = process.env.SABIA_API_URL ?? 'http://localhost:8000';
+        this.apiUrl = process.env.SABIA_API_URL ?? 'http://127.0.0.1:8000';
 
 
         // Check if required env vars are set

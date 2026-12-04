@@ -1034,7 +1034,8 @@ export const PlanejamentoController: EndpointController = {
                     const r = await sugerirModuloLivre([tema], true, aluno.email, aluno.curriculoCompleto);
                     if (r.erro) {
                         logger.warn(`Busca de módulo livre falhou: ${r.erro}`);
-                        return res.status(200).json({ materias: [], aviso: r.erro });
+                        // Status de erro: é o que faz o Montador cair na busca por nome.
+                        return res.status(503).json({ error: r.erro });
                     }
                     return res.status(200).json({ materias: r.materias, aviso: r.aviso ?? null });
                 } catch (err: any) {

@@ -225,6 +225,12 @@ export async function sugerirModuloLivre(
 
     let materias = await sabia.buscarMaterias(termosBusca);
 
+    // `buscarMaterias` devolve [] também com o serviço de busca fora do ar: sem
+    // distinguir, a tela dizia "nada sobre esse tema" para qualquer assunto.
+    if (materias.length === 0 && typeof sabia.ping === "function" && !(await sabia.ping())) {
+        return { materias: [], erro: "A busca por assunto está indisponível agora. Tente de novo em instantes." };
+    }
+
     // Módulo livre = fora da matriz do aluno (nem obrigatória, nem optativa),
     // sem as genéricas (o nome diz o formato, não o conteúdo).
     materias = materias.filter((m) => !codigosMatriz.has(norm(m.codigo)) && !ehDisciplinaGenerica(m.nome));
