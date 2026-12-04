@@ -26,7 +26,8 @@ jobs:
     outputs:
       enabled: ${{ steps.check.outputs.enabled }}
       ano_periodo: ${{ steps.check.outputs.ano_periodo }}
-      # JSON com os períodos desta rodada: o vigente e, uma vez por mês, o próximo.
+      # JSON com os períodos desta rodada: o vigente, uma vez por mês o próximo
+      # e, em dezembro e janeiro, o verão (AAAA.4).
       periodos: ${{ steps.check.outputs.periodos }}
     steps:
       - name: Decidir se esta rodada scrapeia, e de quais períodos
@@ -81,7 +82,23 @@ jobs:
             echo "Próximo período pela fórmula (calendário não o tinha): $PROXIMO"
           fi
 
-          echo "periodo=$ANO_PERIODO | proximo=$PROXIMO | cadencia=$CADENCIA | fase=$FASE | modo=$MODO | ativo_ate=$ATIVO_ATE"
+          # ------------------------------------------------------------------
+          # 2b. Verão (AAAA.4): a oferta de verão sai no fim do ano e as aulas
+          #     são em jan/fev do ano seguinte (ex.: 2026.4 = 11/01 a 17/02/2027,
+          #     segundo saa.unb.br). Coleta-se em dezembro (AAAA = ano corrente) e em
+          #     janeiro, por causa da matrícula extraordinária (AAAA = ano anterior).
+          #     O calendário (tabela calendario_academico) ignora o .4,
+          #     então ele nunca vira "vigente" nem "próximo" pelos passos acima.
+          # ------------------------------------------------------------------
+          VERAO=""
+          MES=$(TZ=America/Sao_Paulo date +%m)
+          ANO_HOJE=$(TZ=America/Sao_Paulo date +%Y)
+          case "$MES" in
+            12) VERAO="$ANO_HOJE.4" ;;
+            01) VERAO="$((ANO_HOJE - 1)).4" ;;
+          esac
+
+          echo "periodo=$ANO_PERIODO | proximo=$PROXIMO | verao=${VERAO:--} | cadencia=$CADENCIA | fase=$FASE | modo=$MODO | ativo_ate=$ATIVO_ATE"
           echo "ano_periodo=$ANO_PERIODO" >> "$GITHUB_OUTPUT"
 
           # ------------------------------------------------------------------
@@ -93,20 +110,27 @@ jobs:
           #    cron. A oferta dele muda devagar e cada período é mais uma rodada
           #    inteira de 207 departamentos no SIGAA. Quem precisar dela antes
           #    (oferta acabou de sair) dispara o workflow à mão.
+          #    O verão (só em dezembro e janeiro) vai no manual, na rodada mensal e numa
+          #    rodada de cron por dia (03h UTC): as vagas mudam durante a
+          #    matrícula de verão, mas uma rodada extra a cada 30 min seria
+          #    carga demais no SIGAA.
           # ------------------------------------------------------------------
           ENABLED=false
           COM_PROXIMO=false
+          COM_VERAO=false
           HORA=$(date -u +%H)
 
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             echo "Disparo manual — rodando incondicionalmente."
             ENABLED=true
             COM_PROXIMO=true
+            COM_VERAO=true
           elif [ "${{ github.event_name }}" = "workflow_run" ]; then
             if [ "${{ github.event.workflow_run.conclusion }}" = "success" ]; then
               echo "Rodada mensal de base (após Scrape Equivalencias) — rodando incondicionalmente."
               ENABLED=true
               COM_PROXIMO=true
+              COM_VERAO=true
             else
               echo "Scrape Equivalencias não teve sucesso — pulando rodada de base."
             fi
@@ -129,15 +153,22 @@ jobs:
                 echo "Cadência '$CADENCIA' (fase=$FASE, modo=$MODO) — não roda no cron."
                 ;;
             esac
+            if [ "$ENABLED" = "true" ] && [ "$HORA" = "03" ]; then
+              COM_VERAO=true
+            fi
           fi
 
           echo "enabled=$ENABLED" >> "$GITHUB_OUTPUT"
+          PERIODOS="\"$ANO_PERIODO\""
           if [ "$COM_PROXIMO" = "true" ] && [ "$PROXIMO" != "$ANO_PERIODO" ]; then
             echo "Esta rodada coleta também o próximo período ($PROXIMO)."
-            echo "periodos=[\"$ANO_PERIODO\",\"$PROXIMO\"]" >> "$GITHUB_OUTPUT"
-          else
-            echo "periodos=[\"$ANO_PERIODO\"]" >> "$GITHUB_OUTPUT"
+            PERIODOS="$PERIODOS,\"$PROXIMO\""
           fi
+          if [ "$COM_VERAO" = "true" ] && [ -n "$VERAO" ]; then
+            echo "Esta rodada coleta também o verão ($VERAO)."
+            PERIODOS="$PERIODOS,\"$VERAO\""
+          fi
+          echo "periodos=[$PERIODOS]" >> "$GITHUB_OUTPUT"
 
   jobSyncTurmas:
     needs: jobDecisao
@@ -145,7 +176,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       # Um período por vez (anti-ban no SIGAA), e a falha de um não cancela o
-      # outro: o vigente é o que importa, o próximo é bônus.
+      # outro: o vigente é o que importa, o próximo e o verão são bônus.
       max-parallel: 1
       fail-fast: false
       matrix:

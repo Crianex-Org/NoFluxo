@@ -224,6 +224,12 @@ Missing RPC data falls back to daily cadence and, when the period is missing,
 the month-based semester formula. `scraping_turmas.py::ano_periodo_atual` has
 the same formula as a standalone fallback; workflow-provided arguments take
 precedence, and each resulting row retains the period extracted from SIGAA.
+In December and January (America/Sao_Paulo), the matrix also includes the summer
+period `AAAA.4` (classes in Jan/Feb; in January `AAAA` is the previous year, to
+cover extraordinary enrollment) on manual runs,
+the monthly chain and the 03:00 UTC cron tick. The calendar scraper skips `.4`,
+so summer never becomes the current or next period; script 04 reconciles it on
+its own.
 
 Ementa/equivalence workflows include auto-commit actions for collected JSONs,
 while `.gitignore` excludes those dataset paths. Their definitions show the

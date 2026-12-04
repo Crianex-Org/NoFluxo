@@ -663,7 +663,7 @@ def _parse_args():
     parser.add_argument(
         "--periodo",
         default=None,
-        help="Período 1 ou 2 (default: calculado pela data atual)",
+        help="Período 1, 2 ou 4 (verão, aulas em jan/fev do ano seguinte; default: 1 ou 2 pela data atual)",
     )
     parser.add_argument(
         "--output-dir",
