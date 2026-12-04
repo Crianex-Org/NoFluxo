@@ -15,7 +15,7 @@ from math import ceil
 # retries: com o provedor pendurado, uma única request do aluno ficava presa por
 # até ~30 min segurando worker do uvicorn.
 #
-# O read timeout do httpx conta o tempo SEM receber byte, não a resposta
+# O read timeout do HTTPX2 conta o tempo SEM receber byte, não a resposta
 # inteira. Isso só funciona como "timeout de inatividade" no STREAM, em que os
 # tokens chegam aos poucos. SEM stream a Maritaca só manda o 1º byte quando a
 # geração termina, então o read timeout vira o teto da geração INTEIRA. Por isso
@@ -33,17 +33,17 @@ MARITACA_GERACAO_SEM_STREAM_TIMEOUT_S = 240.0
 MARITACA_MAX_RETRIES = 0
 
 
-def _timeout_httpx(read_s):
+def _timeout_httpx2(read_s):
     # Import tardio: mantém este módulo importável sem as dependências (testes).
-    import httpx
+    import httpx2
 
-    return httpx.Timeout(read_s, connect=MARITACA_CONNECT_TIMEOUT_S)
+    return httpx2.Timeout(read_s, connect=MARITACA_CONNECT_TIMEOUT_S)
 
 
 def maritaca_opcoes_roteamento():
     """`with_options(...)` da 1ª chamada (roteamento, sem stream)."""
     return {
-        "timeout": _timeout_httpx(MARITACA_ROTEAMENTO_TIMEOUT_S),
+        "timeout": _timeout_httpx2(MARITACA_ROTEAMENTO_TIMEOUT_S),
         "max_retries": MARITACA_MAX_RETRIES,
     }
 
@@ -52,7 +52,7 @@ def maritaca_opcoes_geracao_sem_stream():
     """`with_options(...)` da geração final SEM stream (/recomendar): o read
     timeout aqui é o teto da geração inteira."""
     return {
-        "timeout": _timeout_httpx(MARITACA_GERACAO_SEM_STREAM_TIMEOUT_S),
+        "timeout": _timeout_httpx2(MARITACA_GERACAO_SEM_STREAM_TIMEOUT_S),
         "max_retries": MARITACA_MAX_RETRIES,
     }
 
@@ -84,7 +84,7 @@ def maritaca_client_kwargs(api_key):
     return {
         "api_key": api_key,
         "base_url": "https://chat.maritaca.ai/api",
-        "timeout": _timeout_httpx(MARITACA_TIMEOUT_S),
+        "timeout": _timeout_httpx2(MARITACA_TIMEOUT_S),
         "max_retries": MARITACA_MAX_RETRIES,
     }
 

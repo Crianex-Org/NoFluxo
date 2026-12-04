@@ -74,8 +74,11 @@ a conexão com esta API. `npm run dev:full` no backend oferece a subida conjunta
 `start_api_production.sh` usa quatro workers. A imagem
 [`k8s.mcp-agent.Dockerfile`](../k8s.mcp-agent.Dockerfile) é um alvo separado:
 Uvicorn na porta 8000, dois workers e cópia dos módulos Python da raiz da pasta.
+O build importa `api_producao` com configuração fictícia e rede desativada para
+validar a inicialização dos clientes antes da publicação da imagem.
 
-`sabia_utils.py` configura Maritaca sem retries: conexão de 10 segundos,
+`sabia_utils.py` passa `httpx2.Timeout` ao SDK OpenAI e configura Maritaca sem
+retries: conexão de 10 segundos,
 roteamento sem stream com read timeout de 60 segundos, geração final sem stream
 com 240 segundos e stream com 90 segundos de inatividade de leitura. São limites
 de cliente, não medições de latência nem um prazo total de busca+geração; chamadas

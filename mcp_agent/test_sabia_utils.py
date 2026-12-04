@@ -14,16 +14,16 @@ import sys
 import types
 
 try:
-    import httpx  # noqa: F401
+    import httpx2  # noqa: F401
 except ImportError:
-    # Sem as dependências instaladas: um httpx.Timeout mínimo basta para
+    # Sem as dependências instaladas: um httpx2.Timeout mínimo basta para
     # conferir os valores (read/connect) montados por sabia_utils.
     class _Timeout:
         def __init__(self, timeout, *, connect=None):
             self.read = timeout
             self.connect = connect
 
-    sys.modules["httpx"] = types.SimpleNamespace(Timeout=_Timeout)
+    sys.modules["httpx2"] = types.SimpleNamespace(Timeout=_Timeout)
 
 from sabia_utils import (
     linha_uso_embeddings,
