@@ -121,11 +121,11 @@ Nos caminhos `/recomendar(-stream)`, `_buscar_materias_logando` usa termos norma
 
 `load_dotenv()` carrega configuração no módulo da API e no job Gemini. O startup imprime somente presença/ausência das variáveis, sem valores de chaves. Contudo, o código também imprime termos, matriz curricular, códigos/nome de disciplina e, no endpoint não streaming, texto completo da resposta. `ai_usage_log` inclui trecho da busca e identificadores; logs e telemetria não devem ser tratados como anônimos só porque as chaves não são impressas.
 
-[`requirements.txt`](../../../mcp_agent/requirements.txt) inclui FastAPI `>=0.115.0`, Uvicorn `>=0.32.0`, Pydantic `>=2.11.7,<3`, `google-generativeai==0.8.3`, OpenAI `>=1.68.0`, Supabase `>=2.24.0,<2.25.0`, dotenv e requests. Não é um lockfile de todo o ambiente. Os jobs usam `tqdm`, e o legado usa `sentence_transformers`; essas dependências não constam no requirements de produção do serviço.
+[`requirements.txt`](../../../mcp_agent/requirements.txt) fixa OpenAI `3.63.0` e HTTPX2 `2.17.1` para o cliente da Maritaca. Supabase `>=2.24.0,<2.25.0` continua trazendo `httpx` para seu próprio transporte. As demais dependências seguem as restrições do arquivo. Os jobs usam `tqdm`, e o legado usa `sentence_transformers`. Essas dependências dos jobs ficam fora dos requisitos de produção do serviço.
 
-`start_api.sh` e equivalente Windows usam `../venv` e Uvicorn na porta 8000 com reload. `start_api_production.sh` usa quatro workers e `--no-access-log`. O Dockerfile usa dois workers, não quatro; copia os módulos Python do topo, sem incluir os jobs no runtime. O healthcheck do container consulta `/health`; sucesso comprova resposta HTTP da aplicação, não acesso aos provedores.
+`start_api.sh` e equivalente Windows usam `../venv` e Uvicorn na porta 8000 com reload. `start_api_production.sh` usa quatro workers e `--no-access-log`. O Dockerfile copia os módulos Python do topo, importa `api_producao` no build com configuração fictícia e rede desativada e usa dois workers no runtime. O healthcheck do container consulta `/health`, que verifica a resposta HTTP da aplicação.
 
-Em `sabia_utils.py`, o timeout Maritaca de conexão é 10 s, sem retries; roteamento não streaming usa 60 s, geração não streaming usa 240 s e geração streaming usa 90 s de leitura/inatividade. O limite de 240 s não governa `/recomendar-stream`. No backend, `SABIA_TIMEOUT_MS=360_000`, `SABIA_BUSCA_TIMEOUT_MS=15_000` e `SABIA_STREAM_IDLE_TIMEOUT_MS=120_000` delimitam a espera HTTP. A soma de 320 s calculada por `pior_caso_recomendar_s` cobre apenas roteamento/geração e conexões, não estabelece limite global para Gemini/RPC.
+Em `sabia_utils.py`, o cliente da Maritaca usa `httpx2.Timeout` na inicialização e nas opções de cada chamada. A conexão tem limite de 10 s e as chamadas têm zero retries. O roteamento usa 60 s de leitura, a geração sem stream usa 240 s e o stream usa 90 s de inatividade de leitura. No backend, `SABIA_TIMEOUT_MS=360_000`, `SABIA_BUSCA_TIMEOUT_MS=15_000` e `SABIA_STREAM_IDLE_TIMEOUT_MS=120_000` delimitam a espera HTTP. `pior_caso_recomendar_s` calcula 320 s para conexões, roteamento e geração sem stream.
 
 ## Evidência de testes e limites da revisão
 
@@ -137,7 +137,7 @@ python3 test_sabia_utils.py       # 27/27 passaram
 python3 test_tool_call_utils.py   # 7/7 passaram
 ```
 
-Os testes cobrem parser de cards, notas, códigos permitidos, deduplicação, limites de termos, timeouts, relação com os tetos do backend, contexto do uso de embeddings e fallback de tool calls. Parte das verificações inspeciona AST do arquivo de API: confirma que o código contém chamadas/opções esperadas, sem exercitar a execução HTTP, autenticação, stream real ou resposta dos provedores. Quando `httpx` não está instalado, a suíte de funções puras usa um substituto mínimo para testar os valores de timeout.
+Os testes cobrem parser de cards, notas, códigos permitidos, deduplicação, limites de termos, timeouts, relação com os tetos do backend, contexto do uso de embeddings e fallback de tool calls. Parte das verificações inspeciona AST do arquivo de API para confirmar chamadas e opções esperadas. Quando `httpx2` não está instalado, a suíte de funções puras usa um substituto mínimo para testar os valores de timeout.
 
 O job Pytest de [`pipelineCI.yml`](../../../.github/workflows/pipelineCI.yml) executa em `DBA/tests`, não essas duas suítes de `mcp_agent`. Alterações Python disparam o filtro Python e Black/Flake8, mas isso não significa execução dos testes funcionais do serviço de IA. Nenhum teste HTTP completo do módulo, embedding real, compatibilidade instalada do RPC ou disponibilidade pública foi rodado nesta exploração.
 
