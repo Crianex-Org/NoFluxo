@@ -19,7 +19,6 @@ import {
 	classesSemTruncamento,
 	rodapesDosCards,
 	textoDoItemRodape,
-	type ItemRodape,
 	classesSemDestaque,
 	contarPortas,
 	corCoRequisito,
@@ -32,12 +31,9 @@ import {
 	corTextoDaTrilha,
 	PASSO_PORTA,
 	PASSO_PORTA_CHEGADA,
-	FOLGA_PONTA,
 	FUNDO_CLARO,
 	FUNDO_ESCURO,
 	PONTA_PX,
-	TOCO_BASE_PX,
-	TOCO_PX,
 	pontaCheia,
 	corNeutra,
 	larguraDoVao,
@@ -189,8 +185,8 @@ export function montarCopiaComConexoes(
 		(lista as HTMLElement).style.rowGap = `${gap + 16}px`;
 	}
 
-	// dependências sem seta (pulos de semestre) viram RODAPÉ DENTRO do card, com um "toco"
-	// de chegada na borda esquerda; o card cresce e a medição vem depois
+	// dependências sem seta (pulos de semestre) viram RODAPÉ DENTRO do card, sem ponta
+	// solta na borda (parecia seta cortada); o card cresce e a medição vem depois
 	const semestreDe = (cod: string, coluna?: number) => {
 		const ci = coluna ?? colunaDe.get(cod) ?? 0;
 		// número do cabeçalho: no PNG é o próprio data-semester; no PDF, o do rótulo do plano
@@ -198,7 +194,6 @@ export function montarCopiaComConexoes(
 	};
 	const rodapes = rodapesDosCards(longas, textosCo, semestreDe);
 	const rodapeDoCard = new Map<string, HTMLElement>();
-	const itensDeRodape: { el: HTMLElement; cod: string; item: ItemRodape; para: string }[] = [];
 	for (const [para, linhas] of rodapes) {
 		const card = copia.querySelector<HTMLElement>(`[data-subject-code="${CSS.escape(para)}"]`);
 		if (!card) continue;
@@ -220,7 +215,6 @@ export function montarCopiaComConexoes(
 				cod.style.cssText = `font-weight:700;color:${item.tipo === 'co' ? corCoRequisito(escuro) : corNeutra(escuro)};`;
 				linhaItem.append(cod, ` ${textoDoItemRodape(item)}`);
 				cods.appendChild(linhaItem);
-				itensDeRodape.push({ el: linhaItem, cod: item.codigo, item, para });
 				if (item.tipo === 'pre') codigosDeOrigem.push({ el: cod, cod: item.codigo });
 			}
 			linha.append(rotulo, cods);
@@ -364,22 +358,6 @@ export function montarCopiaComConexoes(
 		});
 		svg.appendChild(ponto);
 	}
-	// "toco" de chegada na borda esquerda, alinhado com cada item do rodapé: sem linha atrás,
-	// aponta para dentro do card (pré = ponta cheia na cor da origem; co = ponta aberta)
-	for (const it of itensDeRodape) {
-		const cx = caixas.get(it.para);
-		if (!cx) continue;
-		const r = it.el.getBoundingClientRect();
-		const y = r.top + r.height / 2 - base.top;
-		const x = cx.left - FOLGA_PONTA;
-		if (it.item.tipo === 'co') {
-			chevron(x, y, 1, 0, cores.co, LARGURA_CO, TOCO_PX);
-		} else {
-			const toco = document.createElementNS(SVG_NS, 'polygon');
-			attrs(toco, { points: pts(pontaCheia(x, y, 1, 0, TOCO_PX, TOCO_BASE_PX / 2)), fill: corDe(it.cod) });
-			svg.appendChild(toco);
-		}
-	}
 	copia.insertBefore(svg, copia.firstChild);
 
 	// legenda (HTML, não <text> do SVG): amostras de traço, leitura dos textos e uma faixa por trilha
@@ -476,11 +454,11 @@ export function montarCopiaComConexoes(
 		const leitura = document.createElement('div');
 		leitura.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px 22px;align-items:center;';
 		const pulo = document.createElement('span');
-		pulo.append('▸ toco de seta + “Também requer” no card = pré-requisito de semestre não vizinho');
+		pulo.append('“Também requer” no card = pré-requisito de semestre não vizinho (sem seta)');
 		leitura.append(pulo);
 		if (textosCo.size) {
 			const junto = document.createElement('span');
-			junto.append('toco aberto + “Cursar junto com” no card = co-requisito de outro semestre');
+			junto.append('“Cursar junto com” no card = co-requisito de outro semestre');
 			leitura.append(junto);
 		}
 		if (ramificacoes.length) {
