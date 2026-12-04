@@ -100,7 +100,7 @@
 		/** Último dia para incluir disciplina no período vigente (ISO); `null` = não sei. */
 		limiteInclusao?: string | null;
 		limiteCreditos: number;
-		onAdd: (codigo: string) => void;
+		onAdd: (codigo: string) => void | Promise<void>;
 		/**
 		 * Enche a lista com o que dá para montar — recomendadas do plano e, se o plano
 		 * não render nada, matérias da matriz — e devolve o que entrou, por procedência.
@@ -215,6 +215,19 @@
 		};
 		rolar(ativo);
 		return { update: rolar };
+	}
+
+	/** "Incluir" do módulo livre: entra na lista e já ocupa um horário, se houver. */
+	async function incluirNaGrade(codigo: string): Promise<void> {
+		await onAdd?.(codigo);
+		if (!gradeStore.hasMateria(codigo)) return; // o motivo já aparece no aviso da tela
+		const ponto = desfazerStore.registrar(`Incluir ${codigo}`);
+		const r = gradeStore.encaixar(codigo);
+		desfazerStore.descartarSeNadaMudou(ponto);
+		if (r.turma) toast.success(`${codigo} entrou na grade, turma ${r.turma}.`);
+		else if (r.colideCom.length > 0)
+			toast.warning(`${codigo} ficou só na lista: o horário bate com ${r.colideCom.join(', ')}.`);
+		else toast.warning(`${codigo} ficou só na lista: não há turma nos turnos escolhidos.`);
 	}
 
 	function focarAoMontar(el: HTMLInputElement) {
@@ -719,7 +732,7 @@
 		{naGrade}
 		{onResponderModuloLivre}
 		{onBuscarModuloLivre}
-		onIncluir={onAdd}
+		onIncluir={incluirNaGrade}
 	/>
 {/snippet}
 

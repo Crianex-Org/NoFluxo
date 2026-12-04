@@ -653,25 +653,19 @@
 				);
 				return;
 			}
-			// Não destrói a grade que o aluno tem: a proposta vira uma aba nova. Só quando o
-			// semestre já está no limite de grades ela entra na aberta, com "Desfazer".
+			// Alteração pedida à Darcy é na grade que o aluno está vendo, não numa aba
+			// nova; o "Desfazer" devolve como estava.
 			const nome = `Darcy · ${opcaoGrade.estrategia}`.slice(0, 40);
 			const pontoId = guardarPontoDesfazer(nome);
-			const desfazerPonto = pontoId
-				? { label: 'Desfazer', onClick: () => void restaurarPontoDesfazer(pontoId) }
-				: { label: 'Desfazer', onClick: () => gradeStore.restaurarSelecao(snapshot) };
-			if (gradeStore.criarCenario(nome, 'darcy')) {
-				gradeStore.aplicarSelecao(selecao);
-				toast.success(`Grade aplicada na nova aba "${nome}". Sua grade anterior continua salva.`, {
-					action: desfazerPonto
-				});
-			} else {
-				gradeStore.aplicarSelecao(selecao);
-				toast.info(
-					`Você já tem ${gradeStore.limiteCenarios} grades neste semestre, então apliquei na que estava aberta.`,
-					{ action: desfazerPonto }
-				);
-			}
+			gradeStore.aplicarSelecao(selecao);
+			toast.success('Alterei a grade que você estava vendo.', {
+				action: {
+					label: 'Desfazer',
+					onClick: pontoId
+						? () => void restaurarPontoDesfazer(pontoId)
+						: () => gradeStore.restaurarSelecao(snapshot)
+				}
+			});
 			if (docentes && Object.keys(docentes).length > 0) {
 				const resumo = Object.entries(docentes)
 					.map(([c, nome]) => `${c} com ${nome}`)

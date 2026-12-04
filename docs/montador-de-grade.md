@@ -80,6 +80,8 @@ Na `montar_grade` da Darcy o teto é o `limiteCreditos` pedido na conversa ou, s
 ele, o limite salvo do aluno (o slider da tela). Matéria em curso e essencial entram
 mesmo acima do teto.
 
+Opção gerada que o aluno editou não é substituída na geração seguinte.
+
 ## 2. Ordem da semeadura
 
 A lista é preenchida até o **limite de créditos** escolhido, nesta ordem:

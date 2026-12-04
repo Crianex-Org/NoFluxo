@@ -77,6 +77,38 @@ describe('gradeStore — cenários do semestre', () => {
 		});
 	});
 
+	describe('mexer na grade que já existe', () => {
+		it('opção gerada que foi editada não é substituída na próxima geração', () => {
+			gradeStore.init([materia('A', 4, [0], 1), materia('B', 4, [16], 10)], {
+				idUser: null,
+				periodo: '2026.2'
+			});
+			gradeStore.popularOpcoes(gradeStore.montarOpcoes({ limiteCreditos: 8 }));
+			const editada = gradeStore.grades.find((g) => g.origem === 'opcao-solver')!;
+			gradeStore.selecionarCenario(editada.id);
+			gradeStore.aplicarSelecao({ A: 1 });
+
+			gradeStore.popularOpcoes(gradeStore.montarOpcoes({ limiteCreditos: 8 }));
+
+			expect(gradeStore.grades.find((g) => g.id === editada.id)?.origem).toBe('usuario');
+		});
+	});
+
+	describe('encaixar', () => {
+		it('usa a primeira turma livre sem mexer no resto; sem vaga, diz com quem colide', () => {
+			gradeStore.init(
+				[materia('A', 4, [0], 1), materia('B', 2, [0, 1], 10), materia('C', 2, [0], 20)],
+				{ idUser: null, periodo: '2026.2' }
+			);
+			gradeStore.aplicarSelecao({ A: 1 });
+
+			expect(gradeStore.encaixar('B')).toEqual({ turma: 'A', colideCom: [] });
+			expect(gradeStore.selecao.get('B')?.turma.id_turmas).toBe(11);
+			expect(gradeStore.selecao.get('A')?.turma.id_turmas).toBe(1);
+			expect(gradeStore.encaixar('C')).toEqual({ turma: null, colideCom: ['A'] });
+		});
+	});
+
 	describe('S3 — extraordinária: só turma com vaga', () => {
 		it('ligado, turma lotada sai da montagem; sem dado de vaga continua', () => {
 			// C: turma 10 lotada, 11 sem dado. D: única turma lotada.

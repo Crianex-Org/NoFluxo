@@ -14,6 +14,9 @@
 	import type { SituacaoAcademica, NaturezaCH } from '$lib/services/situacao-academica.service';
 	import { unidadeCargaStore } from '$lib/stores/unidade-carga.store.svelte';
 	import { horasParaCreditos } from '$lib/types/matriz';
+	import { gradeStore } from '$lib/stores/grade.store.svelte';
+	import { naturezaDoCodigo } from '$lib/services/grade-pool.service';
+	import { horasDaGradePorNatureza } from '$lib/utils/horas-da-grade';
 	import { GraduationCap, Check, Info, Sparkles, Loader2 } from 'lucide-svelte';
 	import HelpTip from '$lib/components/onboarding/HelpTip.svelte';
 
@@ -62,6 +65,16 @@
 		modulo_livre: 'bg-amber-700 dark:bg-amber-400'
 	};
 
+	/** O que a grade aberta somaria. O realizado só muda quando a menção entra no histórico. */
+	const naSemana = $derived(
+		horasDaGradePorNatureza(
+			[...gradeStore.selecao.keys()].map((codigo) => {
+				const m = gradeStore.pool.find((p) => p.codigo === codigo);
+				return { creditos: m?.creditos ?? 0, natureza: m?.natureza ?? naturezaDoCodigo(codigo) };
+			})
+		)
+	);
+
 	/**
 	 * As barras a mostrar. Módulo livre só aparece quando a matriz o exige —
 	 * inventar uma exigência que o curso não faz confundiria mais do que ajudaria.
@@ -86,7 +99,9 @@
 				// isso em vez de mostrar um zero que o aluno leria como "está tudo certo".
 				desconhecido: faltam === null,
 				cumprida: faltam !== null && faltam <= 0,
-				pct: exigido > 0 ? Math.min(100, Math.round((realizado / exigido) * 100)) : 0
+				pct: exigido > 0 ? Math.min(100, Math.round((realizado / exigido) * 100)) : 0,
+				naGrade: naSemana[n],
+				pctGrade: exigido > 0 ? Math.round((naSemana[n] / exigido) * 100) : 0
 			};
 		});
 	});
@@ -181,13 +196,17 @@
 							</span>
 						{/if}
 					</div>
-					<span class="mt-1 block h-1.5 w-full overflow-hidden rounded-full bg-foreground/10">
+					<span class="mt-1 flex h-1.5 w-full overflow-hidden rounded-full bg-foreground/10">
 						{#if !l.desconhecido}
 							<span
 								class="block h-full rounded-full transition-all {l.cumprida
 									? 'bg-emerald-700 dark:bg-emerald-400'
 									: l.cor}"
 								style="width: {l.pct}%"
+							></span>
+							<span
+								class="block h-full opacity-40 transition-all {l.cor}"
+								style="width: {Math.min(l.pctGrade, 100 - l.pct)}%"
 							></span>
 						{/if}
 					</span>
@@ -208,6 +227,14 @@
 							faltam {formatar(l.faltam ?? 0)}
 						{/if}
 					</p>
+					{#if l.naGrade > 0}
+						<p class="text-[10px] text-foreground/70">
+							+{formatar(l.naGrade)} nesta grade{#if !l.desconhecido && !l.cumprida}
+								· {l.naGrade >= (l.faltam ?? 0)
+									? 'fecha o que falta'
+									: `faltariam ${formatar((l.faltam ?? 0) - l.naGrade)}`}{/if}
+						</p>
+					{/if}
 				</li>
 			{/each}
 		</ul>

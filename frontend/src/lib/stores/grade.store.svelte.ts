@@ -635,7 +635,16 @@ function createGradeStore() {
 
 	/** Atualiza a seleção do cenário ativo de forma imutável (dispara reatividade). */
 	function updateAtivo(fn: (sel: Record<string, number>) => Record<string, number>): void {
-		grades = grades.map((g) => (g.id === activeId ? { ...g, selecao: fn(g.selecao) } : g));
+		grades = grades.map((g) => {
+			if (g.id !== activeId) return g;
+			const selecao = fn(g.selecao);
+			// Opção gerada que o aluno mexeu passa a ser dele: a próxima geração não a substitui.
+			const editada =
+				g.origem === 'opcao-solver' &&
+				(Object.keys(selecao).length !== Object.keys(g.selecao).length ||
+					Object.entries(selecao).some(([c, id]) => g.selecao[c] !== id));
+			return { ...g, selecao, origem: editada ? 'usuario' : g.origem };
+		});
 		ultimaMontagem = null;
 		persistCenarios();
 	}
@@ -1530,6 +1539,31 @@ function createGradeStore() {
 				if (hasConflict(tg.mask, t.mask)) return c;
 			}
 			return null;
+		},
+
+		/**
+		 * Põe a matéria na grade aberta na primeira turma que não colide (nos turnos
+		 * permitidos, com vaga primeiro). Não trava e não mexe nas outras. Quando
+		 * nenhuma cabe, `colideCom` diz quem está no caminho (vazio = não há turma).
+		 */
+		encaixar(codigo: string): { turma: string | null; colideCom: string[] } {
+			if (selecaoAtiva.has(codigo))
+				return { turma: selecaoAtiva.get(codigo)!.turma.turma, colideCom: [] };
+			const temVaga = (v: number | null) => (v !== null && v <= 0 ? 0 : 1);
+			const turmas = (pool.find((m) => m.codigo === codigo)?.turmas ?? [])
+				.filter((t) => turmaRespeitaTurnos(t.mask, turnosPermitidos))
+				.filter((t) => !soTurmasComVaga || temVaga(t.turma.vagas_sobrando) === 1)
+				.sort((a, b) => temVaga(b.turma.vagas_sobrando) - temVaga(a.turma.vagas_sobrando));
+			const livre = turmas.find((t) => !this.conflitaCom(codigo, t));
+			if (!livre) {
+				const colideCom = turmas.flatMap((t) => this.conflitaCom(codigo, t) ?? []);
+				return { turma: null, colideCom: [...new Set(colideCom)] };
+			}
+			this.aplicarSelecao({
+				...Object.fromEntries([...selecaoAtiva].map(([c, t]) => [c, t.turma.id_turmas])),
+				[codigo]: livre.turma.id_turmas
+			});
+			return { turma: livre.turma.turma, colideCom: [] };
 		},
 
 		/**

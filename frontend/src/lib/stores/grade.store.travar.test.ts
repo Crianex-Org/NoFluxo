@@ -255,7 +255,8 @@ describe('gradeStore — matéria travada (já cursando, turma real escolhida)',
 		});
 		gradeStore.selecionarTurma('C', 10);
 		for (let i = 0; i < 5; i++) gradeStore.criarCenario(`Minha ${i}`, i === 4 ? 'opcao-solver' : 'usuario');
-		for (const g of gradeStore.grades) {
+		// A opção gerada fica intocada: editada, ela passaria a ser do aluno e não sairia.
+		for (const g of gradeStore.grades.filter((x) => x.origem === 'usuario')) {
 			gradeStore.selecionarCenario(g.id);
 			gradeStore.selecionarTurma('C', 10);
 		}
