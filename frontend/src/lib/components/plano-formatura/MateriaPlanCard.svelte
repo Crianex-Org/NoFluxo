@@ -6,7 +6,7 @@
 	interface Props {
 		materia: MateriaPlano;
 		/** Tipo do semestre pai — para estilo de destaque do próximo semestre. */
-		tipoSemestre?: 'recomendado' | 'estimado';
+		tipoSemestre?: 'recomendado' | 'estimado' | 'em_curso' | 'verao';
 		/** Código da matéria sendo hovereada para destacar setas de pré-requisito. */
 		hoveredCode?: string | null;
 		/** Callback para enviar ação diretamente ao chat (botões rápidos). */

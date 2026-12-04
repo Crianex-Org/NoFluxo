@@ -18,6 +18,7 @@ import {
 import type {
     MateriaInput,
     MateriaPlano,
+    OfertaVerao,
     PlanoFormatura,
     PlanoInput,
     PreferenciasPlano,
@@ -69,6 +70,46 @@ function avancarSemestres(base: string, n: number): string {
         if (per === 1) { per = 2; } else { per = 1; ano += 1; }
     }
     return `${ano}.${per}`;
+}
+
+// =============================================================
+// Verão (AAAA.4)
+// =============================================================
+
+const VERAO_MAX_MATERIAS = 2;
+const VERAO_MAX_HORAS = 120; // 8 créditos
+
+/**
+ * Período de verão que o aluno ainda pode cursar: as aulas de AAAA.4 são em
+ * jan/fev de AAAA+1, então em janeiro o verão é o do ano anterior. Mesma regra
+ * do job de coleta (scrape_turmas_lite.yml). Se há oferta, quem diz é o banco.
+ */
+export function periodoVerao(hoje: Date = new Date()): string {
+    const [ano, mes] = hoje
+        .toLocaleDateString("en-CA", { timeZone: "America/Sao_Paulo" })
+        .split("-")
+        .map(Number);
+    return `${mes === 1 ? ano - 1 : ano}.4`;
+}
+
+/**
+ * Índice do semestre regular antes do qual o verão se encaixa (o primeiro a
+ * partir de AAAA+1.1). `null` quando o semestre em curso já é posterior a ele.
+ */
+function posicaoDoVerao(periodo: string, base: string, offset: number): number | null {
+    const seguinte = `${Number(periodo.split(".")[0]) + 1}.1`;
+    if (offset > 0 && base >= seguinte) return null;
+    let i = 0;
+    while (i < MAX_SEMESTRES && avancarSemestres(base, i + offset) < seguinte) i++;
+    return i;
+}
+
+/** Pedido de coluna de verão ao alocador; `semestre` é preenchido por ele. */
+interface AlocacaoVerao {
+    codigos: Set<string>;
+    periodo: string;
+    antesDoIndice: number;
+    semestre?: SemestrePlano;
 }
 
 // Guard-rail contra loops infinitos no greedy.
@@ -412,7 +453,8 @@ export function distribuirPorSemestres(
     // 1 quando o aluno ja esta com MATR no semestre corrente (semestre corrente ja "gasto"),
     // 0 quando o semestre corrente ainda esta livre (sem matriculas publicadas ainda) —
     // nesse caso o plano deve preencher o proprio semestre corrente, nao pular pro seguinte.
-    offsetSemestre: number = 1
+    offsetSemestre: number = 1,
+    verao?: AlocacaoVerao
 ): SemestrePlano[] {
     if (materias.length === 0) return [];
 
@@ -434,7 +476,99 @@ export function distribuirPorSemestres(
         ? Math.min(60, Math.ceil(chOptativaFaltante / 5))  // Reservar ~1/5 do faltante por semestre, máx 60h
         : 0;
 
+    const compararCandidatas = (a: MateriaComScore, b: MateriaComScore): number => {
+        // Restrição: priorizar força pro topo (antes de score)
+        const aPri = priorizarSet.has(norm(a.materia.codigo)) ? 1 : 0;
+        const bPri = priorizarSet.has(norm(b.materia.codigo)) ? 1 : 0;
+        if (aPri !== bPri) return bPri - aPri;
+        if (b.score !== a.score) return b.score - a.score;
+        if (a.materia.nivel !== b.materia.nivel) return a.materia.nivel - b.materia.nivel;
+        return a.materia.codigo.localeCompare(b.materia.codigo);
+    };
+
+    const paraMateriaPlano = (e: MateriaComScore, scoreThreshold: number): MateriaPlano => {
+        // Matéria é crítica se:
+        // 1. Score >= threshold (top 30%), OU
+        // 2. Está atrasada (nivel < semestre_atual)
+        const isCritica = e.score >= scoreThreshold || (e.materia.nivel > 0 && e.materia.nivel < numeroPeriodo);
+        return {
+            codigo: norm(e.materia.codigo),
+            nome: e.materia.nome,
+            creditos: getCreditosSafely(e.materia),
+            critica: isCritica,
+            desbloqueiaDireto: e.desbloqueiaDireto,
+            desbloqueiaIndireto: e.desbloqueiaIndireto,
+            score: e.score,
+            motivo: isCritica
+                ? (e.materia.nivel < numeroPeriodo ? "pendente há tempo, alta prioridade" : "alta prioridade")
+                : (!e.materia.obrigatoria ? "optativa escolhida por você" : ""),
+            dificuldadeEstimada: e.materia.dificuldadeEstimada,
+            motivoDificuldade: e.materia.motivoDificuldade,
+            optativa: e.materia.obrigatoria ? undefined : true
+        };
+    };
+
+    // Matérias com semestre escolhido pelo aluno ou adiadas não vão para o verão.
+    const foraDoVerao = new Set<string>([
+        ...adiarSet,
+        ...Object.keys(preferencias.restricoes?.adicionarEm ?? {}).map(norm),
+    ]);
+
+    const alocarVerao = (v: AlocacaoVerao): void => {
+        const elegivel = (cod: string): boolean =>
+            restantes.has(cod) &&
+            !foraDoVerao.has(cod) &&
+            v.codigos.has(cod) &&
+            isDesbloqueada(scores.get(cod)!.materia, cumulados);
+
+        const candidatas = [...restantes]
+            .filter(elegivel)
+            .map((cod) => scores.get(cod)!)
+            .sort(compararCandidatas);
+
+        const escolhidas = new Map<string, MateriaComScore>();
+        let horas = 0;
+        for (const c of candidatas) {
+            const cod = norm(c.materia.codigo);
+            if (escolhidas.has(cod)) continue;
+            const coReq = parseExprOrNull(c.materia.coRequisitos);
+            const juntas = [
+                cod,
+                ...(coReq ? getCodigosFromExpressaoLogica(coReq).map(norm) : []).filter(
+                    (x) => x !== cod && restantes.has(x) && !escolhidas.has(x)
+                ),
+            ];
+            // Co-requisito pendente sem turma de verão: a matéria fica para o semestre regular.
+            if (!juntas.every(elegivel)) continue;
+            const horasJuntas = juntas.reduce((acc, x) => acc + getHorasSafely(scores.get(x)!.materia), 0);
+            if (escolhidas.size + juntas.length > VERAO_MAX_MATERIAS || horas + horasJuntas > VERAO_MAX_HORAS) continue;
+            for (const x of juntas) escolhidas.set(x, scores.get(x)!);
+            horas += horasJuntas;
+        }
+        if (escolhidas.size === 0) return;
+
+        const lista = [...escolhidas.values()];
+        const threshold = Math.max(...lista.map((e) => e.score), 0) * 0.7;
+        v.semestre = {
+            indice: -1,
+            tipo: "verao",
+            semestre: v.periodo,
+            creditos: Math.ceil(horas / 15),
+            _horasInternas: horas,
+            materias: lista.map((e) => paraMateriaPlano(e, threshold)),
+        };
+        for (const cod of escolhidas.keys()) {
+            restantes.delete(cod);
+            cumulados.add(cod);
+        }
+    };
+
     while (restantes.size > 0 && indiceSemestre < MAX_SEMESTRES) {
+        if (verao && !verao.semestre && indiceSemestre === verao.antesDoIndice) {
+            alocarVerao(verao);
+            if (restantes.size === 0) break;
+        }
+
         // Verificar se há limite personalizado para este semestre
         const customLimit = preferencias.restricoes?.limitesPersonalizados?.[indiceSemestre];
         const creditosBase = customLimit !== undefined ? customLimit : preferencias.limiteCreditos;
@@ -474,15 +608,7 @@ export function distribuirPorSemestres(
             break;
         }
 
-        candidatas.sort((a, b) => {
-            // Restrição: priorizar força pro topo (antes de score)
-            const aPri = priorizarSet.has(norm(a.materia.codigo)) ? 1 : 0;
-            const bPri = priorizarSet.has(norm(b.materia.codigo)) ? 1 : 0;
-            if (aPri !== bPri) return bPri - aPri;
-            if (b.score !== a.score) return b.score - a.score;
-            if (a.materia.nivel !== b.materia.nivel) return a.materia.nivel - b.materia.nivel;
-            return a.materia.codigo.localeCompare(b.materia.codigo);
-        });
+        candidatas.sort(compararCandidatas);
 
         const escolhidas: MateriaComScore[] = [];
         let horasUsadas = 0;
@@ -570,28 +696,7 @@ export function distribuirPorSemestres(
         const maxScore = Math.max(...escolhidas.map((e) => e.score), 0);
         const scoreThreshold = maxScore * 0.7; // Top 30% = score >= 70% do máximo
 
-        const materiasPlano: MateriaPlano[] = escolhidas.map((e) => {
-            // Matéria é crítica se:
-            // 1. Score >= threshold (top 30%), OU
-            // 2. Está atrasada (nivel < semestre_atual)
-            const isCritica = e.score >= scoreThreshold || (e.materia.nivel > 0 && e.materia.nivel < numeroPeriodo);
-
-            return {
-                codigo: norm(e.materia.codigo),
-                nome: e.materia.nome,
-                creditos: getCreditosSafely(e.materia),
-                critica: isCritica,
-                desbloqueiaDireto: e.desbloqueiaDireto,
-                desbloqueiaIndireto: e.desbloqueiaIndireto,
-                score: e.score,
-                motivo: isCritica
-                    ? (e.materia.nivel < numeroPeriodo ? "pendente há tempo, alta prioridade" : "alta prioridade")
-                    : (!e.materia.obrigatoria ? "optativa escolhida por você" : ""),
-                dificuldadeEstimada: e.materia.dificuldadeEstimada,
-                motivoDificuldade: e.materia.motivoDificuldade,
-                optativa: e.materia.obrigatoria ? undefined : true
-            };
-        });
+        const materiasPlano = escolhidas.map((e) => paraMateriaPlano(e, scoreThreshold));
 
         semestres.push({
             indice: indiceSemestre,
@@ -995,7 +1100,8 @@ function distribuirObrigatorias(
     codigosComOferta?: Set<string>,
     chOptativaFaltante?: number,
     semestreBaseStr?: string,  // propagado para distribuirPorSemestres para preencher labelSemestre
-    offsetSemestre: number = 1  // ver distribuirPorSemestres — 1 se ja ha MATR no semestre corrente, 0 se nao
+    offsetSemestre: number = 1,  // ver distribuirPorSemestres — 1 se ja ha MATR no semestre corrente, 0 se nao
+    verao?: AlocacaoVerao
 ): {
     semestres: SemestrePlano[];
     naoAlocadas: string[];
@@ -1011,8 +1117,14 @@ function distribuirObrigatorias(
         codigosComOferta,
         chOptativaFaltante,
         semestreBaseStr,  // propagar para preencher semestre em cada SemestrePlano
-        offsetSemestre
+        offsetSemestre,
+        verao
     );
+
+    const comVerao = new Set<string>(completedCodes);
+    for (const m of verao?.semestre?.materias ?? []) {
+        if ("codigo" in m) comVerao.add(norm(m.codigo));
+    }
 
     // Se há estágio/TCC mas nenhum semestre foi criado, criar semestre vazio receptor
     if (estagioTCC.length > 0 && semestres.length === 0) {
@@ -1043,7 +1155,14 @@ function distribuirObrigatorias(
         if (!estagioTCCRestantes.has(cod)) continue;
 
         // Descobrimos qual é o primeiro semestre em que essa matéria está desbloqueada
-        const earliestValid = getEarliestValidSemester(materia, semestres, completedCodes);
+        // O que o verão cumpre só vale a partir do semestre que vem depois dele.
+        const semVerao = getEarliestValidSemester(materia, semestres, completedCodes);
+        const earliestValid = verao?.semestre
+            ? Math.max(
+                getEarliestValidSemester(materia, semestres, comVerao),
+                Math.min(semVerao, verao.antesDoIndice)
+            )
+            : semVerao;
         const creditosMateria = getCreditosSafely(materia);
 
         // Queremos empurrar para os últimos semestres (ex: penúltimo), mas não antes do que é permitido!
@@ -1117,7 +1236,8 @@ export function gerarPlanoCompletov2(
     materias: MateriaInput[],
     preferencias?: PreferenciasPlano,
     codigosComOferta?: Set<string>,
-    periodoAtivo?: string  // vem da RPC (calendario_academico); sem ele cai na fórmula por data
+    periodoAtivo?: string,  // vem da RPC (calendario_academico); sem ele cai na fórmula por data
+    ofertaVerao?: OfertaVerao
 ): PlanoFormaturav2 {
     
     const prefs: PreferenciasPlano = preferencias ?? {
@@ -1207,6 +1327,13 @@ export function gerarPlanoCompletov2(
     // perde um semestre inteiro no planejamento.
     const offsetSemestre = currentSemester.length > 0 ? 1 : 0;
 
+    const antesDoIndice = ofertaVerao && ofertaVerao.codigos.size > 0
+        ? posicaoDoVerao(ofertaVerao.periodo, semestreBaseStr, offsetSemestre)
+        : null;
+    const verao: AlocacaoVerao | undefined = ofertaVerao && antesDoIndice != null
+        ? { ...ofertaVerao, antesDoIndice }
+        : undefined;
+
     const { semestres, naoAlocadas } = distribuirObrigatorias(
         obrigatorias,
         completedPlusMatr,  // B1: usar completedPlusMatr em vez de completed
@@ -1215,7 +1342,8 @@ export function gerarPlanoCompletov2(
         codigosComOferta,
         chFaltante.optativa,  // Passar horas faltantes de optativas para reservar espaço
         semestreBaseStr,      // Projeção temporal: preencher SemestrePlano.semestre
-        offsetSemestre
+        offsetSemestre,
+        verao
     );
 
     // Optativas com semestre escolhido pelo aluno (adicionarEm): move o card para o
@@ -1247,7 +1375,7 @@ export function gerarPlanoCompletov2(
     // CH optativa faltante, entao os slots genericos reservam so o restante.
     let chOptativaConcreta = 0;
     if (adicionadas.size > 0) {
-        for (const sem of semestres) {
+        for (const sem of verao?.semestre ? [verao.semestre, ...semestres] : semestres) {
             for (const m of sem.materias) {
                 if ("codigo" in m && m.codigo && adicionadas.has(norm(m.codigo))) {
                     const matInfo = materias.find((x) => norm(x.codigo) === norm(m.codigo));
@@ -1269,6 +1397,14 @@ export function gerarPlanoCompletov2(
 
     const chOptativaRestante = Math.max(0, chFaltante.optativa - chOptativaConcreta - optativaAlocada);
     const chComplementarRestante = Math.max(0, chFaltante.complementar - complementarAlocado);
+
+    // O verão entra só agora, depois de tudo que indexa os semestres regulares
+    // (limites, adicionarEm, slots), e não conta como semestre restante.
+    const semestresRegulares = semestresComSlots.length;
+    const formaturaEstimada = semestresComSlots[semestresRegulares - 1]?.semestre ?? verao?.semestre?.semestre;
+    if (verao?.semestre) {
+        semestresComSlots.splice(Math.min(verao.antesDoIndice, semestresRegulares), 0, verao.semestre);
+    }
 
     // Calcula quantas obrigatórias conseguimos alocar (CH em horas)
     let chObrigatoriaAlocada = 0;
@@ -1329,10 +1465,8 @@ export function gerarPlanoCompletov2(
                 };
             }),
         } : undefined,
-        semestresRestantes: semestresComSlots.length,
-        formaturaEstimada: semestresComSlots.length > 0
-            ? semestresComSlots[semestresComSlots.length - 1].semestre
-            : undefined,
+        semestresRestantes: semestresRegulares,
+        formaturaEstimada,
         plano: semestresComSlots,
         materiasNaoAlocadas: naoAlocadas,
         chObrigatoriaFaltante: Math.max(0, chFaltante.obrigatoria - chObrigatoriaAlocada),

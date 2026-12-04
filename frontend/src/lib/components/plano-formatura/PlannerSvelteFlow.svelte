@@ -191,7 +191,13 @@
 						id: nodeId,
 						type: 'materia',
 						position: { x: xPos, y: yPos },
-						data: { materia: item, tipoSemestre: semestre.tipo, onChatAction, displayUnit }
+						data: {
+							materia: item,
+							tipoSemestre: semestre.tipo,
+							// Adiar/priorizar valem para semestres regulares, não para o verão.
+							onChatAction: semestre.tipo === 'verao' ? undefined : onChatAction,
+							displayUnit
+						}
 					});
 				}
 			});

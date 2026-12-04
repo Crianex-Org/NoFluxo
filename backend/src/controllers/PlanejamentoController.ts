@@ -30,6 +30,7 @@ import { autenticarUsuarioIA, exigirLoginIA, reservarPerguntaIA } from "../utils
 import { estadoCota } from "../services/darcy_cota.service";
 import {
     gerarPlanoCompletov2,
+    periodoVerao,
     construirSubstitutosPorCodigo,
     expandirOfertaComEquivalencias,
     calcularSemestreAtualStr,
@@ -56,7 +57,8 @@ import type {
     PreferenciasPlano,
     PlanoFormaturav2,
     CargaIntegralizada,
-    RestricoesPlano
+    RestricoesPlano,
+    OfertaVerao,
 } from "../types/planejamento";
 
 // =============================================================
@@ -189,6 +191,8 @@ interface DadosPlano {
     codigosComOferta: Set<string>;
     /** Período letivo vigente (RPC `periodo_letivo_atual`), base dos rótulos das colunas do plano. */
     periodoAtivo: string;
+    /** Oferta do verão (AAAA.4); `codigos` vazio quando não há turma publicada. */
+    ofertaVerao: OfertaVerao;
 }
 
 /**
@@ -512,6 +516,23 @@ export async function montarDadosPlano(
             codigosComOfertaPropria
         );
 
+        const verao = periodoVerao();
+        const { data: turmasVerao, error: erroVerao } = await SupabaseWrapper.get()
+            .from("turmas")
+            .select("id_materia")
+            .eq("ano_periodo", verao)
+            .in("id_materia", [...idPorCodigo.values()]);
+        const materiasNoVerao = new Set<number>(
+            !erroVerao && Array.isArray(turmasVerao) ? turmasVerao.map((t: any) => t.id_materia) : []
+        );
+        const ofertaVerao: OfertaVerao = {
+            periodo: verao,
+            codigos: expandirOfertaComEquivalencias(
+                substitutosPorCodigo,
+                new Set([...idPorCodigo].filter(([, id]) => materiasNoVerao.has(id)).map(([cod]) => cod))
+            ),
+        };
+
         // Optativas adicionadas via chat podem estar FORA da matriz — sem linha em
         // materias_por_curso não existe MateriaInput para o alocador considerar.
         await injetarOptativasAdicionadas(materiasMapeadas, preferencias.restricoes?.adicionar);
@@ -539,6 +560,7 @@ export async function montarDadosPlano(
                 materiasMapeadas,
                 codigosComOferta,
                 periodoAtivo,
+                ofertaVerao,
             }
         };
     } catch (err: any) {
@@ -599,6 +621,7 @@ export async function montarContextoAgente(
         },
         codigosComOferta: dados.codigosComOferta,
         periodoAtivo: dados.periodoAtivo,
+        ofertaVerao: dados.ofertaVerao,
     };
     return { ctx };
 }
@@ -807,7 +830,8 @@ export const PlanejamentoController: EndpointController = {
                         dados.materiasMapeadas,
                         dados.preferencias,
                         dados.codigosComOferta,
-                        dados.periodoAtivo
+                        dados.periodoAtivo,
+                        dados.ofertaVerao
                     );
 
                     await resolverNomesSemestreAtual(plano);

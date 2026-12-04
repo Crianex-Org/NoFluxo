@@ -15,6 +15,7 @@ import type {
     PlanoFormaturav2,
     PreferenciasPlano,
     MateriaPlano,
+    OfertaVerao,
 } from "../../types/planejamento";
 import type { LlmUsage } from "../../utils/ai_usage_logger";
 
@@ -62,6 +63,8 @@ export interface AgenteContexto {
     codigosComOferta: Set<string>;
     /** Período vigente (RPC `periodo_letivo_atual`); ausente no contexto leve. */
     periodoAtivo?: string;
+    /** Oferta do verão (AAAA.4); ausente no contexto leve. */
+    ofertaVerao?: OfertaVerao;
     /**
      * Quando true, tools de recomendação (buscar_materias_unb) devolvem só matérias
      * com turma ofertada no período ativo. Ligado pelo chat embutido no Montador de
@@ -162,7 +165,8 @@ export function gerarPlanoDoContexto(ctx: AgenteContexto): PlanoFormaturav2 {
             },
         },
         ctx.codigosComOferta,
-        ctx.periodoAtivo
+        ctx.periodoAtivo,
+        ctx.ofertaVerao
     );
 }
 
@@ -218,7 +222,8 @@ export function resumoDoPlano(plano: PlanoFormaturav2, ctx: AgenteContexto): Rec
         chComplementarFaltante: plano.chComplementarFaltante,
         cargaPorSemestre: plano.plano.map((s) => ({
             indice: s.indice,
-            numeroSemestre: ctx.numeroPeriodo + s.indice + 1,
+            // Verão não é semestre numerado.
+            numeroSemestre: s.tipo === "verao" ? null : ctx.numeroPeriodo + s.indice + 1,
             semestreLabel: s.semestre,
             creditos: s.creditos,
         })),

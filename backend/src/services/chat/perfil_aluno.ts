@@ -294,6 +294,7 @@ async function calcularPerfil(
         restricoes,
         codigosComOferta: dados.codigosComOferta,
         periodoAtivo: dados.periodoAtivo,
+        ofertaVerao: dados.ofertaVerao,
     };
     perfil.ctx = ctx;
 

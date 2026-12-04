@@ -222,14 +222,14 @@ export interface ComplementarSlot {
 
 // ─── Semestre no plano ────────────────────────────────────────────────────────
 
-export type TipoSemestre = 'recomendado' | 'estimado' | 'em_curso';
+export type TipoSemestre = 'recomendado' | 'estimado' | 'em_curso' | 'verao';
 
 export type ItemSemestre = MateriaPlano | OptativaSlot | ComplementarSlot;
 
 export interface SemestrePlano {
 	/** Identificador do semestre (ex: "2025.2"). */
 	semestre?: string;
-	/** Índice 0-based do semestre dentro do plano. */
+	/** Índice 0-based do semestre regular dentro do plano; -1 na coluna de verão. */
 	indice: number;
 	/** Tipo: "em_curso" (semestre atual), "recomendado" (próximo), ou "estimado" (futuros). */
 	tipo: TipoSemestre;

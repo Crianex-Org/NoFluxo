@@ -92,10 +92,11 @@ export function rotulosDoPlano(
 		});
 	}
 	plano.plano.forEach((semestre, index) => {
-		const numero = semestreAtual + index + offsetSemestre;
+		const posicao = semestre.indice ?? index;
+		const numero = semestreAtual + posicao + offsetSemestre;
 		// Sem MATR a primeira coluna é o próprio semestre corrente.
 		const tipo =
-			!temMATR && index === 0
+			!temMATR && posicao === 0
 				? 'Semestre atual'
 				: semestre.tipo === 'recomendado'
 					? 'Recomendado'
@@ -103,7 +104,7 @@ export function rotulosDoPlano(
 		const periodo = semestre.semestre ? ` (${semestre.semestre})` : '';
 		horasAcumuladas += horasDoSemestre(semestre);
 		saida.push({
-			rotulo: `Semestre ${numero}${periodo} — ${tipo}`,
+			rotulo: semestre.tipo === 'verao' ? `Verão${periodo}` : `Semestre ${numero}${periodo} — ${tipo}`,
 			sublabel: pct(horasAcumuladas),
 			semestre: numero
 		});

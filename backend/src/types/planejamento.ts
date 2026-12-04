@@ -14,7 +14,14 @@
 export type ObjetivoPlano = "velocidade" | "equilibrado";
 
 /** Tipo do semestre na saida do plano. */
-export type TipoSemestre = "recomendado" | "estimado";
+export type TipoSemestre = "recomendado" | "estimado" | "verao";
+
+/** Oferta do período de verão (AAAA.4) disponível para o plano. */
+export interface OfertaVerao {
+    periodo: string;
+    /** Códigos da matriz com turma no verão (já com equivalências). */
+    codigos: Set<string>;
+}
 
 /**
  * Restricoes opcionais impostas pelo aluno no planejamento.
@@ -170,9 +177,9 @@ export interface ComplementarSlot {
 export interface SemestrePlano {
     /** Rotulo do semestre (ex: "2025.2"). Pode ser opcional se o caller nao quiser calcular datas. */
     semestre?: string;
-    /** Indice (0-based) do semestre dentro do plano. */
+    /** Indice (0-based) do semestre regular dentro do plano; -1 na coluna de verao. */
     indice: number;
-    /** Tipo: o proximo semestre eh "recomendado"; os demais sao "estimado". */
+    /** Tipo: o proximo semestre eh "recomendado"; os demais sao "estimado"; "verao" = periodo .4. */
     tipo: TipoSemestre;
     /** Soma de creditos do semestre. */
     creditos: number;
