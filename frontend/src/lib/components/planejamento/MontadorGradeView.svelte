@@ -589,8 +589,6 @@
 	}
 
 	const semTurmaEscolhida = $derived(gradeStore.selecao.size === 0);
-	/** Nenhuma aula no quadro (mesma condição do estado vazio do `ScheduleGrid`). */
-	const semanaVazia = $derived(gradeStore.ocupacao.size === 0);
 
 	function nomeMateria(codigo: string): string {
 		return gradeStore.pool.find((m) => m.codigo === codigo)?.nome ?? codigo;
@@ -778,22 +776,6 @@
 	{/if}
 {/snippet}
 
-<!--
-	"Montar grade" mora no centro da semana (#322): no meio do quadro enquanto ele
-	está vazio e, com aulas, centralizado logo acima delas, sem cobrir nenhuma. Só
-	uma das duas posições existe por vez, então o alvo do tour ("montar") é único.
--->
-{#snippet botaoMontar()}
-	<button
-		type="button"
-		onclick={() => (painel = 'gerar')}
-		data-tour="montar"
-		class="mg-btn mg-btn-primary touch-manipulation px-5"
-	>
-		<Sparkles class="h-4 w-4" /> Montar grade
-	</button>
-{/snippet}
-
 {#snippet semana()}
 	<section
 		id="grade-export"
@@ -857,14 +839,7 @@
 				</div>
 			{/if}
 		</div>
-		{#if !semanaVazia}
-			<div class="mb-3 flex justify-center">{@render botaoMontar()}</div>
-		{/if}
-		<ScheduleGrid
-			modo={compacto ? 'agenda' : 'grade'}
-			onBlocoClick={(c) => (materiaDialog = c)}
-			acaoVazia={botaoMontar}
-		/>
+		<ScheduleGrid modo={compacto ? 'agenda' : 'grade'} onBlocoClick={(c) => (materiaDialog = c)} />
 		{#if !compacto}
 			<div class="mt-4">{@render seletorOpcoes()}</div>
 		{/if}
@@ -950,6 +925,14 @@
 					<span class="hidden md:inline">{desfazerStore.ehRefazer ? 'Refazer' : 'Desfazer'}</span>
 				</button>
 			{/if}
+			<button
+				type="button"
+				onclick={() => (painel = 'gerar')}
+				data-tour="montar"
+				class="mg-btn mg-btn-primary flex-1 md:flex-none"
+			>
+				<Sparkles class="h-4 w-4" /> Montar grade
+			</button>
 			<button
 				type="button"
 				onclick={abrirManual}

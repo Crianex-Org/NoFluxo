@@ -244,9 +244,7 @@ O montador em `/planejamento/grade`:
   disciplinas para a montagem, sem apagar o conjunto factual de cursando; com o
   modo desligado, `definirTurmasReais` não recoloca a matrícula na grade ativa
   ao carregar (só mantém a aba "Grade atual").
-- O botão "Montar grade" fica na visão semanal: no centro do quadro vazio
-  (snippet `acaoVazia` do `ScheduleGrid`) e centralizado acima das aulas quando
-  há grade. O alvo `data-tour="montar"` existe uma vez só.
+- O botão "Montar grade" fica na barra de ações, com o alvo `data-tour="montar"`.
 - Mantém pool, seleções, cenários, prioridades, filtros de turno, removidas e
   as travas manuais (`travadas`, validadas também em `grade_estado.service.ts`).
   Persistência local é por usuário e período (`nofluxo:grade:...`); isso não
