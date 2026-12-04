@@ -3,6 +3,7 @@ import {
 	slotMaskFromHorario,
 	hasConflict,
 	autoMontarGrade,
+	atribuirBonusProfessores,
 	type MateriaTurmas
 } from './horario-slots';
 
@@ -106,5 +107,85 @@ describe('autoMontarGrade', () => {
 		expect(r.naoAlocadas).toEqual([]);
 		expect(r.selecao.get('OUTRA')?.turma.id_turmas).toBe(3);
 		expect(r.preferenciasNaoAtendidas).toEqual(['OUTRA']);
+	});
+
+	it('filtra turmas que não respeitam os turnos permitidos (excluir noturno)', () => {
+		const slotDiurno = 1n << 0n; // Segunda, M1 (Diurno)
+		const slotNoturno = 1n << 12n; // Segunda, N1 (Noturno)
+
+		const r = autoMontarGrade(
+			[
+				{
+					chave: 'MAT1',
+					turmas: [
+						{ mask: slotDiurno, turma: { id_turmas: 1 }, bonus: 0 },
+						// A noturna tem bônus maior: sem o filtro de turno, seria a escolhida.
+						{ mask: slotNoturno, turma: { id_turmas: 2 }, bonus: 10 }
+					],
+					peso: 100
+				}
+			],
+			0n,
+			undefined,
+			new Set(['M', 'T'])
+		);
+
+		expect(r.naoAlocadas).toEqual([]);
+		// Fica com a diurna (turma 1), apesar do bônus maior da noturna.
+		expect(r.selecao.get('MAT1')?.turma.id_turmas).toBe(1);
+	});
+
+	it('prioriza matérias marcadas como essenciais em caso de conflito', () => {
+		const mesmoHorario = 1n << 5n; // as duas matérias disputam o mesmo horário
+
+		const r = autoMontarGrade([
+			{
+				chave: 'COMUM',
+				turmas: [{ mask: mesmoHorario, turma: { id_turmas: 1 }, bonus: 0 }]
+			},
+			{
+				chave: 'ESSENCIAL',
+				turmas: [{ mask: mesmoHorario, turma: { id_turmas: 2 }, bonus: 0 }],
+				essencial: true
+			}
+		]);
+
+		// Só uma cabe no horário: a essencial entra e a comum fica de fora.
+		expect(r.selecao.has('ESSENCIAL')).toBe(true);
+		expect(r.naoAlocadas).toEqual(['COMUM']);
+	});
+});
+
+describe('atribuirBonusProfessores', () => {
+	it('atribui bônus matemático extra para a turma que tiver o professor preferido', () => {
+		const materias = [
+			{
+				chave: 'MAT1',
+				turmas: [
+					{ mask: 1n, turma: { id: 1, prof: 'João' }, bonus: 0 },
+					{ mask: 2n, turma: { id: 2, prof: 'Maria' }, bonus: 0 }
+				]
+			}
+		];
+
+		const preferidos = new Set(['Maria']);
+
+		const resultado = atribuirBonusProfessores(materias, preferidos, (t) => [t.prof]);
+
+		// João não é preferido: bônus inalterado.
+		expect(resultado[0].turmas[0].bonus).toBe(0);
+		// Maria é preferida: recebe o bônus de desempate.
+		expect(resultado[0].turmas[1].bonus).toBe(10);
+	});
+
+	it('sem docente preferido, devolve as matérias como estão', () => {
+		const materias = [
+			{ chave: 'MAT1', turmas: [{ mask: 1n, turma: { id: 1, prof: 'Maria' }, bonus: 0 }] }
+		];
+
+		const resultado = atribuirBonusProfessores(materias, new Set<string>(), (t) => [t.prof]);
+
+		expect(resultado).toBe(materias);
+		expect(resultado[0].turmas[0].bonus).toBe(0);
 	});
 });

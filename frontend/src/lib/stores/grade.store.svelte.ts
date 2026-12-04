@@ -9,9 +9,10 @@
 import {
 	hasConflict,
 	autoMontarGrade,
+	atribuirBonusProfessores,
 	slotMaskFromHorario,
-	turmaRespeitaTurnos,
 	maskDosTurnos,
+	type MateriaTurmas,
 	type TurmaComMask,
 	type Turno
 } from '$lib/utils/horario-slots';
@@ -127,9 +128,9 @@ export const FATOR_ENTRE_DEGRAUS = 1000;
  *
  * Encaixar no buraco que sobra sempre vale: quem está embaixo soma, só não desloca.
  *
- * Se um dia entrar `bonus` por turma (o solver aceita), a invariante documentada
- * em `horario-slots.ts` continua valendo: a soma máxima de bônus tem de ficar
- * abaixo de `PESO_SATURADO`, ou preferência passa a deslocar necessidade.
+ * O `bonus` por turma (docentes preferidos) segue a invariante documentada em
+ * `horario-slots.ts`: a soma máxima de bônus fica abaixo de `PESO_SATURADO` — é o
+ * que `bonusAbaixoDoDegrau` garante —, ou preferência passaria a deslocar necessidade.
  */
 const PESO_CURSANDO = 1_000_000_000_000;
 export const PESO_PRIORITARIA = 1_000_000_000;
@@ -175,9 +176,41 @@ export function pesoDaNatureza(
 	return saturada(situacao, natureza) ? PESO_SATURADO : PESO_NECESSARIA;
 }
 
+/**
+ * Encolhe os bônus de preferência para que, somados, fiquem abaixo do degrau mais
+ * baixo da escada (`PESO_SATURADO`).
+ *
+ * `atribuirBonusProfessores` dá +10 por turma de docente preferido, mas aqui o
+ * degrau de baixo vale 1: repassado cru, o bônus de uma turma valeria mais que
+ * encaixar uma optativa saturada inteira. Como o solver escolhe no máximo uma
+ * turma por matéria, a soma do melhor bônus de cada matéria é o máximo que a
+ * preferência consegue juntar — dividindo tudo por (essa soma + 1), o total nunca
+ * alcança `PESO_SATURADO`, e a ordem entre as turmas de cada matéria não muda.
+ */
+function bonusAbaixoDoDegrau<T>(materias: Array<MateriaTurmas<T>>): Array<MateriaTurmas<T>> {
+	const somaMaxima = materias.reduce(
+		(acc, m) => acc + Math.max(0, ...m.turmas.map((t) => t.bonus ?? 0)),
+		0
+	);
+	if (somaMaxima === 0) return materias;
+	const escala = PESO_SATURADO / (somaMaxima + 1);
+	return materias.map((m) => ({
+		...m,
+		turmas: m.turmas.map((t) => (t.bonus ? { ...t, bonus: t.bonus * escala } : t))
+	}));
+}
+
 /** Docentes comparáveis: sem espaços redundantes, caixa alta. */
 function normDocente(nome: string | null | undefined): string {
 	return (nome ?? '').trim().replace(/\s+/g, ' ').toUpperCase();
+}
+
+/**
+ * Docentes de uma turma, já comparáveis. A co-docência chega numa string só,
+ * separada por " / " (`_extrair_docentes` em `DBA/scraping/scraping_turmas.py`).
+ */
+function docentesDaTurma(docente: string | null | undefined): string[] {
+	return (docente ?? '').split('/').map(normDocente);
 }
 
 /**
@@ -228,6 +261,14 @@ export const MATERIA_CORES: ReadonlyArray<{ cell: string; dot: string; text: str
 		text: 'text-teal-900 dark:text-teal-100'
 	}
 ];
+
+/** Cópia do conjunto com `item` invertido — Set novo, pra disparar a reatividade. */
+function alternar<T>(conjunto: Set<T>, item: T): Set<T> {
+	const next = new Set(conjunto);
+	if (next.has(item)) next.delete(item);
+	else next.add(item);
+	return next;
+}
 
 function novoId(): string {
 	if (typeof crypto !== 'undefined' && 'randomUUID' in crypto) return crypto.randomUUID();
@@ -289,6 +330,12 @@ function createGradeStore() {
 	 * o store só guarda e usa como filtro rígido.
 	 */
 	let docentesPersistidos = $state<Record<string, string>>({});
+	/**
+	 * Docentes que o aluno prefere, valendo pra qualquer matéria (nomes já passados
+	 * por `normDocente`). Diferente de `docentesPersistidos`, não filtra turma
+	 * nenhuma: só desempata a montagem automática a favor das turmas deles.
+	 */
+	let docentesPreferidos = $state<Set<string>>(new Set());
 	/**
 	 * O que ainda falta ao aluno, por natureza. Quem carrega é a rota
 	 * (`definirSituacao`), em segundo plano — o store só guarda e usa para pesar.
@@ -405,6 +452,7 @@ function createGradeStore() {
 				grades,
 				activeId,
 				prioritarias: [...prioritarias],
+				docentesPreferidos: [...docentesPreferidos],
 				turnos: [...turnosPermitidos],
 				removidas: [...removidas],
 				incluirCursando
@@ -488,10 +536,7 @@ function createGradeStore() {
 
 		/** Marca/desmarca a matéria como prioritária na montagem automática. */
 		togglePrioridade(codigo: string): void {
-			const next = new Set(prioritarias);
-			if (next.has(codigo)) next.delete(codigo);
-			else next.add(codigo);
-			prioritarias = next;
+			prioritarias = alternar(prioritarias, codigo);
 			persistCenarios();
 		},
 
@@ -534,6 +579,20 @@ function createGradeStore() {
 
 		definirDocentesPersistidos(mapa: Record<string, string>): void {
 			docentesPersistidos = mapa;
+		},
+
+		get docentesPreferidos() {
+			return docentesPreferidos;
+		},
+
+		isDocentePreferido(nome: string): boolean {
+			return docentesPreferidos.has(normDocente(nome));
+		},
+
+		/** Marca/desmarca o docente como preferido na montagem automática. */
+		toggleDocentePreferido(nome: string): void {
+			docentesPreferidos = alternar(docentesPreferidos, normDocente(nome));
+			persistCenarios();
 		},
 
 		/** Foto da seleção atual — pra poder voltar se o aluno recusar um rearranjo. */
@@ -643,6 +702,7 @@ function createGradeStore() {
 				grades: Cenario[];
 				activeId: string;
 				prioritarias?: string[];
+				docentesPreferidos?: string[];
 				turnos?: Turno[];
 				removidas?: string[];
 				incluirCursando?: boolean;
@@ -658,6 +718,9 @@ function createGradeStore() {
 
 			prioritarias = new Set(
 				Array.isArray(restaurado?.prioritarias) ? restaurado!.prioritarias : []
+			);
+			docentesPreferidos = new Set(
+				Array.isArray(restaurado?.docentesPreferidos) ? restaurado!.docentesPreferidos : []
 			);
 			turnosPermitidos = new Set<Turno>(
 				Array.isArray(restaurado?.turnos) && restaurado!.turnos.length > 0
@@ -826,8 +889,9 @@ function createGradeStore() {
 		/**
 		 * `docentesObrigatorios` (código → nome) é um filtro RÍGIDO, não bônus: a
 		 * matéria só considera turmas daquele professor e pode ficar de fora se
-		 * nenhuma bater — diferente do antigo bônus de desempate, que nunca deixava
-		 * uma matéria fora por causa de preferência. Mescla com `docentesPersistidos`
+		 * nenhuma bater — diferente de `docentesPreferidos`, que só rendem bônus de
+		 * desempate e nunca deixam uma matéria fora por causa de preferência
+		 * (ver `bonusAbaixoDoDegrau`). Mescla com `docentesPersistidos`
 		 * (confirmados numa sessão anterior); o argumento vence em caso de conflito.
 		 *
 		 * Matérias travadas (`travadas` — cursando agora, turma real já escolhida)
@@ -866,36 +930,42 @@ function createGradeStore() {
 				.filter((m) => !travadasAtivas.has(m.codigo))
 				.filter((m) => incluirCursando || !cursandoAtual.has(m.codigo));
 
+			const materias = atribuirBonusProfessores(
+				candidatas.map((m) => {
+					const docenteAlvo = docentesEfetivos[m.codigo];
+					// Se houver professor obrigatório pra essa matéria, só as turmas dele.
+					// O turno bloqueado não é filtrado aqui: quem descarta as turmas fora
+					// dele é o solver, que recebe `turnosPermitidos` logo abaixo.
+					let turmas = m.turmas;
+					if (docenteAlvo) {
+						const alvoNorm = normDocente(docenteAlvo);
+						turmas = turmas.filter((t) => normDocente(t.turma.docente).includes(alvoNorm));
+					}
+					// CUIDADO com o nome: o campo `obrigatoria` de `MateriaTurmas` NÃO é
+					// "obrigatória da matriz" — é "não pode ser barrada pelo teto de
+					// créditos", e isso só vale para a matrícula que já aconteceu. A
+					// natureza da matriz entra pelo `peso`, logo abaixo.
+					const matriculaReal = cursandoAtivo.has(m.codigo);
+					return {
+						chave: m.codigo,
+						turmas,
+						creditos: m.creditos,
+						obrigatoria: matriculaReal,
+						peso: matriculaReal
+							? PESO_CURSANDO
+							: prioritarias.has(m.codigo)
+								? PESO_PRIORITARIA
+								: pesoDaNatureza(m.natureza, situacao, m.optatoria === true)
+					};
+				}),
+				docentesPreferidos,
+				(t) => docentesDaTurma(t.docente)
+			);
 			const r = autoMontarGrade(
-				candidatas
-					.map((m) => {
-						const docenteAlvo = docentesEfetivos[m.codigo];
-						// Só considera turmas dentro dos turnos permitidos e, se houver
-						// professor obrigatório pra essa matéria, só as turmas dele.
-						let turmas = m.turmas.filter((t) => turmaRespeitaTurnos(t.mask, turnosPermitidos));
-						if (docenteAlvo) {
-							const alvoNorm = normDocente(docenteAlvo);
-							turmas = turmas.filter((t) => normDocente(t.turma.docente).includes(alvoNorm));
-						}
-						// CUIDADO com o nome: o campo `obrigatoria` de `MateriaTurmas` NÃO é
-						// "obrigatória da matriz" — é "não pode ser barrada pelo teto de
-						// créditos", e isso só vale para a matrícula que já aconteceu. A
-						// natureza da matriz entra pelo `peso`, logo abaixo.
-						const matriculaReal = cursandoAtivo.has(m.codigo);
-						return {
-							chave: m.codigo,
-							turmas,
-							creditos: m.creditos,
-							obrigatoria: matriculaReal,
-							peso: matriculaReal
-								? PESO_CURSANDO
-								: prioritarias.has(m.codigo)
-									? PESO_PRIORITARIA
-									: pesoDaNatureza(m.natureza, situacao, m.optatoria === true)
-						};
-					}),
+				bonusAbaixoDoDegrau(materias),
 				mascaraTravada,
-				orcamento
+				orcamento,
+				turnosPermitidos
 			);
 			const novaSel: Record<string, number> = {};
 			for (const codigo of travadasAtivas) {
@@ -953,13 +1023,14 @@ function createGradeStore() {
 		/**
 		 * Volta o montador ao estado de início: pool recém-semeado, um único cenário
 		 * "Grade 1" com a seleção dada (turmas reais das matérias em curso), sem
-		 * removidas/prioridades/travas/filtro de turno de sessões passadas. Quem
-		 * calcula pool e seleção é a rota — o store só aplica e persiste.
+		 * removidas/prioridades/travas/filtro de turno/docentes preferidos de sessões
+		 * passadas. Quem calcula pool e seleção é a rota — o store só aplica e persiste.
 		 */
 		resetarParaInicio(poolInicial: MateriaGrade[], selecao: Record<string, number> = {}): void {
 			pool = poolInicial;
 			removidas = new Set();
 			prioritarias = new Set();
+			docentesPreferidos = new Set();
 			travadas = new Set();
 			cursandoAtual = new Set();
 			turnosPermitidos = new Set<Turno>(['M', 'T', 'N']);

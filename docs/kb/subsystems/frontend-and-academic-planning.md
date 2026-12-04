@@ -192,7 +192,8 @@ O montador em `/planejamento/grade`:
   real. `gradeStore` trava essa seleção para não trocar a matrícula no solver.
   O aluno pode desligar `incluirCursando`, liberando horário e crédito dessas
   disciplinas para a montagem, sem apagar o conjunto factual de cursando.
-- Mantém pool, seleções, cenários, prioridades, filtros de turno e removidas.
+- Mantém pool, seleções, cenários, prioridades, filtros de turno, docentes
+  preferidos e removidas.
   Persistência local é por usuário e período (`nofluxo:grade:...`); isso não
   significa sincronização de todos os cenários entre dispositivos.
 - Usa máscaras `bigint` de horários SIGAA para conflitos. `autoMontarGrade` em
@@ -202,6 +203,13 @@ O montador em `/planejamento/grade`:
   créditos. O peso distingue prioridades explícitas, obrigatórias, naturezas
   ainda necessárias e naturezas saturadas. Matrículas reais preservadas podem
   consumir mais que o teto escolhido; o algoritmo não as apaga para cumprir teto.
+- O turno bloqueado mora em `gradeStore.turnosPermitidos`, mas quem descarta as
+  turmas fora dele é `autoMontarGrade` (quarto argumento). Professor confirmado é
+  filtro rígido por disciplina; `docentesPreferidos` é uma lista global, só em
+  localStorage, que vira bônus de desempate via `atribuirBonusProfessores`,
+  escalado por `bonusAbaixoDoDegrau` para a soma ficar abaixo de `PESO_SATURADO`
+  — preferência nunca tira disciplina da grade. Na fonte, a lista ainda não tem
+  controle na tela (issue #336, parte B cobre só o store).
 - Carrega `situacao-academica.service.ts` a partir do mesmo cálculo de
   integralização do fluxograma. Falha vira `null`, e carga complementar sem fonte
   confiável permanece desconhecida em vez de ser tratada como zero pendente.
