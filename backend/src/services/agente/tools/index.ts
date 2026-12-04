@@ -25,6 +25,7 @@ import {
 import {
     consultarHistoricoAlunoTool,
     consultarStatusMateriaTool,
+    consultarModuloLivreCursadoTool,
 } from "./aluno_tools";
 
 export function createDefaultRegistry(): ToolRegistry {
@@ -37,6 +38,7 @@ export function createDefaultRegistry(): ToolRegistry {
         .register(consultarOpinioesDisciplinaTool)
         .register(consultarHistoricoAlunoTool)
         .register(consultarStatusMateriaTool)
+        .register(consultarModuloLivreCursadoTool)
         .register(consultarPlanoTool)
         .register(simularCenarioTool)
         .register(ajustarCargaTool)

@@ -1,5 +1,11 @@
 <script lang="ts">
-	import { isOptativa, type MateriaModel, type OptativaAdicionada } from '$lib/types/materia';
+	import {
+		codigoNaMatriz,
+		isModuloLivre,
+		isOptativa,
+		type MateriaModel,
+		type OptativaAdicionada
+	} from '$lib/types/materia';
 	import type { DadosMateria } from '$lib/types/user';
 	import SubjectCard from '$lib/components/fluxograma/cards/SubjectCard.svelte';
 	import { fluxogramaStore } from '$lib/stores/fluxograma.store.svelte';
@@ -33,13 +39,14 @@
 
 	/**
 	 * Filtros de exibição (menu ⚙): optativas e módulos livres podem ser
-	 * ocultados — no mobile começam ocultos. Módulo livre = card sintetizado
-	 * pelo store com idMateria negativo (cursado fora da matriz).
+	 * ocultados — no mobile começam ocultos. Módulo livre = cursado fora da
+	 * matriz sem valer optativa (isModuloLivre).
 	 * Optatórias (optativas exigidas como pré-requisito de obrigatória) nunca
-	 * são ocultadas: o aluno precisa delas para destravar o curso.
+	 * são ocultadas: o aluno precisa delas para destravar o curso — nem o card
+	 * que vale uma delas por equivalência.
 	 */
 	function ehOptatoria(m: MateriaModel): boolean {
-		return store.optatorias.has(m.codigoMateria.trim().toUpperCase());
+		return store.optatorias.has(codigoNaMatriz(m));
 	}
 	let subjectsVisiveis = $derived(
 		store.state.showOptativas
@@ -51,7 +58,7 @@
 	);
 	let extrasVisiveis = $derived(
 		extrasCursadas.filter((e) => {
-			if (e.materia.idMateria < 0) return store.state.showModulosLivres;
+			if (isModuloLivre(e.materia)) return store.state.showModulosLivres;
 			return store.state.showOptativas || ehOptatoria(e.materia);
 		})
 	);

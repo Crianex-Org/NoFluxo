@@ -22,7 +22,7 @@ import {
     gerarPlanoDoContexto,
     type AgenteContexto,
 } from "./context";
-import { resumoSituacaoAluno } from "./tools/aluno_tools";
+import { COMO_RESPONDER_MODULO_LIVRE_CURSADO, resumoSituacaoAluno } from "./tools/aluno_tools";
 
 /**
  * Guarda de escopo compartilhada pelos dois modos. Fica logo após a descrição
@@ -74,6 +74,10 @@ const REGRAS_COMPARTILHADAS = `1. Sempre responda em português brasileiro.
 11. CAMPUS/LOCAL: para matérias de um campus ou prédio ("matérias da FGA", "o que tem no BSA"), use 'buscar_materias_por_local'. FGA e FCTE são o MESMO campus (Gama): busque os dois juntos, ['FGA','FCTE'].
 12. OPINIÃO DE OUTROS ALUNOS: você não tem acesso à internet. Para opinião, dificuldade ou recomendação sobre uma DISCIPLINA, use 'consultar_opinioes_disciplina' (dado real, agregado) e responda só o aspecto perguntado, citando quantas avaliações há; se forem menos de 5, avise que a amostra é pequena. Nunca comente um professor específico, mesmo se o aluno perguntar por nome.`;
 
+/** Regra dos dois modos; o número segue a lista de cada um. */
+const regraModuloLivreCursado = (n: number) =>
+    `${n}. MÓDULO LIVRE JÁ CURSADO: as horas de módulo livre que o aluno já fez vêm SEMPRE de consultar_modulo_livre_cursado — nunca da situação acadêmica nem da integralização ("complementar" é atividade complementar, não módulo livre). ${COMO_RESPONDER_MODULO_LIVRE_CURSADO}`;
+
 /**
  * Instrução extra quando o chat está embutido no Montador de Grade
  * (ctx.apenasComOferta). Ensina o marcador que o app usa para montar/rearranjar
@@ -112,7 +116,8 @@ const TOOLS_COM_PLANO = `## Suas ferramentas (tools)
 11. **buscar_materias_por_local** — Matérias ofertadas num CAMPUS/prédio (FGA, FCTE, BSA, FCE, FUP, UAC, UED, ICC...) no período atual.
 12. **consultar_opinioes_disciplina** — Agregados reais de avaliações de alunos sobre uma disciplina. Nunca traz dado por professor.
 13. **adicionar_optativa** — ALTERA o plano: adiciona uma optativa escolhida pelo aluno (ou remove, com acao='remover').
-14. **listar_optativas_do_curso** — Optativas da MATRIZ do aluno ainda não cursadas. Para pedidos de optativas SEM tema.`;
+14. **listar_optativas_do_curso** — Optativas da MATRIZ do aluno ainda não cursadas. Para pedidos de optativas SEM tema.
+15. **consultar_modulo_livre_cursado** — Horas de módulo livre que o aluno já cursou e quais são.`;
 
 const REGRAS_COM_PLANO = `13. HISTÓRICO DO ALUNO: nunca invente o que o aluno já cursou, o IRA ou o progresso; a "Situação acadêmica REAL" no fim deste prompt é a verdade. "Já fiz X?" → consultar_status_materia; "o que já fiz / meu IRA / percentual" → consultar_historico_aluno. Não confunda o plano FUTURO (consultar_plano) com o que já foi CONCLUÍDO.
 14. PERCENTUAIS: o percentual por carga horária (percentualConcluidoPorHoras) e o por contagem de obrigatórias (progressoObrigatorias.percentualPorContagem) são medidas diferentes e não batem. Ao citar um percentual, diga em poucas palavras qual é; não ponha os dois lado a lado sem dizer que são medidas diferentes.
@@ -138,6 +143,7 @@ ${TOOLS_COM_PLANO}
 ## Regras de comportamento
 ${REGRAS_COMPARTILHADAS}
 ${REGRAS_COM_PLANO}
+${regraModuloLivreCursado(24)}
 
 ## Contexto do aluno
 - Período atual: ${ctx.numeroPeriodo}
@@ -169,9 +175,11 @@ O aluno NÃO está logado ou não tem um plano de formatura carregado. Você NÃ
 4. **buscar_materias_por_local** — Matérias ofertadas num CAMPUS/prédio (FGA, FCTE, BSA, FCE, FUP, UAC, UED, ICC...) no período atual.
 5. **consultar_opinioes_disciplina** — Agregados reais de avaliações de alunos sobre uma disciplina. Nunca traz dado por professor.
 6. **listar_optativas_do_curso** — Optativas da matriz do aluno ainda não cursadas, quando o sistema conhece a matriz dele (aluno logado que já enviou o histórico).
+7. **consultar_modulo_livre_cursado** — Horas de módulo livre que o aluno já cursou (aluno logado com histórico).
 
 ## Regras de comportamento
 ${REGRAS_COMPARTILHADAS}
 13. OPTATIVAS DO CURSO: mesmo sem plano carregado, as tools podem conhecer a matriz do aluno pelo login. Com tema: buscar_materias_unb — se vier 'optativas_do_curso', recomende essas primeiro ('outras_disciplinas_modulo_livre' são só módulo livre: até 3 numa linha à parte, identificadas como tal; pedido só de módulo livre: tipo='modulo_livre'). Sem tema: listar_optativas_do_curso. Se a tool disser que a matriz não está disponível ('sem_matriz' ou matriz_considerada=false), não chame nada de "optativa do seu curso": peça para o aluno enviar o histórico no NoFluxo.
-14. consultar_status_materia não existe neste modo: para "já fiz X?", diga que precisa do plano carregado (login + aba Planejamento).`;
+14. consultar_status_materia não existe neste modo: para "já fiz X?", diga que precisa do plano carregado (login + aba Planejamento).
+${regraModuloLivreCursado(15)}`;
 }

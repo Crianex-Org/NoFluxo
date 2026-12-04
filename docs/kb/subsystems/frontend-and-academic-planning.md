@@ -976,3 +976,26 @@ usa a resposta já validada e registrada pelo servidor na abertura inicial.
 Curtir atualiza a linha local e reconcilia a contagem do ACK, com reversão
 quando o envio falha. O leitor carrega MathJax quando há delimitadores de
 matemática, mantendo o mesmo CSP, sanitização e protocolo de prontidão.
+
+## Selo de módulo livre no fluxograma — 04/12/2026 (local)
+
+`extrasCursadasBySemester` em `stores/fluxograma.store.svelte.ts` sintetiza cards
+(id negativo) para o que o aluno cursou fora da matriz. `isModuloLivre` em
+`types/materia.ts` é o selo: card sintetizado que não vale optativa
+(`equivaleOptativa`). `cursadasQueContamNaMatriz` em `types/equivalencia.ts` decide o
+que já cumpre a matriz, com a mesma regra da tool `consultar_modulo_livre_cursado`
+(`backend/src/services/agente/modulo_livre_cursado.ts`):
+
+- só consome as fontes de equivalência cuja expressão está satisfeita pelo que o
+  aluno concluiu; satisfeita só contando as em curso, consome só as em curso. Um
+  "A E B" com só A não esconde A, mesmo com a origem cumprida por outro caminho;
+- o par `codigoEquivalente` do histórico conta nos dois sentidos: o par de
+  obrigatória some (não fica módulo livre) e o de optativa vira optativa;
+- a cursada que vale optativa some se a própria optativa já tem card (planejada ou
+  linha do histórico), para não duplicar card e horas;
+- dedup por código + período (repetível soma cada vez), como o backend.
+
+`codigoNaMatriz` faz o card que vale uma optatória também ser tratado como optatória
+(etiqueta em `SubjectCard`, filtro em `SemesterColumn`). Testes:
+`fluxograma.store.moduloLivre.test.ts` (fixture de paridade do backend, sem
+`it.fails`) e `types/cursadas-que-contam-na-matriz.test.ts`.

@@ -72,6 +72,19 @@ O contrato de resultado das tools, os fatos entre turnos, os pré-requisitos e a
 
 Desde 29/11/2026 (local), as três rotas de chat devolvem `nomes` (código → nome das matérias citadas na resposta, [nomes_materias.ts](../../../backend/src/services/chat/nomes_materias.ts)), e o chip do chat mostra o nome em todas as telas. Detalhes no [dossier backend](backend-api-and-motor2.md).
 
+## Módulo livre já cursado — 04/12/2026
+
+A tool `consultar_modulo_livre_cursado` (registry e `TOOLS_DO_REGISTRY`, `requiresPlano: false`) responde quantas horas de módulo livre o aluno já tem. O cálculo está em [modulo_livre_cursado.ts](../../../backend/src/services/agente/modulo_livre_cursado.ts) e segue a mesma regra do selo do fluxograma (cenários comuns em `backend/tests-ts/fixtures/modulo-livre-paridade.json`, rodados no Jest e no Vitest):
+
+- entram disciplinas APR/CUMP/DISP do `fluxograma_atual` que não estão na matriz (nenhuma natureza), nem no par `codigo_equivalente` com matéria da matriz (nos dois sentidos), nem em equivalência satisfeita pelo que o aluno integralizou. Matérias em curso não somam;
+- matriz: `matriz_curricular` do `fluxograma_atual` (a do fluxograma) e, sem ela, `historicos_usuarios`;
+- equivalências no mesmo escopo do frontend (`filtrarEquivalenciasDoContexto`: curso + currículo > curso > global por matéria, sem vigência futura) e nos mesmos formatos (recursivo, legado `{materias, operador}`, texto em `expressao_logica`, `expressao_original` como fallback; `expressaoDeEquivalencia` em `utils/expressao_logica.ts`);
+- repetível aprovada em períodos diferentes soma cada vez (dedup por código + período);
+- devolve `horasCursadas`, `tetoHoras` (`matrizes.ch_maxima_componentes_eletivos`, quando a matriz informa) e `horasQueContam` (cursadas limitadas ao teto), descritas como estimativa. O rótulo vem do SIGAA ("Carga Horária Máxima de Componentes Eletivos", raspado em `DBA/scraping/scraping_ementa.py`); num caso testado, 480h fora da matriz com teto 360h bateu com a diferença de 120h no total integralizado do SIGAA;
+- erro de banco e fluxograma ilegível lançam (o registry devolve `erro`); sem histórico/fluxograma devolve `sem_historico`; matriz não cadastrada, `sem_matriz`.
+
+O perfil do orquestrador (`perfil_aluno.ts`) mostra a coluna "Complementares" do SIGAA como "complementar (atividades complementares, NÃO é módulo livre)"; antes dizia "módulo livre/complementar". O orquestrador e as regras do prompt legado (`system_prompt.ts`) mandam tirar essas horas sempre da tool e responder com o total, até 5 disciplinas e quantas restam (`COMO_RESPONDER_MODULO_LIVRE_CURSADO`).
+
 ## Contratos HTTP do serviço Python
 
 Todas as rotas POST abaixo usam `Depends(verificar_api_key)`. O backend deve enviar `X-API-Key` igual à variável compartilhada `MCP_AGENT_API_KEY`.

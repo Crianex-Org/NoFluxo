@@ -1,5 +1,6 @@
 /**
- * Tools de leitura do HISTÓRICO/situação real do aluno (requiresPlano: true).
+ * Tools de leitura do HISTÓRICO/situação real do aluno (requiresPlano: true,
+ * exceto consultar_modulo_livre_cursado, que acha o aluno pelo login).
  *
  * Dão ao agente acesso aos dados de banco do aluno como contexto: matérias
  * concluídas e em curso (do fluxograma_atual), integralização, e IRA/percentual
@@ -8,8 +9,10 @@
  */
 
 import { SupabaseWrapper } from "../../../supabase_wrapper";
-import { parseFluxograma } from "../../plano_formatura.service";
+import { buscarIdUserPorEmail, curriculoDoUltimoHistorico } from "../../chat/aluno_identidade";
+import { lerFluxogramaAtual, parseFluxograma } from "../../plano_formatura.service";
 import { norm, type AgenteContexto } from "../context";
+import { consultarModuloLivreNoBanco, integralizadasDe } from "../modulo_livre_cursado";
 import type { AgentTool } from "../tool_registry";
 import { resolverMateria, PROPRIEDADES_CODIGO_OU_NOME } from "../resolver_materia";
 
@@ -106,6 +109,74 @@ function consultarStatusMateria(args: Record<string, unknown>, ctx: AgenteContex
 
     return JSON.stringify({ codigo, status, pertenceAoCurriculo });
 }
+
+/** Como a Darcy responde com o resultado (prompt legado e orquestrador). */
+export const COMO_RESPONDER_MODULO_LIVRE_CURSADO =
+    'Responda numa frase com as horas cursadas e, se vier tetoHoras, quantas contam (horasQueContam), dizendo que é estimativa; depois até 5 disciplinas e "e mais N" se houver outras.';
+
+const SEM_HISTORICO = JSON.stringify({
+    situacao: "sem_historico",
+    mensagem: "Não encontrei o histórico do aluno. Ele precisa enviar o histórico no NoFluxo.",
+});
+
+async function fluxogramaDoBanco(idUser: string): Promise<unknown> {
+    const { data, error } = await SupabaseWrapper.get()
+        .from("dados_users")
+        .select("fluxograma_atual")
+        .eq("id_user", idUser)
+        .maybeSingle();
+    if (error) throw new Error(error.message);
+    return data?.fluxograma_atual;
+}
+
+/**
+ * Sem plano no contexto, o aluno é achado pelo e-mail do login. A matriz é a
+ * mesma do fluxograma: a gravada no fluxograma_atual e, sem ela, a do histórico
+ * mais recente. Erro de banco e fluxograma ilegível lançam (o registry devolve
+ * `erro`), para não virarem "envie o histórico" nem "0 horas".
+ */
+async function consultarModuloLivreCursado(ctx: AgenteContexto): Promise<string> {
+    const idUser = ctx.idUser || (await buscarIdUserPorEmail(ctx.emailAluno ?? ""));
+    if (!idUser) return SEM_HISTORICO;
+
+    const fluxograma = ctx.fluxogramaAtual || (await fluxogramaDoBanco(idUser));
+    if (!fluxograma) return SEM_HISTORICO;
+    const lido = lerFluxogramaAtual(fluxograma);
+    if (!lido) throw new Error("fluxograma_atual do aluno ilegível");
+    if (lido.disciplinas.length === 0) return SEM_HISTORICO;
+
+    const curriculo = lido.matrizCurricular || (await curriculoDoUltimoHistorico(idUser));
+    if (!curriculo) return SEM_HISTORICO;
+
+    const r = await consultarModuloLivreNoBanco(curriculo, integralizadasDe(lido.disciplinas));
+    if (!r) {
+        return JSON.stringify({
+            situacao: "sem_matriz",
+            mensagem: `A matriz ${curriculo} não está cadastrada no NoFluxo, então não dá para separar o que é do curso.`,
+        });
+    }
+
+    return JSON.stringify({
+        ...r,
+        criterio:
+            "Estimativa do NoFluxo; o valor oficial é o do SIGAA. Entram disciplinas aprovadas, cumpridas ou dispensadas que não são obrigatórias nem optativas da matriz do aluno, nem por equivalência; matérias em curso não entram. horasQueContam limita horasCursadas ao teto de componentes eletivos da matriz (tetoHoras), quando ela informa.",
+    });
+}
+
+export const consultarModuloLivreCursadoTool: AgentTool = {
+    name: "consultar_modulo_livre_cursado",
+    requiresPlano: false,
+    schema: {
+        type: "function",
+        function: {
+            name: "consultar_modulo_livre_cursado",
+            description:
+                "Quantas HORAS de módulo livre o aluno JÁ CURSOU, quantas devem contar (teto de componentes eletivos da matriz) e quais são as disciplinas (as que não são obrigatórias nem optativas do curso dele). Única fonte para 'quantas horas de módulo livre eu tenho?': o perfil não traz esse número. NÃO serve para sugerir módulo livre novo.",
+            parameters: { type: "object", properties: {} },
+        },
+    },
+    execute: async (_args, ctx) => ({ resultado: await consultarModuloLivreCursado(ctx) }),
+};
 
 export const consultarHistoricoAlunoTool: AgentTool = {
     name: "consultar_historico_aluno",

@@ -15,6 +15,7 @@
  */
 
 import { SupabaseWrapper } from "../../supabase_wrapper";
+import { curriculoDoUltimoHistorico, resolveIdUserPorEmail } from "../chat/aluno_identidade";
 import { construirSubstitutosPorCodigo, parseFluxograma } from "../plano_formatura.service";
 import { hasPlanoContext, norm, type AgenteContexto } from "./context";
 import { candidatosJaCumpridos } from "../chat/actuators/ja_cumpridas";
@@ -49,37 +50,45 @@ export interface MatrizDoAluno {
 }
 
 /**
- * Resolve id_matriz a partir do curriculo_completo do aluno: match exato, depois
+ * Linha de `matrizes` do curriculo_completo do aluno: match exato, depois
  * prefixo (ex: "8117/-2" -> "8117/-2 - 2018.2"). Espelha resolveMatriz do
- * PlanejamentoController, só que devolve o id. Nunca lança.
+ * PlanejamentoController. null = não encontrada; LANÇA em erro de banco.
+ * `select("*")`: nem todo banco tem as colunas mais novas (ex.:
+ * ch_maxima_componentes_eletivos), e nomeá-las faria a consulta falhar.
  */
-export async function resolveIdMatriz(curriculoCompleto: string): Promise<number | null> {
+export async function buscarMatrizPorCurriculo(curriculoCompleto: string): Promise<Record<string, any> | null> {
     const cc = curriculoCompleto.trim();
     if (!cc) return null;
+    const supabase = SupabaseWrapper.get();
+
+    const { data: exato, error } = await supabase
+        .from("matrizes")
+        .select("*")
+        .eq("curriculo_completo", cc)
+        .maybeSingle();
+    if (error) throw new Error(error.message);
+    if (exato?.id_matriz != null) return exato;
+
+    if (!cc.includes("/")) return null;
+    const prefix = cc.split(" - ")[0]?.trim() ?? cc;
+    const { data: rows, error: erroPrefixo } = await supabase
+        .from("matrizes")
+        .select("*")
+        .like("curriculo_completo", prefix + "%")
+        .order("curriculo_completo")
+        .limit(1);
+    if (erroPrefixo) throw new Error(erroPrefixo.message);
+    return rows?.[0] ?? null;
+}
+
+/** id_matriz de buscarMatrizPorCurriculo. Nunca lança: erro degrada para null. */
+export async function resolveIdMatriz(curriculoCompleto: string): Promise<number | null> {
     try {
-        const supabase = SupabaseWrapper.get();
-
-        const { data: exato } = await supabase
-            .from("matrizes")
-            .select("id_matriz")
-            .eq("curriculo_completo", cc)
-            .maybeSingle();
-        if (exato?.id_matriz != null) return Number(exato.id_matriz);
-
-        if (cc.includes("/")) {
-            const prefix = cc.split(" - ")[0]?.trim() ?? cc;
-            const { data: rows } = await supabase
-                .from("matrizes")
-                .select("id_matriz, curriculo_completo")
-                .like("curriculo_completo", prefix + "%")
-                .order("curriculo_completo")
-                .limit(1);
-            if (rows && rows.length > 0) return Number(rows[0].id_matriz);
-        }
+        const matriz = await buscarMatrizPorCurriculo(curriculoCompleto);
+        return matriz ? Number(matriz.id_matriz) : null;
     } catch {
-        // Degrada: matriz não resolvida.
+        return null;
     }
-    return null;
 }
 
 /**
@@ -203,24 +212,10 @@ function daOrigemPlano(ctx: AgenteContexto): MatrizDoAluno {
 /** Matriz do aluno resolvida no servidor pelo e-mail do login. null = sem histórico/matriz. */
 export async function matrizDoAlunoNoServidor(email: string): Promise<MatrizDoAluno | null> {
     try {
-        const supabase = SupabaseWrapper.get();
-        const { data: user } = await supabase
-            .from("users")
-            .select("id_user")
-            .eq("email", email)
-            .maybeSingle();
-        if (!user?.id_user) return null;
+        const idUser = await resolveIdUserPorEmail(email);
+        if (!idUser) return null;
 
-        // Mesma fonte de identificarAluno (PlanejamentoController): o upload do
-        // histórico grava a matriz aqui; dados_users não tem essa coluna.
-        const { data: historico } = await supabase
-            .from("historicos_usuarios")
-            .select("matriz_curricular")
-            .eq("id_user", user.id_user)
-            .order("created_at", { ascending: false })
-            .limit(1)
-            .maybeSingle();
-        const curriculoCompleto = (historico?.matriz_curricular ?? "").trim();
+        const curriculoCompleto = await curriculoDoUltimoHistorico(idUser);
         if (!curriculoCompleto) return null;
         return await matrizPorCurriculo(curriculoCompleto, email);
     } catch {

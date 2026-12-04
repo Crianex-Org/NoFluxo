@@ -53,6 +53,7 @@ Listas longas são cortadas com "(+N)" para caber no teto.
 | Ementa e informações; opiniões | `consultar_informacoes_materia`, `consultar_opinioes_disciplina` |
 | Matérias por local | `buscar_materias_por_local` |
 | Busca semântica de optativas e de módulo livre | `buscar_optativas`, `buscar_modulo_livre` |
+| Horas de módulo livre **já cursadas**, quantas contam (teto de eletivos da matriz) e quais disciplinas (fora da matriz, sem equivalência; estimativa) | `consultar_modulo_livre_cursado` |
 | O que cabe num horário livre; montar/rearranjar a grade (solver) | `recomendar_por_horario_livre`, `montar_grade` |
 | Plano completo; simular; adiar/priorizar; ajustar carga; adicionar optativa | `consultar_plano`, `simular_cenario`, `mover_materia`, `ajustar_carga`, `ajustar_carga_semestre`, `adicionar_optativa` |
 

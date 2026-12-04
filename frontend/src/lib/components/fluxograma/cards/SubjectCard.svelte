@@ -4,7 +4,9 @@
 	import {
 		SubjectStatusEnum,
 		canBeTaken,
+		codigoNaMatriz,
 		hasPrerequisites,
+		isModuloLivre,
 		isOptativa,
 		type SubjectStatusValue
 	} from '$lib/types/materia';
@@ -54,16 +56,14 @@
 	 */
 	/**
 	 * Módulo livre: componente cursado FORA da matriz do curso (monitoria,
-	 * eletiva de outro curso — os itens "#" do SIGAA). Esses cards são
-	 * sintetizados pelo store com idMateria negativo; classificá-los como
-	 * optativa estava errado.
+	 * eletiva de outro curso — os itens "#" do SIGAA) que também não vale uma
+	 * optativa por equivalência (isModuloLivre). O card fora da matriz que vale
+	 * optativa leva a etiqueta de optativa.
 	 */
-	let ehModuloLivre = $derived(materia.idMateria < 0);
+	let ehModuloLivre = $derived(isModuloLivre(materia));
 	let ehOptativa = $derived(!ehModuloLivre && (showOptBadge || isOptativa(materia)));
 	/** "Optatória": optativa exigida como pré-requisito de obrigatória. */
-	let obrigatoriasQueExigem = $derived(
-		store.optatorias.get(materia.codigoMateria.trim().toUpperCase()) ?? []
-	);
+	let obrigatoriasQueExigem = $derived(store.optatorias.get(codigoNaMatriz(materia)) ?? []);
 	let ehOptatoria = $derived(ehOptativa && obrigatoriasQueExigem.length > 0);
 	/** Etiqueta de natureza a renderizar; 'obrigatoria' não rende nada. */
 	let naturezaBadge: 'obrigatoria' | 'optativa' | 'modulo_livre' | 'optatoria' = $derived(

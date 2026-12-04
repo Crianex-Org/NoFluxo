@@ -38,6 +38,7 @@ import {
 import { PlanejadorAgenteService, ehComandoDireto, type MensagemChat, type AgenteContexto } from "../services/planejador_agente.service";
 import { AI_SEM_CREDITOS_BODY, isMaritacaSemCreditos } from "../config/maritaca_errors";
 import { sugerirModuloLivre } from "../services/chat/actuators/modulo_livre_actuator";
+import { curriculoDoUltimoHistorico } from "../services/chat/aluno_identidade";
 import {
     apagarPeriodoGrade,
     lerEstadoGrade,
@@ -635,26 +636,19 @@ export async function montarContextoAgente(
  * NÃO é módulo livre, então deixar o cliente escolhê-la seria deixá-lo receber
  * como "de fora do curso" as próprias obrigatórias de outro currículo.
  *
- * A matriz vem de `historicos_usuarios` (a entrada mais recente) porque é lá que
- * o upload do histórico a grava — `dados_users` não tem essa coluna.
+ * A matriz vem de `historicos_usuarios` (a entrada mais recente), onde o upload
+ * do histórico a grava.
  */
 async function identificarAluno(
     idUser: string
 ): Promise<{ email: string | undefined; curriculoCompleto: string } | null> {
     const supabase = SupabaseWrapper.get();
 
-    const [{ data: user }, { data: historico }] = await Promise.all([
+    const [{ data: user }, curriculoCompleto] = await Promise.all([
         supabase.from("users").select("email").eq("id_user", idUser).maybeSingle(),
-        supabase
-            .from("historicos_usuarios")
-            .select("matriz_curricular")
-            .eq("id_user", idUser)
-            .order("created_at", { ascending: false })
-            .limit(1)
-            .maybeSingle(),
+        // Erro de banco degrada para "sem matriz", como antes.
+        curriculoDoUltimoHistorico(idUser).catch(() => ""),
     ]);
-
-    const curriculoCompleto = (historico?.matriz_curricular ?? "").trim();
     if (!curriculoCompleto) return null;
 
     // E-mail é opcional: sem ele a busca só deixa de filtrar o que o aluno já

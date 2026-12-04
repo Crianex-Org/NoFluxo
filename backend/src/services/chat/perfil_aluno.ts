@@ -437,7 +437,7 @@ export function renderizarPerfil(
             `- Curso: ${perfil.curso ?? "não informado"} | Matriz: ${perfil.curriculoCompleto}`,
             `- Semestre atual: ${perfil.semestreAtual}º | Período letivo: ${perfil.periodoAtivo}`,
             `- IRA: ${perfil.ira ?? "não informado"} | Integralização por horas: ${i.percentualPorHoras}%`,
-            `- Horas: total ${horas(i.feitas.total, i.exigidas.total)}; obrigatória ${horas(i.feitas.obrigatoria, i.exigidas.obrigatoria)}; optativa ${horas(i.feitas.optativa, i.exigidas.optativa)}; módulo livre/complementar ${horas(i.feitas.complementar, i.exigidas.complementar)}`,
+            `- Horas: total ${horas(i.feitas.total, i.exigidas.total)}; obrigatória ${horas(i.feitas.obrigatoria, i.exigidas.obrigatoria)}; optativa ${horas(i.feitas.optativa, i.exigidas.optativa)}; complementar (atividades complementares, NÃO é módulo livre) ${horas(i.feitas.complementar, i.exigidas.complementar)}`,
         ];
 
         const emCurso = perfil.emCurso.map((m) => {

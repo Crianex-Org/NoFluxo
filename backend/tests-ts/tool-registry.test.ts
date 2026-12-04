@@ -16,6 +16,7 @@ const GENERICAS = [
     "listar_optativas_do_curso",
     "buscar_materias_por_local",
     "consultar_opinioes_disciplina",
+    "consultar_modulo_livre_cursado",
 ];
 const DE_PLANO = [
     "consultar_historico_aluno",

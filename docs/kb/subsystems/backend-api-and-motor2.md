@@ -681,3 +681,12 @@ estatísticas, progresso, revisões, histórico, sessão e comentários; o runti
 não define a flag. Teste: `backend/tests-ts/studies-university-only.test.ts`.
 Simulados continuam desmontados em produção; o código de exames e o caminho local
 `cgu-infra-dev`/`local_review` permanecem para a ferramenta editorial.
+
+### Módulo livre já cursado e helpers compartilhados — 04/12/2026 (local)
+
+A tool `consultar_modulo_livre_cursado` está descrita no [dossier da Darcy](darcy-ai-orchestration.md). Mudanças de apoio no backend:
+
+- `lerFluxogramaAtual` (`plano_formatura.service.ts`) lê o `fluxograma_atual` (matriz gravada e disciplinas, sem pendentes); `parseFluxograma` passou a usá-lo. `creditosParaHoras` é exportada;
+- `buscarMatrizPorCurriculo` (`agente/matriz_optativas.ts`) devolve a linha de `matrizes` e lança em erro de banco; `resolveIdMatriz` continua sem lançar;
+- `buscarIdUserPorEmail` (`chat/aluno_identidade.ts`) lança em erro de banco; `resolveIdUserPorEmail` continua devolvendo `null`. `curriculoDoUltimoHistorico` é usado por `matrizDoAlunoNoServidor` e por `identificarAluno` (PlanejamentoController), que degrada erro para "sem matriz" como antes;
+- `parseExpressaoTextual` e `expressaoDeEquivalencia` (`utils/expressao_logica.ts`) avaliam as equivalências nos formatos do frontend.

@@ -38,8 +38,9 @@ function makeTable(rows: Row[]) {
                 limit(n: number) { limitN = n; return builder; },
                 maybeSingle() { single = true; return builder; },
                 then(resolve: (v: any) => any) {
+                    // String(): o PostgREST compara "42" e 42 como o mesmo id_user.
                     let out = rows.filter(
-                        (r) => filtrosEq.every(([c, v]) => r[c] === v) && filtrosIn.every(([c, vals]) => vals.includes(r[c]))
+                        (r) => filtrosEq.every(([c, v]) => String(r[c]) === String(v)) && filtrosIn.every(([c, vals]) => vals.includes(r[c]))
                     );
                     if (limitN != null) out = out.slice(0, limitN);
                     return resolve({ data: single ? out[0] ?? null : out, error: null });

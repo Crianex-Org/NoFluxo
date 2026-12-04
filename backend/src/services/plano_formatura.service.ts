@@ -138,7 +138,7 @@ function isAtrasada(mat: MateriaInput, semestreAtual: number): boolean {
 /**
  * Converte Créditos em Carga Horária (1 crédito = 15h)
  */
-function creditosParaHoras(creditos: number): number {
+export function creditosParaHoras(creditos: number): number {
     return (creditos || 0) * 15;
 }
 
@@ -824,34 +824,12 @@ export function parseFluxograma(fluxograma_atual_str: string | null | undefined)
     const completed = new Set<string>();
     const currentSemester: DisciplinaFluxo[] = [];
 
-    if (!fluxograma_atual_str) {
+    const todas = lerFluxogramaAtual(fluxograma_atual_str)?.disciplinas;
+    if (!todas) {
         return { completed, currentSemester };
     }
 
     try {
-        let fluxogramaData: any;
-        if (typeof fluxograma_atual_str === "string") {
-            fluxogramaData = JSON.parse(fluxograma_atual_str);
-        } else {
-            fluxogramaData = fluxograma_atual_str;
-        }
-
-        const dadosFluxograma = fluxogramaData.dados_fluxograma;
-        if (!Array.isArray(dadosFluxograma)) {
-            return { completed, currentSemester };
-        }
-
-        const todas: any[] = [];
-        for (const semestre of dadosFluxograma) {
-            if (!Array.isArray(semestre)) continue;
-            for (const disc of semestre) {
-                if (!disc || typeof disc !== "object") continue;
-                if (String(disc.tipo_dado ?? "").trim().toUpperCase() === TIPO_PENDENTE) continue;
-                if (!norm(disc.codigo)) continue;
-                todas.push(disc);
-            }
-        }
-
         for (const disc of todas) {
             const status = String(disc.status ?? "").toUpperCase();
             if (status === "APR" || status === "CUMP") completed.add(norm(disc.codigo));
@@ -867,6 +845,37 @@ export function parseFluxograma(fluxograma_atual_str: string | null | undefined)
 
 /** Linha da seção "Componentes pendentes" do histórico, não uma matrícula. */
 const TIPO_PENDENTE = "DISCIPLINA PENDENTE";
+
+/**
+ * Lê o fluxograma_atual (string JSON ou objeto): a matriz gravada no upload e as
+ * disciplinas do histórico, sem as linhas de componente pendente e sem código.
+ * null = vazio, JSON inválido ou sem a lista `dados_fluxograma`.
+ */
+export function lerFluxogramaAtual(
+    fluxograma: unknown
+): { matrizCurricular: string; disciplinas: any[] } | null {
+    if (!fluxograma) return null;
+    let dados: any;
+    try {
+        dados = typeof fluxograma === "string" ? JSON.parse(fluxograma) : fluxograma;
+    } catch (err) {
+        console.error("Erro ao parsear fluxograma_atual:", err);
+        return null;
+    }
+    if (!Array.isArray(dados?.dados_fluxograma)) return null;
+
+    const disciplinas: any[] = [];
+    for (const semestre of dados.dados_fluxograma) {
+        if (!Array.isArray(semestre)) continue;
+        for (const disc of semestre) {
+            if (!disc || typeof disc !== "object") continue;
+            if (String(disc.tipo_dado ?? "").trim().toUpperCase() === TIPO_PENDENTE) continue;
+            if (!norm(disc.codigo)) continue;
+            disciplinas.push(disc);
+        }
+    }
+    return { matrizCurricular: String(dados.matriz_curricular ?? "").trim(), disciplinas };
+}
 const RE_PERIODO = /^(\d{4})\.(\d)$/;
 
 /** Valor ordenável de "AAAA.P"; null se o formato não for válido. */

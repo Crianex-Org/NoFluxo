@@ -106,6 +106,13 @@ export function hasValidEquivalence(
 	return false;
 }
 
+/** A expressão da linha (lógica ou, sem ela, o texto) é satisfeita por `codigos`? */
+function satisfazEquivalencia(equiv: EquivalenciaModel, codigos: Set<string>): boolean {
+	return equiv.expressaoLogica != null
+		? evaluateExpressaoLogica(equiv.expressaoLogica, codigos)
+		: evaluateExpression((equiv.expressao || '').trim(), codigos);
+}
+
 /**
  * Returns the set of subject codes (codigoMateriaOrigem) that are considered
  * completed by equivalence: the user has not completed that exact subject,
@@ -141,11 +148,7 @@ export function getCompletedByEquivalenceCodes(
 		if (!origemRaw) continue;
 		if (base.has(origemRaw.toUpperCase())) continue;
 
-		const satisfaz =
-			equiv.expressaoLogica != null
-				? evaluateExpressaoLogica(equiv.expressaoLogica, base)
-				: evaluateExpression((equiv.expressao || '').trim(), base);
-		if (satisfaz) result.add(origemRaw);
+		if (satisfazEquivalencia(equiv, base)) result.add(origemRaw);
 	}
 
 	return result;
@@ -185,18 +188,9 @@ export function getCurrentByEquivalenceCodes(
 		// Já cursou (direto) ou já está matriculado no próprio código da matriz.
 		if (concluidas.has(origemUpper) || cursando.has(origemUpper)) continue;
 
-		const satisfazComCursando =
-			equiv.expressaoLogica != null
-				? evaluateExpressaoLogica(equiv.expressaoLogica, base)
-				: evaluateExpression((equiv.expressao || '').trim(), base);
-		if (!satisfazComCursando) continue;
-
+		if (!satisfazEquivalencia(equiv, base)) continue;
 		// Se concluídas sozinhas já satisfazem, é concluída-por-equivalência.
-		const satisfazSoConcluidas =
-			equiv.expressaoLogica != null
-				? evaluateExpressaoLogica(equiv.expressaoLogica, concluidas)
-				: evaluateExpression((equiv.expressao || '').trim(), concluidas);
-		if (satisfazSoConcluidas) continue;
+		if (satisfazEquivalencia(equiv, concluidas)) continue;
 
 		result.add(origemRaw);
 	}
@@ -237,3 +231,53 @@ export function findEquivalenceSourceCodes(
 	return [...sources];
 }
 
+const normCodigo = (c: string | null | undefined) => (c ?? '').trim().toUpperCase();
+
+/** Todos os códigos citados na expressão da linha (lógica ou, sem ela, o texto). */
+function codigosDaEquivalencia(equiv: EquivalenciaModel): string[] {
+	const expr = equiv.expressaoLogica ?? equiv.expressao ?? '';
+	return typeof expr === 'string'
+		? extractSubjectCodesFromExpression(expr)
+		: getCodigosFromExpressaoLogica(expr);
+}
+
+/**
+ * Disciplina cursada → código de `daMatriz` que ela já cumpre, para não virar
+ * módulo livre. Mesma regra de calcularModuloLivre
+ * (backend/src/services/agente/modulo_livre_cursado.ts):
+ * - equivalência cuja expressão está satisfeita pelo que o aluno concluiu: todos
+ *   os códigos cursados que aparecem nela; satisfeita só contando as em curso:
+ *   apenas as em curso (a parte concluída de um "E" incompleto ainda é livre);
+ * - par `codigoEquivalente` do histórico, nos dois sentidos.
+ * Passe único: `concluidas`/`cursando` são o que o aluno cursou de verdade, sem
+ * a expansão por equivalência (ver getCompletedByEquivalenceCodes).
+ */
+export function cursadasQueContamNaMatriz(
+	daMatriz: Set<string>,
+	equivalencias: EquivalenciaModel[],
+	concluidas: Set<string>,
+	cursando: Set<string>,
+	historico: { codigoMateria: string; codigoEquivalente?: string | null }[]
+): Map<string, string> {
+	const conc = new Set([...concluidas].map(normCodigo));
+	const cur = new Set([...cursando].map(normCodigo));
+	const todas = new Set([...conc, ...cur]);
+	const mapa = new Map<string, string>();
+	for (const eq of equivalencias) {
+		const origem = normCodigo(eq.codigoMateriaOrigem);
+		if (!daMatriz.has(origem)) continue;
+		const fontes = satisfazEquivalencia(eq, conc) ? todas : satisfazEquivalencia(eq, todas) ? cur : null;
+		if (!fontes) continue;
+		for (const c of codigosDaEquivalencia(eq)) {
+			if (fontes.has(c)) mapa.set(c, origem);
+		}
+	}
+	for (const item of historico) {
+		const par = [normCodigo(item.codigoMateria), normCodigo(item.codigoEquivalente)];
+		if (!par[0] || !par[1]) continue;
+		for (const [matriz, cursada] of [par, [...par].reverse()]) {
+			if (daMatriz.has(matriz)) mapa.set(cursada, matriz);
+		}
+	}
+	return mapa;
+}

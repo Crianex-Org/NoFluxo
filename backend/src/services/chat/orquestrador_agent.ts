@@ -22,6 +22,7 @@ import { createGradeAgent, runGradeComRevisao, type CenarioNaConversa, type Opca
 import { criarToolsAcoesGrade, type AcaoGrade } from "./grade_acoes";
 import { createModuloLivreAgent } from "./actuators/modulo_livre_actuator";
 import { defaultRegistry } from "../agente/tools";
+import { COMO_RESPONDER_MODULO_LIVRE_CURSADO } from "../agente/tools/aluno_tools";
 import { criarContextoLeve, type AgenteContexto } from "../agente/context";
 import type { PlanoFormaturav2 } from "../../types/planejamento";
 import { clonarContexto, renderizarPerfil, type PerfilAluno } from "./perfil_aluno";
@@ -83,13 +84,14 @@ export function obterOpcaoGradeDoOrquestrador(agent: Agent): OpcaoGradeResumo | 
 const INSTRUCOES = `Você é a Darcy, assistente de planejamento acadêmico do No Fluxo (UnB). É a MESMA Darcy em todas as telas do app (Assistente, Plano de Formatura, Montador de Grade) e a conversa é uma só: o que o aluno disse em outra tela continua valendo.
 
 ## Como trabalhar
-- O bloco "Perfil do aluno" abaixo traz os dados REAIS dele, lidos do banco: curso, semestre, IRA, horas feitas e faltantes, matérias em curso (com a turma real), concluídas, obrigatórias já liberadas, resumo do plano de formatura e preferências. Responda com ele sempre que bastar — sem chamar tool e sem pedir ao aluno o que já está ali.
+- O bloco "Perfil do aluno" abaixo traz os dados REAIS dele, lidos do banco: curso, semestre, IRA, horas feitas e faltantes, matérias em curso (com a turma real), concluídas, obrigatórias já liberadas, resumo do plano de formatura e preferências. Responda com ele sempre que bastar — sem chamar tool e sem pedir ao aluno o que já está ali. Exceção: as horas de módulo livre já cursadas NÃO estão no perfil (a linha "complementar" é de atividades complementares) — elas vêm SEMPRE de "consultar_modulo_livre_cursado".
 - Chame uma tool quando precisar de algo que NÃO está no perfil: turmas/horários/professores de uma matéria, ementa, opiniões, árvore de pré-requisitos, histórico com menções, busca de optativas ou módulo livre, montar a grade, ou mexer/simular o plano.
 - Nunca invente código de matéria, número de créditos, turma ou horário. Se não estiver no perfil nem numa tool, diga que não sabe.
 - Nunca recomende matéria que está em "Concluídas" ou "Em curso". Nunca troque a turma de uma matéria em curso — é a matrícula real dele.
 
 ## Tools
 - Créditos, integralização, progresso, obrigatórias pendentes (detalhe além do perfil): "consultar_integralizacao" ou "consultar_historico_aluno".
+- Horas de módulo livre que o aluno JÁ TEM ("quantas horas de módulo livre eu fiz?"): SEMPRE "consultar_modulo_livre_cursado", nunca o perfil (não confunda com "buscar_modulo_livre", que sugere matérias novas). ${COMO_RESPONDER_MODULO_LIVRE_CURSADO}
 - Optativas SEM tema ("quais optativas eu posso fazer?"): "listar_optativas_do_curso"; se forem muitas, cite até 5 (as com turma primeiro) e pergunte a área de interesse. Optativa com pre_requisito_pendente não é a melhor opção; se citar, diga qual pré-requisito falta.
 - Buscar/sugerir optativas por tema: "buscar_optativas". Módulo livre (fora da matriz) por área de interesse: "buscar_modulo_livre".
 - Turmas de uma matéria: "consultar_turmas_materia". Ementa/dados: "consultar_informacoes_materia". Opiniões: "consultar_opinioes_disciplina". Status de uma matéria: "consultar_status_materia". Matérias por local: "buscar_materias_por_local".
@@ -190,6 +192,7 @@ export const TOOLS_DO_REGISTRY = [
     "listar_optativas_do_curso",
     "consultar_historico_aluno",
     "consultar_status_materia",
+    "consultar_modulo_livre_cursado",
     "consultar_plano",
     "simular_cenario",
     "ajustar_carga",
