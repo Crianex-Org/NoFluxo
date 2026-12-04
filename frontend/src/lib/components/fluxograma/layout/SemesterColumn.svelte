@@ -6,7 +6,7 @@
 		type MateriaModel,
 		type OptativaAdicionada
 	} from '$lib/types/materia';
-	import type { DadosMateria } from '$lib/types/user';
+	import { isMateriaAprovada, type DadosMateria } from '$lib/types/user';
 	import SubjectCard from '$lib/components/fluxograma/cards/SubjectCard.svelte';
 	import { fluxogramaStore } from '$lib/stores/fluxograma.store.svelte';
 
@@ -105,9 +105,9 @@
 					codeConcluido(o.materia.codigoMateria, completed) ? s + (o.materia.creditos ?? 0) : s,
 				0
 			) +
+			// Pela tentativa, não pelo código: repetível em curso não soma (#468).
 			extrasVisiveis.reduce(
-				(s, e) =>
-					codeConcluido(e.materia.codigoMateria, completed) ? s + (e.materia.creditos ?? 0) : s,
+				(s, e) => (isMateriaAprovada(e.dados) ? s + (e.materia.creditos ?? 0) : s),
 				0
 			);
 		const completedHours = Math.round(completedCredits * 15);
@@ -182,6 +182,7 @@
 		{#each extrasVisiveis as extra (`extra-${extra.materia.codigoMateria}-${extra.dados.anoPeriodo ?? 'cump'}-${semester}`)}
 			<SubjectCard
 				materia={extra.materia}
+				tentativa={extra.dados}
 				showOptBadge={true}
 				onOpenDetails={() => onSubjectClick?.(extra.materia)}
 				onOpenChain={() => onSubjectOpenChain?.(extra.materia)}

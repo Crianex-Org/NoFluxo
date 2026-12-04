@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { MateriaModel } from '$lib/types/materia';
+	import { isMateriaAprovada, type DadosMateria } from '$lib/types/user';
 	import { getStatusLabel } from '$lib/types/materia';
 	import {
 		SubjectStatusEnum,
@@ -23,6 +24,12 @@
 
 	interface Props {
 		materia: MateriaModel;
+		/**
+		 * Tentativa específica do histórico que este card representa. Disciplina
+		 * repetível tem um card por semestre cursado: o status é o daquela
+		 * tentativa, não o do código (#468).
+		 */
+		tentativa?: DadosMateria;
 		/** Optativa colocada manualmente no fluxograma (badge). */
 		showOptBadge?: boolean;
 		/** Abrir modal de detalhes (nome evita conflito com `onclick` do Svelte no `<button>`) */
@@ -32,19 +39,25 @@
 		onlongpress?: () => void;
 	}
 
-	let { materia, showOptBadge = false, onOpenDetails, onOpenChain, onlongpress }: Props = $props();
+	let { materia, tentativa, showOptBadge = false, onOpenDetails, onOpenChain, onlongpress }: Props = $props();
 
 	const store = fluxogramaStore;
 	/** Garante re-render ao mudar histórico / optativas (store em .svelte.ts). */
 	let status = $derived.by(() => {
 		void store.diagramLayoutRevision;
 		void store.userFluxograma;
+		if (tentativa) {
+			// Cards de tentativa só existem para aprovação ou matrícula em curso.
+			return isMateriaAprovada(tentativa)
+				? SubjectStatusEnum.COMPLETED
+				: SubjectStatusEnum.IN_PROGRESS;
+		}
 		return store.getSubjectStatus(materia);
 	});
 	let userData = $derived.by(() => {
 		void store.diagramLayoutRevision;
 		void store.userFluxograma;
-		return store.getSubjectUserData(materia.codigoMateria);
+		return tentativa ?? store.getSubjectUserData(materia.codigoMateria);
 	});
 	let concluidaPorEquivalencia = $derived(
 		status === SubjectStatusEnum.COMPLETED && userData?.tipoDado === 'equivalencia'
