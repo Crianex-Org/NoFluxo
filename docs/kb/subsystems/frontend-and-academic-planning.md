@@ -999,3 +999,12 @@ que já cumpre a matriz, com a mesma regra da tool `consultar_modulo_livre_cursa
 (etiqueta em `SubjectCard`, filtro em `SemesterColumn`). Testes:
 `fluxograma.store.moduloLivre.test.ts` (fixture de paridade do backend, sem
 `it.fails`) e `types/cursadas-que-contam-na-matriz.test.ts`.
+
+## Status por tentativa nos cards extras — 04/12/2026 (local, #468)
+
+Disciplina repetível pode ter aprovação anterior e matrícula atual no mesmo código.
+Nos cards de `extrasCursadasBySemester`, `SemesterColumn` entrega a tentativa
+(`extra.dados`) ao `SubjectCard`, e status, dados do card e horas concluídas da coluna
+saem dela (`isMateriaAprovada`), não de `completedCodes`. Os demais cards seguem o
+status por código; o modal de detalhes também continua por código. Teste:
+`layout/SemesterColumn.repetivel.a11y.test.ts`.
