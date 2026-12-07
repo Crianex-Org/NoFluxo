@@ -448,6 +448,7 @@ let equivalenciasSimulacao = $derived.by((): EquivalenciaSimulacaoItem[] => {
 							{userFluxograma}
 							{integralizacao}
 							integralizacaoLoading={integralizacaoLoading}
+							isSimulacao={eSimulacaoOutroCurso}
 						/>
 					</div>
 				{/if}

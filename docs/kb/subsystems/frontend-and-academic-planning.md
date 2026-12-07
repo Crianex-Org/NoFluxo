@@ -173,7 +173,11 @@ identificadas por nome, e respeita os saldos de obrigatórias e optativas. Não 
 oferta nem pré-requisitos. Sem carga suficiente na grade, mantém a quantidade
 indeterminada; não estima por carga média. A identificação de estágio/complementar
 por nome continua dependente da qualidade dos dados da matriz.
-`ProgressToolsSection.svelte` mantém acesso às duas simulações. Na branch
+`ProgressToolsSection.svelte` mantém acesso às duas simulações. O item "Mudança de Curso" do
+menu Planejamento (só com histórico) leva a `/meu-fluxograma?mudanca=1`; o
+`ProgressToolsSection` abre o seletor ao ver o parâmetro e o tira da URL com
+`replaceState`. Na simulação, `ProgressSummaryBar` recebe `isSimulacao`: mostra o
+selo "Curso pretendido" e esconde semestre e IRA, que são do curso atual. Na branch
 `feat/requisitos-mobile`, essas ações ficam no cabeçalho por `simulationActions`;
 a análise de requisitos também é apresentada ali, sem repetir os banners no rodapé. A página
 `meu-fluxograma/[courseName]/+page.svelte` usa `escolherCargaFluxograma` no

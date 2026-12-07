@@ -3,11 +3,23 @@
 	import { fluxogramaStore } from '$lib/stores/fluxograma.store.svelte';
 	import MudancaCursoModal from '$lib/components/fluxograma/modal/MudancaCursoModal.svelte';
 	import DuplaDiplomacaoModal from '$lib/components/fluxograma/modal/DuplaDiplomacaoModal.svelte';
+	import { replaceState } from '$app/navigation';
+	import { page } from '$app/state';
 
 	const store = fluxogramaStore;
 
 	let showMudancaModal = $state(false);
 	let showDuplaModal = $state(false);
+
+	// O item "Mudança de Curso" do menu leva a /meu-fluxograma?mudanca=1: abre o seletor
+	// aqui e tira o parâmetro da URL, para não reabrir ao recarregar a página.
+	$effect(() => {
+		if (page.url.searchParams.get('mudanca') !== '1') return;
+		const url = new URL(page.url);
+		url.searchParams.delete('mudanca');
+		replaceState(url, {});
+		if (!store.state.isAnonymous) showMudancaModal = true;
+	});
 
 	function handleMudancaClick() {
 		if (store.state.isAnonymous) return;
