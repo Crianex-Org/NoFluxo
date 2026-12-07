@@ -563,3 +563,19 @@ describe("system prompt do planejador ensina a tool de optativas da matriz", () 
         expect(prompt).toContain("peça para o aluno enviar o histórico");
     });
 });
+
+describe("system prompt: turmas do período vigente e do seguinte", () => {
+    const { montarSystemPrompt } = jest.requireActual("../src/services/agente/system_prompt");
+
+    // No Plano de Formatura o Darcy dizia não ter a oferta do próximo período sem consultar.
+    it.each([
+        ["com plano", () => ctxComPlano()],
+        ["sem plano", () => criarContextoLeve("7")],
+    ])("%s: manda passar 'periodo' e não negar a oferta do próximo sem consultar", (_nome, ctx) => {
+        const prompt = montarSystemPrompt(ctx());
+        expect(prompt).toContain("A tool traz o período vigente E o seguinte");
+        expect(prompt).toContain("passe 'periodo' (AAAA.N)");
+        expect(prompt).toContain("Nunca diga que não tem acesso à oferta do próximo período sem consultar");
+        expect(prompt).toContain("'oferta_publicada'");
+    });
+});

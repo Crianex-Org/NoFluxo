@@ -18,15 +18,34 @@ export function codigoDoAtalhoTurmas(message: string): string | null {
     return codigo || null;
 }
 
-/** Resposta do atalho `/turmas COD` — mesmo texto do loop legado. */
-export async function responderAtalhoTurmas(codigo: string): Promise<string> {
-    const turmasData = JSON.parse(await consultarTurmasMateria({ codigo }));
+/**
+ * Texto do `/turmas COD` a partir do resultado de `consultar_turmas_materia`.
+ * Sem turma (ou matéria inexistente, ou código inválido) diz isso, em vez de
+ * "Aqui estão as turmas…" seguido de nada. Turmas de períodos anteriores vêm
+ * identificadas como referência. Usado também pelo loop legado do planejador.
+ */
+export function textoTurmasParaAluno(turmasData: Record<string, any>): string {
     if (turmasData.erro) return String(turmasData.erro);
+    if (turmasData.erro_de_uso) return String(turmasData.erro_de_uso);
+    const turmas: string[] = Array.isArray(turmasData.turmas_recentes) ? turmasData.turmas_recentes : [];
+    const materia = `**${turmasData.codigo} - ${turmasData.nome_materia}**`;
+    if (turmasData.situacao || turmas.length === 0) {
+        return String(turmasData.mensagem ?? `Não encontrei turmas de ${materia}.`);
+    }
+    if (turmasData.aviso) {
+        return (
+            `Não encontrei turmas de ${materia} no período atual nem no próximo. ` +
+            `Estas são as mais recentes registradas${turmasData.periodo ? ` (${turmasData.periodo})` : ""}, só como referência:\n\n` +
+            turmas.join("\n")
+        );
+    }
     const periodoStr = turmasData.periodo ? ` (${turmasData.periodo})` : "";
-    return (
-        `Aqui estão as turmas que encontrei para **${turmasData.codigo} - ${turmasData.nome_materia}**${periodoStr}:\n\n` +
-        (turmasData.turmas_recentes ?? []).join("\n")
-    );
+    return `Aqui estão as turmas que encontrei para ${materia}${periodoStr}:\n\n` + turmas.join("\n");
+}
+
+/** Resposta do atalho `/turmas COD`. */
+export async function responderAtalhoTurmas(codigo: string): Promise<string> {
+    return textoTurmasParaAluno(JSON.parse(await consultarTurmasMateria({ codigo })));
 }
 
 /**
