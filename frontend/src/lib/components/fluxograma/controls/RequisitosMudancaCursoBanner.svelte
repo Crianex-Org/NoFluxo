@@ -2,6 +2,7 @@
 	import type { CargaHorariaIntegralizada, DadosFluxogramaUser } from '$lib/types/user';
 	import type { IntegralizacaoResult } from '$lib/types/matriz';
 	import RequisitosBanner from './RequisitosBanner.svelte';
+	import { formatarIra } from '$lib/utils/ira';
 	import type { Requisito, StatusRequisito as Status } from './requisitos-banner';
 	import {
 		avaliarRequisitosMudancaCurso,
@@ -155,7 +156,7 @@
 			chTotal: horas(avaliacao.destino.horasObrigatoriasEOptativas),
 			ira:
 				typeof ira === 'number' && Number.isFinite(ira)
-					? ira.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 4 })
+					? formatarIra(ira)
 					: null
 		};
 	});

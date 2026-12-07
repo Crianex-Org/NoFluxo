@@ -16,7 +16,7 @@ export interface CargaHorariaIntegralizada {
 /**
  * Percentual cumprido. Só chega a 100 quando realizado >= exigido: arredondar
  * para cima mostrava 100% com horas ainda faltando (ex.: 3840 de 3855 h).
- * Manter igual a `pct` em frontend/src/lib/services/integralizacao.service.ts.
+ * Manter igual a `pct` em frontend/src/lib/utils/percentual-integralizacao.ts.
  */
 export function pct(exigido: number, realizado: number): number {
 	if (exigido <= 0) return 0;

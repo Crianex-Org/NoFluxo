@@ -35,9 +35,24 @@ export function iraOuNull(valor: unknown): number | null {
 
 export const IRA_NAO_ENCONTRADO = 'IRA não encontrado';
 
+/** Casas decimais do IRA, como no histórico do SIGAA. */
+export const IRA_CASAS = 4;
+
 /**
- * Exibe o IRA: prioriza o texto exatamente como no histórico; senão formata o número
- * com vírgula (pt-BR), sem forçar arredondamento a 1 ou 2 casas.
+ * IRA calculado (simulador, plano, perfil) sempre com 4 casas, em pt-BR, CORTANDO o que
+ * passa da 4ª casa em vez de arredondar: 3,45678 vira 3,4567, nunca 3,4568, e 4,99996
+ * não vira 5,0000. `toFixed(8)` só limpa o ruído binário (4,1234 * 10⁴ = 41233,999…)
+ * antes do corte.
+ */
+export function formatarIra(valor: number): string {
+	if (!Number.isFinite(valor)) return '';
+	const [inteira, decimal = ''] = valor.toFixed(8).split('.');
+	return `${inteira},${decimal.slice(0, IRA_CASAS).padEnd(IRA_CASAS, '0')}`;
+}
+
+/**
+ * Exibe o IRA: prioriza o texto exatamente como no histórico; senão mostra o número
+ * com 4 casas, cortadas sem arredondar (`formatarIra`).
  */
 export function formatarIraParaExibicao(
 	ira: number | null | undefined,
@@ -47,13 +62,5 @@ export function formatarIraParaExibicao(
 		return String(textoHistorico).trim();
 	}
 	if (ira == null || !Number.isFinite(ira)) return '';
-	const s = ira.toString();
-	if (s.includes('e') || s.includes('E')) {
-		return ira.toLocaleString('pt-BR', {
-			minimumFractionDigits: 1,
-			maximumFractionDigits: 12,
-			useGrouping: false
-		});
-	}
-	return s.replace('.', ',');
+	return formatarIra(ira);
 }

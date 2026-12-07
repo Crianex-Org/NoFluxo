@@ -5,6 +5,7 @@
  */
 
 import { supabaseDataService } from '$lib/services/supabase-data.service';
+import { pct } from '$lib/utils/percentual-integralizacao';
 import type { IntegralizacaoResult } from '$lib/types/matriz';
 import type { DadosFluxogramaUser } from '$lib/types/user';
 import type { CargaHorariaIntegralizada } from '$lib/types/user';
@@ -71,16 +72,7 @@ export interface IntegralizacaoInput {
 	recalcularPorDisciplinas?: boolean;
 }
 
-/**
- * Percentual cumprido. Só chega a 100 quando realizado >= exigido: arredondar
- * para cima mostrava 100% com horas ainda faltando (ex.: 3840 de 3855 h).
- * Manter igual a `pct` em backend/src/services/integralizacao.service.ts.
- */
-export function pct(exigido: number, realizado: number): number {
-	if (exigido <= 0) return 0;
-	if (realizado >= exigido) return 100;
-	return Math.max(0, Math.min(99, Math.floor((realizado / exigido) * 100)));
-}
+export { pct };
 
 /**
  * Retorna o JSON de integralização: Exigido (matriz) vs Realizado (soma das concluídas).

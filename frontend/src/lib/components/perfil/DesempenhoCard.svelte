@@ -2,7 +2,8 @@
 	import { ArrowDownRight, ArrowRight, ArrowUpRight, FileUp } from 'lucide-svelte';
 	import PerfilCard from './PerfilCard.svelte';
 	import { ROUTES } from '$lib/config/routes';
-	import { formatarNumeroIra, type MencaoIra } from '$lib/utils/ira-simulador';
+	import type { MencaoIra } from '$lib/utils/ira-simulador';
+	import { formatarIra } from '$lib/utils/ira';
 	import type { DistribuicaoMencoes, Tendencia, TrajetoriaIra } from '$lib/utils/insights-perfil';
 
 	interface Props {
@@ -80,8 +81,8 @@
 	const rotuloTrajetoria = $derived(
 		primeiro && ultimo
 			? pontos.length === 1
-				? `IRA ${formatarNumeroIra(ultimo.ira, 2)} em ${ultimo.periodo}`
-				: `Trajetória do IRA: de ${formatarNumeroIra(primeiro.ira, 2)} em ${primeiro.periodo} a ${formatarNumeroIra(ultimo.ira, 2)} em ${ultimo.periodo}`
+				? `IRA ${formatarIra(ultimo.ira)} em ${ultimo.periodo}`
+				: `Trajetória do IRA: de ${formatarIra(primeiro.ira)} em ${primeiro.periodo} a ${formatarIra(ultimo.ira)} em ${ultimo.periodo}`
 			: ''
 	);
 </script>
@@ -129,7 +130,7 @@
 			{#if ultimo}
 				<p class="flex items-center gap-2 text-xs">
 					<span class="text-foreground text-base font-semibold tabular-nums">
-						{formatarNumeroIra(ultimo.ira, 2)}
+						{formatarIra(ultimo.ira)}
 					</span>
 					{#if trajetoria.tendencia}
 						{@const t = TENDENCIA[trajetoria.tendencia]}

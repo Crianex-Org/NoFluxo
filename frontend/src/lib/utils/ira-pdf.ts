@@ -10,6 +10,7 @@
  * reaproveita `baixarArquivo` do PDF da grade.
  */
 import { formatarNumeroIra, SE_MAXIMO, type ResultadoIra } from '$lib/utils/ira-simulador';
+import { formatarIra } from '$lib/utils/ira';
 import { nomeLegivel, textoPdf } from '$lib/utils/grade-pdf';
 
 export interface LinhaIraPdf {
@@ -54,7 +55,7 @@ export function montarModeloIraPdf(
 		})),
 		somaNumerador: n(resultado.somaNumerador),
 		somaDenominador: n(resultado.somaDenominador),
-		ira: n(resultado.ira),
+		ira: formatarIra(resultado.ira),
 		simulado: opcoes.simulado ?? false
 	};
 }

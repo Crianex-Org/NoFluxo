@@ -14,6 +14,8 @@
  * upload já a descarta.
  */
 
+import { formatarIra } from '$lib/utils/ira';
+
 export const PESO_MENCAO = { SS: 5, MS: 4, MM: 3, MI: 2, II: 1, SR: 0 } as const;
 
 export type MencaoIra = keyof typeof PESO_MENCAO;
@@ -190,7 +192,7 @@ export function gerarPassoAPassoTex(resultado: ResultadoIra): string[] {
 
 	const resultadoTex =
 		`\\mathrm{IRA} = \\dfrac{${texNumero(resultado.somaNumerador)}}{${texNumero(resultado.somaDenominador)}}` +
-		` \\approx \\boxed{${texNumero(resultado.ira)}}`;
+		` \\approx \\boxed{${formatarIra(resultado.ira).replace(',', '{,}')}}`;
 
 	return [formula, tabela, resultadoTex];
 }

@@ -6,6 +6,7 @@
 	import { getTotalCreditsCompleted } from '$lib/types/user';
 	import { GraduationCap, Calendar, Loader2, ArrowRightLeft } from 'lucide-svelte';
 	import { formatarIraParaExibicao, IRA_NAO_ENCONTRADO } from '$lib/utils/ira';
+	import { pct } from '$lib/utils/percentual-integralizacao';
 
 	interface Props {
 		courseData: CursoModel | null;
@@ -54,9 +55,9 @@
 		integralizacaoLoading
 			? null
 			: usaHoras && integralizacao
-				? Math.round((integralizacao.realizado.chTotal / integralizacao.exigido.chTotal) * 100)
+				? pct(integralizacao.exigido.chTotal, integralizacao.realizado.chTotal)
 				: totalCredits > 0
-					? Math.round((completedCredits / totalCredits) * 100)
+					? pct(totalCredits, completedCredits)
 					: null
 	);
 

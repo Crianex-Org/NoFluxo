@@ -14,7 +14,7 @@
 	import PlannerChatPanel from './PlannerChatPanel.svelte';
 	import PlannerPrerequisiteConnections from './PlannerPrerequisiteConnections.svelte';
 	import { iraSimuladorStore } from '$lib/stores/ira-simulador.store.svelte';
-	import { formatarNumeroIra } from '$lib/utils/ira-simulador';
+	import { formatarIra } from '$lib/utils/ira';
 	import { ROUTES } from '$lib/config/routes';
 	import PlanoFormaturaPrint from './PlanoFormaturaPrint.svelte';
 	import * as Dialog from '$lib/components/ui/dialog';
@@ -389,7 +389,7 @@
 						class="rounded bg-blue-600/20 px-1.5 tabular-nums"
 						title="IRA estimado ao fim do plano, no cenário escolhido no simulador"
 					>
-						previsto {formatarNumeroIra(iraSimuladoFinal.ira, 2)}
+						previsto {formatarIra(iraSimuladoFinal.ira)}
 					</span>
 				{/if}
 			</a>
