@@ -5,6 +5,7 @@
  */
 
 import { authStore } from '$lib/stores/auth';
+import { pct } from '$lib/utils/percentual-integralizacao';
 import { fluxogramaStore } from '$lib/stores/fluxograma.store.svelte';
 import { planoFormaturaService } from '$lib/services/plano-formatura.service';
 import { darcyStore } from '$lib/stores/darcy.store.svelte';
@@ -107,7 +108,7 @@ export function calcularIntegralizacaoPorSemestre(
 		horasAcumuladas += horasDoSemestre;
 		const percentual =
 			horasExigidasTotal > 0
-				? Math.min(100, Math.round((horasAcumuladas / horasExigidasTotal) * 100))
+				? pct(horasExigidasTotal, horasAcumuladas)
 				: null;
 		const rotuloIntegralizacao =
 			horasExigidasTotal > 0
@@ -140,7 +141,7 @@ export function calcularIntegralizacaoPorSemestre(
 
 	const percentualFinal =
 		horasExigidasTotal > 0
-			? Math.min(100, Math.round((horasAcumuladas / horasExigidasTotal) * 100))
+			? pct(horasExigidasTotal, horasAcumuladas)
 			: null;
 
 	return {

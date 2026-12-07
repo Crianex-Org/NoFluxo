@@ -240,6 +240,27 @@ describe('calcularIntegralizacaoPorSemestre', () => {
 		expect(res.percentualFinal).toBe(60);
 	});
 
+	it('percentual por semestre arredonda para baixo e só chega a 100 sem horas faltando', () => {
+		const plano: PlanoFormaturav2 = {
+			semestresRestantes: 2,
+			materiasNaoAlocadas: [],
+			chObrigatoriaFaltante: 0,
+			chOptativaFaltante: 0,
+			chComplementarFaltante: 0,
+			// 3290 + 180 = 3470 de 3480 h = 99,7%: arredondando, virava "~100%" faltando 10 h.
+			integralizacao: { horasIntegralizadas: 3290, horasEmCurso: 0, horasExigidasTotal: 3480 },
+			plano: [
+				{ indice: 0, tipo: 'recomendado', creditos: 12, materias: [materia('A', 4), materia('B', 4), materia('C', 4)] },
+				{ indice: 1, tipo: 'estimado', creditos: 2, materias: [materia('D', 2)] }
+			]
+		};
+		const res = calcularIntegralizacaoPorSemestre(plano)!;
+		expect(res.plano[0].percentual).toBe(99);
+		expect(res.plano[0].rotuloIntegralizacao).toBe('3470/3480h (~99% integralizado)');
+		expect(res.plano[1].percentual).toBe(100);
+		expect(res.percentualFinal).toBe(100);
+	});
+
 	it('inclui coluna emCurso quando há matérias MATR e usa horasEmCurso do backend', () => {
 		const plano: PlanoFormaturav2 = {
 			semestresRestantes: 1,

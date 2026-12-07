@@ -861,6 +861,13 @@ A4, com cores fixas claras independentes de `.dark`. Rótulos de semestre, horas
 localmente via Playwright (Chromium, tema dark) numa rota scratch com dados
 falsos, não na rota autenticada nem em produção.
 
+O canvas (`PlannerSvelteFlow`) desenha também os slots de optativa/complementar,
+pelo nó `SvelteFlowSlotNode` (que usa o `SlotCard` da visão em lista). Antes só as
+matérias com código viravam card, e o cabeçalho do semestre somava as horas dos
+slots: "420h" com 180h de matérias visíveis. O % integralizado por semestre de
+`calcularIntegralizacaoPorSemestre` usa `pct()` (para baixo; 100 só sem horas
+faltando), como as barras do fluxograma.
+
 ### Plano de Formatura: PDF vetorial como o do Montador — 26/11/2026
 
 Branch `feat/plano-formatura-pdf-vetorial` (a partir da `main`). O botão

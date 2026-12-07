@@ -12,6 +12,7 @@
 	} from '$lib/stores/plano-formatura.store.svelte';
 	import SvelteFlowMateriaNode from './SvelteFlowMateriaNode.svelte';
 	import SvelteFlowHeaderNode from './SvelteFlowHeaderNode.svelte';
+	import SvelteFlowSlotNode from './SvelteFlowSlotNode.svelte';
 	import type { MateriaPlano } from '$lib/types/plano-formatura';
 	import { rotuloSemestreEmCurso, rotuloSemestrePlano } from './plano-impressao';
 
@@ -39,7 +40,8 @@
 	// Registra o custom node
 	const nodeTypes = {
 		materia: SvelteFlowMateriaNode,
-		header: SvelteFlowHeaderNode
+		header: SvelteFlowHeaderNode,
+		slot: SvelteFlowSlotNode
 	};
 
 	/**
@@ -198,6 +200,17 @@
 							onChatAction: semestre.tipo === 'verao' ? undefined : onChatAction,
 							displayUnit
 						}
+					});
+				} else {
+					// Slot de optativa/complementar: as horas já contam no cabeçalho do
+					// semestre; sem o card, "420h" aparecia com 180h de matérias visíveis.
+					newNodes.push({
+						id: `slot-${index}-${rowIndex}`,
+						type: 'slot',
+						position: { x: xPos, y: START_Y + rowIndex * ROW_HEIGHT },
+						data: { slot: item },
+						draggable: false,
+						selectable: false
 					});
 				}
 			});
