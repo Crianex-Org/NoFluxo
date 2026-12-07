@@ -99,3 +99,37 @@ export const header = (y: number): Item[] => [
 export function pdfFile(pages: Item[][], opts: { encrypt?: boolean } = {}, name = 'historico_200000000.pdf'): File {
 	return new File([makePdf(pages, opts)], name, { type: 'application/pdf' });
 }
+
+/**
+ * Histórico completo e FICTÍCIO (aprovada, reprovada, em curso, pendentes,
+ * equivalência e carga horária). Substitui os PDFs de alunos que ficavam no
+ * repositório; a matrícula 200000000 é inventada.
+ */
+export function historicoSintetico(): Item[][] {
+	const linha = (y: number, t: string): Item => ({ x: 34, y, t });
+	const pendente = (y: number, code: string, name: string, ch: string): Item[] => [
+		{ x: 34, y, t: code },
+		{ x: 91, y, t: name },
+		{ x: 417, y, t: ch }
+	];
+	return [
+		[
+			...header(700),
+			linha(772, 'Matrícula: 200000000'),
+			...dataRow(690, { per: '2024.1', code: 'MAT0025', name: 'CÁLCULO 1', ch: '90', sit: 'APR' }),
+			...dataRow(675, { per: '2024.1', code: 'FGA0161', name: 'ENGENHARIA E AMBIENTE', ch: '60', sit: 'REP', nota: 'MI' }),
+			...dataRow(660, { per: '2024.2', code: 'MAT0026', name: 'CÁLCULO 2', ch: '90', sit: 'MATR', nota: '--' })
+		],
+		[
+			linha(780, 'Integralizado 90 h 0 h 0 h 90 h'),
+			linha(740, 'Componentes Curriculares Obrigatórios Pendentes: 2'),
+			{ x: 34, y: 728, t: 'Código' },
+			{ x: 91, y: 728, t: 'Componente Curricular' },
+			{ x: 417, y: 728, t: 'CH' },
+			...pendente(716, 'FGA0168', 'DESENHO INDUSTRIAL ASSISTIDO POR COMPUTADOR', '90h'),
+			...pendente(704, 'FGA0172', 'REQUISITOS DE SOFTWARE', '60h'),
+			linha(660, 'Equivalências:'),
+			linha(648, 'Cumpriu FGA0138 - METODOS DE SOFTWARE (60h) através de FGA0999 - METODOS AGEIS (60h)')
+		]
+	];
+}

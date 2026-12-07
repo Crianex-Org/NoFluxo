@@ -1,6 +1,7 @@
 import { test, expect, Page } from '@playwright/test';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { historicoSintetico, makePdf } from '../src/lib/services/pdf/__tests__/genpdf';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -117,10 +118,14 @@ test.describe('Upload Histórico — Sessão Exploratória', () => {
 		expect(page.url()).toMatch(/upload-historico|login/);
 	});
 
-	test('PERSONA: histórico real do SIGAA inicia o fluxo', async ({ page }) => {
+	test('PERSONA: histórico do SIGAA (sintético) inicia o fluxo', async ({ page }) => {
 		await gotoUpload(page);
-		await pickFile(page, 'historico_valido.pdf');
+		await page.locator('input[type="file"]').setInputFiles({
+			name: 'historico_200000000.pdf',
+			mimeType: 'application/pdf',
+			buffer: Buffer.from(makePdf(historicoSintetico()))
+		});
 		await page.waitForTimeout(1500);
-		await shot(page, '08-persona-historico-real');
+		await shot(page, '08-persona-historico-sintetico');
 	});
 });
