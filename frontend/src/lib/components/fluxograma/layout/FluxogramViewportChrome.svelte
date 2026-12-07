@@ -21,6 +21,7 @@
 	import { isOptativa } from '$lib/types/materia';
 	import type { IntegralizacaoResult } from '$lib/types/matriz';
 	import { formatarIraParaExibicao, IRA_NAO_ENCONTRADO } from '$lib/utils/ira';
+	import { pct } from '$lib/utils/percentual-integralizacao';
 	import { portal } from '$lib/actions/portal';
 	import {
 		matchesFluxogramCompactTouchMode,
@@ -82,9 +83,9 @@
 		integralizacaoLoading
 			? null
 			: usaHoras && integralizacao
-				? Math.round((integralizacao.realizado.chTotal / integralizacao.exigido.chTotal) * 100)
+				? pct(integralizacao.exigido.chTotal, integralizacao.realizado.chTotal)
 				: totalCredits > 0
-					? Math.round((completedCredits / totalCredits) * 100)
+					? pct(totalCredits, completedCredits)
 					: 0
 	);
 

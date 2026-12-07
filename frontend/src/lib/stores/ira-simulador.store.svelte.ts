@@ -13,8 +13,8 @@ import { fluxogramaStore } from '$lib/stores/fluxograma.store.svelte';
 import { planoFormaturaStore } from '$lib/stores/plano-formatura.store.svelte';
 import type { AuthState } from '$lib/types/auth';
 import type { MateriaSemestreAtual } from '$lib/types/plano-formatura';
-import { calcularIra, formatarNumeroIra } from '$lib/utils/ira-simulador';
-import { formatarIraParaExibicao } from '$lib/utils/ira';
+import { calcularIra } from '$lib/utils/ira-simulador';
+import { formatarIra, formatarIraParaExibicao } from '$lib/utils/ira';
 import { resumirDisciplinas } from '$lib/utils/resumo-perfil';
 import {
 	escolhasEfetivas,
@@ -163,7 +163,7 @@ function createIraSimuladorStore() {
 		const rotulo = (g: GrupoSimulacao) => {
 			if (!simulacaoAtiva) return undefined;
 			const v = porPeriodo.get(g.periodo);
-			return v != null ? `IRA simulado ${formatarNumeroIra(v, 2)}` : undefined;
+			return v != null ? `IRA simulado ${formatarIra(v)}` : undefined;
 		};
 		const emCurso = gruposEmCursoEPlano.find((g) => g.tipo === 'em_curso');
 		const iraAtual = formatarIraParaExibicao(dadosUser?.ira, dadosUser?.iraTexto);

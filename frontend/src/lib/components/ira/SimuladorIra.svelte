@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { RotateCcw, Sigma, AlertTriangle, Target, Loader2, FileDown } from 'lucide-svelte';
 	import { ROUTES } from '$lib/config/routes';
-	import { calcularIra, formatarNumeroIra, MENCOES_IRA, type MencaoIra } from '$lib/utils/ira-simulador';
+	import { calcularIra, MENCOES_IRA, type MencaoIra } from '$lib/utils/ira-simulador';
 	import {
 		CENARIOS_IRA,
 		mencaoDoCenario,
@@ -12,7 +12,7 @@
 		type CenarioIra,
 		type GrupoSimulacao
 	} from '$lib/utils/ira-simulacao';
-	import { formatarIraParaExibicao } from '$lib/utils/ira';
+	import { formatarIra, formatarIraParaExibicao } from '$lib/utils/ira';
 	import { iraSimuladorStore } from '$lib/stores/ira-simulador.store.svelte';
 	import CalculoIraTex from './CalculoIraTex.svelte';
 	import { baixarArquivo } from '$lib/utils/grade-pdf';
@@ -107,8 +107,9 @@
 
 	function formatarDelta(delta: number | null): string {
 		if (delta == null) return '';
-		if (Math.abs(delta) < 0.005) return '=';
-		return `${delta > 0 ? '+' : '−'}${formatarNumeroIra(Math.abs(delta), 2)}`;
+		// Com 4 casas, só é "=" o que nem aparece na 4ª casa.
+		if (Math.abs(delta) < 0.0001) return '=';
+		return `${delta > 0 ? '+' : '−'}${formatarIra(Math.abs(delta))}`;
 	}
 
 	function escolher(chave: string, valor: string) {
@@ -197,7 +198,7 @@
 			<div class="rounded-xl border border-blue-500/30 bg-blue-600/10 px-4 py-3">
 				<p class="text-xs font-medium text-blue-800 dark:text-blue-300">IRA ao fim do plano</p>
 				<p class="mt-0.5 text-2xl font-bold tabular-nums text-blue-900 dark:text-blue-100">
-					{simulado ? formatarNumeroIra(simulado.ira, 2) : '—'}
+					{simulado ? formatarIra(simulado.ira) : '—'}
 				</p>
 				<p class="text-xs text-blue-800/80 dark:text-blue-300/70">
 					{cenario === 'nenhum' ? 'só com seus ajustes' : `cenário ${ROTULO_CENARIO[cenario].toLowerCase()}`}
@@ -274,7 +275,7 @@
 											? 'border-border bg-muted/50 hover:bg-muted'
 											: 'border-blue-500/30 bg-blue-600/5 hover:bg-blue-600/10'}"
 								>
-									<span class="text-sm font-bold tabular-nums text-foreground">{formatarNumeroIra(ponto.ira, 2)}</span>
+									<span class="text-sm font-bold tabular-nums text-foreground">{formatarIra(ponto.ira)}</span>
 									<div class="flex h-16 w-full items-end justify-center">
 										<div
 											class="w-6 rounded-t {ponto.tipo === 'historico' ? 'bg-foreground/25' : 'bg-blue-500/70'}"
@@ -361,10 +362,10 @@
 						{:else if resultadoMeta?.mencao}
 							Tirando <strong class="text-foreground">{resultadoMeta.mencao}</strong> em todas as matérias
 							restantes você chega a
-							<strong class="tabular-nums text-foreground">{formatarNumeroIra(resultadoMeta.ira ?? 0, 2)}</strong>.
+							<strong class="tabular-nums text-foreground">{formatarIra(resultadoMeta.ira ?? 0)}</strong>.
 						{:else if resultadoMeta?.ira != null}
 							Meta fora de alcance: o máximo possível (SS em tudo) é
-							<strong class="tabular-nums text-foreground">{formatarNumeroIra(resultadoMeta.ira, 2)}</strong>.
+							<strong class="tabular-nums text-foreground">{formatarIra(resultadoMeta.ira)}</strong>.
 						{:else}
 							Ainda não há disciplinas com menção para calcular a meta.
 						{/if}

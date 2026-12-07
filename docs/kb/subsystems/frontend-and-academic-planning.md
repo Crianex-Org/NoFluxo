@@ -158,8 +158,14 @@ equivalências e requisitos de matriz. A página permite visualizar outra matriz
 `integralizacao.service.ts::getIntegralizacao` compara exigências da matriz e
 realizado do aluno. Prefere cargas integralizadas do PDF quando aplicáveis; no
 recálculo por disciplinas usa grade, histórico e equivalências. Deduplica grade
-por código e natureza conservadora. `pct` só retorna 100 quando a exigência está
-cumprida; abaixo dela limita a 99. O serviço
+por código e natureza conservadora. `pct` (em `utils/percentual-integralizacao.ts`,
+reexportado pelo serviço) arredonda para baixo (69,83% vira 69%) e só retorna 100
+quando a exigência está cumprida; abaixo dela limita a 99. As barras do fluxograma
+(`ProgressSummaryBar`, `ProgressSummarySection`, `FluxogramViewportChrome`) e o
+`SituacaoPanel` usam o mesmo `pct`, sem `Math.round`. IRA calculado (simulador,
+plano, perfil, banner de mudança de curso, PDF) sai por `utils/ira.ts::formatarIra`:
+sempre 4 casas, cortadas sem arredondar; o IRA do histórico continua exibindo o
+texto do PDF. O serviço
 `mudanca-curso-requisitos.service.ts` suporta comparação/simulação de outro curso.
 `dupla-diplomacao-requisitos.service.ts` calcula o indicativo de dupla diplomação;
 os banners usam `RequisitosBanner.svelte` para apresentar os requisitos.
@@ -388,7 +394,7 @@ Os principais pontos para reconferir esta página são:
 | Perfil, cliente Supabase e consultas diretas | `stores/auth.ts`; `supabase/client.ts::createSupabaseBrowserClient`; `services/supabase-data.service.ts` |
 | Parse/casamento/gravação | `services/pdf/pdfParser.ts::parsePdf`; `services/upload.service.ts::{parsePdfLocally,casarDisciplinas}`; `stores/uploadStore.ts::saveAndNavigate`; `supabase-data.service.ts::saveFluxogramaData` |
 | Renderizador e status acadêmico | `components/fluxograma/layout/{FluxogramContainer,SemesterColumn,PrerequisiteConnections}.svelte`; `stores/fluxograma.store.svelte.ts`; `types/{materia,user,equivalencia}.ts` |
-| Integralização e simulação | `services/integralizacao.service.ts::{getIntegralizacao,pct}`; `services/mudanca-curso-requisitos.service.ts`; `utils/expressao-logica.ts` |
+| Integralização e simulação | `services/integralizacao.service.ts::{getIntegralizacao,pct}`; `utils/percentual-integralizacao.ts::pct`; `utils/ira.ts::formatarIra`; `services/mudanca-curso-requisitos.service.ts`; `utils/expressao-logica.ts` |
 | Plano Motor 2 e montador | `services/plano-formatura.service.ts`; `stores/plano-formatura.store.svelte.ts`; `services/grade-pool.service.ts`; `stores/grade.store.svelte.ts::montarAutomatico`; `utils/horario-slots.ts::autoMontarGrade` |
 | Exportar PDF do plano de formatura | `components/plano-formatura/PlanoFormaturaView.svelte::handleExportPDF` → `utils/plano-pdf.ts` (jsPDF vetorial, entrega via `utils/grade-pdf.ts`); `PlanoFormaturaPrint.svelte` segue para Ctrl+P; dados de `plano-impressao.ts` |
 | Oferta, preferências e notificações | `services/{turmas,oferta-turmas,preferencias-grade,vaga-notificacao}.service.ts`; `routes/(protected)/planejamento/grade/+page.svelte` |

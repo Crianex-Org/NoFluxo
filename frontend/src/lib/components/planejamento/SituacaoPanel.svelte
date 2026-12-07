@@ -17,6 +17,7 @@
 	import { gradeStore } from '$lib/stores/grade.store.svelte';
 	import { naturezaDoCodigo } from '$lib/services/grade-pool.service';
 	import { horasDaGradePorNatureza } from '$lib/utils/horas-da-grade';
+	import { pct } from '$lib/utils/percentual-integralizacao';
 	import { GraduationCap, Check, Info, Sparkles, Loader2 } from 'lucide-svelte';
 	import HelpTip from '$lib/components/onboarding/HelpTip.svelte';
 
@@ -99,7 +100,7 @@
 				// isso em vez de mostrar um zero que o aluno leria como "está tudo certo".
 				desconhecido: faltam === null,
 				cumprida: faltam !== null && faltam <= 0,
-				pct: exigido > 0 ? Math.min(100, Math.round((realizado / exigido) * 100)) : 0,
+				pct: pct(exigido, realizado),
 				naGrade: naSemana[n],
 				pctGrade: exigido > 0 ? Math.round((naSemana[n] / exigido) * 100) : 0
 			};

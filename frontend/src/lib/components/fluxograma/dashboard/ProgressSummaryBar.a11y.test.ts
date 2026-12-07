@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/svelte';
 import type { CursoModel } from '$lib/types/curso';
+import type { IntegralizacaoResult } from '$lib/types/matriz';
 import type { DadosFluxogramaUser } from '$lib/types/user';
 import ProgressSummaryBar from './ProgressSummaryBar.svelte';
 
@@ -34,5 +35,17 @@ describe('ProgressSummaryBar na simulação de outro curso', () => {
 		expect(screen.getByText('Curso pretendido')).toBeTruthy();
 		expect(screen.queryByText('5º')).toBeNull();
 		expect(screen.queryByText('IRA')).toBeNull();
+	});
+});
+
+describe('ProgressSummaryBar: percentual de integralização', () => {
+	it('69,83% aparece como 69%, sem arredondar para cima', () => {
+		const integralizacao = {
+			exigido: { chTotal: 3849 },
+			realizado: { chTotal: 2688 }
+		} as unknown as IntegralizacaoResult;
+		render(ProgressSummaryBar, { courseData, userFluxograma, integralizacao });
+		expect(screen.getByText('· 69%')).toBeTruthy();
+		expect(screen.queryByText('· 70%')).toBeNull();
 	});
 });

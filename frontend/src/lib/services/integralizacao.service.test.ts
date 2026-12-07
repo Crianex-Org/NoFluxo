@@ -56,6 +56,13 @@ beforeEach(() => {
 });
 
 describe('pct (R13: nunca arredonda para 100 faltando horas)', () => {
+	it('69,83% é 69, não 70: arredonda para baixo', () => {
+		expect(pct(3849, 2688)).toBe(69);
+	});
+	it('é o mesmo pct que as telas do fluxograma usam', async () => {
+		const util = await import('$lib/utils/percentual-integralizacao');
+		expect(pct).toBe(util.pct);
+	});
 	it('3840 de 3855 h é 99, não 100', () => {
 		expect(pct(3855, 3840)).toBe(99);
 	});

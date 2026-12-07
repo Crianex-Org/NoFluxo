@@ -118,6 +118,12 @@ describe('classificação e desempate na análise de mudança de curso', () => {
 		expect(view.getByText('APTO')).toBeTruthy();
 	});
 
+	it('mostra o IRA com 4 casas, cortando em vez de arredondar para cima', async () => {
+		const { bloco } = await abrir(3.45678);
+		expect(bloco.textContent).toContain('3,4567');
+		expect(bloco.textContent).not.toContain('3,4568');
+	});
+
 	it('sem IRA no histórico, informa em vez de mostrar zero', async () => {
 		const { bloco } = await abrir(null);
 		expect(within(bloco).getByText('Não informado no histórico')).toBeTruthy();
