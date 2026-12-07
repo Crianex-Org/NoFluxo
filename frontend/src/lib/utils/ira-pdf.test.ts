@@ -1,3 +1,4 @@
+import { formatarIra } from '$lib/utils/ira';
 import { describe, it, expect } from 'vitest';
 import { calcularIra, type RegistroIra } from './ira-simulador';
 import { gerarIraPdf, montarModeloIraPdf, nomeArquivoIraPdf } from './ira-pdf';
@@ -26,7 +27,8 @@ describe('montarModeloIraPdf', () => {
 	it('totais e IRA batem com o resultado, em formato pt-BR', () => {
 		const r = resultado();
 		const m = montarModeloIraPdf(r);
-		expect(m.ira).toBe(r.ira.toLocaleString('pt-BR', { maximumFractionDigits: 4, useGrouping: false }));
+		expect(m.ira).toBe(formatarIra(r.ira));
+		expect(m.ira).toMatch(/^\d,\d{4}$/);
 		expect(m.somaNumerador).toBe(String(r.somaNumerador).replace('.', ','));
 		expect(m.somaDenominador).toBe(String(r.somaDenominador).replace('.', ','));
 	});

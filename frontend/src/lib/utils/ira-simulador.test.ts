@@ -91,5 +91,7 @@ describe('gerarPassoAPassoTex', () => {
 		expect(tabela).toContain('\\text{AAA0002}');
 		expect(resultado).toContain('\\dfrac{28}{8}');
 		expect(resultado).toContain('3{,}5');
+		// IRA final sempre com 4 casas, sem arredondar.
+		expect(resultado).toContain('\\boxed{3{,}5000}');
 	});
 });

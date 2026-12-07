@@ -216,3 +216,13 @@ describe('iraSimuladoFinal', () => {
 		expect(store.iraSimuladoFinal!.ira).toBeLessThan(ira as number);
 	});
 });
+
+describe('iraColunas: IRA com 4 casas, sem arredondar', () => {
+	it('sem simulação, o semestre em curso mostra o IRA atual cortado na 4ª casa', async () => {
+		const store = await carregarStore();
+		const u = usuario(1, true);
+		(u.user.dadosFluxograma as Record<string, unknown>).ira = 3.45678;
+		auth.set(u);
+		expect(store.iraColunas.emCurso).toBe('IRA atual 3,4567');
+	});
+});
