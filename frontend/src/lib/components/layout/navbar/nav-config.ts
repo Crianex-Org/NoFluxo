@@ -1,5 +1,5 @@
 // frontend/src/lib/components/layout/navbar/nav-config.ts
-import { LayoutDashboard, Bot, Upload, GitBranch, GraduationCap, CalendarDays, Calculator } from 'lucide-svelte';
+import { LayoutDashboard, Bot, Upload, GitBranch, GraduationCap, CalendarDays, Calculator, ArrowRightLeft } from 'lucide-svelte';
 import { ROUTES } from '$lib/config/routes';
 
 /** Tipo de um ícone lucide-svelte (componente Svelte). */
@@ -38,6 +38,26 @@ export function buildNavEntries(args: {
 	};
 	if (isAnonymous) return [fluxogramas];
 
+	const planejamentoChildren: NavChild[] = [
+		{ href: ROUTES.PLANO_FORMATURA, label: 'Plano de Formatura', icon: GraduationCap },
+		{
+			href: ROUTES.MONTADOR_GRADE,
+			label: 'Montador de Grade',
+			icon: CalendarDays
+		},
+		{ href: ROUTES.SIMULADOR_IRA, label: 'Simulador de IRA', icon: Calculator },
+		{ href: ROUTES.ASSISTENTE, label: 'Assistente IA', icon: Bot }
+	];
+
+	// Mudança de Curso abre o seletor de curso no Meu Fluxograma (precisa de histórico carregado).
+	if (hasHistorico) {
+		planejamentoChildren.push({
+			href: `${ROUTES.MEU_FLUXOGRAMA}?mudanca=1`,
+			label: 'Mudança de Curso',
+			icon: ArrowRightLeft
+		});
+	}
+
 	return [
 		fluxogramas,
 		hasHistorico
@@ -46,16 +66,7 @@ export function buildNavEntries(args: {
 		{
 			kind: 'group',
 			label: 'Planejamento',
-			children: [
-				{ href: ROUTES.PLANO_FORMATURA, label: 'Plano de Formatura', icon: GraduationCap },
-				{
-					href: ROUTES.MONTADOR_GRADE,
-					label: 'Montador de Grade',
-					icon: CalendarDays
-				},
-				{ href: ROUTES.SIMULADOR_IRA, label: 'Simulador de IRA', icon: Calculator },
-				{ href: ROUTES.ASSISTENTE, label: 'Assistente IA', icon: Bot }
-			]
+			children: planejamentoChildren
 		}
 	];
 }

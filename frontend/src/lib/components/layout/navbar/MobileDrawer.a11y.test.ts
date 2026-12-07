@@ -113,7 +113,8 @@ describe('MobileDrawer logado', () => {
 			ROUTES.PLANO_FORMATURA,
 			ROUTES.MONTADOR_GRADE,
 			ROUTES.SIMULADOR_IRA,
-			ROUTES.ASSISTENTE
+			ROUTES.ASSISTENTE,
+			`${ROUTES.MEU_FLUXOGRAMA}?mudanca=1`
 		]);
 	});
 

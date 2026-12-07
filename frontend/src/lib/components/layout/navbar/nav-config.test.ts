@@ -12,3 +12,31 @@ describe('buildNavEntries', () => {
 		expect(entries.some((e) => isEntryActive(e, ROUTES.DISCIPLINAS))).toBe(false);
 	});
 });
+
+describe('item "Mudança de Curso" no Planejamento', () => {
+	const planejamento = (hasHistorico: boolean) => {
+		const grupo = buildNavEntries({ isAnonymous: false, hasHistorico }).find(
+			(e) => e.kind === 'group' && e.label === 'Planejamento'
+		);
+		return grupo?.kind === 'group' ? grupo.children : [];
+	};
+
+	it('aparece com histórico e abre o seletor no Meu Fluxograma', () => {
+		const item = planejamento(true).find((c) => c.label === 'Mudança de Curso');
+		expect(item?.href).toBe(`${ROUTES.MEU_FLUXOGRAMA}?mudanca=1`);
+	});
+
+	it('não aparece sem histórico (a simulação precisa dele)', () => {
+		expect(planejamento(false).some((c) => c.label === 'Mudança de Curso')).toBe(false);
+	});
+
+	it('mantém os demais itens do Planejamento', () => {
+		expect(planejamento(true).map((c) => c.label)).toEqual([
+			'Plano de Formatura',
+			'Montador de Grade',
+			'Simulador de IRA',
+			'Assistente IA',
+			'Mudança de Curso'
+		]);
+	});
+});
