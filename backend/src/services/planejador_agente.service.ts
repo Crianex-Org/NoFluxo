@@ -32,6 +32,7 @@ import {
 } from "../utils/ai_usage_logger";
 import { montarSystemPrompt } from "./agente/system_prompt";
 import { consultarTurmasMateria } from "./agente/tools/materia_tools";
+import { textoTurmasParaAluno } from "./chat/atalhos";
 import { defaultRegistry } from "./agente/tools";
 import { blocoDeFatos, limitarFatos, removerBlocoDeFatos, resumirResultadoTool, type FatoConsultado } from "./agente/fatos";
 
@@ -147,20 +148,8 @@ export class PlanejadorAgenteService {
             const turmasJson = await consultarTurmasMateria({ codigo });
             const turmasData = JSON.parse(turmasJson);
 
-            // erro = falha; situacao = matéria inexistente ou sem turma (ver contrato no tool_registry).
-            if (turmasData.erro || turmasData.situacao) {
-                return {
-                    reply: turmasData.erro ?? turmasData.mensagem,
-                    restricoes: ctx.restricoes,
-                    usage: this.usageCalls,
-                    semLlm: true,
-                };
-            }
-
-            const periodoStr = turmasData.periodo ? ` (${turmasData.periodo})` : '';
-            const reply = `Aqui estão as turmas que encontrei para **${turmasData.codigo} - ${turmasData.nome_materia}**${periodoStr}:\n\n` + turmasData.turmas_recentes.join('\n');
             return {
-                reply,
+                reply: textoTurmasParaAluno(turmasData),
                 restricoes: ctx.restricoes,
                 usage: this.usageCalls,
                 semLlm: true,

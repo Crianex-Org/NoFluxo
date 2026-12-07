@@ -61,10 +61,35 @@ export function marcadorTurma(t: {
         .join("|")}]`;
 }
 
-/** Executor cru — também usado pelo atalho `/turmas CODIGO` (bypass do LLM). */
+/**
+ * Período seguinte: AAAA.1 → AAAA.2 → (AAAA+1).1. Mesma regra de `proximoPeriodo` em
+ * PlanejamentoController e no frontend (turmas.service.ts); repetida aqui porque o
+ * controller importa o planejador, que importa estas tools.
+ */
+export function proximoPeriodo(periodo: string): string {
+    const [ano, sem] = periodo.split(".");
+    return sem === "1" ? `${ano}.2` : `${Number(ano) + 1}.1`;
+}
+
+const PERIODO_VALIDO = /^\d{4}\.[1-4]$/;
+const COLUNAS_TURMA = "id_turmas, turma, docente, horario, local, vagas_ofertadas, vagas_ocupadas, ano_periodo";
+
+/**
+ * Executor cru — também usado pelo atalho `/turmas CODIGO` (bypass do LLM).
+ *
+ * O scraping coleta o período vigente E o seguinte (scrape_turmas_lite.yml), então a
+ * tool olha os dois: no Plano de Formatura o "próximo semestre" é o seguinte, e o
+ * Darcy dizia não ter a oferta dele mesmo com ela no banco. Com `periodo`, olha só
+ * aquele. `oferta_publicada` separa "o SIGAA ainda não publicou o período" de
+ * "publicou, mas esta matéria não tem turma nele".
+ */
 export async function consultarTurmasMateria(args: Record<string, unknown>): Promise<string> {
     const codigo = typeof args.codigo === "string" ? norm(args.codigo) : "";
     if (!codigo) return JSON.stringify({ erro_de_uso: "Código da matéria não fornecido." });
+    const periodoPedido = typeof args.periodo === "string" ? args.periodo.trim() : "";
+    if (periodoPedido && !PERIODO_VALIDO.test(periodoPedido)) {
+        return JSON.stringify({ erro_de_uso: `Período inválido: ${periodoPedido}. Use AAAA.N (ex: 2027.1).` });
+    }
 
     try {
         const supabase = SupabaseWrapper.get();
@@ -79,40 +104,58 @@ export async function consultarTurmasMateria(args: Record<string, unknown>): Pro
             return JSON.stringify({ situacao: "materia_inexistente", mensagem: `Não existe matéria com o código ${codigo}.` });
         }
 
-        // Tentar obter o período letivo atual via RPC do Supabase
         const { data: periodoAtual } = await supabase.rpc("periodo_letivo_atual");
+        const atual = typeof periodoAtual === "string" && PERIODO_VALIDO.test(periodoAtual) ? periodoAtual : null;
+        const periodos = periodoPedido ? [periodoPedido] : atual ? [atual, proximoPeriodo(atual)] : [];
 
-        let turmasQuery = supabase
-            .from("turmas")
-            .select("id_turmas, turma, docente, horario, local, vagas_ofertadas, vagas_ocupadas, ano_periodo")
-            .eq("id_materia", materiaData.id_materia);
+        // Oferta publicada = o período tem QUALQUER turma coletada, de qualquer matéria.
+        const ofertaPublicada: Record<string, boolean> = {};
+        await Promise.all(
+            periodos.map(async (p) => {
+                const { data } = await supabase.from("turmas").select("id_turmas").eq("ano_periodo", p).limit(1);
+                ofertaPublicada[p] = (data?.length ?? 0) > 0;
+            })
+        );
 
-        if (periodoAtual) {
-            turmasQuery = turmasQuery.eq("ano_periodo", periodoAtual);
+        let turmasRows: any[] = [];
+        let turmasError: unknown = null;
+        for (const p of periodos) {
+            const { data, error } = await supabase
+                .from("turmas")
+                .select(COLUNAS_TURMA)
+                .eq("id_materia", materiaData.id_materia)
+                .eq("ano_periodo", p)
+                .limit(10);
+            if (error) turmasError = error;
+            turmasRows.push(...(data ?? []));
         }
 
-        let { data: turmasRows, error: turmasError } = await turmasQuery
-            .order("ano_periodo", { ascending: false })
-            .limit(10);
-
-        // Fallback: se não houver ofertas no período letivo atual, buscar as mais recentes registradas
-        if (!turmasRows || turmasRows.length === 0) {
+        // Sem turma nos períodos olhados: as mais recentes registradas, só como referência.
+        let referenciaHistorica = false;
+        if (turmasRows.length === 0 && !periodoPedido) {
             const { data: fallbackRows } = await supabase
                 .from("turmas")
-                .select("id_turmas, turma, docente, horario, local, vagas_ofertadas, vagas_ocupadas, ano_periodo")
+                .select(COLUNAS_TURMA)
                 .eq("id_materia", materiaData.id_materia)
                 .order("ano_periodo", { ascending: false })
                 .limit(10);
-            turmasRows = fallbackRows;
+            turmasRows = fallbackRows ?? [];
+            referenciaHistorica = turmasRows.length > 0 && periodos.length > 0;
         }
 
-        if (turmasError) return JSON.stringify({ erro: `Falha ao consultar turmas da matéria ${codigo}.` });
-        if (!turmasRows || turmasRows.length === 0) {
+        if (turmasError && turmasRows.length === 0) return JSON.stringify({ erro: `Falha ao consultar turmas da matéria ${codigo}.` });
+        if (turmasRows.length === 0) {
             return JSON.stringify({
                 situacao: "sem_turmas",
                 codigo,
                 nome_materia: materiaData.nome_materia,
-                mensagem: `Nenhuma turma registrada para ${codigo} - ${materiaData.nome_materia}.`,
+                ...(periodos.length > 0 ? { oferta_publicada: ofertaPublicada } : {}),
+                mensagem:
+                    `Não encontrei turmas de ${codigo} - ${materiaData.nome_materia}${periodos.length ? ` em ${periodos.join(" nem em ")}` : ""}.` +
+                    periodos
+                        .filter((p) => !ofertaPublicada[p])
+                        .map((p) => ` A oferta de ${p} ainda não foi publicada no SIGAA.`)
+                        .join(""),
             });
         }
 
@@ -128,13 +171,21 @@ export async function consultarTurmasMateria(args: Record<string, unknown>): Pro
                 idTurma: t.id_turmas,
             })
         );
+        const periodosComTurma = [...new Set(turmasRows.map((t) => String(t.ano_periodo ?? "")).filter(Boolean))];
 
         return JSON.stringify({
             codigo,
             nome_materia: materiaData.nome_materia,
-            periodo: periodoAtual || (turmasRows[0]?.ano_periodo ?? null),
+            periodo: periodosComTurma.join(" e ") || null,
+            ...(atual ? { periodo_atual: atual } : {}),
+            ...(periodos.length > 0 ? { oferta_publicada: ofertaPublicada } : {}),
+            ...(referenciaHistorica
+                ? {
+                      aviso: `Sem turma em ${periodos.join(" nem em ")}. Estas turmas são de períodos anteriores: mostre só como referência e diga isso ao aluno.`,
+                  }
+                : {}),
             instrucao_llm:
-                "Para exibir as turmas, COPIE E COLE EXATAMENTE as linhas [TURMA|...] abaixo, uma por linha, sem alterar nada dentro dos colchetes (o app desenha o card e usa o código e o id da turma para a ação \"Usar esta turma\"). Nunca escreva um [TURMA|...] que não veio desta tool.",
+                "Para exibir as turmas, COPIE E COLE EXATAMENTE as linhas [TURMA|...] abaixo, uma por linha, sem alterar nada dentro dos colchetes (o app desenha o card e usa o código e o id da turma para a ação \"Usar esta turma\"). Nunca escreva um [TURMA|...] que não veio desta tool. Cada linha traz o período da turma: se o aluno perguntou de um semestre, mostre só as daquele período. Se oferta_publicada de um período for false, diga que a oferta dele ainda não saiu no SIGAA; se for true e não houver turma da matéria nele, diga que ela não foi ofertada nesse período.",
             turmas_recentes: turmasFormatadas,
         });
     } catch (e) {
@@ -740,7 +791,7 @@ export const consultarTurmasMateriaTool: AgentTool = {
         type: "function",
         function: {
             name: "consultar_turmas_materia",
-            description: "Busca as turmas ofertadas de uma matéria: professores, horários, locais e vagas. Aceita o código ou o nome da matéria; para VÁRIAS matérias, chame UMA vez com 'codigos'. Para saber só se há oferta, use tem_turma_no_periodo de buscar_materias_unb/listar_optativas_do_curso.",
+            description: "Busca as turmas ofertadas de uma matéria: professores, horários, locais e vagas. Sem 'periodo', traz as do período vigente E do seguinte (o scraping coleta os dois), cada turma marcada com o seu período. Aceita o código ou o nome da matéria; para VÁRIAS matérias, chame UMA vez com 'codigos'. Para saber só se há oferta, use tem_turma_no_periodo de buscar_materias_unb/listar_optativas_do_curso.",
             parameters: {
                 type: "object",
                 properties: {
@@ -750,6 +801,10 @@ export const consultarTurmasMateriaTool: AgentTool = {
                         items: { type: "string" },
                         maxItems: 8,
                         description: "Vários códigos de uma vez (até 8), em vez de uma chamada por matéria.",
+                    },
+                    periodo: {
+                        type: "string",
+                        description: "Opcional, AAAA.N (ex: 2027.1): só as turmas desse período. Use quando o aluno perguntar de um semestre específico, como o próximo semestre do plano.",
                     },
                 },
             },
@@ -762,9 +817,9 @@ export const consultarTurmasMateriaTool: AgentTool = {
             ? [...new Set(args.codigos.filter((c): c is string => typeof c === "string").map(norm).filter(Boolean))].slice(0, 8)
             : [];
         if (codigos.length > 0) {
-            const resultados = await Promise.all(codigos.map((codigo) => consultarTurmasMateria({ codigo })));
+            const resultados = await Promise.all(codigos.map((codigo) => consultarTurmasMateria({ codigo, periodo: args.periodo })));
             return { resultado: JSON.stringify({ resultados: resultados.map((r) => JSON.parse(r)) }) };
         }
-        return porCodigoOuNome((codigo) => consultarTurmasMateria({ codigo }))(args, ctx);
+        return porCodigoOuNome((codigo) => consultarTurmasMateria({ codigo, periodo: args.periodo }))(args, ctx);
     },
 };

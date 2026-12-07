@@ -19,6 +19,7 @@ import {
     PlanejadorAgenteService,
     type AgenteContexto,
 } from "../src/services/planejador_agente.service";
+import { responderAtalhoTurmas, textoTurmasParaAluno } from "../src/services/chat/atalhos";
 
 const ctx = { restricoes: { adiar: [] } } as unknown as AgenteContexto;
 
@@ -83,5 +84,54 @@ describe("resposta da Claude", () => {
         const r = await new PlanejadorAgenteService().conversar([{ role: "user", content: "oi" }], ctx);
         expect(r.reply).toBe("oi");
         expect(r.usage).toEqual([{ model: "claude-haiku-5-5", prompt_tokens: 12, completion_tokens: 3, total_tokens: 15, cache_read_tokens: 0, cache_creation_tokens: 0 }]);
+    });
+});
+
+// "/turmas FGA0053" respondia "Aqui estão as turmas que encontrei para …:" seguido de
+// nada: o atalho do /chat/send ignorava a `situacao` sem_turmas da tool.
+describe("texto do /turmas quando não há turma", () => {
+    const SEM_TURMAS = {
+        situacao: "sem_turmas",
+        codigo: "FGA0053",
+        nome_materia: "TÓPICOS ESPECIAIS EM PROGRAMAÇÃO",
+        oferta_publicada: { "2026.2": true, "2027.1": false },
+        mensagem:
+            "Não encontrei turmas de FGA0053 - TÓPICOS ESPECIAIS EM PROGRAMAÇÃO em 2026.2 nem em 2027.1. A oferta de 2027.1 ainda não foi publicada no SIGAA.",
+    };
+
+    it("atalho do /chat/send diz que não encontrou, sem lista vazia", async () => {
+        mockConsultarTurmas.mockResolvedValue(JSON.stringify(SEM_TURMAS));
+        const texto = await responderAtalhoTurmas("FGA0053");
+        expect(texto).toBe(SEM_TURMAS.mensagem);
+        expect(texto).not.toMatch(/Aqui estão as turmas/);
+    });
+
+    it("loop legado do planejador usa o mesmo texto", async () => {
+        mockConsultarTurmas.mockResolvedValue(JSON.stringify(SEM_TURMAS));
+        const r = await new PlanejadorAgenteService(jest.fn()).conversar([{ role: "user", content: "/turmas FGA0053" }], ctx);
+        expect(r.reply).toBe(SEM_TURMAS.mensagem);
+    });
+
+    it("lista vazia sem situacao também vira 'não encontrei'", () => {
+        expect(textoTurmasParaAluno({ codigo: "FGA0053", nome_materia: "X", turmas_recentes: [] })).toMatch(/^Não encontrei turmas/);
+    });
+
+    it("matéria inexistente, código inválido e falha do banco passam a mensagem adiante", () => {
+        expect(textoTurmasParaAluno({ situacao: "materia_inexistente", mensagem: "Não existe matéria com o código ZZZ9999." })).toBe(
+            "Não existe matéria com o código ZZZ9999."
+        );
+        expect(textoTurmasParaAluno({ erro_de_uso: "Período inválido" })).toBe("Período inválido");
+        expect(textoTurmasParaAluno({ erro: "Falha ao consultar" })).toBe("Falha ao consultar");
+    });
+
+    it("com turmas, lista os cards; turmas antigas vêm identificadas como referência", () => {
+        const base = { codigo: "MAT0025", nome_materia: "CALCULO 1", turmas_recentes: ["[TURMA|01|...]"] };
+        expect(textoTurmasParaAluno({ ...base, periodo: "2026.2" })).toBe(
+            "Aqui estão as turmas que encontrei para **MAT0025 - CALCULO 1** (2026.2):\n\n[TURMA|01|...]"
+        );
+        const antigas = textoTurmasParaAluno({ ...base, periodo: "2025.1", aviso: "Sem turma em 2026.2 nem em 2027.1." });
+        expect(antigas).toMatch(/^Não encontrei turmas de \*\*MAT0025 - CALCULO 1\*\* no período atual nem no próximo/);
+        expect(antigas).toContain("só como referência");
+        expect(antigas).toContain("[TURMA|01|...]");
     });
 });
