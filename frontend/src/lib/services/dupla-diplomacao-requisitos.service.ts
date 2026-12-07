@@ -60,7 +60,7 @@ export type AvaliacaoIntegralizacaoDuplaDiplomacao = {
 	realizadoNucleo: number;
 	/** CH pendente no núcleo acadêmico (T - realizadoNucleo). */
 	P: number;
-	/** X da fórmula oficial, em fração (0–1). */
+	/** X em fração (0–1): interpretação do item 4.1.c do Edital DEG/SAA 04/2026, que não traz a fórmula. */
 	pctIntegralizacaoDupla: number;
 	atende70porcento: boolean;
 };
@@ -80,7 +80,7 @@ export type AvaliacaoDuplaDiplomacao = {
 
 /**
  * Avalia os gates da dupla diplomação: provável formando (curso atual), integralização
- * ≥70% do curso pretendido (fórmula oficial) e IRA ≥3,0.
+ * ≥70% do curso pretendido (Edital DEG/SAA 04/2026, item 4.1.c) e IRA ≥3,0.
  *
  * @param materiasDestino grade (materias) do curso pretendido — usada para localizar as
  * disciplinas de estágio obrigatório (heurística por nome, ver estagio-obrigatorio.ts).

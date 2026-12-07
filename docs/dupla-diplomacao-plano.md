@@ -8,7 +8,7 @@ Regras de negócio já documentadas em [`unb-domain.md`](./unb-domain.md#dupla-d
 
 - Ser provável formando no curso atual: estar matriculado (status MATR) nas
   disciplinas que faltam para completar 100% da CH exigida do curso atual.
-- Integralizar ≥ 70% da CH do curso pretendido, pela fórmula oficial `X = (T - P) / (T - C - E)`,
+- Integralizar ≥ 70% da CH do curso pretendido, pela fórmula `X = (T - P) / (T - C - E)` (interpretação do item 4.1.c do Edital DEG/SAA 04/2026, que não traz a fórmula),
   onde `T` = CH total exigida, `P` = CH total pendente, `C` = CH complementar exigida,
   `E` = CH de disciplinas obrigatórias de estágio (geralmente a disciplina se chama 'ESTAGIO SUPERVISIONADO' ,	'ESTÁGIO SUPERVISIONADO 1 ou 2', etc.. e é considerado uma disciplina obrigatória).
 - IRA ≥ 3,0.
