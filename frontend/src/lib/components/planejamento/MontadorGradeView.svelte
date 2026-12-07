@@ -18,6 +18,7 @@
 	import type { SituacaoAcademica } from '$lib/services/situacao-academica.service';
 	import type { Turno, ErroMontagem } from '$lib/utils/horario-slots';
 	import { ROUTES } from '$lib/config/routes';
+	import { periodoDaMontagem } from '$lib/utils/periodo-montagem';
 	import { LIMITE_CREDITOS_MAX, LIMITE_CREDITOS_MIN } from '$lib/types/plano-formatura';
 	import {
 		Sparkles,
@@ -239,6 +240,15 @@
 	// ---------------------------------------------------------------------------
 	// Gerar grade (painel "Montar grade")
 	// ---------------------------------------------------------------------------
+	/** Período para o qual o painel "Gerar grade" monta (vigente ou o seguinte). */
+	const periodoMontagem = $derived(
+		periodoDaMontagem({
+			incluirCursando: gradeStore.incluirCursando,
+			temCursando: gradeStore.temCursando,
+			periodoAtual,
+			ofertaProximo
+		})
+	);
 	let parametrosAtuais = $state<ParametrosMontagem | null>(null);
 	let gerandoOpcoes = $state(false);
 	let avisoEssencial = $state<string | null>(null);
@@ -340,7 +350,7 @@
 				return;
 			}
 			toast.success(
-				`${opcoes.length} ${opcoes.length === 1 ? 'opção gerada' : 'opções geradas'} — aplicada: ${preferida?.nome ?? opcoes[0].estrategia} (${n} ${n === 1 ? 'matéria' : 'matérias'}).`
+				`${opcoes.length} ${opcoes.length === 1 ? 'opção gerada' : 'opções geradas'}${periodoMontagem ? ` para ${periodoMontagem}` : ''} — aplicada: ${preferida?.nome ?? opcoes[0].estrategia} (${n} ${n === 1 ? 'matéria' : 'matérias'}).`
 			);
 			if (avisoEssencial) toast.warning(avisoEssencial);
 		} catch {
@@ -1273,7 +1283,7 @@
 <ResponsiveSheet
 	aberto={painel === 'gerar'}
 	onClose={() => (painel = null)}
-	eyebrow="Configuração rápida"
+	eyebrow={periodoMontagem ? `Semestre ${periodoMontagem}` : 'Configuração rápida'}
 	titulo="Gerar grade"
 	maxWidthClass="sm:max-w-[500px]"
 >

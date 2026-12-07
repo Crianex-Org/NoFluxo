@@ -43,6 +43,7 @@
 	import { setHasCodeIgnoreCase } from '$lib/utils/subject-codes';
 	import { HORAS_POR_CREDITO } from '$lib/stores/unidade-carga.store.svelte';
 	import { LIMITE_CREDITOS_MAX, LIMITE_CREDITOS_MIN } from '$lib/types/plano-formatura';
+	import { periodoDaMontagem } from '$lib/utils/periodo-montagem';
 	import { Plus, Sparkles, X, Loader2 } from 'lucide-svelte';
 
 	/**
@@ -116,6 +117,16 @@
 	 * é o aluno de férias que monta antes da matrícula, e a oferta nova é a que vale.
 	 */
 	const mostrarSemestre = $derived(gradeStore.temCursando || ofertaProximo?.temOferta === true);
+
+	/** Para qual período sai a grade — no botão, para o aluno saber antes de gerar. */
+	const periodoAlvo = $derived(
+		periodoDaMontagem({
+			incluirCursando: gradeStore.incluirCursando,
+			temCursando: gradeStore.temCursando,
+			periodoAtual,
+			ofertaProximo
+		})
+	);
 
 	// Disciplina essencial: busca nas matérias da lista. Diferente da estrela —
 	// prioritária ainda pode ficar de fora se nada couber; essencial nunca fica.
@@ -385,7 +396,8 @@
 		{#if gerando}
 			<Loader2 class="h-4 w-4 animate-spin" /> Gerando opções…
 		{:else}
-			<Sparkles class="h-4 w-4" /> Gerar opções
+			<Sparkles class="h-4 w-4" /> Gerar opções{#if periodoAlvo}&nbsp;para
+				<span class="font-mono">{periodoAlvo}</span>{/if}
 		{/if}
 	</button>
 </div>
