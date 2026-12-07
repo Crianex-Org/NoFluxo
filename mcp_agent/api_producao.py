@@ -75,7 +75,17 @@ supabase = create_client(
 client_maritaca = OpenAI(**maritaca_client_kwargs(os.environ.get("MARITACA_API_KEY")))
 
 # Configuração do FastAPI
-app = FastAPI(title="Darcy AI - API da UnB", version="1.0")
+# /docs, /redoc e /openapi.json ficam desligados por padrão (expõem o desenho da API).
+# Para desenvolvimento, ligue com MCP_EXPOR_DOCS=true.
+EXPOR_DOCS = os.environ.get("MCP_EXPOR_DOCS", "false").lower() == "true"
+
+app = FastAPI(
+    title="Darcy AI - API da UnB",
+    version="1.0",
+    docs_url="/docs" if EXPOR_DOCS else None,
+    redoc_url="/redoc" if EXPOR_DOCS else None,
+    openapi_url="/openapi.json" if EXPOR_DOCS else None,
+)
 
 # CORS - Configurar origens permitidas em produção
 ALLOWED_ORIGINS = os.environ.get(
