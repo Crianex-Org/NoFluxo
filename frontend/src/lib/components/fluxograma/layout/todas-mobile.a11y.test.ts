@@ -34,6 +34,7 @@ vi.mock('$lib/utils/screenshot', () => ({ captureScreenshot: vi.fn() }));
 const { fluxogramaStore: store } = await import('$lib/stores/fluxograma.store.svelte');
 const { default: FluxogramContainer } = await import('./FluxogramContainer.svelte');
 const { default: FluxogramViewportChrome } = await import('./FluxogramViewportChrome.svelte');
+const { default: TodasLiberaFaixa } = await import('./TodasLiberaFaixa.svelte');
 const { TODAS_MIN_ZOOM } = await import('$lib/utils/fluxogram-viewport');
 
 const rectOriginal = Element.prototype.getBoundingClientRect;
@@ -140,5 +141,16 @@ describe('modo Todas no celular', () => {
 		store.setHoveredSubject('APC0001');
 		await tick();
 		expect(queryByRole('region', { name: /libera/ })).toBeNull();
+	});
+
+	it('matéria que não libera nada avisa em vez de lista vazia', async () => {
+		await carregar();
+		const { getByRole } = render(TodasLiberaFaixa, {});
+		store.setConnectionMode('all');
+		store.setHoveredSubject('EDA0003');
+		await tick();
+		expect(getByRole('region', { name: /Estruturas de Dados libera/ }).textContent).toContain(
+			'Não é pré-requisito de outra matéria da grade.'
+		);
 	});
 });
