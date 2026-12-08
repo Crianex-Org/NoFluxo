@@ -33,6 +33,15 @@ RUN chown -R appuser:appuser /app
 
 USER appuser
 
+# Exercise the real startup imports with dummy settings before publishing the image.
+RUN --network=none \
+    GOOGLE_API_KEY=smoke-test \
+    SUPABASE_URL=https://example.invalid \
+    SUPABASE_SERVICE_ROLE_KEY=smoke-test \
+    ANTHROPIC_API_KEY=smoke-test \
+    MCP_AGENT_API_KEY=smoke-test \
+    python -B -c 'import api_producao'
+
 EXPOSE 8000
 
 HEALTHCHECK --interval=30s --timeout=10s --start-period=30s --retries=3 \
