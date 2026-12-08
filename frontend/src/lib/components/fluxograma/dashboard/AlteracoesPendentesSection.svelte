@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { fluxogramaStore } from '$lib/stores/fluxograma.store.svelte';
-	import { BookOpen, Save, Loader2, History } from 'lucide-svelte';
+	import { BookOpen, Save, Loader2, History, Undo2 } from 'lucide-svelte';
 
 	const store = fluxogramaStore;
 
@@ -10,6 +10,36 @@
 		void store.userFluxograma;
 		return store.historicoManualPendenteItens;
 	});
+
+	/** Status do histórico importado que o usuário trocou à mão (com o original, para reverter). */
+	let statusAlterados = $derived.by(() => {
+		void store.diagramLayoutRevision;
+		return store.statusAlteradosManualmente;
+	});
+
+	const ROTULO: Record<string, string> = {
+		APR: 'Aprovado',
+		CUMP: 'Cumprido',
+		DISP: 'Dispensado',
+		REP: 'Reprovado',
+		REPF: 'Reprovado por falta',
+		REPMF: 'Reprovado por média e falta',
+		MATR: 'Matriculado',
+		TRC: 'Trancado',
+		TRANC: 'Trancado',
+		CANC: 'Cancelado'
+	};
+	const rotulo = (st: string) => ROTULO[st] ?? st;
+
+	let revertendo = $state(false);
+	async function reverter(codigos: string[]) {
+		revertendo = true;
+		try {
+			for (const c of codigos) await store.removerDisciplinaManual(c);
+		} finally {
+			revertendo = false;
+		}
+	}
 
 	let saving = $state(false);
 
@@ -50,6 +80,56 @@
 			Há mudanças locais ainda não enviadas ao servidor.
 		</p>
 
+		{#if statusAlterados.length > 0}
+			<div
+				class="mb-3 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2.5"
+				data-testid="status-alterados"
+			>
+				<div class="flex flex-wrap items-start justify-between gap-2">
+					<p class="text-xs leading-relaxed text-amber-900 dark:text-amber-100/90">
+						Você alterou à mão o status de {statusAlterados.length === 1
+							? 'uma disciplina'
+							: `${statusAlterados.length} disciplinas`} que veio do seu histórico importado. O fluxograma
+						usa o que você marcou.
+					</p>
+					{#if statusAlterados.length > 1}
+						<button
+							type="button"
+							disabled={revertendo}
+							onclick={() => reverter(statusAlterados.map((a) => a.codigoMateria))}
+							class="inline-flex min-h-8 items-center gap-1 rounded-lg border border-border bg-background px-2.5 text-xs font-semibold text-foreground transition-colors hover:bg-muted disabled:opacity-50"
+						>
+							<Undo2 class="h-3.5 w-3.5" aria-hidden="true" />
+							Reverter todas
+						</button>
+					{/if}
+				</div>
+				<ul class="mt-2 flex flex-col gap-1.5">
+					{#each statusAlterados as a (a.codigoMateria)}
+						<li
+							class="flex flex-wrap items-center justify-between gap-2 rounded-md border border-border bg-background/70 px-3 py-2"
+						>
+							<span class="min-w-0 text-xs text-foreground">
+								<strong>{a.codigoMateria}</strong> · {a.nomeMateria}:
+								<span class="text-muted-foreground">{rotulo(a.statusOriginal)}</span>
+								→ <strong>{rotulo(a.statusAtual)}</strong>
+							</span>
+							<button
+								type="button"
+								disabled={revertendo}
+								onclick={() => reverter([a.codigoMateria])}
+								aria-label={`Reverter ${a.codigoMateria} para o status do histórico`}
+								class="inline-flex min-h-8 items-center gap-1 rounded text-xs font-semibold text-primary underline-offset-4 hover:underline disabled:opacity-50 dark:text-ai"
+							>
+								<Undo2 class="h-3.5 w-3.5" aria-hidden="true" />
+								Reverter
+							</button>
+						</li>
+					{/each}
+				</ul>
+			</div>
+		{/if}
+
 		{#if historicoItens.length > 0}
 			<div
 				class="mb-3 flex items-start gap-2 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-xs text-emerald-900 dark:text-emerald-100/95"
@@ -79,7 +159,7 @@
 					</div>
 				{/each}
 			</div>
-		{:else}
+		{:else if statusAlterados.length === 0}
 			<div
 				class="flex items-start gap-2 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-xs text-emerald-900 dark:text-emerald-100/95"
 			>

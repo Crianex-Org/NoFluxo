@@ -124,7 +124,47 @@ function mergeFluxogramaComOptativasManuais(
 		const codigo = String(manual.codigo ?? '').trim();
 		if (!codigo) continue;
 		const codeU = codigo.toUpperCase();
-		if (oficiais.has(codeU)) continue;
+		const statusManual = String(manual.status ?? 'PLANEJADO').toUpperCase();
+		if (oficiais.has(codeU)) {
+			// "Planejar/adiar" não mexe no histórico. Já um status escolhido à mão
+			// (APR, REP, MATR, TRC…) passa a valer no lugar do que veio do histórico:
+			// todas as tentativas daquele código dão lugar a um registro só. O
+			// histórico importado (`base`) fica intacto — remover a alteração manual
+			// devolve o original.
+			if (statusManual === 'PLANEJADO') continue;
+			let original: DadosMateria | null = null;
+			let alvo: { semIdx: number; pos: number } | null = null;
+			for (let i = 0; i < nextGrid.length; i++) {
+				for (let j = 0; j < nextGrid[i].length; j++) {
+					if (nextGrid[i][j].codigoMateria.trim().toUpperCase() !== codeU) continue;
+					original = nextGrid[i][j];
+					alvo = { semIdx: i, pos: j };
+				}
+			}
+			if (!original || !alvo) continue;
+			const extras = manual as OptativaManual & {
+				mencao?: string;
+				professor?: string;
+				codigoEquivalente?: string;
+			};
+			const mesmoStatus = String(original.status ?? '').toUpperCase() === statusManual;
+			const substituto: DadosMateria = {
+				...original,
+				status: statusManual,
+				mencao: extras.mencao ?? (mesmoStatus ? original.mencao : '-'),
+				professor: extras.professor ?? original.professor,
+				codigoEquivalente: extras.codigoEquivalente ?? original.codigoEquivalente ?? null,
+				isManual: true,
+				statusOriginal: String(original.status ?? '').toUpperCase()
+			};
+			for (let i = 0; i < nextGrid.length; i++) {
+				nextGrid[i] = nextGrid[i].flatMap((m, j) => {
+					if (m.codigoMateria.trim().toUpperCase() !== codeU) return [m];
+					return i === alvo!.semIdx && j === alvo!.pos ? [substituto] : [];
+				});
+			}
+			continue;
+		}
 		const sem = normalizarSemestreDestino(manual.nivelAlocado, 1);
 		const semIdx = sem - 1;
 		while (nextGrid.length <= semIdx) nextGrid.push([]);
@@ -134,7 +174,7 @@ function mergeFluxogramaComOptativasManuais(
 			codigoMateria: codigo,
 			mencao: '-',
 			professor: '-',
-			status: String(manual.status ?? 'PLANEJADO').toUpperCase(),
+			status: statusManual,
 			anoPeriodo: null,
 			frequencia: null,
 			tipoDado: 'inclusao_manual_optativa',
@@ -287,6 +327,31 @@ function createFluxogramaStore() {
 		return out;
 	});
 
+	/** Disciplinas do histórico importado cujo status o usuário trocou à mão. */
+	const statusAlteradosManualmente = $derived.by(
+		(): { codigoMateria: string; nomeMateria: string; statusOriginal: string; statusAtual: string }[] => {
+			if (!userFluxograma) return [];
+			const byCode = new Map(
+				(state.courseData?.materias ?? []).map((m) => [m.codigoMateria.trim().toUpperCase(), m])
+			);
+			const out = [];
+			for (const sem of userFluxograma.dadosFluxograma) {
+				for (const dm of sem) {
+					if (dm.statusOriginal == null) continue;
+					const codigo = dm.codigoMateria.trim();
+					out.push({
+						codigoMateria: codigo,
+						nomeMateria:
+							byCode.get(codigo.toUpperCase())?.nomeMateria ?? dm.nomeMateria ?? codigo,
+						statusOriginal: dm.statusOriginal,
+						statusAtual: String(dm.status ?? '').toUpperCase()
+					});
+				}
+			}
+			return out;
+		}
+	);
+
 	// Computed: carga horária integralizada do histórico (PDF)
 	const cargaHorariaIntegralizada = $derived.by(() => {
 		return authState.user?.cargaHorariaIntegralizada ?? null;
@@ -402,7 +467,10 @@ function createFluxogramaStore() {
 			: new Map<string, MateriaModel>();
 		const historico = fluxo.dadosFluxograma.flat();
 		const temCard = (d: DadosMateria) =>
-			!d.isManual && STATUS_COM_CARD.has(String(d.status ?? '').toUpperCase());
+			// Status trocado à mão por cima do histórico continua sendo uma disciplina
+			// do histórico (tem card); só a inclusão manual pura não tem.
+			(!d.isManual || d.statusOriginal != null) &&
+			STATUS_COM_CARD.has(String(d.status ?? '').toUpperCase());
 
 		// Cursadas que já cumprem algo da matriz, por equivalência satisfeita ou
 		// pelo par codigoEquivalente (cursadasQueContamNaMatriz). As que cumprem
@@ -560,6 +628,14 @@ function createFluxogramaStore() {
 		},
 		get userFluxograma() {
 			return userFluxograma;
+		},
+		get statusAlteradosManualmente() {
+			return statusAlteradosManualmente;
+		},
+		/** Registro como está no fluxograma do usuário (com alteração manual, se houver). */
+		getRegistroNoFluxograma(codigoMateria: string): DadosMateria | null {
+			if (!userFluxograma) return null;
+			return findSubjectInFluxograma(userFluxograma, codigoMateria);
 		},
 		get cargaHorariaIntegralizada() {
 			return cargaHorariaIntegralizada;
@@ -802,7 +878,17 @@ function createFluxogramaStore() {
 			authStore.setUser({ ...user, optativasManuais: next });
 			historicoManualPendenteSalvar = true;
 			bumpDiagramLayout();
-			toast.success(`Status de ${materia.codigoMateria} atualizado.`);
+			const noHistorico = (user.dadosFluxograma.dadosFluxograma ?? [])
+				.flat()
+				.some(
+					(m) =>
+						m.codigoMateria.trim().toUpperCase() === materia.codigoMateria.trim().toUpperCase()
+				);
+			toast.success(
+				noHistorico
+					? `Status de ${materia.codigoMateria} atualizado. Ele agora vale no lugar do que veio do seu histórico; dá para reverter quando quiser.`
+					: `Status de ${materia.codigoMateria} atualizado.`
+			);
 		},
 
 		async removerDisciplinaManual(codigoMateria: string) {
@@ -819,7 +905,14 @@ function createFluxogramaStore() {
 			authStore.setUser({ ...user, optativasManuais: next });
 			historicoManualPendenteSalvar = true;
 			bumpDiagramLayout();
-			toast.success(`Status manual removido.`);
+			const noHistorico = (user.dadosFluxograma.dadosFluxograma ?? [])
+				.flat()
+				.some((m) => m.codigoMateria.trim().toUpperCase() === u);
+			toast.success(
+				noHistorico
+					? `${codigoMateria.trim()} voltou ao status do seu histórico.`
+					: 'Status manual removido.'
+			);
 		},
 
 		async removeOptativa(codigoMateria: string) {

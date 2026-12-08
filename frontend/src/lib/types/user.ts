@@ -30,6 +30,12 @@ export interface DadosMateria {
 	nomeEquivalente?: string | null;
 	/** Inclusão manual do usuário (não vem do histórico oficial). */
 	isManual?: boolean;
+	/**
+	 * Status que esta disciplina tinha no histórico importado, quando o usuário
+	 * trocou o status à mão por cima dele. Presente só nesse caso; remover a
+	 * alteração manual devolve o registro original.
+	 */
+	statusOriginal?: string | null;
 	/** Nível (semestre) em que a matéria deve ser alocada. */
 	nivelDestino?: number | string | null;
 	/** Nível oficial de origem da matriz (quando conhecido). */
