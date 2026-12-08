@@ -157,3 +157,79 @@ export function ordenarPelaPosicao<T>(
 export function chaveDeMapa(m: ReadonlyMap<string | number, unknown>): string {
 	return JSON.stringify([...m.entries()].sort(([a], [b]) => String(a).localeCompare(String(b))));
 }
+
+/**
+ * Agrupa as disciplinas de origem em SEQUÊNCIAS para colorir por cadeia (ideia do
+ * grupo: "Cálculo 1 → Cálculo 2 → Métodos Numéricos na mesma cor"). Cada origem
+ * passa a cor para a sua continuação: o destino com a cadeia mais longa para frente
+ * (empate: semestre mais próximo, depois código). Se um destino é continuação de
+ * várias origens, fica com a que tem a cadeia mais longa para trás. Os demais ramos
+ * começam sequência nova, senão o currículo inteiro viraria uma cor só.
+ *
+ * Devolve código → id da sequência (o código da primeira disciplina dela).
+ */
+export function sequenciasDeContinuacao(
+	arestas: Aresta[],
+	colunaDe: ReadonlyMap<string, number>
+): Map<string, string> {
+	const filhos = new Map<string, Set<string>>();
+	const pais = new Map<string, Set<string>>();
+	for (const a of arestas) {
+		if ((a.tipo ?? 'pre') !== 'pre') continue;
+		const de = norm(a.de);
+		const para = norm(a.para);
+		const cd = colunaDe.get(de);
+		const cp = colunaDe.get(para);
+		if (cd === undefined || cp === undefined || cp <= cd) continue;
+		if (!filhos.has(de)) filhos.set(de, new Set());
+		filhos.get(de)!.add(para);
+		if (!pais.has(para)) pais.set(para, new Set());
+		pais.get(para)!.add(de);
+	}
+	const memo = (viz: Map<string, Set<string>>) => {
+		const m = new Map<string, number>();
+		const f = (c: string): number => {
+			const v = m.get(c);
+			if (v !== undefined) return v;
+			let d = 0;
+			for (const x of viz.get(c) ?? []) d = Math.max(d, 1 + f(x));
+			m.set(c, d);
+			return d;
+		};
+		return f;
+	};
+	const frente = memo(filhos);
+	const tras = memo(pais);
+	const col = (c: string) => colunaDe.get(c) ?? 0;
+
+	// continuação preferida de cada origem
+	const continuacao = new Map<string, string>();
+	for (const [de, fs] of filhos) {
+		const melhor = [...fs].sort(
+			(a, b) => frente(b) - frente(a) || col(a) - col(b) || a.localeCompare(b)
+		)[0];
+		continuacao.set(de, melhor);
+	}
+	// cada destino herda de UM pai que o escolheu como continuação
+	const herdaDe = new Map<string, string>();
+	for (const [de, para] of continuacao) {
+		const atual = herdaDe.get(para);
+		if (
+			!atual ||
+			tras(de) > tras(atual) ||
+			(tras(de) === tras(atual) && (col(de) > col(atual) || (col(de) === col(atual) && de < atual)))
+		)
+			herdaDe.set(para, de);
+	}
+	const seq = new Map<string, string>();
+	const raiz = (c: string): string => {
+		const s = seq.get(c);
+		if (s) return s;
+		const p = herdaDe.get(c);
+		const r = p ? raiz(p) : c;
+		seq.set(c, r);
+		return r;
+	};
+	for (const c of new Set([...filhos.keys(), ...pais.keys()])) raiz(c);
+	return seq;
+}

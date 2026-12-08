@@ -42,6 +42,7 @@
 		chaveDeMapa,
 		margensDasColunas,
 		planejarModoTodas,
+		sequenciasDeContinuacao,
 		type ColunaDaTela
 	} from '$lib/utils/conexoes-modo-todas';
 	import type { LayoutModoTodas } from '$lib/stores/fluxograma.store.svelte';
@@ -422,7 +423,14 @@
 		);
 		const vaoBase = Number.parseFloat(getComputedStyle(containerEl).columnGap) || 0;
 		const margens = margensDasColunas(faixas, colunasEl.length, vaoBase);
-		const indice = atribuirCoresDeOrigem(rotas, arestas, plano.colunaDe, escuro);
+		// cor por sequência: a continuação herda a cor (Cálculo 1 → Cálculo 2 → …)
+		const indice = atribuirCoresDeOrigem(
+			rotas,
+			arestas,
+			plano.colunaDe,
+			escuro,
+			sequenciasDeContinuacao([...plano.comSeta, ...plano.longas], plano.colunaDe)
+		);
 		const corOrigem = (cod: string) => {
 			const i = indice.get(cod);
 			return i === undefined ? undefined : corDaTrilha(i, escuro);

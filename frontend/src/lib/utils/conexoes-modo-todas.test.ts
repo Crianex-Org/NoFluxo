@@ -3,9 +3,11 @@ import {
 	chaveDeMapa,
 	margensDasColunas,
 	ordenarPelaPosicao,
-	planejarModoTodas
+	planejarModoTodas,
+	sequenciasDeContinuacao
 } from './conexoes-modo-todas';
 import {
+	atribuirCoresDeOrigem,
 	corredoresDasLongas,
 	FOLGA_CORREDOR,
 	larguraDoVao,
@@ -206,5 +208,53 @@ describe('corredoresDasLongas', () => {
 		]);
 		const y = corredoresDasLongas([{ de: 'A', para: 'Z' }], caixas, colunaDe).get('A|2')!;
 		expect(y).toBeGreaterThanOrEqual(300 + FOLGA_CORREDOR);
+	});
+});
+
+describe('sequenciasDeContinuacao (cor por cadeia)', () => {
+	const colunaDe = new Map([
+		['CALC1', 0],
+		['APC', 0],
+		['CALC2', 1],
+		['PROB', 1],
+		['ED', 1],
+		['MN', 2],
+		['X', 3]
+	]);
+	const arestas = [
+		{ de: 'CALC1', para: 'CALC2' },
+		{ de: 'CALC1', para: 'PROB' },
+		{ de: 'CALC2', para: 'MN' },
+		{ de: 'MN', para: 'X' },
+		{ de: 'APC', para: 'ED' },
+		{ de: 'APC', para: 'MN' }
+	];
+	const seq = sequenciasDeContinuacao(arestas, colunaDe);
+
+	it('a sequência mais longa mantém a mesma cor: Cálculo 1 → Cálculo 2 → MN → X', () => {
+		for (const c of ['CALC2', 'MN', 'X']) expect(seq.get(c)).toBe('CALC1');
+	});
+
+	it('ramo lateral começa sequência própria', () => {
+		expect(seq.get('PROB')).toBe('PROB');
+		expect(seq.get('APC')).toBe('APC');
+	});
+
+	it('destino disputado fica com a origem de cadeia mais longa para trás', () => {
+		// MN é continuação de CALC2 (2 níveis atrás) e de APC (0): fica com CALC2
+		expect(seq.get('MN')).toBe('CALC1');
+	});
+
+	it('cores: mesma sequência, mesma cor; sequências conflitantes, cores diferentes', () => {
+		const rotas = arestas.map((a) => ({
+			aresta: a,
+			tipo: 'pre' as const,
+			coluna: colunaDe.get(a.de)!,
+			pontos: [] as [number, number][]
+		}));
+		const cor = atribuirCoresDeOrigem(rotas as never, arestas, colunaDe, false, seq);
+		expect(cor.get('CALC2')).toBe(cor.get('CALC1'));
+		expect(cor.get('MN')).toBe(cor.get('CALC1'));
+		expect(cor.get('APC')).not.toBe(cor.get('CALC1'));
 	});
 });

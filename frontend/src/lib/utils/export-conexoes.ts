@@ -1359,8 +1359,26 @@ export function atribuirCoresDeOrigem(
 	rotas: Rota[],
 	pre: Aresta[],
 	colunaDe: Map<string, number>,
-	escuro = false
+	escuro = false,
+	/** Opcional: origens do mesmo grupo (sequência) dividem a cor; os conflitos valem entre grupos. */
+	grupoDe?: ReadonlyMap<string, string>
 ): Map<string, number> {
+	if (grupoDe) {
+		const g = (c: string) => grupoDe.get(c) ?? c;
+		const mapa = (a: Aresta): Aresta => ({ ...a, de: g(a.de) });
+		const porGrupo = atribuirCoresDeOrigem(
+			rotas.map((r) => ({ ...r, aresta: mapa(r.aresta) })),
+			pre.map(mapa),
+			colunaDe, // o id do grupo é o código da 1ª disciplina dele
+			escuro
+		);
+		const cor = new Map<string, number>();
+		for (const o of new Set([...rotas.map((r) => r.aresta.de), ...pre.map((a) => a.de)])) {
+			const i = porGrupo.get(g(o));
+			if (i !== undefined) cor.set(o, i);
+		}
+		return cor;
+	}
 	const FORTE = 6;
 	const FRACO = 1;
 	const conflitos = new Map<string, Map<string, number>>();

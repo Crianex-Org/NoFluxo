@@ -233,6 +233,11 @@ atravessam as colunas do meio por um corredor horizontal livre de cards
 (`export-conexoes.ts::corredoresDasLongas`, passado como `longas` a
 `rotearConexoes`; sem vão livre, o corredor passa abaixo dos cards). Só
 co-requisito de semestre não vizinho continua como texto ("Cursar junto com").
+A cor na tela é **por sequência** (ideia do grupo, 2026-12-08):
+`conexoes-modo-todas.ts::sequenciasDeContinuacao` faz cada origem passar a cor
+para a continuação de cadeia mais longa (ex.: Cálculo 1 → Cálculo 2 → Métodos
+Numéricos na mesma cor), e `atribuirCoresDeOrigem(..., grupoDe)` colore os grupos
+com as regras de contraste de sempre. A exportação segue colorindo por origem.
 O plano vai para `fluxogramaStore.layoutModoTodas`: `SemesterColumn` junta
 obrigatórias/optativas/extras numa lista só e ordena pela posição, aplicando margem
 à direita para as faixas do vão; `SubjectCard` cresce para as portas e mostra o
