@@ -3,8 +3,8 @@ import { fileURLToPath } from 'node:url';
 
 /**
  * Modo "Todas" da tela com o mesmo desenho da exportação (export-conexoes):
- * setas só entre semestres vizinhos, sem passar por cima de cards, pulo de semestre
- * escrito no card ("Também requer"), foco no hover e volta ao normal fora do modo.
+ * TODAS as setas de pré-requisito (inclusive as que pulam semestres, pelo corredor
+ * entre os cards), sem passar por cima de cards, foco no hover e volta ao normal fora do modo.
  *
  * Determinístico: leituras públicas do Supabase vêm da HAR de Engenharia de Software.
  * Com E2E_SHOT_DIR, salva capturas da tela (claro e escuro).
@@ -107,12 +107,15 @@ test('modo Todas na tela: desenho da exportação, sem cruzar cards, rodapé e f
 	const { cards, rotas, semestre, rodapes } = await coletar(page);
 	expect(rotas.length).toBeGreaterThan(10);
 
-	// cor concreta (sem var()) e cada seta entre o mesmo semestre (colchete) ou vizinhos
+	// cor concreta (sem var()) e sempre para frente (ou colchete do mesmo semestre)
 	for (const r of rotas) {
 		expect(r.stroke).not.toContain('var(');
-		const d = Math.abs((semestre[r.para] ?? 0) - (semestre[r.de] ?? 0));
-		expect(d, `${r.de} → ${r.para}`).toBeLessThanOrEqual(1);
+		expect((semestre[r.para] ?? 0) - (semestre[r.de] ?? 0), `${r.de} → ${r.para}`).toBeGreaterThanOrEqual(0);
 	}
+	// setas que pulam semestres também aparecem (ex.: APC libera matérias além do 2º semestre)
+	expect(rotas.some((r) => (semestre[r.para] ?? 0) - (semestre[r.de] ?? 0) >= 2)).toBe(true);
+	const apc = rotas.filter((r) => r.de === 'CIC0004');
+	expect(apc.length, 'APC (CIC0004) sem setas de saída').toBeGreaterThan(0);
 
 	// nenhuma seta passa por cima de um card (as pontas encostam na borda)
 	const INSET = 3;
@@ -132,9 +135,8 @@ test('modo Todas na tela: desenho da exportação, sem cruzar cards, rodapé e f
 	}
 	expect(violacoes, violacoes.slice(0, 10).join('\n')).toEqual([]);
 
-	// pré-requisito de semestre não vizinho vira texto no card
-	expect(rodapes.length).toBeGreaterThan(0);
-	expect(rodapes.join(' ')).toMatch(/Também requer: ?[A-Z]{3}\d{4} ?\(sem\. \d+\)/);
+	// pré-requisito nunca vira texto: só co-requisito não vizinho fica escrito no card
+	expect(rodapes.join(' ')).not.toContain('Também requer');
 
 	// hover: as setas do card ficam em destaque e as demais apagadas
 	const foco = rotas[0].para;

@@ -568,6 +568,11 @@ interface SegSeta {
 	xt: number;
 	reta: boolean;
 	tronco: Tronco;
+	/**
+	 * Seta longa (pula semestres), em duas partes: `saida` = do card de origem até o
+	 * corredor (yt = Y do corredor); `entrada` = do corredor até o card de destino.
+	 */
+	parte?: 'saida' | 'entrada';
 }
 /** Uma origem num vão: UMA porta de saída e UMA vertical que serve a todos os destinos. */
 interface Tronco {
@@ -576,6 +581,8 @@ interface Tronco {
 	coluna: number;
 	/** Centro (Y) do card de origem. */
 	oy: number;
+	/** Tronco de chegada de setas longas: sai do corredor, sem porta no card. */
+	corredor?: boolean;
 	ys: number;
 	arestas: SegSeta[];
 	lo: number;
@@ -759,12 +766,22 @@ export function contarCruzamentosDeRotas(rotas: Rota[]): number {
  */
 export function rotearConexoes(
 	caixas: Map<string, Caixa>,
-	entrada: { vizinhas: Aresta[]; colchetes?: Colchete[] },
+	entrada: { vizinhas: Aresta[]; colchetes?: Colchete[]; longas?: Aresta[] },
 	colunaDe: Map<string, number>,
 	opcoes: { otimizar?: boolean } = {}
 ): { rotas: Rota[]; faixas: Map<number, FaixasDoVao>; ramificacoes: Ramificacao[] } {
 	const { otimizar = true } = opcoes;
 	const centro = (c: Caixa) => (c.top + c.bottom) / 2;
+
+	// limites das colunas (vãos só com colchetes e setas longas)
+	const direitaDaColuna = new Map<number, number>();
+	const esquerdaDaColuna = new Map<number, number>();
+	for (const [cod, cx] of caixas) {
+		const ci = colunaDe.get(cod);
+		if (ci === undefined) continue;
+		direitaDaColuna.set(ci, Math.max(direitaDaColuna.get(ci) ?? -Infinity, cx.right));
+		esquerdaDaColuna.set(ci, Math.min(esquerdaDaColuna.get(ci) ?? Infinity, cx.left));
+	}
 
 	type Item = { tipo: 'tronco' | 'colchete' | 'chegada'; i: number; outroY: number; cod: string };
 	const direita = new Map<string, Item[]>();
@@ -804,8 +821,66 @@ export function rotearConexoes(
 		setas.push(seg);
 		push(esquerda, a.para, { tipo: 'chegada', i: setas.length - 1, outroY: centro(s), cod: a.de });
 	}
+	// setas longas: saem pelo tronco da origem (vão da origem), atravessam as colunas do
+	// meio por um corredor livre de cards e descem por um tronco "de corredor" no vão
+	// antes do destino — um corredor por origem e coluna de destino
+	const corredores = corredoresDasLongas(entrada.longas ?? [], caixas, colunaDe);
+	for (const a of entrada.longas ?? []) {
+		const s = caixas.get(a.de);
+		const t = caixas.get(a.para);
+		const cd = colunaDe.get(a.de);
+		const cp = colunaDe.get(a.para);
+		const yc = corredores.get(`${a.de}|${cp}`);
+		if (!s || !t || cd === undefined || cp === undefined || cp - cd < 2 || yc === undefined) continue;
+		const chave = chaveDeTronco(a);
+		let tr = porChave.get(chave);
+		if (!tr) {
+			tr = { chave, de: a.de, coluna: cd, oy: centro(s), ys: 0, arestas: [], lo: 0, hi: 0 };
+			porChave.set(chave, tr);
+			troncos.push(tr);
+		}
+		const saida: SegSeta = {
+			aresta: a,
+			coluna: cd,
+			ys: 0,
+			yt: yc,
+			xs: s.right,
+			xt: (esquerdaDaColuna.get(cd + 1) ?? s.right + PISO_VAO) - FOLGA_PONTA,
+			reta: false,
+			tronco: tr,
+			parte: 'saida'
+		};
+		tr.arestas.push(saida);
+		setas.push(saida);
+
+		const chaveC = `corredor|${a.de}|${cp}`;
+		let tc = porChave.get(chaveC);
+		if (!tc) {
+			tc = { chave: chaveC, de: a.de, coluna: cp - 1, oy: yc, ys: yc, arestas: [], lo: 0, hi: 0, corredor: true };
+			porChave.set(chaveC, tc);
+			troncos.push(tc);
+		}
+		const chegada: SegSeta = {
+			aresta: a,
+			coluna: cp - 1,
+			ys: yc,
+			yt: 0,
+			xs: direitaDaColuna.get(cp - 1) ?? t.left - PISO_VAO,
+			xt: t.left - FOLGA_PONTA,
+			reta: false,
+			tronco: tc,
+			parte: 'entrada'
+		};
+		tc.arestas.push(chegada);
+		setas.push(chegada);
+		push(esquerda, a.para, { tipo: 'chegada', i: setas.length - 1, outroY: yc, cod: a.de });
+	}
+
 	troncos.forEach((tr, i) => {
-		const ys = tr.arestas.map((e) => centro(caixas.get(e.aresta.para)!));
+		if (tr.corredor) return; // sem porta no card: nasce no corredor
+		const ys = tr.arestas.map((e) =>
+			e.parte === 'saida' ? e.yt : centro(caixas.get(e.aresta.para)!)
+		);
 		const media = ys.reduce((p, q) => p + q, 0) / ys.length;
 		push(direita, tr.de, { tipo: 'tronco', i, outroY: media, cod: tr.arestas[0].aresta.para });
 	});
@@ -843,6 +918,7 @@ export function rotearConexoes(
 	// tronco do mesmo vão corre sobre ela (trecho colinear entre origens). Quando as duas
 	// coincidem em ciclo, nenhuma ordem de faixas resolve: desloca a porta de saída um pouco.
 	for (const tr of troncos) {
+		if (tr.corredor) continue; // Y fixo do corredor
 		if (tr.arestas.some((e) => Math.abs(e.yt - tr.ys) < 1)) continue; // reta: a saída acompanha a chegada
 		const conflita = (y: number) =>
 			setas.some((e) => e.tronco !== tr && e.coluna === tr.coluna && Math.abs(e.yt - y) < COLINEAR_FOLGA);
@@ -864,7 +940,9 @@ export function rotearConexoes(
 		for (const e of tr.arestas) {
 			e.ys = tr.ys;
 			e.reta = Math.abs(e.ys - e.yt) < 1;
-			if (e.reta) e.yt = e.ys; // reta de verdade: horizontal exata, nunca levemente inclinada
+			// reta de verdade: horizontal exata, nunca levemente inclinada (a saída de uma
+			// seta longa mantém o Y do corredor; quem se alinha é a porta)
+			if (e.reta && e.parte !== 'saida') e.yt = e.ys;
 		}
 		const ys = [tr.ys, ...tr.arestas.map((e) => e.yt)];
 		tr.lo = Math.min(...ys);
@@ -878,17 +956,9 @@ export function rotearConexoes(
 		colchetesPorVao.set(c.c.coluna, [...(colchetesPorVao.get(c.c.coluna) ?? []), c]);
 	}
 
-	// limites das colunas (para vãos só com colchetes)
-	const direitaDaColuna = new Map<number, number>();
-	const esquerdaDaColuna = new Map<number, number>();
-	for (const [cod, cx] of caixas) {
-		const ci = colunaDe.get(cod);
-		if (ci === undefined) continue;
-		direitaDaColuna.set(ci, Math.max(direitaDaColuna.get(ci) ?? -Infinity, cx.right));
-		esquerdaDaColuna.set(ci, Math.min(esquerdaDaColuna.get(ci) ?? Infinity, cx.left));
-	}
-
 	const rotas: Rota[] = [];
+	/** Partes das setas longas, juntadas numa rota só no fim. */
+	const partes = new Map<string, { aresta: Aresta; coluna: number; saida?: [number, number][]; entrada?: [number, number][] }>();
 	const ramificacoes: Ramificacao[] = [];
 	const faixas = new Map<number, FaixasDoVao>();
 	const vaos = new Set([...troncosPorVao.keys(), ...colchetesPorVao.keys()]);
@@ -949,6 +1019,32 @@ export function rotearConexoes(
 		for (const t of trs) {
 			const x = t.faixa === undefined ? undefined : xFaixa(nCol + t.faixa);
 			for (const e of t.arestas) {
+				if (e.parte) {
+					const k = `${e.aresta.de}>${e.aresta.para}`;
+					const p = partes.get(k) ?? { aresta: e.aresta, coluna: e.coluna };
+					if (e.parte === 'saida') {
+						p.coluna = e.coluna;
+						p.saida =
+							e.reta || x === undefined
+								? [[e.xs, e.ys]]
+								: [
+										[e.xs, e.ys],
+										[x, e.ys],
+										[x, e.yt]
+									];
+					} else {
+						p.entrada =
+							e.reta || x === undefined
+								? [[e.xt, e.yt]]
+								: [
+										[x, e.ys],
+										[x, e.yt],
+										[e.xt, e.yt]
+									];
+					}
+					partes.set(k, p);
+					continue;
+				}
 				const pontos: [number, number][] =
 					e.reta || x === undefined
 						? [
@@ -990,7 +1086,116 @@ export function rotearConexoes(
 			});
 		}
 	}
+	for (const p of partes.values()) {
+		if (!p.saida || !p.entrada) continue;
+		const pontos = [...p.saida];
+		const [, yUltimo] = pontos[pontos.length - 1];
+		const [xe, ye] = p.entrada[0];
+		// corredor: a horizontal segue no mesmo Y (a entrada reta herda o Y da saída)
+		if (Math.abs(ye - yUltimo) >= 1) pontos.push([xe, yUltimo]);
+		pontos.push(...p.entrada.map(([px, py], i) => [px, i === 0 && Math.abs(py - yUltimo) < 1 ? yUltimo : py] as [number, number]));
+		rotas.push({ aresta: p.aresta, coluna: p.coluna, pontos: semColineares(pontos), tipo: 'pre' });
+	}
 	return { rotas, faixas, ramificacoes };
+}
+
+/** Remove pontos repetidos e intermediários colineares (horizontal/vertical). */
+function semColineares(pontos: [number, number][]): [number, number][] {
+	const out: [number, number][] = [];
+	for (const p of pontos) {
+		const ult = out[out.length - 1];
+		if (ult && Math.abs(ult[0] - p[0]) < 0.01 && Math.abs(ult[1] - p[1]) < 0.01) continue;
+		if (out.length >= 2) {
+			const a = out[out.length - 2];
+			const b = out[out.length - 1];
+			const hor = Math.abs(a[1] - b[1]) < 0.01 && Math.abs(b[1] - p[1]) < 0.01;
+			const ver = Math.abs(a[0] - b[0]) < 0.01 && Math.abs(b[0] - p[0]) < 0.01;
+			if (hor || ver) out.pop();
+		}
+		out.push(p);
+	}
+	return out;
+}
+
+/** Folga (px) entre o corredor de uma seta longa e a borda de um card. */
+export const FOLGA_CORREDOR = 8;
+/** Distância mínima (px) entre dois corredores que atravessam as mesmas colunas. */
+export const PASSO_CORREDOR = 8;
+
+/**
+ * Y do corredor de cada grupo de setas longas (`origem|coluna de destino`): uma
+ * horizontal que atravessa as colunas do meio sem tocar card nenhum (folga de
+ * `FOLGA_CORREDOR`), o mais perto possível da média entre origem e destino, e sem
+ * correr junto de outro corredor nas mesmas colunas. Sem vão livre, passa abaixo
+ * de todos os cards.
+ */
+export function corredoresDasLongas(
+	longas: Aresta[],
+	caixas: Map<string, Caixa>,
+	colunaDe: Map<string, number>
+): Map<string, number> {
+	const out = new Map<string, number>();
+	const ocupadoPorColuna = new Map<number, [number, number][]>();
+	let topo = Infinity;
+	let fundo = -Infinity;
+	for (const [cod, cx] of caixas) {
+		const ci = colunaDe.get(cod);
+		if (ci === undefined) continue;
+		const l = ocupadoPorColuna.get(ci) ?? [];
+		l.push([cx.top - FOLGA_CORREDOR, cx.bottom + FOLGA_CORREDOR]);
+		ocupadoPorColuna.set(ci, l);
+		topo = Math.min(topo, cx.top);
+		fundo = Math.max(fundo, cx.bottom);
+	}
+	if (!Number.isFinite(topo)) return out;
+
+	// grupos, dos mais curtos aos mais longos (os curtos ficam com os corredores mais diretos)
+	const grupos = new Map<string, { de: string; cd: number; cp: number; ys: number[] }>();
+	for (const a of longas) {
+		const cd = colunaDe.get(a.de);
+		const cp = colunaDe.get(a.para);
+		const s = caixas.get(a.de);
+		const t = caixas.get(a.para);
+		if (cd === undefined || cp === undefined || !s || !t || cp - cd < 2) continue;
+		const k = `${a.de}|${cp}`;
+		const g = grupos.get(k) ?? { de: a.de, cd, cp, ys: [(s.top + s.bottom) / 2] };
+		g.ys.push((t.top + t.bottom) / 2);
+		grupos.set(k, g);
+	}
+	const ordem = [...grupos.entries()].sort(
+		([ka, a], [kb, b]) => a.cp - a.cd - (b.cp - b.cd) || a.cd - b.cd || ka.localeCompare(kb)
+	);
+	const usados: { y: number; c0: number; c1: number }[] = [];
+	for (const [k, g] of ordem) {
+		const c0 = g.cd + 1;
+		const c1 = g.cp - 1;
+		const ideal = g.ys.reduce((p, q) => p + q, 0) / g.ys.length;
+		const livre = (y: number) => {
+			for (let c = c0; c <= c1; c++) {
+				for (const [a, b] of ocupadoPorColuna.get(c) ?? []) if (y > a && y < b) return false;
+			}
+			return !usados.some((u) => u.c0 <= c1 && c0 <= u.c1 && Math.abs(u.y - y) < PASSO_CORREDOR);
+		};
+		let y: number | undefined;
+		for (let d = 0; d <= fundo - topo + 400 && y === undefined; d += 2) {
+			for (const cand of d === 0 ? [ideal] : [ideal - d, ideal + d]) {
+				if (cand < topo || cand > fundo + FOLGA_CORREDOR * 2) continue;
+				if (livre(cand)) {
+					y = cand;
+					break;
+				}
+			}
+		}
+		if (y === undefined) {
+			// abaixo de tudo, empilhando
+			y = fundo + FOLGA_CORREDOR * 2;
+			while (!livre(y)) y += PASSO_CORREDOR;
+		}
+		y = Math.round(y);
+		usados.push({ y, c0, c1 });
+		out.set(k, y);
+	}
+	return out;
 }
 
 /** Rotas só das setas entre vizinhos (ver `rotearConexoes`). */

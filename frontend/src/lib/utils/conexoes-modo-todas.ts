@@ -1,9 +1,11 @@
 /**
  * Modo "Todas" da tela do fluxograma com o mesmo desenho da exportação
- * (export-conexoes.ts): setas só entre semestres vizinhos, cada aresta com porta
- * própria, um tronco por origem, pontes nos cruzamentos, colchete tracejado para
- * co-requisito do mesmo semestre, cor por disciplina de origem e "Também requer
- * (sem. N)" no card quando o pré-requisito pula semestres.
+ * (export-conexoes.ts): cada aresta com porta própria, um tronco por origem,
+ * pontes nos cruzamentos, colchete tracejado para co-requisito do mesmo semestre e
+ * cor por disciplina de origem. Diferente da exportação, a tela mostra TODAS as
+ * setas de pré-requisito: as que pulam semestres atravessam as colunas do meio por
+ * um corredor livre de cards (`corredoresDasLongas`). Só co-requisito de semestre
+ * não vizinho continua como texto no card ("Cursar junto com").
  *
  * Aqui fica só a parte pura (dados → plano); quem mede o DOM e desenha é
  * `PrerequisiteConnections.svelte`, e quem aplica ordem/rodapé/altura é
@@ -44,6 +46,8 @@ export interface PlanoModoTodas {
 	posicao: Map<string, number>;
 	/** Arestas desenhadas como seta entre semestres vizinhos (pré e co). */
 	comSeta: Aresta[];
+	/** Pré-requisitos que pulam semestres, desenhados pelo corredor. */
+	longas: Aresta[];
 	/** Co-requisitos do mesmo semestre (colchete pela direita da coluna). */
 	colchetes: Colchete[];
 	/** Dependências sem seta (pulo de semestre) que viram texto no card. */
@@ -70,6 +74,8 @@ export function planejarModoTodas(colunas: ColunaDaTela[], arestas: Aresta[]): P
 	const { vizinhas, longas } = separarArestas(arestas, colunaDe);
 	const { colchetes, vizinhasCo, textos } = separarCoRequisitos(arestas, colunaDe);
 	const comSeta = [...vizinhas, ...vizinhasCo];
+	const longasPre: Aresta[] = [];
+	for (const [para, origens] of longas) for (const de of origens) longasPre.push({ de, para });
 	const ordem = ordenarComBlocos(ordemAtual, vizinhas, colchetes, { cruzamentos: comSeta });
 
 	const posicao = new Map<string, number>();
@@ -79,10 +85,11 @@ export function planejarModoTodas(colunas: ColunaDaTela[], arestas: Aresta[]): P
 		const ci = coluna ?? colunaDe.get(cod) ?? 0;
 		return colunas[ci]?.semestre ?? ci + 1;
 	};
-	const rodapes = rodapesDosCards(longas, textos, semestreDe);
+	// pré-requisito longo agora é seta; o texto fica só para co-requisito não vizinho
+	const rodapes = rodapesDosCards(new Map(), textos, semestreDe);
 
 	const alturaPortas = new Map<string, number>();
-	for (const [cod, n] of contarPortas(comSeta, colchetes, colunaDe)) {
+	for (const [cod, n] of contarPortas([...comSeta, ...longasPre], colchetes, colunaDe)) {
 		alturaPortas.set(
 			cod,
 			Math.max(alturaMinimaDoCard(n.dir, PASSO_PORTA), alturaMinimaDoCard(n.esq, PASSO_PORTA_CHEGADA))
@@ -94,10 +101,12 @@ export function planejarModoTodas(colunas: ColunaDaTela[], arestas: Aresta[]): P
 		ordem,
 		posicao,
 		comSeta,
+		longas: longasPre,
 		colchetes,
 		rodapes,
 		alturaPortas,
-		temConteudo: comSeta.length > 0 || colchetes.length > 0 || rodapes.size > 0
+		temConteudo:
+			comSeta.length > 0 || longasPre.length > 0 || colchetes.length > 0 || rodapes.size > 0
 	};
 }
 

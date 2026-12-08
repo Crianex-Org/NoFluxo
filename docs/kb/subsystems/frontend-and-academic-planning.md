@@ -227,6 +227,12 @@ com `utils/conexoes-modo-todas.ts::planejarModoTodas` (ordem por coluna que cruz
 menos, rodapés, altura das portas), roteia com `rotearConexoes`, colore com
 `atribuirCoresDeOrigem` e desenha num SVG `data-conexoes-todas` (pontes, pontas,
 pontos de divisão; no hover as setas do card ficam em destaque e as demais a 15%).
+Diferente da exportação, a tela mostra **todas** as setas de pré-requisito: as que
+pulam semestres (ex.: APC → Estruturas de Dados) saem pelo tronco da origem e
+atravessam as colunas do meio por um corredor horizontal livre de cards
+(`export-conexoes.ts::corredoresDasLongas`, passado como `longas` a
+`rotearConexoes`; sem vão livre, o corredor passa abaixo dos cards). Só
+co-requisito de semestre não vizinho continua como texto ("Cursar junto com").
 O plano vai para `fluxogramaStore.layoutModoTodas`: `SemesterColumn` junta
 obrigatórias/optativas/extras numa lista só e ordena pela posição, aplicando margem
 à direita para as faixas do vão; `SubjectCard` cresce para as portas e mostra o
@@ -441,7 +447,7 @@ execução ou cobertura completa.
   setas, montagem manual, regressão mobile e exploração de login/upload/IA.
   `exportacao-setas.spec.ts` confere o PNG com conexões e o PDF "Quadro com
   conexões" com HAR fixa; `setas-tela-todas.spec.ts` confere o modo "Todas" da
-  tela (setas só entre vizinhos, sem cruzar cards, rodapé, hover, volta ao `off`). Em 2026-12-02, `setas-prereq.spec.ts` passou no modo
+  tela (setas longas presentes, APC com saídas, sem cruzar cards, sem "Também requer", hover, volta ao `off`). Em 2026-12-02, `setas-prereq.spec.ts` passou no modo
   "Todas" e falhou nos modos Diretas/Cadeia por causa preexistente: compara
   `stroke` com hex, e a tela usa `var(--edge-…)` desde os tokens de tema. No
   Node 25 local, as suítes `LoginForm`/`ExcluirConta.a11y` falham ao importar

@@ -417,7 +417,7 @@
 
 		const { rotas, faixas, ramificacoes } = rotearConexoes(
 			caixas,
-			{ vizinhas: plano.comSeta, colchetes: plano.colchetes },
+			{ vizinhas: plano.comSeta, colchetes: plano.colchetes, longas: plano.longas },
 			plano.colunaDe
 		);
 		const vaoBase = Number.parseFloat(getComputedStyle(containerEl).columnGap) || 0;
