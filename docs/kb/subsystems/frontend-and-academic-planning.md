@@ -80,8 +80,8 @@ qualidade visual atual ou o domínio/revisão servida em produção.
 | Conta | `/login`, `/signup`, `/login-anonimo`, `/password-recovery`, `/auth/callback`, `/auth/reset-password` | Supabase Auth; callback OAuth troca o código no cliente. |
 | Consulta acadêmica | `/fluxogramas`, `/disciplinas`, `/meu-fluxograma/[courseName]` | Prefixos públicos em `authGuard.ts`; permitem explorar cursos. Desde 27/10/2026 (#368), `/disciplinas` está fora da navbar, do drawer mobile, do `nav-config.ts` e do `sitemap.xml`; a rota continua acessível por URL. |
 | Fluxograma pessoal | `/meu-fluxograma` | O `load` espera bootstrap e redireciona a `/upload-historico` quando não há `user.dadosFluxograma`. |
-| Histórico e planejamento | `/upload-historico`, `/planejamento/grade`, `/planejamento/turmas`, `/assistente` | Grupo `(protected)` admite conta ou modo anônimo; serviços e páginas podem exigir conta para ações específicas. |
-| Formatura e suporte | `/plano-formatura`, `/suporte` | Grupo protegido exige conta real, não apenas modo anônimo. |
+| Planejamento | `/planejamento/grade`, `/planejamento/turmas`, `/assistente` | Grupo `(protected)` admite conta ou modo anônimo; serviços e páginas podem exigir conta para ações específicas. |
+| Histórico, formatura e suporte | `/upload-historico`, `/plano-formatura`, `/simulador-ira`, `/suporte` | Grupo protegido exige conta real, não apenas modo anônimo; o visitante vai para `/login?redirect=` (importar histórico incluído desde o #469). |
 | Administração | `/admin/dashboard`, `/admin/tickets`, `/admin/configuracoes` | Conta real e escopo `dashboard`, `tickets` ou `settings`; superadmin passa via `hasAdminScope`. |
 | Desenvolvimento | `/dev/impersonar`, `/dev/planner-toque`, `/dev/grade-mobile` | Auxiliares de desenvolvimento; o `load` de impersonação exige `import.meta.env.DEV` e ambiente não-prod. Não tratar como capacidades de produção. |
 
@@ -158,20 +158,80 @@ equivalências e requisitos de matriz. A página permite visualizar outra matriz
 `integralizacao.service.ts::getIntegralizacao` compara exigências da matriz e
 realizado do aluno. Prefere cargas integralizadas do PDF quando aplicáveis; no
 recálculo por disciplinas usa grade, histórico e equivalências. Deduplica grade
-por código e natureza conservadora. `pct` só retorna 100 quando a exigência está
-cumprida; abaixo dela limita a 99. O serviço
+por código e natureza conservadora. `pct` (em `utils/percentual-integralizacao.ts`,
+reexportado pelo serviço) arredonda para baixo (69,83% vira 69%) e só retorna 100
+quando a exigência está cumprida; abaixo dela limita a 99. As barras do fluxograma
+(`ProgressSummaryBar`, `ProgressSummarySection`, `FluxogramViewportChrome`) e o
+`SituacaoPanel` usam o mesmo `pct`, sem `Math.round`. IRA calculado (simulador,
+plano, perfil, banner de mudança de curso, PDF) sai por `utils/ira.ts::formatarIra`:
+sempre 4 casas, cortadas sem arredondar; o IRA do histórico continua exibindo o
+texto do PDF. O serviço
 `mudanca-curso-requisitos.service.ts` suporta comparação/simulação de outro curso.
+`dupla-diplomacao-requisitos.service.ts` calcula o indicativo de dupla diplomação;
+os banners usam `RequisitosBanner.svelte` para apresentar os requisitos.
+A análise de dupla diplomação distingue o curso atual do segundo curso e explica
+os requisitos de provável formando, IRA e a exceção de verão a conferir no edital.
+`dupla-diplomacao-planejamento.ts::planejarDisciplinasPara70` informa as horas
+faltantes para os 70% e o menor número de disciplinas entre as pendentes conhecidas,
+com uma combinação expansível. Usa as cargas reais, deduplica códigos, exclui as
+concluídas/equivalentes, os estágios e as atividades complementares obrigatórias
+identificadas por nome, e respeita os saldos de obrigatórias e optativas. Não avalia
+oferta nem pré-requisitos. Sem carga suficiente na grade, mantém a quantidade
+indeterminada; não estima por carga média. A identificação de estágio/complementar
+por nome continua dependente da qualidade dos dados da matriz.
+`ProgressToolsSection.svelte` mantém acesso às duas simulações. O item "Mudança de Curso" do
+menu Planejamento (só com histórico) leva a `/meu-fluxograma?mudanca=1`; o
+`ProgressToolsSection` abre o seletor ao ver o parâmetro e o tira da URL com
+`replaceState`. Na simulação, `ProgressSummaryBar` recebe `isSimulacao`: mostra o
+selo "Curso pretendido" e esconde semestre e IRA, que são do curso atual. Na branch
+`feat/requisitos-mobile`, essas ações ficam no cabeçalho por `simulationActions`;
+a análise de requisitos também é apresentada ali, sem repetir os banners no rodapé. A página
+`meu-fluxograma/[courseName]/+page.svelte` usa `escolherCargaFluxograma` no
+carregamento inicial e na tentativa após erro, preservando a escolha da matriz
+e iniciando as conexões no modo `direct` em qualquer dispositivo. A seleção de
+`chain`, `all` ou `off` continua disponível nos controles do fluxograma.
 
 Alterações de optativas e disciplinas manuais podem ficar locais no app:
-`historicoManualPendenteSalvar` sinaliza a necessidade de “Salvar no perfil”.
-`saveOptativasPlanejadas` efetiva a persistência para conta com fluxograma;
-a função de compatibilidade `removeOptativaPlanejadaESalvar` apenas chama a
-remoção local atual. Nomes históricos de métodos não garantem gravação imediata.
+`historicoManualPendenteSalvar` sinaliza a necessidade de “Salvar no perfil”,
+botão da barra `AlteracoesPendentesSection.svelte` (só aparece com alteração
+pendente). `salvarAlteracoesPerfil` efetiva a persistência para conta com
+fluxograma. A antiga seção “Disciplinas planejadas” do dashboard e a CH
+“planejada” do card de carga horária foram removidas da UI; os dados
+`PLANEJADO` em `optativas_manuais` continuam no banco e no diagrama.
 
 `saveScreenshot` captura o DOM em PNG via `utils/screenshot.ts`, escolhe captura
 sem linhas ou com todas as conexões, aguarda atualização de layout e restaura
 modo/hover em `finally`. Isso é exportação de imagem do fluxograma, não exportação
 do histórico acadêmico em PDF.
+
+Exportações com setas (PNG "Com todas as conexões" e PDF "Quadro com conexões"
+do Plano de Formatura) usam um renderizador próprio, separado da tela:
+`utils/export-arestas.ts` (`arestasDiretas`: pré/co-requisitos diretos pela
+expressão completa, como o PlannerSvelteFlow; as funções de grupos OU existem e
+têm teste, mas não são desenhadas — exibir alternativas piorou a leitura na
+iteração 12 e foi revertido, então alternativas OU ainda aparecem como
+setas/textos comuns), `utils/export-conexoes.ts` (funções puras: portas próprias
+por aresta, um tronco por origem e vão com ponto de divisão, faixas sem x
+compartilhado entre origens, pontes em arco nos cruzamentos, rotas estritamente
+ortogonais, colchete tracejado para co-requisito do mesmo semestre com pares
+adjacentes, cor por disciplina de origem — paleta de 12 cores, 6 matizes × 2
+luminosidades, com coloração por conflito; substitui a cor por trilha — e rodapé
+"Também requer/Cursar junto com" com "(sem. N)" do cabeçalho) e
+`utils/export-conexoes-dom.ts` (cópia fora da tela, SVG sem `var()`, legenda).
+`screenshot.ts::capturarCanvas` limita a área (≤ 16 Mpx). Pré-requisitos de
+semestre não vizinho viram texto no card com toco de seta. A tela
+(PrerequisiteConnections, prerequisite-routing, canvas do Planner) não usa esse
+código.
+
+A folha "Exportar plano" do `PlanoFormaturaView` oferece dois formatos, gerados
+ao escolher: **Lista** (padrão; `plano-pdf.ts`, vetorial A4, sempre claro, para
+imprimir) e **Quadro com conexões** (`plano-pdf-conexoes.ts`): o quadro é montado
+dos dados por `utils/export-plano-quadro.ts` (MATR, slots, rótulos), passa pelo
+renderizador acima e vira uma página do tamanho do conteúdo com PNG comprimido
+(`'FAST'`, ~1 MB), no tema da tela; arquivo `plano-formatura-<curso>-conexoes.pdf`.
+Compartilhar/Baixar/Visualizar valem para os dois. Evidência e notas por
+iteração: `plans/_implemented/2026-12-02_setas-exportacao-fluxograma*.md`; e2e
+determinístico `tests-e2e/exportacao-setas.spec.ts` (HAR de leituras públicas).
 
 ### Plano de formatura e montador de grade
 
@@ -191,8 +251,12 @@ O montador em `/planejamento/grade`:
 - Inclui matrícula atual e, quando o histórico permite, pré-seleciona a turma
   real. `gradeStore` trava essa seleção para não trocar a matrícula no solver.
   O aluno pode desligar `incluirCursando`, liberando horário e crédito dessas
-  disciplinas para a montagem, sem apagar o conjunto factual de cursando.
-- Mantém pool, seleções, cenários, prioridades, filtros de turno e removidas.
+  disciplinas para a montagem, sem apagar o conjunto factual de cursando; com o
+  modo desligado, `definirTurmasReais` não recoloca a matrícula na grade ativa
+  ao carregar (só mantém a aba "Grade atual").
+- O botão "Montar grade" fica na barra de ações, com o alvo `data-tour="montar"`.
+- Mantém pool, seleções, cenários, prioridades, filtros de turno, removidas e
+  as travas manuais (`travadas`, validadas também em `grade_estado.service.ts`).
   Persistência local é por usuário e período (`nofluxo:grade:...`); isso não
   significa sincronização de todos os cenários entre dispositivos.
 - Usa máscaras `bigint` de horários SIGAA para conflitos. `autoMontarGrade` em
@@ -242,7 +306,21 @@ carregadas e turma com vagas conhecidas esgotadas. A chegada de aviso depende do
 pipeline de dados/servidor; o frontend não prova que o scraper ou notificações
 operaram em produção.
 
+Movimentos da semana (`ScheduleGrid.svelte`, biblioteca `motion`): entrada em ordem
+aleatória, deslizamento (`animate:flip`) quando o bloco muda de lugar e balanço no
+hover (`utils/grade-motion.ts`). Enquanto a Darcy responde, ou por um intervalo curto
+após montagem/ação do chat (`stores/embaralho.store.svelte.ts`), os blocos da visão
+semanal desfocam e flutuam. É só visual; “reduzir movimento” desliga. A agenda do
+celular tem apenas a entrada. Não houve verificação visual automatizada.
+
 ### Darcy, suporte e administração
+
+**Aviso de resposta do suporte (derived-code).** O sino (`NotificationsMenu`,
+no desktop e na barra do celular, só para conta real) soma as notificações de
+vaga aos chamados com `unread_count > 0` vindos de `get_my_tickets`
+(`stores/ticketsNaoLidas.ts`, polling de 60 s). O item leva a
+`/suporte?tab=meus&ticket=<id>`, que abre o chat; a leitura do chat remove o aviso.
+Não há migration, push nem e-mail.
 
 Há três clientes de chat distintos em uso no código:
 
@@ -279,6 +357,17 @@ ações depende dos RPCs e políticas no banco, além do bloqueio de tela.
 
 ### Tema, acessibilidade e navegação
 
+No cabeçalho recolhido do fluxograma, a legenda compacta fica abaixo das
+informações do curso, alinhada ao título, em uma linha no desktop (`md+`). Sua
+faixa ocupa a largura do cabeçalho sem comprimir ou deslocar as ações à direita.
+O mobile mantém seu layout.
+
+
+`DuplaDiplomacaoModal.svelte` acompanha os tokens de tema de texto, borda e fundo,
+com cores de destaque adaptadas ao claro/escuro e superfícies escuras sob `.dark`,
+seguindo o padrão de `MudancaCursoModal.svelte`.
+
+
 Tokens ficam em `src/app.css`, utilitários em `lib/styles/nofluxo-ds.css`,
 primitivas em `components/ui`. `theme.ts` suporta claro/escuro/sistema, com escuro
 padrão e persistência local. `app.html` antecipa tema/acessibilidade antes do paint.
@@ -305,7 +394,7 @@ Os principais pontos para reconferir esta página são:
 | Perfil, cliente Supabase e consultas diretas | `stores/auth.ts`; `supabase/client.ts::createSupabaseBrowserClient`; `services/supabase-data.service.ts` |
 | Parse/casamento/gravação | `services/pdf/pdfParser.ts::parsePdf`; `services/upload.service.ts::{parsePdfLocally,casarDisciplinas}`; `stores/uploadStore.ts::saveAndNavigate`; `supabase-data.service.ts::saveFluxogramaData` |
 | Renderizador e status acadêmico | `components/fluxograma/layout/{FluxogramContainer,SemesterColumn,PrerequisiteConnections}.svelte`; `stores/fluxograma.store.svelte.ts`; `types/{materia,user,equivalencia}.ts` |
-| Integralização e simulação | `services/integralizacao.service.ts::{getIntegralizacao,pct}`; `services/mudanca-curso-requisitos.service.ts`; `utils/expressao-logica.ts` |
+| Integralização e simulação | `services/integralizacao.service.ts::{getIntegralizacao,pct}`; `utils/percentual-integralizacao.ts::pct`; `utils/ira.ts::formatarIra`; `services/mudanca-curso-requisitos.service.ts`; `utils/expressao-logica.ts` |
 | Plano Motor 2 e montador | `services/plano-formatura.service.ts`; `stores/plano-formatura.store.svelte.ts`; `services/grade-pool.service.ts`; `stores/grade.store.svelte.ts::montarAutomatico`; `utils/horario-slots.ts::autoMontarGrade` |
 | Exportar PDF do plano de formatura | `components/plano-formatura/PlanoFormaturaView.svelte::handleExportPDF` → `utils/plano-pdf.ts` (jsPDF vetorial, entrega via `utils/grade-pdf.ts`); `PlanoFormaturaPrint.svelte` segue para Ctrl+P; dados de `plano-impressao.ts` |
 | Oferta, preferências e notificações | `services/{turmas,oferta-turmas,preferencias-grade,vaga-notificacao}.service.ts`; `routes/(protected)/planejamento/grade/+page.svelte` |
@@ -336,6 +425,12 @@ execução ou cobertura completa.
 - `npm run test:integration` usa Playwright Chromium, um worker, sem retries,
   `localhost:5173` e servidor `npm run dev`. Há specs de a11y, impersonação,
   setas, montagem manual, regressão mobile e exploração de login/upload/IA.
+  `exportacao-setas.spec.ts` confere o PNG com conexões e o PDF "Quadro com
+  conexões" com HAR fixa. Em 2026-12-02, `setas-prereq.spec.ts` passou no modo
+  "Todas" e falhou nos modos Diretas/Cadeia por causa preexistente: compara
+  `stroke` com hex, e a tela usa `var(--edge-…)` desde os tokens de tema. No
+  Node 25 local, as suítes `LoginForm`/`ExcluirConta.a11y` falham ao importar
+  `stores/auth.ts` (`localStorage` global do Node).
   Specs exploratórios podem depender de ambiente/dados; revisar seus fixtures
   antes de interpretar um resultado como integração isolada.
 - `npm run check`, lint, format e cobertura são scripts disponíveis. Não há
@@ -766,6 +861,13 @@ A4, com cores fixas claras independentes de `.dark`. Rótulos de semestre, horas
 localmente via Playwright (Chromium, tema dark) numa rota scratch com dados
 falsos, não na rota autenticada nem em produção.
 
+O canvas (`PlannerSvelteFlow`) desenha também os slots de optativa/complementar,
+pelo nó `SvelteFlowSlotNode` (que usa o `SlotCard` da visão em lista). Antes só as
+matérias com código viravam card, e o cabeçalho do semestre somava as horas dos
+slots: "420h" com 180h de matérias visíveis. O % integralizado por semestre de
+`calcularIntegralizacaoPorSemestre` usa `pct()` (para baixo; 100 só sem horas
+faltando), como as barras do fluxograma.
+
 ### Plano de Formatura: PDF vetorial como o do Montador — 26/11/2026
 
 Branch `feat/plano-formatura-pdf-vetorial` (a partir da `main`). O botão
@@ -891,3 +993,35 @@ usa a resposta já validada e registrada pelo servidor na abertura inicial.
 Curtir atualiza a linha local e reconcilia a contagem do ACK, com reversão
 quando o envio falha. O leitor carrega MathJax quando há delimitadores de
 matemática, mantendo o mesmo CSP, sanitização e protocolo de prontidão.
+
+## Selo de módulo livre no fluxograma — 04/12/2026 (local)
+
+`extrasCursadasBySemester` em `stores/fluxograma.store.svelte.ts` sintetiza cards
+(id negativo) para o que o aluno cursou fora da matriz. `isModuloLivre` em
+`types/materia.ts` é o selo: card sintetizado que não vale optativa
+(`equivaleOptativa`). `cursadasQueContamNaMatriz` em `types/equivalencia.ts` decide o
+que já cumpre a matriz, com a mesma regra da tool `consultar_modulo_livre_cursado`
+(`backend/src/services/agente/modulo_livre_cursado.ts`):
+
+- só consome as fontes de equivalência cuja expressão está satisfeita pelo que o
+  aluno concluiu; satisfeita só contando as em curso, consome só as em curso. Um
+  "A E B" com só A não esconde A, mesmo com a origem cumprida por outro caminho;
+- o par `codigoEquivalente` do histórico conta nos dois sentidos: o par de
+  obrigatória some (não fica módulo livre) e o de optativa vira optativa;
+- a cursada que vale optativa some se a própria optativa já tem card (planejada ou
+  linha do histórico), para não duplicar card e horas;
+- dedup por código + período (repetível soma cada vez), como o backend.
+
+`codigoNaMatriz` faz o card que vale uma optatória também ser tratado como optatória
+(etiqueta em `SubjectCard`, filtro em `SemesterColumn`). Testes:
+`fluxograma.store.moduloLivre.test.ts` (fixture de paridade do backend, sem
+`it.fails`) e `types/cursadas-que-contam-na-matriz.test.ts`.
+
+## Status por tentativa nos cards extras — 04/12/2026 (local, #468)
+
+Disciplina repetível pode ter aprovação anterior e matrícula atual no mesmo código.
+Nos cards de `extrasCursadasBySemester`, `SemesterColumn` entrega a tentativa
+(`extra.dados`) ao `SubjectCard`, e status, dados do card e horas concluídas da coluna
+saem dela (`isMateriaAprovada`), não de `completedCodes`. Os demais cards seguem o
+status por código; o modal de detalhes também continua por código. Teste:
+`layout/SemesterColumn.repetivel.a11y.test.ts`.

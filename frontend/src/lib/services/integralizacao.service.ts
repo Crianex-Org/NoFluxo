@@ -5,17 +5,13 @@
  */
 
 import { supabaseDataService } from '$lib/services/supabase-data.service';
+import { pct } from '$lib/utils/percentual-integralizacao';
 import type { IntegralizacaoResult } from '$lib/types/matriz';
 import type { DadosFluxogramaUser } from '$lib/types/user';
 import type { CargaHorariaIntegralizada } from '$lib/types/user';
 import { getCompletedSubjectCodes } from '$lib/types/user';
 import { getCompletedByEquivalenceCodes } from '$lib/types/equivalencia';
 import type { EquivalenciaModel } from '$lib/types/equivalencia';
-import {
-	evaluateExpressionWithTracking,
-	evaluateExpressaoLogica,
-	getMatchingCodesFromExpressao
-} from '$lib/utils/expressao-logica';
 
 type GradeRow = {
 	codigoMateria: string;
@@ -76,16 +72,7 @@ export interface IntegralizacaoInput {
 	recalcularPorDisciplinas?: boolean;
 }
 
-/**
- * Percentual cumprido. Só chega a 100 quando realizado >= exigido: arredondar
- * para cima mostrava 100% com horas ainda faltando (ex.: 3840 de 3855 h).
- * Manter igual a `pct` em backend/src/services/integralizacao.service.ts.
- */
-export function pct(exigido: number, realizado: number): number {
-	if (exigido <= 0) return 0;
-	if (realizado >= exigido) return 100;
-	return Math.max(0, Math.min(99, Math.floor((realizado / exigido) * 100)));
-}
+export { pct };
 
 /**
  * Retorna o JSON de integralização: Exigido (matriz) vs Realizado (soma das concluídas).
@@ -113,95 +100,12 @@ export async function getIntegralizacao(input: IntegralizacaoInput): Promise<Int
 	const codigosObrigatorios = grade.filter((g) => g.categoria === 'obrigatoria').map((g) => g.codigoMateria);
 	const completedCodes = dadosFluxograma ? getCompletedSubjectCodes(dadosFluxograma) : new Set<string>();
 	const completedByEquiv = getCompletedByEquivalenceCodes(equivalencias, completedCodes);
-	const completedCodesNorm = new Set(
-		[...completedCodes]
-			.map((c) => String(c ?? '').trim().toUpperCase())
-			.filter(Boolean)
-	);
-	const completedByEquivNorm = new Set(
-		[...completedByEquiv]
-			.map((c) => String(c ?? '').trim().toUpperCase())
-			.filter(Boolean)
-	);
 	const codesThatCount = new Set<string>([...completedCodes, ...completedByEquiv]);
 	const codesThatCountNormalizados = new Set(
 		[...codesThatCount]
 			.map((c) => String(c ?? '').trim().toUpperCase())
 			.filter(Boolean)
 	);
-
-	const logMudancaCurso = (...args: unknown[]) => {
-		if (!recalcularPorDisciplinas) return;
-		console.log('[Integralizacao:SimulacaoMudanca]', ...args);
-	};
-
-	if (recalcularPorDisciplinas) {
-		const baseNorm = completedCodesNorm;
-		const equivalenciasAplicadas = equivalencias
-			.filter((eq) => completedByEquivNorm.has(String(eq.codigoMateriaOrigem ?? '').trim().toUpperCase()))
-			.map((eq) => {
-				const origem = String(eq.codigoMateriaOrigem ?? '').trim().toUpperCase();
-				let satisfaz = false;
-				let matching: string[] = [];
-				if (eq.expressaoLogica != null) {
-					satisfaz = evaluateExpressaoLogica(eq.expressaoLogica, baseNorm);
-					matching = [...getMatchingCodesFromExpressao(eq.expressaoLogica, baseNorm)].map((c) =>
-						String(c).trim().toUpperCase()
-					);
-				} else {
-					const r = evaluateExpressionWithTracking((eq.expressao ?? '').trim(), baseNorm);
-					satisfaz = r.isTrue;
-					matching = [...r.matchingMaterias].map((c) => String(c).trim().toUpperCase());
-				}
-				return {
-					origem,
-					nomeOrigem: eq.nomeMateriaOrigem ?? '',
-					satisfazExpressao: satisfaz,
-					materiasQueSatisfizeram: matching,
-					expressao: eq.expressao ?? null
-				};
-			});
-
-		logMudancaCurso('Iniciando recálculo por disciplinas');
-		logMudancaCurso('Matriz destino', {
-			curriculoCompleto: matriz.curriculoCompleto,
-			idMatriz: matriz.idMatriz,
-			idCurso: matriz.idCurso
-		});
-		logMudancaCurso('Concluídas do histórico (base)', {
-			total: completedCodes.size,
-			amostra: [...completedCodes]
-		});
-		logMudancaCurso('Concluídas por equivalência', {
-			total: completedByEquiv.size,
-			amostra: [...completedByEquiv]
-		});
-		logMudancaCurso('Equivalências aplicadas (origem <- matérias do histórico)', {
-			total: equivalenciasAplicadas.length,
-			itens: equivalenciasAplicadas
-		});
-		if (completedByEquivNorm.has('DSC0011')) {
-			logMudancaCurso('DEBUG DSC0011: origem por equivalência detectada', {
-				itens: equivalenciasAplicadas.filter((e) => e.origem === 'DSC0011')
-			});
-		}
-		logMudancaCurso('Códigos que contam (base + equivalência)', {
-			total: codesThatCount.size,
-			amostra: [...codesThatCount]
-		});
-		logMudancaCurso('Códigos que contam (normalizados)', {
-			total: codesThatCountNormalizados.size,
-			amostra: [...codesThatCountNormalizados]
-		});
-		logMudancaCurso('Grade destino (deduplicada)', {
-			total: grade.length,
-			amostra: grade.map((g) => ({
-				codigo: g.codigoMateria,
-				categoria: g.categoria,
-				ch: g.cargaHoraria
-			}))
-		});
-	}
 
 	let chObrigatoriaRealizado: number;
 	let chOptativaRealizado: number;
@@ -215,83 +119,14 @@ export async function getIntegralizacao(input: IntegralizacaoInput): Promise<Int
 		chObrigatoriaRealizado = 0;
 		chOptativaRealizado = 0;
 		chComplementarRealizado = 0;
-		const matched: Array<{ codigo: string; categoria: string; ch: number }> = [];
-		const notMatched: Array<{ codigo: string; categoria: string; ch: number }> = [];
 		for (const item of grade) {
 			const codigoItem = String(item.codigoMateria ?? '').trim().toUpperCase();
 			const concluida = codesThatCountNormalizados.has(codigoItem);
-			if (!concluida) {
-				notMatched.push({
-					codigo: item.codigoMateria,
-					categoria: item.categoria,
-					ch: item.cargaHoraria
-				});
-				continue;
-			}
-
-			matched.push({
-				codigo: item.codigoMateria,
-				categoria: item.categoria,
-				ch: item.cargaHoraria
-			});
+			if (!concluida) continue;
 
 			if (item.categoria === 'obrigatoria') chObrigatoriaRealizado += item.cargaHoraria;
 			else if (item.categoria === 'optativa') chOptativaRealizado += item.cargaHoraria;
 			else chComplementarRealizado += item.cargaHoraria;
-		}
-		if (recalcularPorDisciplinas) {
-			const matchedObrigatorias = matched.filter((m) => m.categoria === 'obrigatoria');
-			const matchedOptativas = matched.filter((m) => m.categoria === 'optativa');
-			const matchedComplementares = matched.filter((m) => m.categoria === 'complementar');
-			const matchedOptativasDiretas = matchedOptativas.filter((m) =>
-				completedCodesNorm.has(String(m.codigo ?? '').trim().toUpperCase())
-			);
-			const matchedOptativasExtrasEquivalencia = matchedOptativas.filter((m) => {
-				const cod = String(m.codigo ?? '').trim().toUpperCase();
-				return !completedCodesNorm.has(cod) && completedByEquivNorm.has(cod);
-			});
-			const somaCh = (arr: Array<{ ch: number }>) => arr.reduce((acc, cur) => acc + (Number(cur.ch) || 0), 0);
-
-			logMudancaCurso('Disciplinas da grade que entraram no cálculo', {
-				total: matched.length,
-				amostra: matched
-			});
-			logMudancaCurso('Obrigatórias concluídas na simulação', {
-				total: matchedObrigatorias.length,
-				totalCH: somaCh(matchedObrigatorias),
-				itens: matchedObrigatorias
-			});
-			logMudancaCurso('Optativas concluídas na simulação', {
-				total: matchedOptativas.length,
-				totalCH: somaCh(matchedOptativas),
-				itens: matchedOptativas
-			});
-			logMudancaCurso('Optativas diretas do histórico (sem equivalência)', {
-				total: matchedOptativasDiretas.length,
-				totalCH: somaCh(matchedOptativasDiretas),
-				itens: matchedOptativasDiretas
-			});
-			logMudancaCurso('Optativas extras por equivalência (não estavam na base)', {
-				total: matchedOptativasExtrasEquivalencia.length,
-				totalCH: somaCh(matchedOptativasExtrasEquivalencia),
-				itens: matchedOptativasExtrasEquivalencia
-			});
-			logMudancaCurso('Complementares concluídas na simulação', {
-				total: matchedComplementares.length,
-				totalCH: somaCh(matchedComplementares),
-				itens: matchedComplementares
-			});
-			logMudancaCurso('Disciplinas da grade NÃO contadas', {
-				total: notMatched.length,
-				amostra: notMatched
-			});
-			logMudancaCurso('Soma por categoria (realizado)', {
-				chObrigatoriaRealizado,
-				chOptativaRealizado,
-				chComplementarRealizado,
-				chTotalRealizadoParcial:
-					chObrigatoriaRealizado + chOptativaRealizado + chComplementarRealizado
-			});
 		}
 	}
 
@@ -330,19 +165,6 @@ export async function getIntegralizacao(input: IntegralizacaoInput): Promise<Int
 		chTotal: Math.max(0, exigido.chTotal - realizado.chTotal)
 	};
 
-	if (recalcularPorDisciplinas) {
-		logMudancaCurso('Resumo final da simulação', {
-			exigido,
-			realizado,
-			faltam
-		});
-	}
-
-	/** Optativas “adicionadas” no fluxo não entram no cálculo (rever depois se necessário). */
-	const chOptativaPlanejada = 0;
-	const pctOptativaComPlanejamento = pct(exigido.chOptativa, realizado.chOptativa);
-	const faltamChOptativaAposPlanejamento = faltam.chOptativa;
-
 	return {
 		curriculoCompleto: matriz.curriculoCompleto,
 		idMatriz: matriz.idMatriz,
@@ -355,9 +177,6 @@ export async function getIntegralizacao(input: IntegralizacaoInput): Promise<Int
 		pctObrigatoria: pct(exigido.chObrigatoria, realizado.chObrigatoria),
 		pctOptativa: pct(exigido.chOptativa, realizado.chOptativa),
 		pctComplementar: pct(exigido.chComplementar, realizado.chComplementar),
-		pctTotal: pct(exigido.chTotal, realizado.chTotal),
-		chOptativaPlanejada,
-		pctOptativaComPlanejamento,
-		faltamChOptativaAposPlanejamento
+		pctTotal: pct(exigido.chTotal, realizado.chTotal)
 	};
 }

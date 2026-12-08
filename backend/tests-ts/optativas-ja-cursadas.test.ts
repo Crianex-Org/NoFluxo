@@ -107,6 +107,7 @@ jest.mock("../src/services/sabia.service", () => ({
 }));
 
 import { buscarOptativas, filtrarJaCursadas } from "../src/services/chat/actuators/optativas_actuator";
+import { optativasDaMatriz } from "../src/services/agente/matriz_optativas";
 
 /** Fluxograma com CIC0004 aprovada, no formato que parseFluxograma espera. */
 const FLUXOGRAMA_COM_CIC0004 = JSON.stringify({
@@ -195,6 +196,37 @@ describe("buscarOptativas — filtro por histórico do aluno", () => {
         expect(out.aviso).toBeTruthy();
     });
 
+    /**
+     * A direção inversa: a linha está cadastrada na matéria que o aluno CURSOU
+     * ("CIC0004 equivale a FGA0009"). FGA0009 substitui sozinha algo já feito —
+     * cursá-la não contaria de novo.
+     */
+    it("não sugere matéria que substitui sozinha uma que o aluno já cursou", async () => {
+        db.equivalencias.push({
+            id_materia: 398,
+            expressao_logica: { operador: "OU", condicoes: ["FGA0009", "XYZ0001"] },
+        });
+        mockBuscarMaterias.mockResolvedValue([
+            { codigo: "FGA0009", nome: "SUBSTITUI CIC0004", similaridade: 0.9 },
+        ]);
+
+        const out = JSON.parse(await buscarOptativas(["tema"], false, "aluno@unb.br"));
+        expect(out.materias).toEqual([]);
+    });
+
+    it("metade de um ramo E da matéria cursada não é substituta: continua sugerida", async () => {
+        db.equivalencias.push({
+            id_materia: 398,
+            expressao_logica: { operador: "E", condicoes: ["FGA0009", "XYZ0001"] },
+        });
+        mockBuscarMaterias.mockResolvedValue([
+            { codigo: "FGA0009", nome: "METADE", similaridade: 0.9 },
+        ]);
+
+        const out = JSON.parse(await buscarOptativas(["tema"], false, "aluno@unb.br"));
+        expect(out.materias.map((m: any) => m.codigo)).toEqual(["FGA0009"]);
+    });
+
     it("equivalência com operador E não dispensa com só uma das pernas cursada", async () => {
         db.equivalencias.push({
             id_materia: 500,
@@ -257,6 +289,17 @@ describe("buscarOptativas — filtro por matriz do aluno (curriculoCompleto)", (
             await buscarOptativas(["tema"], false, undefined, "8117/-2 - 2018.2")
         );
         expect(out.materias.map((m: any) => m.codigo)).toEqual(["FGA0009"]);
+    });
+
+    it("usa a mesma lista de optativas da matriz que as tools do planejador (matriz_optativas)", async () => {
+        mockBuscarMaterias.mockResolvedValue([
+            { codigo: "FGA0009", nome: "É OPTATIVA DA MATRIZ", similaridade: 0.9 },
+            { codigo: "FGA0124", nome: "NÃO É OPTATIVA DA MATRIZ", similaridade: 0.8 },
+        ]);
+
+        const out = JSON.parse(await buscarOptativas(["tema"], false, undefined, "8117/-2 - 2018.2"));
+        const daMatriz = await optativasDaMatriz(7);
+        expect(out.materias.map((m: any) => m.codigo)).toEqual([...daMatriz!]);
     });
 
     it("resolve a matriz por fallback de prefixo quando não há match exato", async () => {

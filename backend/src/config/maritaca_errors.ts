@@ -59,6 +59,8 @@ export function isMaritacaSemCreditos(err: unknown): boolean {
     if (texto.includes("insufficient_funds")) return true;
     if (texto.includes("active credits to use maritalk")) return true;
     if (status === 403 && texto.includes("maritaca")) return true;
+    // Claude sem saldo vinda do mcp_agent (Sabiá) chega só como texto do erro.
+    if (texto.includes("credit balance is too low")) return true;
 
     return false;
 }

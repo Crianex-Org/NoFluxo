@@ -32,6 +32,8 @@ describe('integralizacao.service (backend)', () => {
   // Pré-mortem R13: Math.round levava 3840/3855 (99,6%) para 100% com 15 h faltando.
   it('pct nunca chega a 100 faltando horas', () => {
     expect(pct(3855, 3840)).toBe(99);
+    // 69,83% fica 69, não 70 (igual ao frontend/src/lib/utils/percentual-integralizacao.ts).
+    expect(pct(3849, 2688)).toBe(69);
     expect(pct(3855, 3855)).toBe(100);
     expect(pct(0, 10)).toBe(0);
     expect(pct(100, -13)).toBe(0);

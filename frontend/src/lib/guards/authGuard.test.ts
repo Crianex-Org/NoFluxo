@@ -32,9 +32,16 @@ describe('decideProtectedRouteAccess', () => {
 		});
 	});
 
-	it('permite anônimo em /assistente e /upload-historico', () => {
+	it('permite anônimo em /assistente', () => {
 		expect(decideProtectedRouteAccess('/assistente', anonymous)).toEqual({ action: 'allow' });
-		expect(decideProtectedRouteAccess('/upload-historico', anonymous)).toEqual({ action: 'allow' });
+	});
+
+	// #469: visitante enviava o PDF, processava tudo e só falhava ao salvar.
+	it('bloqueia anônimo em /upload-historico (importar histórico exige conta real)', () => {
+		expect(decideProtectedRouteAccess('/upload-historico', anonymous)).toEqual({
+			action: 'redirect',
+			to: '/login?redirect=%2Fupload-historico'
+		});
 	});
 
 	it('bloqueia anônimo em /plano-formatura e /suporte (exigem conta real)', () => {
@@ -46,6 +53,16 @@ describe('decideProtectedRouteAccess', () => {
 			action: 'redirect',
 			to: '/login?redirect=%2Fsuporte'
 		});
+	});
+
+	it('bloqueia anônimo e deslogado em /simulador-ira (exige conta real)', () => {
+		const esperado = { action: 'redirect', to: '/login?redirect=%2Fsimulador-ira' };
+		expect(decideProtectedRouteAccess('/simulador-ira', anonymous)).toEqual(esperado);
+		expect(decideProtectedRouteAccess('/simulador-ira', loggedOut)).toEqual(esperado);
+	});
+
+	it('permite conta real em /simulador-ira', () => {
+		expect(decideProtectedRouteAccess('/simulador-ira', realUser())).toEqual({ action: 'allow' });
 	});
 
 	it('permite conta real (sem escopo admin) em /plano-formatura e /suporte', () => {

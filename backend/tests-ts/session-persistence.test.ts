@@ -45,6 +45,10 @@ jest.mock("../src/supabase_wrapper", () => {
                         filtros.push([col, val]);
                         return builder;
                     },
+                    is(col: string, val: any) {
+                        filtros.push([col, val]);
+                        return builder;
+                    },
                     order(col: string, opts: { ascending: boolean }) {
                         ordenacao = { col, ascending: opts.ascending };
                         return builder;
@@ -58,11 +62,11 @@ jest.mock("../src/supabase_wrapper", () => {
                         return builder;
                     },
                     then(resolve: (v: any) => any) {
-                        let resultado = rows.filter((r) => filtros.every(([c, v]) => r[c] === v));
+                        let resultado = rows.filter((r) => filtros.every(([c, v]) => (r[c] ?? null) === v));
                         if (ordenacao) {
                             const { col, ascending } = ordenacao;
                             resultado = [...resultado].sort((a, b) => {
-                                const cmp = String(a[col]).localeCompare(String(b[col]));
+                                const cmp = typeof a[col] === "number" && typeof b[col] === "number" ? a[col] - b[col] : String(a[col]).localeCompare(String(b[col]));
                                 return ascending ? cmp : -cmp;
                             });
                         }
@@ -100,9 +104,13 @@ jest.mock("../src/supabase_wrapper", () => {
                         filtros.push([col, val]);
                         return builder;
                     },
+                    is(col: string, val: any) {
+                        filtros.push([col, val]);
+                        return builder;
+                    },
                     then(resolve: (v: any) => any) {
                         rows.forEach((r) => {
-                            if (filtros.every(([c, v]) => r[c] === v)) Object.assign(r, payload);
+                            if (filtros.every(([c, v]) => (r[c] ?? null) === v)) Object.assign(r, payload);
                         });
                         return resolve({ data: null, error: null });
                     },
@@ -116,8 +124,12 @@ jest.mock("../src/supabase_wrapper", () => {
                         filtros.push([col, val]);
                         return builder;
                     },
+                    is(col: string, val: any) {
+                        filtros.push([col, val]);
+                        return builder;
+                    },
                     then(resolve: (v: any) => any) {
-                        const restantes = rows.filter((r) => !filtros.every(([c, v]) => r[c] === v));
+                        const restantes = rows.filter((r) => !filtros.every(([c, v]) => (r[c] ?? null) === v));
                         rows.length = 0;
                         rows.push(...restantes);
                         return resolve({ data: null, error: null });
@@ -192,6 +204,34 @@ describe("Fase 1 — persistência de sessão de chat (SupabaseSession sobre @op
             itemUsuario("Quantas matérias obrigatórias ainda faltam para mim?"),
             itemAssistente("Você já integralizou 180 das 220 horas obrigatórias — faltam 40 horas (~3 matérias)."),
         ]);
+    });
+
+    it("itens gravados no mesmo insert (mesmo created_at) voltam na ordem de inserção", async () => {
+        // Turno com tool: o SDK grava pergunta, function_call, resultado e resposta num
+        // addItems só. Fora de ordem, o tool_result chega antes do tool_use e a Claude
+        // recusa a requisição (400) — o /chat/send quebrava na 2ª mensagem.
+        const sessao = new SupabaseSession("user-150");
+        const chamada = {
+            type: "function_call",
+            callId: "toolu_1",
+            name: "consultar_integralizacao",
+            arguments: "{}",
+            status: "completed",
+        } as AgentInputItem;
+        const resultado = {
+            type: "function_call_result",
+            callId: "toolu_1",
+            name: "consultar_integralizacao",
+            status: "completed",
+            output: { type: "text", text: "68%" },
+        } as AgentInputItem;
+        await sessao.addItems([itemUsuario("quanto falta?"), chamada, resultado, itemAssistente("Faltam 32%.")]);
+
+        const esperado = [itemUsuario("quanto falta?"), chamada, resultado, itemAssistente("Faltam 32%.")];
+        expect(await new SupabaseSession("user-150").getItems()).toEqual(esperado);
+        // Com limit a busca é decrescente e depois revertida: mesma ordem cronológica.
+        expect(await new SupabaseSession("user-150").getItems(3)).toEqual(esperado.slice(1));
+        expect(await new SupabaseSession("user-150").popItem()).toEqual(itemAssistente("Faltam 32%."));
     });
 
     it("sessões de usuários diferentes não vazam histórico uma para a outra", async () => {

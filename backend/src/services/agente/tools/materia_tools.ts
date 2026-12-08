@@ -10,14 +10,86 @@ import { hasPlanoContext, norm, type AgenteContexto } from "../context";
 import { obterMatrizDoAluno } from "../matriz_optativas";
 import { removeAccents } from "../../../utils/text.utils";
 import type { AgentTool } from "../tool_registry";
+import { resolverMateria, PROPRIEDADES_CODIGO_OU_NOME } from "../resolver_materia";
+import { descreverPreRequisitos, preRequisitosPendentes } from "../prerequisitos";
+import { buscarRanqueado, type ResultadoBusca, type TipoBusca } from "../busca_ranqueada";
+
+/**
+ * Executor de tool que aceita `codigo` OU `nome`: resolve o código antes (ver
+ * resolver_materia.ts) e só então chama a consulta.
+ */
+function porCodigoOuNome(
+    consulta: (codigo: string, ctx: AgenteContexto) => Promise<string>
+): AgentTool["execute"] {
+    return async (args, ctx) => {
+        const r = await resolverMateria(args, ctx);
+        if ("resultado" in r) return { resultado: r.resultado };
+        return { resultado: await consulta(r.codigo, ctx) };
+    };
+}
 
 // Instância única do proxy para o agente Python (busca semântica por embeddings).
 const sabia = new SabiaService();
 
-/** Executor cru — também usado pelo atalho `/turmas CODIGO` (bypass do LLM). */
+/**
+ * Marcador `[TURMA|turma|docente|horario|local|vagas|periodo|COD|IDTURMA]` que o
+ * chat desenha como card (contrato em `docs/darcy-unificada.md`, "Ações no chat").
+ * `|` e `]` dentro de um campo quebrariam o parser do app, então viram espaço.
+ */
+export function marcadorTurma(t: {
+    turma: string;
+    docente: string;
+    horario: string;
+    local: string;
+    vagas: string;
+    periodo: string;
+    codigo: string;
+    idTurma: number | string | null | undefined;
+}): string {
+    const campo = (v: unknown) => String(v ?? "").replace(/[|\][\n\r]/g, " ").trim();
+    return `[TURMA|${[
+        t.turma,
+        t.docente,
+        t.horario,
+        t.local,
+        t.vagas,
+        t.periodo,
+        t.codigo,
+        t.idTurma ?? "",
+    ]
+        .map(campo)
+        .join("|")}]`;
+}
+
+/**
+ * Período seguinte: AAAA.1 → AAAA.2 → (AAAA+1).1. Mesma regra de `proximoPeriodo` em
+ * PlanejamentoController e no frontend (turmas.service.ts); repetida aqui porque o
+ * controller importa o planejador, que importa estas tools.
+ */
+export function proximoPeriodo(periodo: string): string {
+    const [ano, sem] = periodo.split(".");
+    return sem === "1" ? `${ano}.2` : `${Number(ano) + 1}.1`;
+}
+
+const PERIODO_VALIDO = /^\d{4}\.[1-4]$/;
+const COLUNAS_TURMA = "id_turmas, turma, docente, horario, local, vagas_ofertadas, vagas_ocupadas, ano_periodo";
+
+/**
+ * Executor cru — também usado pelo atalho `/turmas CODIGO` (bypass do LLM).
+ *
+ * O scraping coleta o período vigente E o seguinte (scrape_turmas_lite.yml), então a
+ * tool olha os dois: no Plano de Formatura o "próximo semestre" é o seguinte, e o
+ * Darcy dizia não ter a oferta dele mesmo com ela no banco. Com `periodo`, olha só
+ * aquele. `oferta_publicada` separa "o SIGAA ainda não publicou o período" de
+ * "publicou, mas esta matéria não tem turma nele".
+ */
 export async function consultarTurmasMateria(args: Record<string, unknown>): Promise<string> {
     const codigo = typeof args.codigo === "string" ? norm(args.codigo) : "";
-    if (!codigo) return JSON.stringify({ erro: "Código da matéria não fornecido." });
+    if (!codigo) return JSON.stringify({ erro_de_uso: "Código da matéria não fornecido." });
+    const periodoPedido = typeof args.periodo === "string" ? args.periodo.trim() : "";
+    if (periodoPedido && !PERIODO_VALIDO.test(periodoPedido)) {
+        return JSON.stringify({ erro_de_uso: `Período inválido: ${periodoPedido}. Use AAAA.N (ex: 2027.1).` });
+    }
 
     try {
         const supabase = SupabaseWrapper.get();
@@ -25,52 +97,95 @@ export async function consultarTurmasMateria(args: Record<string, unknown>): Pro
             .from("materias")
             .select("id_materia, nome_materia")
             .eq("codigo_materia", codigo)
-            .single();
+            .maybeSingle();
 
-        if (materiaError || !materiaData) {
-            return JSON.stringify({ erro: `Matéria ${codigo} não encontrada.` });
+        if (materiaError) return JSON.stringify({ erro: `Falha ao consultar turmas da matéria ${codigo}.` });
+        if (!materiaData) {
+            return JSON.stringify({ situacao: "materia_inexistente", mensagem: `Não existe matéria com o código ${codigo}.` });
         }
 
-        // Tentar obter o período letivo atual via RPC do Supabase
         const { data: periodoAtual } = await supabase.rpc("periodo_letivo_atual");
+        const atual = typeof periodoAtual === "string" && PERIODO_VALIDO.test(periodoAtual) ? periodoAtual : null;
+        const periodos = periodoPedido ? [periodoPedido] : atual ? [atual, proximoPeriodo(atual)] : [];
 
-        let turmasQuery = supabase
-            .from("turmas")
-            .select("turma, docente, horario, local, vagas_ofertadas, vagas_ocupadas, ano_periodo")
-            .eq("id_materia", materiaData.id_materia);
+        // Oferta publicada = o período tem QUALQUER turma coletada, de qualquer matéria.
+        const ofertaPublicada: Record<string, boolean> = {};
+        await Promise.all(
+            periodos.map(async (p) => {
+                const { data } = await supabase.from("turmas").select("id_turmas").eq("ano_periodo", p).limit(1);
+                ofertaPublicada[p] = (data?.length ?? 0) > 0;
+            })
+        );
 
-        if (periodoAtual) {
-            turmasQuery = turmasQuery.eq("ano_periodo", periodoAtual);
+        let turmasRows: any[] = [];
+        let turmasError: unknown = null;
+        for (const p of periodos) {
+            const { data, error } = await supabase
+                .from("turmas")
+                .select(COLUNAS_TURMA)
+                .eq("id_materia", materiaData.id_materia)
+                .eq("ano_periodo", p)
+                .limit(10);
+            if (error) turmasError = error;
+            turmasRows.push(...(data ?? []));
         }
 
-        let { data: turmasRows, error: turmasError } = await turmasQuery
-            .order("ano_periodo", { ascending: false })
-            .limit(10);
-
-        // Fallback: se não houver ofertas no período letivo atual, buscar as mais recentes registradas
-        if (!turmasRows || turmasRows.length === 0) {
+        // Sem turma nos períodos olhados: as mais recentes registradas, só como referência.
+        let referenciaHistorica = false;
+        if (turmasRows.length === 0 && !periodoPedido) {
             const { data: fallbackRows } = await supabase
                 .from("turmas")
-                .select("turma, docente, horario, local, vagas_ofertadas, vagas_ocupadas, ano_periodo")
+                .select(COLUNAS_TURMA)
                 .eq("id_materia", materiaData.id_materia)
                 .order("ano_periodo", { ascending: false })
                 .limit(10);
-            turmasRows = fallbackRows;
+            turmasRows = fallbackRows ?? [];
+            referenciaHistorica = turmasRows.length > 0 && periodos.length > 0;
         }
 
-        if (turmasError || !turmasRows || turmasRows.length === 0) {
-            return JSON.stringify({ erro: `Nenhuma turma encontrada para ${codigo} - ${materiaData.nome_materia}.` });
+        if (turmasError && turmasRows.length === 0) return JSON.stringify({ erro: `Falha ao consultar turmas da matéria ${codigo}.` });
+        if (turmasRows.length === 0) {
+            return JSON.stringify({
+                situacao: "sem_turmas",
+                codigo,
+                nome_materia: materiaData.nome_materia,
+                ...(periodos.length > 0 ? { oferta_publicada: ofertaPublicada } : {}),
+                mensagem:
+                    `Não encontrei turmas de ${codigo} - ${materiaData.nome_materia}${periodos.length ? ` em ${periodos.join(" nem em ")}` : ""}.` +
+                    periodos
+                        .filter((p) => !ofertaPublicada[p])
+                        .map((p) => ` A oferta de ${p} ainda não foi publicada no SIGAA.`)
+                        .join(""),
+            });
         }
 
-        const turmasFormatadas = turmasRows.map((t) => (
-            `[TURMA|${t.turma || "?"}|${t.docente || "A definir"}|${t.horario || "?"}|${t.local || "?"}|${t.vagas_ocupadas ?? "?"}/${t.vagas_ofertadas ?? "?"}|${t.ano_periodo || "?"}]`
-        ));
+        const turmasFormatadas = turmasRows.map((t) =>
+            marcadorTurma({
+                turma: t.turma || "?",
+                docente: t.docente || "A definir",
+                horario: t.horario || "?",
+                local: t.local || "?",
+                vagas: `${t.vagas_ocupadas ?? "?"}/${t.vagas_ofertadas ?? "?"}`,
+                periodo: t.ano_periodo || "",
+                codigo,
+                idTurma: t.id_turmas,
+            })
+        );
+        const periodosComTurma = [...new Set(turmasRows.map((t) => String(t.ano_periodo ?? "")).filter(Boolean))];
 
         return JSON.stringify({
             codigo,
             nome_materia: materiaData.nome_materia,
-            periodo: periodoAtual || (turmasRows[0]?.ano_periodo ?? null),
-            instrucao_llm: "Para exibir as turmas, COPIE E COLE EXATAMENTE o formato gerado abaixo ([TURMA|...]). Não altere nada dentro dos colchetes, pois o frontend usa isso para desenhar a interface.",
+            periodo: periodosComTurma.join(" e ") || null,
+            ...(atual ? { periodo_atual: atual } : {}),
+            ...(periodos.length > 0 ? { oferta_publicada: ofertaPublicada } : {}),
+            ...(referenciaHistorica
+                ? {
+                      aviso: `Sem turma em ${periodos.join(" nem em ")}. Estas turmas são de períodos anteriores: mostre só como referência e diga isso ao aluno.`,
+                  }
+                : {}),
+            instrucao_llm:
+                "Para exibir as turmas, COPIE E COLE EXATAMENTE as linhas [TURMA|...] abaixo, uma por linha, sem alterar nada dentro dos colchetes (o app desenha o card e usa o código e o id da turma para a ação \"Usar esta turma\"). Nunca escreva um [TURMA|...] que não veio desta tool. Cada linha traz o período da turma: se o aluno perguntou de um semestre, mostre só as daquele período. Se oferta_publicada de um período for false, diga que a oferta dele ainda não saiu no SIGAA; se for true e não houver turma da matéria nele, diga que ela não foi ofertada nesse período.",
             turmas_recentes: turmasFormatadas,
         });
     } catch (e) {
@@ -78,27 +193,43 @@ export async function consultarTurmasMateria(args: Record<string, unknown>): Pro
     }
 }
 
-async function consultarInformacoesMateria(args: Record<string, unknown>): Promise<string> {
+export async function consultarInformacoesMateria(args: Record<string, unknown>, ctx?: AgenteContexto): Promise<string> {
     const codigo = typeof args.codigo === "string" ? norm(args.codigo) : "";
-    if (!codigo) return JSON.stringify({ erro: "Código da matéria não fornecido." });
+    if (!codigo) return JSON.stringify({ erro_de_uso: "Código da matéria não fornecido." });
 
     try {
         const supabase = SupabaseWrapper.get();
         const { data, error } = await supabase
             .from("materias")
-            .select("nome_materia, ementa, departamento, carga_horaria")
+            .select("id_materia, nome_materia, ementa, departamento, carga_horaria")
             .eq("codigo_materia", codigo)
-            .single();
+            .maybeSingle();
 
-        if (error || !data) {
-            return JSON.stringify({ erro: `Matéria ${codigo} não encontrada no banco de dados oficial.` });
+        if (error) return JSON.stringify({ erro: `Falha ao consultar informações da matéria ${codigo}.` });
+        if (!data) {
+            return JSON.stringify({ situacao: "materia_inexistente", mensagem: `Não existe matéria com o código ${codigo}.` });
         }
+
+        // Pré-requisitos com o status do aluno quando o histórico é conhecido
+        // (plano carregado ou matriz achada pelo login).
+        const { data: preRows } = await supabase
+            .from("pre_requisitos")
+            .select("expressao_logica")
+            .eq("id_materia", data.id_materia);
+        const matriz = ctx ? await obterMatrizDoAluno(ctx) : null;
+        const preRequisitos = await descreverPreRequisitos(
+            (preRows ?? []) as Array<{ expressao_logica: unknown }>,
+            matriz ? { concluidas: matriz.concluidas, emCurso: matriz.emCurso } : undefined
+        );
 
         return JSON.stringify({
             codigo,
             nome_materia: data.nome_materia,
             departamento: data.departamento,
             carga_horaria: data.carga_horaria,
+            pre_requisitos: preRequisitos.tem_pre_requisito
+                ? preRequisitos
+                : { tem_pre_requisito: false, mensagem: "Nenhum pré-requisito cadastrado para esta matéria." },
             ementa: data.ementa || "Não cadastrada.",
             aviso: "Para dificuldade percebida ou recomendação de outros alunos, use a tool consultar_opinioes_disciplina.",
         });
@@ -115,20 +246,14 @@ export const consultarInformacoesMateriaTool: AgentTool = {
         function: {
             name: "consultar_informacoes_materia",
             description:
-                "Busca a ementa oficial da matéria no banco de dados. (Para nível de dificuldade percebida ou recomendação de outros alunos, use a tool consultar_opinioes_disciplina).",
+                "Busca a ementa oficial e os PRÉ-REQUISITOS da matéria (com o status do aluno em cada um, quando o histórico é conhecido). Aceita o código ou o nome da matéria. (Para dificuldade percebida ou recomendação de outros alunos, use consultar_opinioes_disciplina).",
             parameters: {
                 type: "object",
-                properties: {
-                    codigo: {
-                        type: "string",
-                        description: "Código da matéria (ex: FGA0211). Obrigatório.",
-                    },
-                },
-                required: ["codigo"],
+                properties: { ...PROPRIEDADES_CODIGO_OU_NOME },
             },
         },
     },
-    execute: async (args) => ({ resultado: await consultarInformacoesMateria(args) }),
+    execute: porCodigoOuNome((codigo, ctx) => consultarInformacoesMateria({ codigo }, ctx)),
 };
 
 /**
@@ -137,9 +262,9 @@ export const consultarInformacoesMateriaTool: AgentTool = {
  * professor); não consulta a tabela crua `avaliacoes_disciplinas` em hipótese
  * alguma, para não expor feedback verbatim nem dado ligado a professor.
  */
-async function consultarOpinioesDisciplina(args: Record<string, unknown>): Promise<string> {
+export async function consultarOpinioesDisciplina(args: Record<string, unknown>): Promise<string> {
     const codigo = typeof args.codigo === "string" ? norm(args.codigo) : "";
-    if (!codigo) return JSON.stringify({ erro: "Código da matéria não fornecido." });
+    if (!codigo) return JSON.stringify({ erro_de_uso: "Código da matéria não fornecido." });
 
     try {
         const supabase = SupabaseWrapper.get();
@@ -147,10 +272,11 @@ async function consultarOpinioesDisciplina(args: Record<string, unknown>): Promi
             .from("materias")
             .select("nome_materia")
             .eq("codigo_materia", codigo)
-            .single();
+            .maybeSingle();
 
-        if (materiaError || !materiaData) {
-            return JSON.stringify({ erro: `Matéria ${codigo} não encontrada.` });
+        if (materiaError) return JSON.stringify({ erro: `Falha ao consultar opiniões da matéria ${codigo}.` });
+        if (!materiaData) {
+            return JSON.stringify({ situacao: "materia_inexistente", mensagem: `Não existe matéria com o código ${codigo}.` });
         }
 
         const { data, error } = await supabase
@@ -191,7 +317,7 @@ async function consultarOpinioesDisciplina(args: Record<string, unknown>): Promi
             carga_atividades_escala: "1 (muito leve) a 5 (exagerada)",
             distribuicao_material: data.distribuicao_material,
             instrucao_llm:
-                `Estes são agregados estatísticos de avaliações reais de alunos sobre a DISCIPLINA (nunca sobre professor específico). Sempre mencione o tamanho da amostra (n_avaliacoes) na resposta. Se n_avaliacoes for menor que 5, deixe claro que a amostra é pequena e pode não ser representativa. Não invente opiniões além destes números, e não fale de professores individuais mesmo que o aluno pergunte por nome.${opiniaoDividida ? " opiniao_dividida=true: avise explicitamente que as opiniões dos alunos variam bastante nessa disciplina (desvio padrão alto), então a média pode não representar bem a experiência de um aluno específico." : ""} Responda em texto corrido (sem lista com hífen/bullet), como nas outras respostas do chat.`,
+                `Estes são agregados estatísticos de avaliações reais de alunos sobre a DISCIPLINA (nunca sobre professor específico). Responda só o aspecto que o aluno perguntou (ex: dificuldade), sem listar todas as métricas, e diga quantas avaliações há (n_avaliacoes). Se n_avaliacoes for menor que 5, deixe claro que a amostra é pequena e pode não ser representativa. Não invente opiniões além destes números, e não fale de professores individuais mesmo que o aluno pergunte por nome.${opiniaoDividida ? " opiniao_dividida=true: avise explicitamente que as opiniões dos alunos variam bastante nessa disciplina (desvio padrão alto), então a média pode não representar bem a experiência de um aluno específico." : ""} Responda em texto corrido (sem lista com hífen/bullet), como nas outras respostas do chat.`,
         });
     } catch (e) {
         return JSON.stringify({ erro: `Falha ao consultar opiniões da matéria ${codigo}.` });
@@ -206,20 +332,14 @@ export const consultarOpinioesDisciplinaTool: AgentTool = {
         function: {
             name: "consultar_opinioes_disciplina",
             description:
-                "Busca agregados estatísticos de avaliações reais de alunos sobre uma disciplina: dificuldade percebida, % que recomendaria, carga de atividades e qualidade do material. Use quando o aluno perguntar 'o que acham de X', dificuldade, se vale a pena cursar, etc. Nunca traz dado por professor.",
+                "Busca agregados estatísticos de avaliações reais de alunos sobre uma disciplina: dificuldade percebida, % que recomendaria, carga de atividades e qualidade do material. Use quando o aluno perguntar 'o que acham de X', dificuldade, se vale a pena cursar, etc. Aceita o código ou o nome da matéria. Nunca traz dado por professor.",
             parameters: {
                 type: "object",
-                properties: {
-                    codigo: {
-                        type: "string",
-                        description: "Código da matéria (ex: MAT0025). Obrigatório.",
-                    },
-                },
-                required: ["codigo"],
+                properties: { ...PROPRIEDADES_CODIGO_OU_NOME },
             },
         },
     },
-    execute: async (args) => ({ resultado: await consultarOpinioesDisciplina(args) }),
+    execute: porCodigoOuNome((codigo) => consultarOpinioesDisciplina({ codigo })),
 };
 
 type MateriaBusca = { codigo: string; nome: string; similaridade: number };
@@ -267,8 +387,26 @@ async function buscarMateriasUnb(args: Record<string, unknown>, ctx: AgenteConte
         .map(t => removeAccents(t.trim()).toUpperCase());
 
     if (termos.length === 0) {
-        return JSON.stringify({ erro: "Informe ao menos um termo de busca em 'termos_busca'." });
+        return JSON.stringify({ erro_de_uso: "Informe ao menos um termo de busca em 'termos_busca'." });
     }
+
+    // Busca ranqueada (busca_ranqueada.ts): com a matriz do aluno, as optativas
+    // são comparadas direto com os termos e não disputam vaga com o catálogo.
+    // Sem matriz ou com o Python antigo, segue o caminho de antes, abaixo.
+    const tipo: TipoBusca = args.tipo === "optativas" || args.tipo === "modulo_livre" ? args.tipo : "ambos";
+    const matrizRanqueada = await obterMatrizDoAluno(ctx);
+    if (matrizRanqueada) {
+        const termosOriginais = raw.filter((t): t is string => typeof t === "string" && t.trim().length > 0).map((t) => t.trim());
+        const r = await buscarRanqueado({
+            termos: termosOriginais,
+            tipo,
+            matriz: matrizRanqueada,
+            apenasComOferta: !!ctx.apenasComOferta,
+            sabia,
+        });
+        if (r) return respostaRanqueada(r, tipo);
+    }
+
     let materias = await sabia.buscarMaterias(termos);
 
     if (ctx.apenasComOferta && materias.length > 0) {
@@ -303,10 +441,12 @@ async function buscarMateriasUnb(args: Record<string, unknown>, ctx: AgenteConte
     // Busca semântica é no catálogo inteiro e devolve até 25: completa com as
     // optativas da matriz cujo nome contém algum termo (recall barato, sem I/O).
     const vistos = new Set(materias.map((m) => norm(m.codigo)));
-    const porNome = [...matriz.optativas.values()]
+    let porNome: MateriaBusca[] = [...matriz.optativas.values()]
         .filter((o) => !vistos.has(o.codigo) && termos.some((t) => removeAccents(o.nome).toUpperCase().includes(t)))
         .slice(0, 10)
         .map((o) => ({ codigo: o.codigo, nome: o.nome, similaridade: 0 }));
+    // As da busca semântica já passaram pelo filtro de oferta; as achadas pelo nome não.
+    if (ctx.apenasComOferta && porNome.length > 0) porNome = await filtrarPorOfertaAtiva(porNome);
 
     const optativasDoCurso: Array<Record<string, unknown>> = [];
     const foraDaMatriz: MateriaBusca[] = [];
@@ -338,6 +478,15 @@ async function buscarMateriasUnb(args: Record<string, unknown>, ctx: AgenteConte
         }
     }
 
+    const semPreRequisito = await preRequisitosPendentes(
+        optativasDoCurso.map((o) => String(o.equivale_a ?? o.codigo)),
+        matriz
+    );
+    for (const o of optativasDoCurso) {
+        const falta = semPreRequisito.get(norm(String(o.equivale_a ?? o.codigo)));
+        if (falta) o.pre_requisito_pendente = falta;
+    }
+
     return JSON.stringify({
         matriz_considerada: true,
         optativas_do_curso: optativasDoCurso,
@@ -352,6 +501,43 @@ async function buscarMateriasUnb(args: Record<string, unknown>, ctx: AgenteConte
     });
 }
 
+/** Resposta da busca ranqueada no formato que o prompt do planejador já conhece. */
+function respostaRanqueada(r: ResultadoBusca, tipo: TipoBusca): string {
+    const optativas = r.optativas.map((o) => ({
+        codigo: o.codigo,
+        nome: o.nome,
+        similaridade: o.nota,
+        carga_horaria: o.carga_horaria ?? undefined,
+        tem_turma_no_periodo: o.tem_turma_no_periodo,
+        ...(o.equivale_a ? { equivale_a: o.equivale_a } : {}),
+        ...(o.pre_requisito_pendente ? { pre_requisito_pendente: o.pre_requisito_pendente } : {}),
+    }));
+    const moduloLivre = r.moduloLivre.map((m) => ({
+        codigo: m.codigo,
+        nome: m.nome,
+        similaridade: m.nota,
+        tem_turma_no_periodo: m.tem_turma_no_periodo,
+    }));
+    let aviso: string | undefined;
+    if (tipo !== "modulo_livre" && optativas.length === 0) {
+        aviso =
+            r.obrigatoriasDoTema.length > 0
+                ? "Nenhuma optativa da matriz do aluno sobre esse tema. As matérias do tema que estão na matriz dele são OBRIGATÓRIAS (em nao_recomendaveis); as de 'outras_disciplinas_modulo_livre' contam só como módulo livre."
+                : r.optativasJaCursadas
+                  ? "As optativas da matriz pertinentes a esse tema o aluno já cursou ou está cursando."
+                  : "Nenhuma optativa pendente da matriz do aluno é pertinente a esse tema. Tente outros termos ou listar_optativas_do_curso; as de 'outras_disciplinas_modulo_livre' contam só como módulo livre.";
+    } else if (tipo === "modulo_livre" && moduloLivre.length === 0) {
+        aviso = "Nenhuma disciplina de módulo livre pertinente a esse tema.";
+    }
+    return JSON.stringify({
+        matriz_considerada: true,
+        optativas_do_curso: tipo === "modulo_livre" ? undefined : optativas,
+        outras_disciplinas_modulo_livre: moduloLivre.length > 0 ? moduloLivre : undefined,
+        nao_recomendaveis: r.naoRecomendaveis.length > 0 ? r.naoRecomendaveis : undefined,
+        aviso,
+    });
+}
+
 export const buscarMateriasUnbTool: AgentTool = {
     name: "buscar_materias_unb",
     requiresPlano: false,
@@ -360,7 +546,7 @@ export const buscarMateriasUnbTool: AgentTool = {
         function: {
             name: "buscar_materias_unb",
             description:
-                "Descobre/recomenda disciplinas da UnB sobre um assunto ou interesse usando busca semântica (embeddings). Use quando o aluno quiser explorar matérias por tema (ex: 'quero aprender sobre redes'). Quando a matriz do aluno é conhecida, separa 'optativas_do_curso' (optativas da matriz dele, confirmadas pelo sistema) de 'outras_disciplinas_modulo_livre' e 'nao_recomendaveis'.",
+                "Descobre/recomenda disciplinas da UnB sobre um assunto ou interesse usando busca semântica (embeddings). Use quando o aluno quiser explorar matérias por tema (ex: 'quero aprender sobre redes'). Quando a matriz do aluno é conhecida, separa 'optativas_do_curso' (optativas da matriz dele, confirmadas pelo sistema) de 'outras_disciplinas_modulo_livre' e 'nao_recomendaveis'. Cada optativa já traz tem_turma_no_periodo: não consulte turmas só para saber se há oferta.",
             parameters: {
                 type: "object",
                 properties: {
@@ -368,7 +554,13 @@ export const buscarMateriasUnbTool: AgentTool = {
                         type: "array",
                         items: { type: "string" },
                         description:
-                            "1 a 4 termos de busca sobre o assunto (o termo principal + sinônimos/termos relacionados melhoram a recall). Ex: ['redes de computadores', 'protocolos', 'internet'].",
+                            "1 a 4 termos de busca sobre o assunto: o termo principal + SUBTEMAS e sinônimos. Evite sigla solta (ex: 'IA'); prefira subtemas (ex: para IA, ['inteligência artificial', 'aprendizado de máquina', 'redes neurais', 'visão computacional']).",
+                    },
+                    tipo: {
+                        type: "string",
+                        enum: ["ambos", "optativas", "modulo_livre"],
+                        description:
+                            "'ambos' (padrão): use em QUALQUER pedido de optativas por tema; traz as optativas do curso e algumas de módulo livre. 'optativas': só quando o aluno pedir para NÃO sugerir módulo livre. 'modulo_livre': quando o aluno pedir só módulo livre (matérias de fora do curso).",
                     },
                 },
                 required: ["termos_busca"],
@@ -385,7 +577,7 @@ const LIMITE_MAX_OPTATIVAS = 60;
  * Optativas pendentes da matriz do aluno, sem tema — "quais optativas eu posso
  * fazer?". Com plano, tudo vem do contexto; sem plano, da matriz achada pelo login.
  */
-async function listarOptativasDoCurso(args: Record<string, unknown>, ctx: AgenteContexto): Promise<string> {
+export async function listarOptativasDoCurso(args: Record<string, unknown>, ctx: AgenteContexto): Promise<string> {
     const matriz = await obterMatrizDoAluno(ctx);
     if (!matriz) {
         return JSON.stringify({
@@ -429,6 +621,9 @@ async function listarOptativasDoCurso(args: Record<string, unknown>, ctx: Agente
             Number(!!comOferta?.has(b.codigo)) - Number(!!comOferta?.has(a.codigo)) || a.codigo.localeCompare(b.codigo)
         );
 
+    const mostradas = lista.slice(0, limite);
+    const semPreRequisito = await preRequisitosPendentes(mostradas.map((o) => o.codigo), matriz);
+
     // Horas de optativa que faltam no currículo (dado oficial, só com plano).
     const horasFaltantes = hasPlanoContext(ctx)
         ? Math.max(0, Number(ctx.exigidaMatriz?.optativa || 0) - Number(ctx.cargaHorariaIntegralizada?.optativa || 0))
@@ -441,13 +636,14 @@ async function listarOptativasDoCurso(args: Record<string, unknown>, ctx: Agente
         total_encontradas: lista.length,
         mostrando: Math.min(lista.length, limite),
         horas_optativas_faltantes_no_curriculo: horasFaltantes,
-        optativas: lista.slice(0, limite).map((o) => ({
+        optativas: mostradas.map((o) => ({
             codigo: o.codigo,
             nome: o.nome,
             carga_horaria: o.cargaHoraria,
             departamento: o.departamento,
             tem_turma_no_periodo: comOferta ? comOferta.has(o.codigo) : undefined,
             dificuldade_estimada: o.dificuldadeEstimada,
+            pre_requisito_pendente: semPreRequisito.get(o.codigo),
         })),
         aviso:
             lista.length === 0
@@ -505,7 +701,7 @@ async function buscarMateriasPorLocal(args: Record<string, unknown>): Promise<st
         .filter(Boolean);
 
     if (termos.length === 0) {
-        return JSON.stringify({ erro: "Informe ao menos um local/campus em 'locais' (ex: ['FGA','FCTE'])." });
+        return JSON.stringify({ erro_de_uso: "Informe ao menos um local/campus em 'locais' (ex: ['FGA','FCTE'])." });
     }
 
     try {
@@ -595,18 +791,35 @@ export const consultarTurmasMateriaTool: AgentTool = {
         type: "function",
         function: {
             name: "consultar_turmas_materia",
-            description: "Busca as turmas ofertadas de uma matéria: Professores, horários, locais e vagas.",
+            description: "Busca as turmas ofertadas de uma matéria: professores, horários, locais e vagas. Sem 'periodo', traz as do período vigente E do seguinte (o scraping coleta os dois), cada turma marcada com o seu período. Aceita o código ou o nome da matéria; para VÁRIAS matérias, chame UMA vez com 'codigos'. Para saber só se há oferta, use tem_turma_no_periodo de buscar_materias_unb/listar_optativas_do_curso.",
             parameters: {
                 type: "object",
                 properties: {
-                    codigo: {
+                    ...PROPRIEDADES_CODIGO_OU_NOME,
+                    codigos: {
+                        type: "array",
+                        items: { type: "string" },
+                        maxItems: 8,
+                        description: "Vários códigos de uma vez (até 8), em vez de uma chamada por matéria.",
+                    },
+                    periodo: {
                         type: "string",
-                        description: "Código da matéria (ex: MAT0026). Obrigatório.",
+                        description: "Opcional, AAAA.N (ex: 2027.1): só as turmas desse período. Use quando o aluno perguntar de um semestre específico, como o próximo semestre do plano.",
                     },
                 },
-                required: ["codigo"],
             },
         },
     },
-    execute: async (args) => ({ resultado: await consultarTurmasMateria(args) }),
+    execute: async (args, ctx) => {
+        // Lote: uma chamada de tool em vez de N (31 de 52 perguntas com turmas
+        // chamavam a tool 3+ vezes, uma chegou a 19 — telemetria de 10-23/11/2026).
+        const codigos = Array.isArray(args.codigos)
+            ? [...new Set(args.codigos.filter((c): c is string => typeof c === "string").map(norm).filter(Boolean))].slice(0, 8)
+            : [];
+        if (codigos.length > 0) {
+            const resultados = await Promise.all(codigos.map((codigo) => consultarTurmasMateria({ codigo, periodo: args.periodo })));
+            return { resultado: JSON.stringify({ resultados: resultados.map((r) => JSON.parse(r)) }) };
+        }
+        return porCodigoOuNome((codigo) => consultarTurmasMateria({ codigo, periodo: args.periodo }))(args, ctx);
+    },
 };

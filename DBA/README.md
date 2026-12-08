@@ -45,7 +45,10 @@ Os workflows versionados definem:
 - `scrape_turmas_lite.yml`: manual, sucesso de Scrape Equivalencias ou cron de
   30 minutos → decisão por RPC → coleta → 03 → 04. A cadência governa o cron;
   manual/cadeia bem-sucedida a ignoram. Sem período utilizável da RPC, há
-  fallback por mês, que pode errar perto do fim do semestre.
+  fallback por mês, que pode errar perto do fim do semestre. Em dezembro e
+  janeiro (horário de Brasília), também coleta o verão `AAAA.4` (aulas em
+  jan/fev; em janeiro, `AAAA` é o ano anterior), no manual, na rodada mensal e na rodada de cron das 03h
+  UTC.
 - `scrape_calendario.yml`: manual ou segunda-feira, 02:00 UTC → 05.
 
 Ementa/equivalências definem auto-commit de JSONs, embora essas pastas sejam

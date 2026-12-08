@@ -63,7 +63,7 @@ or the live Supabase schema matches these files.
 | Area | Entry points and role |
 |---|---|
 | Catalogue structures | `DBA/scraping/scraping_ementa.py::scrape_estruturas`, `extract_dados_por_nivel`, `extract_prazos_cargas` collect curricular structures and graduation metadata. |
-| Subject relationships | `DBA/scraping/scraping_equivalencias.py::processar_departamento`, `coleta_dados`, `salvar_por_departamento` collect subject details, prerequisites, corequisites and generic/course-specific equivalences. |
+| Subject relationships | `DBA/scraping/scraping_equivalencias.py::processar_departamento`, `coleta_dados`, `salvar_por_departamento` collect subject details, prerequisites, corequisites and generic/course-specific equivalences. The session visits `SIGAA_HOME_URL` before the component search (without it SIGAA answers the search POST with 302 to `/sigaa/public/` and every department came back empty, #108); a result page with neither `table.listagem` nor the `SIGAA_BUSCA_VAZIA` notice raises and enters the retry loop. HTML parsing is pure: `parse_detalhes_componente` → `extrair_detalhes` (only the `visualizacao` table's own rows) and `extrair_equivalencias_especificas` (each `tr` once, active rows only — no end-of-validity date). |
 | Offerings | `DBA/scraping/scraping_turmas.py::main`, `processar_departamento`, `coleta_dados` collect classes for an explicit year/semester. |
 | Department inventory | `DBA/scraping/atualizar_departamentos_id.py::coletar_ids_departamento` and `DBA/scraping/departamentos_ID_unb.csv` support department traversal. |
 | Academic calendar | `DBA/scraping/scraping_calendario_academico.py::parse_calendario`, `scrape_calendario_academico` collect regular `.1`/`.2` periods from the SAA calendar page. |
@@ -224,6 +224,12 @@ Missing RPC data falls back to daily cadence and, when the period is missing,
 the month-based semester formula. `scraping_turmas.py::ano_periodo_atual` has
 the same formula as a standalone fallback; workflow-provided arguments take
 precedence, and each resulting row retains the period extracted from SIGAA.
+In December and January (America/Sao_Paulo), the matrix also includes the summer
+period `AAAA.4` (classes in Jan/Feb; in January `AAAA` is the previous year, to
+cover extraordinary enrollment) on manual runs,
+the monthly chain and the 03:00 UTC cron tick. The calendar scraper skips `.4`,
+so summer never becomes the current or next period; script 04 reconciles it on
+its own.
 
 Ementa/equivalence workflows include auto-commit actions for collected JSONs,
 while `.gitignore` excludes those dataset paths. Their definitions show the
@@ -315,9 +321,13 @@ newly measured evidence.
   malformed parentheses and tree validation.
 - `DBA/tests/test_upload_pdf.py` exercises the Flask endpoint's missing-file 400
   response. Its successful PDF upload case is explicitly skipped.
-- `DBA/tests/test_scraping_equivalencias.py` defines its own copies of utility
-  functions. Those tests establish expectations for the copies, not that the
-  current production scraper's network/session behavior works.
+- `DBA/tests/test_scraping_equivalencias.py` imports the production scraper and
+  parses `DBA/tests/fixtures/sigaa_componente_CIC0097.html` (trimmed public
+  SIGAA page, 27/10/2026): CIC0097's specific equivalence `( FGA0137 )` per
+  curriculum without nested-table duplicates, generic vs specific separation,
+  E/OU specific expressions through `expressao_parser`, validity filtering, and
+  the home warm-up/retry flow with a fake session. Real network behavior is not
+  exercised by the suite; the scraper module is not in the coverage gate.
 - `DBA/database/test_diff_campos.py` is a standalone assertion script for the
   production diff helper, outside the standard `DBA/tests` suite.
 - `backend/tests-ts/db/casar-disciplinas.pglite.test.ts` and

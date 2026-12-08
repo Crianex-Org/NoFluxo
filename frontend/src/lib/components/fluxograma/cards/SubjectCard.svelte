@@ -1,10 +1,13 @@
 <script lang="ts">
 	import type { MateriaModel } from '$lib/types/materia';
+	import { isMateriaAprovada, type DadosMateria } from '$lib/types/user';
 	import { getStatusLabel } from '$lib/types/materia';
 	import {
 		SubjectStatusEnum,
 		canBeTaken,
+		codigoNaMatriz,
 		hasPrerequisites,
+		isModuloLivre,
 		isOptativa,
 		type SubjectStatusValue
 	} from '$lib/types/materia';
@@ -21,6 +24,12 @@
 
 	interface Props {
 		materia: MateriaModel;
+		/**
+		 * Tentativa específica do histórico que este card representa. Disciplina
+		 * repetível tem um card por semestre cursado: o status é o daquela
+		 * tentativa, não o do código (#468).
+		 */
+		tentativa?: DadosMateria;
 		/** Optativa colocada manualmente no fluxograma (badge). */
 		showOptBadge?: boolean;
 		/** Abrir modal de detalhes (nome evita conflito com `onclick` do Svelte no `<button>`) */
@@ -30,19 +39,25 @@
 		onlongpress?: () => void;
 	}
 
-	let { materia, showOptBadge = false, onOpenDetails, onOpenChain, onlongpress }: Props = $props();
+	let { materia, tentativa, showOptBadge = false, onOpenDetails, onOpenChain, onlongpress }: Props = $props();
 
 	const store = fluxogramaStore;
 	/** Garante re-render ao mudar histórico / optativas (store em .svelte.ts). */
 	let status = $derived.by(() => {
 		void store.diagramLayoutRevision;
 		void store.userFluxograma;
+		if (tentativa) {
+			// Cards de tentativa só existem para aprovação ou matrícula em curso.
+			return isMateriaAprovada(tentativa)
+				? SubjectStatusEnum.COMPLETED
+				: SubjectStatusEnum.IN_PROGRESS;
+		}
 		return store.getSubjectStatus(materia);
 	});
 	let userData = $derived.by(() => {
 		void store.diagramLayoutRevision;
 		void store.userFluxograma;
-		return store.getSubjectUserData(materia.codigoMateria);
+		return tentativa ?? store.getSubjectUserData(materia.codigoMateria);
 	});
 	let concluidaPorEquivalencia = $derived(
 		status === SubjectStatusEnum.COMPLETED && userData?.tipoDado === 'equivalencia'
@@ -54,16 +69,14 @@
 	 */
 	/**
 	 * Módulo livre: componente cursado FORA da matriz do curso (monitoria,
-	 * eletiva de outro curso — os itens "#" do SIGAA). Esses cards são
-	 * sintetizados pelo store com idMateria negativo; classificá-los como
-	 * optativa estava errado.
+	 * eletiva de outro curso — os itens "#" do SIGAA) que também não vale uma
+	 * optativa por equivalência (isModuloLivre). O card fora da matriz que vale
+	 * optativa leva a etiqueta de optativa.
 	 */
-	let ehModuloLivre = $derived(materia.idMateria < 0);
+	let ehModuloLivre = $derived(isModuloLivre(materia));
 	let ehOptativa = $derived(!ehModuloLivre && (showOptBadge || isOptativa(materia)));
 	/** "Optatória": optativa exigida como pré-requisito de obrigatória. */
-	let obrigatoriasQueExigem = $derived(
-		store.optatorias.get(materia.codigoMateria.trim().toUpperCase()) ?? []
-	);
+	let obrigatoriasQueExigem = $derived(store.optatorias.get(codigoNaMatriz(materia)) ?? []);
 	let ehOptatoria = $derived(ehOptativa && obrigatoriasQueExigem.length > 0);
 	/** Etiqueta de natureza a renderizar; 'obrigatoria' não rende nada. */
 	let naturezaBadge: 'obrigatoria' | 'optativa' | 'modulo_livre' | 'optatoria' = $derived(

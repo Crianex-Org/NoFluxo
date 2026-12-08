@@ -20,17 +20,30 @@
 		 */
 		layout?: 'dropdown' | 'list';
 		align?: 'start' | 'center' | 'end';
+		/** Só no layout 'list': chamado ao seguir o link "Todas as opções" (ex.: fechar o drawer). */
+		onnavigate?: () => void;
 		class?: string;
 	}
 
-	let { compact = false, layout = 'dropdown', align = 'end', class: className }: Props = $props();
+	let { compact = false, layout = 'dropdown', align = 'end', onnavigate, class: className }: Props = $props();
 </script>
 
 {#if layout === 'list'}
 	<section class={cn('flex flex-col gap-2', className)} aria-labelledby="a11y-list-heading">
 		<div class="flex items-center justify-between">
 			<h2 id="a11y-list-heading" class="text-sm font-medium text-muted-foreground">Acessibilidade</h2>
-			<a href="/acessibilidade" class="text-xs text-primary underline underline-offset-4">Todas as opções</a>
+			<div class="flex items-center gap-3">
+				{#if $a11yActiveCount > 0}
+					<button
+						type="button"
+						class="text-xs text-muted-foreground underline underline-offset-4 hover:text-foreground"
+						onclick={() => a11y.reset()}
+					>
+						Restaurar
+					</button>
+				{/if}
+				<a href="/acessibilidade" class="text-xs text-primary underline underline-offset-4" onclick={onnavigate}>Todas as opções</a>
+			</div>
 		</div>
 		{#each A11Y_OPTIONS as opt (opt.key)}
 			<A11ySwitch

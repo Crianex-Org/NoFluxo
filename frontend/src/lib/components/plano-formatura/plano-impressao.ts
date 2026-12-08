@@ -43,9 +43,12 @@ export function rotuloSemestrePlano(
 	semestreAtual: number,
 	temMATR: boolean
 ): string {
-	const numero = semestreAtual + index + (temMATR ? 1 : 0);
+	// Verão não é semestre numerado e não desloca a numeração dos demais.
+	if (semestre.tipo === 'verao') return `Verão${semestre.semestre ? ` (${semestre.semestre})` : ''}`;
+	const posicao = semestre.indice ?? index;
+	const numero = semestreAtual + posicao + (temMATR ? 1 : 0);
 	const tipo =
-		!temMATR && index === 0
+		!temMATR && posicao === 0
 			? 'Semestre atual'
 			: semestre.tipo === 'recomendado'
 				? 'Recomendado'

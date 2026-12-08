@@ -1,6 +1,6 @@
 """
 Testes das funções puras de sabia_utils (parse da resposta do Sabiá, teto de
-termos da busca semântica e config do cliente Maritaca).
+termos da busca semântica e config do cliente da Claude).
 
 Rodar a partir de mcp_agent/:
     python test_sabia_utils.py      (sem dependências)
@@ -14,27 +14,37 @@ import sys
 import types
 
 try:
-    import httpx2  # noqa: F401
+    import anthropic  # noqa: F401
 except ImportError:
-    # Sem as dependências instaladas: um httpx2.Timeout mínimo basta para
-    # conferir os valores (read/connect) montados por sabia_utils.
+    # Sem as dependências instaladas: um Timeout mínimo basta para conferir os
+    # valores (read/connect) montados por sabia_utils.
     class _Timeout:
         def __init__(self, timeout, *, connect=None):
             self.read = timeout
             self.connect = connect
 
-    sys.modules["httpx2"] = types.SimpleNamespace(Timeout=_Timeout)
+    sys.modules["anthropic"] = types.SimpleNamespace(Timeout=_Timeout)
 
 from sabia_utils import (
+    linha_uso_claude,
     linha_uso_embeddings,
-    MARITACA_CONNECT_TIMEOUT_S,
-    MARITACA_GERACAO_SEM_STREAM_TIMEOUT_S,
+    LLM_CONNECT_TIMEOUT_S,
+    LLM_GERACAO_SEM_STREAM_TIMEOUT_S,
     MAX_TERMOS_BUSCA,
+    CANDIDATAS_POR_TERMO_MAX,
+    CANDIDATAS_POR_TERMO_PADRAO,
+    claude_client_kwargs,
     codigos_validos_de,
-    maritaca_client_kwargs,
-    maritaca_opcoes_geracao_sem_stream,
-    maritaca_opcoes_roteamento,
+    combinar_candidatas_por_termo,
+    limitar_candidatas_por_termo,
+    modelo_geracao,
+    modelo_roteamento,
+    opcoes_geracao_sem_stream,
+    opcoes_roteamento,
     pior_caso_recomendar_s,
+    texto_da_resposta,
+    tool_use_da_resposta,
+    tools_para_claude,
     normalizar_termos_busca,
     parse_resposta_sabia,
 )
@@ -143,33 +153,126 @@ def test_termos_dedup_vazios_e_tamanho():
     assert normalizar_termos_busca("nao e lista") == []
 
 
-# --- R30: cliente Maritaca com timeout e retries limitados -----------------
+# --- R30: cliente da Claude com timeout e retries limitados ----------------
 
 
-def test_cliente_maritaca_tem_timeout_e_poucos_retries():
-    kw = maritaca_client_kwargs("chave")
+def test_cliente_claude_tem_timeout_e_nenhum_retry():
+    kw = claude_client_kwargs("chave")
     assert kw["api_key"] == "chave"
-    assert kw["base_url"] == "https://chat.maritaca.ai/api"
-    # Padrão do SDK OpenAI é 600s e 2 retries (até ~30 min pendurado).
+    # Não aponta mais para a Maritaca (descontinuada, #430).
+    assert "base_url" not in kw
+    # Padrão do SDK é 600s e 2 retries.
     # O padrão do cliente vale para o stream: read = inatividade entre chunks.
     assert 0 < kw["timeout"].read <= 120, vars(kw["timeout"])
-    assert kw["timeout"].connect == MARITACA_CONNECT_TIMEOUT_S <= 15
+    assert kw["timeout"].connect == LLM_CONNECT_TIMEOUT_S <= 15
     assert kw["max_retries"] == 0, kw
 
 
 def test_geracao_sem_stream_tem_read_timeout_de_geracao_inteira():
-    # Sem stream a Maritaca só manda o 1º byte ao fim da geração: o read
-    # timeout é o teto da geração inteira do sabia-4 (max_tokens=5000), então
-    # não pode ser o de inatividade (90s), que cortava respostas longas.
-    op = maritaca_opcoes_geracao_sem_stream()
+    # Sem stream o 1º byte só chega ao fim da geração: o read timeout é o teto
+    # da geração inteira (max_tokens=5000), então não pode ser o de
+    # inatividade (90s), que cortaria respostas longas.
+    op = opcoes_geracao_sem_stream()
     assert op["timeout"].read >= 180, vars(op["timeout"])
-    assert op["timeout"].read > maritaca_client_kwargs("k")["timeout"].read
+    assert op["timeout"].read > claude_client_kwargs("k")["timeout"].read
     # connect continua curto: provedor fora do ar falha rápido.
-    assert op["timeout"].connect == MARITACA_CONNECT_TIMEOUT_S
+    assert op["timeout"].connect == LLM_CONNECT_TIMEOUT_S
     # Retry após timeout re-geraria (e cobraria) tudo de novo.
     assert op["max_retries"] == 0, op
-    rot = maritaca_opcoes_roteamento()
+    rot = opcoes_roteamento()
     assert rot["max_retries"] == 0 and rot["timeout"].read < op["timeout"].read
+
+
+# --- Claude: modelos, tools e leitura da resposta --------------------------
+
+
+def test_modelos_padrao_e_troca_por_variavel():
+    assert modelo_roteamento({}) == "claude-haiku-5-5"
+    assert modelo_geracao({}) == "claude-haiku-5-5"
+    env = {
+        "CLAUDE_MODEL_CLASSIFICACAO": "claude-x",
+        "CLAUDE_MODEL_AGENTE": "claude-y",
+    }
+    assert modelo_roteamento(env) == "claude-x"
+    assert modelo_geracao(env) == "claude-y"
+
+
+def test_tools_viram_input_schema_da_messages_api():
+    tools = [
+        {
+            "type": "function",
+            "function": {
+                "name": "buscar_materias_unb",
+                "description": "Busca",
+                "parameters": {"type": "object", "properties": {"t": {}}},
+            },
+        }
+    ]
+    assert tools_para_claude(tools) == [
+        {
+            "name": "buscar_materias_unb",
+            "description": "Busca",
+            "input_schema": {"type": "object", "properties": {"t": {}}},
+        }
+    ]
+
+
+def test_tool_use_e_texto_da_resposta():
+    resposta = {
+        "content": [
+            {"type": "text", "text": "Vou buscar. "},
+            {
+                "type": "tool_use",
+                "name": "explicar_materia",
+                "input": {"materia": "Cálculo 1"},
+            },
+        ]
+    }
+    assert tool_use_da_resposta(resposta) == (
+        "explicar_materia",
+        {"materia": "Cálculo 1"},
+    )
+    assert texto_da_resposta(resposta) == "Vou buscar. "
+    assert tool_use_da_resposta({"content": [{"type": "text", "text": "x"}]}) is None
+    assert texto_da_resposta(types.SimpleNamespace(content=None)) == ""
+
+
+def test_uso_da_claude_no_formato_do_log():
+    linha = linha_uso_claude(
+        types.SimpleNamespace(input_tokens=1000, output_tokens=200),
+        "claude-haiku-5-5",
+    )
+    assert linha == {
+        "model": "claude-haiku-5-5",
+        "prompt_tokens": 1000,
+        "completion_tokens": 200,
+        "total_tokens": 1200,
+    }
+    # Cache: entrada equivalente a preço cheio (1,25x gravação, 0,1x leitura).
+    com_cache = linha_uso_claude(
+        {
+            "input_tokens": 100,
+            "output_tokens": 10,
+            "cache_creation_input_tokens": 400,
+            "cache_read_input_tokens": 1000,
+        },
+        "m",
+    )
+    assert com_cache["prompt_tokens"] == 700
+    assert com_cache["total_tokens"] == 1510
+    assert linha_uso_claude(None, "m") is None
+
+
+def test_api_nao_usa_mais_a_maritaca():
+    caminho = os.path.join(
+        os.path.dirname(os.path.abspath(__file__)), "api_producao.py"
+    )
+    with open(caminho, encoding="utf-8") as f:
+        fonte = f.read()
+    assert "chat.maritaca.ai" not in fonte
+    assert "MARITACA_API_KEY" not in fonte
+    assert "sabia-4" not in fonte and "sabiazinho-4" not in fonte
+    assert "ANTHROPIC_API_KEY" in fonte
 
 
 def _ler_constante_ms(nome):
@@ -188,30 +291,30 @@ def _ler_constante_ms(nome):
 
 
 def test_teto_do_backend_cobre_o_pior_caso_do_recomendar():
-    # Se o backend desistir antes do Python, devolve 504 enquanto a Maritaca
+    # Se o backend desistir antes do Python, devolve 504 enquanto o modelo
     # ainda gera (e cobra). Margem de 30s para embeddings/RPC da ferramenta.
     teto_backend_s = _ler_constante_ms("SABIA_TIMEOUT_MS") / 1000
     assert teto_backend_s >= pior_caso_recomendar_s() + 30, (
         teto_backend_s,
         pior_caso_recomendar_s(),
     )
-    assert pior_caso_recomendar_s() >= MARITACA_GERACAO_SEM_STREAM_TIMEOUT_S
+    assert pior_caso_recomendar_s() >= LLM_GERACAO_SEM_STREAM_TIMEOUT_S
 
 
 def test_teto_de_inatividade_do_stream_cobre_o_python():
     # No stream, a maior espera sem evento é o roteamento ou o intervalo entre
     # chunks; o backend precisa esperar mais que isso (sem retries no Python).
     idle_s = _ler_constante_ms("SABIA_STREAM_IDLE_TIMEOUT_MS") / 1000
-    rot = maritaca_opcoes_roteamento()["timeout"]
-    padrao = maritaca_client_kwargs("k")["timeout"]
+    rot = opcoes_roteamento()["timeout"]
+    padrao = claude_client_kwargs("k")["timeout"]
     assert idle_s > rot.read + rot.connect, idle_s
     assert idle_s > padrao.read + padrao.connect, idle_s
 
 
 def test_chamadas_sem_stream_do_api_producao_usam_teto_proprio():
-    # Toda chamada .create(...) sem stream=True precisa passar por
-    # client_maritaca.with_options(**maritaca_opcoes_*()); a geração final do
-    # /recomendar (sabia-4) usa o teto de geração inteira.
+    # Toda chamada messages.create(...) (sem stream) precisa passar por
+    # client_claude.with_options(**opcoes_*()); a geração final do /recomendar
+    # usa o teto de geração inteira e o roteamento, o seu.
     caminho = os.path.join(
         os.path.dirname(os.path.abspath(__file__)), "api_producao.py"
     )
@@ -224,24 +327,15 @@ def test_chamadas_sem_stream_do_api_producao_usam_teto_proprio():
         and isinstance(n.func, ast.Attribute)
         and n.func.attr == "create"
     ]
-    assert len(creates) == 4, len(creates)
-    opcoes_por_modelo = []
+    assert len(creates) == 2, len(creates)
+    opcoes = []
     for c in creates:
-        kws = {k.arg: k.value for k in c.keywords}
-        stream = kws.get("stream")
-        if isinstance(stream, ast.Constant) and stream.value is True:
-            continue
-        alvo = c.func.value.value.value  # client.with_options(...).chat.completions
+        alvo = c.func.value.value  # client.with_options(...).messages
         assert (
             isinstance(alvo, ast.Call) and alvo.func.attr == "with_options"
         ), ast.dump(c.func)
-        opcoes = alvo.keywords[0].value.func.id
-        opcoes_por_modelo.append((kws["model"].value, opcoes))
-    assert sorted(opcoes_por_modelo) == [
-        ("sabia-4", "maritaca_opcoes_geracao_sem_stream"),
-        ("sabiazinho-4", "maritaca_opcoes_roteamento"),
-        ("sabiazinho-4", "maritaca_opcoes_roteamento"),
-    ], opcoes_por_modelo
+        opcoes.append(alvo.keywords[0].value.func.id)
+    assert sorted(opcoes) == ["opcoes_geracao_sem_stream", "opcoes_roteamento"]
 
 
 def _funcao_api_producao(nome):
@@ -256,31 +350,20 @@ def _funcao_api_producao(nome):
     raise AssertionError(f"{nome} não encontrada em api_producao.py")
 
 
-def test_stream_pede_usage_a_maritaca():
-    # analyze-sabia-stream gravava 0 tokens: sem include_usage a Maritaca não
-    # manda o chunk final com `usage` da geração em stream.
+def test_stream_registra_o_uso_da_geracao():
+    # analyze-sabia-stream já gravou 0 tokens por perder o uso da geração em
+    # stream. Na Claude o uso vem na mensagem final do stream.
     stream = _funcao_api_producao("recomendar_materias_stream")
-    creates = [
-        n
-        for n in ast.walk(stream)
-        if isinstance(n, ast.Call)
-        and isinstance(n.func, ast.Attribute)
-        and n.func.attr == "create"
-    ]
-    com_stream = [
-        c
-        for c in creates
-        if any(
-            k.arg == "stream" and isinstance(k.value, ast.Constant) and k.value.value
-            for k in c.keywords
-        )
-    ]
-    assert com_stream, "nenhuma chamada com stream=True"
-    for c in com_stream:
-        kws = {k.arg: k.value for k in c.keywords}
-        assert "stream_options" in kws, "stream sem stream_options"
-        opcoes = ast.literal_eval(kws["stream_options"])
-        assert opcoes == {"include_usage": True}, opcoes
+    chamadas = [n for n in ast.walk(stream) if isinstance(n, ast.Call)]
+    assert any(
+        isinstance(c.func, ast.Attribute) and c.func.attr == "stream" for c in chamadas
+    ), "nenhuma chamada messages.stream(...)"
+    coletas = [c for c in chamadas if getattr(c.func, "id", None) == "_coletar_usage"]
+    assert any(
+        isinstance(c.args[0], ast.Call)
+        and getattr(c.args[0].func, "attr", None) == "get_final_message"
+        for c in coletas
+    ), "uso da geração em stream não é coletado"
 
 
 def test_todo_fim_de_stream_manda_usage():
@@ -313,23 +396,25 @@ def test_todo_fim_de_stream_manda_usage():
     assert len(usos_do_fim) >= 4, len(usos_do_fim)
 
 
-def test_api_producao_usa_config_do_cliente_maritaca():
+def test_api_producao_usa_config_do_cliente_claude():
     # Confere via AST (importar api_producao conectaria em Supabase/Gemini).
     caminho = os.path.join(
         os.path.dirname(os.path.abspath(__file__)), "api_producao.py"
     )
     with open(caminho, encoding="utf-8") as f:
         arvore = ast.parse(f.read())
-    chamadas_openai = [
+    clientes = [
         n
         for n in ast.walk(arvore)
-        if isinstance(n, ast.Call) and getattr(n.func, "id", None) == "OpenAI"
+        if isinstance(n, ast.Call)
+        and isinstance(n.func, ast.Attribute)
+        and n.func.attr == "Anthropic"
     ]
-    assert chamadas_openai, "OpenAI(...) não encontrado em api_producao.py"
-    for chamada in chamadas_openai:
+    assert clientes, "anthropic.Anthropic(...) não encontrado em api_producao.py"
+    for chamada in clientes:
         kwargs = [k for k in chamada.keywords if k.arg is None]
         assert kwargs and getattr(kwargs[0].value.func, "id", None) == (
-            "maritaca_client_kwargs"
+            "claude_client_kwargs"
         ), ast.dump(chamada)
 
 
@@ -435,6 +520,55 @@ def test_busca_logada_registra_falha_e_termos_validos():
     assert "estado['ok']" in fonte
     busca = _funcao_api_producao("ferramenta_buscar_materias_unb")
     assert "estado['ok'] = False" in ast.unparse(busca)
+
+
+# --- Modo detalhado do /buscar-materias (busca ranqueada, 24/11/2026) ---
+
+
+def test_limitar_candidatas_por_termo():
+    assert limitar_candidatas_por_termo(None) == CANDIDATAS_POR_TERMO_PADRAO
+    assert limitar_candidatas_por_termo("x") == CANDIDATAS_POR_TERMO_PADRAO
+    assert limitar_candidatas_por_termo(5) == CANDIDATAS_POR_TERMO_PADRAO
+    assert limitar_candidatas_por_termo(60) == 60
+    assert limitar_candidatas_por_termo(10_000) == CANDIDATAS_POR_TERMO_MAX
+
+
+def test_combinar_candidatas_por_termo_semelhanca_por_termo_sem_corte():
+    # A CIC0287 só aparece no 2º termo; a ICE0006 no 1º. Nenhuma some, e cada
+    # uma traz a semelhança alinhada à ordem dos termos.
+    por_termo = [
+        [
+            {"codigo_materia": "ICE0006", "nome_materia": "IA", "similaridade": 0.83},
+            {"codigo_materia": "cic0193 ", "nome_materia": "SI", "similaridade": 0.80},
+        ],
+        [
+            {"codigo_materia": "CIC0193", "nome_materia": "SI", "similaridade": 0.81},
+            {"codigo_materia": "CIC0287", "nome_materia": "RN", "similaridade": 0.79},
+        ],
+    ]
+    r = combinar_candidatas_por_termo(por_termo)
+    assert [c["codigo"] for c in r] == ["ICE0006", "CIC0193", "CIC0287"]
+    por_codigo = {c["codigo"]: c["semelhancas"] for c in r}
+    assert por_codigo["ICE0006"] == [0.83, 0.0]
+    assert por_codigo["CIC0193"] == [0.8, 0.81]
+    assert por_codigo["CIC0287"] == [0.0, 0.79]
+
+
+def test_combinar_candidatas_por_termo_ignora_codigo_vazio_e_lista_nula():
+    r = combinar_candidatas_por_termo(
+        [None, [{"codigo_materia": "", "similaridade": 1}]]
+    )
+    assert r == []
+
+
+def test_busca_detalhada_preserva_o_formato_antigo():
+    # Sem `detalhado`, continua 20 por termo e o corte em 25 (o /recomendar e os
+    # clientes antigos não mudam); o ramo detalhado devolve vetores e candidatas.
+    fonte = ast.unparse(_funcao_api_producao("ferramenta_buscar_materias_unb"))
+    assert "if detalhado else 20" in fonte
+    assert "[:25]" in fonte
+    assert "'vetores_termos'" in fonte
+    assert "combinar_candidatas_por_termo(resultados_por_termo)" in fonte
 
 
 if __name__ == "__main__":

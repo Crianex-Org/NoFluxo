@@ -26,6 +26,17 @@ import type { MateriaInput } from "../src/types/planejamento";
 // Helpers locais
 // ---------------------------------------------------------------------------
 
+/**
+ * Motivo de uma recusa da tool. O contrato da release separa argumento inválido
+ * (`erro_de_uso`) de situação do aluno (`situacao` + `mensagem`); `erro` é o
+ * formato anterior.
+ */
+function motivoDaRecusa(body: Record<string, unknown>): string | undefined {
+    if (typeof body.erro_de_uso === "string") return body.erro_de_uso;
+    if (typeof body.situacao === "string") return body.mensagem as string;
+    return body.erro as string | undefined;
+}
+
 function ctxComPlano(): AgenteContexto {
     const materias: MateriaInput[] = [
         {
@@ -142,7 +153,7 @@ describe("ajustar_carga — BVA do limite de créditos (8..32)", () => {
         const res = await ajustarCargaTool.execute({ limiteCreditos: 7 }, ctx);
         const body = JSON.parse(res.resultado);
 
-        expect(body.erro).toMatch(/entre 8 e 32/);
+        expect(motivoDaRecusa(body)).toMatch(/entre 8 e 32/);
         expect(ctx.preferencias.limiteCreditos).toBe(limiteAntes);
         expect(res.planoAtualizado).toBeUndefined();
     });
@@ -154,7 +165,7 @@ describe("ajustar_carga — BVA do limite de créditos (8..32)", () => {
         const res = await ajustarCargaTool.execute({ limiteCreditos: 33 }, ctx);
         const body = JSON.parse(res.resultado);
 
-        expect(body.erro).toMatch(/entre 8 e 32/);
+        expect(motivoDaRecusa(body)).toMatch(/entre 8 e 32/);
         expect(ctx.preferencias.limiteCreditos).toBe(limiteAntes);
         expect(res.planoAtualizado).toBeUndefined();
     });
@@ -165,12 +176,12 @@ describe("ajustar_carga — BVA do limite de créditos (8..32)", () => {
         const resMin = await ajustarCargaTool.execute({ limiteCreditos: 8 }, ctx);
         expect(ctx.preferencias.limiteCreditos).toBe(8);
         expect(resMin.planoAtualizado).toBeDefined();
-        expect(JSON.parse(resMin.resultado).erro).toBeUndefined();
+        expect(motivoDaRecusa(JSON.parse(resMin.resultado))).toBeUndefined();
 
         const resMax = await ajustarCargaTool.execute({ limiteCreditos: 32 }, ctx);
         expect(ctx.preferencias.limiteCreditos).toBe(32);
         expect(resMax.planoAtualizado).toBeDefined();
-        expect(JSON.parse(resMax.resultado).erro).toBeUndefined();
+        expect(motivoDaRecusa(JSON.parse(resMax.resultado))).toBeUndefined();
     });
 
     it("aplica floor para valor decimal 20.7 gravando 20", async () => {
@@ -188,7 +199,7 @@ describe("ajustar_carga — BVA do limite de créditos (8..32)", () => {
 
         for (const args of [{ limiteCreditos: "abc" }, {}]) {
             const res = await ajustarCargaTool.execute(args, ctx);
-            expect(JSON.parse(res.resultado).erro).toBeDefined();
+            expect(motivoDaRecusa(JSON.parse(res.resultado))).toBeDefined();
             expect(ctx.preferencias.limiteCreditos).toBe(limiteAntes);
             expect(res.planoAtualizado).toBeUndefined();
         }
@@ -221,7 +232,7 @@ describe("ajustar_carga_semestre — BVA de semestreIndice (>=0) e limiteCredito
             ctx
         );
 
-        expect(JSON.parse(res.resultado).erro).toMatch(/semestreIndice/);
+        expect(motivoDaRecusa(JSON.parse(res.resultado))).toMatch(/semestreIndice/);
         expect(ctx.restricoes.limitesPersonalizados).toEqual({});
         expect(res.planoAtualizado).toBeUndefined();
     });
@@ -234,7 +245,7 @@ describe("ajustar_carga_semestre — BVA de semestreIndice (>=0) e limiteCredito
             ctx
         );
 
-        expect(JSON.parse(res.resultado).erro).toBeUndefined();
+        expect(motivoDaRecusa(JSON.parse(res.resultado))).toBeUndefined();
         expect(ctx.restricoes.limitesPersonalizados[0]).toBe(16);
         expect(res.planoAtualizado).toBeDefined();
     });
@@ -247,7 +258,7 @@ describe("ajustar_carga_semestre — BVA de semestreIndice (>=0) e limiteCredito
                 { semestreIndice: 0, limiteCreditos },
                 ctx
             );
-            expect(JSON.parse(res.resultado).erro).toMatch(/entre 0 e 40/);
+            expect(motivoDaRecusa(JSON.parse(res.resultado))).toMatch(/entre 0 e 40/);
             expect(ctx.restricoes.limitesPersonalizados).toEqual({});
             expect(res.planoAtualizado).toBeUndefined();
         }
@@ -300,7 +311,7 @@ describe("mover_materia — particionamento de equivalência de ação e código
 
         const res = await moverMateriaTool.execute({ codigo: "CIC0001", acao: "trancar" }, ctx);
 
-        expect(JSON.parse(res.resultado).erro).toMatch(/acao deve ser/);
+        expect(motivoDaRecusa(JSON.parse(res.resultado))).toMatch(/acao deve ser/);
         expect(ctx.restricoes).toEqual(restricoesAntes);
         expect(res.planoAtualizado).toBeUndefined();
     });
@@ -309,11 +320,11 @@ describe("mover_materia — particionamento de equivalência de ação e código
         const ctx = ctxComPlano();
 
         const resFora = await moverMateriaTool.execute({ codigo: "ZZZ9999", acao: "adiar" }, ctx);
-        expect(JSON.parse(resFora.resultado).erro).toContain("ZZZ9999");
+        expect(motivoDaRecusa(JSON.parse(resFora.resultado))).toContain("ZZZ9999");
         expect(resFora.planoAtualizado).toBeUndefined();
 
         const resVazio = await moverMateriaTool.execute({ codigo: "   ", acao: "adiar" }, ctx);
-        expect(JSON.parse(resVazio.resultado).erro).toContain("(vazio)");
+        expect(motivoDaRecusa(JSON.parse(resVazio.resultado))).toContain("(vazio)");
         expect(resVazio.planoAtualizado).toBeUndefined();
     });
 
@@ -365,7 +376,7 @@ describe("adicionar_optativa — tabela de decisão de elegibilidade, busca exte
 
         const res = await adicionarOptativaTool.execute(args, ctx);
 
-        expect(JSON.parse(res.resultado).erro).toMatch(/codigo/i);
+        expect(motivoDaRecusa(JSON.parse(res.resultado))).toMatch(/codigo/i);
         expect(ctx.restricoes.adicionar).toEqual([]);
         expect(res.planoAtualizado).toBeUndefined();
     });
@@ -375,7 +386,7 @@ describe("adicionar_optativa — tabela de decisão de elegibilidade, busca exte
 
         const res = await adicionarOptativaTool.execute({ codigo: "con0001" }, ctx);
 
-        expect(JSON.parse(res.resultado).erro).toMatch(/já foi concluída/i);
+        expect(motivoDaRecusa(JSON.parse(res.resultado))).toMatch(/já foi concluída/i);
         expect(ctx.restricoes.adicionar).toEqual([]);
     });
 
@@ -384,7 +395,7 @@ describe("adicionar_optativa — tabela de decisão de elegibilidade, busca exte
 
         const res = await adicionarOptativaTool.execute({ codigo: "cur0001" }, ctx);
 
-        expect(JSON.parse(res.resultado).erro).toMatch(/já está em curso/i);
+        expect(motivoDaRecusa(JSON.parse(res.resultado))).toMatch(/já está em curso/i);
         expect(ctx.restricoes.adicionar).toEqual([]);
     });
 
@@ -393,7 +404,7 @@ describe("adicionar_optativa — tabela de decisão de elegibilidade, busca exte
 
         const res = await adicionarOptativaTool.execute({ codigo: "CIC0001" }, ctx);
 
-        expect(JSON.parse(res.resultado).erro).toMatch(/obrigatória/i);
+        expect(motivoDaRecusa(JSON.parse(res.resultado))).toMatch(/obrigatória/i);
         expect(ctx.restricoes.adicionar).toEqual([]);
     });
 
@@ -403,13 +414,13 @@ describe("adicionar_optativa — tabela de decisão de elegibilidade, busca exte
         const res = await adicionarOptativaTool.execute({ codigo: "opt0001" }, ctx);
         const body = JSON.parse(res.resultado);
 
-        expect(body.erro).toBeUndefined();
+        expect(motivoDaRecusa(body)).toBeUndefined();
         expect(ctx.restricoes.adicionar).toEqual(["OPT0001"]);
         expect(ctx.restricoes.adicionarEm).toEqual({});
         expect(res.planoAtualizado).toBeDefined();
 
         const resDup = await adicionarOptativaTool.execute({ codigo: "OPT0001" }, ctx);
-        expect(JSON.parse(resDup.resultado).erro).toMatch(/já foi adicionada/i);
+        expect(motivoDaRecusa(JSON.parse(resDup.resultado))).toMatch(/já foi adicionada/i);
         expect(ctx.restricoes.adicionar).toEqual(["OPT0001"]);
     });
 
@@ -426,7 +437,7 @@ describe("adicionar_optativa — tabela de decisão de elegibilidade, busca exte
         expect(res.planoAtualizado).toBeDefined();
     });
 
-    it("fora da matriz e ausente na base retorna erro 'não encontrada' sem alterar adicionar", async () => {
+    it("fora da matriz e ausente na base recusa como matéria inexistente sem alterar adicionar", async () => {
         const ctx = ctxComPlano();
         ctx.restricoes.adiar.push("CIC0002");
         ctx.restricoes.priorizar.push("CIC0003");
@@ -438,7 +449,8 @@ describe("adicionar_optativa — tabela de decisão de elegibilidade, busca exte
         const res = await adicionarOptativaTool.execute({ codigo: "EXT9999" }, ctx);
         const body = JSON.parse(res.resultado);
 
-        expect(body.erro).toMatch(/não encontrada/i);
+        expect(body.situacao).toBe("materia_inexistente");
+        expect(motivoDaRecusa(body)).toContain("EXT9999");
         expect(ctx.restricoes).toEqual(restricoesAntes);
         expect(ctx.materias.some((m) => m.codigo === "EXT9999")).toBe(false);
     });
@@ -488,7 +500,7 @@ describe("adicionar_optativa — tabela de decisão de elegibilidade, busca exte
             ctx
         );
 
-        expect(JSON.parse(res.resultado).erro).toMatch(/não está entre as optativas adicionadas/i);
+        expect(motivoDaRecusa(JSON.parse(res.resultado))).toMatch(/não está entre as optativas adicionadas/i);
         expect(res.planoAtualizado).toBeUndefined();
     });
 
@@ -503,7 +515,7 @@ describe("adicionar_optativa — tabela de decisão de elegibilidade, busca exte
             ctx
         );
 
-        expect(JSON.parse(res.resultado).erro).toBeUndefined();
+        expect(motivoDaRecusa(JSON.parse(res.resultado))).toBeUndefined();
         expect(ctx.restricoes.adicionar).toEqual([]);
         expect(ctx.restricoes.adicionarEm["OPT0001"]).toBeUndefined();
         expect(res.planoAtualizado).toBeDefined();
@@ -571,7 +583,7 @@ describe("consultar_plano — particionamento de equivalência (resumo vs códig
         const res = await consultarPlanoTool.execute({}, ctx);
         const body = JSON.parse(res.resultado);
 
-        expect(body.erro).toBeUndefined();
+        expect(motivoDaRecusa(body)).toBeUndefined();
         expect(typeof body.semestresRestantes).toBe("number");
         expect(Array.isArray(body.cargaPorSemestre)).toBe(true);
         expect(Array.isArray(body.materiasCriticas)).toBe(true);
@@ -583,7 +595,7 @@ describe("consultar_plano — particionamento de equivalência (resumo vs códig
         const res = await consultarPlanoTool.execute({ codigo: "cic0001" }, ctx);
         const body = JSON.parse(res.resultado);
 
-        expect(body.erro).toBeUndefined();
+        expect(motivoDaRecusa(body)).toBeUndefined();
         expect(body.codigo).toBe("CIC0001");
         expect(body.nome).toBe("Algoritmos");
         expect(body.creditos).toBe(4);
@@ -596,6 +608,6 @@ describe("consultar_plano — particionamento de equivalência (resumo vs códig
         const res = await consultarPlanoTool.execute({ codigo: "ZZZ9999" }, ctx);
         const body = JSON.parse(res.resultado);
 
-        expect(body.erro).toContain("ZZZ9999");
+        expect(motivoDaRecusa(body)).toContain("ZZZ9999");
     });
 });

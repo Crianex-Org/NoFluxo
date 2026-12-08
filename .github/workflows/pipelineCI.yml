@@ -56,6 +56,8 @@ jobs:
               - '.github/workflows/pipelineCI.yml'
             backend:
               - 'backend/**'
+              # tests-ts/node-runtime.test.ts compara o Node da imagem com o do CI e das dependências
+              - 'k8s.backend.Dockerfile'
               - '.github/workflows/pipelineCI.yml'
               # tests-ts/ci-workflows.test.ts valida estes workflows
               - '.github/workflows/deploy.yml'

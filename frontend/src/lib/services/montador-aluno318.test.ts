@@ -8,17 +8,12 @@
  * Motor 2 (gerado de verdade e congelado no fixture) → `semear()` → montagem.
  * Só as duas funções de rede são mockadas, como na suíte de dados reais.
  *
- * Gere o fixture com:  node <scratchpad>/extrair-318.cjs
- * e aponte:            MONTADOR_FIXTURE_318=<caminho>/fixture-318.json
+ * O fixture é FICTÍCIO e versionado (`__fixtures__/aluno-318-ficticio.ts`): recria
+ * a estrutura do caso sem dado de aluno, para a suíte rodar no CI. O fixture
+ * original, extraído do banco, nunca foi versionado por ser dado pessoal.
  */
 import { describe, it, expect, beforeAll, beforeEach, vi } from 'vitest';
-import fs from 'node:fs';
-
-const CAMINHO =
-	process.env.MONTADOR_FIXTURE_318 ??
-	'C:/Users/FELIPE~1/AppData/Local/Temp/claude/C--Users-Felipe-Pedroza-Documents-UnB-nofluxo-2025-1-NoFluxoUNB/b9ea3c94-f2b4-4264-8e97-2f43a0a91c1c/scratchpad/fixture-318.json';
-
-const TEM = fs.existsSync(CAMINHO);
+import { fixtureAluno318 } from './__fixtures__/aluno-318-ficticio';
 
 const dados = vi.hoisted(() => ({
 	periodo: '',
@@ -53,10 +48,7 @@ vi.mock('$lib/services/materias.service', () => ({
 import { authStore } from '$lib/stores/auth';
 import { fluxogramaStore } from '$lib/stores/fluxograma.store.svelte';
 import { gradeStore, type MateriaGrade } from '$lib/stores/grade.store.svelte';
-import {
-	construirMateriasGrade,
-	montarPoolRecomendado
-} from '$lib/services/grade-pool.service';
+import { construirMateriasGrade, montarPoolRecomendado } from '$lib/services/grade-pool.service';
 import { filtrarNaoCursados } from '$lib/utils/subject-codes';
 import {
 	createDadosFluxogramaUserFromJson,
@@ -170,7 +162,7 @@ async function semear(limiteCreditos: number) {
 	const { materias, obrigatoriasSemOferta } = await montarPoolRecomendado(fx.periodo, {
 		limiteCreditos,
 		ordemDoPlano,
-		excluir: [...gradeStore.removidas, ...gradeStore.pool.map((m) => m.codigo)].filter(
+		excluir: [...gradeStore.dispensadas, ...gradeStore.pool.map((m) => m.codigo)].filter(
 			(c) => !cursando.has(c)
 		)
 	});
@@ -179,9 +171,9 @@ async function semear(limiteCreditos: number) {
 	return { ordemDoPlano, materias, obrigatoriasSemOferta };
 }
 
-describe.skipIf(!TEM)('Montador — chamado do aluno 318', () => {
+describe('Montador — chamado do aluno 318', () => {
 	beforeAll(() => {
-		fx = JSON.parse(fs.readFileSync(CAMINHO, 'utf8')) as Fixture;
+		fx = structuredClone(fixtureAluno318) as unknown as Fixture;
 		dados.periodo = fx.periodo;
 		dados.turmas = fx.turmas;
 		dados.materias = fx.materiasPorCodigo;
@@ -262,13 +254,13 @@ describe.skipIf(!TEM)('Montador — chamado do aluno 318', () => {
 	}, 60_000);
 
 	/**
-	 * O aluno cursa 4 matérias de 4 créditos AGORA (16 dos 24 do teto). Sobram 8, e
-	 * é só isso que dá para recomendar — daí o teto de 28 aqui: com folga para uma a
-	 * mais, as três obrigatórias verificadas no banco têm de entrar todas.
+	 * O aluno cursa 4 matérias de 4 créditos AGORA (16 créditos). Com teto de 28
+	 * sobram 12, e as três obrigatórias que ele pode cursar têm de entrar todas:
+	 * duas com pré-requisito cumprido e uma que depende de matéria em curso.
 	 *
-	 * Com o teto em 24 a grade fecha em FGA0211 + IFD0171 e FGA0060 fica de fora,
-	 * o que está CERTO: recomendar 24 créditos por cima de 16 já matriculados dá uma
-	 * grade em que ninguém consegue se inscrever. É o caso do teste seguinte.
+	 * FGA0211 fica de fora de propósito: o pré-requisito dela (FGA0170) não fecha
+	 * nem contando o que ele cursa, e a matrícula seria recusada. Era o "botou
+	 * matéria que nem o pré-requisito eu tenho" do relato.
 	 */
 	it('as obrigatórias pendentes COM oferta entram na grade', async () => {
 		gradeStore.init([], { idUser: null, periodo: fx.periodo });
@@ -276,33 +268,38 @@ describe.skipIf(!TEM)('Montador — chamado do aluno 318', () => {
 		await semear(28);
 		gradeStore.montarAutomatico({ limiteCreditos: 28 });
 
-		// Verificadas no banco: têm turma em 2026.2 e o aluno não cursou nem cursa.
-		const ESPERADAS = ['IFD0171', 'FGA0060', 'FGA0211'];
+		const ESPERADAS = ['IFD0171', 'FGA0060', 'FGA0240'];
 		const naGrade = new Set(gradeStore.selecao.keys());
 		const faltando = ESPERADAS.filter((c) => !naGrade.has(c));
-
-		console.log('\n=== GRADE MONTADA (aluno 318) ===');
-		console.log([...naGrade].join(', '));
 
 		expect(
 			faltando,
 			`obrigatórias pendentes com oferta que ficaram de fora: ${faltando.join(', ')}`
 		).toEqual([]);
+		expect(naGrade.has('FGA0211'), 'FGA0211 tem pré-requisito pendente').toBe(false);
 	}, 60_000);
 
 	/**
 	 * A outra metade da mesma regra: o que ele já cursa gasta o orçamento primeiro.
 	 * Sem isso o montador entregava 24 créditos de recomendação para quem já estava
 	 * matriculado em 16 — 40 no total.
+	 *
+	 * O teto vale para a GRADE, não para a lista: a lista traz toda obrigatória que
+	 * ele pode cursar (mesmo passando do limite) e quem corta é a montagem.
 	 */
-	it('a recomendação cabe no teto contando o que ele já cursa', async () => {
+	it('a grade montada cabe no teto contando o que ele já cursa', async () => {
 		gradeStore.init([], { idUser: null, periodo: fx.periodo });
 		gradeStore.definirCursandoAtual([...(fluxogramaStore.currentCodes ?? [])]);
 		await semear(24);
+		gradeStore.montarAutomatico({ limiteCreditos: 24 });
 
-		const total = gradeStore.pool.reduce((acc, m) => acc + m.creditos, 0);
+		const naGrade = new Set(gradeStore.selecao.keys());
+		const total = gradeStore.pool
+			.filter((m) => naGrade.has(m.codigo))
+			.reduce((acc, m) => acc + m.creditos, 0);
 
-		expect(total, `a lista somou ${total} créditos com teto de 24`).toBeLessThanOrEqual(24);
+		expect(total, `a grade somou ${total} créditos com teto de 24`).toBeLessThanOrEqual(24);
+		expect(total, 'sobrou crédito e nada foi recomendado').toBeGreaterThan(16);
 	}, 60_000);
 
 	it('nenhuma matéria da grade tem pré-requisito não cumprido', async () => {
@@ -357,9 +354,9 @@ describe.skipIf(!TEM)('Montador — chamado do aluno 318', () => {
  * É o "botou matéria que nem o pré-requisito eu tenho ainda": os dois lados do app
  * respondem diferente à mesma pergunta.
  */
-describe.skipIf(!TEM)('Montador — pré-requisito em curso conta para o próximo semestre', () => {
+describe('Montador — pré-requisito em curso conta para o próximo semestre', () => {
 	beforeAll(() => {
-		fx = JSON.parse(fs.readFileSync(CAMINHO, 'utf8')) as Fixture;
+		fx = structuredClone(fixtureAluno318) as unknown as Fixture;
 		dados.periodo = fx.periodo;
 		dados.turmas = fx.turmas;
 		dados.materias = fx.materiasPorCodigo;
@@ -401,7 +398,7 @@ describe.skipIf(!TEM)('Montador — pré-requisito em curso conta para o próxim
 });
 
 /**
- * Três estados de pré-requisito, com os dados reais do aluno 318.
+ * Três estados de pré-requisito, com o cenário do aluno 318.
  *
  * `docs/unb-domain.md:26` diz que MATR não desbloqueia pré-requisito; o Motor 2
  * monta `completedPlusMatr` e recomenda com base nisso. Os dois estão certos no
@@ -410,11 +407,12 @@ describe.skipIf(!TEM)('Montador — pré-requisito em curso conta para o próxim
  * que ainda pode falhar.
  *
  * O padrão único é não decidir escondido: quem depende de matéria em curso recebe
- * rótulo próprio. Nenhum dos dois bloqueia — o aviso segue advisory.
+ * rótulo próprio e entra na montagem. O "pendente" não é proposto pela montagem
+ * automática (a matrícula seria recusada), mas fica na lista para escolha manual.
  */
-describe.skipIf(!TEM)('Montador — três estados de pré-requisito', () => {
+describe('Montador — três estados de pré-requisito', () => {
 	beforeAll(() => {
-		fx = JSON.parse(fs.readFileSync(CAMINHO, 'utf8')) as Fixture;
+		fx = structuredClone(fixtureAluno318) as unknown as Fixture;
 		dados.periodo = fx.periodo;
 		dados.turmas = fx.turmas;
 		dados.materias = fx.materiasPorCodigo;
@@ -454,7 +452,7 @@ describe.skipIf(!TEM)('Montador — três estados de pré-requisito', () => {
 		expect(m.avisoPreRequisito).toContain('CIC0090');
 	}, 60_000);
 
-	it('nenhum dos dois bloqueia: as duas continuam entrando na grade', async () => {
+	it('em curso entra na montagem; pendente fica na lista para escolha manual', async () => {
 		gradeStore.init([], { idUser: null, periodo: fx.periodo });
 		gradeStore.definirCursandoAtual([...(fluxogramaStore.currentCodes ?? [])]);
 		const pool = await construirMateriasGrade(['FGA0240', 'CIC0197'], fx.periodo);
@@ -462,6 +460,13 @@ describe.skipIf(!TEM)('Montador — três estados de pré-requisito', () => {
 
 		gradeStore.montarAutomatico({ limiteCreditos: 24 });
 
+		// A montagem automática não propõe matrícula que seria recusada.
+		expect([...gradeStore.selecao.keys()]).toEqual(['FGA0240']);
+
+		// Mas a matéria continua na lista, e o aluno pode escolher a turma na mão.
+		const cic = gradeStore.pool.find((m) => m.codigo === 'CIC0197');
+		expect(cic, 'CIC0197 saiu da lista').toBeTruthy();
+		gradeStore.selecionarTurma('CIC0197', cic!.turmas[0].turma.id_turmas);
 		expect([...gradeStore.selecao.keys()].sort()).toEqual(['CIC0197', 'FGA0240']);
 	}, 60_000);
 });

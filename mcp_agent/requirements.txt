@@ -7,9 +7,7 @@ pydantic>=2.11.7,<3
 
 # APIs de IA
 google-generativeai==0.8.3
-# Cliente Maritaca e o tipo de timeout do seu transporte HTTPX2.
-openai==3.63.0
-httpx2==2.17.1
+anthropic>=2.10.0,<3
 
 # Banco de Dados
 supabase>=2.24.0,<2.25.0

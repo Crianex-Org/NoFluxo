@@ -21,19 +21,23 @@ import {
 	isMateriaCurrent,
 	type DadosFluxogramaUser,
 	type DadosMateria,
-	type OptativaPlanejadaRef,
 	type OptativaManual,
 	findSubjectInFluxograma
 } from '$lib/types/user';
 import {
 	getCompletedByEquivalenceCodes,
 	getCurrentByEquivalenceCodes,
-	findEquivalenceSourceCodes
+	findEquivalenceSourceCodes,
+	cursadasQueContamNaMatriz
 } from '$lib/types/equivalencia';
 import { getSubjectsBySemester } from '$lib/types/curso';
 import { captureScreenshot } from '$lib/utils/screenshot';
+import { arestasDiretas } from '$lib/utils/export-arestas';
 import { toast } from 'svelte-sonner';
 import type { AuthState } from '$lib/types/auth';
+
+/** Situações do histórico que viram card extra no fluxograma. */
+const STATUS_COM_CARD = new Set(['APR', 'CUMP', 'DISP', 'MATR']);
 
 export type ConnectionMode = 'off' | 'direct' | 'chain' | 'all';
 
@@ -241,13 +245,6 @@ function createFluxogramaStore() {
 		return m;
 	});
 
-	const optativasPlanejadasRefs = $derived.by((): OptativaPlanejadaRef[] =>
-		optativasAdicionadas.map((o) => ({
-			codigoMateria: o.materia.codigoMateria.trim(),
-			semestre: o.semestre
-		}))
-	);
-
 	// Computed: subjects grouped by semester
 	const subjectsBySemester = $derived.by(() => {
 		if (!state.courseData) return new Map<number, MateriaModel[]>();
@@ -400,22 +397,31 @@ function createFluxogramaStore() {
 			optativasAdicionadas.map((o) => o.materia.codigoMateria.trim().toUpperCase())
 		);
 
-		// Matérias cujo status já foi "consumido" por uma obrigatória da matriz via
-		// equivalência (ex.: FGA0146/ED1 nova → FGA0147 roxa) não viram card extra —
-		// senão a mesma disciplina aparece duas vezes no fluxograma.
-		const consumidasPorEquivalencia = new Set<string>();
-		if (course?.equivalencias?.length) {
-			const compCur = new Set(
-				[...completedCodes, ...currentCodes].map((c) => c.trim().toUpperCase())
-			);
-			for (const eq of course.equivalencias) {
-				const origem = (eq.codigoMateriaOrigem || '').trim().toUpperCase();
-				if (!obrigatorias.has(origem) || !compCur.has(origem)) continue;
-				for (const src of findEquivalenceSourceCodes(origem, [eq], compCur)) {
-					consumidasPorEquivalencia.add(src.trim().toUpperCase());
-				}
-			}
-		}
+		const courseByCode = course
+			? new Map(course.materias.map((m) => [m.codigoMateria.trim().toUpperCase(), m]))
+			: new Map<string, MateriaModel>();
+		const historico = fluxo.dadosFluxograma.flat();
+		const temCard = (d: DadosMateria) =>
+			!d.isManual && STATUS_COM_CARD.has(String(d.status ?? '').toUpperCase());
+
+		// Cursadas que já cumprem algo da matriz, por equivalência satisfeita ou
+		// pelo par codigoEquivalente (cursadasQueContamNaMatriz). As que cumprem
+		// obrigatória não viram card extra: o status já aparece no card dela (ex.:
+		// FGA0146/ED1 nova → FGA0147 roxa). As que cumprem optativa continuam (a
+		// optativa não tem lugar fixo na grade), mas como optativa, não módulo
+		// livre — e somem se a própria optativa já tem card, para não duplicar.
+		const concluidas = getCompletedSubjectCodes(fluxo);
+		const cursando = getCurrentSubjectCodes(fluxo);
+		const cumpremDaMatriz = (codigos: Set<string>) =>
+			cursadasQueContamNaMatriz(codigos, course?.equivalencias ?? [], concluidas, cursando, historico);
+		const consumidas = cumpremDaMatriz(obrigatorias);
+		const valemOptativa = cumpremDaMatriz(
+			new Set((course?.materias ?? []).filter(isOptativa).map((m) => m.codigoMateria.trim().toUpperCase()))
+		);
+		const comCardProprio = new Set([
+			...planejadas,
+			...historico.filter(temCard).map((d) => d.codigoMateria.trim().toUpperCase())
+		]);
 
 		// Ordinal do semestre: sequência CONTÍNUA do primeiro ao último período do
 		// histórico (2022.2→1, 2023.1→2, …), casando com o "semestre atual" do
@@ -448,10 +454,6 @@ function createFluxogramaStore() {
 			return idx >= 0 ? idx + 1 : 1;
 		};
 
-		const courseByCode = course
-			? new Map(course.materias.map((m) => [m.codigoMateria.trim().toUpperCase(), m]))
-			: new Map<string, MateriaModel>();
-
 		// Dedup por código+período (não só código): repetíveis aprovadas mais de
 		// uma vez (ex.: extensão para créditos de optativa) geram um card por
 		// semestre cursado — e cada um soma nas horas da coluna.
@@ -464,13 +466,15 @@ function createFluxogramaStore() {
 				const chave = `${codeU}|${String(dados.anoPeriodo ?? '').trim()}`;
 				if (seen.has(chave)) continue;
 				if (obrigatorias.has(codeU) || planejadas.has(codeU)) continue;
-				if (consumidasPorEquivalencia.has(codeU)) continue;
-				if (dados.isManual) continue; // manuais já rendem via optativasAdicionadas
-				const st = String(dados.status ?? '').toUpperCase();
-				if (st !== 'APR' && st !== 'CUMP' && st !== 'DISP' && st !== 'MATR') continue;
+				if (consumidas.has(codeU)) continue;
+				// Manuais já rendem via optativasAdicionadas; REP/TRANC não têm card.
+				if (!temCard(dados)) continue;
+				const daMatriz = courseByCode.get(codeU);
+				const equivaleOptativa = daMatriz ? undefined : valemOptativa.get(codeU);
+				if (equivaleOptativa && comCardProprio.has(equivaleOptativa)) continue;
 				seen.add(chave);
 
-				const daMatriz = courseByCode.get(codeU);
+				const st = String(dados.status ?? '').toUpperCase();
 				const resolvida = materiasResolvidas.get(codeU);
 				const materia: MateriaModel = daMatriz ?? {
 					// Fora da matriz (módulo livre/eletiva): sintetiza o card com os
@@ -484,7 +488,8 @@ function createFluxogramaStore() {
 						dados.nomeMateria?.trim() || resolvida?.nome || dados.codigoMateria.trim(),
 					creditos: dados.creditos ?? resolvida?.creditos ?? 0,
 					nivel: 0,
-					tipoNatureza: 1
+					tipoNatureza: 1,
+					equivaleOptativa
 				};
 
 				const semestre = st === 'CUMP' ? 1 : ordinalDe(dados.anoPeriodo);
@@ -582,9 +587,6 @@ function createFluxogramaStore() {
 		},
 		get optativaPlanejadaSemestrePorCodigo() {
 			return optativaPlanejadaSemestrePorCodigo;
-		},
-		get optativasPlanejadasRefs() {
-			return optativasPlanejadasRefs;
 		},
 		get historicoManualPendenteSalvar() {
 			return historicoManualPendenteSalvar;
@@ -849,24 +851,11 @@ function createFluxogramaStore() {
 			);
 		},
 
-		/**
-		 * Remove optativa do planejamento (persistência fica para ação explícita em "Salvar no perfil").
-		 */
-		async removeOptativaPlanejada(codigoMateria: string): Promise<boolean> {
-			await this.removeOptativa(codigoMateria);
-			return true;
-		},
-		/**
-		 * Compat: manter assinatura antiga para componentes legados.
-		 */
-		async removeOptativaPlanejadaESalvar(codigoMateria: string): Promise<boolean> {
-			return this.removeOptativaPlanejada(codigoMateria);
-		},
-
-		async saveOptativasPlanejadas() {
+		/** Envia ao perfil as alterações locais do histórico manual ("Salvar no perfil"). */
+		async salvarAlteracoesPerfil() {
 			const user = authStore.getUser();
 			if (state.isAnonymous || !user?.idUser || !user.dadosFluxograma) {
-				toast.error('Entre na conta para salvar o planejamento de optativas.');
+				toast.error('Entre na conta para salvar as alterações no perfil.');
 				return;
 			}
 			const next = getOptativasManuaisAtuais();
@@ -1011,11 +1000,19 @@ function createFluxogramaStore() {
 			// "Todas as conexões": a imagem usa o desenho próprio da exportação (setas só
 			// entre vizinhos + "também requer"), então a tela fica sem setas durante a captura.
 			const comConexoes = captureOptions?.connectionMode === 'all';
-			const conexoes = comConexoes
-				? (state.courseData?.materias ?? []).flatMap((m) =>
-						(m.preRequisitos ?? []).map((pr) => ({ de: pr.codigoMateria, para: m.codigoMateria }))
-					)
-				: undefined;
+			// Fonte única das arestas (mesma do PDF do plano): expressão completa de
+			// pré/co-requisitos, sem ancestrais transitivos. O filtro de "cards presentes"
+			// acontece na cópia do DOM.
+			const curso = state.courseData;
+			const conexoes =
+				comConexoes && curso
+					? arestasDiretas(
+							curso,
+							curso.materias.map((m) => m.codigoMateria)
+						)
+					: comConexoes
+						? []
+						: undefined;
 			const nomes = comConexoes
 				? Object.fromEntries(
 						(state.courseData?.materias ?? []).map((m) => [m.codigoMateria.trim().toUpperCase(), m.nomeMateria])

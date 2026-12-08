@@ -2,7 +2,7 @@
 id: SUB-ai
 title: Darcy AI — serviço Python, busca semântica e integração de agentes
 aliases:
-  - Darcy Sabiá Maritaca Gemini
+  - Darcy Sabiá Claude Gemini
   - orquestrador embeddings pgvector RAG
 watches:
   - backend/src/services/studies/**
@@ -41,7 +41,7 @@ Esta página descreve o código local de `mcp_agent/` e suas fronteiras com o ba
 | Fonte | Símbolos / responsabilidade atual |
 |---|---|
 | [`mcp_agent/api_producao.py`](../../../mcp_agent/api_producao.py) | `app`, `verificar_api_key`, `Consulta`, `BuscaMaterias`; rotas HTTP, clientes globais, seleção de ferramenta, consultas Supabase e streaming SSE |
-| [`mcp_agent/sabia_utils.py`](../../../mcp_agent/sabia_utils.py) | `normalizar_termos_busca`, `parse_resposta_sabia`, `codigos_validos_de`, `linha_uso_embeddings`, `maritaca_client_kwargs`; funções testáveis sem importar os clientes globais |
+| [`mcp_agent/sabia_utils.py`](../../../mcp_agent/sabia_utils.py) | `normalizar_termos_busca`, `parse_resposta_sabia`, `codigos_validos_de`, `linha_uso_embeddings`, `claude_client_kwargs`, `linha_uso_claude`, `tools_para_claude`; funções testáveis sem importar os clientes globais |
 | [`mcp_agent/tool_call_utils.py`](../../../mcp_agent/tool_call_utils.py) | `extrair_tool_call_texto`, `termo_materia`; recuperação de chamadas que o modelo devolve como texto |
 | [`mcp_agent/jobs/databaseScript_gemini.py`](../../../mcp_agent/jobs/databaseScript_gemini.py) | Job manual de reconstrução dos embeddings Gemini da tabela `materias_vetorizadas` |
 | [`mcp_agent/jobs/databaseScript.py`](../../../mcp_agent/jobs/databaseScript.py) | Job legado com `SentenceTransformer("all-MiniLM-L6-v2")`; não é a busca usada pela API atual |
@@ -56,9 +56,34 @@ No frontend, os métodos que chamam `/assistente/analyze-sabia(-stream)` (`sendM
 
 O backend também pode fazer a geração e a orquestração em TypeScript. Nesse caminho, `SabiaService.buscarMaterias` chama apenas `/buscar-materias`, que gera embeddings e consulta o RPC sem chamar um LLM Python. A busca é consumida pelo Darcy legado em [`services/agente/tools/materia_tools.ts`](../../../backend/src/services/agente/tools/materia_tools.ts) e pelos atuadores do orquestrador em [`services/chat/`](../../../backend/src/services/chat/). Não atribuir ao Python a persistência de conversa, as cotas do usuário ou o planejamento de formatura: essas responsabilidades estão no backend.
 
-O caminho `POST /chat/send`, implementado por [`ChatController`](../../../backend/src/controllers/chat_controller.ts), usa `SupabaseSession` com identidade extraída do usuário autenticado e `createOrquestradorAgent`. O provider [`createMaritacaModel`](../../../backend/src/services/chat/model_provider.ts) usa `OpenAIChatCompletionsModel` do SDK `@openai/agents` e o modelo `MARITACA_MODELS.AGENTE` definido em [`config/maritaca.ts`](../../../backend/src/config/maritaca.ts). O modelo atual dessa configuração é `sabia-4`.
+O caminho `POST /chat/send`, implementado por [`ChatController`](../../../backend/src/controllers/chat_controller.ts), usa `SupabaseSession` com identidade extraída do usuário autenticado e `createOrquestradorAgent`. O provider [`createMaritacaModel`](../../../backend/src/services/chat/model_provider.ts) (nome mantido por compatibilidade) devolve [`ClaudeAgentsModel`](../../../backend/src/services/chat/claude_agents_model.ts), adaptador do SDK `@openai/agents` para a Messages API, com `CLAUDE_MODELS.AGENTE` de [`config/claude.ts`](../../../backend/src/config/claude.ts) (padrão `claude-haiku-5-5`). O `sabia-4` só aparece em linhas antigas de `ai_usage_log`.
 
 Em [`orquestrador_agent.ts`](../../../backend/src/services/chat/orquestrador_agent.ts), integralização e optativas são ferramentas do orquestrador. Grade/horário livre e módulo livre também existem no código, registrados somente quando há `apenasComOferta && curriculoCompleto && horarioLivre`. A integralização e a grade passam por wrappers de revisão; o orquestrador conserva a resposta final, usando agentes como ferramentas. As restrições acadêmicas e o protocolo textual `MONTAR_GRADE` estão nas instruções do modelo. Esse panorama representa implementação local, não comprovação de ativação nem de qualidade das respostas em produção.
+
+## Chat da Darcy: respostas diretas — 24/11/2026
+
+Revisão de fonte e mudanças locais do plano [`2026-11-23_darcy-respostas-diretas.md`](../../../plans/2026-11-23_darcy-respostas-diretas.md), na branch `correcao_darcyAI`, sem deploy. As medidas vêm de `npm run ia:conversas` (processo, banco do `.env`, chamadas reais à Claude) e de um teste pelo backend HTTP local.
+
+- **Não há temperatura.** No Haiku 5.5, `temperature`/`top_p`/`top_k` fora do padrão dão 400. A alavanca é `output_config.effort`, lida por `esforcoDoChat()` (`CLAUDE_EFFORT_CHAT`, padrão `low`, inválido cai no padrão) em `claude_chat.ts` e `claude_agents_model.ts`. O thinking é adaptativo, ligado por padrão no modelo.
+- **Sessão do `/chat/send`.** Desde o merge com a `release/v2.4.0` vale a sessão da release: ordem por `id` (serial) e janela de `TURNOS_NA_JANELA` turnos (`montarJanela`), no lugar do desempate por `created_at` e do `maxTurnos` desta branch. O teste de ordem dentro de um mesmo insert (o `tool_result` antes do `tool_use` dava HTTP 500) continua em `session-persistence.test.ts`.
+- **Orquestrador.** Na Darcy única da release a resposta do atuador de integralização volta a passar pelo orquestrador (o `stopAtToolNames` desta branch saiu no merge: a Darcy pode combinar tools no turno). O revisor numérico usa `numerosDoTexto`, que junta o separador de milhar ("2.130"); antes ele reprovava toda resposta. `consultar_opinioes_disciplina`, `consultar_turmas_materia` (até 8 códigos) e `listar_optativas_do_curso` vêm do registry do planejador (`TOOLS_DO_REGISTRY`), medidas por `medirTool`. `consultar_integralizacao` usa `calcularIntegralizacao` (o cálculo da tela do Fluxograma) para trazer horas exigidas, que faltam e `percentualPorHoras`; o percentual do histórico se chama `percentualObrigatoriasConcluidas`, porque é por contagem de obrigatórias. O adaptador (`claude_agents_model.ts`) reenvia os blocos `thinking` só no turno atual: a assinatura deles não sobrevive ao corte de 10 turnos da sessão, e reenviá-los dava 400 da 12ª mensagem em diante. As tools dos atuadores gravam `ai_tool_calls` via `medirTool`, usando a lista `toolCalls` do contexto da pergunta. **Busca ranqueada** (desde 29/11/2026, [plano](../../../plans/2026-11-24_darcy-busca-ranqueada-optativas.md); `buscarRanqueado` em [busca_ranqueada.ts](../../../backend/src/services/agente/busca_ranqueada.ts)): `buscar_optativas` (tipo `ambos`), `buscar_modulo_livre` (tipo `modulo_livre`) e o `buscar_materias_unb` do planejador usam o mesmo helper. O Python, no modo detalhado, devolve os vetores dos termos e as candidatas do catálogo com a semelhança por termo, sem o corte em 25. O backend compara os vetores dos termos com os das optativas da matriz e das substitutas (lidos de `materias_vetorizadas`, cache de 1 hora por código), dá uma nota combinada (maior semelhança + 0,01 por termo adicional acima de 0,70, até 3) e aplica os limiares: optativa `≥ máx(0,79; melhor − 0,04)`, módulo livre `≥ máx(0,75; melhor − 0,10)`. Depois filtra antes do corte (já cursadas, equivalência, plano, turma no Montador, genéricas só no módulo livre), marca `pre_requisito_pendente` e corta por tipo: `ambos` 8 + 5, `optativas` 8, `modulo_livre` 8. O módulo livre pede 60 candidatas por termo. Sem matriz ou com o Python antigo, as três seguem o caminho anterior: o complemento pelo nome, `equivale_a` e `pre_requisito_pendente` (`1cb22f9c`, `91215ee5`) continuam como fallback. Medido com `npm run ia:busca`: 7 de 7 casos, contra 3 de 7 antes. O orquestrador também tem `listar_optativas_do_curso` (o executor do planejador, até 15 itens) para pedido sem tema. Quando o filtro de matriz zera a busca, o aviso de `buscar_optativas` separa obrigatórias da matriz (`obrigatorias_do_tema`) de matérias de outros cursos.
+
+O contrato de resultado das tools, os fatos entre turnos, os pré-requisitos e a resolução por nome do planejador estão no [dossier backend](backend-api-and-motor2.md).
+
+Desde 29/11/2026 (local), as três rotas de chat devolvem `nomes` (código → nome das matérias citadas na resposta, [nomes_materias.ts](../../../backend/src/services/chat/nomes_materias.ts)), e o chip do chat mostra o nome em todas as telas. Detalhes no [dossier backend](backend-api-and-motor2.md).
+
+## Módulo livre já cursado — 04/12/2026
+
+A tool `consultar_modulo_livre_cursado` (registry e `TOOLS_DO_REGISTRY`, `requiresPlano: false`) responde quantas horas de módulo livre o aluno já tem. O cálculo está em [modulo_livre_cursado.ts](../../../backend/src/services/agente/modulo_livre_cursado.ts) e segue a mesma regra do selo do fluxograma (cenários comuns em `backend/tests-ts/fixtures/modulo-livre-paridade.json`, rodados no Jest e no Vitest):
+
+- entram disciplinas APR/CUMP/DISP do `fluxograma_atual` que não estão na matriz (nenhuma natureza), nem no par `codigo_equivalente` com matéria da matriz (nos dois sentidos), nem em equivalência satisfeita pelo que o aluno integralizou. Matérias em curso não somam;
+- matriz: `matriz_curricular` do `fluxograma_atual` (a do fluxograma) e, sem ela, `historicos_usuarios`;
+- equivalências no mesmo escopo do frontend (`filtrarEquivalenciasDoContexto`: curso + currículo > curso > global por matéria, sem vigência futura) e nos mesmos formatos (recursivo, legado `{materias, operador}`, texto em `expressao_logica`, `expressao_original` como fallback; `expressaoDeEquivalencia` em `utils/expressao_logica.ts`);
+- repetível aprovada em períodos diferentes soma cada vez (dedup por código + período);
+- devolve `horasCursadas`, `tetoHoras` (`matrizes.ch_maxima_componentes_eletivos`, quando a matriz informa) e `horasQueContam` (cursadas limitadas ao teto), descritas como estimativa. O rótulo vem do SIGAA ("Carga Horária Máxima de Componentes Eletivos", raspado em `DBA/scraping/scraping_ementa.py`); num caso testado, 480h fora da matriz com teto 360h bateu com a diferença de 120h no total integralizado do SIGAA;
+- erro de banco e fluxograma ilegível lançam (o registry devolve `erro`); sem histórico/fluxograma devolve `sem_historico`; matriz não cadastrada, `sem_matriz`.
+
+O perfil do orquestrador (`perfil_aluno.ts`) mostra a coluna "Complementares" do SIGAA como "complementar (atividades complementares, NÃO é módulo livre)"; antes dizia "módulo livre/complementar". O orquestrador e as regras do prompt legado (`system_prompt.ts`) mandam tirar essas horas sempre da tool e responder com o total, até 5 disciplinas e quantas restam (`COMO_RESPONDER_MODULO_LIVRE_CURSADO`).
 
 ## Contratos HTTP do serviço Python
 
@@ -66,12 +91,12 @@ Todas as rotas POST abaixo usam `Depends(verificar_api_key)`. O backend deve env
 
 | Rota | Corpo / retorno | Comportamento e limites |
 |---|---|---|
-| `GET /health` | `{status, service, version, commit}` | Sem autenticação. Retorna `healthy`, `Darcy AI`, versão `2.0` e `GIT_SHA`; não testa Gemini, Maritaca, Supabase ou validade da chave compartilhada |
+| `GET /health` | `{status, service, version, commit}` | Sem autenticação. Retorna `healthy`, `Darcy AI`, versão `2.0` e `GIT_SHA`; não testa Gemini, Claude, Supabase ou validade da chave compartilhada |
 | `POST /buscar-materias` | `BuscaMaterias`: `termos_busca: list[str]`, `user_id?`, `pergunta_id?`; retorna `{materias}` | Busca vetorial pura. Sem termo não vazio: HTTP 400. Falha engolida na ferramenta normalmente resulta em lista vazia, não em erro HTTP |
 | `POST /recomendar` | `Consulta`: `interesse: str`, `matriz_curricular = ""`, `user_id?`, `pergunta_id?`; retorna `{success, disciplinas, resposta_completa, usage}` | Interesse vazio: HTTP 400. Optativas sem matriz: `success: false` e mensagem `Envie o historico academico`. Exceção no processamento: HTTP 500 com `detail=str(e)` |
 | `POST /recomendar-stream` | Mesmo `Consulta`; resposta `text/event-stream` | Eventos JSON no campo `stage`; erro após início do stream é evento `error`, não necessariamente status HTTP de erro |
 
-`verificar_api_key` usa `hmac.compare_digest`. Se a chave do servidor não estiver configurada, a dependência retorna 503; chave ausente/incorreta retorna 401. Os outros clientes são criados no import do módulo: configuração inválida do Supabase/Maritaca pode impedir a subida antes que qualquer rota responda. O fail-closed da chave não equivale a uma garantia de startup para toda combinação de variáveis ausentes.
+`verificar_api_key` usa `hmac.compare_digest`. Se a chave do servidor não estiver configurada, a dependência retorna 503; chave ausente/incorreta retorna 401. Os outros clientes são criados no import do módulo: configuração inválida do Supabase/Claude pode impedir a subida antes que qualquer rota responda. O fail-closed da chave não equivale a uma garantia de startup para toda combinação de variáveis ausentes.
 
 O fluxo SSE em `recomendar_materias_stream` emite `thinking`, `searching`, `generating`, zero ou mais `disciplina`, `usage` e `done`/`error`. `disciplina.data` contém `{codigo, nome, nota, justificativa}`; `done.resultado` contém a resposta completa. `_fim` envia `usage` antes de todo término, inclusive resposta direta sem ferramenta, matriz ausente e exceção. A geração solicita `stream_options={"include_usage": True}` e trata o chunk de uso sem `choices`.
 
@@ -103,14 +128,14 @@ O RPC registrado em [`supabase/migrations/latest_init_from_export.sql`](../../..
 
 `_log_ai_usage_embeddings` faz insert best-effort em `ai_usage_log`. `linha_uso_embeddings` estima tokens por `ceil(len(" ".join(termos))/4)`, mínimo 1, pois o retorno de embeddings não fornece contagem de tokens nesse código. Registra modelo, endpoint, duração, sucesso, trecho dos termos de até 120 caracteres e UUIDs válidos de usuário/pergunta. IDs inválidos tornam-se `None`. Nos caminhos executados com contexto de IA, o backend manda esses IDs para agrupar busca e geração na mesma pergunta. A busca autenticada independente em `/planejamento/modulo-livre-sugestoes` não cria esse contexto nem reserva pergunta/verifica teto diário; suas embeddings podem ser registradas sem IDs. A [KB de segurança](auth-security-and-privacy.md) descreve esse limite de cobertura dos controles.
 
-Nos caminhos `/recomendar(-stream)`, `_buscar_materias_logando` usa termos normalizados e registra o indicador de falha da ferramenta. Em `/buscar-materias`, a rota chama a ferramenta sem `estado` e grava `success=True` mesmo se ela tiver engolido uma falha; também passa os termos pré-normalização final ao logger. Uma linha de uso desse endpoint não comprova sucesso da busca nem contagem exata de embeddings. As chamadas Maritaca retornam `usage` por modelo; `total_tokens` ausente/zero é recalculado como prompt + completion. A persistência do uso Maritaca ocorre no backend consumidor, enquanto o Python registra diretamente o uso Gemini.
+Nos caminhos `/recomendar(-stream)`, `_buscar_materias_logando` usa termos normalizados e registra o indicador de falha da ferramenta. Em `/buscar-materias`, a rota chama a ferramenta sem `estado` e grava `success=True` mesmo se ela tiver engolido uma falha; também passa os termos pré-normalização final ao logger. Uma linha de uso desse endpoint não comprova sucesso da busca nem contagem exata de embeddings. As chamadas à Claude retornam `usage` por modelo, convertido por `linha_uso_claude` na mesma conta do backend (`claude_usage.ts`): prompt = entrada equivalente a preço cheio, completion = saída, total = tokens reais; no stream o uso vem de `get_final_message()`. A persistência desse uso ocorre no backend consumidor, enquanto o Python registra diretamente o uso Gemini.
 
 ## Configuração, execução e observabilidade
 
 | Variável | Leitura / finalidade |
 |---|---|
 | `ANTHROPIC_API_KEY` | Backend Node: planejador (`/assistente/chat`, `/planejamento/chat`), classificação de dificuldade e orquestrador `/chat/send` (adaptador `claude_agents_model.ts` para o SDK de agentes), pela Claude. Preços em USD e saldo: migration `20261113_ia_claude_precos_saldo.sql` (fonte; aplicação em produção exige verificação) |
-| `MARITACA_API_KEY` | Serviço Python e, no backend Node, o filtro de escopo da Darcy (`s5-free`, ver [backend](backend-api-and-motor2.md)). Cliente OpenAI compatível com `https://chat.maritaca.ai/api`; Python usa `sabiazinho-4` para roteamento e `sabia-4` para geração |
+| `ANTHROPIC_API_KEY` | Serviço Python (SDK `anthropic`, desde 19/11/2026; antes Maritaca, descontinuada, #430) e backend Node. No Python, `CLAUDE_MODEL_CLASSIFICACAO` escolhe o modelo do roteamento e `CLAUDE_MODEL_AGENTE` o da geração (padrão `claude-haiku-5-5` nos dois). O backend só considera a Sabiá disponível com a chave definida |
 | `GOOGLE_API_KEY` | Configuração global do SDK Gemini |
 | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | Cliente de banco servidor; nunca pertencem ao frontend |
 | `MCP_AGENT_API_KEY` | Chave compartilhada backend → FastAPI, carregada no startup |
@@ -121,11 +146,11 @@ Nos caminhos `/recomendar(-stream)`, `_buscar_materias_logando` usa termos norma
 
 `load_dotenv()` carrega configuração no módulo da API e no job Gemini. O startup imprime somente presença/ausência das variáveis, sem valores de chaves. Contudo, o código também imprime termos, matriz curricular, códigos/nome de disciplina e, no endpoint não streaming, texto completo da resposta. `ai_usage_log` inclui trecho da busca e identificadores; logs e telemetria não devem ser tratados como anônimos só porque as chaves não são impressas.
 
-[`requirements.txt`](../../../mcp_agent/requirements.txt) fixa OpenAI `3.63.0` e HTTPX2 `2.17.1` para o cliente da Maritaca. Supabase `>=2.24.0,<2.25.0` continua trazendo `httpx` para seu próprio transporte. As demais dependências seguem as restrições do arquivo. Os jobs usam `tqdm`, e o legado usa `sentence_transformers`. Essas dependências dos jobs ficam fora dos requisitos de produção do serviço.
+[`requirements.txt`](../../../mcp_agent/requirements.txt) inclui FastAPI `>=0.115.0`, Uvicorn `>=0.32.0`, Pydantic `>=2.11.7,<3`, `google-generativeai==0.8.3`, OpenAI `>=1.68.0`, Supabase `>=2.24.0,<2.25.0`, dotenv e requests. Não é um lockfile de todo o ambiente. Os jobs usam `tqdm`, e o legado usa `sentence_transformers`; essas dependências não constam no requirements de produção do serviço.
 
-`start_api.sh` e equivalente Windows usam `../venv` e Uvicorn na porta 8000 com reload. `start_api_production.sh` usa quatro workers e `--no-access-log`. O Dockerfile copia os módulos Python do topo, importa `api_producao` no build com configuração fictícia e rede desativada e usa dois workers no runtime. O healthcheck do container consulta `/health`, que verifica a resposta HTTP da aplicação.
+`start_api.sh` e equivalente Windows usam `../venv` e Uvicorn na porta 8000 com reload. `start_api_production.sh` usa quatro workers e `--no-access-log`. O Dockerfile usa dois workers, não quatro; copia os módulos Python do topo, sem incluir os jobs no runtime. O healthcheck do container consulta `/health`; sucesso comprova resposta HTTP da aplicação, não acesso aos provedores.
 
-Em `sabia_utils.py`, o cliente da Maritaca usa `httpx2.Timeout` na inicialização e nas opções de cada chamada. A conexão tem limite de 10 s e as chamadas têm zero retries. O roteamento usa 60 s de leitura, a geração sem stream usa 240 s e o stream usa 90 s de inatividade de leitura. No backend, `SABIA_TIMEOUT_MS=360_000`, `SABIA_BUSCA_TIMEOUT_MS=15_000` e `SABIA_STREAM_IDLE_TIMEOUT_MS=120_000` delimitam a espera HTTP. `pior_caso_recomendar_s` calcula 320 s para conexões, roteamento e geração sem stream.
+Em `sabia_utils.py`, o timeout de conexão com a Claude é 10 s, sem retries; roteamento não streaming usa 60 s, geração não streaming usa 240 s e geração streaming usa 90 s de leitura/inatividade. O limite de 240 s não governa `/recomendar-stream`. No backend, `SABIA_TIMEOUT_MS=360_000`, `SABIA_BUSCA_TIMEOUT_MS=15_000` e `SABIA_STREAM_IDLE_TIMEOUT_MS=120_000` delimitam a espera HTTP. A soma de 320 s calculada por `pior_caso_recomendar_s` cobre apenas roteamento/geração e conexões, não estabelece limite global para Gemini/RPC.
 
 ## Evidência de testes e limites da revisão
 
@@ -137,7 +162,7 @@ python3 test_sabia_utils.py       # 27/27 passaram
 python3 test_tool_call_utils.py   # 7/7 passaram
 ```
 
-Os testes cobrem parser de cards, notas, códigos permitidos, deduplicação, limites de termos, timeouts, relação com os tetos do backend, contexto do uso de embeddings e fallback de tool calls. Parte das verificações inspeciona AST do arquivo de API para confirmar chamadas e opções esperadas. Quando `httpx2` não está instalado, a suíte de funções puras usa um substituto mínimo para testar os valores de timeout.
+Os testes cobrem parser de cards, notas, códigos permitidos, deduplicação, limites de termos, timeouts, relação com os tetos do backend, contexto do uso de embeddings e fallback de tool calls. Parte das verificações inspeciona AST do arquivo de API: confirma que o código contém chamadas/opções esperadas, sem exercitar a execução HTTP, autenticação, stream real ou resposta dos provedores. Quando `httpx` não está instalado, a suíte de funções puras usa um substituto mínimo para testar os valores de timeout.
 
 O job Pytest de [`pipelineCI.yml`](../../../.github/workflows/pipelineCI.yml) executa em `DBA/tests`, não essas duas suítes de `mcp_agent`. Alterações Python disparam o filtro Python e Black/Flake8, mas isso não significa execução dos testes funcionais do serviço de IA. Nenhum teste HTTP completo do módulo, embedding real, compatibilidade instalada do RPC ou disponibilidade pública foi rodado nesta exploração.
 

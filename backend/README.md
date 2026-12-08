@@ -101,12 +101,15 @@ classificação de dificuldade é a **Claude (Anthropic)**, pelo SDK oficial. As
   para agente e classificação, trocáveis por `CLAUDE_MODEL_AGENTE` e
   `CLAUDE_MODEL_CLASSIFICACAO`. Sem a chave, as rotas de chat respondem 503.
 - **Filtro de escopo:** nos três chats (`/chat/send`, `/assistente/chat`,
-  `/planejamento/chat`), depois da cota e antes do agente, a Maritaca
-  (`s5-free`, sem raciocínio; `MARITACA_MODEL_FILTRO_ESCOPO` troca) responde só
-  `0` (acadêmico) ou `1` (fora). Precisa de `MARITACA_API_KEY`. Fora do escopo a
+  `/planejamento/chat`), depois da cota e antes do agente, a Claude
+  (`CLAUDE_MODELS.FILTRO_ESCOPO`, Haiku com esforço baixo; `CLAUDE_MODEL_FILTRO_ESCOPO`
+  troca) responde só `0` (acadêmico) ou `1` (fora). Precisa de `ANTHROPIC_API_KEY`. Fora do escopo a
   rota devolve a recusa padrão com `foraDeEscopo: true`, sem montar contexto nem
   chamar o agente; a pergunta conta na cota. Falha do filtro deixa seguir
   (fail-open). `DARCY_FILTRO_ESCOPO=false` desliga.
+- **Memória do chat:** a consolidação de `chat_sessions.memoria`
+  ([`chat/memoria_aluno.ts`](src/services/chat/memoria_aluno.ts), rota `chat-memoria`
+  no log) também usa a Claude (`CLAUDE_MODELS.CLASSIFICACAO`) desde 19/11/2026.
 - **Código:** [`llm/claude_chat.ts`](src/services/llm/claude_chat.ts) (planejador e
   classificação) e [`chat/claude_agents_model.ts`](src/services/chat/claude_agents_model.ts)
   (adaptador para o SDK `@openai/agents`).
@@ -136,6 +139,12 @@ classificação de dificuldade é a **Claude (Anthropic)**, pelo SDK oficial. As
   registrados batem com os cobrados; gasta crédito (centavos de dólar) e escreve o
   relatório em `e2e-relatorios/` (fora do git). A busca por nome ou tema depende do
   `mcp_agent` no ar.
+- **Busca de disciplinas com dados reais:** `npm run ia:busca` mede a busca da
+  Darcy (optativas esperadas, módulos livres com turma, genéricas e latência) com o
+  aluno de `IA_E2E_ALUNO_EMAIL`; `-- --bruto` imprime também o ranking por vetor.
+  Só leitura: chama o `mcp_agent` (`/buscar-materias`) e o banco do `.env`, gasta
+  embeddings do Gemini (centavos), não chama a Claude. O relatório vai para
+  `scripts/out/` (fora do git).
 
 Perguntas pagas dessas rotas exigem login, verificam teto de custo e reservam cota
 via [`ia_acesso.ts`](src/utils/ia_acesso.ts); falha tenta estornar. `/turmas COD` nos
@@ -159,6 +168,38 @@ npm run lint
 
 A existência dos testes não confirma resultado atual ou comportamento publicado.
 Specs em `../docs/` são referências de intenção; use a KB para a implementação.
+
+- `src/index.ts` — entrada; `src/controllers/` — rotas por domínio
+  (`fluxograma_controller.ts`, `PlanejamentoController.ts`, `assistente_controller.ts`,
+  `chat_controller.ts`, `cursos/materias/users`).
+- `src/services/` — regras de negócio: `plano_formatura.service.ts` (Motor 2),
+  `sabia.service.ts` (ponte com o mcp_agent), `services/chat/`, `services/agente/`.
+  Specs do Motor 2 e do orquestrador de chat em `docs/` na raiz do repo.
+- `docs/` (desta pasta) — dumps do schema Supabase (`database_schema.json`,
+  `database_functions.sql`, RLS, triggers), gerados com `npm run export-schema`;
+  o baseline de migration gerado vai para `supabase/migrations/` na raiz do repo.
+
+### Analytics de uso (#353)
+
+`POST /analytics/acesso` (`controllers/analytics_controller.ts`,
+`services/analytics/acessos.ts`) recebe `{ rota }` a cada tela aberta no
+frontend e responde `204` antes de gravar. A rota é o padrão do SvelteKit
+(`/meu-fluxograma/:courseName`), nunca a URL. Com Bearer válido, o usuário entra
+no DAU como `HMAC-SHA256(ANALYTICS_HASH_SECRET, "dia:id")`, que muda a cada dia.
+Tem limite por IP próprio (`RATE_LIMIT_ANALYTICS_PER_MIN`, padrão 120), fora do
+global. Os contadores ficam em `analytics_acessos_dia` / `analytics_usuarios_dia`
+(migration `supabase/migrations/20261117000000_analytics_acessos.sql`), e o
+dashboard admin lê pela RPC `get_analytics_acessos`.
+
+- `ANALYTICS_HASH_SECRET` (≥ 32 caracteres) precisa estar no secret do GitHub e
+  chega ao pod pelo `deploy.yml`. Sem ela, os acessos contam por rota, mas o DAU
+  fica em 0.
+- Sem a migration, o backend avisa uma vez no log e descarta os acessos.
+
+O parse de histórico em PDF **não passa pelo backend**: é client-side no frontend
+(`pdfjs-dist`) seguido da RPC `casar_disciplinas` no Supabase. O antigo serviço
+Python `parse-pdf/` e a UI manual `testes-web/` foram removidos na reorganização
+(fase 3); o histórico está no git.
 
 `npm run export-schema` executa [`scripts/export_schema.ts`](scripts/export_schema.ts):
 consulta o Supabase configurado e sobrescreve os snapshots em `backend/docs/`

@@ -33,6 +33,25 @@ export async function getPeriodoAtivo(): Promise<string> {
 }
 
 /**
+ * Último dia para incluir disciplina no período (25% do semestre, Res. CEG
+ * 0003/2021), ISO. `null` quando o calendário não cobre o período ou não pôde ser
+ * lido — quem chama trata como "não sei" e não avisa nada.
+ */
+export async function getLimiteInclusao(periodo: string): Promise<string | null> {
+	try {
+		const { data, error } = await supabase
+			.from('calendario_academico')
+			.select('limite_matricula_25pct')
+			.eq('periodo', periodo)
+			.maybeSingle();
+		if (error) return null;
+		return (data as { limite_matricula_25pct: string | null } | null)?.limite_matricula_25pct ?? null;
+	} catch {
+		return null;
+	}
+}
+
+/**
  * Busca as turmas ofertadas para um conjunto de matérias no período informado
  * (ou no período ativo, se omitido). Retorna lista achatada — o agrupamento por
  * matéria fica a cargo do chamador (via `id_materia`).
@@ -54,6 +73,29 @@ export async function getTurmasPorMaterias(
 
 	if (error) throw new Error(error.message);
 	return (data as TurmaOferta[] | null) ?? [];
+}
+
+/**
+ * Período letivo seguinte ao informado: AAAA.1 → AAAA.2 → (AAAA+1).1. Mesma regra
+ * de reserva do `scrape_turmas_lite.yml`, que coleta esse período uma vez por mês.
+ */
+export function proximoPeriodo(periodo: string): string {
+	const [ano, sem] = periodo.split('.');
+	return sem === '1' ? `${ano}.2` : `${Number(ano) + 1}.1`;
+}
+
+/**
+ * Já existe alguma turma coletada para o período? A oferta do próximo semestre só
+ * aparece quando o SIGAA a publica (e a coleta mensal a traz) — antes disso o
+ * Montador planeja com a oferta do semestre atual, como estimativa.
+ */
+export async function temOfertaNoPeriodo(periodo: string): Promise<boolean> {
+	const { count, error } = await supabase
+		.from('turmas')
+		.select('id_turmas', { count: 'exact', head: true })
+		.eq('ano_periodo', periodo);
+	if (error) throw new Error(error.message);
+	return (count ?? 0) > 0;
 }
 
 /** Turma da busca global, já com a matéria a que pertence. */

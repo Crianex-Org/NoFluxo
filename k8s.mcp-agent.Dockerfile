@@ -38,7 +38,7 @@ RUN --network=none \
     GOOGLE_API_KEY=smoke-test \
     SUPABASE_URL=https://example.invalid \
     SUPABASE_SERVICE_ROLE_KEY=smoke-test \
-    MARITACA_API_KEY=smoke-test \
+    ANTHROPIC_API_KEY=smoke-test \
     MCP_AGENT_API_KEY=smoke-test \
     python -B -c 'import api_producao'
 

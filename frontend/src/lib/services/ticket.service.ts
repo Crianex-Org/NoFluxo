@@ -93,12 +93,6 @@ export class TicketService {
 		return (data ?? []) as Ticket[];
 	}
 
-	/** Total de mensagens do suporte não lidas nos meus chamados (badge da navbar). */
-	async countUnreadTickets(): Promise<number> {
-		const tickets = await this.listMyTickets();
-		return tickets.reduce((soma, t) => soma + (t.unread_count ?? 0), 0);
-	}
-
 	/** Marca a conversa do ticket como lida até a mensagem mais recente. */
 	async markTicketRead(ticketId: number): Promise<void> {
 		const { error } = await this.supabase.rpc('ticket_mark_read', { p_ticket_id: ticketId });

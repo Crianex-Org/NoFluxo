@@ -22,13 +22,87 @@ export interface RestricoesPlano {
 
 export type PlannerChatRole = 'user' | 'assistant';
 
+/**
+ * Seleção exata que o backend já resolveu no orquestrador (`opcaoGrade` de
+ * `ChatService.OrquestradorChatResponse`) — espelhada aqui pra `PlannerChatMessage`
+ * poder carregar isso por mensagem sem acoplar o tipo de mensagem do chat ao
+ * client HTTP. Ver `darcy.store.svelte.ts` (quem preenche) e
+ * `ChatPanel.svelte` (quem lê, no clique do botão "Montar grade").
+ */
+export interface OpcaoGradeChat {
+	estrategia: string;
+	/** O que a tela aplica: um par código→turma por matéria. */
+	selecao: Array<{ codigo: string; idTurma: number }>;
+	/** Só para exibir a mini-grade no chat (o backend manda quando montou a grade). */
+	detalhes?: Array<{
+		codigo: string;
+		turma: string;
+		docente: string | null;
+		horario: string | null;
+	}>;
+	/** Métricas reais da opção (card e comparador do chat). */
+	metricas?: { diasComAula: number; minutosDeLacuna: number; horasTotais: number };
+}
+
+/**
+ * Mudança pontual que a Darcy propôs na grade aberta, já validada pelo backend
+ * (turma existe, é da matéria, não colide). Só é aplicada no clique do aluno.
+ * `turma`/`horario` são só para o card mostrar o diff.
+ */
+export type AcaoGradeChat =
+	| { tipo: 'adicionar'; codigo: string; idTurma?: number; turma?: string; horario?: string | null }
+	| { tipo: 'remover'; codigo: string }
+	| {
+			tipo: 'trocarTurma';
+			codigo: string;
+			idTurma: number;
+			turma?: string;
+			horario?: string | null;
+	  }
+	| { tipo: 'priorizar'; codigo: string }
+	| { tipo: 'turnos'; turnos: Array<'M' | 'T' | 'N'> }
+	| { tipo: 'criarCenario'; nome: string }
+	| { tipo: 'limpar' }
+	/** Volta ao estado guardado no navegador antes de uma alteração anterior da Darcy. */
+	| { tipo: 'desfazer'; pontoId: string; rotulo?: string };
+
+/**
+ * O que as tools do Darcy consultaram para produzir uma resposta. O backend
+ * devolve junto do `reply`; guardamos na mensagem do assistente e reenviamos no
+ * histórico, para o modelo não achar que inventou a resposta anterior.
+ * Conteúdo opaco para o frontend: só é guardado e reenviado.
+ */
+export interface FatoConsultado {
+	tool: string;
+	args?: string;
+	resumo: string;
+}
+
 export interface PlannerChatMessage {
 	role: PlannerChatRole;
 	content: string;
+	/**
+	 * Só populado em respostas do chat do Montador de Grade quando o backend já
+	 * resolveu a montagem (não usado pelo chat do Plano de Formatura). `undefined`
+	 * é o caso comum — o handler cai no fallback de reconstruir a partir da tag de
+	 * texto `[MONTAR_GRADE|...]`.
+	 */
+	opcaoGrade?: OpcaoGradeChat;
+	/** Todas as opções que o backend calculou (a escolhida inclusa) — comparador do chat. */
+	opcoesGrade?: OpcaoGradeChat[];
+	/** Mudanças pontuais propostas (card de diff com "Aplicar"). */
+	acoesGrade?: AcaoGradeChat[];
+	/** Só em mensagens do assistente (ver FatoConsultado). */
+	fatos?: FatoConsultado[];
+	/** Código → nome das matérias citadas, para o chip (não volta ao backend). */
+	nomes?: Record<string, string>;
 }
 
 export interface PlannerChatResponse {
 	reply: string;
+	fatos?: FatoConsultado[];
+	/** Código → nome das matérias citadas em `reply`. */
+	nomes?: Record<string, string>;
 	plano?: PlanoFormaturav2;
 	restricoes: RestricoesPlano;
 	/** Cota diária do Darcy já contando esta pergunta (rodinha do chat). */
@@ -148,14 +222,14 @@ export interface ComplementarSlot {
 
 // ─── Semestre no plano ────────────────────────────────────────────────────────
 
-export type TipoSemestre = 'recomendado' | 'estimado' | 'em_curso';
+export type TipoSemestre = 'recomendado' | 'estimado' | 'em_curso' | 'verao';
 
 export type ItemSemestre = MateriaPlano | OptativaSlot | ComplementarSlot;
 
 export interface SemestrePlano {
 	/** Identificador do semestre (ex: "2025.2"). */
 	semestre?: string;
-	/** Índice 0-based do semestre dentro do plano. */
+	/** Índice 0-based do semestre regular dentro do plano; -1 na coluna de verão. */
 	indice: number;
 	/** Tipo: "em_curso" (semestre atual), "recomendado" (próximo), ou "estimado" (futuros). */
 	tipo: TipoSemestre;

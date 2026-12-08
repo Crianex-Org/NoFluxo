@@ -302,7 +302,12 @@ function createUploadStore() {
 			const currentState = get({ subscribe });
 			const user = authStore.getUser();
 
-			if (!currentState.disciplinasCasadas || !user) {
+			if (!user) {
+				toast.error('Entre na sua conta para salvar o fluxograma.');
+				return;
+			}
+
+			if (!currentState.disciplinasCasadas) {
 				toast.error('Dados insuficientes para salvar.');
 				return;
 			}
@@ -335,6 +340,10 @@ function createUploadStore() {
 				// Equivalências que o PRÓPRIO histórico declara ("Cumpriu X através de Y"):
 				// fonte oficial do SIGAA — cobre pares que faltem na tabela do banco.
 				injetarEquivalenciasDoPdf(dados, ext?.equivalencias_pdf);
+
+				// Todas as tentativas com menção (antes da consolidação): base do
+				// simulador de IRA, que precisa das reprovações já superadas.
+				if (ext?.historico_ira) dados.historicoIra = ext.historico_ira;
 
 				// Carimba a versão do schema: o modal de novidades usa isso para saber
 				// quem precisa reenviar o histórico para ativar recursos novos.

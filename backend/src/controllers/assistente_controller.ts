@@ -3,7 +3,7 @@
  * Replaces the standalone Python/Flask AI agent server.
  *
  * POST /assistente/analyze        — Analyze a materia using RAGFlow.
- * POST /assistente/analyze-sabia  — Analyze a materia using Sabiá AI (Maritaca).
+ * POST /assistente/analyze-sabia  — Analyze a materia using Sabiá AI (Claude, via mcp_agent).
  * GET  /assistente/health         — Health check for the AI service.
  * GET  /assistente/cota           — Cota diária de perguntas do aluno logado.
  *
@@ -21,7 +21,6 @@ import { removeAccents } from '../utils/text.utils';
 import { formatRanking, RankingFormatError } from '../utils/ranking.formatter';
 import { createControllerLogger } from '../utils/controller_logger';
 import { executarComContextoIA, logAiUsage, usageParcialDoErro, type ContextoIA, type LlmUsage } from '../utils/ai_usage_logger';
-import { MARITACA_MODELS } from '../config/maritaca';
 import { CLAUDE_MODELS } from '../config/claude';
 import { usageDoRagflow, RAGFLOW_MODEL } from '../utils/ragflow_usage';
 import { exigirLoginIA, reservarPerguntaIA, MSG_COTA_INDISPONIVEL } from '../utils/ia_acesso';
@@ -29,14 +28,16 @@ import { estadoCota } from '../services/darcy_cota.service';
 import { SupabaseWrapper } from '../supabase_wrapper';
 import { PlanejadorAgenteService, ehComandoDireto, type MensagemChat } from '../services/planejador_agente.service';
 import { criarContextoLeve } from '../services/agente/context';
+import { mensagemDoCliente } from '../services/agente/fatos';
 import { montarContextoAgente } from './PlanejamentoController';
 import { RESPOSTA_FORA_DE_ESCOPO, avaliarEscopo, ultimaRespostaDoHistorico } from '../services/chat/escopo_gate';
+import { nomesDasMaterias } from '../services/chat/nomes_materias';
 import { AI_SEM_CREDITOS_BODY, isMaritacaSemCreditos } from '../config/maritaca_errors';
 import { ERRO_IA_GENERICO, registrarFalha } from '../utils/erro_publico';
 
 /**
  * Teto do texto livre enviado ao LLM pago. Pré-mortem R8: sem isso, um body
- * de 2 MB era repassado inteiro à Maritaca (custo por token de entrada).
+ * de 2 MB era repassado inteiro ao modelo (custo por token de entrada).
  */
 export const MAX_MATERIA_CHARS = 300;
 
@@ -166,7 +167,7 @@ export const AssistenteController: EndpointController = {
                 if (!messages.every((m: any) => m && (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string')) {
                     return res.status(400).json({ error: 'messages deve ser array de { role, content }.' });
                 }
-                const historico: MensagemChat[] = messages.map((m: any) => ({ role: m.role, content: m.content }));
+                const historico: MensagemChat[] = messages.map(mensagemDoCliente);
 
                 // Comando direto (/turmas COD) responde do banco, sem LLM: não gasta cota.
                 const semLlm = ehComandoDireto(historico);
@@ -229,12 +230,17 @@ export const AssistenteController: EndpointController = {
                     });
                 }
 
+                // Nomes dos códigos citados, para o chip do chat (ver nomes_materias.ts).
+                const nomes = await nomesDasMaterias(resultado.reply);
+
                 // O modelo já respondeu (e cobrou): quem saiu gasta a pergunta, só não recebe a resposta.
                 if (pergunta?.clienteSaiu()) return;
 
                 const cota = pergunta ? pergunta.cota : await estadoCota(usuario.id).catch(() => undefined);
                 return res.status(200).json({
                     reply: resultado.reply,
+                    nomes,
+                    ...(resultado.fatos ? { fatos: resultado.fatos } : {}),
                     plano: resultado.plano ?? undefined,
                     restricoes: resultado.restricoes,
                     cota,
@@ -256,7 +262,7 @@ export const AssistenteController: EndpointController = {
                     });
                 }
                 if (isMaritacaSemCreditos(err)) {
-                    logger.error('Chat da assistente: Maritaca sem créditos ativos');
+                    logger.error('Chat da assistente: IA sem créditos ativos');
                     return res.status(503).json(AI_SEM_CREDITOS_BODY);
                 }
                 const requestId = registrarFalha(logger, 'Erro no chat da assistente', err);
@@ -332,7 +338,7 @@ export const AssistenteController: EndpointController = {
             res.flushHeaders();
 
             // Aluno fechou a aba/conexão antes do fim: aborta o stream do upstream
-            // (senão o backend segue lendo e a Maritaca cobrando até o fim). O
+            // (senão o backend segue lendo e o provedor cobrando até o fim). O
             // guard evita abortar no 'close' que também dispara após o res.end().
             const clientAbort = new AbortController();
             res.on('close', () => {
@@ -355,7 +361,7 @@ export const AssistenteController: EndpointController = {
                     // concluída (tokens 0) para não sumir do dashboard de custo.
                     logger.info('Cliente fechou a conexão — stream do Sabiá abortado');
                     // Só não conta se saiu antes de o Python mandar qualquer
-                    // evento: depois do 1º (`thinking`) a Maritaca já foi chamada
+                    // evento: depois do 1º (`thinking`) o modelo já foi chamado
                     // e cobra, mesmo sem disciplina entregue.
                     if (!recebeuDoUpstream) await pergunta.estornar();
                     logAiUsage({
@@ -370,12 +376,12 @@ export const AssistenteController: EndpointController = {
                 }
                 // Terminou com evento de erro (ou sem `done`): o Darcy não respondeu.
                 // A pergunta é estornada e a linha do log vai como falha — com o
-                // usage que chegou, porque a Maritaca cobrou do mesmo jeito.
+                // usage que chegou, porque o provedor cobrou do mesmo jeito.
                 if (!concluiu) await pergunta.estornar();
                 const { erroUpstream } = resultadoStream;
                 // Tokens reais vêm do evento SSE "usage" que o Python emite antes do
                 // "done" (ver SabiaService.analyzarInteresseStream). Fallback: se a
-                // Maritaca não mandar include_usage em algum caminho, o evento não
+                // o provedor não mandar o uso em algum caminho, o evento não
                 // chega e loga com tokens = 0 — a requisição ainda é contabilizada.
                 logAiUsage({
                     endpoint: 'analyze-sabia-stream',
@@ -384,7 +390,7 @@ export const AssistenteController: EndpointController = {
                     requestExcerpt: materia,
                     usage: usage && usage.length > 0
                         ? usage
-                        : [{ model: 'sabia-4', prompt_tokens: 0, completion_tokens: 0, total_tokens: 0 }],
+                        : [{ model: CLAUDE_MODELS.AGENTE, prompt_tokens: 0, completion_tokens: 0, total_tokens: 0 }],
                     erro: erroUpstream,
                     ...ctxIA,
                 });
@@ -398,7 +404,7 @@ export const AssistenteController: EndpointController = {
                     requestExcerpt: materia,
                     // O evento `usage` pode ter chegado antes da falha.
                     usage: usageParcialDoErro(error),
-                    modeloPadrao: MARITACA_MODELS.AGENTE,
+                    modeloPadrao: CLAUDE_MODELS.AGENTE,
                     erro: error,
                     ...ctxIA,
                 });
@@ -447,7 +453,7 @@ export const AssistenteController: EndpointController = {
                     success: false,
                     requestExcerpt: materia,
                     usage,
-                    modeloPadrao: MARITACA_MODELS.AGENTE,
+                    modeloPadrao: CLAUDE_MODELS.AGENTE,
                     erro,
                     ...ctxIA,
                 });

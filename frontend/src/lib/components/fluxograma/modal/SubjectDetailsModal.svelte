@@ -3,7 +3,7 @@
 	import type { CursoModel } from '$lib/types/curso';
 	import type { EquivalenciaModel } from '$lib/types/equivalencia';
 	import { getDirectPrerequisites, getCorequisites } from '$lib/types/curso';
-	import { getStatusLabel, isOptativa, type SubjectStatusValue, SubjectStatusEnum } from '$lib/types/materia';
+	import { getStatusLabel, isModuloLivre, isOptativa, type SubjectStatusValue, SubjectStatusEnum } from '$lib/types/materia';
 	import { fluxogramaStore } from '$lib/stores/fluxograma.store.svelte';
 	import { X, BookOpen, GitBranch, GraduationCap, Repeat2, Loader2, Trash2, CalendarClock } from 'lucide-svelte';
 		import { portal } from '$lib/actions/portal';
@@ -112,7 +112,7 @@ import { ROUTES } from '$lib/config/routes';
 					</div>
 					<h2 class="text-base font-bold text-foreground sm:text-lg">{materia.nomeMateria}</h2>
 					<p class="mt-1 text-sm text-muted-foreground">{materia.creditos > 0 ? `${materia.creditos} créditos` : 'Créditos não informados'}</p>
-					{#if materia.idMateria < 0}
+					{#if isModuloLivre(materia)}
 						<!-- Componente fora da matriz (monitoria, eletiva de outro curso). -->
 						<span
 							class="mt-2 inline-block rounded-full bg-teal-500/25 px-2.5 py-0.5 text-xs font-medium text-teal-800 dark:text-teal-200"
@@ -401,8 +401,8 @@ import { ROUTES } from '$lib/config/routes';
 						onclick={async () => {
 							removendoPlanejada = true;
 							try {
-								const ok = await store.removeOptativaPlanejada(materia.codigoMateria);
-								if (ok) onclose?.();
+								await store.removeOptativa(materia.codigoMateria);
+								onclose?.();
 							} finally {
 								removendoPlanejada = false;
 							}

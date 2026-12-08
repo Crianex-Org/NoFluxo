@@ -124,6 +124,10 @@ APPS: dict[str, AppConfig] = {
             "CLAUDE_MODEL_CLASSIFICACAO",
             "MARITACA_API_KEY",
             "GOOGLE_API_KEY",
+            # Cifra as conversas da Darcy no banco; sem ela o backend grava em claro
+            "CHAT_ENCRYPTION_KEY",
+            # HMAC do DAU no analytics de uso (#353); sem ela o DAU fica em 0
+            "ANALYTICS_HASH_SECRET",
             # Account deletion (plan 2026-10-18): the flag stays off until the SQL migrations are applied.
             "ACCOUNT_DELETION_ENABLED",
             "EXCLUSAO_MAX_LOTES",
@@ -184,13 +188,17 @@ APPS: dict[str, AppConfig] = {
         domain="darcy-nofluxo.crianex.com",
         app_class="non-business",
         deploy_env_keys=(
-            "MARITACA_API_KEY",
+            "ANTHROPIC_API_KEY",
             "GOOGLE_API_KEY",
             "SUPABASE_URL",
             "SUPABASE_SERVICE_ROLE_KEY",
             "MCP_AGENT_API_KEY",
         ),
-        deploy_env_optional_keys=("GIT_SHA",),
+        deploy_env_optional_keys=(
+            "CLAUDE_MODEL_AGENTE",
+            "CLAUDE_MODEL_CLASSIFICACAO",
+            "GIT_SHA",
+        ),
         deploy_env_static={
             "ALLOWED_ORIGINS": "https://no-fluxo.crianex.com,https://api-nofluxo.crianex.com",
         },

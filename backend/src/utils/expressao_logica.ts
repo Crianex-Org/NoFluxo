@@ -168,3 +168,73 @@ export function parseExpressaoLogicaFromDb(
     }
     return null;
 }
+
+/** Tira um par de parênteses que envolve a expressão inteira. */
+function semParentesesExternos(texto: string): string {
+    const t = texto.trim();
+    if (!t.startsWith("(") || !t.endsWith(")")) return t;
+    let nivel = 0;
+    for (let i = 0; i < t.length; i++) {
+        if (t[i] === "(") nivel++;
+        if (t[i] === ")") nivel--;
+        if (nivel === 0 && i < t.length - 1) return t;
+    }
+    return t.slice(1, -1).trim();
+}
+
+/** Posição do último operador fora de parênteses, ou -1. */
+function operadorPrincipal(texto: string, op: "OU" | "E"): number {
+    let nivel = 0;
+    for (let i = texto.length - op.length; i >= 0; i--) {
+        if (texto[i] === ")") nivel++;
+        if (texto[i] === "(") nivel--;
+        if (nivel !== 0 || texto.substring(i, i + op.length) !== op) continue;
+        const antes = i === 0 || texto[i - 1] === " " || texto[i - 1] === ")";
+        const fim = i + op.length;
+        const depois = fim === texto.length || texto[fim] === " " || texto[fim] === "(";
+        if (antes && depois) return i;
+    }
+    return -1;
+}
+
+/**
+ * Texto SIGAA ("( A E B ) OU C") em árvore. Mesma precedência do avaliador
+ * textual do frontend (`evaluateExpressionWithTracking` em
+ * frontend/src/lib/utils/expressao-logica.ts): OU antes de E, operadores em
+ * maiúsculas. Lado vazio é falso: some num OU e anula um E.
+ */
+export function parseExpressaoTextual(texto: string | null | undefined): ExpressaoLogicaRecursiva | null {
+    const s = semParentesesExternos(texto ?? "");
+    if (!s) return null;
+    for (const op of ["OU", "E"] as const) {
+        const i = operadorPrincipal(s, op);
+        if (i < 0) continue;
+        const esq = parseExpressaoTextual(s.slice(0, i));
+        const dir = parseExpressaoTextual(s.slice(i + op.length));
+        if (!esq || !dir) return op === "OU" ? esq ?? dir : null;
+        return { operador: op, condicoes: [esq, dir] };
+    }
+    return s.toUpperCase();
+}
+
+/**
+ * Expressão de uma linha de `equivalencias` como o frontend a avalia
+ * (createEquivalenciaModelFromJson + evaluateExpressaoLogica): recursiva,
+ * legado `{ materias, operador }` (sem operador = OU) ou texto "A OU B". Sem
+ * `expressao_logica` utilizável, usa o texto de `expressao_original`.
+ */
+export function expressaoDeEquivalencia(logica: unknown, original?: unknown): ExpressaoLogicaRecursiva | null {
+    const valor: unknown = typeof logica === "string" ? parseExpressaoLogicaFromDb(logica) : logica;
+    if (typeof valor === "string") return parseExpressaoTextual(valor);
+    if (valor && typeof valor === "object") {
+        const o = valor as { condicoes?: unknown; materias?: unknown; operador?: unknown };
+        if (Array.isArray(o.condicoes)) return valor as ExpressaoLogicaRecursiva;
+        if (Array.isArray(o.materias)) {
+            return {
+                operador: o.operador === "E" ? "E" : "OU",
+                condicoes: o.materias.map((m) => String(m).trim().toUpperCase()),
+            };
+        }
+    }
+    return parseExpressaoTextual(typeof original === "string" ? original : "");
+}

@@ -14,9 +14,11 @@ export const ROUTES = {
   FLUXOGRAMAS: '/fluxogramas',
   MEU_FLUXOGRAMA: '/meu-fluxograma',
   PLANO_FORMATURA: '/plano-formatura',
+  SIMULADOR_IRA: '/simulador-ira',
   MONTADOR_GRADE: '/planejamento/grade',
   BUSCAR_TURMAS: '/planejamento/turmas',
   SUPORTE: '/suporte',
+  PERFIL: '/perfil',
   ADMIN_DASHBOARD: '/admin/dashboard',
   ADMIN_ESTUDOS: '/admin/estudos',
   ADMIN_TICKETS: '/admin/tickets',
@@ -54,8 +56,10 @@ export const PROTECTED_ROUTES = [
   '/fluxogramas',
   '/meu-fluxograma',
   '/plano-formatura',
+  '/simulador-ira',
   '/planejamento',
   '/suporte',
+  '/perfil',
   '/admin',
 ] as const;
 

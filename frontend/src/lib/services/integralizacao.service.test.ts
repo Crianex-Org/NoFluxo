@@ -56,6 +56,13 @@ beforeEach(() => {
 });
 
 describe('pct (R13: nunca arredonda para 100 faltando horas)', () => {
+	it('69,83% é 69, não 70: arredonda para baixo', () => {
+		expect(pct(3849, 2688)).toBe(69);
+	});
+	it('é o mesmo pct que as telas do fluxograma usam', async () => {
+		const util = await import('$lib/utils/percentual-integralizacao');
+		expect(pct).toBe(util.pct);
+	});
 	it('3840 de 3855 h é 99, não 100', () => {
 		expect(pct(3855, 3840)).toBe(99);
 	});
@@ -94,6 +101,21 @@ describe('getIntegralizacao com CH do PDF', () => {
 		expect(r?.faltam.chTotal).toBe(0);
 		expect(r?.pctTotal).toBe(100);
 	});
+
+	it('#320: o resultado não traz mais campos de optativa "planejada"', async () => {
+		matriz = criarMatriz({ obr: 3000, opt: 855, total: 3855 });
+		grade = [{ codigoMateria: 'A', cargaHoraria: 60, categoria: 'obrigatoria' }];
+		const r = await getIntegralizacao({
+			curriculoCompleto: '6360/1 - 2017.1',
+			dadosFluxograma: null,
+			cargaHorariaIntegralizada: { obrigatoria: 2990, optativa: 800, complementar: 0, total: 3790 }
+		});
+		expect(r).not.toBeNull();
+		expect(Object.keys(r!).filter((k) => /planej/i.test(k))).toEqual([]);
+		// A optativa continua valendo pelo que foi realizado.
+		expect(r?.faltam.chOptativa).toBe(55);
+		expect(r?.pctOptativa).toBe(93);
+	});
 });
 
 describe('getIntegralizacao recalculando por disciplinas (R46)', () => {
@@ -115,6 +137,25 @@ describe('getIntegralizacao recalculando por disciplinas (R46)', () => {
 		expect(r?.faltam.chTotal).toBe(60);
 		expect(r?.faltam.chObrigatoria).toBe(60);
 		expect(r?.pctTotal).toBe(50);
+	});
+
+	// #326: a simulação de mudança de curso despejava no console os códigos de
+	// disciplina do histórico do aluno, inclusive em produção.
+	it('não escreve o histórico do aluno no console', async () => {
+		const log = vi.spyOn(console, 'log').mockImplementation(() => {});
+		matriz = criarMatriz({ obr: 60, opt: 60, total: 120 });
+		grade = [
+			{ codigoMateria: 'OB', cargaHoraria: 60, categoria: 'obrigatoria' },
+			{ codigoMateria: 'O1', cargaHoraria: 60, categoria: 'optativa' },
+			{ codigoMateria: 'O2', cargaHoraria: 60, categoria: 'optativa' }
+		];
+		await getIntegralizacao({
+			curriculoCompleto: '6360/1 - 2017.1',
+			dadosFluxograma: alunoCom(['O1', 'O2']),
+			recalcularPorDisciplinas: true
+		});
+		expect(log).not.toHaveBeenCalled();
+		log.mockRestore();
 	});
 
 	it('sem exigido por categoria (0), não aplica teto', async () => {

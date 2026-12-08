@@ -14,8 +14,8 @@ dossier da área tocada, atualize o snapshot. O protocolo canônico é
 `docs/kb/_PROTOCOL.md`; decisões transversais estão em `PROJECT_WIDE_DECISIONS.md`.
 Fonte/testes, SQL/export, configuração de deploy e produção são estados distintos.
 
-- **Nunca fazer `git push` nem merge de PR sem autorização explícita** — commits locais
-  são ok; quem publica é o mantenedor.
+- `git push` e merge de PR só quando o mantenedor pedir explicitamente na conversa
+  ("pode fazer push"); sem esse pedido, commits locais são ok e quem publica é o mantenedor.
 - Nunca criar branch com upstream de `origin/main` (usar `--no-track`); já houve push
   acidental direto na main por causa disso.
 - Segredos só via `.env` (fora do git). Nunca hardcodar chaves.

@@ -122,9 +122,11 @@ jest.mock("../src/supabase_wrapper", () => ({
 }));
 
 const mockBuscarMaterias = jest.fn();
+const mockPing = jest.fn().mockResolvedValue(true);
 jest.mock("../src/services/sabia.service", () => ({
     SabiaService: jest.fn().mockImplementation(() => ({
         buscarMaterias: mockBuscarMaterias,
+        ping: mockPing,
     })),
 }));
 
@@ -243,5 +245,17 @@ describe("buscarModuloLivre — apenasComOferta filtra por oferta ativa", () => 
 
         const out = JSON.parse(await buscarModuloLivre(["tema"], true, undefined, CURRICULO));
         expect(out.materias.map((m: any) => m.codigo)).toEqual(["MOD0001"]);
+    });
+});
+
+describe("busca fora do ar", () => {
+    it("devolve erro em vez de dizer que não há matéria sobre o tema", async () => {
+        mockBuscarMaterias.mockResolvedValue([]);
+        mockPing.mockResolvedValueOnce(false);
+
+        const r = JSON.parse(await buscarModuloLivre(["física"], true, undefined, CURRICULO));
+
+        expect(r.erro).toMatch(/indisponível/);
+        expect(r.aviso).toBeUndefined();
     });
 });

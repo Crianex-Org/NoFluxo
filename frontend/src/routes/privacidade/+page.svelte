@@ -37,10 +37,51 @@
                 não são compartilhadas com terceiros para fins comerciais. Empregamos medidas de segurança comercialmente
                 aceitáveis para evitar perdas, roubos ou acessos não autorizados.
 				</p>
+				<p id="acessos" class="mt-4 text-foreground/80 leading-relaxed">
+					<strong class="text-foreground">Métricas de uso.</strong> Para saber quantas pessoas usam o NoFluxo
+					por dia e quais telas são mais abertas, registramos, a cada tela aberta, só o tipo da tela (por
+					exemplo, "Meu fluxograma de um curso"), sem o endereço completo, sem o nome do curso, sem
+					parâmetros e sem o que você digitou. Se você estiver logado, também guardamos um código gerado a
+					partir da sua conta e do dia (um dado pseudonimizado), que serve apenas para contar pessoas
+					diferentes naquele dia: sozinho ele não mostra quem você é, muda a cada dia e não permite
+					acompanhar seu uso ao longo do tempo. A chave que gera esse código fica só no nosso servidor.
+					Nesses registros não guardamos IP, navegador nem dispositivo. Os números aparecem somados no
+					painel da equipe e são apagados automaticamente depois de cerca de 13 meses. A base é o legítimo interesse em manter e melhorar o serviço
+					(LGPD, art. 7º, IX). Como o registro não fica ligado à sua conta, excluir a conta não muda esses
+					totais.
+				</p>
 			</section>
 
 			<section class="mb-8">
-				<h2 class="text-2xl font-semibold text-foreground mt-6 mb-4">3. Direitos do Usuário (LGPD)</h2>
+				<h2 class="text-2xl font-semibold text-foreground mt-6 mb-4">3. Assistente Darcy: conversas e memória</h2>
+				<p class="text-foreground/80 leading-relaxed">
+					As conversas com a Darcy ficam salvas na sua conta, para continuarem em qualquer tela. As
+					mensagens são processadas pela Claude, da Anthropic, que gera as respostas. Para a tela abrir mais
+					rápido, as últimas mensagens também ficam guardadas no seu navegador, e são apagadas quando
+					você sai da conta.
+				</p>
+				<p class="text-foreground/80 leading-relaxed mt-4">
+					Para não esquecer você entre conversas, a Darcy mantém um <strong>resumo curto</strong> do que
+					importa para o seu planejamento: objetivos, preferências de horário, carga e professores,
+					restrições como trabalho ou estágio e decisões já combinadas. Esse resumo não guarda nome,
+					e-mail, matrícula, telefone ou documentos, nem dados sensíveis (saúde, religião, orientação
+					sexual, opinião política ou origem étnica). Seus dados acadêmicos continuam vindo direto do
+					histórico que você enviou.
+				</p>
+				<p class="text-foreground/80 leading-relaxed mt-4">
+					Em <strong>“Nova conversa”</strong>, a conversa atual é arquivada: você pode reabri-la,
+					retomá-la ou apagá-la depois. Em <strong>“Esquecer tudo”</strong>, todas as conversas e o
+					resumo são apagados.
+				</p>
+				<p class="text-foreground/80 leading-relaxed mt-4">
+					<strong>Prazo de guarda:</strong> mesmo que você não apague nada, conversas sem atividade há
+					<strong>12 meses</strong> são apagadas automaticamente. Se a sua conta ficar <strong>2 anos</strong>
+					sem usar a Darcy, as conversas e o resumo também são apagados.
+				</p>
+			</section>
+
+			<section class="mb-8">
+				<h2 class="text-2xl font-semibold text-foreground mt-6 mb-4">4. Direitos do Usuário (LGPD)</h2>
 				<p class="text-foreground/80 leading-relaxed">
                 Em conformidade com a Lei Geral de Proteção de Dados (LGPD), você tem o direito de acessar, corrigir ou 
                 solicitar a exclusão de seus dados, o que pode ser feito por conta própria em <a href="/excluir-conta">/excluir-conta</a>. Como o projeto é Open Source, nosso código-fonte está disponível 
@@ -50,7 +91,7 @@
 			</section>
 
 			<section class="mb-8">
-				<h2 class="text-2xl font-semibold text-foreground mt-6 mb-4">4. Cookies e Publicidade</h2>
+				<h2 class="text-2xl font-semibold text-foreground mt-6 mb-4">5. Cookies e Publicidade</h2>
 				<p class="text-foreground/80 leading-relaxed">
 					O serviço Google AdSense usa um cookie DoubleClick para veicular anúncios mais relevantes e limitar
 					a frequência de exibição.

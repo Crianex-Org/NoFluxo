@@ -317,3 +317,28 @@ export interface AiSaldoStatus {
 	alertas: Exclude<AiSaldoNivel, 'ok'>[];
 	nivel: AiSaldoNivel;
 }
+
+/** Analytics de uso (#353) — get_analytics_acessos(inicio, fim). */
+export interface AnalyticsDia {
+	/** AAAA-MM-DD (Brasília). */
+	dia: string;
+	/** Usuários logados distintos no dia (DAU). */
+	usuarios: number;
+	/** Telas abertas no dia, logados ou não. */
+	acessos: number;
+}
+
+export interface AnalyticsRota {
+	/** Padrão da rota (ex.: /meu-fluxograma/:courseName). */
+	rota: string;
+	acessos: number;
+}
+
+export interface AnalyticsAcessos {
+	inicio: string;
+	fim: string;
+	/** Um ponto por dia do período, inclusive os sem uso. */
+	dias: AnalyticsDia[];
+	/** Até 20 rotas, da mais acessada para a menos. */
+	rotas: AnalyticsRota[];
+}

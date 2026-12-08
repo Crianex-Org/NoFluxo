@@ -18,7 +18,6 @@
 	let searchQuery = $state('');
 	let selectedType = $state('');
 	let selectedTurno = $state('');
-	let selectedStatus = $state('');
 	let currentPage = $state(1);
 	const perPage = 6;
 
@@ -45,12 +44,6 @@
 		{ value: 'NOTURNO', label: 'Noturno' }
 	];
 
-	const statusOptions = [
-		{ value: '', label: 'Todas as matrizes' },
-		{ value: 'ATIVA', label: 'Ativas' },
-		{ value: 'INATIVA', label: 'Inativas' }
-	];
-
 	// Filtered courses: busca por nome (sempre); opcional por tipo, turno e texto em currículo
 	let filtered = $derived.by(() => {
 		let result = courses;
@@ -74,9 +67,6 @@
 		}
 		if (selectedTurno) {
 			result = result.filter((c) => (c.turno ?? '').toString().toUpperCase() === selectedTurno);
-		}
-		if (selectedStatus) {
-			result = result.filter((c) => (c.status ?? '').toString().toUpperCase() === selectedStatus);
 		}
 		return result;
 	});
@@ -212,17 +202,6 @@
 					class="w-full appearance-none rounded-xl border border-border-strong bg-card py-2.5 pl-4 pr-8 text-sm text-foreground backdrop-blur-md outline-none focus:border-ring/50 focus:ring-1 focus:ring-ring/30 dark:bg-background/80 sm:w-auto"
 				>
 					{#each turnoOptions as opt}
-						<option value={opt.value}>{opt.label}</option>
-					{/each}
-				</select>
-				
-				<select
-					aria-label="Filtrar por situação da matriz"
-					bind:value={selectedStatus}
-					onchange={onSearchOrFilterChange}
-					class="w-full appearance-none rounded-xl border border-border-strong bg-card py-2.5 pl-4 pr-8 text-sm text-foreground backdrop-blur-md outline-none focus:border-ring/50 focus:ring-1 focus:ring-ring/30 dark:bg-background/80 sm:w-auto"
-				>
-					{#each statusOptions as opt}
 						<option value={opt.value}>{opt.label}</option>
 					{/each}
 				</select>

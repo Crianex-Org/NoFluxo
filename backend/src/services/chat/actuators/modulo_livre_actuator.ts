@@ -22,11 +22,10 @@ import { Agent, tool } from "@openai/agents";
 import { SupabaseWrapper } from "../../../supabase_wrapper";
 import { SabiaService } from "../../sabia.service";
 import { createMaritacaModel } from "../model_provider";
-import { parseFluxograma } from "../../plano_formatura.service";
-import {
-    parseExpressaoLogicaFromDb,
-    satisfazExpressaoLogica,
-} from "../../../utils/expressao_logica";
+import { medirTool } from "../../../utils/ai_usage_logger";
+import { buscarRanqueado, ehDisciplinaGenerica } from "../../agente/busca_ranqueada";
+import { matrizDoAlunoNoServidor, matrizPorCurriculo, type MatrizDoAluno } from "../../agente/matriz_optativas";
+import { candidatosJaCumpridos, cumpridasDoAluno, filtrarJaCursadas } from "./ja_cumpridas";
 
 type MateriaBusca = { codigo: string; nome: string; similaridade: number };
 
@@ -145,92 +144,6 @@ async function filtrarPorOfertaAtiva(materias: MateriaBusca[]): Promise<MateriaB
     });
 }
 
-/** Tira da lista as matérias que o aluno já cumpriu. Função pura. */
-function filtrarJaCursadas(materias: MateriaBusca[], jaCumpridas: Set<string>): MateriaBusca[] {
-    if (jaCumpridas.size === 0) return materias;
-    const cumpridas = new Set([...jaCumpridas].map((c) => norm(c)));
-    return materias.filter((m) => !cumpridas.has(norm(m.codigo)));
-}
-
-/**
- * O que o aluno já cursou: aprovadas/dispensadas ∪ em curso (MATR). MATR
- * entra porque estará concluída antes do semestre que ele vai cursar — mesma
- * regra do AtuadorOptativas, do AtuadorGrade e do Motor 2. Degrada pra
- * conjunto vazio (nenhum filtro) se o aluno não tiver cadastro ou
- * fluxograma: a busca continua funcionando.
- */
-async function cumpridasDoAluno(email: string): Promise<Set<string>> {
-    const vazio = new Set<string>();
-    try {
-        const supabase = SupabaseWrapper.get();
-        const { data: user } = await supabase
-            .from("users")
-            .select("id_user")
-            .eq("email", email)
-            .maybeSingle();
-        if (!user?.id_user) return vazio;
-
-        const { data: dados } = await supabase
-            .from("dados_users")
-            .select("fluxograma_atual")
-            .eq("id_user", user.id_user)
-            .maybeSingle();
-        if (!dados?.fluxograma_atual) return vazio;
-
-        const { completed, currentSemester } = parseFluxograma(dados.fluxograma_atual);
-        const out = new Set<string>(completed);
-        for (const m of currentSemester) out.add(norm(m.codigo));
-        return out;
-    } catch {
-        return vazio;
-    }
-}
-
-/**
- * Entre os candidatos da busca, quais o aluno já tem cumpridos — direto ou
- * porque a EQUIVALÊNCIA do candidato é satisfeita pelo que ele cursou ("quem
- * fez X está dispensado de Y"). Mesma lógica de candidatosJaCumpridos em
- * optativas_actuator.ts, reimplementada aqui pela convenção self-contained.
- */
-async function candidatosJaCumpridos(
-    codigosCandidatos: string[],
-    cumpridas: Set<string>
-): Promise<Set<string>> {
-    const jaCumpridos = new Set<string>();
-    if (cumpridas.size === 0) return jaCumpridos;
-
-    const codigos = codigosCandidatos.map((c) => norm(c)).filter(Boolean);
-    for (const c of codigos) if (cumpridas.has(c)) jaCumpridos.add(c);
-
-    try {
-        const supabase = SupabaseWrapper.get();
-        const { data: mats } = await supabase
-            .from("materias")
-            .select("id_materia, codigo_materia")
-            .in("codigo_materia", codigos);
-        const codigoPorId = new Map<number, string>(
-            (mats ?? []).map((m: any) => [Number(m.id_materia), norm(m.codigo_materia)])
-        );
-        if (codigoPorId.size === 0) return jaCumpridos;
-
-        const { data: equivs } = await supabase
-            .from("equivalencias")
-            .select("id_materia, expressao_logica")
-            .in("id_materia", [...codigoPorId.keys()]);
-
-        for (const row of (equivs ?? []) as any[]) {
-            const cod = codigoPorId.get(Number(row.id_materia));
-            if (!cod || jaCumpridos.has(cod)) continue;
-            const expr = parseExpressaoLogicaFromDb(row.expressao_logica) ?? row.expressao_logica;
-            if (expr && satisfazExpressaoLogica(expr, cumpridas)) jaCumpridos.add(cod);
-        }
-    } catch {
-        // Degrada: mantém só o filtro direto, sem a parte de equivalência.
-    }
-
-    return jaCumpridos;
-}
-
 /**
  * O que a busca de módulo livre encontrou — ou por que não encontrou nada.
  *
@@ -266,6 +179,29 @@ export async function sugerirModuloLivre(
         return { materias: [], erro: "Informe ao menos um termo de busca." };
     }
 
+    // Busca ranqueada (agente/busca_ranqueada.ts, tipo 'modulo_livre'): mais
+    // candidatas por termo (60, em vez de 20), sem as genéricas (monitoria,
+    // práticas de extensão…) e com nota combinada, antes dos filtros e do corte.
+    // Com 20, sobravam 4 módulos livres com turma no exemplo medido; com 60, 10.
+    // Sem matriz ou com o Python antigo, segue o caminho de antes, abaixo.
+    if (typeof sabia.buscarMateriasDetalhado === "function") {
+        const matriz = await matrizParaBusca(email, curriculoCompleto);
+        const r = matriz ? await buscarRanqueado({ termos: termosBusca, tipo: "modulo_livre", matriz, apenasComOferta, sabia }) : null;
+        if (r) {
+            if (r.moduloLivre.length > 0) {
+                return { materias: r.moduloLivre.map((m) => ({ codigo: m.codigo, nome: m.nome, similaridade: m.nota })) };
+            }
+            return {
+                materias: [],
+                aviso: r.moduloLivreJaCursado
+                    ? "As matérias de módulo livre encontradas sobre esse tema você já cursou (ou está cursando)."
+                    : apenasComOferta
+                      ? "Nenhuma matéria de módulo livre sobre esse tema tem turma ofertada no período atual."
+                      : "Nenhuma matéria de módulo livre encontrada para esse tema.",
+            };
+        }
+    }
+
     const idMatriz = await resolveIdMatriz(curriculoCompleto);
     if (idMatriz == null) {
         return {
@@ -289,8 +225,15 @@ export async function sugerirModuloLivre(
 
     let materias = await sabia.buscarMaterias(termosBusca);
 
-    // Módulo livre = fora da matriz do aluno (nem obrigatória, nem optativa).
-    materias = materias.filter((m) => !codigosMatriz.has(norm(m.codigo)));
+    // `buscarMaterias` devolve [] também com o serviço de busca fora do ar: sem
+    // distinguir, a tela dizia "nada sobre esse tema" para qualquer assunto.
+    if (materias.length === 0 && typeof sabia.ping === "function" && !(await sabia.ping())) {
+        return { materias: [], erro: "A busca por assunto está indisponível agora. Tente de novo em instantes." };
+    }
+
+    // Módulo livre = fora da matriz do aluno (nem obrigatória, nem optativa),
+    // sem as genéricas (o nome diz o formato, não o conteúdo).
+    materias = materias.filter((m) => !codigosMatriz.has(norm(m.codigo)) && !ehDisciplinaGenerica(m.nome));
 
     if (apenasComOferta && materias.length > 0) {
         materias = await filtrarPorOfertaAtiva(materias);
@@ -321,6 +264,17 @@ export async function sugerirModuloLivre(
         };
     }
     return { materias };
+}
+
+/**
+ * Matriz do aluno para a busca ranqueada do Montador: pelo histórico do e-mail
+ * (fonte oficial) ou, sem ele, pelo currículo que o front mandou. null = sem
+ * matriz (a busca segue o caminho antigo).
+ */
+async function matrizParaBusca(email: string | undefined, curriculoCompleto: string | undefined): Promise<MatrizDoAluno | null> {
+    const peloHistorico = email ? await matrizDoAlunoNoServidor(email) : null;
+    if (peloHistorico) return peloHistorico;
+    return curriculoCompleto ? await matrizPorCurriculo(curriculoCompleto, email) : null;
 }
 
 /**
@@ -355,10 +309,10 @@ export function createModuloLivreAgent(
                 .array(z.string())
                 .min(1)
                 .max(4)
-                .describe("1 a 4 termos sobre a área de interesse (termo principal + sinônimos)."),
+                .describe("1 a 4 termos sobre a área de interesse: termo principal + SUBTEMAS e sinônimos. Evite sigla solta (ex: 'IA'); prefira subtemas (ex: para IA, 'aprendizado de máquina', 'redes neurais')."),
         }),
         execute: async ({ termos_busca }) =>
-            buscarModuloLivre(termos_busca, apenasComOferta, email, curriculoCompleto),
+            medirTool("buscar_modulo_livre", () => buscarModuloLivre(termos_busca, apenasComOferta, email, curriculoCompleto)),
     });
 
     return new Agent({

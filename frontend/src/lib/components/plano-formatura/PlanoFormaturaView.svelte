@@ -13,10 +13,14 @@
 	import SemestreAtualColumn from './SemestreAtualColumn.svelte';
 	import PlannerChatPanel from './PlannerChatPanel.svelte';
 	import PlannerPrerequisiteConnections from './PlannerPrerequisiteConnections.svelte';
+	import { iraSimuladorStore } from '$lib/stores/ira-simulador.store.svelte';
+	import { formatarIra } from '$lib/utils/ira';
+	import { ROUTES } from '$lib/config/routes';
 	import PlanoFormaturaPrint from './PlanoFormaturaPrint.svelte';
 	import * as Dialog from '$lib/components/ui/dialog';
 	import { toast } from 'svelte-sonner';
 	import { gerarPlanoPdf, montarModeloPlanoPdf } from '$lib/utils/plano-pdf';
+	import { gerarPlanoPdfConexoes } from '$lib/utils/plano-pdf-conexoes';
 	import {
 		abrirArquivo,
 		baixarArquivo,
@@ -32,11 +36,10 @@
 		Loader2,
 		AlertTriangle,
 		BookOpenCheck,
-		X,
 		Bot,
 		Download,
 		Sparkles,
-		Minus,
+		Calculator,
 		Share2,
 		Eye
 	} from 'lucide-svelte';
@@ -216,7 +219,13 @@
 	 * gerado ao abrir a folha, ANTES do toque em "Compartilhar": o Safari só abre a
 	 * folha do sistema logo após um toque. (Ctrl+P continua imprimindo o
 	 * PlanoFormaturaPrint.)
+	 *
+	 * Dois formatos, escolhidos na própria folha: "Lista" (o PDF vetorial acima,
+	 * padrão) e "Quadro com conexões" (colunas por semestre com as setas de pré e
+	 * co-requisito, ver plano-pdf-conexoes.ts).
 	 */
+	type FormatoPdf = 'lista' | 'conexoes';
+	let formatoPdf = $state<FormatoPdf>('lista');
 	let exportAberto = $state(false);
 	let arquivoPronto = $state<File | null>(null);
 	let exportFalhou = $state(false);
@@ -230,6 +239,17 @@
 		arquivoPronto = null;
 		exportFalhou = false;
 		try {
+			if (formatoPdf === 'conexoes') {
+				const arquivo = await gerarPlanoPdfConexoes({
+					plano,
+					materiasMATR,
+					semestreAtual,
+					unidade: displayUnit,
+					curso: fluxogramaStore.state.courseData
+				});
+				if (minha === geracao) arquivoPronto = arquivo;
+				return;
+			}
 			const modelo = montarModeloPlanoPdf({
 				plano,
 				materiasMATR,
@@ -246,6 +266,12 @@
 			console.error('Erro ao exportar PDF:', error);
 			if (minha === geracao) exportFalhou = true;
 		}
+	}
+
+	function escolherFormatoPdf(formato: FormatoPdf): void {
+		if (formato === formatoPdf) return;
+		formatoPdf = formato;
+		void gerarArquivoPdf();
 	}
 
 	function handleExportPDF() {
@@ -321,32 +347,14 @@
 	const semestreAtual = $derived(authState.user?.dadosFluxograma?.semestreAtual ?? 1);
 
 	/** Matérias MATR (em curso) — dados já enriquecidos do backend. */
-	const materiasMATR = $derived.by(() => {
-		if (!planoFormaturaStore.plano) {
-			console.log('[PlanoFormaturaView] No plano in store');
-			return [];
-		}
+	// O PlannerSvelteFlow tipa como MateriaPlano[], mas só lê código/nome/créditos
+	// (antes da extração isto já era `any`).
+	const materiasMATR = $derived(iraSimuladorStore.materiasMATR as any[]);
 
-		// Type guard: verificar se é PlanoFormaturav2 (tem semestreAtual)
-		const planoV2 = planoFormaturaStore.plano as any;
-		if (!('semestreAtual' in planoV2)) {
-			console.log('[PlanoFormaturaView] Plano is not v2 (no semestreAtual)');
-			return [];
-		}
-
-		if (!planoV2.semestreAtual) {
-			console.log('[PlanoFormaturaView] semestreAtual is null/undefined');
-			return [];
-		}
-
-		if (!planoV2.semestreAtual.materias) {
-			console.log('[PlanoFormaturaView] semestreAtual.materias is null/undefined');
-			return [];
-		}
-
-		console.log(`[PlanoFormaturaView] Found ${planoV2.semestreAtual.materias.length} MATR disciplines`, planoV2.semestreAtual.materias);
-		return planoV2.semestreAtual.materias;
-	});
+	// Simulador de IRA (#315): o estado mora no store, compartilhado com /simulador-ira.
+	const iraColunas = $derived(iraSimuladorStore.iraColunas);
+	const iraSimuladoFinal = $derived(iraSimuladorStore.iraSimuladoFinal);
+	const integralizacaoColunas = $derived(planoFormaturaStore.integralizacaoColunas);
 </script>
 
 <div class="flex h-full gap-0 bg-background text-foreground dark:bg-[#090c12]">
@@ -369,7 +377,22 @@
 			</p>
 		</div>
 
-		<div class="flex w-full items-center gap-2 sm:w-auto">
+		<div class="flex w-full flex-wrap items-center gap-2 sm:w-auto">
+			<a
+				href={ROUTES.SIMULADOR_IRA}
+				class="flex flex-1 touch-manipulation items-center justify-center gap-1.5 rounded-lg border border-blue-500/40 bg-blue-600/10 px-3 py-2 text-xs font-semibold text-blue-800 transition-colors hover:border-blue-500/60 hover:bg-blue-600/20 sm:flex-none sm:py-1.5 dark:text-blue-200"
+			>
+				<Calculator class="h-3.5 w-3.5" />
+				Simular IRA
+				{#if iraSimuladoFinal}
+					<span
+						class="rounded bg-blue-600/20 px-1.5 tabular-nums"
+						title="IRA estimado ao fim do plano, no cenário escolhido no simulador"
+					>
+						previsto {formatarIra(iraSimuladoFinal.ira)}
+					</span>
+				{/if}
+			</a>
 			<button
 				type="button"
 				onclick={handleExportPDF}
@@ -402,7 +425,7 @@
 
 	<!-- ─── Summary stats ────────────────────────────────────────────────── -->
 	{#if planoFormaturaStore.status === 'success' && planoFormaturaStore.plano}
-		<div class="grid grid-cols-3 gap-2 sm:gap-3" transition:fade={{ duration: 200 }}>
+		<div class="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3" transition:fade={{ duration: 200 }}>
 			<!-- Formatura estimada -->
 			<div class="rounded-xl border border-blue-500/20 bg-blue-600/8 px-2.5 py-2.5 sm:px-4 sm:py-3.5">
 				<p class="text-[10px] font-medium uppercase tracking-wider text-blue-700 dark:text-blue-400/70 sm:text-[11px]">Formatura</p>
@@ -419,6 +442,25 @@
 					{planoFormaturaStore.semestresRestantes ?? '—'}
 				</p>
 				<p class="mt-0.5 text-[10px] leading-tight text-muted-foreground dark:text-foreground/30">restantes até formatura</p>
+			</div>
+
+			<!-- Horas integralizadas ao fim do plano -->
+			<div class="rounded-xl border border-emerald-500/20 bg-emerald-600/8 px-2.5 py-2.5 sm:px-4 sm:py-3.5">
+				<p class="text-[10px] font-medium uppercase tracking-wider text-emerald-800 dark:text-emerald-400/70 sm:text-[11px]">Integralização</p>
+				<p class="mt-1 text-lg font-bold tabular-nums text-emerald-900 dark:text-emerald-200 sm:text-xl">
+					{#if integralizacaoColunas}
+						{integralizacaoColunas.horasExigidasTotal > 0
+							? `${integralizacaoColunas.horasFinais}/${integralizacaoColunas.horasExigidasTotal}h`
+							: `${integralizacaoColunas.horasFinais}h`}
+					{:else}
+						—
+					{/if}
+				</p>
+				<p class="mt-0.5 text-[10px] leading-tight text-emerald-800/80 dark:text-emerald-400/45">
+					{integralizacaoColunas?.percentualFinal != null
+						? `~${integralizacaoColunas.percentualFinal}% ao fim do plano`
+						: 'acumuladas no plano'}
+				</p>
 			</div>
 
 			<!-- Matérias críticas -->
@@ -555,12 +597,13 @@
 					<div class="flex flex-wrap items-center gap-2.5 rounded-xl border border-red-500/25 bg-red-600/8 px-4 py-3">
 						<AlertTriangle class="h-4 w-4 shrink-0 text-red-700 dark:text-red-400" />
 						<p class="min-w-[200px] flex-1 text-xs text-red-900/80 leading-relaxed dark:text-red-200/80">
-							Faltam <strong class="text-red-900 dark:text-red-200">{chOptativaNaoCoberta}h de optativas</strong> fora do plano.
-							Adicione optativas para bater as horas e conseguir se formar.
+							Faltam <strong class="text-red-900 dark:text-red-200">{chOptativaNaoCoberta + chOptativaEmSlots}h de optativas</strong> para se formar.
+							O cálculo do plano encaixa {chOptativaEmSlots}h nos semestres (as matérias ainda não foram
+							escolhidas e não aparecem no diagrama) e {chOptativaNaoCoberta}h não couberam no seu limite de créditos.
 						</p>
 						<button
 							type="button"
-							onclick={() => handleChatAction(`Preciso completar ${chOptativaNaoCoberta}h de optativas para me formar. Me pergunte meus interesses dentro da minha área e sugira optativas da UnB que combinem com eles e batam essas horas.`)}
+							onclick={() => handleChatAction(`Preciso completar ${chOptativaNaoCoberta + chOptativaEmSlots}h de optativas para me formar. Me pergunte meus interesses dentro da minha área e sugira optativas da UnB que combinem com eles e batam essas horas.`)}
 							class="flex shrink-0 touch-manipulation items-center gap-1.5 rounded-lg border border-pink-500/30 bg-pink-500/10 px-3 py-1.5 text-xs font-medium text-pink-700 transition-colors hover:border-pink-500/50 hover:bg-pink-500/20 dark:text-pink-300"
 						>
 							<Sparkles class="h-3.5 w-3.5" />
@@ -623,6 +666,7 @@
 				{semestreAtual}
 				onChatAction={handleChatAction}
 				{displayUnit}
+				{iraColunas}
 			/>
 
 			{#if planoFormaturaStore.plano.plano.length === 0 && materiasMATR.length === 0}
@@ -640,7 +684,7 @@
 	<!-- Chat panel (floating fixed) -->
 	{#if isChatOpen}
 		<div 
-			class="fixed z-[100] flex flex-col bg-background/95 sm:bg-background/80 backdrop-blur-3xl overflow-hidden border border-border shadow-nofluxoLg origin-bottom-right dark:bg-[#090c12]/90 dark:sm:bg-[#090c12]/60 dark:border-foreground/10 dark:shadow-[0_8px_30px_rgb(0,0,0,0.5)]
+			class="fixed z-[var(--z-chat)] flex flex-col bg-background/95 sm:bg-background/80 backdrop-blur-3xl overflow-hidden border border-border shadow-nofluxoLg origin-bottom-right dark:bg-[#090c12]/90 dark:sm:bg-[#090c12]/60 dark:border-foreground/10 dark:shadow-[0_8px_30px_rgb(0,0,0,0.5)]
 				{isMobile ? 'bottom-0 left-0 right-0 w-full h-[85vh] rounded-t-3xl rounded-b-none' : 'rounded-2xl'}" 
 			style={isMobile
 				? ''
@@ -660,37 +704,7 @@
 					<div class="absolute top-1.5 left-1.5 h-2.5 w-2.5 rounded-tl border-t-2 border-l-2 border-foreground/25 transition-colors group-hover/resize:border-foreground/60"></div>
 				</div>
 			{/if}
-			<div class="absolute top-4 right-4 z-50 flex items-center gap-1">
-				{#if !isMobile}
-					<button
-						type="button"
-						onclick={resetChat}
-						class="p-1 rounded-md text-muted-foreground hover:text-foreground/80 hover:bg-foreground/5 transition-colors cursor-pointer"
-						aria-label="Restaurar tamanho e posição"
-						title="Restaurar tamanho e posição"
-					>
-						<RefreshCw class="h-4 w-4" />
-					</button>
-					<button
-						type="button"
-						onclick={fecharChat}
-						class="p-1 rounded-md text-muted-foreground hover:text-foreground/80 hover:bg-foreground/5 transition-colors cursor-pointer"
-						aria-label="Minimizar chat"
-						title="Minimizar chat"
-					>
-						<Minus class="h-4 w-4" />
-					</button>
-				{/if}
-				<button
-					type="button"
-					onclick={fecharChat}
-					class="p-1 rounded-md text-muted-foreground hover:text-foreground/80 hover:bg-foreground/5 transition-colors cursor-pointer"
-					aria-label="Fechar chat"
-				>
-					<X class="h-4 w-4" />
-				</button>
-			</div>
-			<PlannerChatPanel />
+			<PlannerChatPanel onFechar={fecharChat} onRestaurar={resetChat} />
 		</div>
 	{/if}
 
@@ -699,7 +713,7 @@
 		<button
 			type="button"
 			onclick={() => isChatOpen = true}
-			class="fixed z-[90] flex items-center justify-center bg-card/90 backdrop-blur-md shadow-nofluxoLg transition-all duration-300 hover:bg-muted hover:scale-105 active:scale-95 cursor-pointer border border-pink-500/50 hover:border-pink-600 dark:bg-[#1e1e24]/80 dark:shadow-[0_8px_30px_rgba(236,72,153,0.3)] dark:hover:bg-[#2a2a32] dark:hover:border-pink-400
+			class="fixed z-[var(--z-fab)] flex items-center justify-center bg-card/90 backdrop-blur-md shadow-nofluxoLg transition-all duration-300 hover:bg-muted hover:scale-105 active:scale-95 cursor-pointer border border-pink-500/50 hover:border-pink-600 dark:bg-[#1e1e24]/80 dark:shadow-[0_8px_30px_rgba(236,72,153,0.3)] dark:hover:bg-[#2a2a32] dark:hover:border-pink-400
 				{isMobile ? 'bottom-4 right-4 h-14 w-14 rounded-full' : 'bottom-6 right-6 h-12 w-12 rounded-xl'}"
 			aria-label="Toggle IA"
 			in:scale={{ start: 0.5, duration: 400, easing: backOut, delay: 100 }}
@@ -719,6 +733,29 @@
 				{arquivoPronto?.name ?? (exportFalhou ? 'Não foi possível gerar' : 'Gerando…')}
 			</Dialog.Description>
 		</Dialog.Header>
+
+		<div
+			role="radiogroup"
+			aria-label="Formato do PDF"
+			class="grid grid-cols-2 gap-1 rounded-xl border border-border p-1"
+		>
+			{#each [{ valor: 'lista', rotulo: 'Lista', detalhe: 'Para imprimir' }, { valor: 'conexoes', rotulo: 'Quadro com conexões', detalhe: 'Setas de pré-requisito' }] as op (op.valor)}
+				<button
+					type="button"
+					role="radio"
+					aria-checked={formatoPdf === op.valor}
+					data-formato-pdf={op.valor}
+					onclick={() => escolherFormatoPdf(op.valor as FormatoPdf)}
+					class="touch-manipulation rounded-lg px-2 py-2 text-left transition-colors {formatoPdf ===
+					op.valor
+						? 'bg-primary/10 text-foreground dark:bg-purple-500/15'
+						: 'text-muted-foreground hover:bg-foreground/5'}"
+				>
+					<span class="block text-sm font-semibold">{op.rotulo}</span>
+					<span class="block text-xs text-muted-foreground">{op.detalhe}</span>
+				</button>
+			{/each}
+		</div>
 
 		{#if exportFalhou}
 			<p class="text-sm text-muted-foreground">Não consegui gerar o PDF deste plano.</p>
