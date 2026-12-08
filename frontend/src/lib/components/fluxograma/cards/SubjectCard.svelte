@@ -21,6 +21,7 @@
 	import MateriaNaturezaBadge from '$lib/components/materia/MateriaNaturezaBadge.svelte';
 	import { Check, Circle, CircleDashed, Clock, Lock, X } from 'lucide-svelte';
 	import { subjectCardAriaLabel } from './subject-card-colors';
+	import { textoDoItemRodape } from '$lib/utils/export-conexoes';
 
 	interface Props {
 		materia: MateriaModel;
@@ -107,6 +108,18 @@
 	let connectionsEnabled = $derived(store.state.connectionMode !== 'off');
 	/** No modo "Todas", desktop usa clique para fixar foco (como 1º toque no mobile); hover usa só pré-visualização */
 	let isAllConnectionsMode = $derived(store.state.connectionMode === 'all');
+
+	/**
+	 * Modo "Todas" com o desenho da exportação: o card ganha altura para as portas das
+	 * setas e, quando um pré/co-requisito pula semestres, o rodapé "Também requer (sem. N)".
+	 */
+	let layoutTodas = $derived(isAllConnectionsMode ? store.layoutModoTodas : null);
+	let codigoNormalizado = $derived(materia.codigoMateria.trim().toUpperCase());
+	let rodapeTodas = $derived(layoutTodas?.rodapes.get(codigoNormalizado) ?? null);
+	/** Altura mínima do bloco de cima (portas ficam entre o topo do card e o rodapé). */
+	let alturaCorpoTodas = $derived(
+		Math.max(0, (layoutTodas?.alturaPortas.get(codigoNormalizado) ?? 0) - 11)
+	);
 	let isDirectConnectionsMode = $derived(store.state.connectionMode === 'direct');
 	/** Cadeia: pré-requisitos e desbloqueios transitivos (a matéria toda até o foco). */
 	let isChainConnectionsMode = $derived(store.state.connectionMode === 'chain');
@@ -430,6 +443,10 @@
 >
 	<!-- WCAG 1.4.1: o status não pode depender só da cor — texto para leitores de tela. -->
 	<span class="sr-only">Status: {getStatusLabel(status)}</span>
+	<div
+		class="flex flex-col"
+		style:min-height={alturaCorpoTodas ? `${alturaCorpoTodas}px` : undefined}
+	>
 	<div class="mb-1 flex shrink-0 items-center justify-between gap-1">
 		<span class="flex min-w-0 items-center gap-1 text-[length:clamp(11px,5.8cqw,13.5px)] font-semibold uppercase tracking-wider opacity-100">
 			<StatusIcon class="h-3 w-3 shrink-0" strokeWidth={2.75} aria-hidden="true" />
@@ -455,6 +472,36 @@
 		<p class="mt-1 text-[length:clamp(9px,4.8cqw,11px)] font-medium leading-snug dark:opacity-75" aria-live="polite">
 			libera {directDependents.size}
 		</p>
+	{/if}
+	</div>
+
+	<!-- Modo "Todas": dependência de semestre não vizinho (sem seta), como na exportação -->
+	{#if rodapeTodas && layoutTodas}
+		<div
+			data-rodape-todas
+			class="mt-1.5 flex flex-col gap-0.5 border-t border-border pt-1 text-[12px] font-semibold leading-[15px]"
+			style:color={layoutTodas.cores.rotulo}
+		>
+			{#each rodapeTodas as linha (linha.rotulo)}
+				<div class="flex items-start gap-1.5">
+					<span class="flex-none font-extrabold">{linha.rotulo}</span>
+					<div class="flex flex-col">
+						{#each linha.itens as item (item.codigo)}
+							<div>
+								<span
+									class="font-bold"
+									style:color={item.tipo === 'co'
+										? layoutTodas.cores.co
+										: (layoutTodas.cores.origem.get(item.codigo) ?? layoutTodas.cores.neutra)}
+									>{item.codigo}</span
+								>
+								{textoDoItemRodape(item)}
+							</div>
+						{/each}
+					</div>
+				</div>
+			{/each}
+		</div>
 	{/if}
 
 	<!-- Etiquetas no canto inferior direito: natureza (opt./optatória) empilha

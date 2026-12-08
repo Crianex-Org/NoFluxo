@@ -219,9 +219,34 @@ luminosidades, com coloração por conflito; substitui a cor por trilha — e ro
 "Também requer/Cursar junto com" com "(sem. N)" do cabeçalho) e
 `utils/export-conexoes-dom.ts` (cópia fora da tela, SVG sem `var()`, legenda).
 `screenshot.ts::capturarCanvas` limita a área (≤ 16 Mpx). Pré-requisitos de
-semestre não vizinho viram texto no card com toco de seta. A tela
-(PrerequisiteConnections, prerequisite-routing, canvas do Planner) não usa esse
-código.
+semestre não vizinho viram texto no card com toco de seta.
+
+Desde 2026-12-08 o modo **"Todas" da tela** usa o mesmo desenho: em
+`PrerequisiteConnections.svelte`, `calcularModoTodas` mede colunas/cards, planeja
+com `utils/conexoes-modo-todas.ts::planejarModoTodas` (ordem por coluna que cruza
+menos, rodapés, altura das portas), roteia com `rotearConexoes`, colore com
+`atribuirCoresDeOrigem` e desenha num SVG `data-conexoes-todas` (pontes, pontas,
+pontos de divisão; no hover as setas do card ficam em destaque e as demais a 15%).
+Diferente da exportação, a tela mostra **todas** as setas de pré-requisito: as que
+pulam semestres (ex.: APC → Estruturas de Dados) saem pelo tronco da origem e
+atravessam as colunas do meio por um corredor horizontal livre de cards
+(`export-conexoes.ts::corredoresDasLongas`, passado como `longas` a
+`rotearConexoes`; sem vão livre, o corredor passa abaixo dos cards). Só
+co-requisito de semestre não vizinho continua como texto ("Cursar junto com").
+A cor na tela é **por sequência** (ideia do grupo, 2026-12-08):
+`conexoes-modo-todas.ts::sequenciasDeContinuacao` faz cada origem passar a cor
+para a continuação de cadeia mais longa (ex.: Cálculo 1 → Cálculo 2 → Métodos
+Numéricos na mesma cor), e `atribuirCoresDeOrigem(..., grupoDe)` colore os grupos
+com as regras de contraste de sempre. A exportação segue colorindo por origem.
+O plano vai para `fluxogramaStore.layoutModoTodas`: `SemesterColumn` junta
+obrigatórias/optativas/extras numa lista só e ordena pela posição, aplicando margem
+à direita para as faixas do vão; `SubjectCard` cresce para as portas e mostra o
+rodapé `data-rodape-todas`. O layout converge em poucos quadros (chave estável,
+limite de 6 passos), recalcula na troca de tema e é limpo fora do modo "Todas" e
+ao desmontar o diagrama. Diretas e Cadeia continuam com `prerequisite-routing`
+(arco simples no hover); o Planner (xyflow) não usa esse código. A captura PNG
+"Com todas as conexões" troca para `off` antes de clonar, então a cópia não herda
+a ordem/rodapés da tela.
 
 A folha "Exportar plano" do `PlanoFormaturaView` oferece dois formatos, gerados
 ao escolher: **Lista** (padrão; `plano-pdf.ts`, vetorial A4, sempre claro, para
@@ -426,7 +451,8 @@ execução ou cobertura completa.
   `localhost:5173` e servidor `npm run dev`. Há specs de a11y, impersonação,
   setas, montagem manual, regressão mobile e exploração de login/upload/IA.
   `exportacao-setas.spec.ts` confere o PNG com conexões e o PDF "Quadro com
-  conexões" com HAR fixa. Em 2026-12-02, `setas-prereq.spec.ts` passou no modo
+  conexões" com HAR fixa; `setas-tela-todas.spec.ts` confere o modo "Todas" da
+  tela (setas longas presentes, APC com saídas, sem cruzar cards, sem "Também requer", hover, volta ao `off`). Em 2026-12-02, `setas-prereq.spec.ts` passou no modo
   "Todas" e falhou nos modos Diretas/Cadeia por causa preexistente: compara
   `stroke` com hex, e a tela usa `var(--edge-…)` desde os tokens de tema. No
   Node 25 local, as suítes `LoginForm`/`ExcluirConta.a11y` falham ao importar
