@@ -24,7 +24,7 @@ import { ROUTES } from './routes';
 /** Selo de versão exibido no topo do modal. */
 export const RELEASE_VERSAO = 'V2.4.0';
 
-export const RELEASE_TITULO = 'O NoFluxo ficou maior';
+export const RELEASE_TITULO = 'O NoFluxo ficou ainda melhor';
 
 export const RELEASE_SUBTITULO =
 	'Chegou a versão 2.4.0, a maior atualização até aqui. Olha o que você já pode usar.';
@@ -68,9 +68,9 @@ export const RELEASE_DESTAQUES: {
 	},
 	{
 		icone: 'darcy',
-		titulo: 'Darcy dentro do Montador',
+		titulo: 'A Darcy ficou mais inteligente',
 		texto:
-			'A Darcy consulta turmas, sugere grades e guarda suas conversas para você retomar depois.'
+			'Nossa IA entende melhor o seu curso e os pré-requisitos, encontra matérias pelo nome, sugere grades dentro do Montador e guarda suas conversas.'
 	},
 	{
 		icone: 'curso',
