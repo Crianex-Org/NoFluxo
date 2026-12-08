@@ -7,6 +7,7 @@ import { fluxogramaService } from '$lib/services/fluxograma.service';
 import { authStore } from '$lib/stores/auth';
 import type { CursoModel } from '$lib/types/curso';
 import type { MateriaModel } from '$lib/types/materia';
+import type { LinhaRodape } from '$lib/utils/export-conexoes';
 import {
 	isOptativa,
 	SubjectStatusEnum,
@@ -68,6 +69,21 @@ export interface FluxogramaState {
 const MIN_ZOOM = 0.3;
 const MAX_ZOOM = 2.0;
 const ZOOM_STEP = 0.1;
+
+
+/** Ver `layoutModoTodas` no store e `utils/conexoes-modo-todas.ts`. */
+export interface LayoutModoTodas {
+	/** Código → posição do card na coluna. */
+	posicao: Map<string, number>;
+	/** Código → linhas "Também requer / Cursar junto com". */
+	rodapes: Map<string, LinhaRodape[]>;
+	/** Código → altura mínima (px) da área de portas do card. */
+	alturaPortas: Map<string, number>;
+	/** Semestre → margem extra (px) à direita da coluna para as faixas do vão. */
+	margem: Map<number, number>;
+	/** Cores concretas do tema atual para o texto do rodapé. */
+	cores: { origem: Map<string, string>; neutra: string; co: string; rotulo: string };
+}
 
 function normalizarSemestreDestino(valor: number | undefined, fallback: number): number {
 	const n = Number(valor);
@@ -181,6 +197,13 @@ function createFluxogramaStore() {
 
 	// Per-semester connection density: semester → connection count
 	let connectionDensityBySemester = $state<Map<number, number>>(new Map());
+
+	/**
+	 * Layout do modo "Todas" (mesmo desenho da exportação): ordem dos cards por coluna,
+	 * rodapé "Também requer" dos cards, altura das portas e margem extra das colunas.
+	 * Calculado por PrerequisiteConnections a partir do DOM; null fora do modo "Todas".
+	 */
+	let layoutModoTodas = $state<LayoutModoTodas | null>(null);
 
 	/** Incrementado ao mudar optativas planejadas ou histórico local — força recálculo das linhas no diagrama. */
 	let diagramLayoutRevision = $state(0);
@@ -600,6 +623,9 @@ function createFluxogramaStore() {
 		get connectionDensityBySemester() {
 			return connectionDensityBySemester;
 		},
+		get layoutModoTodas() {
+			return layoutModoTodas;
+		},
 
 		get diagramLayoutRevision() {
 			return diagramLayoutRevision;
@@ -964,6 +990,10 @@ function createFluxogramaStore() {
 
 		setConnectionDensity(density: Map<number, number>) {
 			connectionDensityBySemester = density;
+		},
+
+		setLayoutModoTodas(layout: LayoutModoTodas | null) {
+			layoutModoTodas = layout;
 		},
 
 		toggleConnections() {

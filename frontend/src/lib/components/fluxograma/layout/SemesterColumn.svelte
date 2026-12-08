@@ -9,6 +9,7 @@
 	import { isMateriaAprovada, type DadosMateria } from '$lib/types/user';
 	import SubjectCard from '$lib/components/fluxograma/cards/SubjectCard.svelte';
 	import { fluxogramaStore } from '$lib/stores/fluxograma.store.svelte';
+	import { ordenarPelaPosicao } from '$lib/utils/conexoes-modo-todas';
 
 	interface Props {
 		semester: number;
@@ -61,6 +62,45 @@
 			if (isModuloLivre(e.materia)) return store.state.showModulosLivres;
 			return store.state.showOptativas || ehOptatoria(e.materia);
 		})
+	);
+
+	/**
+	 * Cards da coluna numa lista só: no modo "Todas" a ordem vem do plano de conexões
+	 * (mesma da exportação, cruza menos); fora dele, a ordem natural de sempre
+	 * (obrigatórias, optativas planejadas, extras do histórico).
+	 */
+	type ItemColuna =
+		| { tipo: 'materia'; chave: string; materia: MateriaModel }
+		| { tipo: 'opt'; chave: string; materia: MateriaModel }
+		| { tipo: 'extra'; chave: string; materia: MateriaModel; dados: DadosMateria };
+	let itens = $derived.by((): ItemColuna[] => {
+		const lista: ItemColuna[] = [
+			...subjectsVisiveis.map(
+				(materia): ItemColuna => ({ tipo: 'materia', chave: `m-${materia.idMateria}`, materia })
+			),
+			...optPlannedVisiveis.map(
+				(opt): ItemColuna => ({
+					tipo: 'opt',
+					chave: `opt-${opt.materia.codigoMateria}-${semester}`,
+					materia: opt.materia
+				})
+			),
+			...extrasVisiveis.map(
+				(extra): ItemColuna => ({
+					tipo: 'extra',
+					chave: `extra-${extra.materia.codigoMateria}-${extra.dados.anoPeriodo ?? 'cump'}-${semester}`,
+					materia: extra.materia,
+					dados: extra.dados
+				})
+			)
+		];
+		if (store.state.connectionMode !== 'all') return lista;
+		return ordenarPelaPosicao(lista, (it) => it.materia.codigoMateria, store.layoutModoTodas?.posicao);
+	});
+
+	/** Margem extra à direita (modo "Todas"): faixas das setas que não cabem no vão base. */
+	let margemDireita = $derived(
+		store.state.connectionMode === 'all' ? (store.layoutModoTodas?.margem.get(semester) ?? 0) : 0
 	);
 
 	/** Espaço vertical entre cards — mais ar para leitura confortável. */
@@ -136,6 +176,7 @@
 
 <div
 	data-semester={semester}
+	style:margin-right={margemDireita ? `${margemDireita}px` : undefined}
 	class="semester-column flex w-[220px] shrink-0 snap-start scroll-ml-4 flex-col gap-3 [container-type:inline-size] sm:w-[240px]"
 >
 	<!-- sticky funciona porque o zoom (CSS zoom) não cria containing block como transform criava -->
@@ -161,32 +202,14 @@
 	{/if}
 
 	<div class="flex flex-col" style="gap: {verticalGap}; transition: gap 0.3s ease;">
-		{#each subjectsVisiveis as materia (materia.idMateria)}
+		{#each itens as item (item.chave)}
 			<SubjectCard
-				{materia}
-				onOpenDetails={() => onSubjectClick?.(materia)}
-				onOpenChain={() => onSubjectOpenChain?.(materia)}
-				onlongpress={() => onSubjectLongPress?.(materia)}
-			/>
-		{/each}
-		{#each optPlannedVisiveis as opt (`opt-${opt.materia.codigoMateria}-${semester}`)}
-			<SubjectCard
-				materia={opt.materia}
-				showOptBadge={true}
-				onOpenDetails={() => onSubjectClick?.(opt.materia)}
-				onOpenChain={() => onSubjectOpenChain?.(opt.materia)}
-				onlongpress={() => onSubjectLongPress?.(opt.materia)}
-			/>
-		{/each}
-		<!-- Optativas/eletivas do histórico (cursadas, cursando ou aproveitadas) -->
-		{#each extrasVisiveis as extra (`extra-${extra.materia.codigoMateria}-${extra.dados.anoPeriodo ?? 'cump'}-${semester}`)}
-			<SubjectCard
-				materia={extra.materia}
-				tentativa={extra.dados}
-				showOptBadge={true}
-				onOpenDetails={() => onSubjectClick?.(extra.materia)}
-				onOpenChain={() => onSubjectOpenChain?.(extra.materia)}
-				onlongpress={() => onSubjectLongPress?.(extra.materia)}
+				materia={item.materia}
+				tentativa={item.tipo === 'extra' ? item.dados : undefined}
+				showOptBadge={item.tipo !== 'materia'}
+				onOpenDetails={() => onSubjectClick?.(item.materia)}
+				onOpenChain={() => onSubjectOpenChain?.(item.materia)}
+				onlongpress={() => onSubjectLongPress?.(item.materia)}
 			/>
 		{/each}
 	</div>

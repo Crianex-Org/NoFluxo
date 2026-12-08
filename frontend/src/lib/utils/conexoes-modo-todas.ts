@@ -1,0 +1,150 @@
+/**
+ * Modo "Todas" da tela do fluxograma com o mesmo desenho da exportação
+ * (export-conexoes.ts): setas só entre semestres vizinhos, cada aresta com porta
+ * própria, um tronco por origem, pontes nos cruzamentos, colchete tracejado para
+ * co-requisito do mesmo semestre, cor por disciplina de origem e "Também requer
+ * (sem. N)" no card quando o pré-requisito pula semestres.
+ *
+ * Aqui fica só a parte pura (dados → plano); quem mede o DOM e desenha é
+ * `PrerequisiteConnections.svelte`, e quem aplica ordem/rodapé/altura é
+ * `SemesterColumn.svelte` / `SubjectCard.svelte` via `fluxogramaStore.layoutModoTodas`.
+ */
+import {
+	alturaMinimaDoCard,
+	contarPortas,
+	larguraDoVao,
+	larguraDoVaoFinal,
+	ordenarComBlocos,
+	PASSO_PORTA,
+	PASSO_PORTA_CHEGADA,
+	rodapesDosCards,
+	separarArestas,
+	separarCoRequisitos,
+	type Aresta,
+	type Colchete,
+	type FaixasDoVao,
+	type LinhaRodape
+} from './export-conexoes';
+
+const norm = (c: string) => c.trim().toUpperCase();
+
+export interface ColunaDaTela {
+	/** Número do semestre (data-semester), usado no "(sem. N)" do rodapé. */
+	semestre: number;
+	/** Códigos dos cards na ordem natural da coluna (sem a reordenação do modo). */
+	codigos: string[];
+}
+
+export interface PlanoModoTodas {
+	/** Código → índice da coluna (primeira ocorrência, como na exportação). */
+	colunaDe: Map<string, number>;
+	/** Ordem dos cards por coluna que cruza menos (baricentro com blocos de co-requisito). */
+	ordem: string[][];
+	/** Código → posição do card na sua coluna, segundo `ordem`. */
+	posicao: Map<string, number>;
+	/** Arestas desenhadas como seta entre semestres vizinhos (pré e co). */
+	comSeta: Aresta[];
+	/** Co-requisitos do mesmo semestre (colchete pela direita da coluna). */
+	colchetes: Colchete[];
+	/** Dependências sem seta (pulo de semestre) que viram texto no card. */
+	rodapes: Map<string, LinhaRodape[]>;
+	/** Altura mínima (px) da área de portas de cada card que recebe/solta setas. */
+	alturaPortas: Map<string, number>;
+	/** Há algo para desenhar ou escrever. */
+	temConteudo: boolean;
+}
+
+export function planejarModoTodas(colunas: ColunaDaTela[], arestas: Aresta[]): PlanoModoTodas {
+	const colunaDe = new Map<string, number>();
+	const ordemAtual: string[][] = colunas.map((col, ci) => {
+		const codigos: string[] = [];
+		for (const c of col.codigos) {
+			const cod = norm(c);
+			if (!cod || colunaDe.has(cod)) continue; // mesma matéria em 2 colunas: vale a primeira
+			colunaDe.set(cod, ci);
+			codigos.push(cod);
+		}
+		return codigos;
+	});
+
+	const { vizinhas, longas } = separarArestas(arestas, colunaDe);
+	const { colchetes, vizinhasCo, textos } = separarCoRequisitos(arestas, colunaDe);
+	const comSeta = [...vizinhas, ...vizinhasCo];
+	const ordem = ordenarComBlocos(ordemAtual, vizinhas, colchetes, { cruzamentos: comSeta });
+
+	const posicao = new Map<string, number>();
+	for (const codigos of ordem) codigos.forEach((c, i) => posicao.set(c, i));
+
+	const semestreDe = (cod: string, coluna?: number) => {
+		const ci = coluna ?? colunaDe.get(cod) ?? 0;
+		return colunas[ci]?.semestre ?? ci + 1;
+	};
+	const rodapes = rodapesDosCards(longas, textos, semestreDe);
+
+	const alturaPortas = new Map<string, number>();
+	for (const [cod, n] of contarPortas(comSeta, colchetes, colunaDe)) {
+		alturaPortas.set(
+			cod,
+			Math.max(alturaMinimaDoCard(n.dir, PASSO_PORTA), alturaMinimaDoCard(n.esq, PASSO_PORTA_CHEGADA))
+		);
+	}
+
+	return {
+		colunaDe,
+		ordem,
+		posicao,
+		comSeta,
+		colchetes,
+		rodapes,
+		alturaPortas,
+		temConteudo: comSeta.length > 0 || colchetes.length > 0 || rodapes.size > 0
+	};
+}
+
+/**
+ * Margem extra à direita de cada coluna para caber as faixas das setas no vão
+ * (o vão base da tela já existe; só o que passar dele vira margem).
+ */
+export function margensDasColunas(
+	faixas: Map<number, FaixasDoVao>,
+	totalColunas: number,
+	vaoBase: number
+): number[] {
+	const margens: number[] = [];
+	for (let ci = 0; ci < totalColunas; ci++) {
+		const f = faixas.get(ci);
+		if (!f) {
+			margens.push(0);
+			continue;
+		}
+		margens.push(
+			Math.round(
+				ci === totalColunas - 1
+					? larguraDoVaoFinal(f.colchete)
+					: Math.max(0, larguraDoVao(f.pre, f.colchete) - vaoBase)
+			)
+		);
+	}
+	return margens;
+}
+
+/**
+ * Ordena itens de uma coluna pela posição do plano; quem não está no plano mantém
+ * a ordem natural, depois dos que estão (ordenação estável).
+ */
+export function ordenarPelaPosicao<T>(
+	itens: T[],
+	codigo: (item: T) => string,
+	posicao: ReadonlyMap<string, number> | null | undefined
+): T[] {
+	if (!posicao || posicao.size === 0) return itens;
+	return itens
+		.map((item, i) => ({ item, i, p: posicao.get(norm(codigo(item))) ?? Infinity }))
+		.sort((a, b) => a.p - b.p || a.i - b.i)
+		.map((x) => x.item);
+}
+
+/** Chave estável de um mapa (para só atualizar o store quando algo mudou de fato). */
+export function chaveDeMapa(m: ReadonlyMap<string | number, unknown>): string {
+	return JSON.stringify([...m.entries()].sort(([a], [b]) => String(a).localeCompare(String(b))));
+}
