@@ -111,3 +111,31 @@ export function pickInitialFocusSemester({
 	if (semestreAtual && columns.some((c) => c.semester === semestreAtual)) return semestreAtual;
 	return findFirstPendingSemester(columns);
 }
+
+/** Modo "Todas" no celular: quantas colunas devem caber na largura (visão geral). */
+export const TODAS_COLUNAS_VISIVEIS = 2;
+/**
+ * Piso do zoom de visão geral do modo "Todas" no celular. Fica abaixo do piso de
+ * leitura (COMPACT_MIN_ZOOM) de propósito: é para ver as sequências de relance;
+ * a pinça aproxima, e ao sair do modo o zoom anterior volta.
+ */
+export const TODAS_MIN_ZOOM = 0.55;
+
+/**
+ * Zoom que faz caber `TODAS_COLUNAS_VISIVEIS` colunas na largura do celular ao
+ * entrar no modo "Todas". Nunca aproxima: se o zoom atual já mostra mais, fica.
+ * `passoColuna` é a distância natural (sem zoom) entre o início de duas colunas.
+ */
+export function zoomVisaoGeralTodas({
+	clientWidth,
+	passoColuna,
+	atual
+}: {
+	clientWidth: number;
+	passoColuna: number;
+	atual: number;
+}): number {
+	if (!(clientWidth > 0) || !(passoColuna > 0)) return atual;
+	const alvo = Math.max(TODAS_MIN_ZOOM, clientWidth / (TODAS_COLUNAS_VISIVEIS * passoColuna));
+	return Math.min(atual, Math.round(alvo * 100) / 100);
+}

@@ -7,7 +7,9 @@ import {
 	DESKTOP_MIN_ZOOM,
 	MIN_READABLE_DESKTOP_TEXT_PX,
 	findFirstPendingSemester,
-	pickInitialFocusSemester
+	pickInitialFocusSemester,
+	TODAS_MIN_ZOOM,
+	zoomVisaoGeralTodas
 } from './fluxogram-viewport';
 
 describe('computeInitialZoom — visualização inicial (pré-mortem R29)', () => {
@@ -117,5 +119,21 @@ describe('pickInitialFocusSemester — regra única de posicionamento inicial (R
 				]
 			})
 		).toBe(3);
+	});
+});
+
+describe('zoomVisaoGeralTodas', () => {
+	it('faz caber duas colunas na largura do celular', () => {
+		// 390 px de largura, colunas a cada 300 px → 0,65
+		expect(zoomVisaoGeralTodas({ clientWidth: 390, passoColuna: 300, atual: 0.95 })).toBe(0.65);
+	});
+	it('nunca aproxima além do zoom atual', () => {
+		expect(zoomVisaoGeralTodas({ clientWidth: 1200, passoColuna: 300, atual: 0.8 })).toBe(0.8);
+	});
+	it('respeita o piso', () => {
+		expect(zoomVisaoGeralTodas({ clientWidth: 320, passoColuna: 600, atual: 1 })).toBe(TODAS_MIN_ZOOM);
+	});
+	it('sem medida válida mantém o zoom', () => {
+		expect(zoomVisaoGeralTodas({ clientWidth: 0, passoColuna: 300, atual: 0.9 })).toBe(0.9);
 	});
 });

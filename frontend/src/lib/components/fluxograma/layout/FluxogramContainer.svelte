@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { onDestroy } from 'svelte';
+	import { onDestroy, untrack } from 'svelte';
 	import { browser } from '$app/environment';
 	import type { MateriaModel } from '$lib/types/materia';
 	import { fluxogramaStore } from '$lib/stores/fluxograma.store.svelte';
@@ -7,7 +7,9 @@
 		matchesFluxogramCompactTouchMode,
 		computeInitialZoom,
 		FLUXOGRAM_NARROW_QUERY,
-		FLUXOGRAM_COMPACT_LANDSCAPE_QUERY
+		FLUXOGRAM_COMPACT_LANDSCAPE_QUERY,
+		COMPACT_COLUMN_PITCH,
+		zoomVisaoGeralTodas
 	} from '$lib/utils/fluxogram-viewport';
 	import SemesterColumn from '$lib/components/fluxograma/layout/SemesterColumn.svelte';
 	import PrerequisiteConnections from '$lib/components/fluxograma/layout/PrerequisiteConnections.svelte';
@@ -282,6 +284,43 @@
 		initialZoomApplied = true;
 		store.applyAdaptiveZoom(target);
 		prevZoomForAnchor = store.state.zoomLevel; // valor já clampado pelo store
+	});
+
+	/**
+	 * Modo "Todas" no celular: ao entrar, afasta o zoom para caberem 2 semestres
+	 * (visão geral das sequências coloridas); ao sair, volta o zoom de antes se o
+	 * aluno não mexeu nele. Espera as margens do modo assentarem antes de medir.
+	 */
+	let zoomAntesDoTodas: number | null = null;
+	let zoomTodasAplicado: number | null = null;
+	$effect(() => {
+		const modo = store.state.connectionMode;
+		if (!useNativeTouchScroll) return;
+		if (modo === 'all') {
+			if (zoomAntesDoTodas !== null) return;
+			zoomAntesDoTodas = untrack(() => store.state.zoomLevel);
+			const t = setTimeout(() => {
+				const scroller = containerRef;
+				if (!scroller || store.state.connectionMode !== 'all') return;
+				const z = store.state.zoomLevel;
+				const cols = innerRef?.querySelectorAll<HTMLElement>('.semester-column');
+				const passo =
+					cols && cols.length > 1
+						? (cols[1].getBoundingClientRect().left - cols[0].getBoundingClientRect().left) / z
+						: COMPACT_COLUMN_PITCH;
+				store.setZoom(zoomVisaoGeralTodas({ clientWidth: scroller.clientWidth, passoColuna: passo, atual: z }));
+				zoomTodasAplicado = store.state.zoomLevel;
+			}, 450);
+			return () => clearTimeout(t);
+		}
+		if (zoomAntesDoTodas !== null) {
+			const antes = zoomAntesDoTodas;
+			const aplicado = zoomTodasAplicado;
+			zoomAntesDoTodas = zoomTodasAplicado = null;
+			untrack(() => {
+				if (aplicado !== null && Math.abs(store.state.zoomLevel - aplicado) < 0.005) store.setZoom(antes);
+			});
+		}
 	});
 
 	/**
