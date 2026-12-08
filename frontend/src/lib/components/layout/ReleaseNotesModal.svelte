@@ -14,25 +14,44 @@
 		Sparkles,
 		X,
 		Upload,
-		PartyPopper,
 		Heart,
 		CalendarDays,
 		MapPin,
 		Gift,
 		ArrowUpRight,
-		Hammer
+		ArrowRight,
+		Check,
+		Smartphone,
+		CalendarRange,
+		Calculator,
+		UserRound,
+		Bot,
+		ArrowLeftRight
 	} from 'lucide-svelte';
+	import ReleaseAbertura, { movimentoReduzido } from './ReleaseAbertura.svelte';
 	import { authStore } from '$lib/stores/auth';
 	import { ROUTES } from '$lib/config/routes';
 	import {
 		RELEASE_ID,
+		RELEASE_VERSAO,
 		RELEASE_TITULO,
+		RELEASE_SUBTITULO,
+		RELEASE_DESTAQUES,
 		RELEASE_NOVIDADES,
 		RELEASE_NOTA_EQUIPE,
 		RELEASE_EVENTO,
-		RELEASE_EM_CONSTRUCAO,
-		FLUXOGRAMA_SCHEMA_VERSION
+		RELEASE_FUTURO,
+		FLUXOGRAMA_SCHEMA_VERSION,
+		type IconeDestaque
 	} from '$lib/config/release';
+
+	const ICONES: Record<IconeDestaque, typeof Sparkles> = {
+		grade: CalendarRange,
+		ira: Calculator,
+		perfil: UserRound,
+		darcy: Bot,
+		curso: ArrowLeftRight
+	};
 
 	type Segmento = { negrito: boolean; valor: string; href?: string };
 
@@ -64,14 +83,31 @@
 	let authState = $derived($authStore);
 	let visivel = $state(false);
 
+	/** Abertura animada antes do modal; pulada para quem pediu movimento reduzido. */
+	let abertura = $state(false);
+
+	function mostrar() {
+		if (visivel || abertura) return;
+		if (movimentoReduzido()) visivel = true;
+		else abertura = true;
+	}
+
+	function fimDaAbertura() {
+		abertura = false;
+		visivel = true;
+	}
+
 	$effect(() => {
-		if (previsualizar) visivel = true;
+		if (previsualizar) mostrar();
 	});
 
+	const ROTA_PREVIA = '/dev/novidades';
 	const chaveStorage = (idUser: number) => `nofluxo:release-vista:${idUser}`;
 
 	$effect(() => {
-		if (!browser) return;
+		if (!browser || previsualizar) return;
+		// Na página de prévia (só dev) quem aparece é a instância `previsualizar`, não a do layout.
+		if (window.location.pathname === ROTA_PREVIA) return;
 		const u = authState.user;
 		if (!u || authState.isLoading) return;
 		try {
@@ -79,7 +115,7 @@
 		} catch {
 			return; // sem localStorage (ex.: modo privativo estrito): não insiste
 		}
-		visivel = true;
+		mostrar();
 	});
 
 	/** Já enviou histórico alguma vez, mas com o schema antigo (ou sem versão). */
@@ -101,6 +137,12 @@
 		visivel = false;
 	}
 
+	/** Atalho de um destaque: fecha o modal (marcando como visto) e leva à tela. */
+	function abrirDestaque(href: string) {
+		marcarVisto();
+		goto(href);
+	}
+
 	function reenviarHistorico() {
 		marcarVisto();
 		goto(ROUTES.UPLOAD_HISTORICO);
@@ -112,6 +154,10 @@
 </script>
 
 <svelte:window onkeydown={handleKeydown} />
+
+{#if abertura}
+	<ReleaseAbertura versao={RELEASE_VERSAO} onfim={fimDaAbertura} />
+{/if}
 
 {#if visivel}
 	<div
@@ -139,19 +185,20 @@
 			class="relative z-10 flex max-h-[88dvh] w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-nofluxoLg dark:shadow-2xl"
 			transition:fly={{ y: 24, duration: 250 }}
 		>
-			<!-- Header -->
-			<div class="relative border-b border-border px-6 py-5">
-				<div class="flex items-center gap-3">
-					<div class="flex h-9 w-9 items-center justify-center rounded-xl bg-pink-500/15">
-						<PartyPopper class="h-5 w-5 text-pink-700 dark:text-pink-400" />
-					</div>
-					<div>
-						<p class="text-[11px] font-semibold uppercase tracking-widest text-pink-700 dark:text-pink-400">
-							Atualização
-						</p>
-						<h2 class="text-base font-semibold leading-tight text-foreground">{RELEASE_TITULO}</h2>
-					</div>
-				</div>
+			<!-- Topo: selo da versão, título e chamada -->
+			<div
+				class="relative shrink-0 border-b border-border bg-gradient-to-br from-primary/20 via-primary/5 to-transparent px-6 pb-5 pt-6"
+			>
+				<p
+					class="inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-widest text-primary dark:text-ai"
+				>
+					<Sparkles class="h-3 w-3" aria-hidden="true" />
+					Nova versão · {RELEASE_VERSAO}
+				</p>
+				<h2 class="mt-3 pr-8 text-2xl font-bold leading-tight tracking-tight text-foreground">
+					{RELEASE_TITULO}
+				</h2>
+				<p class="mt-1.5 text-sm leading-relaxed text-muted-foreground">{RELEASE_SUBTITULO}</p>
 				<button
 					type="button"
 					onclick={marcarVisto}
@@ -163,7 +210,7 @@
 			</div>
 
 			<!-- Novidades (overscroll-contain: rolar aqui não arrasta a página) -->
-			<div class="min-h-0 overflow-y-auto overscroll-contain px-6 py-6">
+			<div class="min-h-0 overflow-y-auto overscroll-contain px-6 py-5">
 				{#if RELEASE_EVENTO}
 					<!-- Evento em destaque -->
 					<section
@@ -207,22 +254,69 @@
 					</section>
 				{/if}
 
-				<ul class="flex flex-col gap-3">
-					{#each RELEASE_NOVIDADES as novidade}
-						<li class="flex items-start gap-2.5">
-							<Sparkles class="mt-0.5 h-3.5 w-3.5 shrink-0 text-indigo-600 dark:text-indigo-400" />
-							<span class="text-[13.5px] leading-relaxed text-foreground/80">{novidade}</span>
+				<!-- Destaques: uma novidade por cartão, com atalho para a tela -->
+				<ul class="flex flex-col gap-2.5" aria-label="Principais novidades">
+					{#each RELEASE_DESTAQUES as d (d.titulo)}
+						{@const Icone = ICONES[d.icone]}
+						<li class="flex items-start gap-3 rounded-xl border border-border bg-muted/40 px-3.5 py-3">
+							<span
+								class="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/15 text-primary dark:text-ai"
+							>
+								<Icone class="h-[18px] w-[18px]" aria-hidden="true" />
+							</span>
+							<div class="min-w-0">
+								<h3 class="text-sm font-semibold leading-snug text-foreground">{d.titulo}</h3>
+								<p class="mt-0.5 text-[13px] leading-relaxed text-muted-foreground">{d.texto}</p>
+								{#if d.href && d.cta}
+									<button
+										type="button"
+										onclick={() => abrirDestaque(d.href!)}
+										class="mt-1.5 inline-flex min-h-8 items-center gap-1 rounded text-[13px] font-semibold text-primary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring dark:text-ai"
+									>
+										{d.cta}
+										<ArrowRight class="h-3.5 w-3.5" aria-hidden="true" />
+									</button>
+								{/if}
+							</div>
 						</li>
 					{/each}
 				</ul>
 
-				{#if RELEASE_EM_CONSTRUCAO}
-					<p
-						class="mt-4 flex items-start gap-2.5 rounded-lg border border-dashed border-border px-3 py-2.5 text-xs leading-relaxed text-muted-foreground"
+				{#if RELEASE_NOVIDADES.length}
+					<h3 class="mt-5 text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">
+						E tem mais
+					</h3>
+					<ul class="mt-2 flex flex-col gap-1.5">
+						{#each RELEASE_NOVIDADES as novidade}
+							<li class="flex items-start gap-2">
+								<Check class="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary dark:text-ai" aria-hidden="true" />
+								<span class="text-[13px] leading-relaxed text-foreground/80">{novidade}</span>
+							</li>
+						{/each}
+					</ul>
+				{/if}
+
+				{#if RELEASE_FUTURO}
+					<!-- O que vem a seguir -->
+					<section
+						class="mt-5 flex items-start gap-3 rounded-xl border border-dashed border-primary/40 bg-primary/5 px-4 py-3.5"
+						aria-label={RELEASE_FUTURO.titulo}
 					>
-						<Hammer class="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-						{RELEASE_EM_CONSTRUCAO}
-					</p>
+						<Smartphone class="mt-0.5 h-5 w-5 shrink-0 text-primary dark:text-ai" aria-hidden="true" />
+						<div>
+							<p class="text-[11px] font-semibold uppercase tracking-widest text-primary dark:text-ai">
+								{RELEASE_FUTURO.kicker}
+							</p>
+							<h3 class="mt-0.5 text-sm font-semibold leading-snug text-foreground">
+								{RELEASE_FUTURO.titulo}
+							</h3>
+							<p class="mt-1 text-[13px] leading-relaxed text-foreground/80">
+								{#each segmentos(RELEASE_FUTURO.texto) as s}
+									{#if s.negrito}<strong class="text-foreground">{s.valor}</strong>{:else}{s.valor}{/if}
+								{/each}
+							</p>
+						</div>
+					</section>
 				{/if}
 
 				{#if dadosDesatualizados}
@@ -275,21 +369,29 @@
 			<div
 				class="flex shrink-0 items-center justify-between gap-3 border-t border-border px-6 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))]"
 			>
-				<button
-					type="button"
-					onclick={marcarVisto}
-					class="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground/70"
-				>
-					{dadosDesatualizados ? 'Agora não' : 'Entendi'}
-				</button>
 				{#if dadosDesatualizados}
 					<button
 						type="button"
+						onclick={marcarVisto}
+						class="min-h-10 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+					>
+						Agora não
+					</button>
+					<button
+						type="button"
 						onclick={reenviarHistorico}
-						class="flex items-center gap-1.5 rounded-lg bg-pink-600 px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-pink-500 active:bg-pink-700"
+						class="flex min-h-10 items-center gap-1.5 rounded-lg bg-primary px-5 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90"
 					>
 						<Upload class="h-4 w-4" />
 						Reenviar histórico
+					</button>
+				{:else}
+					<button
+						type="button"
+						onclick={marcarVisto}
+						class="flex min-h-10 w-full items-center justify-center rounded-lg bg-primary px-5 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+					>
+						Explorar as novidades
 					</button>
 				{/if}
 			</div>

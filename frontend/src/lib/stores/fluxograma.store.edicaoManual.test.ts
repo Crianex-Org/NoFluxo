@@ -628,3 +628,112 @@ describe('removerDisciplinaManual — particionamento de equivalência (normaliz
 		expect(toastMock.success).toHaveBeenCalledTimes(1);
 	});
 });
+
+describe('registrarDisciplinaManual — status à mão sobre disciplina do histórico', () => {
+	const calc1 = makeMateria({ idMateria: 1, codigoMateria: 'MAT0025', nomeMateria: 'Cálculo 1' });
+	const fis1 = makeMateria({ idMateria: 2, codigoMateria: 'IFD0171', nomeMateria: 'Física 1' });
+
+	function logar(historico: DadosMateria[][], manuais: OptativaManual[] = []) {
+		setMockAuthState({
+			user: makeUser(makeFluxograma(historico), manuais),
+			isAuthenticated: true
+		});
+	}
+	const linhas = (codigo: string) =>
+		(store.userFluxograma?.dadosFluxograma ?? []).flat().filter((m) => m.codigoMateria === codigo);
+
+	it('aprovada no histórico → REP: o fluxograma passa a mostrar reprovada', async () => {
+		logar([[makeDadosMateria({ codigoMateria: 'MAT0025', status: 'APR', mencao: 'MS' })]]);
+		expect(store.completedCodes.has('MAT0025')).toBe(true);
+
+		await store.registrarDisciplinaManual(calc1, 'REP', 1);
+
+		expect(store.completedCodes.has('MAT0025')).toBe(false);
+		expect(store.failedCodes.has('MAT0025')).toBe(true);
+		expect(linhas('MAT0025')).toEqual([
+			expect.objectContaining({ status: 'REP', isManual: true, statusOriginal: 'APR', mencao: '-' })
+		]);
+		expect(store.historicoManualPendenteSalvar).toBe(true);
+		expect(toastMock.success).toHaveBeenCalledWith(expect.stringContaining('histórico'));
+	});
+
+	it('cada opção do editor muda o que o fluxograma calcula', async () => {
+		logar([[makeDadosMateria({ codigoMateria: 'MAT0025', status: 'REP', mencao: 'MI' })]]);
+
+		await store.registrarDisciplinaManual(calc1, 'APR', 1);
+		expect(store.completedCodes.has('MAT0025')).toBe(true);
+		expect(store.failedCodes.has('MAT0025')).toBe(false);
+
+		await store.registrarDisciplinaManual(calc1, 'MATR', 1);
+		expect(store.currentCodes.has('MAT0025')).toBe(true);
+		expect(store.completedCodes.has('MAT0025')).toBe(false);
+
+		await store.registrarDisciplinaManual(calc1, 'TRC', 1);
+		expect(store.currentCodes.has('MAT0025')).toBe(false);
+		expect(store.completedCodes.has('MAT0025')).toBe(false);
+		expect(store.failedCodes.has('MAT0025')).toBe(false);
+		// Sempre comparado com o histórico importado, não com o clique anterior.
+		expect(linhas('MAT0025')[0].statusOriginal).toBe('REP');
+	});
+
+	it('várias tentativas no histórico dão lugar a um registro só, no lugar da última', async () => {
+		logar([
+			[makeDadosMateria({ codigoMateria: 'MAT0025', status: 'REP', anoPeriodo: '2024.1' })],
+			[
+				makeDadosMateria({ codigoMateria: 'IFD0171', status: 'APR' }),
+				makeDadosMateria({ codigoMateria: 'MAT0025', status: 'APR', anoPeriodo: '2024.2' })
+			]
+		]);
+
+		await store.registrarDisciplinaManual(calc1, 'MATR', 1);
+
+		const grade = store.userFluxograma!.dadosFluxograma;
+		expect(grade[0]).toHaveLength(0);
+		expect(grade[1].map((m) => m.codigoMateria)).toEqual(['IFD0171', 'MAT0025']);
+		expect(linhas('MAT0025')).toHaveLength(1);
+		expect(store.failedCodes.has('MAT0025')).toBe(false);
+		// Outra disciplina não é tocada.
+		expect(linhas('IFD0171')[0].isManual).toBeUndefined();
+	});
+
+	it('reverter devolve exatamente o que veio do histórico, que nunca é alterado', async () => {
+		const original = makeDadosMateria({ codigoMateria: 'MAT0025', status: 'APR', mencao: 'SS' });
+		logar([[original]]);
+
+		await store.registrarDisciplinaManual(calc1, 'REP', 1);
+		expect(currentAuthState.user?.dadosFluxograma?.dadosFluxograma[0][0]).toEqual(original);
+		expect(store.statusAlteradosManualmente).toEqual([
+			{ codigoMateria: 'MAT0025', nomeMateria: 'MAT0025', statusOriginal: 'APR', statusAtual: 'REP' }
+		]);
+		toastMock.success.mockClear();
+
+		await store.removerDisciplinaManual('MAT0025');
+
+		expect(linhas('MAT0025')).toEqual([original]);
+		expect(store.completedCodes.has('MAT0025')).toBe(true);
+		expect(store.statusAlteradosManualmente).toEqual([]);
+		expect(toastMock.success).toHaveBeenCalledWith(expect.stringContaining('voltou ao status'));
+	});
+
+	it('"planejar/adiar" continua sem mexer em disciplina do histórico', () => {
+		logar(
+			[[makeDadosMateria({ codigoMateria: 'IFD0171', status: 'APR', mencao: 'MM' })]],
+			[{ codigo: 'IFD0171', nivelAlocado: 4, status: 'PLANEJADO' }]
+		);
+		expect(linhas('IFD0171')).toEqual([expect.objectContaining({ status: 'APR', mencao: 'MM' })]);
+		expect(linhas('IFD0171')[0].statusOriginal).toBeUndefined();
+		expect(store.statusAlteradosManualmente).toEqual([]);
+		void fis1;
+	});
+
+	it('disciplina fora do histórico: entra como inclusão manual, sem aviso de histórico', async () => {
+		logar([[makeDadosMateria({ codigoMateria: 'MAT0025', status: 'APR' })]]);
+
+		await store.registrarDisciplinaManual(fis1, 'MATR', 2);
+
+		expect(store.currentCodes.has('IFD0171')).toBe(true);
+		expect(linhas('IFD0171')[0].statusOriginal).toBeUndefined();
+		expect(store.statusAlteradosManualmente).toEqual([]);
+		expect(toastMock.success).toHaveBeenCalledWith('Status de IFD0171 atualizado.');
+	});
+});

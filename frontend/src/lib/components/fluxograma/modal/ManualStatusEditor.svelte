@@ -1,8 +1,7 @@
 <script lang="ts">
 	import type { MateriaModel } from '$lib/types/materia';
 	import { fluxogramaStore } from '$lib/stores/fluxograma.store.svelte';
-	import { authStore } from '$lib/stores/auth';
-	import { Loader2 } from 'lucide-svelte';
+	import { Loader2, Undo2, Info } from 'lucide-svelte';
 
 	interface Props {
 		materia: MateriaModel;
@@ -11,7 +10,25 @@
 	let { materia }: Props = $props();
 
 	const store = fluxogramaStore;
-	let userData = $derived(authStore.getUser()?.dadosFluxograma);
+	const ROTULO_STATUS: Record<string, string> = {
+		APR: 'Aprovado',
+		CUMP: 'Cumprido',
+		DISP: 'Dispensado',
+		REP: 'Reprovado',
+		REPF: 'Reprovado por falta',
+		REPMF: 'Reprovado por média e falta',
+		MATR: 'Matriculado',
+		TRC: 'Trancado',
+		TRANC: 'Trancado',
+		CANC: 'Cancelado'
+	};
+	const rotulo = (st: string) => ROTULO_STATUS[st] ?? st;
+
+	/** Registro desta disciplina no fluxograma, já com a alteração manual (se houver). */
+	let registro = $derived(materia ? store.getRegistroNoFluxograma(materia.codigoMateria) : null);
+	let temAlteracaoManual = $derived(Boolean(registro?.isManual));
+	/** Status que veio do histórico importado, quando o manual está por cima dele. */
+	let statusDoHistorico = $derived(registro?.statusOriginal ?? null);
 
 	let manualStatus = $state('');
 	let manualMencao = $state('');
@@ -22,7 +39,9 @@
 
 	$effect(() => {
 		if (materia) {
-			const currentData = store.getSubjectUserData(materia.codigoMateria);
+			// O registro direto vem primeiro: é ele que o status manual altera (uma
+			// equivalência cumprida não deve esconder o que o usuário acabou de marcar).
+			const currentData = registro ?? store.getSubjectUserData(materia.codigoMateria);
 			manualStatus = currentData?.status && ['APR', 'REP', 'MATR', 'TRC'].includes(currentData.status as string) ? currentData.status as string : '';
 			manualMencao = currentData?.mencao && currentData.mencao !== '-' ? currentData.mencao as string : '';
 			manualProfessor = currentData?.professor && currentData.professor !== '-' ? currentData.professor : '';
@@ -44,6 +63,9 @@
 	}
 
 	async function setQuickStatus(status: string) {
+		// A menção pertence ao status anterior (ex.: MM de uma aprovação): trocar o
+		// status não a carrega junto; quem quiser informa de novo nas opções.
+		if (status !== manualStatus) manualMencao = '';
 		manualStatus = status;
 		await salvarManual();
 	}
@@ -65,9 +87,15 @@
 <div class="mt-6 rounded-xl border border-border bg-muted/50 dark:bg-black/20 p-4">
 	<div class="mb-3 flex items-center justify-between">
 		<h3 class="text-sm font-semibold text-foreground/90">Status da Disciplina</h3>
-		{#if userData?.isManual}
-			<button type="button" disabled={salvandoManual} onclick={removerManual} class="text-[11px] font-bold uppercase tracking-wider text-red-700 dark:text-red-400 transition-colors hover:text-red-800 dark:hover:text-red-300 disabled:opacity-50">
-				Remover
+		{#if temAlteracaoManual}
+			<button
+				type="button"
+				disabled={salvandoManual}
+				onclick={removerManual}
+				class="inline-flex min-h-8 items-center gap-1 rounded text-[11px] font-bold uppercase tracking-wider text-primary underline-offset-4 transition-colors hover:underline disabled:opacity-50 dark:text-ai"
+			>
+				<Undo2 class="h-3.5 w-3.5" aria-hidden="true" />
+				{statusDoHistorico ? 'Reverter para o histórico' : 'Remover'}
 			</button>
 		{/if}
 	</div>
@@ -106,6 +134,24 @@
 			TRC
 		</button>
 	</div>
+
+	<p
+		class="mt-3 flex items-start gap-2 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs leading-relaxed text-amber-900 dark:text-amber-100/90"
+		role="status"
+	>
+		<Info class="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+		{#if statusDoHistorico}
+			<span>
+				Você alterou este status à mão. No seu histórico importado ele consta como
+				<strong>{rotulo(statusDoHistorico)}</strong>. O fluxograma usa o que você marcou até você reverter.
+			</span>
+		{:else}
+			<span>
+				Escolher um status aqui vale no lugar do que veio do seu histórico importado, só dentro do
+				NoFluxo. Dá para reverter depois.
+			</span>
+		{/if}
+	</p>
 
 	{#if manualStatus}
 		<div class="mt-4 border-t border-border pt-3">
