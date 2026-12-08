@@ -10,7 +10,7 @@
  */
 
 /** Identificador deste release — mudar reabre o modal de novidades. */
-export const RELEASE_ID = '2026-10.1';
+export const RELEASE_ID = '2026-12.1';
 
 /**
  * Versão do schema do fluxograma_atual salvo no upload.
@@ -19,15 +19,76 @@ export const RELEASE_ID = '2026-10.1';
  */
 export const FLUXOGRAMA_SCHEMA_VERSION = 2;
 
-export const RELEASE_TITULO = 'Novidades no NoFluxo';
+import { ROUTES } from './routes';
 
+/** Selo de versão exibido no topo do modal. */
+export const RELEASE_VERSAO = 'V2.4.0';
+
+export const RELEASE_TITULO = 'O NoFluxo ficou maior';
+
+export const RELEASE_SUBTITULO =
+	'Chegou a versão 2.4.0, a maior atualização até aqui. Olha o que você já pode usar.';
+
+/** Ícones disponíveis para um destaque (mapeados no ReleaseNotesModal). */
+export type IconeDestaque = 'grade' | 'ira' | 'perfil' | 'darcy' | 'curso';
+
+/**
+ * Novidades principais, em cartões. `href` + `cta` viram um atalho que fecha o
+ * modal e leva direto à tela; sem eles o cartão é só informativo.
+ */
+export const RELEASE_DESTAQUES: {
+	icone: IconeDestaque;
+	titulo: string;
+	texto: string;
+	href?: string;
+	cta?: string;
+}[] = [
+	{
+		icone: 'grade',
+		titulo: 'Montador de Grade renovado',
+		texto:
+			'Diga o semestre, os turnos e a carga. Ele monta opções de grade, mostra conflitos e janelas, e a turma que você escolhe fica travada.',
+		href: ROUTES.MONTADOR_GRADE,
+		cta: 'Montar minha grade'
+	},
+	{
+		icone: 'ira',
+		titulo: 'Simulador de IRA',
+		texto:
+			'Escolha as menções que você espera e veja o IRA semestre a semestre, com a conta explicada passo a passo.',
+		href: ROUTES.SIMULADOR_IRA,
+		cta: 'Simular meu IRA'
+	},
+	{
+		icone: 'perfil',
+		titulo: 'Seu perfil',
+		texto: 'Resumo do curso, desempenho e previsão de formatura em um só lugar.',
+		href: ROUTES.PERFIL,
+		cta: 'Ver meu perfil'
+	},
+	{
+		icone: 'darcy',
+		titulo: 'Darcy dentro do Montador',
+		texto:
+			'A Darcy consulta turmas, sugere grades e guarda suas conversas para você retomar depois.'
+	},
+	{
+		icone: 'curso',
+		titulo: 'Mudança de curso e dupla diplomação',
+		texto:
+			'Simule outro curso no seu fluxograma e veja os requisitos que você já atende. Vale sempre o edital.',
+		href: ROUTES.MEU_FLUXOGRAMA,
+		cta: 'Abrir meu fluxograma'
+	}
+];
+
+/** Lista curta de melhorias menores ("E tem mais"). */
 export const RELEASE_NOVIDADES: string[] = [
-	'Modo claro: troque o tema no botão do topo. Ao lado, o novo botão de acessibilidade liga alto contraste, letra maior, fonte de leitura e menos animação',
-	'Darcy AI agora é exclusivo para quem está logado, com uma rodinha que mostra quantas perguntas você ainda tem no dia. Precisa de mais? É só pedir, sem custo',
-	'Upload do histórico mais esperto: o TCC não some mais e PDFs que não são histórico do SIGAA recebem um aviso claro',
-	'Integralização honesta: o percentual não arredonda para 100% antes da hora e, quando o IRA não está no histórico, a gente avisa em vez de mostrar 0',
-	'Fluxograma no celular já abre enquadrado, com mais contraste e pré-requisitos do tipo "isto OU aquilo" exibidos do jeito certo',
-	'O NoFluxo agora é um produto da Crianex, com time atualizado na página inicial'
+	'Plano de formatura exporta em PDF e PNG com as setas de pré-requisito',
+	'Horas e IRA por semestre no plano de formatura',
+	'Sua grade vira PDF ou imagem para compartilhar',
+	'O sino avisa quando o suporte responde o seu chamado',
+	'Importar o histórico ficou mais simples'
 ];
 
 /**
@@ -43,21 +104,15 @@ export const RELEASE_EVENTO: {
 	destaque: string;
 	href: string;
 	cta: string;
-} | null = {
-	kicker: 'A convite do evento',
-	titulo: 'O NoFluxo vai à INOVATEC 2026',
-	quando: '6 e 7 de novembro',
-	onde: 'Centro Cultural ADUnB, Brasília',
-	texto:
-		'Fomos convidados para o **VII INOVATEC**, o congresso internacional de inovação em saúde e tecnologia: vamos estar com **stand na feira** e **apresentação no palco**. Bora com a gente mostrar a força dos estudantes da UnB! A inscrição para visitar a **feira**, onde fica o nosso stand, é **gratuita**.',
-	destaque: 'Quem passar no nosso stand leva brindes exclusivos do NoFluxo 🎁',
-	href: 'https://inovatecdf.com.br/index.php/incricoes/',
-	cta: 'Garantir meu ingresso'
-};
+} | null = null;
 
-/** Aviso curto de algo em construção (sem link). Deixe vazio para ocultar. */
-export const RELEASE_EM_CONSTRUCAO =
-	'Em construção: o app do NoFluxo para celular e o botão "Ouvir a página", que vai ler o conteúdo em voz alta (ele já aparece no menu de acessibilidade). Em breve contamos mais.';
+/** O que vem a seguir. Deixe `null` para ocultar. Sem data: é intenção, não promessa de prazo. */
+export const RELEASE_FUTURO: { kicker: string; titulo: string; texto: string } | null = {
+	kicker: 'Vem aí',
+	titulo: 'O app do NoFluxo está quase pronto',
+	texto:
+		'Estamos terminando a construção do aplicativo para celular, e tem muita coisa nova a caminho. Queremos trazer o **futuro da gestão e da organização acadêmica** para a palma da sua mão.'
+};
 
 /**
  * Nota da equipe exibida no fim do modal. Trechos entre **asteriscos** viram
@@ -66,9 +121,9 @@ export const RELEASE_EM_CONSTRUCAO =
  */
 export const RELEASE_NOTA_EQUIPE = {
 	agradecimento:
-		'Cada melhoria desta versão nasceu de um feedback de vocês: obrigado por usar, testar, reclamar e divulgar o NoFluxo.',
+		'Obrigado a cada estudante que usa, testa, manda sugestão e indica o NoFluxo. **São vocês que estão tornando esse sonho possível.**',
 	lema: 'A vida do estudante não é linear. Cada estudante tem o seu próprio fluxo.',
 	corpo:
-		'Seguimos empenhados em trazer mais qualidade de vida para os estudantes da UnB, agora com a **Crianex** junto. Continue mandando sugestões pelo suporte: é assim que vocês levam a gente para outro nível.',
+		'Seguimos construindo junto com vocês. Continue mandando ideias pelo suporte: é assim que cada versão fica melhor.',
 	assinatura: 'Nosso muito obrigado 💜 · Equipe do NoFluxo'
 };
