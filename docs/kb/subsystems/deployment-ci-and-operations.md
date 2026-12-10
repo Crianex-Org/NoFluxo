@@ -224,7 +224,7 @@ executadas as demais suítes nem builds de imagem nesta revisão documental.
 
 Os workflows abaixo escrevem dados no Supabase e podem também commitar dados
 coletados; são automações existentes, não comandos executados nesta revisão.
-Usam Python 3.9 e `DBA/scraping/requirements.txt`:
+Usam Python 3.12 e `DBA/scraping/requirements.txt`:
 
 | Workflow | Gatilho | Cadeia implementada |
 | --- | --- | --- |
