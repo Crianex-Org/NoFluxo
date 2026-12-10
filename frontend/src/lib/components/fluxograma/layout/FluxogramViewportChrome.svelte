@@ -1,5 +1,6 @@
 <script lang="ts">
 	import FluxogramaLegendaStatus from '$lib/components/fluxograma/controls/FluxogramaLegendaStatus.svelte';
+	import TodasLiberaFaixa from '$lib/components/fluxograma/layout/TodasLiberaFaixa.svelte';
 	import {
 		ZoomIn,
 		ZoomOut,
@@ -517,6 +518,11 @@
 		</div>
 	{/if}
 </div>
+
+<!-- Mobile, modo Todas: o que a matéria tocada libera (a seta longa sai da tela) -->
+{#if compactTouch && !controlsOpen}
+	<TodasLiberaFaixa />
+{/if}
 
 <!-- Mobile: painel de controle (portal → body: fora do stacking context z-0 do diagrama) -->
 {#if controlsOpen && compactTouch}

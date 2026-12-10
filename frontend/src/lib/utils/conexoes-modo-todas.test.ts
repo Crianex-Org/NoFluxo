@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
 	chaveDeMapa,
 	margensDasColunas,
+	materiasLiberadas,
 	ordenarPelaPosicao,
 	planejarModoTodas,
 	sequenciasDeContinuacao
@@ -256,5 +257,34 @@ describe('sequenciasDeContinuacao (cor por cadeia)', () => {
 		expect(cor.get('CALC2')).toBe(cor.get('CALC1'));
 		expect(cor.get('MN')).toBe(cor.get('CALC1'));
 		expect(cor.get('APC')).not.toBe(cor.get('CALC1'));
+	});
+});
+
+describe('materiasLiberadas (faixa "Libera" no celular)', () => {
+	const m = (codigoMateria: string, nivel: number, pre: string[] = []) => ({
+		codigoMateria,
+		nomeMateria: `Nome ${codigoMateria}`,
+		nivel,
+		preRequisitos: pre.map((codigoMateria) => ({ codigoMateria }))
+	});
+	const materias = [
+		m('CIC0004', 1),
+		m('FGA0146', 4, ['CIC0004']),
+		m('FGA0158', 2, ['cic0004 ']),
+		m('OPT0001', 0, ['CIC0004']),
+		m('MAT0026', 2, ['MAT0025'])
+	];
+
+	it('lista só os dependentes diretos, por semestre, optativa no fim', () => {
+		expect(materiasLiberadas(materias, 'cic0004').map((x) => x.codigo)).toEqual([
+			'FGA0158',
+			'FGA0146',
+			'OPT0001'
+		]);
+	});
+
+	it('sem foco ou sem dependentes devolve vazio', () => {
+		expect(materiasLiberadas(materias, null)).toEqual([]);
+		expect(materiasLiberadas(materias, 'FGA0146')).toEqual([]);
 	});
 });

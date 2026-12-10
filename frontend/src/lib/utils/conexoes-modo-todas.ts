@@ -233,3 +233,34 @@ export function sequenciasDeContinuacao(
 	for (const c of new Set([...filhos.keys(), ...pais.keys()])) raiz(c);
 	return seq;
 }
+
+export interface MateriaLiberada {
+	codigo: string;
+	nome: string;
+	/** Nível da matriz (0 = optativa, sem semestre fixo). */
+	semestre: number;
+}
+
+/**
+ * O que a matéria em foco libera (dependentes diretos), em ordem de semestre:
+ * alimenta a faixa "Libera" do modo "Todas" no celular, onde a seta longa pode
+ * sair da tela.
+ */
+export function materiasLiberadas(
+	materias: ReadonlyArray<{ codigoMateria: string; nomeMateria: string; nivel: number; preRequisitos?: ReadonlyArray<{ codigoMateria: string }> }>,
+	foco: string | null | undefined
+): MateriaLiberada[] {
+	const f = foco ? norm(foco) : '';
+	if (!f) return [];
+	const vistos = new Set<string>();
+	const out: MateriaLiberada[] = [];
+	for (const m of materias) {
+		const cod = norm(m.codigoMateria);
+		if (vistos.has(cod) || !(m.preRequisitos ?? []).some((p) => norm(p.codigoMateria) === f)) continue;
+		vistos.add(cod);
+		out.push({ codigo: cod, nome: m.nomeMateria, semestre: m.nivel });
+	}
+	return out.sort(
+		(a, b) => (a.semestre || 99) - (b.semestre || 99) || a.codigo.localeCompare(b.codigo)
+	);
+}

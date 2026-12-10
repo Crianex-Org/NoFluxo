@@ -238,6 +238,12 @@ A cor na tela é **por sequência** (ideia do grupo, 2026-12-08):
 para a continuação de cadeia mais longa (ex.: Cálculo 1 → Cálculo 2 → Métodos
 Numéricos na mesma cor), e `atribuirCoresDeOrigem(..., grupoDe)` colore os grupos
 com as regras de contraste de sempre. A exportação segue colorindo por origem.
+No celular (modo compacto), entrar no "Todas" afasta o zoom para caberem 2 semestres
+(`fluxogram-viewport.ts::zoomVisaoGeralTodas`, piso 0,55, abaixo do piso de leitura
+de propósito; a pinça aproxima) e sair volta o zoom anterior se o aluno não mexeu
+nele (efeito no `FluxogramContainer`). Tocar numa matéria abre a faixa
+`TodasLiberaFaixa.svelte` com o que ela libera (`materiasLiberadas`); tocar num nome
+rola só o diagrama até o card.
 O plano vai para `fluxogramaStore.layoutModoTodas`: `SemesterColumn` junta
 obrigatórias/optativas/extras numa lista só e ordena pela posição, aplicando margem
 à direita para as faixas do vão; `SubjectCard` cresce para as portas e mostra o
