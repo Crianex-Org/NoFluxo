@@ -1,5 +1,5 @@
 // frontend/src/lib/components/layout/navbar/nav-config.ts
-import { LayoutDashboard, Bot, Upload, GitBranch, GraduationCap, CalendarDays, Calculator, ArrowRightLeft } from 'lucide-svelte';
+import { LayoutDashboard, Bot, Upload, GitBranch, GraduationCap, CalendarDays, Calculator, ArrowRightLeft, CalendarCheck } from 'lucide-svelte';
 import { ROUTES } from '$lib/config/routes';
 
 /** Tipo de um ícone lucide-svelte (componente Svelte). */
@@ -48,6 +48,15 @@ export function buildNavEntries(args: {
 		{ href: ROUTES.SIMULADOR_IRA, label: 'Simulador de IRA', icon: Calculator },
 		{ href: ROUTES.ASSISTENTE, label: 'Assistente IA', icon: Bot }
 	];
+
+	// Controle de Faltas lê as disciplinas em curso do histórico.
+	if (hasHistorico) {
+		planejamentoChildren.splice(3, 0, {
+			href: ROUTES.CONTROLE_FALTAS,
+			label: 'Controle de Faltas',
+			icon: CalendarCheck
+		});
+	}
 
 	// Mudança de Curso abre o seletor de curso no Meu Fluxograma (precisa de histórico carregado).
 	if (hasHistorico) {

@@ -52,6 +52,28 @@ export async function getLimiteInclusao(periodo: string): Promise<string | null>
 }
 
 /**
+ * Início e fim das aulas do período (ISO), do `calendario_academico`. `null`
+ * quando o calendário não cobre o período ou não pôde ser lido.
+ */
+export async function getDatasDoPeriodo(
+	periodo: string
+): Promise<{ inicio: string; fim: string } | null> {
+	try {
+		const { data, error } = await supabase
+			.from('calendario_academico')
+			.select('data_inicio, data_fim')
+			.eq('periodo', periodo)
+			.maybeSingle();
+		if (error || !data) return null;
+		const { data_inicio, data_fim } = data as { data_inicio: string | null; data_fim: string | null };
+		if (!data_inicio || !data_fim || data_fim <= data_inicio) return null;
+		return { inicio: data_inicio.slice(0, 10), fim: data_fim.slice(0, 10) };
+	} catch {
+		return null;
+	}
+}
+
+/**
  * Busca as turmas ofertadas para um conjunto de matérias no período informado
  * (ou no período ativo, se omitido). Retorna lista achatada — o agrupamento por
  * matéria fica a cargo do chamador (via `id_materia`).

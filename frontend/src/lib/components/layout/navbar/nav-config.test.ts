@@ -35,8 +35,16 @@ describe('item "Mudança de Curso" no Planejamento', () => {
 			'Plano de Formatura',
 			'Montador de Grade',
 			'Simulador de IRA',
+			'Controle de Faltas',
 			'Assistente IA',
 			'Mudança de Curso'
 		]);
+	});
+
+	it('Controle de Faltas só aparece com histórico (as disciplinas vêm dele)', () => {
+		expect(planejamento(true).find((c) => c.label === 'Controle de Faltas')?.href).toBe(
+			ROUTES.CONTROLE_FALTAS
+		);
+		expect(planejamento(false).some((c) => c.label === 'Controle de Faltas')).toBe(false);
 	});
 });

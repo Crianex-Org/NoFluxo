@@ -81,7 +81,7 @@ qualidade visual atual ou o domínio/revisão servida em produção.
 | Consulta acadêmica | `/fluxogramas`, `/disciplinas`, `/meu-fluxograma/[courseName]` | Prefixos públicos em `authGuard.ts`; permitem explorar cursos. Desde 27/10/2026 (#368), `/disciplinas` está fora da navbar, do drawer mobile, do `nav-config.ts` e do `sitemap.xml`; a rota continua acessível por URL. |
 | Fluxograma pessoal | `/meu-fluxograma` | O `load` espera bootstrap e redireciona a `/upload-historico` quando não há `user.dadosFluxograma`. |
 | Planejamento | `/planejamento/grade`, `/planejamento/turmas`, `/assistente` | Grupo `(protected)` admite conta ou modo anônimo; serviços e páginas podem exigir conta para ações específicas. |
-| Histórico, formatura e suporte | `/upload-historico`, `/plano-formatura`, `/simulador-ira`, `/suporte` | Grupo protegido exige conta real, não apenas modo anônimo; o visitante vai para `/login?redirect=` (importar histórico incluído desde o #469). |
+| Histórico, formatura e suporte | `/upload-historico`, `/plano-formatura`, `/simulador-ira`, `/faltas`, `/suporte` | Grupo protegido exige conta real, não apenas modo anônimo; o visitante vai para `/login?redirect=` (importar histórico incluído desde o #469). |
 | Administração | `/admin/dashboard`, `/admin/tickets`, `/admin/configuracoes` | Conta real e escopo `dashboard`, `tickets` ou `settings`; superadmin passa via `hasAdminScope`. |
 | Desenvolvimento | `/dev/impersonar`, `/dev/planner-toque`, `/dev/grade-mobile` | Auxiliares de desenvolvimento; o `load` de impersonação exige `import.meta.env.DEV` e ambiente não-prod. Não tratar como capacidades de produção. |
 
@@ -312,6 +312,24 @@ hover (`utils/grade-motion.ts`). Enquanto a Darcy responde, ou por um intervalo 
 após montagem/ação do chat (`stores/embaralho.store.svelte.ts`), os blocos da visão
 semanal desfocam e flutuam. É só visual; “reduzir movimento” desliga. A agenda do
 celular tem apenas a entrada. Não houve verificação visual automatizada.
+
+### Controle de Faltas (`/faltas`)
+
+Rota protegida (link "Controle de Faltas" no grupo Planejamento, só com histórico).
+`stores/faltas.store.svelte.ts` lista as matérias MATR do histórico, resolve nome,
+créditos e oferta por `construirMateriasGrade` e casa a turma real com
+`turmas-reais.ts` (mesma regra do montador). O horário efetivo segue a precedência
+código digitado > turma escolhida > turma da matrícula. `getDatasDoPeriodo`
+(`turmas.service.ts`) lê `data_inicio`/`data_fim` de `calendario_academico`.
+
+Cálculo puro em `utils/faltas.ts`: falta contada por aula (módulo SIGAA), limite
+`floor(25% × CH)`, CH = créditos × 15, níveis ok/atenção (≥75% do limite)/limite/
+reprovado, dias inteiros que ainda cabem percorrendo as próximas aulas, presença até
+hoje e projeção pelo ritmo (só com ≥8 aulas dadas). Feriados não entram (o
+calendário não os traz). Registros ficam só no `localStorage`
+(`nofluxo:faltas:{idUser}:{periodo}`), sem sincronização com servidor. Histórico de
+período anterior ao ativo gera aviso para reimportar. Testes: `utils/faltas.test.ts`
+e `stores/faltas.store.test.ts`; sem verificação visual automatizada.
 
 ### Darcy, suporte e administração
 

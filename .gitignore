@@ -223,3 +223,7 @@ frontend/package-lock.json
 # PPCs baixados (material local)
 DBA/scraping/ppc/
 DBA/scraping/ppc.zip
+.mcp.json
+ADAPTACAO_ANALYTICS.md
+skills-lock.json
+.claude/settings.json
