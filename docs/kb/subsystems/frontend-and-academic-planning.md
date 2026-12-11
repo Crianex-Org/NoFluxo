@@ -386,6 +386,18 @@ nenhum modelo `claude-*` no período, o destaque volta a ser o total. `systemSet
 consulta/grava configuração e modo de scraping via RPCs. Autoridade real dessas
 ações depende dos RPCs e políticas no banco, além do bloqueio de tela.
 
+Confirmação no suporte (DEC-SUPPORT-001, implementação local em 11/12/2026):
+`TicketChat.svelte` oferece “Sim, resolveu” e “Ainda preciso de ajuda” ao dono
+quando a última mensagem é do suporte e o chamado está aberto. Os botões usam
+`ticketService.sendMessage`, enviando uma mensagem comum com a escolha, visível
+no histórico para usuário e equipe. O encerramento permanece com o suporte;
+não há migration, RPC nova nem mudança direta de status por esses botões.
+As transições já existentes de `ticket_add_message` continuam valendo.
+Durante o envio, botões e composer ficam bloqueados; falhas permitem tentar
+novamente, e o rascunho é preservado. Chamados encerrados não oferecem a ação,
+pois a API existente bloqueia mensagens nesse estado. Os testes de interação
+estão em `TicketChat.a11y.test.ts`. Implementação local, sem publicação.
+
 ### Tema, acessibilidade e navegação
 
 No cabeçalho recolhido do fluxograma, a legenda compacta fica abaixo das

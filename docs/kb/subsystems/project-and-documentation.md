@@ -46,6 +46,12 @@ related:
 
 # Projeto, arquitetura e documentação
 
+Revisão pontual em 11/12/2026: DEC-SUPPORT-001 registra a solicitação de
+confirmação do usuário no chat de suporte. Os botões usam mensagens do chat
+existente, e o suporte permanece responsável por encerrar o chamado, conforme
+esclarecido pelo usuário. O dossier de frontend descreve o contrato; sem
+migration ou publicação.
+
 ## Responsabilidade
 
 Integração do mapa de engenharia e governança documental. O produto descrito pela

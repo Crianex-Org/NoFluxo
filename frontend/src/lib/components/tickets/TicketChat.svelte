@@ -18,8 +18,8 @@
 		/** Nome do outro lado da conversa, quando a página já o conhece. */
 		counterpartName?: string | null;
 		/**
-		 * Chamado após uma tentativa de envio — sucesso OU falha — porque as duas
-		 * podem revelar mudança de status do ticket no servidor.
+		 * Atualiza a página após envio (sucesso ou falha) ou chegada de mensagens,
+		 * pois essas operações podem revelar mudança de status do chamado.
 		 */
 		onMessageSent?: () => void;
 	}
@@ -38,6 +38,7 @@
 	let loading = $state(true);
 	let loadingOlder = $state(false);
 	let sending = $state(false);
+	let respondingResolution = $state(false);
 	let hasMore = $state(false);
 	let meuAuthId = $state<string | null>(null);
 	let draft = $state('');
@@ -54,7 +55,15 @@
 
 	const encerrado = $derived(isTerminalStatus(ticketStatus));
 	const draftLength = $derived(draft.length);
-	const podeEnviar = $derived(!sending && draft.trim().length > 0);
+	const podeEnviar = $derived(!sending && !respondingResolution && draft.trim().length > 0);
+	const ultimaMensagem = $derived(messages[messages.length - 1]);
+	const podeAvaliar = $derived(
+		perspective === 'user' &&
+			!encerrado &&
+			!loading &&
+			ultimaMensagem?.id > 0 &&
+			ultimaMensagem.author_role === 'tech'
+	);
 
 	// Carrega o histórico e assina o realtime sempre que o ticket muda.
 	// O cleanup remove o canal e o polling — nada vaza ao trocar de ticket ou desmontar.
@@ -68,6 +77,7 @@
 			hasMore = false;
 			draft = '';
 			sending = false;
+			respondingResolution = false;
 			loadingOlder = false;
 		});
 
@@ -156,7 +166,10 @@
 			if (id !== ticketId) return; // trocou de ticket no meio da busca
 			await appendComDedupe(novas);
 			// mensagem nova chegou com a conversa aberta — já conta como lida
-			if (novas.length > 0) void ticketService.markTicketRead(id).catch(() => {});
+			if (novas.length > 0) {
+				void ticketService.markTicketRead(id).catch(() => {});
+				onMessageSent?.();
+			}
 		} catch {
 			// silencioso — a próxima notificação/poll tenta de novo
 		} finally {
@@ -206,7 +219,7 @@
 
 	async function enviar() {
 		const conteudo = draft.trim();
-		if (sending || encerrado) return;
+		if (sending || respondingResolution || encerrado) return;
 		if (conteudo.length === 0 || conteudo.length > MAX_MESSAGE_LENGTH) return;
 
 		const rascunhoOriginal = draft;
@@ -247,6 +260,42 @@
 			// draft mudou (limpo no sucesso, restaurado no erro) — realinha a altura
 			ajustarAlturaComposer();
 			textareaEl?.focus();
+		}
+	}
+
+	async function responderResolucao(resolvido: boolean) {
+		if (!podeAvaliar || sending || respondingResolution) return;
+		const id = ticketId;
+		respondingResolution = true;
+		try {
+			const message = await ticketService.sendMessage(
+				id,
+				resolvido
+					? 'Sim, resolveu minha dúvida ou problema.'
+					: 'Ainda preciso de ajuda. Não foi resolvido.'
+			);
+			if (id !== ticketId) return;
+			await appendComDedupe([message]);
+			if (id !== ticketId) return;
+			onMessageSent?.();
+			toast.success(
+				resolvido
+					? 'Obrigado por confirmar! Sua resposta foi enviada ao suporte.'
+					: 'O suporte foi avisado de que você ainda precisa de ajuda.'
+			);
+		} catch (e) {
+			if (id !== ticketId) return;
+			toast.error(
+				e instanceof Error ? e.message : 'Erro ao registrar sua resposta. Tente novamente.'
+			);
+			void buscarNovas(id);
+			onMessageSent?.();
+		} finally {
+			if (id === ticketId) {
+				respondingResolution = false;
+				await tick();
+				if (!resolvido && id === ticketId) textareaEl?.focus();
+			}
 		}
 	}
 
@@ -359,6 +408,38 @@
 		{/if}
 	</div>
 
+	{#if podeAvaliar}
+		<div class="resolucao">
+			<p class="resolucao-titulo">A resposta do suporte resolveu sua dúvida ou problema?</p>
+			<p class="resolucao-ajuda">
+				Sua resposta será enviada ao suporte. O encerramento do chamado fica com a equipe.
+			</p>
+			<div class="resolucao-acoes" aria-busy={respondingResolution}>
+				<button
+					type="button"
+					class="enviar-btn"
+					onclick={() => void responderResolucao(true)}
+					disabled={sending || respondingResolution}
+				>
+					{#if respondingResolution}
+						<Loader2 class="h-4 w-4 animate-spin" />
+					{:else}
+						<CheckCircle2 class="h-4 w-4" />
+					{/if}
+					Sim, resolveu
+				</button>
+				<button
+					type="button"
+					class="continuar-btn"
+					onclick={() => void responderResolucao(false)}
+					disabled={sending || respondingResolution}
+				>
+					Ainda preciso de ajuda
+				</button>
+			</div>
+		</div>
+	{/if}
+
 	{#if encerrado}
 		<div class="aviso-encerrado">
 			<CheckCircle2 class="h-4 w-4 shrink-0" />
@@ -380,7 +461,7 @@
 				maxlength={MAX_MESSAGE_LENGTH}
 				placeholder="Escreva sua mensagem… (Enter envia, Shift+Enter quebra linha)"
 				aria-label="Escrever mensagem"
-				disabled={sending}
+				disabled={sending || respondingResolution}
 				onkeydown={onKeydown}
 				oninput={ajustarAlturaComposer}
 			></textarea>
@@ -543,6 +624,49 @@
 		border: 1px solid rgba(16, 185, 129, 0.3);
 		/* emerald-800: 7,3:1 sobre o card; .dark volta ao #6ee7b7 */
 		color: #065f46;
+	}
+
+	.resolucao {
+		padding: 12px;
+		border: 1px solid hsl(var(--border));
+		border-radius: 8px;
+		background: hsl(var(--muted) / 0.4);
+	}
+	.resolucao-titulo {
+		margin: 0;
+		font-size: 13px;
+		font-weight: 600;
+		color: hsl(var(--foreground));
+	}
+	.resolucao-ajuda {
+		margin: 4px 0 10px;
+		font-size: 12px;
+		color: hsl(var(--muted-foreground));
+	}
+	.resolucao-acoes {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
+	}
+	.continuar-btn {
+		padding: 9px 12px;
+		border: 1px solid hsl(var(--border));
+		border-radius: 8px;
+		background: hsl(var(--card));
+		color: hsl(var(--foreground));
+		font-size: 13px;
+		cursor: pointer;
+	}
+	.continuar-btn:hover:not(:disabled) {
+		background: hsl(var(--accent));
+	}
+	.continuar-btn:disabled {
+		opacity: 0.55;
+		cursor: not-allowed;
+	}
+	.resolucao-acoes button:focus-visible {
+		outline: 2px solid hsl(var(--ring));
+		outline-offset: 3px;
 	}
 
 	.composer {

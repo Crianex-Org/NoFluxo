@@ -876,3 +876,20 @@ Amends: DEC-STUDY-031
 - **Conteúdo:** Cálculo 1 foi restaurado na produção em 19/11/2026 a partir do backup.
 - **Plano e evidência:** `plans/2026-11-19_project-agave-somente-faculdade.md`.
   App 1.0.8 sem telas de concurso e textos públicos ficam nas etapas C e D.
+
+
+### DEC-SUPPORT-001 — Confirmação do usuário sobre resolução no suporte
+
+Decision status: effective
+Implementation status: implemented-local
+Evidence class: owner-confirmed
+Accepted by: pedido no chat para adicionar confirmação do usuário no suporte; usuário esclareceu que o suporte deve continuar responsável por encerrar o chamado, sem migration
+Accepted at: 2026-12-11
+Supersedes: none
+Amends: none
+
+Oferecer no chat de suporte uma opção para o usuário informar se a resposta
+resolveu sua dúvida ou problema. Enviar a escolha como mensagem pelo fluxo
+existente e manter o encerramento com a equipe de suporte, conforme esclarecido
+pelo usuário. A implementação local está descrita no dossier de frontend;
+não exige migration nem alteração da API. Publicação não executada.
