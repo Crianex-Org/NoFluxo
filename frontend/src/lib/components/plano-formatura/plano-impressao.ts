@@ -74,6 +74,16 @@ export function rotuloSemestrePlano(
 	return `Semestre ${numero}${periodo} — ${tipo}`;
 }
 
+/**
+ * Aviso da coluna de verão vazia: o verão está no calendário (o backend manda a
+ * coluna para o aluno ver o período e a matrícula), mas nada dele é ofertado.
+ */
+export function avisoVeraoVazio(semestre: SemestrePlano): string | undefined {
+	return semestre.tipo === 'verao' && semestre.materias.length === 0
+		? 'Nenhuma matéria pendente sua tem turma no verão'
+		: undefined;
+}
+
 export function rotuloSemestreEmCurso(semestreAtual: number): string {
 	return `Semestre ${semestreAtual} (Em Curso)`;
 }

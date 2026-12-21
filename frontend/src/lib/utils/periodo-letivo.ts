@@ -52,13 +52,48 @@ export interface PeriodoLetivo {
 	janelasProximo?: JanelasPeriodo;
 	/** De qual período veio a janela que definiu `fase`; `null` em em_aulas/ferias. */
 	origemFase?: OrigemFase;
+	/**
+	 * Período vigente agora, segundo o calendário: o verão (ex.: 2026.4) da abertura
+	 * da matrícula dele até o fim das aulas; senão igual a `periodo`. É o que se mostra
+	 * como "período atual"; `periodo` segue como base da oferta e do plano.
+	 */
+	periodoVigente?: string;
+	/** Verão do calendário ainda não encerrado; `null`/ausente se não cadastrado. */
+	verao?: VeraoPeriodo | null;
 }
 
-export type OrigemFase = 'periodo' | 'proximo' | null;
+/** Verão cadastrado no calendário acadêmico (admin/scraper). */
+export interface VeraoPeriodo {
+	/** 'AAAA.4' (ou .3). */
+	periodo: string;
+	dataInicio: string | null;
+	dataFim: string | null;
+	janelas: JanelasPeriodo;
+	/** true enquanto é o período vigente (matrícula aberta até o fim das aulas). */
+	vigente: boolean;
+}
+
+export type OrigemFase = 'periodo' | 'proximo' | 'verao' | null;
 
 /** Origem válida ou `null` (valor desconhecido/ausente). */
 export function normalizarOrigemFase(valor: unknown): OrigemFase {
-	return valor === 'periodo' || valor === 'proximo' ? valor : null;
+	return valor === 'periodo' || valor === 'proximo' || valor === 'verao' ? valor : null;
+}
+
+const RE_VERAO = /^\d{4}\.[34]$/;
+
+/** Verão válido do backend, senão `null` (resposta antiga ou malformada). */
+export function normalizarVerao(valor: unknown): VeraoPeriodo | null {
+	if (!valor || typeof valor !== 'object') return null;
+	const v = valor as Record<string, unknown>;
+	if (!RE_VERAO.test(String(v.periodo ?? ''))) return null;
+	return {
+		periodo: v.periodo as string,
+		dataInicio: normalizarDataPura(v.dataInicio),
+		dataFim: normalizarDataPura(v.dataFim),
+		janelas: normalizarJanelas(v.janelas),
+		vigente: v.vigente === true
+	};
 }
 
 const RE_DATA = /^(\d{4})-(\d{2})-(\d{2})$/;
@@ -153,8 +188,22 @@ const NOME_FASE: Record<FaseAdmin, string> = {
 };
 /** Rótulo curto da fase atual (ex.: "Período sem aulas — 2027.1 começa em 15/03"). */
 export function rotuloFase(
-	letivo: Pick<PeriodoLetivo, 'fase' | 'periodo' | 'dataInicio'>
+	letivo: Pick<PeriodoLetivo, 'fase' | 'periodo' | 'dataInicio'> &
+		Partial<Pick<PeriodoLetivo, 'origemFase' | 'verao'>>
 ): string {
+	if (letivo.origemFase === 'verao' && letivo.verao) {
+		const v = letivo.verao;
+		switch (letivo.fase) {
+			case 'em_aulas':
+				return `Verão ${v.periodo} em andamento`;
+			case 'ferias': {
+				const inicio = normalizarDataPura(v.dataInicio);
+				return inicio ? `Verão ${v.periodo} começa em ${diaMesPuro(inicio)}` : `Verão ${v.periodo}`;
+			}
+			default:
+				return `${NOME_FASE[letivo.fase]} do verão ${v.periodo} em andamento`;
+		}
+	}
 	switch (letivo.fase) {
 		case 'em_aulas':
 			return `Período letivo ${letivo.periodo} em andamento`;
@@ -220,8 +269,25 @@ function linhasProximo(
  */
 export function resumoJanelas(
 	letivo: Pick<PeriodoLetivo, 'janelas'> &
-		Partial<Pick<PeriodoLetivo, 'proximo' | 'janelasProximo' | 'origemFase' | 'fase'>>,
+		Partial<Pick<PeriodoLetivo, 'proximo' | 'janelasProximo' | 'origemFase' | 'fase' | 'verao'>>,
 	agora: Date = new Date()
+): string[] {
+	// Verão vigente ou ainda por abrir: as janelas dele vêm primeiro, com o período no
+	// rótulo (ex.: "Matrícula 2026.4: 22/12 a 26/12"), antes das do regular.
+	const doVerao = letivo.verao
+		? linhasProximo({ proximo: letivo.verao.periodo, janelasProximo: letivo.verao.janelas }, agora, true)
+		: [];
+	if (letivo.origemFase === 'verao') return doVerao.slice(0, MAX_LINHAS);
+	if (doVerao.length > 0 && letivo.fase === 'ferias') {
+		return [...doVerao, ...resumoJanelasRegular(letivo, agora)].slice(0, MAX_LINHAS);
+	}
+	return resumoJanelasRegular(letivo, agora);
+}
+
+function resumoJanelasRegular(
+	letivo: Pick<PeriodoLetivo, 'janelas'> &
+		Partial<Pick<PeriodoLetivo, 'proximo' | 'janelasProximo' | 'origemFase' | 'fase'>>,
+	agora: Date
 ): string[] {
 	if (letivo.origemFase === 'proximo') {
 		return linhasProximo(letivo as Pick<PeriodoLetivo, 'proximo' | 'janelasProximo'>, agora, false);

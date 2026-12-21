@@ -70,4 +70,29 @@ describe("verão com base no período letivo de férias (dez/2026 → 2027.1)", 
         const plano = gerar(["A", "B", "C", "D"].map((c) => mat(c)), ["C", "D"], null, "2027.1").plano;
         expect(plano.map((s) => s.semestre)).toEqual(["2026.4", "2027.1"]);
     });
+
+    describe("verão cadastrado no calendário (doCalendario)", () => {
+        const gerarCal = (materias: MateriaInput[], ofertados: string[], fluxograma: string | null = matr) =>
+            gerarPlanoCompletov2("u", "c", 3, zero, zero, fluxograma, materias,
+                { limiteCreditos: 8, objetivo: "equilibrado", trabalha: false },
+                undefined, "2026.2", { periodo: "2026.4", codigos: new Set(ofertados), doCalendario: true });
+
+        it("sem nenhuma matéria do aluno ofertada, a coluna do verão aparece vazia", () => {
+            const r = gerarCal(["A", "B", "C"].map((c) => mat(c)), []);
+            const verao = r.plano.find((s) => s.tipo === "verao");
+            expect(verao).toMatchObject({ semestre: "2026.4", indice: -1, creditos: 0, materias: [] });
+            // coluna vazia não adianta a formatura nem conta como semestre
+            expect(r.formaturaEstimada).not.toBe("2026.4");
+            expect(r.plano.filter((s) => s.tipo !== "verao").length).toBe(r.semestresRestantes);
+        });
+
+        it("com oferta, aloca como antes", () => {
+            const r = gerarCal(["A", "B", "C", "D"].map((c) => mat(c)), ["A", "B"]);
+            expect(codigos(r.plano[0])).toEqual(["A", "B"]);
+        });
+
+        it("fora do calendário (sem doCalendario) e sem oferta: sem coluna, como antes", () => {
+            expect(gerar(["A", "B"].map((c) => mat(c)), []).plano.some((s) => s.tipo === "verao")).toBe(false);
+        });
+    });
 });

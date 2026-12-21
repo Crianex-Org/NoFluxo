@@ -84,7 +84,10 @@ describe('período letivo vindo do backend', () => {
 			dataInicio: null,
 			dataFim: null,
 			janelasProximo: { matricula: null, rematricula: null, matriculaExtraordinaria: null },
-			origemFase: null
+			origemFase: null,
+			// resposta sem verão: o vigente é o próprio período
+			periodoVigente: '2027.1',
+			verao: null
 		});
 		expect(await getPeriodoAtivo()).toBe('2027.1');
 		expect(await getPeriodoOferta()).toBe('2026.2');
@@ -164,6 +167,48 @@ describe('período letivo vindo do backend', () => {
 		expect(l.dataInicio).toBeNull();
 		expect(l.dataFim).toBeNull();
 		expect(l.janelasProximo).toEqual({ matricula: null, rematricula: null, matriculaExtraordinaria: null });
+	});
+
+	it('verão do calendário: periodoVigente e verao vêm do backend', async () => {
+		resposta({
+			periodo: '2027.1',
+			proximo: '2027.2',
+			emAulas: false,
+			periodoOferta: '2026.2',
+			ofertaEstimada: true,
+			fase: 'matricula',
+			origemFase: 'verao',
+			periodoVigente: '2026.4',
+			verao: {
+				periodo: '2026.4',
+				dataInicio: '2027-01-11',
+				dataFim: '2027-02-17',
+				janelas: { matricula: { inicio: '2026-12-22T00:00:00-03:00', fim: '2026-12-26T23:59:59-03:00' } },
+				vigente: true
+			}
+		});
+		const l = await getPeriodoLetivo();
+		expect(l.periodo).toBe('2027.1');
+		expect(l.periodoVigente).toBe('2026.4');
+		expect(l.origemFase).toBe('verao');
+		expect(l.verao).toEqual({
+			periodo: '2026.4',
+			dataInicio: '2027-01-11',
+			dataFim: '2027-02-17',
+			janelas: {
+				matricula: { inicio: '2026-12-22T00:00:00-03:00', fim: '2026-12-26T23:59:59-03:00' },
+				rematricula: null,
+				matriculaExtraordinaria: null
+			},
+			vigente: true
+		});
+	});
+
+	it('verão malformado vira null; periodoVigente inválido cai no período', async () => {
+		resposta({ periodo: '2027.1', proximo: '2027.2', emAulas: false, periodoVigente: 'xx', verao: { periodo: '2027.1' } });
+		const l = await getPeriodoLetivo();
+		expect(l.periodoVigente).toBe('2027.1');
+		expect(l.verao).toBeNull();
 	});
 
 	it('resposta antiga: fase derivada de emAulas e janelas todas null', async () => {

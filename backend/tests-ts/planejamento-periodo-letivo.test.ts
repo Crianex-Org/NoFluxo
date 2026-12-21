@@ -137,6 +137,7 @@ beforeEach(() => {
     db.equivalencias = [];
     db.turmas = [{ id_materia: 10, ano_periodo: "2026.2" }];
     db.calendario_academico_eventos = [];
+    db.calendario_academico = [];
 });
 
 afterEach(() => jest.restoreAllMocks());
@@ -160,6 +161,7 @@ describe("GET /planejamento/periodo-letivo", () => {
             periodoOferta: "2026.2", ofertaEstimada: true,
             dataInicio: "2027-03-15", dataFim: "2027-07-17",
             fase: "ferias", origemFase: null, janelas: JANELAS_NULAS, janelasProximo: JANELAS_NULAS,
+            periodoVigente: "2027.1", verao: null,
         });
     });
 
@@ -192,6 +194,20 @@ describe("GET /planejamento/periodo-letivo", () => {
         });
     });
 
+    it("verão no calendário com matrícula aberta: periodoVigente é o verão, base continua a regular", async () => {
+        db.calendario_academico = [{ periodo: "2026.4", data_inicio: "2100-01-11", data_fim: "2100-02-17" }];
+        db.calendario_academico_eventos = [{ ...EVENTO_MATRICULA_ABERTA, periodo: "2026.4" }];
+        const { req, res } = mockReqRes();
+        await rota("periodo-letivo")(req, res);
+        expect(res.body).toMatchObject({
+            periodo: "2027.1",
+            periodoVigente: "2026.4",
+            fase: "matricula",
+            origemFase: "verao",
+            verao: { periodo: "2026.4", dataInicio: "2100-01-11", dataFim: "2100-02-17", vigente: true },
+        });
+    });
+
     it("férias com turma do próximo publicada: periodoOferta = periodo, sem estimativa", async () => {
         db.turmas.push({ id_materia: 11, ano_periodo: "2027.1" });
         const { req, res } = mockReqRes();
@@ -210,6 +226,7 @@ describe("POST /planejamento/gerar-plano", () => {
             periodoOferta: "2026.2", ofertaEstimada: true,
             dataInicio: "2027-03-15", dataFim: "2027-07-17",
             fase: "ferias", origemFase: null, janelas: JANELAS_NULAS, janelasProximo: JANELAS_NULAS,
+            periodoVigente: "2027.1", verao: null,
         });
         expect(res.body.plano[0].semestre).toBe("2027.1");
     });
@@ -221,6 +238,15 @@ describe("POST /planejamento/gerar-plano", () => {
         expect(res.statusCode).toBe(200);
         expect(res.body.periodoLetivo.fase).toBe("matricula");
         expect(res.body.periodoLetivo.janelas.matricula).toEqual({ inicio: "2000-01-01T00:00:00-03:00", fim: "2100-12-31T23:59:59-03:00" });
+    });
+
+    it("verão no calendário sem oferta do aluno: coluna de verão vazia antes do 2027.1", async () => {
+        db.calendario_academico = [{ periodo: "2026.4", data_inicio: "2100-01-11", data_fim: "2100-02-17" }];
+        const { req, res } = mockReqRes(BODY_PLANO);
+        await rota("gerar-plano")(req, res);
+        expect(res.statusCode).toBe(200);
+        expect(res.body.plano[0]).toMatchObject({ tipo: "verao", semestre: "2026.4", materias: [] });
+        expect(res.body.plano[1].semestre).toBe("2027.1");
     });
 
     it("MATR sem período (legado) em férias não pula o semestre de referência", async () => {

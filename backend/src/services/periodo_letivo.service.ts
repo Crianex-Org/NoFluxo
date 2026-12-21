@@ -5,8 +5,9 @@
  * e decide qual período o plano de formatura, o montador de grade e as tools de
  * oferta devem considerar "o atual":
  *
- * - só períodos REGULARES (.1/.2) contam; .3/.4 (verão) são ignorados aqui mesmo
- *   que estejam na tabela — o verão tem tratamento próprio (`periodoVerao`);
+ * - só períodos REGULARES (.1/.2) contam para `periodo`; o verão (.3/.4) é lido à
+ *   parte por `obterVeraoDoCalendario` e entra no resumo como `verao` e, enquanto
+ *   está aberto (da 1ª janela de matrícula até o fim das aulas), como `periodoVigente`;
  * - hoje (data de Brasília) dentro de [data_inicio, data_fim] → esse período, em aulas;
  * - hoje entre dois períodos (férias) → o PRÓXIMO (menor data_inicio > hoje), fora de
  *   aulas. Ex.: 20/12/2026, com 2026.2 encerrado em dezembro e 2027.1 começando em
@@ -110,7 +111,27 @@ export interface JanelasDoCalendario {
  * De qual período é a janela que definiu a `fase`: 'periodo' (o de referência),
  * 'proximo' (o seguinte) ou null quando a fase é em_aulas/ferias (nenhuma janela aberta).
  */
-export type OrigemFase = "periodo" | "proximo" | null;
+export type OrigemFase = "periodo" | "proximo" | "verao" | null;
+
+/**
+ * Verão do calendário (linha .3/.4 de `calendario_academico` e seus eventos em
+ * `calendario_academico_eventos`), cadastrado pelo scraper ou pelo admin.
+ */
+export interface VeraoDoCalendario {
+    /** 'AAAA.4' (ou .3). */
+    periodo: string;
+    /** Aulas do verão, 'AAAA-MM-DD'; null se ausente. */
+    dataInicio: string | null;
+    dataFim: string | null;
+    /** Janelas de matrícula do estudante no verão. */
+    janelas: JanelasMatricula;
+}
+
+/** Verão no resumo: o do calendário e se ele é o período vigente agora. */
+export type VeraoResumo = VeraoDoCalendario & {
+    /** true da abertura (1ª janela de matrícula, ou início das aulas) até o fim das aulas do verão. */
+    vigente: boolean;
+};
 
 /** Contrato de GET /planejamento/periodo-letivo e de `periodoLetivo` em gerar-plano. */
 export type PeriodoLetivoResumo = Pick<PeriodoLetivo, "periodo" | "proximo" | "emAulas" | "fonte" | "dataInicio" | "dataFim"> &
@@ -118,6 +139,14 @@ export type PeriodoLetivoResumo = Pick<PeriodoLetivo, "periodo" | "proximo" | "e
     JanelasDoCalendario & {
         fase: FasePeriodoLetivo;
         origemFase: OrigemFase;
+        /**
+         * Período vigente agora: o verão enquanto ele está aberto e não há aulas do
+         * regular; senão o `periodo` regular. É o que telas e admin devem mostrar
+         * como "período atual"; `periodo` continua sendo a base do plano e da oferta.
+         */
+        periodoVigente: string;
+        /** Verão do calendário ainda não encerrado; null se não cadastrado. */
+        verao: VeraoResumo | null;
     };
 
 /** Instante (ms) de um limite ISO; null se ausente ou inválido. */
@@ -181,13 +210,55 @@ const copiarJanelas = (j: JanelasMatricula): JanelasMatricula => ({
     matriculaExtraordinaria: j.matriculaExtraordinaria,
 });
 
+/** Primeiro instante (ms) em que o verão "abre": a janela de matrícula mais cedo, ou o início das aulas. */
+function aberturaDoVerao(v: VeraoDoCalendario): number | null {
+    const inicios = [v.janelas.matricula, v.janelas.rematricula, v.janelas.matriculaExtraordinaria]
+        .map((j) => instante(j?.inicio))
+        .filter((t): t is number => t != null);
+    const aulas = instante(v.dataInicio ? `${v.dataInicio}T00:00:00-03:00` : null);
+    if (aulas != null) inicios.push(aulas);
+    return inicios.length > 0 ? Math.min(...inicios) : null;
+}
+
+/** Fim (ms) das aulas do verão: 23:59:59 do último dia em Brasília. */
+function fimDoVerao(v: VeraoDoCalendario): number | null {
+    return instante(v.dataFim ? `${v.dataFim}T23:59:59-03:00` : null);
+}
+
+/**
+ * O verão é vigente em `agora` quando já abriu (1ª janela de matrícula ou início
+ * das aulas) e as aulas dele ainda não acabaram — e o regular não está em aulas.
+ * Sem nenhuma data de abertura, não é vigente.
+ */
+export function veraoVigente(v: VeraoDoCalendario | null, agora: Date, regularEmAulas: boolean): boolean {
+    if (!v || regularEmAulas) return false;
+    const t = agora.getTime();
+    const abre = aberturaDoVerao(v);
+    const fim = fimDoVerao(v);
+    return abre != null && t >= abre && (fim == null || t <= fim);
+}
+
 export function resumirPeriodoLetivo(
     p: PeriodoLetivo,
     oferta: OfertaDoPeriodo,
     calendario: JanelasDoCalendario = { janelas: JANELAS_VAZIAS, janelasProximo: JANELAS_VAZIAS },
-    agora: Date = new Date()
+    agora: Date = new Date(),
+    verao: VeraoDoCalendario | null = null
 ): PeriodoLetivoResumo {
-    const { fase, origemFase } = derivarFaseComOrigem(agora, p.emAulas, calendario.janelas, calendario.janelasProximo);
+    let { fase, origemFase } = derivarFaseComOrigem(agora, p.emAulas, calendario.janelas, calendario.janelasProximo);
+    const vigente = veraoVigente(verao, agora, p.emAulas);
+    if (verao && origemFase == null) {
+        // Nenhuma janela do regular aberta: vale a do verão (ou as aulas dele).
+        const doVerao = faseDaJanela(agora.getTime(), verao.janelas);
+        if (doVerao) {
+            fase = doVerao;
+            origemFase = "verao";
+        } else if (vigente) {
+            const ini = instante(verao.dataInicio ? `${verao.dataInicio}T00:00:00-03:00` : null);
+            fase = ini != null && agora.getTime() >= ini ? "em_aulas" : "ferias";
+            origemFase = "verao";
+        }
+    }
     return {
         periodo: p.periodo,
         proximo: p.proximo,
@@ -201,11 +272,14 @@ export function resumirPeriodoLetivo(
         origemFase,
         janelas: copiarJanelas(calendario.janelas),
         janelasProximo: copiarJanelas(calendario.janelasProximo),
+        periodoVigente: vigente && verao ? verao.periodo : p.periodo,
+        verao: verao ? { ...verao, janelas: copiarJanelas(verao.janelas), vigente } : null,
     };
 }
 
 const RE_PERIODO = /^(\d{4})\.([1-4])$/;
 const RE_REGULAR = /^(\d{4})\.([12])$/;
+const RE_VERAO = /^(\d{4})\.([34])$/;
 const RE_DATA = /^\d{4}-\d{2}-\d{2}$/;
 
 function partes(periodo: string): [number, number] {
@@ -257,11 +331,13 @@ let memo: { dia: string; expira: number; valor: PeriodoLetivo } | null = null;
 let memoOferta: { chave: string; expira: number; valor: OfertaDoPeriodo } | null = null;
 const MEMO_EVENTOS_TTL_MS = 2 * 60 * 1000;
 let memoEventos: { chave: string; expira: number; valor: JanelasDoCalendario } | null = null;
+let memoVerao: { dia: string; expira: number; valor: VeraoDoCalendario | null } | null = null;
 
 export function limparCachePeriodoLetivo(): void {
     memo = null;
     memoOferta = null;
     memoEventos = null;
+    memoVerao = null;
 }
 
 interface LinhaCalendario {
@@ -511,4 +587,83 @@ function janelasDoPeriodo(eventos: any[], periodo: string): JanelasMatricula {
         valor[chave] = candidatos[0]?.janela ?? null;
     }
     return valor;
+}
+
+/**
+ * Verão do calendário que ainda não acabou em `hoje`: a linha .3/.4 de
+ * `calendario_academico` com data_fim ≥ hoje (ou sem data_fim) e menor
+ * data_inicio, com as janelas de matrícula dela (`calendario_academico_eventos`).
+ * Sem linha no calendário, um verão que só tem eventos (matrícula cadastrada antes
+ * das datas das aulas) também vale, se algum evento ainda não acabou.
+ * null quando não há verão cadastrado ou em erro (com console.warn). Nunca lança.
+ * Memorizado por 10 min por dia (erro: 1 min).
+ */
+export async function obterVeraoDoCalendario(supabase: any, hoje: Date = new Date()): Promise<VeraoDoCalendario | null> {
+    const dia = dataBrasilia(hoje);
+    if (memoVerao && memoVerao.dia === dia && memoVerao.expira > Date.now()) return memoVerao.valor;
+
+    const falhar = (motivo: string): null => {
+        console.warn(`[periodo_letivo] ${motivo}; sem verão do calendário.`);
+        memoVerao = { dia, expira: Date.now() + MEMO_FALLBACK_TTL_MS, valor: null };
+        return null;
+    };
+
+    let linhas: Array<{ periodo: string; inicio: string | null; fim: string | null }>;
+    let eventos: any[];
+    try {
+        const [cal, ev] = await Promise.all([
+            supabase.from("calendario_academico").select("periodo, data_inicio, data_fim"),
+            supabase
+                .from("calendario_academico_eventos")
+                .select("periodo, tipo, executor, ordem, data_inicio, data_fim, fonte"),
+        ]);
+        if (cal?.error) return falhar(`erro ao ler calendario_academico: ${cal.error.message ?? cal.error}`);
+        const data10 = (v: unknown) => {
+            const d = String(v ?? "").slice(0, 10);
+            return RE_DATA.test(d) ? d : null;
+        };
+        linhas = ((cal?.data ?? []) as any[])
+            .map((r) => ({ periodo: String(r?.periodo ?? "").trim(), inicio: data10(r?.data_inicio), fim: data10(r?.data_fim) }))
+            .filter((r) => RE_VERAO.test(r.periodo));
+        // Eventos são opcionais: tabela ausente/erro → verão só com as datas das aulas.
+        eventos = !ev?.error && Array.isArray(ev?.data)
+            ? (ev.data as any[]).filter((e) => RE_VERAO.test(String(e?.periodo ?? "").trim()))
+            : [];
+    } catch (err: any) {
+        return falhar(`falha ao ler o verão do calendário: ${err?.message ?? err}`);
+    }
+
+    const agora = hoje.getTime();
+    const candidatos = new Map<string, VeraoDoCalendario>();
+    for (const l of linhas) {
+        candidatos.set(l.periodo, { periodo: l.periodo, dataInicio: l.inicio, dataFim: l.fim, janelas: { ...JANELAS_VAZIAS } });
+    }
+    for (const e of eventos) {
+        const per = String(e?.periodo ?? "").trim();
+        if (!candidatos.has(per)) {
+            candidatos.set(per, { periodo: per, dataInicio: null, dataFim: null, janelas: { ...JANELAS_VAZIAS } });
+        }
+    }
+    const naoAcabou = (v: VeraoDoCalendario): boolean => {
+        if (v.dataFim) return v.dataFim >= dia;
+        // Sem data das aulas: algum evento do verão ainda não acabou.
+        return eventos.some((e) => {
+            if (String(e?.periodo ?? "").trim() !== v.periodo) return false;
+            const fim = instante(isoBrasilia(e?.data_fim));
+            const ini = instante(isoBrasilia(e?.data_inicio));
+            return (fim ?? ini ?? -Infinity) >= agora;
+        });
+    };
+    const ordem = (v: VeraoDoCalendario) => {
+        const [ano, n] = partes(v.periodo);
+        return ano * 10 + n;
+    };
+    const escolhido =
+        [...candidatos.values()]
+            .map((v) => ({ ...v, janelas: janelasDoPeriodo(eventos, v.periodo) }))
+            .filter(naoAcabou)
+            .sort((a, b) => (a.dataInicio ?? "9999").localeCompare(b.dataInicio ?? "9999") || ordem(a) - ordem(b))[0] ?? null;
+
+    memoVerao = { dia, expira: Date.now() + MEMO_TTL_MS, valor: escolhido };
+    return escolhido;
 }

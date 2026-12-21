@@ -302,6 +302,9 @@ describe("resolverPeriodoDeOferta", () => {
             origemFase: null,
             janelas: { matricula: null, rematricula: null, matriculaExtraordinaria: null },
             janelasProximo: { matricula: null, rematricula: null, matriculaExtraordinaria: null },
+            // sem verão no calendário: o vigente é o regular
+            periodoVigente: "2027.1",
+            verao: null,
         });
     });
 });

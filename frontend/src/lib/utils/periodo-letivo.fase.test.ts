@@ -6,6 +6,7 @@ import {
 	normalizarJanelas,
 	normalizarDataPura,
 	normalizarOrigemFase,
+	normalizarVerao,
 	type JanelasPeriodo
 } from './periodo-letivo';
 
@@ -159,5 +160,55 @@ describe('normalização', () => {
 		expect(normalizarJanelas(null)).toEqual(SEM);
 		expect(normalizarJanelas('x')).toEqual(SEM);
 		expect(normalizarJanelas({ matricula: { inicio: null, fim: null } })).toEqual(SEM);
+	});
+});
+
+describe('verão do calendário', () => {
+	const VERAO = {
+		periodo: '2026.4',
+		dataInicio: '2027-01-11',
+		dataFim: '2027-02-17',
+		janelas: {
+			...SEM,
+			matricula: { inicio: '2026-12-22T00:00:00-03:00', fim: '2026-12-26T23:59:59-03:00' }
+		},
+		vigente: true
+	};
+	const BASE = { periodo: '2027.1', proximo: '2027.2', dataInicio: '2027-03-15', janelas: SEM };
+
+	it('origemFase verao é aceita', () => {
+		expect(normalizarOrigemFase('verao')).toBe('verao');
+	});
+
+	it('normalizarVerao aceita só .3/.4 e normaliza datas/janelas', () => {
+		expect(normalizarVerao({ ...VERAO, dataInicio: 'x' })).toEqual({ ...VERAO, dataInicio: null });
+		expect(normalizarVerao({ periodo: '2027.1' })).toBeNull();
+		expect(normalizarVerao(null)).toBeNull();
+	});
+
+	it('rotuloFase fala do verão quando a fase vem dele', () => {
+		expect(rotuloFase({ ...BASE, fase: 'matricula', origemFase: 'verao', verao: VERAO })).toBe(
+			'Matrícula do verão 2026.4 em andamento'
+		);
+		expect(rotuloFase({ ...BASE, fase: 'ferias', origemFase: 'verao', verao: VERAO })).toBe(
+			'Verão 2026.4 começa em 11/01'
+		);
+		expect(rotuloFase({ ...BASE, fase: 'em_aulas', origemFase: 'verao', verao: VERAO })).toBe(
+			'Verão 2026.4 em andamento'
+		);
+	});
+
+	it('resumoJanelas: matrícula do verão aberta mostra só as do verão', () => {
+		const agora = new Date('2026-12-23T12:00:00-03:00');
+		expect(resumoJanelas({ ...BASE, fase: 'matricula', origemFase: 'verao', verao: VERAO }, agora)).toEqual([
+			'Matrícula 2026.4 aberta até 26/12 23:59'
+		]);
+	});
+
+	it('resumoJanelas: em férias com o verão por abrir, ele aparece antes das do regular', () => {
+		const agora = new Date('2026-12-21T12:00:00-03:00');
+		const linhas = resumoJanelas({ ...BASE, fase: 'ferias', origemFase: null, verao: { ...VERAO, vigente: false } }, agora);
+		expect(linhas[0]).toBe('Matrícula 2026.4: 22/12 a 26/12');
+		expect(linhas.length).toBeLessThanOrEqual(3);
 	});
 });

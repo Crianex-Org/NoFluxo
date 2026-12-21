@@ -30,6 +30,12 @@ export interface OfertaVerao {
     periodo: string;
     /** Códigos da matriz com turma no verão (já com equivalências). */
     codigos: Set<string>;
+    /**
+     * Verão cadastrado no calendário acadêmico (obterVeraoDoCalendario): a coluna
+     * aparece mesmo sem nenhuma matéria do aluno ofertada (vazia, com aviso na tela).
+     * Ausente/false = período pela fórmula por mês; coluna só com oferta.
+     */
+    doCalendario?: boolean;
 }
 
 /**

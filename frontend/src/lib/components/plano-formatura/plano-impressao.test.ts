@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { PlanoFormaturav2, SemestrePlano } from '$lib/types/plano-formatura';
-import { formatarCarga, montarSemestresImpressao, numeroDoSemestre, rotuloSemestrePlano } from './plano-impressao';
+import { avisoVeraoVazio, formatarCarga, montarSemestresImpressao, numeroDoSemestre, rotuloSemestrePlano } from './plano-impressao';
 
 const materia = (codigo: string, creditos = 4, extra = {}) => ({
 	codigo,
@@ -125,5 +125,14 @@ describe('formatarCarga', () => {
 	it('mostra créditos ou horas conforme a unidade da tela', () => {
 		expect(formatarCarga(90, 'creditos')).toBe('6 cr');
 		expect(formatarCarga(90, 'horas')).toBe('90h');
+	});
+});
+
+describe('avisoVeraoVazio', () => {
+	it('só na coluna de verão sem matérias', () => {
+		expect(avisoVeraoVazio(semestre(-1, [], { tipo: 'verao', semestre: '2026.4' }))).toBe(
+			'Nenhuma matéria pendente sua tem turma no verão'
+		);
+		expect(avisoVeraoVazio(semestre(0, []))).toBeUndefined();
 	});
 });

@@ -103,6 +103,8 @@ interface AlocacaoVerao {
     codigos: Set<string>;
     periodo: string;
     antesDoIndice: number;
+    /** Verão do calendário: a coluna existe mesmo sem matéria alocada (vazia). */
+    doCalendario?: boolean;
     /** MATR já no próprio verão: descontadas do limite (VERAO_MAX_MATERIAS/HORAS). */
     jaMatriculadas?: number;
     horasJaMatriculadas?: number;
@@ -547,7 +549,12 @@ export function distribuirPorSemestres(
             for (const x of juntas) escolhidas.set(x, scores.get(x)!);
             horas += horasJuntas;
         }
-        if (escolhidas.size === 0) return;
+        if (escolhidas.size === 0) {
+            // Verão no calendário: a coluna aparece vazia (a tela avisa que nada
+            // do aluno é ofertado), para o aluno ver o período e a matrícula dele.
+            if (v.doCalendario) v.semestre = colunaVeraoVazia(v.periodo);
+            return;
+        }
 
         const lista = [...escolhidas.values()];
         const threshold = Math.max(...lista.map((e) => e.score), 0) * 0.7;
@@ -719,7 +726,15 @@ export function distribuirPorSemestres(
         indiceSemestre++;
     }
 
+    // O laço acabou antes de chegar à posição do verão (nada mais a alocar), mas o
+    // verão está no calendário: a coluna aparece vazia mesmo assim.
+    if (verao?.doCalendario && !verao.semestre) verao.semestre = colunaVeraoVazia(verao.periodo);
+
     return semestres;
+}
+
+function colunaVeraoVazia(periodo: string): SemestrePlano {
+    return { indice: -1, tipo: "verao", semestre: periodo, creditos: 0, _horasInternas: 0, materias: [] };
 }
 
 // =============================================================
@@ -1417,7 +1432,7 @@ export function gerarPlanoCompletov2(
     const semestreBaseStr = periodoAtivo ?? periodoPorMes();
     const offsetSemestre = calcularOffsetSemestre(currentSemester, semestreBaseStr, emAulas);
 
-    const antesDoIndice = ofertaVerao && ofertaVerao.codigos.size > 0
+    const antesDoIndice = ofertaVerao && (ofertaVerao.codigos.size > 0 || ofertaVerao.doCalendario)
         ? posicaoDoVerao(ofertaVerao.periodo, semestreBaseStr, offsetSemestre)
         : null;
     // MATR no próprio verão ofertado (ex.: 2026.4 em jan/2027): descontadas do limite.
@@ -1506,7 +1521,9 @@ export function gerarPlanoCompletov2(
     // O verão entra só agora, depois de tudo que indexa os semestres regulares
     // (limites, adicionarEm, slots), e não conta como semestre restante.
     const semestresRegulares = semestresComSlots.length;
-    const formaturaEstimada = semestresComSlots[semestresRegulares - 1]?.semestre ?? verao?.semestre?.semestre;
+    const formaturaEstimada =
+        semestresComSlots[semestresRegulares - 1]?.semestre ??
+        (verao?.semestre?.materias.length ? verao.semestre.semestre : undefined);
     if (verao?.semestre) {
         semestresComSlots.splice(Math.min(verao.antesDoIndice, semestresRegulares), 0, verao.semestre);
     }
