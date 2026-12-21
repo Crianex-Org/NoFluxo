@@ -295,6 +295,13 @@ describe("resolverPeriodoDeOferta", () => {
             fonte: "calendario",
             periodoOferta: "2026.2",
             ofertaEstimada: true,
+            // sem janelas (ver periodo-letivo-fase.test.ts): fase só por emAulas
+            dataInicio: "2027-03-15",
+            dataFim: "2027-07-17",
+            fase: "ferias",
+            origemFase: null,
+            janelas: { matricula: null, rematricula: null, matriculaExtraordinaria: null },
+            janelasProximo: { matricula: null, rematricula: null, matriculaExtraordinaria: null },
         });
     });
 });

@@ -38,6 +38,7 @@ import {
     obterPeriodoLetivo,
     proximoPeriodo,
     resolverPeriodoDeOferta,
+    obterJanelasMatricula,
     resumirPeriodoLetivo,
     type PeriodoLetivoResumo,
 } from "../services/periodo_letivo.service";
@@ -477,7 +478,12 @@ export async function montarDadosPlano(
         // de estimativa — decisao unica em resolverPeriodoDeOferta (periodo_letivo.service).
         const periodoLetivo = await obterPeriodoLetivo(SupabaseWrapper.get());
         const periodoAtivo = periodoLetivo.periodo;
-        const oferta = await resolverPeriodoDeOferta(SupabaseWrapper.get(), periodoLetivo);
+        // Janelas de matrícula (calendario_academico_eventos) só alimentam a `fase` do
+        // resumo; nunca lançam. Em paralelo com a checagem de oferta.
+        const [oferta, janelasMatricula] = await Promise.all([
+            resolverPeriodoDeOferta(SupabaseWrapper.get(), periodoLetivo),
+            obterJanelasMatricula(SupabaseWrapper.get(), periodoAtivo, periodoLetivo.proximo),
+        ]);
         const { data: turmasData, error: erroTurmas } = await SupabaseWrapper.get()
             .from("turmas")
             .select("id_materia")
@@ -545,7 +551,7 @@ export async function montarDadosPlano(
                 materiasMapeadas,
                 codigosComOferta,
                 periodoAtivo,
-                periodoLetivo: resumirPeriodoLetivo(periodoLetivo, oferta),
+                periodoLetivo: resumirPeriodoLetivo(periodoLetivo, oferta, janelasMatricula),
                 ofertaVerao,
             }
         };
@@ -837,10 +843,11 @@ export const PlanejamentoController: EndpointController = {
                     // a visitantes (/disciplinas, /fluxogramas).
                     const supabase = SupabaseWrapper.get();
                     const periodoLetivo = await obterPeriodoLetivo(supabase);
-                    const resposta: PeriodoLetivoResumo = resumirPeriodoLetivo(
-                        periodoLetivo,
-                        await resolverPeriodoDeOferta(supabase, periodoLetivo)
-                    );
+                    const [oferta, janelas] = await Promise.all([
+                        resolverPeriodoDeOferta(supabase, periodoLetivo),
+                        obterJanelasMatricula(supabase, periodoLetivo.periodo, periodoLetivo.proximo),
+                    ]);
+                    const resposta: PeriodoLetivoResumo = resumirPeriodoLetivo(periodoLetivo, oferta, janelas);
                     return res.status(200).json(resposta);
                 } catch (err: any) {
                     logger.error(`Erro ao obter período letivo: ${err?.message || String(err)}`);

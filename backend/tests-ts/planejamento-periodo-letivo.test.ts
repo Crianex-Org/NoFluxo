@@ -1,6 +1,7 @@
 /**
  * Contrato do período letivo nas rotas do planejamento:
- *  - GET /planejamento/periodo-letivo → { periodo, proximo, emAulas, fonte };
+ *  - GET /planejamento/periodo-letivo → { periodo, proximo, emAulas, fonte, periodoOferta,
+ *    ofertaEstimada, fase, janelas } (fase/janelas de calendario_academico_eventos);
  *  - POST /planejamento/gerar-plano devolve `periodoLetivo` e rotula o plano a partir
  *    dele (em férias, dez/2026 → 2027.1);
  *  - a oferta usada pelo plano é a do período de referência; em férias, sem nenhuma
@@ -93,6 +94,14 @@ const FERIAS = {
     fonte: "calendario",
 };
 
+const JANELAS_NULAS = { matricula: null, rematricula: null, matriculaExtraordinaria: null };
+
+/** Janela de matrícula que cobre "agora" (o relógio real do teste). */
+const EVENTO_MATRICULA_ABERTA = {
+    periodo: "2027.1", tipo: "matricula", executor: "Estudante", ordem: 0,
+    data_inicio: "2000-01-01T03:00:00+00:00", data_fim: "2101-01-01T02:59:59+00:00",
+};
+
 const BODY_PLANO = {
     curriculoCompleto: "1234/1 - 2020.1",
     completedCodes: [],
@@ -127,6 +136,7 @@ beforeEach(() => {
     db.co_requisitos = [];
     db.equivalencias = [];
     db.turmas = [{ id_materia: 10, ano_periodo: "2026.2" }];
+    db.calendario_academico_eventos = [];
 });
 
 afterEach(() => jest.restoreAllMocks());
@@ -141,13 +151,44 @@ describe("GET /planejamento/periodo-letivo", () => {
         expect(mockObterPeriodoLetivo).toHaveBeenCalled();
     });
 
-    it("200 com exatamente { periodo, proximo, emAulas, fonte, periodoOferta, ofertaEstimada }", async () => {
+    it("200 com exatamente { periodo, proximo, emAulas, fonte, periodoOferta, ofertaEstimada, dataInicio, dataFim, fase, origemFase, janelas, janelasProximo }", async () => {
         const { req, res } = mockReqRes();
         await rota("periodo-letivo")(req, res);
         expect(res.statusCode).toBe(200);
         expect(res.body).toEqual({
             periodo: "2027.1", proximo: "2027.2", emAulas: false, fonte: "calendario",
             periodoOferta: "2026.2", ofertaEstimada: true,
+            dataInicio: "2027-03-15", dataFim: "2027-07-17",
+            fase: "ferias", origemFase: null, janelas: JANELAS_NULAS, janelasProximo: JANELAS_NULAS,
+        });
+    });
+
+    it("com janela de matrícula do período em curso: fase 'matricula' e janelas em -03:00", async () => {
+        db.calendario_academico_eventos = [EVENTO_MATRICULA_ABERTA];
+        const { req, res } = mockReqRes();
+        await rota("periodo-letivo")(req, res);
+        expect(res.body).toMatchObject({
+            fase: "matricula",
+            janelas: { ...JANELAS_NULAS, matricula: { inicio: "2000-01-01T00:00:00-03:00", fim: "2100-12-31T23:59:59-03:00" } },
+        });
+    });
+
+    it("eventos de outro período não contam", async () => {
+        db.calendario_academico_eventos = [{ ...EVENTO_MATRICULA_ABERTA, periodo: "2026.2" }];
+        const { req, res } = mockReqRes();
+        await rota("periodo-letivo")(req, res);
+        expect(res.body).toMatchObject({ fase: "ferias", janelas: JANELAS_NULAS });
+    });
+
+    it("janela do PRÓXIMO período aberta: fase dela, origemFase 'proximo', em janelasProximo", async () => {
+        db.calendario_academico_eventos = [{ ...EVENTO_MATRICULA_ABERTA, periodo: "2027.2" }];
+        const { req, res } = mockReqRes();
+        await rota("periodo-letivo")(req, res);
+        expect(res.body).toMatchObject({
+            fase: "matricula",
+            origemFase: "proximo",
+            janelas: JANELAS_NULAS,
+            janelasProximo: { ...JANELAS_NULAS, matricula: { inicio: "2000-01-01T00:00:00-03:00", fim: "2100-12-31T23:59:59-03:00" } },
         });
     });
 
@@ -167,8 +208,19 @@ describe("POST /planejamento/gerar-plano", () => {
         expect(res.body.periodoLetivo).toEqual({
             periodo: "2027.1", proximo: "2027.2", emAulas: false, fonte: "calendario",
             periodoOferta: "2026.2", ofertaEstimada: true,
+            dataInicio: "2027-03-15", dataFim: "2027-07-17",
+            fase: "ferias", origemFase: null, janelas: JANELAS_NULAS, janelasProximo: JANELAS_NULAS,
         });
         expect(res.body.plano[0].semestre).toBe("2027.1");
+    });
+
+    it("periodoLetivo traz a fase derivada de calendario_academico_eventos", async () => {
+        db.calendario_academico_eventos = [EVENTO_MATRICULA_ABERTA];
+        const { req, res } = mockReqRes(BODY_PLANO);
+        await rota("gerar-plano")(req, res);
+        expect(res.statusCode).toBe(200);
+        expect(res.body.periodoLetivo.fase).toBe("matricula");
+        expect(res.body.periodoLetivo.janelas.matricula).toEqual({ inicio: "2000-01-01T00:00:00-03:00", fim: "2100-12-31T23:59:59-03:00" });
     });
 
     it("MATR sem período (legado) em férias não pula o semestre de referência", async () => {

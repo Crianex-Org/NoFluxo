@@ -43,6 +43,13 @@
  * `resolverPeriodoDeOferta` decide de qual período vem a OFERTA (turmas): o de
  * referência se o SIGAA já publicou turmas dele; em férias sem turma publicada, o
  * anterior, marcado como estimativa. Memorizado por 2 min.
+ *
+ * `obterJanelasMatricula` lê `public.calendario_academico_eventos` (migration
+ * 20261220130000) do período de referência e do próximo e devolve as janelas de
+ * matrícula, rematrícula e matrícula extraordinária do ESTUDANTE; `derivarFaseComOrigem`
+ * (pura) cruza o instante atual com elas (primeiro as do período, depois as do próximo)
+ * e com `emAulas`. Nunca lança: tabela inexistente/erro →
+ * janelas null e a fase sai só de `emAulas`. Memorizado por 2 min (erro: 1 min).
  */
 
 export type FontePeriodoLetivo = "calendario" | "fallback-sucessor" | "fallback-mes";
@@ -68,17 +75,132 @@ export interface OfertaDoPeriodo {
     ofertaEstimada: boolean;
 }
 
-/** Contrato de GET /planejamento/periodo-letivo e de `periodoLetivo` em gerar-plano. */
-export type PeriodoLetivoResumo = Pick<PeriodoLetivo, "periodo" | "proximo" | "emAulas" | "fonte"> & OfertaDoPeriodo;
+/** Fase do calendário acadêmico no instante da consulta (ver `derivarFase`). */
+export type FasePeriodoLetivo = "em_aulas" | "ferias" | "matricula" | "rematricula" | "matricula_extraordinaria";
 
-export function resumirPeriodoLetivo(p: PeriodoLetivo, oferta: OfertaDoPeriodo): PeriodoLetivoResumo {
+/**
+ * Janela de um evento do calendário, em ISO-8601 com offset -03:00 (Brasília, sem
+ * horário de verão desde 2019). Limite nulo = aberto daquele lado.
+ */
+export interface JanelaCalendario {
+    inicio: string | null;
+    fim: string | null;
+}
+
+/** Janelas do ESTUDANTE no período de referência; null = sem evento cadastrado. */
+export interface JanelasMatricula {
+    matricula: JanelaCalendario | null;
+    rematricula: JanelaCalendario | null;
+    matriculaExtraordinaria: JanelaCalendario | null;
+}
+
+export const JANELAS_VAZIAS: Readonly<JanelasMatricula> = Object.freeze({
+    matricula: null,
+    rematricula: null,
+    matriculaExtraordinaria: null,
+});
+
+/** Janelas do período de referência e do próximo (a matrícula de P+1 abre durante as aulas de P). */
+export interface JanelasDoCalendario {
+    janelas: JanelasMatricula;
+    janelasProximo: JanelasMatricula;
+}
+
+/**
+ * De qual período é a janela que definiu a `fase`: 'periodo' (o de referência),
+ * 'proximo' (o seguinte) ou null quando a fase é em_aulas/ferias (nenhuma janela aberta).
+ */
+export type OrigemFase = "periodo" | "proximo" | null;
+
+/** Contrato de GET /planejamento/periodo-letivo e de `periodoLetivo` em gerar-plano. */
+export type PeriodoLetivoResumo = Pick<PeriodoLetivo, "periodo" | "proximo" | "emAulas" | "fonte" | "dataInicio" | "dataFim"> &
+    OfertaDoPeriodo &
+    JanelasDoCalendario & {
+        fase: FasePeriodoLetivo;
+        origemFase: OrigemFase;
+    };
+
+/** Instante (ms) de um limite ISO; null se ausente ou inválido. */
+function instante(iso: string | null | undefined): number | null {
+    if (iso == null || iso === "") return null;
+    const t = Date.parse(iso);
+    return Number.isFinite(t) ? t : null;
+}
+
+/** `agora` dentro da janela (limites inclusivos; só vale o limite que existir; sem nenhum → fora). */
+function dentro(agora: number, janela: JanelaCalendario | null): boolean {
+    if (!janela) return false;
+    const ini = instante(janela.inicio);
+    const fim = instante(janela.fim);
+    if (ini == null && fim == null) return false;
+    return (ini == null || agora >= ini) && (fim == null || agora <= fim);
+}
+
+/** Primeira janela aberta em `agora`, na precedência matrícula → rematrícula → extraordinária. */
+function faseDaJanela(t: number, janelas: JanelasMatricula): FasePeriodoLetivo | null {
+    if (dentro(t, janelas.matricula)) return "matricula";
+    if (dentro(t, janelas.rematricula)) return "rematricula";
+    if (dentro(t, janelas.matriculaExtraordinaria)) return "matricula_extraordinaria";
+    return null;
+}
+
+/**
+ * Fase no instante `agora` e de qual período veio a janela. Precedência: matrícula →
+ * rematrícula → extraordinária do período de referência; depois as mesmas do PRÓXIMO
+ * período (a matrícula de P+1 abre durante as aulas de P); por fim
+ * `emAulas ? 'em_aulas' : 'ferias'` (origem null). Toda janela aberta vence em_aulas —
+ * a extraordinária pode sobrepor o início das aulas.
+ */
+export function derivarFaseComOrigem(
+    agora: Date,
+    emAulas: boolean,
+    janelas: JanelasMatricula,
+    janelasProximo: JanelasMatricula = JANELAS_VAZIAS
+): { fase: FasePeriodoLetivo; origemFase: OrigemFase } {
+    const t = agora.getTime();
+    const doPeriodo = faseDaJanela(t, janelas);
+    if (doPeriodo) return { fase: doPeriodo, origemFase: "periodo" };
+    const doProximo = faseDaJanela(t, janelasProximo);
+    if (doProximo) return { fase: doProximo, origemFase: "proximo" };
+    return { fase: emAulas ? "em_aulas" : "ferias", origemFase: null };
+}
+
+/** Só a fase de `derivarFaseComOrigem`. */
+export function derivarFase(
+    agora: Date,
+    emAulas: boolean,
+    janelas: JanelasMatricula,
+    janelasProximo: JanelasMatricula = JANELAS_VAZIAS
+): FasePeriodoLetivo {
+    return derivarFaseComOrigem(agora, emAulas, janelas, janelasProximo).fase;
+}
+
+const copiarJanelas = (j: JanelasMatricula): JanelasMatricula => ({
+    matricula: j.matricula,
+    rematricula: j.rematricula,
+    matriculaExtraordinaria: j.matriculaExtraordinaria,
+});
+
+export function resumirPeriodoLetivo(
+    p: PeriodoLetivo,
+    oferta: OfertaDoPeriodo,
+    calendario: JanelasDoCalendario = { janelas: JANELAS_VAZIAS, janelasProximo: JANELAS_VAZIAS },
+    agora: Date = new Date()
+): PeriodoLetivoResumo {
+    const { fase, origemFase } = derivarFaseComOrigem(agora, p.emAulas, calendario.janelas, calendario.janelasProximo);
     return {
         periodo: p.periodo,
         proximo: p.proximo,
         emAulas: p.emAulas,
         fonte: p.fonte,
+        dataInicio: p.dataInicio,
+        dataFim: p.dataFim,
         periodoOferta: oferta.periodoOferta,
         ofertaEstimada: oferta.ofertaEstimada,
+        fase,
+        origemFase,
+        janelas: copiarJanelas(calendario.janelas),
+        janelasProximo: copiarJanelas(calendario.janelasProximo),
     };
 }
 
@@ -133,10 +255,13 @@ const MEMO_FALLBACK_TTL_MS = 60 * 1000;
 const MEMO_OFERTA_TTL_MS = 2 * 60 * 1000;
 let memo: { dia: string; expira: number; valor: PeriodoLetivo } | null = null;
 let memoOferta: { chave: string; expira: number; valor: OfertaDoPeriodo } | null = null;
+const MEMO_EVENTOS_TTL_MS = 2 * 60 * 1000;
+let memoEventos: { chave: string; expira: number; valor: JanelasDoCalendario } | null = null;
 
 export function limparCachePeriodoLetivo(): void {
     memo = null;
     memoOferta = null;
+    memoEventos = null;
 }
 
 interface LinhaCalendario {
@@ -296,4 +421,94 @@ export async function resolverPeriodoDeOferta(supabase: any, pl: PeriodoLetivo, 
     } catch {
         return { periodoOferta: pl.periodo, ofertaEstimada: false };
     }
+}
+
+/** timestamptz → 'AAAA-MM-DDTHH:MM:SS-03:00' (Brasília é UTC-3 fixo desde 2019); null se inválido. */
+function isoBrasilia(valor: unknown): string | null {
+    const t = instante(valor == null ? null : String(valor));
+    if (t == null) return null;
+    return `${new Date(t - 3 * 60 * 60 * 1000).toISOString().slice(0, 19)}-03:00`;
+}
+
+/** Executor normalizado: minúsculo, sem acento nem espaço ('Estudante/Coordenação' ou 'Estudante/ Coordenação' → 'estudante/coordenacao'). */
+function normalizarExecutor(executor: unknown): string {
+    return String(executor ?? "")
+        .normalize("NFD")
+        .replace(/[̀-ͯ]/g, "")
+        .replace(/\s+/g, "")
+        .toLowerCase();
+}
+
+/** tipo do evento → chave da janela e executores aceitos (em ordem de preferência). */
+const TIPOS_JANELA: Array<{ tipo: string; chave: keyof JanelasMatricula; executores: string[] }> = [
+    { tipo: "matricula", chave: "matricula", executores: ["estudante"] },
+    { tipo: "rematricula", chave: "rematricula", executores: ["estudante"] },
+    { tipo: "matricula_extraordinaria", chave: "matriculaExtraordinaria", executores: ["estudante/coordenacao", "estudante"] },
+];
+
+/**
+ * Janelas de matrícula do estudante no período `periodo` (`janelas`) e no `proximo`
+ * (`janelasProximo`, default proximoPeriodo(periodo)), lidas numa só consulta
+ * (`.in('periodo', [periodo, proximo])`) de `calendario_academico_eventos`
+ * (periodo, tipo, executor, ordem, data_inicio, data_fim, fonte).
+ * Por tipo: executor 'Estudante' (na extraordinária, 'Estudante/Coordenação', como o
+ * scraper grava, ou 'Estudante' na falta dele; comparação sem caixa/acento/espaço) e,
+ * havendo mais de um, o de menor `ordem`; empate restante (ex.: 'Estudante/Coordenação'
+ * do scraper e 'Estudante/ Coordenação' digitado à mão, mesma ordem) → fonte 'manual'
+ * antes de 'scraper'. Evento sem nenhuma data válida não vira janela.
+ * Nunca lança: erro (ex.: tabela ainda não criada) → janelas null, com console.warn.
+ */
+export async function obterJanelasMatricula(
+    supabase: any,
+    periodo: string,
+    proximo: string = proximoPeriodo(periodo)
+): Promise<JanelasDoCalendario> {
+    const chave = `${periodo}|${proximo}`;
+    if (memoEventos && memoEventos.chave === chave && memoEventos.expira > Date.now()) return memoEventos.valor;
+
+    const falhar = (motivo: string): JanelasDoCalendario => {
+        console.warn(`[periodo_letivo] ${motivo}; fase derivada só de emAulas.`);
+        const valor: JanelasDoCalendario = { janelas: { ...JANELAS_VAZIAS }, janelasProximo: { ...JANELAS_VAZIAS } };
+        memoEventos = { chave, expira: Date.now() + MEMO_FALLBACK_TTL_MS, valor };
+        return valor;
+    };
+
+    let eventos: any[];
+    try {
+        const { data, error } = await supabase
+            .from("calendario_academico_eventos")
+            .select("periodo, tipo, executor, ordem, data_inicio, data_fim, fonte")
+            .in("periodo", [periodo, proximo]);
+        if (error) return falhar(`erro ao ler calendario_academico_eventos: ${error.message ?? error}`);
+        eventos = Array.isArray(data) ? data : [];
+    } catch (err: any) {
+        return falhar(`falha ao ler calendario_academico_eventos: ${err?.message ?? err}`);
+    }
+
+    const valor: JanelasDoCalendario = {
+        janelas: janelasDoPeriodo(eventos, periodo),
+        janelasProximo: janelasDoPeriodo(eventos, proximo),
+    };
+    memoEventos = { chave, expira: Date.now() + MEMO_EVENTOS_TTL_MS, valor };
+    return valor;
+}
+
+/** Janelas do estudante de um período a partir das linhas de eventos. */
+function janelasDoPeriodo(eventos: any[], periodo: string): JanelasMatricula {
+    const valor: JanelasMatricula = { ...JANELAS_VAZIAS };
+    for (const { tipo, chave, executores } of TIPOS_JANELA) {
+        const candidatos = eventos
+            .filter((e) => String(e?.periodo ?? "").trim() === periodo && String(e?.tipo ?? "").trim() === tipo)
+            .map((e) => ({
+                pref: executores.indexOf(normalizarExecutor(e?.executor)),
+                ordem: Number.isFinite(Number(e?.ordem)) ? Number(e.ordem) : 0,
+                // edição manual vence a do scraper no empate (0 = manual)
+                fonte: String(e?.fonte ?? "").trim() === "manual" ? 0 : 1,
+                janela: { inicio: isoBrasilia(e?.data_inicio), fim: isoBrasilia(e?.data_fim) },
+            }))
+            .filter((c) => c.pref >= 0 && (c.janela.inicio != null || c.janela.fim != null))
+            .sort((a, b) => a.pref - b.pref || a.ordem - b.ordem || a.fonte - b.fonte);
+        valor[chave] = candidatos[0]?.janela ?? null;
+    }
+    return valor;
 }
