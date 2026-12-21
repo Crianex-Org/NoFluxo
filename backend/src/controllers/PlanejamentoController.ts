@@ -835,7 +835,7 @@ export const PlanejamentoController: EndpointController = {
         ),
         "periodo-letivo": new Pair(
             RequestType.GET,
-            async (req: Request, res: Response) => {
+            async (_req: Request, res: Response) => {
                 const logger = createControllerLogger("PlanejamentoController", "periodo-letivo");
                 try {
                     // Público de propósito: só expõe o período/datas do calendário
