@@ -42,11 +42,11 @@
 	import { vagaAssinaturasStore } from '$lib/stores/vaga-assinaturas.store.svelte';
 	import { darcyStore } from '$lib/stores/darcy.store.svelte';
 	import {
-		getPeriodoAtivo,
+		getPeriodoLetivo,
 		getLimiteInclusao,
-		proximoPeriodo,
 		temOfertaNoPeriodo
 	} from '$lib/services/turmas.service';
+	import { avisoOfertaEstimada } from '$lib/utils/periodo-letivo';
 	import { preferenciasGradeService } from '$lib/services/preferencias-grade.service';
 	import { filtrarNaoCursados } from '$lib/utils/subject-codes';
 	import {
@@ -123,8 +123,10 @@
 	let erro = $state<string | null>(null);
 	/** Período cuja oferta está carregada na lista (o vigente ou o próximo). */
 	let periodo = $state<string | null>(null);
-	/** Período letivo vigente (RPC `periodo_letivo_atual`). */
+	/** Período letivo vigente (backend, `GET /planejamento/periodo-letivo`). */
 	let periodoAtual = $state<string | null>(null);
+	/** Aviso quando a oferta exibida do período vigente é estimada (ofertaEstimada). */
+	let avisoEstimativa = $state<string | null>(null);
 	/**
 	 * O semestre seguinte e se a oferta dele já foi coletada. "Próximo semestre"
 	 * usa essa oferta quando ela existe; antes disso, a do vigente como estimativa.
@@ -427,10 +429,12 @@
 					: 'Seu plano de formatura não indicou matérias para montar. "Montar grade" vai puxar da sua matriz.';
 			}
 
-			periodoAtual = await getPeriodoAtivo();
+			const letivo = await getPeriodoLetivo();
+			periodoAtual = letivo.periodo; // chave do estado salvo; a oferta é consultada em `periodoOferta` (service)
+			avisoEstimativa = avisoOfertaEstimada(letivo);
 			// Só informa (trancamento simulado); nunca segura a tela.
 			void getLimiteInclusao(periodoAtual).then((d) => (limiteInclusao = d));
-			const seguinte = proximoPeriodo(periodoAtual);
+			const seguinte = letivo.proximo;
 			// Sem saber se há oferta, o modo "Próximo semestre" só usa a estimativa.
 			const temOferta = await temOfertaNoPeriodo(seguinte).catch(() => false);
 			proximo = { periodo: seguinte, temOferta };
@@ -930,6 +934,16 @@
 		</div>
 	</div>
 {:else}
+	{#if avisoEstimativa && periodo === periodoAtual}
+		<div class="relative z-10 mx-auto w-full max-w-6xl px-4 pt-3">
+			<p
+				data-testid="aviso-oferta-estimada"
+				class="rounded-xl border border-amber-300/30 bg-amber-500/10 px-3 py-2 text-xs leading-snug text-amber-800 dark:text-amber-200/90"
+			>
+				{avisoEstimativa}
+			</p>
+		</div>
+	{/if}
 	<MontadorGradeView
 		{periodo}
 		{periodoAtual}

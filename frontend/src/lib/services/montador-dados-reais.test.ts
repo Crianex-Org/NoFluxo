@@ -38,6 +38,7 @@ const dados = vi.hoisted(() => ({
 
 vi.mock('$lib/services/turmas.service', () => ({
 	getPeriodoAtivo: async () => dados.periodo,
+	getPeriodoOferta: async () => dados.periodo,
 	getTurmasPorMaterias: async (ids: number[]) => {
 		const set = new Set(ids.map(Number));
 		return dados.turmas.filter((t) => set.has(Number(t.id_materia)));

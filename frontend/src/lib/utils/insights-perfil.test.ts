@@ -3,7 +3,6 @@ import {
 	compararPeriodos,
 	distribuicaoMencoes,
 	gerarLeads,
-	periodoCorrente,
 	registrosDoPerfil,
 	ritmoMedio,
 	taxaAprovacao,
@@ -187,14 +186,7 @@ describe('ritmoMedio', () => {
 	});
 });
 
-describe('periodoCorrente / compararPeriodos', () => {
-	it('jul => .1, ago => .2', () => {
-		expect(periodoCorrente(new Date(2026, 6, 31))).toBe('2026.1');
-		expect(periodoCorrente(new Date(2026, 7, 1))).toBe('2026.2');
-		expect(periodoCorrente(new Date(2026, 0, 5))).toBe('2026.1');
-		expect(periodoCorrente(new Date(2026, 11, 31))).toBe('2026.2');
-	});
-
+describe('compararPeriodos', () => {
 	it('compara', () => {
 		expect(compararPeriodos('2025.2', '2026.1')).toBeLessThan(0);
 		expect(compararPeriodos('2026.2', '2026.1')).toBeGreaterThan(0);
@@ -234,6 +226,30 @@ describe('gerarLeads', () => {
 			})
 		});
 		expect(gerarLeads(c)[0]).toMatchObject({ id: 'historico-desatualizado', tom: 'alerta' });
+	});
+
+	it('férias: com o período do backend já em 2027.1, histórico 2026.2 fica desatualizado', () => {
+		const c = base({
+			periodoCorrente: '2027.1',
+			dados: dados({
+				historicoIra: { primeiroPeriodo: '2024.1', registros: [] },
+				schemaVersion: FLUXOGRAMA_SCHEMA_VERSION,
+				anoAtual: '2026.2'
+			})
+		});
+		expect(gerarLeads(c)[0]).toMatchObject({ id: 'historico-desatualizado' });
+	});
+
+	it('sem período letivo do backend, não alega histórico desatualizado', () => {
+		const c = base({
+			periodoCorrente: null,
+			dados: dados({
+				historicoIra: { primeiroPeriodo: '2024.1', registros: [] },
+				schemaVersion: FLUXOGRAMA_SCHEMA_VERSION,
+				anoAtual: '2020.1'
+			})
+		});
+		expect(ids(c)).not.toContain('historico-desatualizado');
 	});
 
 	it('reprovações pendentes', () => {

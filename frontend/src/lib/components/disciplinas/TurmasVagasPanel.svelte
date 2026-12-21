@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { vagaNotificacaoService } from '$lib/services/vaga-notificacao.service';
-	import { getPeriodoAtivo } from '$lib/services/turmas.service';
+	import { getPeriodoLetivo } from '$lib/services/turmas.service';
+	import { avisoOfertaEstimada } from '$lib/utils/periodo-letivo';
 	import { getOfertaDeMateria, type TurmaResolvida } from '$lib/services/oferta-turmas.service';
 	import type { LinhaEquivalencia } from '$lib/utils/oferta-equivalencia';
 	import type { VagaAssinatura } from '$lib/types/notificacao';
@@ -36,7 +37,9 @@
 	let acaoEmAndamento = $state<string | null>(null);
 	let erroAcao = $state<string | null>(null);
 
+	/** Período cuja oferta está sendo exibida (`periodoOferta`). */
 	let periodoAtual = $state<string | null>(null);
+	let avisoEstimativa = $state<string | null>(null);
 
 	/**
 	 * A assinatura de vaga é gravada contra a matéria que de fato tem a oferta — que é o
@@ -64,7 +67,10 @@
 		carregandoTurmas = true;
 		erroTurmas = null;
 		try {
-			periodoAtual = await getPeriodoAtivo();
+			const letivo = await getPeriodoLetivo();
+			// Consulta e "seguir toda a matéria" usam o período da oferta exibida (o das linhas de `turmas`).
+			periodoAtual = letivo.periodoOferta;
+			avisoEstimativa = avisoOfertaEstimada(letivo);
 			turmas = await getOfertaDeMateria(
 				codigoMateria ?? '',
 				idMateria,
@@ -155,6 +161,15 @@
 			</button>
 		{/if}
 	</div>
+
+	{#if avisoEstimativa}
+		<p
+			data-testid="aviso-oferta-estimada"
+			class="mb-2 rounded-xl border border-amber-300/30 bg-amber-500/10 px-3 py-2 text-[11px] leading-snug text-amber-800 dark:text-amber-200/90"
+		>
+			{avisoEstimativa}
+		</p>
+	{/if}
 
 	{#if erroAcao}
 		<p class="mb-2 text-xs text-red-700 dark:text-red-300/85">{erroAcao}</p>

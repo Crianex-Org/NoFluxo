@@ -51,7 +51,8 @@ export interface ContextoLeads {
 	progressoTotal: number | null;
 	trajetoria: TrajetoriaIra;
 	assinaturasAtivas: number | null;
-	periodoCorrente: string;
+	/** Período letivo vigente do backend; `null` quando indisponível (sem checar defasagem). */
+	periodoCorrente: string | null;
 }
 
 const RE_PERIODO = /^\d{4}\.\d$/;
@@ -145,10 +146,6 @@ export function ritmoMedio(registros: RegistroIra[]): Ritmo | null {
 	return { horasPorPeriodo: soma / porPeriodo.size, periodos: porPeriodo.size };
 }
 
-export function periodoCorrente(data: Date = new Date()): string {
-	return `${data.getFullYear()}.${data.getMonth() <= 6 ? 1 : 2}`;
-}
-
 export function gerarLeads(ctx: ContextoLeads): Lead[] {
 	const { dados, resumo, integralizacao } = ctx;
 	const leads: Lead[] = [];
@@ -169,6 +166,8 @@ export function gerarLeads(ctx: ContextoLeads): Lead[] {
 	if (
 		!precisaReimportar &&
 		RE_PERIODO.test(anoAtual) &&
+		ctx.periodoCorrente !== null &&
+		RE_PERIODO.test(ctx.periodoCorrente) &&
 		compararPeriodos(anoAtual, ctx.periodoCorrente) < 0
 	) {
 		leads.push({

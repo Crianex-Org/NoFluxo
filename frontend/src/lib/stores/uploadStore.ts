@@ -19,6 +19,7 @@ import {
 import { FLUXOGRAMA_SCHEMA_VERSION } from '$lib/config/release';
 import { matrizResolvidaParaSalvar } from '$lib/utils/matriz-resolvida';
 import { supabaseDataService } from '$lib/services/supabase-data.service';
+import { getPeriodoLetivo } from '$lib/services/turmas.service';
 
 export type UploadState = 'initial' | 'uploading' | 'processing' | 'success' | 'error';
 
@@ -425,7 +426,17 @@ function createUploadStore() {
 				toast.error('Você precisa estar logado.');
 				return;
 			}
-			
+
+			// Período vigente vem do backend (calendário); sem ele não gravamos um chute.
+			let periodoVigente: string;
+			try {
+				periodoVigente = (await getPeriodoLetivo()).periodo;
+			} catch (e) {
+				console.error('[upload] período letivo indisponível:', e);
+				toast.error('Não foi possível obter o período letivo atual. Tente novamente em instantes.');
+				return;
+			}
+
 			const dados: DadosFluxogramaUser = {
 				nomeCurso: course.nomeCurso,
 				// Modo manual não tem histórico: IRA desconhecido, não 0.
@@ -433,7 +444,7 @@ function createUploadStore() {
 				matricula: 'Manual',
 				horasIntegralizadas: 0,
 				suspensoes: [],
-				anoAtual: new Date().getFullYear() + '.1',
+				anoAtual: periodoVigente,
 				matrizCurricular: course.matrizCurricular,
 				semestreAtual: 1,
 				dadosFluxograma: [],
