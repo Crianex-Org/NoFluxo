@@ -1269,6 +1269,57 @@ function calcularOffsetSemestre(currentSemester: DisciplinaFluxo[], base: string
     return Math.max(0, maior - ordemBase + 1);
 }
 
+/**
+ * Período regular (.1/.2) a que o `semestre_atual` do aluno (o "Período Letivo
+ * Atual" do histórico SIGAA) se refere: o mais recente com qualquer registro no
+ * histórico (aprovação, reprovação, matrícula, dispensa...). Verão não conta, como
+ * no SIGAA. null sem nenhum período regular datado.
+ *
+ * Em férias, depois da consolidação, o SIGAA ainda numera o período que acabou
+ * (ex.: 8 para 2026.2 em dez/2026) e o plano já começa no seguinte; ancorar no
+ * período real evita repetir o número na 1ª coluna.
+ */
+export function periodoDoSemestreAtual(disciplinas: any[]): string | null {
+    let melhor: string | null = null;
+    let ordemMelhor: number | null = null;
+    for (const d of disciplinas) {
+        const p = String(d?.ano_periodo ?? "").trim();
+        const o = ordemPeriodo(p);
+        if (o != null && (ordemMelhor == null || o > ordemMelhor)) {
+            ordemMelhor = o;
+            melhor = p;
+        }
+    }
+    return melhor;
+}
+
+/**
+ * Preenche `numeroSemestre` das colunas regulares do plano — fonte única da
+ * numeração para as telas e o agente.
+ *
+ * Com o período de referência e o da coluna: semestreAtual + distância em
+ * semestres regulares entre os dois (2026.2 = 8 → 2027.1 = 9). Sem um deles cai na
+ * posição: semestreAtual + indice + offsetSemestre (a 1ª coluna é o próprio
+ * semestre corrente quando não há MATR). Sem semestreAtual (≤ 0) não numera.
+ */
+export function numerarSemestresDoPlano(
+    semestres: SemestrePlano[],
+    semestreAtual: number,
+    periodoReferencia: string | null,
+    offsetSemestre: number
+): void {
+    if (!Number.isFinite(semestreAtual) || semestreAtual <= 0) return;
+    const ordemRef = ordemPeriodo(periodoReferencia);
+    for (const s of semestres) {
+        if (s.tipo === "verao") continue;
+        const ordemCol = ordemPeriodo(s.semestre);
+        s.numeroSemestre =
+            ordemRef != null && ordemCol != null
+                ? semestreAtual + (ordemCol - ordemRef)
+                : semestreAtual + s.indice + offsetSemestre;
+    }
+}
+
 export function gerarPlanoCompletov2(
     _idUser: string,
     _idCurso: string,
@@ -1444,6 +1495,13 @@ export function gerarPlanoCompletov2(
 
     const chOptativaRestante = Math.max(0, chFaltante.optativa - chOptativaConcreta - optativaAlocada);
     const chComplementarRestante = Math.max(0, chFaltante.complementar - complementarAlocado);
+
+    numerarSemestresDoPlano(
+        semestresComSlots,
+        semestreAtual,
+        periodoDoSemestreAtual(lerFluxogramaAtual(fluxogramaAtualJson)?.disciplinas ?? []),
+        offsetSemestre
+    );
 
     // O verão entra só agora, depois de tudo que indexa os semestres regulares
     // (limites, adicionarEm, slots), e não conta como semestre restante.

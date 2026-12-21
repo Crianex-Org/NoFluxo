@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { PlanoFormaturav2, SemestrePlano } from '$lib/types/plano-formatura';
-import { formatarCarga, montarSemestresImpressao, rotuloSemestrePlano } from './plano-impressao';
+import { formatarCarga, montarSemestresImpressao, numeroDoSemestre, rotuloSemestrePlano } from './plano-impressao';
 
 const materia = (codigo: string, creditos = 4, extra = {}) => ({
 	codigo,
@@ -102,6 +102,22 @@ describe('rotuloSemestrePlano', () => {
 	it('sem MATR, o primeiro semestre do plano é o atual', () => {
 		expect(rotuloSemestrePlano(semestre(0, []), 0, 3, false)).toBe('Semestre 3 — Semestre atual');
 		expect(rotuloSemestrePlano(semestre(1, []), 1, 3, false)).toBe('Semestre 4 — Estimado');
+	});
+
+	it('usa o numeroSemestre do backend: 8º em 2026.2 já encerrado → 2027.1 é o 9º, não o "atual"', () => {
+		const s = semestre(0, [], { semestre: '2027.1', numeroSemestre: 9 });
+		expect(rotuloSemestrePlano(s, 0, 8, false)).toBe('Semestre 9 (2027.1) — Recomendado');
+	});
+});
+
+describe('numeroDoSemestre', () => {
+	it('prefere o número do backend', () => {
+		expect(numeroDoSemestre(semestre(0, [], { numeroSemestre: 9 }), 0, 8, false)).toBe(9);
+	});
+
+	it('plano sem o campo (legado) cai na posição', () => {
+		expect(numeroDoSemestre(semestre(0, []), 0, 8, false)).toBe(8);
+		expect(numeroDoSemestre(semestre(0, []), 0, 8, true)).toBe(9);
 	});
 });
 

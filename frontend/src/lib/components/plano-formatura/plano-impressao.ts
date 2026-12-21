@@ -33,6 +33,22 @@ export function integralizacaoDo(plano: PlanoFormatura) {
 }
 
 /**
+ * Número do semestre do aluno na coluna `index` do plano. A fonte é o backend
+ * (`SemestrePlano.numeroSemestre`, ancorado no período real da coluna); a conta
+ * por posição só cobre plano antigo, sem o campo. Toda tela que numera semestre
+ * do plano deve passar por aqui.
+ */
+export function numeroDoSemestre(
+	semestre: SemestrePlano,
+	index: number,
+	semestreAtual: number,
+	temMATR: boolean
+): number {
+	if (typeof semestre.numeroSemestre === 'number') return semestre.numeroSemestre;
+	return semestreAtual + (semestre.indice ?? index) + (temMATR ? 1 : 0);
+}
+
+/**
  * Rótulo do semestre `index` do plano. Sem matrícula (MATR) no semestre corrente,
  * é ele que o plano preenche — espelha `offsetSemestre` do backend
  * (plano_formatura.service.ts), que gera os períodos assim.
@@ -45,10 +61,11 @@ export function rotuloSemestrePlano(
 ): string {
 	// Verão não é semestre numerado e não desloca a numeração dos demais.
 	if (semestre.tipo === 'verao') return `Verão${semestre.semestre ? ` (${semestre.semestre})` : ''}`;
-	const posicao = semestre.indice ?? index;
-	const numero = semestreAtual + posicao + (temMATR ? 1 : 0);
+	const numero = numeroDoSemestre(semestre, index, semestreAtual, temMATR);
+	// "Semestre atual" só quando a coluna é o próprio semestre do histórico (sem MATR,
+	// em aulas); em férias a 1ª coluna já é o próximo.
 	const tipo =
-		!temMATR && posicao === 0
+		!temMATR && numero === semestreAtual
 			? 'Semestre atual'
 			: semestre.tipo === 'recomendado'
 				? 'Recomendado'

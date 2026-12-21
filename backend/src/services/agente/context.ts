@@ -225,8 +225,8 @@ export function resumoDoPlano(plano: PlanoFormaturav2, ctx: AgenteContexto): Rec
         chComplementarFaltante: plano.chComplementarFaltante,
         cargaPorSemestre: plano.plano.map((s) => ({
             indice: s.indice,
-            // Verão não é semestre numerado.
-            numeroSemestre: s.tipo === "verao" ? null : ctx.numeroPeriodo + s.indice + 1,
+            // Verão não é semestre numerado. Número calculado no Motor 2 (numerarSemestresDoPlano).
+            numeroSemestre: s.tipo === "verao" ? null : (s.numeroSemestre ?? ctx.numeroPeriodo + s.indice + 1),
             semestreLabel: s.semestre,
             creditos: s.creditos,
         })),
