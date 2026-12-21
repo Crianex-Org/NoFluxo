@@ -50,7 +50,7 @@
 	</h3>
 
 	<!-- Tipo do curso e turno em destaque (quando existir) -->
-	{#if curso.tipoCurso || curso.turno}
+	{#if curso.tipoCurso || curso.turno || curso.campus}
 		<p class="mb-2 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-foreground/85">
 			{#if curso.tipoCurso}
 				<span class="font-medium text-foreground/80">{curso.tipoCurso}</span>
@@ -60,6 +60,12 @@
 			{/if}
 			{#if curso.turno}
 				<span class="font-medium text-primary/90">{formatTurno(curso.turno)}</span>
+			{/if}
+			{#if curso.campus}
+				{#if curso.tipoCurso || curso.turno}
+					<span class="text-muted-foreground/60">·</span>
+				{/if}
+				<span class="font-medium text-foreground/80">{curso.campus}</span>
 			{/if}
 		</p>
 	{/if}

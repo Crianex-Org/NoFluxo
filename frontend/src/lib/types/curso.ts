@@ -68,6 +68,8 @@ export interface MinimalCursoModel {
 	classificacao: CourseClassification | string;
 	/** DIURNO ou NOTURNO */
 	turno?: string | null;
+	/** Darcy, Gama, Ceilândia ou Planaltina; null quando não consta nos Dados Abertos */
+	campus?: string | null;
 	status?: string | null;
 }
 

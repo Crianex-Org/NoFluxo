@@ -57,6 +57,7 @@
 				if (tipo && tipo.includes(q)) return true;
 				const turno = normalizeSearchText((c.turno ?? '').toString());
 				if (turno && turno.includes(q)) return true;
+				if (normalizeSearchText(c.campus).includes(q)) return true;
 				const curriculo = normalizeSearchText(c.matrizCurricular ?? '');
 				if (curriculo.includes(q)) return true;
 				return false;
@@ -172,7 +173,7 @@
 				type="text"
 				bind:value={searchQuery}
 				oninput={onSearchOrFilterChange}
-				placeholder="Buscar por nome, tipo (ex.: Bacharelado) ou turno (Diurno/Noturno)..."
+				placeholder="Buscar por nome, tipo (ex.: Bacharelado), turno ou campus..."
 				class="w-full rounded-xl border border-border-strong bg-card py-2.5 pl-10 pr-4 text-sm text-foreground placeholder:text-muted-foreground backdrop-blur-md outline-none focus:border-ring/50 focus:ring-1 focus:ring-ring/30 dark:bg-background/80 dark:placeholder:text-foreground/40"
 			/>
 		</div>

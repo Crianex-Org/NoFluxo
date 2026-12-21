@@ -435,6 +435,13 @@ mobile (`navbar/MobileDrawer.svelte`) segue a mesma ordem. Coberto por
 `Navbar.a11y.test.ts`.
 Isso documenta a implementação; conformidade WCAG integral requer auditoria.
 
+## Campus dos cursos — 21/12/2026
+
+`MinimalCursoModel.campus` vem de `cursos.campus`. Aparece nos cards e na busca de
+`/fluxogramas`, nos modais de mudança de curso e dupla diplomação e no
+`CourseSelectionModal`, que o busca por `id_curso` porque a RPC
+`casar_disciplinas` não o devolve. Sem campus, nada é exibido.
+
 ## Source evidence
 
 Os principais pontos para reconferir esta página são:

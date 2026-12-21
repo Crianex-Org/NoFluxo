@@ -107,7 +107,8 @@ class FluxogramaService {
 				creditos,
 				classificacao: '',
 				tipoCurso: tipoCursoRaw !== '' ? tipoCursoRaw : '',
-				turno
+				turno,
+				campus: c.campus != null ? String(c.campus) : null
 			};
 		});
 	}
