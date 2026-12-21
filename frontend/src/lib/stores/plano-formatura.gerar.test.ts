@@ -263,3 +263,36 @@ describe('setLimiteCreditos — análise de valor limite (BVA)', () => {
 		);
 	});
 });
+
+describe('periodoLetivo (getter derivado do plano)', () => {
+	it('sem plano gerado é null', () => {
+		expect(planoFormaturaStore.periodoLetivo).toBeNull();
+	});
+
+	it('plano sem periodoLetivo na resposta continua null', async () => {
+		await planoFormaturaStore.gerar();
+
+		expect(planoFormaturaStore.status).toBe('success');
+		expect(planoFormaturaStore.periodoLetivo).toBeNull();
+	});
+
+	it('plano com periodoLetivo expõe o período devolvido pelo backend', async () => {
+		const periodoLetivo = {
+			periodo: '2027.1',
+			proximo: '2027.2',
+			emAulas: false,
+			periodoOferta: '2026.2',
+			ofertaEstimada: true,
+			fase: 'ferias',
+			janelas: { matricula: null, rematricula: null, matriculaExtraordinaria: null }
+		};
+		gerarPlanoMock.mockResolvedValueOnce({
+			...makePlano(5, '2028.1'),
+			periodoLetivo
+		} as PlanoFormaturav2);
+
+		await planoFormaturaStore.gerar();
+
+		expect(planoFormaturaStore.periodoLetivo).toEqual(periodoLetivo);
+	});
+});
