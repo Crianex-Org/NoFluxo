@@ -106,3 +106,22 @@ describe("gerarPlanoCompletov2 — numeroSemestre nas colunas", () => {
         expect(r.plano[0].numeroSemestre).toBe(9);
     });
 });
+
+describe("resumoDoPlano (agente) — numeroSemestre vem do Motor 2", () => {
+    // Import tardio: context.ts puxa o cliente do Supabase só ao ser usado.
+    const { resumoDoPlano, criarContextoLeve } = require("../src/services/agente/context");
+
+    it("repassa o numeroSemestre do plano e deixa o verão sem número", () => {
+        const ctx = { ...criarContextoLeve("u"), numeroPeriodo: 8 };
+        const plano = {
+            semestresRestantes: 2,
+            plano: [col("2026.4", -1, "verao"), { ...col("2027.1", 0), numeroSemestre: 9 }, { ...col("2027.2", 1), numeroSemestre: 10 }],
+            materiasNaoAlocadas: [],
+            chObrigatoriaFaltante: 0,
+            chOptativaFaltante: 0,
+            chComplementarFaltante: 0,
+        };
+        const r = resumoDoPlano(plano, ctx);
+        expect(r.cargaPorSemestre.map((s: any) => s.numeroSemestre)).toEqual([null, 9, 10]);
+    });
+});
