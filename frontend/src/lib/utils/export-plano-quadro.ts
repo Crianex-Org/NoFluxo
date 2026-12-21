@@ -6,10 +6,11 @@
  * (`data-semester`) e cards de exportação (`data-subject-code`) — o mesmo
  * formato que `montarCopiaComConexoes` já entende no PNG do fluxograma.
  *
- * Parte pura (testada): `rotulosDoPlano` e `colunasDoQuadro`. A lógica de
- * rótulo/% integralizado replica a do PlannerSvelteFlow.svelte (que continua
- * com a própria cópia: a tela não muda).
+ * Parte pura (testada): `rotulosDoPlano` e `colunasDoQuadro`. O % integralizado
+ * replica o do PlannerSvelteFlow.svelte; o número do semestre vem de
+ * `numeroDoSemestre` (plano-impressao.ts), o mesmo da tela.
  */
+import { numeroDoSemestre } from '$lib/components/plano-formatura/plano-impressao';
 import { FUNDO_CLARO, FUNDO_ESCURO } from './export-conexoes';
 import type {
 	ItemSemestre,
@@ -74,7 +75,6 @@ export function rotulosDoPlano(
 	semestreAtual: number
 ): RotuloColuna[] {
 	const temMATR = materiasMATR.length > 0;
-	const offsetSemestre = temMATR ? 1 : 0;
 	const integ = 'integralizacao' in plano ? plano.integralizacao : undefined;
 	const pct = (horas: number): string | undefined =>
 		integ && integ.horasExigidasTotal > 0
@@ -92,11 +92,10 @@ export function rotulosDoPlano(
 		});
 	}
 	plano.plano.forEach((semestre, index) => {
-		const posicao = semestre.indice ?? index;
-		const numero = semestreAtual + posicao + offsetSemestre;
-		// Sem MATR a primeira coluna é o próprio semestre corrente.
+		const numero = numeroDoSemestre(semestre, index, semestreAtual, temMATR);
+		// "Semestre atual" só quando a coluna é o próprio semestre do histórico.
 		const tipo =
-			!temMATR && posicao === 0
+			!temMATR && numero === semestreAtual
 				? 'Semestre atual'
 				: semestre.tipo === 'recomendado'
 					? 'Recomendado'

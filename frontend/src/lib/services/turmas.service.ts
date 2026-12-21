@@ -13,6 +13,7 @@ import {
 	normalizarJanelas,
 	normalizarDataPura,
 	normalizarOrigemFase,
+	normalizarVerao,
 	type PeriodoLetivo
 } from '$lib/utils/periodo-letivo';
 
@@ -82,7 +83,12 @@ async function buscarPeriodoLetivo(): Promise<PeriodoLetivo> {
 		dataInicio: normalizarDataPura(data.dataInicio),
 		dataFim: normalizarDataPura(data.dataFim),
 		janelasProximo: normalizarJanelas(data.janelasProximo),
-		origemFase: normalizarOrigemFase(data.origemFase)
+		origemFase: normalizarOrigemFase(data.origemFase),
+		// Resposta antiga (sem verão): o vigente é o próprio período.
+		periodoVigente: /^\d{4}\.[1-4]$/.test(String(data.periodoVigente ?? ''))
+			? (data.periodoVigente as string)
+			: periodo,
+		verao: normalizarVerao(data.verao)
 	};
 }
 

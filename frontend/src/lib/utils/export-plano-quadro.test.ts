@@ -42,6 +42,17 @@ describe('rotulosDoPlano', () => {
 		]);
 	});
 
+	it('usa o numeroSemestre do backend: em férias depois do 8º, 2027.1 é o 9º (não "Semestre atual")', () => {
+		const p = plano([
+			{ semestre: '2027.1', tipo: 'recomendado', numeroSemestre: 9, materias: [mat('A')] },
+			{ semestre: '2027.2', tipo: 'estimado', numeroSemestre: 10, materias: [mat('B')] }
+		]);
+		expect(rotulosDoPlano(p, [], 8).map((r) => r.rotulo)).toEqual([
+			'Semestre 9 (2027.1) — Recomendado',
+			'Semestre 10 (2027.2) — Estimado'
+		]);
+	});
+
 	it('com MATR: coluna "Em Curso" e os semestres do plano começam em atual+1', () => {
 		const p = plano([
 			{ tipo: 'recomendado', materias: [mat('A')] },

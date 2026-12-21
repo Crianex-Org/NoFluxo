@@ -39,6 +39,7 @@ import {
     proximoPeriodo,
     resolverPeriodoDeOferta,
     obterJanelasMatricula,
+    obterVeraoDoCalendario,
     resumirPeriodoLetivo,
     type PeriodoLetivoResumo,
 } from "../services/periodo_letivo.service";
@@ -480,9 +481,10 @@ export async function montarDadosPlano(
         const periodoAtivo = periodoLetivo.periodo;
         // Janelas de matrícula (calendario_academico_eventos) só alimentam a `fase` do
         // resumo; nunca lançam. Em paralelo com a checagem de oferta.
-        const [oferta, janelasMatricula] = await Promise.all([
+        const [oferta, janelasMatricula, veraoCalendario] = await Promise.all([
             resolverPeriodoDeOferta(SupabaseWrapper.get(), periodoLetivo),
             obterJanelasMatricula(SupabaseWrapper.get(), periodoAtivo, periodoLetivo.proximo),
+            obterVeraoDoCalendario(SupabaseWrapper.get()),
         ]);
         const { data: turmasData, error: erroTurmas } = await SupabaseWrapper.get()
             .from("turmas")
@@ -507,7 +509,8 @@ export async function montarDadosPlano(
             codigosComOfertaPropria
         );
 
-        const verao = periodoVerao();
+        // Verão: o do calendário (admin/scraper) quando cadastrado; senão a fórmula por mês.
+        const verao = veraoCalendario?.periodo ?? periodoVerao();
         const { data: turmasVerao, error: erroVerao } = await SupabaseWrapper.get()
             .from("turmas")
             .select("id_materia")
@@ -518,6 +521,7 @@ export async function montarDadosPlano(
         );
         const ofertaVerao: OfertaVerao = {
             periodo: verao,
+            doCalendario: veraoCalendario != null,
             codigos: expandirOfertaComEquivalencias(
                 substitutosPorCodigo,
                 new Set([...idPorCodigo].filter(([, id]) => materiasNoVerao.has(id)).map(([cod]) => cod))
@@ -551,7 +555,7 @@ export async function montarDadosPlano(
                 materiasMapeadas,
                 codigosComOferta,
                 periodoAtivo,
-                periodoLetivo: resumirPeriodoLetivo(periodoLetivo, oferta, janelasMatricula),
+                periodoLetivo: resumirPeriodoLetivo(periodoLetivo, oferta, janelasMatricula, new Date(), veraoCalendario),
                 ofertaVerao,
             }
         };
@@ -843,11 +847,12 @@ export const PlanejamentoController: EndpointController = {
                     // a visitantes (/disciplinas, /fluxogramas).
                     const supabase = SupabaseWrapper.get();
                     const periodoLetivo = await obterPeriodoLetivo(supabase);
-                    const [oferta, janelas] = await Promise.all([
+                    const [oferta, janelas, verao] = await Promise.all([
                         resolverPeriodoDeOferta(supabase, periodoLetivo),
                         obterJanelasMatricula(supabase, periodoLetivo.periodo, periodoLetivo.proximo),
+                        obterVeraoDoCalendario(supabase),
                     ]);
-                    const resposta: PeriodoLetivoResumo = resumirPeriodoLetivo(periodoLetivo, oferta, janelas);
+                    const resposta: PeriodoLetivoResumo = resumirPeriodoLetivo(periodoLetivo, oferta, janelas, new Date(), verao);
                     return res.status(200).json(resposta);
                 } catch (err: any) {
                     logger.error(`Erro ao obter período letivo: ${err?.message || String(err)}`);

@@ -2,6 +2,7 @@
 	import { planoFormaturaStore } from '$lib/stores/plano-formatura.store.svelte';
 	import { fluxogramaStore } from '$lib/stores/fluxograma.store.svelte';
 	import { Bot } from 'lucide-svelte';
+	import { numeroDoSemestre } from './plano-impressao';
 	import ChatPanel from '$lib/components/chat/ChatPanel.svelte';
 	import { authStore } from '$lib/stores/auth';
 	import { darcyStore } from '$lib/stores/darcy.store.svelte';
@@ -56,7 +57,8 @@
 		};
 		const heaviest = plano.plano.reduce((prev, curr) => (calcPeso(prev) > calcPeso(curr) ? prev : curr));
 		if (heaviest && (calcPeso(heaviest) >= 30 || heaviest.creditos >= 20)) {
-			const num = semestreAtual + heaviest.indice + 1;
+			const temMATR = 'semestreAtual' in plano && (plano.semestreAtual?.materias?.length ?? 0) > 0;
+			const num = numeroDoSemestre(heaviest, heaviest.indice, semestreAtual, temMATR);
 			starters.push({
 				prefix: 'Semestre',
 				badge: `${num}`,

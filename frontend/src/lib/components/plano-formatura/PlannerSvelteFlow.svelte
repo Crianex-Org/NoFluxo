@@ -14,7 +14,7 @@
 	import SvelteFlowHeaderNode from './SvelteFlowHeaderNode.svelte';
 	import SvelteFlowSlotNode from './SvelteFlowSlotNode.svelte';
 	import type { MateriaPlano } from '$lib/types/plano-formatura';
-	import { rotuloSemestreEmCurso, rotuloSemestrePlano } from './plano-impressao';
+	import { avisoVeraoVazio, rotuloSemestreEmCurso, rotuloSemestrePlano } from './plano-impressao';
 
 	interface Props {
 		plano: PlanoFormatura;
@@ -174,6 +174,7 @@
 				data: {
 					label: rotuloSemestrePlano(semestre, index, semestreAtual, temMATR),
 					sublabel: juntar(
+						avisoVeraoVazio(semestre),
 						formatarCargaSemestre(colSemestre),
 						colSemestre?.rotuloIntegralizacao,
 						iraSemestre

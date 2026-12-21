@@ -238,6 +238,11 @@ export interface SemestrePlano {
 	/** Total de créditos neste semestre. */
 	creditos: number;
 	/**
+	 * Número do semestre do aluno nesta coluna (ex.: 9). Calculado só no backend
+	 * (numerarSemestresDoPlano); use `numeroDoSemestre` para ler. Ausente no verão.
+	 */
+	numeroSemestre?: number;
+	/**
 	 * INTERNO: Valor exato em horas para evitar arredondamento duplo.
 	 * Evita perda de ~3-14h por semestre causada por conversão horas→creditos→horas.
 	 * Preenchido pelo backend em distribuirPorSemestres; consumido em distribuirSlots.

@@ -10,6 +10,9 @@
 	import IaSemPrecoAlerta from '$lib/components/admin/dashboard/IaSemPrecoAlerta.svelte';
 	import SuporteCard from '$lib/components/admin/dashboard/SuporteCard.svelte';
 	import AcessosCard from '$lib/components/admin/dashboard/AcessosCard.svelte';
+	import PeriodoVigenteCalendario from '$lib/components/admin/dashboard/PeriodoVigenteCalendario.svelte';
+	import { getPeriodoLetivo } from '$lib/services/turmas.service';
+	import type { PeriodoLetivo as PeriodoLetivoAluno } from '$lib/utils/periodo-letivo';
 	import { hojeBrasilia, periodoDoAtalho, type AtalhoPeriodo } from '$lib/utils/analytics-dashboard';
 	import GraficoBarras from '$lib/components/admin/dashboard/GraficoBarras.svelte';
 	import { preencherDias, resumirDias } from '$lib/components/admin/dashboard/serie-diaria';
@@ -96,8 +99,14 @@
 	// período, o destaque volta a ser o total.
 	const custoAtual = $derived(custoModeloAtual(aiCost?.por_modelo));
 
+	// Período vigente do backend (calendário + eventos, com verão): o que o aluno vê.
+	let letivoAluno = $state<PeriodoLetivoAluno | null>(null);
+
 	onMount(() => {
 		void buscarCotacaoDolar().then((c) => (cotacao = c));
+		void getPeriodoLetivo()
+			.then((l) => (letivoAluno = l))
+			.catch(() => (letivoAluno = null));
 		void loadAll();
 	});
 
@@ -263,6 +272,7 @@
 						<span class="periodo-limite">Rode o workflow “Sync Calendario Academico”.</span>
 					</div>
 				{/if}
+				<PeriodoVigenteCalendario letivo={letivoAluno} periodoRpc={periodo.periodo} />
 			</section>
 		{/if}
 

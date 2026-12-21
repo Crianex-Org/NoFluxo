@@ -30,6 +30,12 @@ export interface OfertaVerao {
     periodo: string;
     /** Códigos da matriz com turma no verão (já com equivalências). */
     codigos: Set<string>;
+    /**
+     * Verão cadastrado no calendário acadêmico (obterVeraoDoCalendario): a coluna
+     * aparece mesmo sem nenhuma matéria do aluno ofertada (vazia, com aviso na tela).
+     * Ausente/false = período pela fórmula por mês; coluna só com oferta.
+     */
+    doCalendario?: boolean;
 }
 
 /**
@@ -192,6 +198,12 @@ export interface SemestrePlano {
     tipo: TipoSemestre;
     /** Soma de creditos do semestre. */
     creditos: number;
+    /**
+     * Numero do semestre do aluno nesta coluna (ex.: 9 = 9o semestre). Calculado so
+     * aqui no backend (numerarSemestresDoPlano) e usado por todas as telas e pelo
+     * agente, para a numeracao ser uma so. Ausente no verao e sem semestre_atual.
+     */
+    numeroSemestre?: number;
     /**
      * INTERNO: Valor exato em horas para evitar arredondamento duplo.
      * Evita perda de ~3-14h por semestre causada por conversão horas→creditos→horas.

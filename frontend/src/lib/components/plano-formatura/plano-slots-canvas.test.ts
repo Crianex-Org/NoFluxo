@@ -18,4 +18,8 @@ describe('slots de optativa/complementar no canvas do Plano de Formatura', () =>
 		expect(flow).toContain("type: 'slot'");
 		expect(flow).toContain('data: { slot: item }');
 	});
+
+	it('coluna de verão vazia (verão no calendário, nada ofertado) avisa no cabeçalho', () => {
+		expect(flow).toContain('avisoVeraoVazio(semestre)');
+	});
 });
