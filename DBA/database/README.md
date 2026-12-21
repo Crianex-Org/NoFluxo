@@ -152,11 +152,19 @@ não basta para concluir que foram canceladas. É uma operação destrutiva.
 ### 05 — calendário acadêmico
 
 Entrada padrão: `DBA/dados/calendario-academico-graduacao.json`; `--json CAMINHO`
-permite outra fonte. Valida `AAAA.[12]`, ano inteiro consistente e fim posterior
+permite outra fonte. Valida `AAAA.[124]` (`.4` = verão, jan/fev do ano seguinte; rótulo `ano` = ano do `periodo`), ano inteiro consistente e fim posterior
 ao início; converte datas `DD/MM/YYYY` para ISO. Upsert por `periodo` quando há
 período novo ou datas alteradas. `texto_bruto` sozinho não dispara atualização.
 Não envia `limite_matricula_25pct`, que o contrato espera como coluna gerada.
 Linhas inválidas são puladas; nenhuma válida aborta.
+
+Como a tabela passa a ter `AAAA.4`, um eventual CHECK de formato de `periodo` no
+banco precisa aceitar `^\d{4}\.[124]$`: a migration local
+`supabase/migrations/20261220120000_calendario_academico_aceita_verao.sql`
+(idempotente, **não aplicada**) recria esse CHECK. As RPCs de produção
+`periodo_letivo_atual()`/`periodo_letivo_vigente` devem ignorar
+`periodo LIKE '%.4'` (o backend já ignora `.4` em `obterPeriodoLetivo`); o repo não
+tem o DDL delas, então a revisão é manual no banco.
 
 ## Schema e verificação
 

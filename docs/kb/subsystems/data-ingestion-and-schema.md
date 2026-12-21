@@ -200,8 +200,12 @@ The generated `limite_matricula_25pct` column is deliberately omitted from
 writes. A metadata-only change in `texto_bruto` does not trigger an upsert when
 all existing dates are unchanged.
 
-The scraper locates year sections and regular semester ranges in the SAA HTML;
-special periods such as `.4` are omitted. This depends on the page's structure
+The scraper locates year sections and semester ranges `.1`, `.2` and summer `.4`
+in the SAA HTML (summer line observed as `2026.4 (verão): 11/01 a 17/02/2027`,
+start without year, crossing the year boundary; `ano` stays 2026). Other special
+periods are omitted. Validation accepts `AAAA.[124]`; a local, unapplied migration
+relaxes any DB format CHECK, and production RPCs `periodo_letivo_atual()`/
+`periodo_letivo_vigente` should ignore `.4` (not verifiable from the repo). This depends on the page's structure
 and is not proof of current calendar accuracy.
 
 ## Scheduled pipelines
@@ -227,9 +231,9 @@ precedence, and each resulting row retains the period extracted from SIGAA.
 In December and January (America/Sao_Paulo), the matrix also includes the summer
 period `AAAA.4` (classes in Jan/Feb; in January `AAAA` is the previous year, to
 cover extraordinary enrollment) on manual runs,
-the monthly chain and the 03:00 UTC cron tick. The calendar scraper skips `.4`,
-so summer never becomes the current or next period; script 04 reconciles it on
-its own.
+the monthly chain and the 03:00 UTC cron tick. The calendar now also stores `.4`;
+the workflow's "next period" lookup filters `periodo=not.like.*.4`, so summer never
+becomes the current or next period, and script 04 reconciles it on its own.
 
 Ementa/equivalence workflows include auto-commit actions for collected JSONs,
 while `.gitignore` excludes those dataset paths. Their definitions show the

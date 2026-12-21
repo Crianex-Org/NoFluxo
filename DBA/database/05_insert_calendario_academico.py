@@ -5,10 +5,10 @@ public.calendario_academico a partir de:
 DBA/dados/calendario-academico-graduacao.json
 
 Esse JSON é produzido por DBA/scraping/scraping_calendario_academico.py, que
-extrai os períodos regulares (.1 e .2) do calendário da SAA.
+extrai os períodos letivos (.1, .2 e o verão .4) do calendário da SAA.
 
 Regras:
-- Chave: periodo (ex.: "2026.1"). UPSERT com on_conflict="periodo".
+- Chave: periodo (ex.: "2026.1"; verão "2026.4" = jan/fev de 2027). UPSERT com on_conflict="periodo".
 - As datas do JSON vêm em DD/MM/YYYY (formato BR) e são convertidas para
   YYYY-MM-DD (a coluna é date).
 - limite_matricula_25pct NÃO é enviada: é coluna GENERATED ALWAYS, o Postgres
@@ -72,8 +72,8 @@ def validar(item):
     Levanta ValueError com a razão quando a linha não presta.
     """
     periodo = str(item.get("periodo", "")).strip()
-    if len(periodo) != 6 or periodo[4] != "." or periodo[5] not in "12":
-        raise ValueError(f"periodo fora do padrão AAAA.[12]: {periodo!r}")
+    if len(periodo) != 6 or periodo[4] != "." or periodo[5] not in "124":
+        raise ValueError(f"periodo fora do padrão AAAA.[124]: {periodo!r}")
     if not periodo[:4].isdigit():
         raise ValueError(f"ano não numérico em periodo: {periodo!r}")
 
@@ -90,6 +90,19 @@ def validar(item):
             f"data_fim {data_fim} não é posterior a data_inicio {data_inicio}"
         )
 
+    if periodo.endswith(".4"):
+        # Verão cruza a virada do ano: início em ano (dez) ou ano+1 (jan),
+        # fim em ano ou ano+1 (formato real: '2026.4 (verão): 11/01 a 17/02/2027').
+        ini_ano, fim_ano = int(data_inicio[:4]), int(data_fim[:4])
+        if ini_ano not in (ano, ano + 1):
+            raise ValueError(
+                f"verão {periodo}: data_inicio {data_inicio} fora de {ano}/{ano + 1}"
+            )
+        if fim_ano not in (ano, ano + 1):
+            raise ValueError(
+                f"verão {periodo}: data_fim {data_fim} fora de {ano}/{ano + 1}"
+            )
+
     return {
         "periodo": periodo,
         "ano": ano,
@@ -98,6 +111,45 @@ def validar(item):
         "texto_bruto": (item.get("texto_bruto") or "").strip() or None,
         # limite_matricula_25pct é GENERATED -- nunca enviar.
     }
+
+
+MIGRATION_VERAO = (
+    "supabase/migrations/20261220120000_calendario_academico_aceita_verao.sql"
+)
+
+
+def gravar_periodos(linhas):
+    """
+    Upsert em dois lotes: regulares (.1/.2) e verão (.4).
+    Falha nos regulares propaga (fatal). Falha no .4 (ex.: CHECK de formato
+    ainda sem a migration) vira aviso e não impede os regulares.
+    Devolve True quando os regulares foram gravados.
+    """
+    regulares = [x for x in linhas if not x["periodo"].endswith(".4")]
+    verao = [x for x in linhas if x["periodo"].endswith(".4")]
+
+    if regulares:
+        db(
+            supabase.table("calendario_academico")
+            .upsert(regulares, on_conflict="periodo")
+            .execute
+        )
+    if verao:
+        try:
+            db(
+                supabase.table("calendario_academico")
+                .upsert(verao, on_conflict="periodo")
+                .execute
+            )
+        except Exception as e:
+            print(
+                f"  [AVISO] Não foi possível gravar o(s) período(s) de verão "
+                f"{[x['periodo'] for x in verao]}: {e}\n"
+                f"          Provável CHECK de formato sem o .4: aplique a migration "
+                f"{MIGRATION_VERAO} e rode de novo. Regulares gravados normalmente.",
+                file=sys.stderr,
+            )
+    return True
 
 
 def carregar_json(caminho):
@@ -208,12 +260,12 @@ def main():
         )
         return
 
-    # Volume é de meia dúzia de linhas: um único lote, sem chunking.
-    db(
-        supabase.table("calendario_academico")
-        .upsert(linhas, on_conflict="periodo")
-        .execute
-    )
+    # Volume é de meia dúzia de linhas; lotes: regulares e verão (.4) separados.
+    try:
+        gravar_periodos(linhas)
+    except Exception as e:
+        print(f"[ERRO] Falha ao gravar períodos regulares: {e}", file=sys.stderr)
+        sys.exit(1)
     print(f"\n  {len(novos)} novo(s), {len(alterados)} atualizado(s).")
 
     print(

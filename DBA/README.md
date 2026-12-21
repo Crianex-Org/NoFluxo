@@ -14,7 +14,7 @@ O dossiê completo está em
 | `scraping/scraping_ementa.py` | Estruturas curriculares e dados de conclusão; entrada do script 01. |
 | `scraping/scraping_equivalencias.py` | Detalhes de matérias, pré/co-requisitos e equivalências; entrada do 02 e apoio ao 01. |
 | `scraping/scraping_turmas.py` | Ofertas por departamento/ano/período; entrada do 03. |
-| `scraping/scraping_calendario_academico.py` | Períodos regulares `.1`/`.2` da SAA; entrada do 05. |
+| `scraping/scraping_calendario_academico.py` | Períodos `.1`/`.2` e verão `.4` ("2026.4 (verão): 11/01 a 17/02/2027") da SAA; entrada do 05. |
 | `scraping/atualizar_departamentos_id.py` | Inventário de departamentos. |
 | `database/` | Operações 01–05, `expressao_parser.py` e `diff_utils.py`. |
 | `tests/` | Suíte Pytest dos módulos Python. |
