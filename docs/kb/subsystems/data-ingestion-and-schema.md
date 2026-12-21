@@ -67,7 +67,7 @@ or the live Supabase schema matches these files.
 | Offerings | `DBA/scraping/scraping_turmas.py::main`, `processar_departamento`, `coleta_dados` collect classes for an explicit year/semester. |
 | Department inventory | `DBA/scraping/atualizar_departamentos_id.py::coletar_ids_departamento` and `DBA/scraping/departamentos_ID_unb.csv` support department traversal. |
 | Academic calendar | `DBA/scraping/scraping_calendario_academico.py::parse_calendario`, `scrape_calendario_academico` collect regular `.1`/`.2` periods from the SAA calendar page. |
-| Database synchronization | `DBA/database/01_insert_cursos_matrizes_materias.py` through `05_insert_calendario_academico.py` provide the ingestion operations described below. |
+| Database synchronization | `DBA/database/01_insert_cursos_matrizes_materias.py` through `06_insert_calendario_eventos.py` provide the ingestion operations described below. |
 | Logical expressions | `DBA/database/expressao_parser.py::parse_expression` converts textual subject expressions to JSONB trees; `diff_utils.py::diff_campos` implements field synchronization rules. |
 | Retained Python PDF parser | `DBA/parse_pdf/pdf_parser_final.py::upload_pdf` exposes a Flask test/development endpoint. |
 | Current browser PDF parser | `frontend/src/lib/services/pdf/pdfParser.ts::parsePdf` orchestrates PDF.js positional discipline extraction and text metadata extraction. |
@@ -208,6 +208,51 @@ relaxes any DB format CHECK, and production RPCs `periodo_letivo_atual()`/
 `periodo_letivo_vigente` should ignore `.4` (not verifiable from the repo). This depends on the page's structure
 and is not proof of current calendar accuracy.
 
+### 06 — calendar events from SAA PDFs (2026-12-20, source + local tests only)
+
+`DBA/scraping/scraping_calendario_eventos.py` discovers the PDF links on the SAA
+calendar page by link text/accordion ("Calendário de Matrícula 2027.1
+(15/12/2026)", "Calendário por Atividades …", "Calendário de Verão … – 2026.4
+(…)"); the date in parentheses is the PDF version and the newest per
+(type, period) wins (URL naming is not trusted). A recognized link without the
+"(dd/mm/aaaa)" version is kept as the oldest possible version (used only when no
+other link for that period exists; `pdf_versao` null) and raises one
+`::warning::` per link. `baixar_pdf` accepts only
+`https://saa.unb.br` (no foreign-host redirects, ≤ 2 MB, PDF Content-Type and
+`%PDF` signature), in memory. `extrair_paginas_pdf` uses pdfplumber
+(`DBA/scraping/requirements.txt`) lazily; parsers are pure functions over
+words/tables: `parse_matricula` (x-coordinate columns, 12 events + `periodo_aulas`),
+`parse_verao` (table, no rematrícula, year rollover) and best-effort
+`parse_atividades` (período letivo/aulas, 25/50/75% marks, retirada,
+trancamentos, consolidação de menção, desligamento, legend holidays). Hours come
+only from descriptions; otherwise 00:00 / 23:59:59 at -03:00; an end "23h59"
+becomes 23:59:59. `validar_evento` drops (with `::warning::`) rows whose
+start > end, short-window events > 60 days, **timed** description dates
+("HHh … do dia DD/MM") diverging from the date column, or dates outside
+[aulas start − 120 d, aulas end + 60 d] — detects the real 2026.2
+"30/01 e 31/07/2026" typo. A date quoted without hour mid-sentence ("… vaga na
+matrícula até 01/03/2027") that diverges is only a `::warning::`; the event is
+kept with the column dates. `ordem`: MMDD of the date for single-day types
+(`feriado`, `ponto_facultativo`, `marco_25/50/75pct`; 02/04 → 402), stable when a
+PDF rectification inserts a holiday; other types 0, or 0, 1, … by start when a
+(periodo, tipo, executor) has several windows.
+
+`DBA/database/06_insert_calendario_eventos.py` upserts into
+`public.calendario_academico_eventos` on `(periodo, tipo, executor, ordem)`,
+always with `fonte='scraper'`, after reading existing keys and **skipping
+`fonte='manual'` rows** (reported count; the table trigger is a second guard).
+If a (periodo, tipo, executor) group's new key set differs from the stored one
+**and** the group has a manual row, the whole group is not written
+(`::warning::`), so a manual edit is never overwritten or duplicated by a shifted
+`ordem`; a manual holiday inserted by hand should use `ordem` = MMDD.
+One failed PDF is a warning; write failure exits 1; missing table/columns exit 2
+with an error naming `supabase/migrations/20261220130000_calendario_academico_eventos.sql`.
+Stale scraper rows are not deleted: orphans inside collected groups are reported
+as `::warning::`. Manual check on 2026-12-20 (re-run after the review fixes) against the five
+downloaded PDFs: 12/12 events for 2026.1 and 2027.1, 11/12 for 2026.2 (the typo
+row rejected as intended), Verão 2026.4 17 events, Atividades 2027.1 all target
+types. Workflow application and DB state not verified.
+
 ## Scheduled pipelines
 
 These are checked-in workflow definitions; their most recent executions were
@@ -218,7 +263,7 @@ not inspected.
 | `.github/workflows/scrape_ementa.yml` | Manual or day 1 at 00:00 UTC: curricular scraper → script 01. |
 | `.github/workflows/scrape_equivalencias.yml` | Manual or successful `Scrape Ementa`: relationship scraper → script 02. |
 | `.github/workflows/scrape_turmas_lite.yml` | Manual, successful `Scrape Equivalencias`, or 30-minute cron: decision RPC → offering scraper → script 03 → script 04. |
-| `.github/workflows/scrape_calendario.yml` | Manual or Monday at 02:00 UTC: SAA calendar scraper → script 05. |
+| `.github/workflows/scrape_calendario.yml` | Manual or Monday at 02:00 UTC: SAA calendar scraper → script 05 → script 06 (calendar PDFs, `continue-on-error`). |
 
 The offering workflow's `jobDecisao` calls `scraping_turmas_decisao`. Calendar
 phase/admin mode determine the cron cadence. `rapida` enables every tick;
