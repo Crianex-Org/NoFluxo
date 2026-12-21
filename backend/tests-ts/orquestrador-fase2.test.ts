@@ -13,8 +13,8 @@ import { run, RunContext } from "@openai/agents";
 
 // ---------------------------------------------------------------------------
 // Fake Supabase: tabelas usadas pelos atuadores (users, historicos_usuarios,
-// materias, turmas) + rpc('periodo_letivo_atual'). Suporta select/eq/in/order/
-// limit/maybeSingle, o suficiente pros dois atuadores.
+// materias, turmas). Suporta select/eq/in/order/limit/maybeSingle, o suficiente
+// pros dois atuadores. O período letivo vem do mock de obterPeriodoLetivo abaixo.
 // ---------------------------------------------------------------------------
 type Row = Record<string, any>;
 const db: { users: Row[]; historicos_usuarios: Row[]; materias: Row[]; turmas: Row[]; matrizes: Row[] } = {
@@ -103,10 +103,6 @@ jest.mock("../src/supabase_wrapper", () => ({
     SupabaseWrapper: {
         get: () => ({
             from: (table: string) => tableFrom(table as keyof typeof db),
-            rpc: async (fnName: string) => {
-                if (fnName === "periodo_letivo_atual") return { data: periodoLetivoAtual, error: null };
-                return { data: null, error: null };
-            },
         }),
     },
 }));

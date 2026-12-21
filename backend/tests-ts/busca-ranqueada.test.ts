@@ -62,7 +62,6 @@ jest.mock("../src/supabase_wrapper", () => ({
     SupabaseWrapper: {
         get: () => ({
             from: (t: string) => makeTable(t),
-            rpc: async (fn: string) => ({ data: fn === "periodo_letivo_atual" ? "2026.2" : null, error: null }),
         }),
     },
 }));
