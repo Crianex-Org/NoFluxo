@@ -22,7 +22,8 @@ def _carregar_loader():
     sys.modules["config"] = fake_cfg
     sys.path.insert(0, str(DBA_DIR / "database"))
     try:
-        caminho = DBA_DIR / "database" / "01_insert_cursos_matrizes_materias.py"
+        modulo = "database/01_insert_cursos_matrizes_materias"
+        caminho = DBA_DIR / (modulo + ".py")
         spec = importlib.util.spec_from_file_location("ins_cursos", caminho)
         mod = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(mod)
