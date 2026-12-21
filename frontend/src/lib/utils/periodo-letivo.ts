@@ -53,3 +53,15 @@ export function proximoPeriodo(periodo: string): string {
 	const [ano, sem] = periodo.split('.');
 	return sem === '1' ? `${ano}.2` : `${Number(ano) + 1}.1`;
 }
+
+/**
+ * Período letivo regular anterior: AAAA.2 → AAAA.1 → (AAAA-1).2; verão (.3/.4) → AAAA.2.
+ * Mesma regra de `periodoAnterior` do backend (periodo_letivo.service.ts). Em férias,
+ * `periodoAnterior(periodo)` é o semestre que acabou de terminar.
+ */
+export function periodoAnterior(periodo: string): string {
+	const [ano, sem] = periodo.split('.');
+	if (sem === '1') return `${Number(ano) - 1}.2`;
+	if (sem === '2') return `${ano}.1`;
+	return `${ano}.2`;
+}

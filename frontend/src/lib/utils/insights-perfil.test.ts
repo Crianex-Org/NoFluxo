@@ -228,9 +228,39 @@ describe('gerarLeads', () => {
 		expect(gerarLeads(c)[0]).toMatchObject({ id: 'historico-desatualizado', tom: 'alerta' });
 	});
 
-	it('férias: com o período do backend já em 2027.1, histórico 2026.2 fica desatualizado', () => {
+	it('férias (20/12/2026, backend em 2027.1 fora de aulas): histórico 2026.2 está em dia', () => {
 		const c = base({
 			periodoCorrente: '2027.1',
+			emAulas: false,
+			dados: dados({
+				historicoIra: { primeiroPeriodo: '2024.1', registros: [] },
+				schemaVersion: FLUXOGRAMA_SCHEMA_VERSION,
+				anoAtual: '2026.2'
+			})
+		});
+		expect(ids(c)).not.toContain('historico-desatualizado');
+	});
+
+	it('férias (20/12/2026, backend em 2027.1 fora de aulas): histórico 2026.1 está desatualizado', () => {
+		const c = base({
+			periodoCorrente: '2027.1',
+			emAulas: false,
+			dados: dados({
+				historicoIra: { primeiroPeriodo: '2024.1', registros: [] },
+				schemaVersion: FLUXOGRAMA_SCHEMA_VERSION,
+				anoAtual: '2026.1'
+			})
+		});
+		expect(gerarLeads(c)[0]).toMatchObject({
+			id: 'historico-desatualizado',
+			descricao: 'Seu histórico é de 2026.1. Envie o mais recente.'
+		});
+	});
+
+	it('em aulas (2027.1): histórico 2026.2 fica desatualizado', () => {
+		const c = base({
+			periodoCorrente: '2027.1',
+			emAulas: true,
 			dados: dados({
 				historicoIra: { primeiroPeriodo: '2024.1', registros: [] },
 				schemaVersion: FLUXOGRAMA_SCHEMA_VERSION,

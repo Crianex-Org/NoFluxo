@@ -139,12 +139,17 @@
 	let previsaoFalhou = $state(false);
 	/** Período letivo do backend; `null` se indisponível (o lead de histórico defasado fica de fora). */
 	let periodoLetivoAtual = $state<string | null>(null);
+	/** `emAulas` do backend: em férias o lead compara com o semestre que acabou. */
+	let periodoLetivoEmAulas = $state<boolean | null>(null);
 
 	onMount(async () => {
 		// Visitante não tem histórico a comparar: evita a chamada.
 		if (!isAnonymous) {
 			getPeriodoLetivo()
-				.then((p) => (periodoLetivoAtual = p.periodo))
+				.then((p) => {
+					periodoLetivoAtual = p.periodo;
+					periodoLetivoEmAulas = p.emAulas;
+				})
 				.catch((e) => console.warn('[perfil] período letivo indisponível:', e));
 		}
 		if (isAnonymous || !dados) return;
@@ -187,7 +192,8 @@
 					progressoTotal,
 					trajetoria,
 					assinaturasAtivas,
-					periodoCorrente: periodoLetivoAtual
+					periodoCorrente: periodoLetivoAtual,
+					emAulas: periodoLetivoEmAulas
 				})
 			: []
 	);
