@@ -47,8 +47,8 @@ def ano_periodo_atual():
     data (1º sem: jan-jun, 2º sem: jul-dez).
 
     NÃO é a regra do sistema. Quem manda é o calendário acadêmico no banco
-    (tabela calendario_academico, RPC periodo_letivo_atual), e o workflow
-    scrape_turmas_lite.yml passa o período de lá via --ano/--periodo. Esta
+    (tabela calendario_academico, lida pela RPC scraping_turmas_decisao), e o
+    workflow scrape_turmas_lite.yml passa o período de lá via --ano/--periodo. Esta
     fórmula erra o fim de todo semestre -- 2026.1 vai até 18/07, não até 30/06.
     """
     hoje = date.today()

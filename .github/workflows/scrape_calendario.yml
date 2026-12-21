@@ -1,8 +1,9 @@
 name: Sync Calendario Academico
 
 # Carrega os períodos letivos da SAA em public.calendario_academico, que é a
-# fonte da verdade de "qual é o período vigente" (RPC periodo_letivo_atual) e
-# de quando o scraping de turmas precisa acelerar (RPC scraping_turmas_decisao).
+# fonte da verdade de "qual é o período vigente" (lida pelo backend em
+# periodo_letivo.service.ts) e de quando o scraping de turmas precisa acelerar
+# (RPC scraping_turmas_decisao).
 #
 # Sem auto-commit do JSON, ao contrário de scrape_ementa/scrape_equivalencias:
 # DBA/dados/** é gitignored e quem guarda o dado agora é o banco.

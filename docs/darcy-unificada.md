@@ -32,7 +32,7 @@ de uma matéria ou caro de calcular; **nunca** o que não é do aluno ou não aj
 
 | Dado | Fonte |
 |---|---|
-| Curso, matriz, semestre atual, período letivo ativo | `historicos_usuarios` (último), `dados_users`, RPC `periodo_letivo_atual` |
+| Curso, matriz, semestre atual, período letivo ativo | `historicos_usuarios` (último), `dados_users`, `obterPeriodoLetivo` (`calendario_academico`, via `periodo_letivo.service.ts`) |
 | IRA; integralização por horas e horas faltantes por natureza | `historicos_usuarios.ira`; `dados_users.carga_horaria_integralizada` × `matrizes.ch_*` |
 | Matérias **em curso** com turma e professor reais | `dados_users.fluxograma_atual` (MATR do período ativo) |
 | Concluídas (só códigos) | `fluxograma_atual` (APR/CUMP) |

@@ -276,7 +276,9 @@ acadêmica real quando a API responde.
 
 O montador em `/planejamento/grade`:
 
-- Busca período por RPC `periodo_letivo_atual` e turmas de oferta real em `turmas`.
+- Busca o período em `GET /planejamento/periodo-letivo` (`getPeriodoLetivo`, que
+  lê `calendario_academico` no backend) e turmas de oferta real em `turmas`,
+  consultadas em `periodoOferta`; estado salvo continua chaveado por `periodo`.
   `grade-pool.service.ts` forma candidatas da matriz do aluno; o semestre do plano
   serve como ordem de preferência, não como fonte exclusiva das disciplinas.
 - Inclui matrícula atual e, quando o histórico permite, pré-seleciona a turma
