@@ -26,6 +26,16 @@
  * calendário diz estar EM AULAS pode ser o anterior à fórmula (2026.1 vai até
  * 18/07, mas julho pela fórmula já é .2; greve/atraso empurra o fim do semestre).
  *
+ * Limitação conhecida (`emAulas` nos fallbacks): sem as datas do período, `emAulas`
+ * é um palpite e pode errar quando o calendário está atrasado (scraper parado):
+ * - `fallback-mes` sempre diz `emAulas=true` — inclusive em férias (dez/jan, jul),
+ *   o que faz `resolverPeriodoDeOferta` não marcar a oferta como estimada;
+ * - `fallback-sucessor` diz `emAulas=false` (exceto buraco no meio do semestre que
+ *   bate com a fórmula) — inclusive com aulas rolando, o que só custa uma consulta a
+ *   `turmas` e pode marcar a oferta como estimada se o SIGAA ainda não a publicou.
+ * Não há dado melhor sem o calendário; a correção é manter `calendario_academico`
+ * em dia (workflow scrape_calendario.yml). Os console.warn sinalizam o fallback.
+ *
  * Nunca lança. O resultado é memorizado por 10 min (por dia de referência); o
  * fallback-mes por 1 min (um só console.warn por janela). `limparCachePeriodoLetivo`
  * zera os memos (testes).
