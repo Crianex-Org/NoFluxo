@@ -17,7 +17,7 @@
  * - buraco no calendário (o próximo cadastrado não é o sucessor do último encerrado,
  *   ex.: falta 2026.2) → max(sucessor do encerrado, fórmula por mês), `fallback-sucessor`;
  * - linha regular com data_fim nula: o fim vira a véspera do início do período
- *   seguinte cadastrado, limitado a ~150 dias após o início — com console.warn, nunca some;
+ *   seguinte cadastrado, limitado a 125 dias contando o de início — com console.warn, nunca some;
  * - tabela vazia ou erro → fórmula por mês (jan–jun = .1, jul–dez = .2), fonte
  *   `fallback-mes`, com console.warn.
  *
@@ -148,8 +148,13 @@ function somarDias(iso: string, n: number): string {
     return d.toISOString().slice(0, 10);
 }
 
-/** Duração máxima presumida de um semestre sem data_fim (~5 meses). */
-const DIAS_SEMESTRE_SEM_FIM = 150;
+/**
+ * Duração máxima presumida (em dias, contando o de início) de um semestre sem
+ * data_fim. Semestres da UnB têm ~118 dias (2026.2: 17/08 → 12/12); 125 dá folga
+ * sem invadir as férias — com 150, 2026.2 sem data_fim ainda estaria "em aulas"
+ * em 20/12 e o sistema não miraria 2027.1.
+ */
+const DIAS_SEMESTRE_SEM_FIM = 125;
 
 function valorPorMes(periodo: string): PeriodoLetivo {
     return { periodo, proximo: proximoPeriodo(periodo), emAulas: true, dataInicio: null, dataFim: null, fonte: "fallback-mes" };
@@ -234,15 +239,16 @@ export async function obterPeriodoLetivo(supabase: any, hoje: Date = new Date())
     }
     if (brutas.length === 0) return fallbackMes(hoje, dia, "calendario_academico sem períodos regulares");
 
-    // data_fim nula: até a véspera do próximo período cadastrado, no máximo ~5 meses
-    // depois do início — a linha não some (o que abriria um buraco silencioso).
+    // data_fim nula: até a véspera do próximo período cadastrado, no máximo
+    // DIAS_SEMESTRE_SEM_FIM dias contando o de início — a linha não some (o que
+    // abriria um buraco silencioso).
     const semFim = brutas.filter((l) => l.fim == null).map((l) => l.periodo);
     if (semFim.length > 0) {
         console.warn(`[periodo_letivo] calendario_academico com data_fim nula em ${semFim.join(", ")}; fim estimado.`);
     }
     const linhas = brutas.map((l, i) => {
         if (l.fim != null) return { ...l, fim: l.fim };
-        const teto = somarDias(l.inicio, DIAS_SEMESTRE_SEM_FIM);
+        const teto = somarDias(l.inicio, DIAS_SEMESTRE_SEM_FIM - 1);
         const antesDoSeguinte = brutas[i + 1] ? somarDias(brutas[i + 1].inicio, -1) : teto;
         return { ...l, fim: antesDoSeguinte < teto ? antesDoSeguinte : teto };
     });

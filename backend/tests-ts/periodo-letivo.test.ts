@@ -208,6 +208,23 @@ describe("obterPeriodoLetivo — calendário velho/com buraco", () => {
         expect(warn).toHaveBeenCalled();
     });
 
+    it("2026.2 com data_fim nula em 20/12/2026: fim estimado em 125 dias já passou → 2027.1, fora de aulas", async () => {
+        const semFim = CALENDARIO.map((l) => (l.periodo === "2026.2" ? { ...l, data_fim: null as unknown as string } : l));
+        const r = await obterPeriodoLetivo(fakeSupabase(semFim), dia("2026-12-20"));
+        expect(r.periodo).toBe("2027.1");
+        expect(r.emAulas).toBe(false);
+        expect(r.fonte).toBe("calendario");
+    });
+
+    it("data_fim nula: fim estimado nunca passa da véspera do próximo período cadastrado", async () => {
+        const proximoCedo: Linha[] = [
+            { periodo: "2026.2", ano: 2026, data_inicio: "2026-08-17", data_fim: null as unknown as string },
+            { periodo: "2027.1", ano: 2027, data_inicio: "2026-11-01", data_fim: "2027-03-01" },
+        ];
+        const r = await obterPeriodoLetivo(fakeSupabase(proximoCedo), dia("2026-11-01"));
+        expect(r).toMatchObject({ periodo: "2027.1", emAulas: true });
+    });
+
     it("2026.1 em aulas no começo de julho (fórmula diria .2) continua 2026.1", async () => {
         const r = await obterPeriodoLetivo(fakeSupabase(CALENDARIO), dia("2026-07-10"));
         expect(r).toMatchObject({ periodo: "2026.1", emAulas: true, fonte: "calendario" });
