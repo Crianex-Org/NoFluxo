@@ -28,7 +28,8 @@ def _carregar_loader():
     sys.modules["supabase"] = fake_sb
     sys.modules["config"] = fake_cfg
     try:
-        caminho = DBA_DIR / "database" / "06_insert_calendario_eventos.py"
+        modulo = "database/06_insert_calendario_eventos"
+        caminho = DBA_DIR / (modulo + ".py")
         spec = importlib.util.spec_from_file_location("ins_cal_ev", caminho)
         mod = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(mod)
