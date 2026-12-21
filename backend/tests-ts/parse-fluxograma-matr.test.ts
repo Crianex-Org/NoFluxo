@@ -72,9 +72,18 @@ describe("parseFluxograma — matrículas em curso", () => {
         expect(emCurso(fluxo(d("EXT001", "APR", "2025.2"), d("EXT001", "MATR", "2026.2")))).toEqual(["EXT001"]);
     });
 
-    it("completed continua com APR/CUMP", () => {
-        const { completed } = parseFluxograma(fluxo(d("A1", "APR", "2025.1"), d("A2", "CUMP", null), d("A3", "REP", "2025.1")));
-        expect([...completed].sort()).toEqual(["A1", "A2"]);
+    it("completed conta APR/CUMP/DISP (mesma regra do fluxograma)", () => {
+        const { completed } = parseFluxograma(
+            fluxo(d("A1", "APR", "2025.1"), d("A2", "CUMP", null), d("A3", "REP", "2025.1"), d("A4", "DISP", "2026.2"))
+        );
+        expect([...completed].sort()).toEqual(["A1", "A2", "A4"]);
+    });
+
+    it("dispensas (DISP) não voltam como pendentes — caso real ECL0014/ENC0035/EPR0068", () => {
+        const { completed } = parseFluxograma(
+            fluxo(d("ECL0014", "DISP", "2026.2"), d("ENC0035", "DISP", "2026.2"), d("EPR0068", "DISP", "2026.2"))
+        );
+        expect([...completed].sort()).toEqual(["ECL0014", "ENC0035", "EPR0068"]);
     });
 
     it("preserva turma/professor da matrícula", () => {
