@@ -10,6 +10,7 @@ import {
 	type RegistroIra
 } from '$lib/utils/ira-simulador';
 import type { ResumoDisciplinas } from '$lib/utils/resumo-perfil';
+import { periodoAnterior } from '$lib/utils/periodo-letivo';
 
 export type Tendencia = 'alta' | 'queda' | 'estavel';
 
@@ -51,7 +52,14 @@ export interface ContextoLeads {
 	progressoTotal: number | null;
 	trajetoria: TrajetoriaIra;
 	assinaturasAtivas: number | null;
-	periodoCorrente: string;
+	/** Período letivo vigente do backend; `null` quando indisponível (sem checar defasagem). */
+	periodoCorrente: string | null;
+	/**
+	 * `emAulas` do backend. Em férias (`false`) `periodoCorrente` já é o próximo
+	 * semestre (2027.1 em 20/12/2026) e o histórico só fica defasado se for anterior
+	 * ao semestre que acabou. Ausente/`null`: compara direto com `periodoCorrente`.
+	 */
+	emAulas?: boolean | null;
 }
 
 const RE_PERIODO = /^\d{4}\.\d$/;
@@ -145,10 +153,6 @@ export function ritmoMedio(registros: RegistroIra[]): Ritmo | null {
 	return { horasPorPeriodo: soma / porPeriodo.size, periodos: porPeriodo.size };
 }
 
-export function periodoCorrente(data: Date = new Date()): string {
-	return `${data.getFullYear()}.${data.getMonth() <= 6 ? 1 : 2}`;
-}
-
 export function gerarLeads(ctx: ContextoLeads): Lead[] {
 	const { dados, resumo, integralizacao } = ctx;
 	const leads: Lead[] = [];
@@ -166,10 +170,19 @@ export function gerarLeads(ctx: ContextoLeads): Lead[] {
 	}
 
 	const anoAtual = String(dados.anoAtual ?? '').trim();
+	// Em férias o backend já aponta o próximo semestre; o histórico esperado é o do
+	// semestre que acabou (o próximo nem começou).
+	const periodoEsperado =
+		ctx.periodoCorrente !== null && RE_PERIODO.test(ctx.periodoCorrente)
+			? ctx.emAulas === false
+				? periodoAnterior(ctx.periodoCorrente)
+				: ctx.periodoCorrente
+			: null;
 	if (
 		!precisaReimportar &&
 		RE_PERIODO.test(anoAtual) &&
-		compararPeriodos(anoAtual, ctx.periodoCorrente) < 0
+		periodoEsperado !== null &&
+		compararPeriodos(anoAtual, periodoEsperado) < 0
 	) {
 		leads.push({
 			id: 'historico-desatualizado',

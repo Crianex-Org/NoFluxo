@@ -28,6 +28,7 @@ import type {
     ComplementarSlot,
     CargaIntegralizada,
 } from "../types/planejamento";
+import { ordemPeriodo, periodoPorMes } from "./periodo_letivo.service";
 
 // =============================================================
 // Constantes do scoring
@@ -45,17 +46,9 @@ const PERC_CRITICA = 0.3;
 // Projeção Temporal — Semestres e Datas
 // =============================================================
 
-/**
- * Calcula o semestre atual com base na data do sistema ("2026.1" ou "2026.2").
- *
- * Espelha exatamente a RPC `periodo_letivo_atual` do banco (jan–jun = .1,
- * jul–dez = .2), por isso serve de fallback pra ela em resolverPeriodoAtivo.
- */
-export function calcularSemestreAtualStr(): string {
-    const now = new Date();
-    const mes = now.getMonth() + 1; // 1-12
-    return `${now.getFullYear()}.${mes <= 6 ? 1 : 2}`;
-}
+// O período letivo de referência vem de services/periodo_letivo.service.ts
+// (calendario_academico do banco); aqui só a fórmula por mês como último recurso
+// quando o chamador não informa `periodoAtivo` (testes/uso direto).
 
 /**
  * Avança N semestres a partir de uma string base.
@@ -109,6 +102,9 @@ interface AlocacaoVerao {
     codigos: Set<string>;
     periodo: string;
     antesDoIndice: number;
+    /** MATR já no próprio verão: descontadas do limite (VERAO_MAX_MATERIAS/HORAS). */
+    jaMatriculadas?: number;
+    horasJaMatriculadas?: number;
     semestre?: SemestrePlano;
 }
 
@@ -526,6 +522,11 @@ export function distribuirPorSemestres(
             .map((cod) => scores.get(cod)!)
             .sort(compararCandidatas);
 
+        // Já matriculado no próprio verão: só completa até o limite, sem empilhar outro bloco.
+        const maxMaterias = VERAO_MAX_MATERIAS - (v.jaMatriculadas ?? 0);
+        const maxHoras = VERAO_MAX_HORAS - (v.horasJaMatriculadas ?? 0);
+        if (maxMaterias <= 0 || maxHoras <= 0) return;
+
         const escolhidas = new Map<string, MateriaComScore>();
         let horas = 0;
         for (const c of candidatas) {
@@ -541,7 +542,7 @@ export function distribuirPorSemestres(
             // Co-requisito pendente sem turma de verão: a matéria fica para o semestre regular.
             if (!juntas.every(elegivel)) continue;
             const horasJuntas = juntas.reduce((acc, x) => acc + getHorasSafely(scores.get(x)!.materia), 0);
-            if (escolhidas.size + juntas.length > VERAO_MAX_MATERIAS || horas + horasJuntas > VERAO_MAX_HORAS) continue;
+            if (escolhidas.size + juntas.length > maxMaterias || horas + horasJuntas > maxHoras) continue;
             for (const x of juntas) escolhidas.set(x, scores.get(x)!);
             horas += horasJuntas;
         }
@@ -878,8 +879,8 @@ export function lerFluxogramaAtual(
 }
 const RE_PERIODO = /^(\d{4})\.(\d)$/;
 
-/** Valor ordenável de "AAAA.P"; null se o formato não for válido. */
-function ordemPeriodo(p: unknown): number | null {
+/** Valor ordenável de "AAAA.P" (inclui verão .3/.4, ao contrário de `ordemPeriodo`); null se inválido. */
+function chavePeriodo(p: unknown): number | null {
     const m = RE_PERIODO.exec(String(p ?? "").trim());
     return m ? Number(m[1]) * 10 + Number(m[2]) : null;
 }
@@ -907,7 +908,7 @@ function matriculasEmCurso(todas: any[]): DisciplinaFluxo[] {
     const todasMatr = todas.filter((d) => String(d.status ?? "").toUpperCase() === "MATR");
     let atual: number | null = null;
     for (const d of todasMatr) {
-        const o = ordemPeriodo(d.ano_periodo);
+        const o = chavePeriodo(d.ano_periodo);
         if (o != null && (atual == null || o > atual)) atual = o;
     }
 
@@ -915,13 +916,13 @@ function matriculasEmCurso(todas: any[]): DisciplinaFluxo[] {
     // matrículas em curso. Havendo MATR datada, a sem período não é atual.
     const matr =
         atual == null
-            ? todasMatr.filter((d) => ordemPeriodo(d.ano_periodo) == null)
-            : todasMatr.filter((d) => ordemPeriodo(d.ano_periodo) === atual);
+            ? todasMatr.filter((d) => chavePeriodo(d.ano_periodo) == null)
+            : todasMatr.filter((d) => chavePeriodo(d.ano_periodo) === atual);
     if (matr.length === 0) return [];
 
     if (atual != null) {
         const superado = todas.some((d) => {
-            const o = ordemPeriodo(d.ano_periodo);
+            const o = chavePeriodo(d.ano_periodo);
             const st = String(d.status ?? "").toUpperCase();
             const regular = o != null && (o % 10 === 1 || o % 10 === 2);
             return regular && o! > atual! && (st === "APR" || st.startsWith("REP"));
@@ -939,7 +940,7 @@ function matriculasEmCurso(todas: any[]): DisciplinaFluxo[] {
     for (const d of todas) {
         const st = String(d.status ?? "").toUpperCase();
         if (st !== "APR" && st !== "CUMP" && st !== "DISP") continue;
-        const o = ordemPeriodo(d.ano_periodo);
+        const o = chavePeriodo(d.ano_periodo);
         if (o != null && atual != null && o < atual) continue;
         for (const c of codigosDe(d)) bloqueados.add(c);
     }
@@ -1235,6 +1236,38 @@ function distribuirObrigatorias(
     return { semestres, naoAlocadas };
 }
 
+/**
+ * Quantos semestres a partir do período de referência o plano pula antes da 1ª coluna.
+ *
+ * - Sem MATR: 0 — o período de referência está livre e o plano começa nele.
+ * - MATR no período regular P: max(0, ordem(P) − ordem(base) + 1). Com MATR no
+ *   próprio período de referência, ele está "gasto" (aparece em semestreAtual) e o
+ *   plano começa no seguinte; com MATR já no período seguinte (aluno matriculou o
+ *   próximo semestre antes da virada), pula também esse, sem coluna duplicada; com
+ *   MATR de período já encerrado (PDF ainda sem a consolidação, ex. 2026.2 em
+ *   dez/2026 com base 2027.1), não desloca.
+ * - MATR no verão AAAA.3/.4: o verão não ocupa um semestre regular; o (AAAA+1).1
+ *   continua livre → max(0, ordem((AAAA+1).1) − ordem(base)).
+ * - MATR sem período (dado legado): em aulas, 1 (assume o período corrente, gasto);
+ *   em férias (`emAulas = false`), 0 — a base já é o PRÓXIMO período e a MATR só pode
+ *   ser do período que acabou, então não pode empurrar o plano um semestre à frente.
+ */
+function calcularOffsetSemestre(currentSemester: DisciplinaFluxo[], base: string, emAulas: boolean = true): number {
+    if (currentSemester.length === 0) return 0;
+    const ordemBase = ordemPeriodo(base);
+    let maior: number | null = null; // ordem do último semestre regular ocupado por MATR
+    for (const m of currentSemester) {
+        const p = String(m.ano_periodo ?? "").trim();
+        let ocupado = ordemPeriodo(p);
+        const verao = /^(\d{4})\.[34]$/.exec(p);
+        if (ocupado == null && verao) ocupado = (ordemPeriodo(`${Number(verao[1]) + 1}.1`) as number) - 1;
+        if (ocupado != null && (maior == null || ocupado > maior)) maior = ocupado;
+    }
+    if (maior == null) return emAulas ? 1 : 0;
+    if (ordemBase == null) return 1;
+    return Math.max(0, maior - ordemBase + 1);
+}
+
 export function gerarPlanoCompletov2(
     _idUser: string,
     _idCurso: string,
@@ -1245,8 +1278,9 @@ export function gerarPlanoCompletov2(
     materias: MateriaInput[],
     preferencias?: PreferenciasPlano,
     codigosComOferta?: Set<string>,
-    periodoAtivo?: string,  // vem da RPC (calendario_academico); sem ele cai na fórmula por data
-    ofertaVerao?: OfertaVerao
+    periodoAtivo?: string,  // obterPeriodoLetivo (periodo_letivo.service, calendario_academico); sem ele cai na fórmula por data
+    ofertaVerao?: OfertaVerao,
+    emAulas: boolean = true // PeriodoLetivo.emAulas; false em férias (afeta só MATR legado sem período)
 ): PlanoFormaturav2 {
     
     const prefs: PreferenciasPlano = preferencias ?? {
@@ -1326,21 +1360,24 @@ export function gerarPlanoCompletov2(
         (m) => m.obrigatoria || adicionadas.has(norm(m.codigo))
     );
 
-    // Calcular semestre atual como string "2026.1" para preencher labels das colunas
-    const semestreBaseStr = periodoAtivo ?? calcularSemestreAtualStr();
-
-    // Se o aluno já tem MATR no semestre corrente, o semestre corrente já está "gasto"
-    // (aparece à parte em resultado.semestreAtual) e o plano deve começar no seguinte.
-    // Se não há MATR (ex: início de período, turmas/matrículas ainda não publicadas),
-    // o semestre corrente ainda está livre e o plano deve preenchê-lo — senão o aluno
-    // perde um semestre inteiro no planejamento.
-    const offsetSemestre = currentSemester.length > 0 ? 1 : 0;
+    // Período de referência (periodo_letivo.service: calendário do banco; em férias já
+    // é o PRÓXIMO período). Rótulo da coluna de índice 0 quando offset = 0.
+    const semestreBaseStr = periodoAtivo ?? periodoPorMes();
+    const offsetSemestre = calcularOffsetSemestre(currentSemester, semestreBaseStr, emAulas);
 
     const antesDoIndice = ofertaVerao && ofertaVerao.codigos.size > 0
         ? posicaoDoVerao(ofertaVerao.periodo, semestreBaseStr, offsetSemestre)
         : null;
+    // MATR no próprio verão ofertado (ex.: 2026.4 em jan/2027): descontadas do limite.
+    const matrNoVerao = ofertaVerao
+        ? currentSemester.filter((m) => String(m.ano_periodo ?? "").trim() === ofertaVerao.periodo)
+        : [];
+    const horasMatrNoVerao = matrNoVerao.reduce((acc, m) => {
+        const info = materias.find((mat) => norm(mat.codigo) === norm(m.codigo));
+        return acc + (info ? getHorasSafely(info) : creditosParaHoras(m.creditos ?? 4));
+    }, 0);
     const verao: AlocacaoVerao | undefined = ofertaVerao && antesDoIndice != null
-        ? { ...ofertaVerao, antesDoIndice }
+        ? { ...ofertaVerao, antesDoIndice, jaMatriculadas: matrNoVerao.length, horasJaMatriculadas: horasMatrNoVerao }
         : undefined;
 
     const { semestres, naoAlocadas } = distribuirObrigatorias(

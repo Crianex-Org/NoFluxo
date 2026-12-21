@@ -294,7 +294,9 @@ export function createOrquestradorAgent(opts: OpcoesOrquestrador | string): Agen
     const estado = opcoes.estado;
     const email = opcoes.email;
     const curriculoCompleto = perfil?.curriculoCompleto ?? undefined;
-    const periodoAtivo = opcoes.periodoAtivo ?? perfil?.periodoAtivo ?? "";
+    // Oferta consultada pelas tools de grade: em férias sem turma publicada do próximo
+    // período, a do anterior (perfil.periodoOferta, via resolverPeriodoDeOferta).
+    const periodoAtivo = opcoes.periodoAtivo ?? perfil?.periodoOferta ?? perfil?.periodoAtivo ?? "";
     const noMontador = superficie === "montador";
 
     const efeitos: EfeitosDaConversa = { opcaoGrade: null, opcoesGrade: null, acoesGrade: null, plano: null, restricoes: null };

@@ -33,8 +33,15 @@ import {
     periodoVerao,
     construirSubstitutosPorCodigo,
     expandirOfertaComEquivalencias,
-    calcularSemestreAtualStr,
 } from "../services/plano_formatura.service";
+import {
+    obterPeriodoLetivo,
+    proximoPeriodo,
+    resolverPeriodoDeOferta,
+    obterJanelasMatricula,
+    resumirPeriodoLetivo,
+    type PeriodoLetivoResumo,
+} from "../services/periodo_letivo.service";
 import { PlanejadorAgenteService, ehComandoDireto, type MensagemChat, type AgenteContexto } from "../services/planejador_agente.service";
 import { AI_SEM_CREDITOS_BODY, isMaritacaSemCreditos } from "../config/maritaca_errors";
 import { sugerirModuloLivre } from "../services/chat/actuators/modulo_livre_actuator";
@@ -60,6 +67,7 @@ import type {
     CargaIntegralizada,
     RestricoesPlano,
     OfertaVerao,
+    RespostaGerarPlano,
 } from "../types/planejamento";
 
 // =============================================================
@@ -190,41 +198,15 @@ interface DadosPlano {
     fluxogramaAtual: string | null | undefined;
     materiasMapeadas: MateriaInput[];
     codigosComOferta: Set<string>;
-    /** Período letivo vigente (RPC `periodo_letivo_atual`), base dos rótulos das colunas do plano. */
+    /**
+     * Período letivo de referência (periodo_letivo.service, calendário do banco; em
+     * férias já é o próximo), base dos rótulos das colunas do plano.
+     */
     periodoAtivo: string;
+    /** Resumo do período de referência, devolvido em gerar-plano como `periodoLetivo`. */
+    periodoLetivo: PeriodoLetivoResumo;
     /** Oferta do verão (AAAA.4); `codigos` vazio quando não há turma publicada. */
     ofertaVerao: OfertaVerao;
-}
-
-/**
- * Período letivo CORRENTE, para que a oferta considerada venha sempre de um único
- * período — o de agora. Nada aqui é fixo: a RPC `periodo_letivo_atual` é calculada
- * por data (jan–jun = .1, jul–dez = .2), então a virada de semestre é automática.
- *
- * Isso importa porque o banco carrega o próximo período enquanto o atual ainda roda
- * (2026.1 e 2026.2 coexistem hoje, ~6.4k turmas cada). Contar os dois faz matéria que
- * não é mais ofertada contar como ofertada; usar o MAIOR faria o sistema pular pro
- * semestre seguinte antes da hora. Por isso o fallback quando a RPC não responde é a
- * mesma fórmula de data em TS (calcularSemestreAtualStr), nunca um palpite tirado dos
- * dados. Sempre devolve um período.
- *
- * Recebe o client por parâmetro para ser testável sem mock do módulo inteiro.
- * Spec: docs/superpowers/specs/2026-08-03-equivalencias-oferta-turmas-design.md (D5)
- */
-export async function resolverPeriodoAtivo(supabase: any): Promise<string> {
-    try {
-        const { data } = await supabase.rpc("periodo_letivo_atual");
-        if (data) return String(data);
-    } catch {
-        // Cai no fallback abaixo.
-    }
-    return calcularSemestreAtualStr();
-}
-
-/** Período seguinte: AAAA.1 → AAAA.2 → (AAAA+1).1. Mesma regra do frontend (`proximoPeriodo`). */
-export function proximoPeriodo(periodo: string): string {
-    const [ano, sem] = periodo.split(".");
-    return sem === "1" ? `${ano}.2` : `${Number(ano) + 1}.1`;
 }
 
 /**
@@ -488,16 +470,24 @@ export async function montarDadosPlano(
             }
         }
 
-        // Periodo ativo: a oferta considerada e SEMPRE a do periodo CORRENTE, resolvido
-        // por data (ver resolverPeriodoAtivo) — vira sozinho a cada semestre. O banco tem
-        // 2026.1 e 2026.2 ao mesmo tempo, entao sem esse filtro uma materia que nao e
-        // mais ofertada continuaria contando como ofertada.
-        const periodoAtivo = await resolverPeriodoAtivo(SupabaseWrapper.get());
-
+        // Periodo de referencia (calendario_academico; ver periodo_letivo.service): a
+        // oferta considerada e a de UM periodo so. O banco tem dois periodos ao mesmo
+        // tempo, entao sem esse filtro uma materia que nao e mais ofertada continuaria
+        // contando como ofertada. Em ferias o periodo de referencia ja e o PROXIMO; se o
+        // SIGAA ainda nao publicou nenhuma turma dele, a oferta do periodo anterior serve
+        // de estimativa — decisao unica em resolverPeriodoDeOferta (periodo_letivo.service).
+        const periodoLetivo = await obterPeriodoLetivo(SupabaseWrapper.get());
+        const periodoAtivo = periodoLetivo.periodo;
+        // Janelas de matrícula (calendario_academico_eventos) só alimentam a `fase` do
+        // resumo; nunca lançam. Em paralelo com a checagem de oferta.
+        const [oferta, janelasMatricula] = await Promise.all([
+            resolverPeriodoDeOferta(SupabaseWrapper.get(), periodoLetivo),
+            obterJanelasMatricula(SupabaseWrapper.get(), periodoAtivo, periodoLetivo.proximo),
+        ]);
         const { data: turmasData, error: erroTurmas } = await SupabaseWrapper.get()
             .from("turmas")
             .select("id_materia")
-            .eq("ano_periodo", periodoAtivo)
+            .eq("ano_periodo", oferta.periodoOferta)
             .in("id_materia", [...idPorCodigo.values()]);
 
         const materiasComOferta = new Set<number>();
@@ -561,6 +551,7 @@ export async function montarDadosPlano(
                 materiasMapeadas,
                 codigosComOferta,
                 periodoAtivo,
+                periodoLetivo: resumirPeriodoLetivo(periodoLetivo, oferta, janelasMatricula),
                 ofertaVerao,
             }
         };
@@ -622,6 +613,7 @@ export async function montarContextoAgente(
         },
         codigosComOferta: dados.codigosComOferta,
         periodoAtivo: dados.periodoAtivo,
+        emAulas: dados.periodoLetivo.emAulas,
         ofertaVerao: dados.ofertaVerao,
     };
     return { ctx };
@@ -825,17 +817,41 @@ export const PlanejamentoController: EndpointController = {
                         dados.preferencias,
                         dados.codigosComOferta,
                         dados.periodoAtivo,
-                        dados.ofertaVerao
+                        dados.ofertaVerao,
+                        dados.periodoLetivo.emAulas
                     );
 
                     await resolverNomesSemestreAtual(plano);
 
                     logger.info(`Plano gerado: ${plano.semestresRestantes} semestres, ${plano.materiasNaoAlocadas.length} não-alocadas`);
 
-                    return res.status(200).json(plano);
+                    const resposta: RespostaGerarPlano = { ...plano, periodoLetivo: dados.periodoLetivo };
+                    return res.status(200).json(resposta);
                 } catch (err: any) {
                     logger.error(`Erro ao gerar plano: ${err?.message || String(err)}`);
                     return res.status(500).json({ error: err?.message || "Erro ao gerar plano" });
+                }
+            }
+        ),
+        "periodo-letivo": new Pair(
+            RequestType.GET,
+            async (req: Request, res: Response) => {
+                const logger = createControllerLogger("PlanejamentoController", "periodo-letivo");
+                try {
+                    // Público de propósito: só expõe o período/datas do calendário
+                    // acadêmico (sem dado pessoal) e é usado também por rotas abertas
+                    // a visitantes (/disciplinas, /fluxogramas).
+                    const supabase = SupabaseWrapper.get();
+                    const periodoLetivo = await obterPeriodoLetivo(supabase);
+                    const [oferta, janelas] = await Promise.all([
+                        resolverPeriodoDeOferta(supabase, periodoLetivo),
+                        obterJanelasMatricula(supabase, periodoLetivo.periodo, periodoLetivo.proximo),
+                    ]);
+                    const resposta: PeriodoLetivoResumo = resumirPeriodoLetivo(periodoLetivo, oferta, janelas);
+                    return res.status(200).json(resposta);
+                } catch (err: any) {
+                    logger.error(`Erro ao obter período letivo: ${err?.message || String(err)}`);
+                    return res.status(500).json({ error: "Erro ao obter período letivo" });
                 }
             }
         ),

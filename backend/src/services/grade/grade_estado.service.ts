@@ -7,6 +7,7 @@
  * anterior" são só sinalizados (`periodosParaApagar`); quem apaga é o aluno.
  */
 import { SupabaseWrapper } from "../../supabase_wrapper";
+import { periodoAnterior } from "../periodo_letivo.service";
 
 export const MAX_CENARIOS = 6;
 export const MAX_BYTES = 8 * 1024;
@@ -118,11 +119,6 @@ export function periodoValido(p: unknown): p is string {
     return typeof p === "string" && RE_PERIODO.test(p);
 }
 
-/** "2026.1" → "2025.2"; "2026.2" → "2026.1" (a UnB usa .1 e .2; .3/.4 são verão). */
-export function periodoAnterior(p: string): string {
-    const [ano, sem] = p.split(".").map(Number);
-    return sem > 1 ? `${ano}.${sem - 1}` : `${ano - 1}.2`;
-}
 
 /**
  * Períodos fora da regra "atual + anterior". NADA é apagado automaticamente: o app só

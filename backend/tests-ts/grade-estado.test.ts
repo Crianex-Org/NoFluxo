@@ -1,6 +1,6 @@
+import { periodoAnterior } from "../src/services/periodo_letivo.service";
 import {
     MAX_CENARIOS,
-    periodoAnterior,
     periodosParaApagar,
     periodoValido,
     validarEstadoGrade,

@@ -18,12 +18,12 @@
 	import { createSupabaseBrowserClient } from '$lib/supabase/client';
 	import { getIntegralizacao, pct } from '$lib/services/integralizacao.service';
 	import { vagaNotificacaoService } from '$lib/services/vaga-notificacao.service';
+	import { getPeriodoLetivo } from '$lib/services/turmas.service';
 	import { formatarIraParaExibicao } from '$lib/utils/ira';
 	import { iniciais, reprovacoesPendentes, resumirDisciplinas } from '$lib/utils/resumo-perfil';
 	import {
 		distribuicaoMencoes,
 		gerarLeads,
-		periodoCorrente,
 		registrosDoPerfil,
 		ritmoMedio,
 		taxaAprovacao,
@@ -137,8 +137,21 @@
 	// plano usaria defaults que ele nunca escolheu). Plano já gerado na sessão é
 	// reaproveitado.
 	let previsaoFalhou = $state(false);
+	/** Período letivo do backend; `null` se indisponível (o lead de histórico defasado fica de fora). */
+	let periodoLetivoAtual = $state<string | null>(null);
+	/** `emAulas` do backend: em férias o lead compara com o semestre que acabou. */
+	let periodoLetivoEmAulas = $state<boolean | null>(null);
 
 	onMount(async () => {
+		// Visitante não tem histórico a comparar: evita a chamada.
+		if (!isAnonymous) {
+			getPeriodoLetivo()
+				.then((p) => {
+					periodoLetivoAtual = p.periodo;
+					periodoLetivoEmAulas = p.emAulas;
+				})
+				.catch((e) => console.warn('[perfil] período letivo indisponível:', e));
+		}
 		if (isAnonymous || !dados) return;
 		if (planoFormaturaStore.status === 'success' || planoFormaturaStore.status === 'loading') return;
 		try {
@@ -179,7 +192,8 @@
 					progressoTotal,
 					trajetoria,
 					assinaturasAtivas,
-					periodoCorrente: periodoCorrente()
+					periodoCorrente: periodoLetivoAtual,
+					emAulas: periodoLetivoEmAulas
 				})
 			: []
 	);

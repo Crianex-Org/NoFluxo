@@ -14,7 +14,8 @@
  */
 
 import { SupabaseWrapper } from "../../supabase_wrapper";
-import { montarDadosPlano, resolverPeriodoAtivo } from "../../controllers/PlanejamentoController";
+import { montarDadosPlano } from "../../controllers/PlanejamentoController";
+import { obterPeriodoLetivo, resolverPeriodoDeOferta } from "../periodo_letivo.service";
 import {
     parseFluxograma,
     isDesbloqueada,
@@ -65,7 +66,14 @@ export interface PerfilAluno {
     curriculoCompleto: string | null;
     curso: string | null;
     semestreAtual: number;
+    /** Período letivo de referência (em férias, já o próximo). */
     periodoAtivo: string;
+    /**
+     * Período cuja oferta (turmas) as tools de grade consultam: o de referência, ou o
+     * anterior em férias sem turma publicada do próximo (resolverPeriodoDeOferta).
+     * Ausente = `periodoAtivo`.
+     */
+    periodoOferta?: string;
     ira: number | null;
     integralizacao: {
         percentualPorHoras: number;
@@ -186,7 +194,7 @@ export async function montarPerfilAluno(email: string): Promise<PerfilAluno | nu
     if (!idUser) return null;
 
     const supabase = SupabaseWrapper.get();
-    const [dadosRes, historicoRes, prefGradeRes, periodoAtivo] = await Promise.all([
+    const [dadosRes, historicoRes, prefGradeRes, periodos] = await Promise.all([
         supabase
             .from("dados_users")
             .select("semestre_atual, fluxograma_atual, preferencias_plano, carga_horaria_integralizada")
@@ -200,8 +208,13 @@ export async function montarPerfilAluno(email: string): Promise<PerfilAluno | nu
             .limit(1)
             .maybeSingle(),
         supabase.from("preferencias_grade").select("codigo_materia, turnos, docente").eq("id_user", idUser),
-        resolverPeriodoAtivo(supabase),
+        obterPeriodoLetivo(supabase).then(async (p) => ({
+            periodoAtivo: p.periodo,
+            emAulas: p.emAulas,
+            periodoOferta: (await resolverPeriodoDeOferta(supabase, p)).periodoOferta,
+        })),
     ]);
+    const { periodoAtivo, periodoOferta, emAulas } = periodos;
 
     const dadosUser = (dadosRes as any)?.data ?? null;
     const historico = (historicoRes as any)?.data ?? null;
@@ -217,6 +230,8 @@ export async function montarPerfilAluno(email: string): Promise<PerfilAluno | nu
             historico?.matriz_curricular ?? null,
             prefGradeRows,
             periodoAtivo,
+            periodoOferta,
+            emAulas,
         ])
     );
 
@@ -224,6 +239,7 @@ export async function montarPerfilAluno(email: string): Promise<PerfilAluno | nu
     if (emCache) return emCache;
 
     const perfil = await calcularPerfil(idUser, periodoAtivo, dadosUser, historico, prefGradeRows);
+    perfil.periodoOferta = periodoOferta;
     guardarPerfilEmCache(idUser, impressao, perfil);
     return perfil;
 }
@@ -294,6 +310,7 @@ async function calcularPerfil(
         restricoes,
         codigosComOferta: dados.codigosComOferta,
         periodoAtivo: dados.periodoAtivo,
+        emAulas: dados.periodoLetivo?.emAulas ?? true,
         ofertaVerao: dados.ofertaVerao,
     };
     perfil.ctx = ctx;

@@ -61,8 +61,10 @@ export interface AgenteContexto {
     preferencias: PreferenciasPlano;
     restricoes: RestricoesPlanoInternas;
     codigosComOferta: Set<string>;
-    /** Período vigente (RPC `periodo_letivo_atual`); ausente no contexto leve. */
+    /** Período letivo de referência (periodo_letivo.service); ausente no contexto leve. */
     periodoAtivo?: string;
+    /** Aulas do período de referência rolando? (false em férias); ausente = true. */
+    emAulas?: boolean;
     /** Oferta do verão (AAAA.4); ausente no contexto leve. */
     ofertaVerao?: OfertaVerao;
     /**
@@ -166,7 +168,8 @@ export function gerarPlanoDoContexto(ctx: AgenteContexto): PlanoFormaturav2 {
         },
         ctx.codigosComOferta,
         ctx.periodoAtivo,
-        ctx.ofertaVerao
+        ctx.ofertaVerao,
+        ctx.emAulas ?? true
     );
 }
 

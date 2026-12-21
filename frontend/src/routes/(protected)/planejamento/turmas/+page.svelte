@@ -2,7 +2,9 @@
 	import { onMount } from 'svelte';
 	import PageMeta from '$lib/components/seo/PageMeta.svelte';
 	import PageBackground from '$lib/components/effects/PageBackground.svelte';
-	import { searchTurmas, getPeriodoAtivo, type TurmaComMateria } from '$lib/services/turmas.service';
+	import { searchTurmas, getPeriodoLetivo, type TurmaComMateria } from '$lib/services/turmas.service';
+	import type { PeriodoLetivo } from '$lib/utils/periodo-letivo';
+	import AvisoPeriodoLetivo from '$lib/components/planejamento/AvisoPeriodoLetivo.svelte';
 	import { vagaAssinaturasStore } from '$lib/stores/vaga-assinaturas.store.svelte';
 	import { authStore } from '$lib/stores/auth';
 	import { gradeStore, slotMaskFromHorario } from '$lib/stores/grade.store.svelte';
@@ -25,6 +27,8 @@
 	let buscando = $state(false);
 	let erro = $state<string | null>(null);
 	let periodo = $state<string | null>(null);
+	let periodoOferta = $state<string | null>(null);
+	let letivoAtual = $state<PeriodoLetivo | null>(null);
 	/** Termo que gerou os resultados atuais — evita mostrar "nada encontrado" antes da 1ª busca. */
 	let termoBuscado = $state('');
 
@@ -36,8 +40,12 @@
 	let adicionando = $state<Set<string>>(new Set());
 
 	onMount(() => {
-		void getPeriodoAtivo()
-			.then((p) => (periodo = p))
+		void getPeriodoLetivo()
+			.then((l) => {
+				periodo = l.periodo; // estado salvo (pool) segue o período letivo
+				periodoOferta = l.periodoOferta; // consulta de turmas
+				letivoAtual = l;
+			})
 			.catch(() => (periodo = null));
 		if (!vagaAssinaturasStore.carregado) void vagaAssinaturasStore.load();
 		// O montador precisa do pool salvo hidratado para saber o que conflita.
@@ -212,11 +220,12 @@
 			<div>
 				<h1 class="text-lg font-bold text-foreground sm:text-xl">Buscar turmas</h1>
 				<p class="text-xs text-muted-foreground">
-					Procure na oferta inteira{#if periodo} de <span class="font-mono">{periodo}</span>{/if} por
+					Procure na oferta inteira{#if periodoOferta} de <span class="font-mono">{periodoOferta}</span>{/if} por
 					professor, horário, sala ou matéria.
 				</p>
 			</div>
 		</div>
+		<AvisoPeriodoLetivo letivo={letivoAtual} class="mt-3" />
 	</header>
 
 	<div class="relative mb-4">

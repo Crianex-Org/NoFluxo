@@ -50,4 +50,20 @@ describe('periodoDaMontagem', () => {
 			})
 		).toBe('2026.2');
 	});
+
+	it('férias (dez/2026): "Este semestre" = 2027.1 do serviço e "Próximo" = 2027.2', () => {
+		const letivo = { periodo: '2027.1', proximo: '2027.2' };
+		const ofertaProximo = { periodo: letivo.proximo, temOferta: false };
+		const base = { temCursando: false, periodoAtual: letivo.periodo, ofertaProximo };
+		// Sem matrícula e sem oferta nova a pergunta nem aparece: monta o vigente.
+		expect(periodoDaMontagem({ ...base, incluirCursando: false })).toBe('2027.1');
+		expect(
+			periodoDaMontagem({
+				...base,
+				incluirCursando: false,
+				ofertaProximo: { ...ofertaProximo, temOferta: true }
+			})
+		).toBe('2027.2');
+		expect(periodoDaMontagem({ ...base, incluirCursando: true })).toBe('2027.1');
+	});
 });

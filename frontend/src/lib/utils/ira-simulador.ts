@@ -65,11 +65,7 @@ function periodoValido(p: string | null | undefined): string | null {
 	return RE_PERIODO.test(s) ? s : null;
 }
 
-/** Período letivo regular seguinte ("2025.2" → "2026.1"). */
-export function proximoPeriodo(periodo: string): string {
-	const [ano, per] = periodo.split('.').map(Number);
-	return per === 1 ? `${ano}.2` : `${ano + 1}.1`;
-}
+export { proximoPeriodo } from './periodo-letivo';
 
 /**
  * Seᵢ como o SIGAA calcula: aritmética sobre "AAAA.P" a partir do ingresso,

@@ -58,3 +58,16 @@ describe("plano de formatura com verão", () => {
         expect(plano.some((s) => s.tipo === "verao")).toBe(false);
     });
 });
+
+describe("verão com base no período letivo de férias (dez/2026 → 2027.1)", () => {
+    it("MATR de 2026.2 encerrado e base 2027.1: verão 2026.4 antes do 2027.1", () => {
+        const plano = gerar(["A", "B", "C", "D"].map((c) => mat(c)), ["C", "D"], matr, "2027.1").plano;
+        expect(plano[0]).toMatchObject({ tipo: "verao", semestre: "2026.4" });
+        expect(plano[1]).toMatchObject({ indice: 0, semestre: "2027.1" });
+    });
+
+    it("sem MATR e base 2027.1: verão 2026.4 antes do 2027.1", () => {
+        const plano = gerar(["A", "B", "C", "D"].map((c) => mat(c)), ["C", "D"], null, "2027.1").plano;
+        expect(plano.map((s) => s.semestre)).toEqual(["2026.4", "2027.1"]);
+    });
+});

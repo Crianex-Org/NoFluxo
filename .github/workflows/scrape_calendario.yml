@@ -1,8 +1,9 @@
 name: Sync Calendario Academico
 
 # Carrega os períodos letivos da SAA em public.calendario_academico, que é a
-# fonte da verdade de "qual é o período vigente" (RPC periodo_letivo_atual) e
-# de quando o scraping de turmas precisa acelerar (RPC scraping_turmas_decisao).
+# fonte da verdade de "qual é o período vigente" (lida pelo backend em
+# periodo_letivo.service.ts) e de quando o scraping de turmas precisa acelerar
+# (RPC scraping_turmas_decisao).
 #
 # Sem auto-commit do JSON, ao contrário de scrape_ementa/scrape_equivalencias:
 # DBA/dados/** é gitignored e quem guarda o dado agora é o banco.
@@ -63,6 +64,29 @@ jobs:
         run: |
           set -o pipefail
           python -u 05_insert_calendario_academico.py 2>&1 | tee ../logs/05_insert_calendario_academico.log
+
+      - name: 3. Eventos do calendario (PDFs da SAA -> Supabase)
+        # Matrícula/rematrícula/extraordinária, trancamentos, marcos e feriados
+        # lidos dos PDFs linkados na página da SAA (pdfplumber, instalado pelo
+        # DBA/scraping/requirements.txt no passo de dependências). PDFs ficam só
+        # em memória; nada é commitado. Linhas fonte='manual' nunca são
+        # sobrescritas. continue-on-error SÓ aqui: os períodos letivos (passo 2)
+        # já foram gravados e não podem ser derrubados por um PDF fora do padrão
+        # ou pela migration 20261220130000 ainda não aplicada.
+        continue-on-error: true
+        working-directory: DBA/database
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }} # Fallback
+          SUPABASE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }} # Fallback
+        run: |
+          set -o pipefail
+          python -u 06_insert_calendario_eventos.py 2>&1 | tee ../logs/06_insert_calendario_eventos.log || {
+            code=$?
+            echo "::warning title=Eventos do calendario::Fase 6 falhou (exit $code). Periodos letivos ja gravados; veja o log do passo."
+            exit $code
+          }
 
       - name: Upload Logs (Para auditoria)
         if: always()

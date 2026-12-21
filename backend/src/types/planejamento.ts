@@ -10,6 +10,15 @@
  * Spec completa: docs/motor2.md
  */
 
+import type {
+    PeriodoLetivoResumo,
+    FasePeriodoLetivo,
+    JanelaCalendario,
+    JanelasMatricula,
+    JanelasDoCalendario,
+    OrigemFase,
+} from "../services/periodo_letivo.service";
+
 /** Objetivo do aluno — afeta priorizacao na distribuicao por semestres. */
 export type ObjetivoPlano = "velocidade" | "equilibrado";
 
@@ -259,3 +268,14 @@ export interface PlanoFormatura {
     /** Materias que nao foram alocadas (degree audit incompleto, ciclos, etc). */
     materiasNaoAlocadas: string[];
 }
+/**
+ * Período letivo de referência do plano (services/periodo_letivo.service.ts).
+ * Contrato de GET /planejamento/periodo-letivo e do campo `periodoLetivo` de
+ * POST /planejamento/gerar-plano. Inclui `fase` (em_aulas | ferias | matricula |
+ * rematricula | matricula_extraordinaria) e `janelas` (ISO-8601 -03:00) lidas de
+ * public.calendario_academico_eventos.
+ */
+export type { PeriodoLetivoResumo, FasePeriodoLetivo, JanelaCalendario, JanelasMatricula, JanelasDoCalendario, OrigemFase };
+
+/** Corpo 200 de POST /planejamento/gerar-plano. */
+export type RespostaGerarPlano = PlanoFormaturav2 & { periodoLetivo: PeriodoLetivoResumo };

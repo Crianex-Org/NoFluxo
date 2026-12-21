@@ -276,9 +276,24 @@ acadêmica real quando a API responde.
 
 O montador em `/planejamento/grade`:
 
-- Busca período por RPC `periodo_letivo_atual` e turmas de oferta real em `turmas`.
+- Busca o período em `GET /planejamento/periodo-letivo` (`getPeriodoLetivo`, que
+  lê `calendario_academico` no backend) e turmas de oferta real em `turmas`,
+  consultadas em `periodoOferta`; estado salvo continua chaveado por `periodo`.
   `grade-pool.service.ts` forma candidatas da matriz do aluno; o semestre do plano
   serve como ordem de preferência, não como fonte exclusiva das disciplinas.
+- `PeriodoLetivo` traz também `fase` (`em_aulas|ferias|matricula|rematricula|
+  matricula_extraordinaria`) e `janelas` (ISO -03:00, `null` = sem dado); a
+  validação em `turmas.service.ts` deriva `fase` de `emAulas` e zera janelas em
+  resposta antiga e descarta janelas malformadas sem lançar. Helpers em
+  `utils/periodo-letivo.ts` (`rotuloFase`, `resumoJanelas`, formato dd/MM e HH:mm em
+  America/Sao_Paulo); `AvisoPeriodoLetivo.svelte` junta fase e oferta estimada num
+  bloco âmbar em `/planejamento/grade` e `/planejamento/turmas`. Também vêm
+  `dataInicio`/`dataFim` ('AAAA-MM-DD', data pura, validada; formatada sem fuso:
+  "2027.1 começa em 15/03"), `janelasProximo` (janelas do `proximo`; ausente = vazias)
+  e `origemFase` (`periodo|proximo|null`; desconhecido = null). Com `origemFase`
+  `proximo` os rótulos citam o período ("Matrícula 2026.2: 24/06 a 30/06"); em aulas
+  o aviso lista só janelas futuras já divulgadas do próximo (máx. 3 linhas), senão
+  nada.
 - Inclui matrícula atual e, quando o histórico permite, pré-seleciona a turma
   real. `gradeStore` trava essa seleção para não trocar a matrícula no solver.
   O aluno pode desligar `incluirCursando`, liberando horário e crédito dessas
@@ -333,7 +348,13 @@ e configuração servida não foram verificados.
 `/planejamento/turmas` oferece pesquisa de turmas por disciplina, docente, horário
 ou local. `vagaAssinaturasStore` e `vagaNotificacaoService` integram seguir matéria
 ou turma, notificações e leitura de avisos. O botão de seguir exige assinaturas
-carregadas e turma com vagas conhecidas esgotadas. A chegada de aviso depende do
+carregadas e turma com vagas conhecidas esgotadas. No `TurmasVagasPanel`
+(/disciplinas), com oferta estimada (férias, `ofertaEstimada=true`) a listagem vem
+de `periodoOferta`, mas "Seguir toda a matéria" grava em `periodo` (o que vai
+começar; `periodoAssinaturaMateria`), porque o trigger de vaga só avisa no mesmo
+`ano_periodo`; as turmas estimadas mostram "Período encerrado" desabilitado. A
+aba Turmas do fluxograma (`SubjectClassesTab`/`SeguirVagaButton`) ainda não tem
+essa distinção. A chegada de aviso depende do
 pipeline de dados/servidor; o frontend não prova que o scraper ou notificações
 operaram em produção.
 

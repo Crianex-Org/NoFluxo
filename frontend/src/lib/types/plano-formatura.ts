@@ -3,6 +3,8 @@
  * Mirrors the backend response shape from POST /planejamento/gerar-plano.
  */
 
+import type { PeriodoLetivo } from '$lib/utils/periodo-letivo';
+
 // ─── Restrições de alocação ──────────────────────────────────────────────────
 
 export interface RestricoesPlano {
@@ -278,6 +280,8 @@ export interface PlanoFormaturav1 {
  * Matches the backend PlanoFormaturav2 response from Motor 2.
  */
 export interface PlanoFormaturav2 {
+	/** Período letivo vigente segundo o backend (em férias, o próximo a começar). */
+	periodoLetivo?: PeriodoLetivo;
 	/** Número de semestres restantes até a formatura. */
 	semestresRestantes: number;
 	/** Semestre estimado de formatura (ex: "2027.1"). */
@@ -312,34 +316,3 @@ export interface PlanoFormaturav2 {
  * Tipo compatível com ambas as versões.
  */
 export type PlanoFormatura = PlanoFormaturav1 | PlanoFormaturav2;
-
-// ─── Utilitários ─────────────────────────────────────────────────────────────
-
-/**
- * Dado o semestre atual do aluno e a quantidade de semestres restantes,
- * computa o semestre estimado de formatura no formato "AAAA.P".
- *
- * Exemplo: semestreAtual=3, semestresRestantes=5, anoBase=2025, periodo=2
- * → avança 5 semestres a partir de 2025.2 → 2028.1
- */
-export function computeFormaturaEstimada(
-	semestresRestantes: number,
-	anoBase: number = new Date().getFullYear(),
-	periodoBase: 1 | 2 = (new Date().getMonth() < 7 ? 1 : 2) as 1 | 2
-): string {
-	if (semestresRestantes <= 0) return `${anoBase}.${periodoBase}`;
-
-	let ano = anoBase;
-	let periodo = periodoBase;
-
-	for (let i = 0; i < semestresRestantes; i++) {
-		if (periodo === 1) {
-			periodo = 2;
-		} else {
-			periodo = 1;
-			ano += 1;
-		}
-	}
-
-	return `${ano}.${periodo}`;
-}

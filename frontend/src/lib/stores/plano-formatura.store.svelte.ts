@@ -205,6 +205,9 @@ function createPlanoFormaturaStore() {
 		(plano as any)?.formaturaEstimada ?? (plano as any)?.formatura_estimada ?? null
 	);
 
+	/** Período letivo do backend devolvido junto do plano (semestre inicial). */
+	const periodoLetivo = $derived((plano as any)?.periodoLetivo ?? null);
+
 	/** true quando o usuário ainda não concluiu o onboarding. */
 	const needsOnboarding = $derived(!preferencias.onboardingConcluido);
 
@@ -241,6 +244,7 @@ function createPlanoFormaturaStore() {
 		get showOnboarding() { return showOnboarding; },
 		get semestresRestantes() { return semestresRestantes; },
 		get formaturaEstimada() { return formaturaEstimada; },
+		get periodoLetivo() { return periodoLetivo; },
 		get needsOnboarding() { return needsOnboarding; },
 		get integralizacaoColunas() { return integralizacaoColunas; },
 		/** Conversa única da Darcy (a mesma das outras telas). */
