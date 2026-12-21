@@ -1,0 +1,283 @@
+/**
+ * Período letivo de referência — fonte única do backend.
+ *
+ * Lê `public.calendario_academico` (periodo 'AAAA.N', data_inicio, data_fim)
+ * e decide qual período o plano de formatura, o montador de grade e as tools de
+ * oferta devem considerar "o atual":
+ *
+ * - só períodos REGULARES (.1/.2) contam; .3/.4 (verão) são ignorados aqui mesmo
+ *   que estejam na tabela — o verão tem tratamento próprio (`periodoVerao`);
+ * - hoje (data de Brasília) dentro de [data_inicio, data_fim] → esse período, em aulas;
+ * - hoje entre dois períodos (férias) → o PRÓXIMO (menor data_inicio > hoje), fora de
+ *   aulas. Ex.: 20/12/2026, com 2026.2 encerrado em dezembro e 2027.1 começando em
+ *   março, a referência é 2027.1;
+ * - hoje depois do último período cadastrado → max(sucessor do último, fórmula por
+ *   mês) (fonte `fallback-sucessor`, ou `fallback-mes` quando a fórmula vence porque
+ *   o calendário está velho);
+ * - buraco no calendário (o próximo cadastrado não é o sucessor do último encerrado,
+ *   ex.: falta 2026.2) → max(sucessor do encerrado, fórmula por mês), `fallback-sucessor`;
+ * - linha regular com data_fim nula: o fim vira a véspera do início do período
+ *   seguinte cadastrado, limitado a ~150 dias após o início — com console.warn, nunca some;
+ * - tabela vazia ou erro → fórmula por mês (jan–jun = .1, jul–dez = .2), fonte
+ *   `fallback-mes`, com console.warn.
+ *
+ * Trava de sanidade: o resultado fica sempre em [periodoPorMes(hoje),
+ * proximoPeriodo(periodoPorMes(hoje))]. Exceção deliberada: um período que o
+ * calendário diz estar EM AULAS pode ser o anterior à fórmula (2026.1 vai até
+ * 18/07, mas julho pela fórmula já é .2; greve/atraso empurra o fim do semestre).
+ *
+ * Nunca lança. O resultado é memorizado por 10 min (por dia de referência); o
+ * fallback-mes por 1 min (um só console.warn por janela). `limparCachePeriodoLetivo`
+ * zera os memos (testes).
+ *
+ * `resolverPeriodoDeOferta` decide de qual período vem a OFERTA (turmas): o de
+ * referência se o SIGAA já publicou turmas dele; em férias sem turma publicada, o
+ * anterior, marcado como estimativa. Memorizado por 2 min.
+ */
+
+export type FontePeriodoLetivo = "calendario" | "fallback-sucessor" | "fallback-mes";
+
+export interface PeriodoLetivo {
+    /** Período de referência 'AAAA.1' | 'AAAA.2'. */
+    periodo: string;
+    /** Período regular seguinte ao de referência. */
+    proximo: string;
+    /** true quando hoje está dentro das datas do período (aulas rolando). */
+    emAulas: boolean;
+    /** 'AAAA-MM-DD' do calendário; null nos fallbacks. */
+    dataInicio: string | null;
+    dataFim: string | null;
+    fonte: FontePeriodoLetivo;
+}
+
+/** De qual período vem a oferta (tabela `turmas`). */
+export interface OfertaDoPeriodo {
+    /** Período cujas turmas valem como oferta. */
+    periodoOferta: string;
+    /** true quando é o período ANTERIOR servindo de estimativa (férias, SIGAA sem turma do próximo). */
+    ofertaEstimada: boolean;
+}
+
+/** Contrato de GET /planejamento/periodo-letivo e de `periodoLetivo` em gerar-plano. */
+export type PeriodoLetivoResumo = Pick<PeriodoLetivo, "periodo" | "proximo" | "emAulas" | "fonte"> & OfertaDoPeriodo;
+
+export function resumirPeriodoLetivo(p: PeriodoLetivo, oferta: OfertaDoPeriodo): PeriodoLetivoResumo {
+    return {
+        periodo: p.periodo,
+        proximo: p.proximo,
+        emAulas: p.emAulas,
+        fonte: p.fonte,
+        periodoOferta: oferta.periodoOferta,
+        ofertaEstimada: oferta.ofertaEstimada,
+    };
+}
+
+const RE_PERIODO = /^(\d{4})\.([1-4])$/;
+const RE_REGULAR = /^(\d{4})\.([12])$/;
+const RE_DATA = /^\d{4}-\d{2}-\d{2}$/;
+
+function partes(periodo: string): [number, number] {
+    const m = RE_PERIODO.exec(String(periodo ?? "").trim());
+    return m ? [Number(m[1]), Number(m[2])] : [NaN, NaN];
+}
+
+/**
+ * Período regular seguinte: AAAA.1 → AAAA.2 → (AAAA+1).1. Verão (.3/.4) é seguido
+ * pelo (AAAA+1).1, como o .2.
+ */
+export function proximoPeriodo(periodo: string): string {
+    const [ano, sem] = partes(periodo);
+    return sem === 1 ? `${ano}.2` : `${ano + 1}.1`;
+}
+
+/** Período regular anterior: AAAA.2 → AAAA.1 → (AAAA-1).2. Verão (.3/.4) → AAAA.2. */
+export function periodoAnterior(periodo: string): string {
+    const [ano, sem] = partes(periodo);
+    if (sem === 1) return `${ano - 1}.2`;
+    if (sem === 2) return `${ano}.1`;
+    return `${ano}.2`;
+}
+
+/**
+ * Índice linear de um período REGULAR: semestres consecutivos diferem em 1
+ * (ordem('2027.1') − ordem('2026.2') = 1). null para verão ou formato inválido.
+ */
+export function ordemPeriodo(periodo: unknown): number | null {
+    const m = RE_REGULAR.exec(String(periodo ?? "").trim());
+    return m ? Number(m[1]) * 2 + (Number(m[2]) - 1) : null;
+}
+
+/** 'AAAA-MM-DD' da data no fuso de Brasília. */
+function dataBrasilia(d: Date): string {
+    return d.toLocaleDateString("en-CA", { timeZone: "America/Sao_Paulo" });
+}
+
+/** Fórmula por mês (jan–jun = .1, jul–dez = .2), na data de Brasília. */
+export function periodoPorMes(hoje: Date = new Date()): string {
+    const [ano, mes] = dataBrasilia(hoje).split("-").map(Number);
+    return `${ano}.${mes <= 6 ? 1 : 2}`;
+}
+
+const MEMO_TTL_MS = 10 * 60 * 1000;
+const MEMO_FALLBACK_TTL_MS = 60 * 1000;
+const MEMO_OFERTA_TTL_MS = 2 * 60 * 1000;
+let memo: { dia: string; expira: number; valor: PeriodoLetivo } | null = null;
+let memoOferta: { chave: string; expira: number; valor: OfertaDoPeriodo } | null = null;
+
+export function limparCachePeriodoLetivo(): void {
+    memo = null;
+    memoOferta = null;
+}
+
+interface LinhaCalendario {
+    periodo: string;
+    inicio: string;
+    /** null = data_fim ausente na tabela (resolvido depois do sort). */
+    fim: string | null;
+}
+
+/** Período com maior ordem (regular). */
+function maiorPeriodo(a: string, b: string): string {
+    return (ordemPeriodo(a) ?? -Infinity) >= (ordemPeriodo(b) ?? -Infinity) ? a : b;
+}
+
+/** 'AAAA-MM-DD' deslocado em `n` dias. */
+function somarDias(iso: string, n: number): string {
+    const d = new Date(`${iso}T12:00:00Z`);
+    d.setUTCDate(d.getUTCDate() + n);
+    return d.toISOString().slice(0, 10);
+}
+
+/** Duração máxima presumida de um semestre sem data_fim (~5 meses). */
+const DIAS_SEMESTRE_SEM_FIM = 150;
+
+function valorPorMes(periodo: string): PeriodoLetivo {
+    return { periodo, proximo: proximoPeriodo(periodo), emAulas: true, dataInicio: null, dataFim: null, fonte: "fallback-mes" };
+}
+
+function fallbackMes(hoje: Date, dia: string, motivo: string): PeriodoLetivo {
+    const valor = valorPorMes(periodoPorMes(hoje));
+    console.warn(`[periodo_letivo] ${motivo}; usando fórmula por mês (${valor.periodo}).`);
+    memo = { dia, expira: Date.now() + MEMO_FALLBACK_TTL_MS, valor };
+    return valor;
+}
+
+/** Decide o período a partir das linhas válidas (já ordenadas por início). */
+function decidir(linhas: Array<{ periodo: string; inicio: string; fim: string }>, dia: string, porMes: string): PeriodoLetivo {
+    const vigente = linhas.find((l) => l.inicio <= dia && dia <= l.fim);
+    if (vigente) {
+        return { periodo: vigente.periodo, proximo: proximoPeriodo(vigente.periodo), emAulas: true, dataInicio: vigente.inicio, dataFim: vigente.fim, fonte: "calendario" };
+    }
+    const encerrados = linhas.filter((l) => l.fim < dia);
+    const anterior = encerrados.length > 0 ? encerrados.reduce((a, b) => (a.fim >= b.fim ? a : b)) : null;
+    const seguinte = linhas.find((l) => l.inicio > dia);
+    const buraco =
+        anterior != null &&
+        seguinte != null &&
+        (ordemPeriodo(seguinte.periodo) ?? 0) - (ordemPeriodo(anterior.periodo) ?? 0) > 1;
+
+    if (seguinte && !buraco) {
+        return { periodo: seguinte.periodo, proximo: proximoPeriodo(seguinte.periodo), emAulas: false, dataInicio: seguinte.inicio, dataFim: seguinte.fim, fonte: "calendario" };
+    }
+    // Depois do último cadastrado, ou buraco entre o encerrado e o próximo: sucessor
+    // do encerrado — mas nunca atrás da fórmula por mês (calendário velho).
+    const sucessor = proximoPeriodo((anterior ?? linhas[linhas.length - 1]).periodo);
+    if (buraco) {
+        console.warn(`[periodo_letivo] calendario_academico sem o período entre ${anterior!.periodo} e ${seguinte!.periodo}.`);
+    }
+    const periodo = maiorPeriodo(sucessor, porMes);
+    if (periodo !== sucessor) {
+        console.warn(`[periodo_letivo] calendario_academico desatualizado (último encerrado ${anterior?.periodo}); usando fórmula por mês (${porMes}).`);
+        return valorPorMes(periodo);
+    }
+    // Sem datas do período: em aulas só se a fórmula por mês concorda (buraco no meio do semestre).
+    return { periodo, proximo: proximoPeriodo(periodo), emAulas: buraco && periodo === porMes, dataInicio: null, dataFim: null, fonte: "fallback-sucessor" };
+}
+
+/** Trava o resultado em [porMes (ou o anterior, se em aulas pelo calendário), proximo(porMes)]. */
+function travar(valor: PeriodoLetivo, porMes: string): PeriodoLetivo {
+    const ordem = ordemPeriodo(valor.periodo)!;
+    const teto = proximoPeriodo(porMes);
+    const piso = valor.fonte === "calendario" && valor.emAulas ? periodoAnterior(porMes) : porMes;
+    if (ordem < ordemPeriodo(piso)!) {
+        console.warn(`[periodo_letivo] período ${valor.periodo} anterior à fórmula por mês; usando ${porMes}.`);
+        return valorPorMes(porMes);
+    }
+    if (ordem > ordemPeriodo(teto)!) {
+        console.warn(`[periodo_letivo] período ${valor.periodo} além do próximo pela fórmula; usando ${teto}.`);
+        return { periodo: teto, proximo: proximoPeriodo(teto), emAulas: false, dataInicio: null, dataFim: null, fonte: "fallback-sucessor" };
+    }
+    return valor;
+}
+
+export async function obterPeriodoLetivo(supabase: any, hoje: Date = new Date()): Promise<PeriodoLetivo> {
+    const dia = dataBrasilia(hoje);
+    if (memo && memo.dia === dia && memo.expira > Date.now()) return memo.valor;
+
+    let brutas: LinhaCalendario[];
+    try {
+        const { data, error } = await supabase.from("calendario_academico").select("periodo, data_inicio, data_fim");
+        if (error) return fallbackMes(hoje, dia, `erro ao ler calendario_academico: ${error.message ?? error}`);
+        brutas = ((data ?? []) as any[])
+            .map((r) => {
+                const fim = String(r?.data_fim ?? "").slice(0, 10);
+                return {
+                    periodo: String(r?.periodo ?? "").trim(),
+                    inicio: String(r?.data_inicio ?? "").slice(0, 10),
+                    fim: RE_DATA.test(fim) ? fim : null,
+                };
+            })
+            .filter((r) => RE_REGULAR.test(r.periodo) && RE_DATA.test(r.inicio))
+            .sort((a, b) => a.inicio.localeCompare(b.inicio));
+    } catch (err: any) {
+        return fallbackMes(hoje, dia, `falha ao ler calendario_academico: ${err?.message ?? err}`);
+    }
+    if (brutas.length === 0) return fallbackMes(hoje, dia, "calendario_academico sem períodos regulares");
+
+    // data_fim nula: até a véspera do próximo período cadastrado, no máximo ~5 meses
+    // depois do início — a linha não some (o que abriria um buraco silencioso).
+    const semFim = brutas.filter((l) => l.fim == null).map((l) => l.periodo);
+    if (semFim.length > 0) {
+        console.warn(`[periodo_letivo] calendario_academico com data_fim nula em ${semFim.join(", ")}; fim estimado.`);
+    }
+    const linhas = brutas.map((l, i) => {
+        if (l.fim != null) return { ...l, fim: l.fim };
+        const teto = somarDias(l.inicio, DIAS_SEMESTRE_SEM_FIM);
+        const antesDoSeguinte = brutas[i + 1] ? somarDias(brutas[i + 1].inicio, -1) : teto;
+        return { ...l, fim: antesDoSeguinte < teto ? antesDoSeguinte : teto };
+    });
+
+    const porMes = periodoPorMes(hoje);
+    const valor = travar(decidir(linhas, dia, porMes), porMes);
+
+    memo = { dia, expira: Date.now() + MEMO_TTL_MS, valor };
+    return valor;
+}
+
+/**
+ * Período de onde vem a oferta (turmas) para o período letivo `pl`:
+ * - em aulas: o próprio `pl.periodo` (sem consulta);
+ * - em férias: `pl.periodo` se `turmas.ano_periodo` já tem alguma turma dele; senão
+ *   `periodoAnterior(pl.periodo)`, com `ofertaEstimada: true` (o SIGAA ainda não
+ *   publicou a oferta do próximo; a do anterior é a melhor estimativa).
+ * Erro na consulta → `pl.periodo` sem estimativa (não memoriza). Nunca lança.
+ */
+export async function resolverPeriodoDeOferta(supabase: any, pl: PeriodoLetivo, hoje: Date = new Date()): Promise<OfertaDoPeriodo> {
+    if (pl.emAulas) return { periodoOferta: pl.periodo, ofertaEstimada: false };
+
+    const chave = `${dataBrasilia(hoje)}|${pl.periodo}`;
+    if (memoOferta && memoOferta.chave === chave && memoOferta.expira > Date.now()) return memoOferta.valor;
+
+    try {
+        const { data, error } = await supabase.from("turmas").select("id_materia").eq("ano_periodo", pl.periodo).limit(1);
+        if (error) return { periodoOferta: pl.periodo, ofertaEstimada: false };
+        const publicada = Array.isArray(data) && data.length > 0;
+        const valor: OfertaDoPeriodo = publicada
+            ? { periodoOferta: pl.periodo, ofertaEstimada: false }
+            : { periodoOferta: periodoAnterior(pl.periodo), ofertaEstimada: true };
+        memoOferta = { chave, expira: Date.now() + MEMO_OFERTA_TTL_MS, valor };
+        return valor;
+    } catch {
+        return { periodoOferta: pl.periodo, ofertaEstimada: false };
+    }
+}

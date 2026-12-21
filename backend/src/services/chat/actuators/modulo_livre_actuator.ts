@@ -20,6 +20,7 @@
 import { z } from "zod";
 import { Agent, tool } from "@openai/agents";
 import { SupabaseWrapper } from "../../../supabase_wrapper";
+import { obterPeriodoLetivo, resolverPeriodoDeOferta } from "../../periodo_letivo.service";
 import { SabiaService } from "../../sabia.service";
 import { createMaritacaModel } from "../model_provider";
 import { medirTool } from "../../../utils/ai_usage_logger";
@@ -118,8 +119,8 @@ async function filtrarPorOfertaAtiva(materias: MateriaBusca[]): Promise<MateriaB
     if (codigos.length === 0) return [];
 
     const supabase = SupabaseWrapper.get();
-    const { data: periodo } = await supabase.rpc("periodo_letivo_atual");
-    if (!periodo) return materias; // sem período conhecido → não filtra
+    // Em férias sem turma publicada do próximo período, a do anterior (estimativa).
+    const { periodoOferta: periodo } = await resolverPeriodoDeOferta(supabase, await obterPeriodoLetivo(supabase));
 
     const { data: mats } = await supabase
         .from("materias")

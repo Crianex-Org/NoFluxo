@@ -112,6 +112,18 @@ function tableFrom(table: string) {
     return makeTable([]);
 }
 
+// Período letivo de referência fixo (o serviço real lê calendario_academico).
+jest.mock("../src/services/periodo_letivo.service", () => {
+    const real = jest.requireActual("../src/services/periodo_letivo.service");
+    return {
+        ...real,
+        obterPeriodoLetivo: async () => {
+            const periodo = "2026.2";
+            return { periodo, proximo: real.proximoPeriodo(periodo), emAulas: true, dataInicio: null, dataFim: null, fonte: "calendario" };
+        },
+    };
+});
+
 jest.mock("../src/supabase_wrapper", () => ({
     SupabaseWrapper: {
         get: () => ({

@@ -20,7 +20,8 @@
  */
 import { SupabaseWrapper } from "../../supabase_wrapper";
 import { resolveIdUserPorEmail } from "../chat/aluno_identidade";
-import { montarDadosPlano, resolverPeriodoAtivo, resolverPeriodoOferta } from "../../controllers/PlanejamentoController";
+import { montarDadosPlano, resolverPeriodoOferta } from "../../controllers/PlanejamentoController";
+import { obterPeriodoLetivo, resolverPeriodoDeOferta } from "../periodo_letivo.service";
 import {
     parseFluxograma,
     isDesbloqueada,
@@ -355,9 +356,17 @@ export async function montarGrade(params: ParametrosMontador): Promise<Resultado
     if (!idUser) throw new Error("Não encontrei o cadastro deste usuário.");
 
     const supabase = SupabaseWrapper.get();
-    const periodoAtivo = await resolverPeriodoAtivo(supabase);
+    const periodoLetivo = await obterPeriodoLetivo(supabase);
+    // Oferta do período de referência; em férias sem turma publicada dele, a do anterior.
+    const { periodoOferta: ofertaBase } = await resolverPeriodoDeOferta(supabase, periodoLetivo);
     // "Próximo semestre" = não incluir o que está cursando (mesma leitura do frontend).
-    const periodoOferta = await resolverPeriodoOferta(supabase, periodoAtivo, params.incluirCursando === false);
+    // Em férias a referência JÁ é o próximo semestre (a ofertaBase é a dele ou sua
+    // estimativa), então só avança em aulas.
+    const periodoOferta = await resolverPeriodoOferta(
+        supabase,
+        ofertaBase,
+        params.incluirCursando === false && periodoLetivo.emAulas
+    );
 
     const { dados, error } = await montarDadosPlano(idUser, {
         ...PLANO_INPUT_PADRAO,
@@ -374,7 +383,7 @@ export async function montarGrade(params: ParametrosMontador): Promise<Resultado
     const matriculaPorCodigo = new Map<string, { turma?: string; professor?: string }>();
     for (const m of currentSemester) {
         const periodo = (m.ano_periodo ?? "").trim();
-        if (periodo && periodo !== periodoAtivo) continue;
+        if (periodo && periodo !== periodoOferta) continue;
         if (m.turma || m.professor) matriculaPorCodigo.set(norm(m.codigo), { turma: m.turma, professor: m.professor });
     }
 

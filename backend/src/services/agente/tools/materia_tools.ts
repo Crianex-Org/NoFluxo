@@ -13,6 +13,7 @@ import type { AgentTool } from "../tool_registry";
 import { resolverMateria, PROPRIEDADES_CODIGO_OU_NOME } from "../resolver_materia";
 import { descreverPreRequisitos, preRequisitosPendentes } from "../prerequisitos";
 import { buscarRanqueado, type ResultadoBusca, type TipoBusca } from "../busca_ranqueada";
+import { obterPeriodoLetivo, proximoPeriodo, resolverPeriodoDeOferta } from "../../periodo_letivo.service";
 
 /**
  * Executor de tool que aceita `codigo` OU `nome`: resolve o código antes (ver
@@ -61,16 +62,6 @@ export function marcadorTurma(t: {
         .join("|")}]`;
 }
 
-/**
- * Período seguinte: AAAA.1 → AAAA.2 → (AAAA+1).1. Mesma regra de `proximoPeriodo` em
- * PlanejamentoController e no frontend (turmas.service.ts); repetida aqui porque o
- * controller importa o planejador, que importa estas tools.
- */
-export function proximoPeriodo(periodo: string): string {
-    const [ano, sem] = periodo.split(".");
-    return sem === "1" ? `${ano}.2` : `${Number(ano) + 1}.1`;
-}
-
 const PERIODO_VALIDO = /^\d{4}\.[1-4]$/;
 const COLUNAS_TURMA = "id_turmas, turma, docente, horario, local, vagas_ofertadas, vagas_ocupadas, ano_periodo";
 
@@ -104,9 +95,9 @@ export async function consultarTurmasMateria(args: Record<string, unknown>): Pro
             return JSON.stringify({ situacao: "materia_inexistente", mensagem: `Não existe matéria com o código ${codigo}.` });
         }
 
-        const { data: periodoAtual } = await supabase.rpc("periodo_letivo_atual");
-        const atual = typeof periodoAtual === "string" && PERIODO_VALIDO.test(periodoAtual) ? periodoAtual : null;
-        const periodos = periodoPedido ? [periodoPedido] : atual ? [atual, proximoPeriodo(atual)] : [];
+        // Período de referência do calendário (em férias já é o próximo) e o seguinte.
+        const atual = (await obterPeriodoLetivo(supabase)).periodo;
+        const periodos = periodoPedido ? [periodoPedido] : [atual, proximoPeriodo(atual)];
 
         // Oferta publicada = o período tem QUALQUER turma coletada, de qualquer matéria.
         const ofertaPublicada: Record<string, boolean> = {};
@@ -354,8 +345,7 @@ async function filtrarPorOfertaAtiva(materias: MateriaBusca[]): Promise<MateriaB
     if (codigos.length === 0) return [];
 
     const supabase = SupabaseWrapper.get();
-    const { data: periodo } = await supabase.rpc("periodo_letivo_atual");
-    if (!periodo) return materias; // sem período conhecido → não filtra
+    const { periodoOferta: periodo } = await resolverPeriodoDeOferta(supabase, await obterPeriodoLetivo(supabase));
 
     const { data: mats } = await supabase
         .from("materias")
@@ -706,7 +696,7 @@ async function buscarMateriasPorLocal(args: Record<string, unknown>): Promise<st
 
     try {
         const supabase = SupabaseWrapper.get();
-        const { data: periodo } = await supabase.rpc("periodo_letivo_atual");
+        const { periodoOferta: periodo } = await resolverPeriodoDeOferta(supabase, await obterPeriodoLetivo(supabase));
 
         const orFilter = termos.map((t) => `local.ilike.%${t}%`).join(",");
         let query = supabase

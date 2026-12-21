@@ -89,6 +89,18 @@ function tableFrom(nome: string) {
     return builder;
 }
 
+// Período letivo de referência fixo (o serviço real lê calendario_academico).
+jest.mock("../src/services/periodo_letivo.service", () => {
+    const real = jest.requireActual("../src/services/periodo_letivo.service");
+    return {
+        ...real,
+        obterPeriodoLetivo: async () => {
+            const periodo = "2026.2";
+            return { periodo, proximo: real.proximoPeriodo(periodo), emAulas: true, dataInicio: null, dataFim: null, fonte: "calendario" };
+        },
+    };
+});
+
 jest.mock("../src/supabase_wrapper", () => ({
     SupabaseWrapper: {
         get: () => ({
@@ -107,7 +119,6 @@ jest.mock("../src/supabase_wrapper", () => ({
 const montarDadosPlanoMock = jest.fn();
 jest.mock("../src/controllers/PlanejamentoController", () => ({
     montarDadosPlano: (...args: any[]) => montarDadosPlanoMock(...args),
-    resolverPeriodoAtivo: async () => "2026.2",
     // Sem oferta do próximo semestre publicada: a montagem usa o período atual.
     resolverPeriodoOferta: async (_supabase: unknown, periodoAtual: string) => periodoAtual,
 }));

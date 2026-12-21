@@ -80,6 +80,18 @@ function tableFrom(table: string) {
 // (Fix 1: match_materias saiu do path de recomendarPorHorarioLivre), mas fica genérico
 // pra não quebrar caso algum outro caminho do arquivo real chame rpc no futuro.
 const getMock = jest.fn(() => ({ from: (t: string) => tableFrom(t), rpc: async (..._args: any[]): Promise<{ data: any[]; error: any }> => ({ data: [], error: null }) }));
+// Período letivo de referência fixo (o serviço real lê calendario_academico).
+jest.mock("../src/services/periodo_letivo.service", () => {
+    const real = jest.requireActual("../src/services/periodo_letivo.service");
+    return {
+        ...real,
+        obterPeriodoLetivo: async () => {
+            const periodo = "2026.2";
+            return { periodo, proximo: real.proximoPeriodo(periodo), emAulas: true, dataInicio: null, dataFim: null, fonte: "calendario" };
+        },
+    };
+});
+
 jest.mock("../src/supabase_wrapper", () => ({
     SupabaseWrapper: { get: () => getMock() },
 }));
@@ -104,9 +116,7 @@ jest.mock("../src/controllers/PlanejamentoController", () => ({
             codigosComOferta: new Set(["FGA0002"]),
         },
     })),
-    // Usado por `montador_grade.service.ts` (Fase 3) — a tool nova `montar_grade`
-    // (adiante neste arquivo) passa pela Facade de verdade, que chama isso.
-    resolverPeriodoAtivo: async () => "2026.2",
+    // montador_grade.service.ts (Fase 3) usa o resolverPeriodoOferta abaixo.
     // Sem oferta do próximo semestre publicada: a montagem usa o período atual.
     resolverPeriodoOferta: jest.fn(async (_supabase: unknown, periodoAtual: string) => periodoAtual),
 }));
@@ -984,7 +994,7 @@ describe("recomendarPorHorarioLivre — turma achada via equivalência", () => {
 /**
  * Fase 3 (montador-de-grade-resilient-muffin.md) — tool nova `montar_grade`, que chama
  * `montarGrade()` da Facade (`montador_grade.service.ts`) de verdade (mesma matriz mockada
- * via `montarDadosPlano`/`resolverPeriodoAtivo` acima) e o guardrail evoluído
+ * via `montarDadosPlano` e `obterPeriodoLetivo` acima) e o guardrail evoluído
  * (`criarRevisorHorario`), que agora também valida pares `codigo:idTurma` contra as
  * `OpcaoGrade[]` realmente retornadas — não só `codigo` solto contra `CandidatoGrade[]`.
  */

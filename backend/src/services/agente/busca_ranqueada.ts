@@ -24,6 +24,7 @@ import { jaCumpridasPorEquivalencia, type MatrizDoAluno } from "./matriz_optativ
 import { preRequisitosPendentes } from "./prerequisitos";
 import { cosineSimilarity, parseEmbeddingVector } from "../../utils/vetores";
 import { removeAccents } from "../../utils/text.utils";
+import { obterPeriodoLetivo, resolverPeriodoDeOferta } from "../periodo_letivo.service";
 
 export type TipoBusca = "optativas" | "modulo_livre" | "ambos";
 
@@ -232,16 +233,16 @@ export interface ParamsBusca {
 }
 
 /**
- * Códigos com turma no período letivo ativo. null = período desconhecido (quem
- * chama não filtra). Nunca lança.
+ * Códigos com turma no período de oferta (periodo_letivo.service: o de referência, ou o
+ * anterior em férias sem turma publicada do próximo).
+ * null = falha na consulta (quem chama não filtra). Nunca lança.
  */
 export async function codigosComTurmaNoPeriodo(codigos: string[]): Promise<Set<string> | null> {
     const unicos = [...new Set(codigos.map(norm).filter(Boolean))];
     if (unicos.length === 0) return new Set();
     try {
         const supabase = SupabaseWrapper.get();
-        const { data: periodo } = await supabase.rpc("periodo_letivo_atual");
-        if (!periodo) return null;
+        const { periodoOferta: periodo } = await resolverPeriodoDeOferta(supabase, await obterPeriodoLetivo(supabase));
         const { data: mats } = await supabase.from("materias").select("id_materia, codigo_materia").in("codigo_materia", unicos);
         const codigoPorId = new Map<number, string>(((mats ?? []) as any[]).map((m) => [Number(m.id_materia), norm(m.codigo_materia)]));
         if (codigoPorId.size === 0) return new Set();

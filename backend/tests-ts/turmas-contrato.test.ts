@@ -13,6 +13,18 @@ const materias = [
 const TURMA_ATUAL = { id_turmas: 10, id_materia: 1, turma: "01", docente: "X", horario: "35M12", local: "ICC", vagas_ofertadas: 60, vagas_ocupadas: 50, ano_periodo: "2026.2" };
 let turmas: any[] = [TURMA_ATUAL];
 
+// Período letivo de referência fixo (o serviço real lê calendario_academico).
+jest.mock("../src/services/periodo_letivo.service", () => {
+    const real = jest.requireActual("../src/services/periodo_letivo.service");
+    return {
+        ...real,
+        obterPeriodoLetivo: async () => {
+            const periodo = "2026.2";
+            return { periodo, proximo: real.proximoPeriodo(periodo), emAulas: true, dataInicio: null, dataFim: null, fonte: "calendario" };
+        },
+    };
+});
+
 jest.mock("../src/supabase_wrapper", () => ({
     SupabaseWrapper: {
         get: () => ({
@@ -167,7 +179,7 @@ describe("consultar_turmas_materia — período vigente e seguinte", () => {
     });
 
     it("proximoPeriodo: AAAA.1 → AAAA.2 → (AAAA+1).1", async () => {
-        const { proximoPeriodo } = await import("../src/services/agente/tools/materia_tools");
+        const { proximoPeriodo } = await import("../src/services/periodo_letivo.service");
         expect(proximoPeriodo("2026.1")).toBe("2026.2");
         expect(proximoPeriodo("2026.2")).toBe("2027.1");
     });

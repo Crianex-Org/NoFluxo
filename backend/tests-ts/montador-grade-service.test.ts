@@ -3,7 +3,7 @@ process.env.MARITACA_API_KEY = "test-key";
 /**
  * Testes da Facade `montador_grade.service.ts` (Fase 1(e)/3 do plano
  * montador-de-grade-resilient-muffin.md) — end-to-end sobre a Facade, com
- * `SupabaseWrapper` e `PlanejamentoController.montarDadosPlano`/`resolverPeriodoAtivo`
+ * `SupabaseWrapper` e `PlanejamentoController.montarDadosPlano` e `periodo_letivo.service`
  * mockados. Mesmo padrão de mock em duas tabelas (materias/turmas) já usado em
  * grade-actuator.test.ts, já que `turmas` não tem `codigo_materia` direto.
  */
@@ -75,6 +75,18 @@ const getMock = jest.fn(() => ({
     from: (t: string) => tableFrom(t),
     rpc: async (..._args: any[]) => ({ data: "2026.2", error: null }),
 }));
+// Período letivo de referência fixo (o serviço real lê calendario_academico).
+jest.mock("../src/services/periodo_letivo.service", () => {
+    const real = jest.requireActual("../src/services/periodo_letivo.service");
+    return {
+        ...real,
+        obterPeriodoLetivo: async () => {
+            const periodo = "2026.2";
+            return { periodo, proximo: real.proximoPeriodo(periodo), emAulas: true, dataInicio: null, dataFim: null, fonte: "calendario" };
+        },
+    };
+});
+
 jest.mock("../src/supabase_wrapper", () => ({
     SupabaseWrapper: { get: () => getMock() },
 }));
@@ -82,7 +94,6 @@ jest.mock("../src/supabase_wrapper", () => ({
 const montarDadosPlanoMock = jest.fn();
 jest.mock("../src/controllers/PlanejamentoController", () => ({
     montarDadosPlano: (...args: any[]) => montarDadosPlanoMock(...args),
-    resolverPeriodoAtivo: async () => "2026.2",
     // Sem oferta do próximo semestre publicada: a montagem usa o período atual.
     resolverPeriodoOferta: async (_supabase: unknown, periodoAtual: string) => periodoAtual,
 }));

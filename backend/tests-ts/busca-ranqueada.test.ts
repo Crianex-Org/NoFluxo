@@ -44,6 +44,20 @@ function makeTable(nome: string) {
     };
 }
 
+// Período letivo de referência (o serviço real lê calendario_academico): 2026.2 em
+// aulas por padrão; `mockPeriodo` troca para simular férias.
+const mockPeriodo = { periodo: "2026.2", emAulas: true };
+jest.mock("../src/services/periodo_letivo.service", () => {
+    const real = jest.requireActual("../src/services/periodo_letivo.service");
+    return {
+        ...real,
+        obterPeriodoLetivo: async () => {
+            const { periodo, emAulas } = mockPeriodo;
+            return { periodo, proximo: real.proximoPeriodo(periodo), emAulas, dataInicio: null, dataFim: null, fonte: "calendario" };
+        },
+    };
+});
+
 jest.mock("../src/supabase_wrapper", () => ({
     SupabaseWrapper: {
         get: () => ({
@@ -60,7 +74,9 @@ import {
     ranquearPorVetor,
     vetoresDasOptativas,
     _limparCacheVetores,
+    codigosComTurmaNoPeriodo,
 } from "../src/services/agente/busca_ranqueada";
+import { limparCachePeriodoLetivo } from "../src/services/periodo_letivo.service";
 import { lerBuscaDetalhada, type BuscaDetalhada } from "../src/services/sabia.service";
 import type { MatrizDoAluno } from "../src/services/agente/matriz_optativas";
 
@@ -108,6 +124,28 @@ beforeEach(() => {
     consultas.length = 0;
     idSeq = 0;
     _limparCacheVetores();
+    limparCachePeriodoLetivo();
+    mockPeriodo.periodo = "2026.2";
+    mockPeriodo.emAulas = true;
+});
+
+describe("codigosComTurmaNoPeriodo em férias", () => {
+    it("sem turma publicada do próximo período (2027.1), usa a oferta do anterior (2026.2)", async () => {
+        mockPeriodo.periodo = "2027.1";
+        mockPeriodo.emAulas = false;
+        materia("CIC0287", { turma: true }); // turma em 2026.2
+        materia("CIC0306");
+        expect(await codigosComTurmaNoPeriodo(["CIC0287", "CIC0306"])).toEqual(new Set(["CIC0287"]));
+    });
+
+    it("com turma do próximo período publicada, usa a dele", async () => {
+        mockPeriodo.periodo = "2027.1";
+        mockPeriodo.emAulas = false;
+        materia("CIC0287", { turma: true }); // 2026.2
+        materia("CIC0306");
+        db.turmas.push({ id_materia: 2, ano_periodo: "2027.1" });
+        expect(await codigosComTurmaNoPeriodo(["CIC0287", "CIC0306"])).toEqual(new Set(["CIC0306"]));
+    });
 });
 
 describe("nota e genéricas", () => {
