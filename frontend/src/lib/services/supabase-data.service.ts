@@ -336,6 +336,21 @@ export class SupabaseDataService {
 		});
 	}
 
+	/** Unidades acadêmicas. Lista vazia se a tabela ainda não existe no banco. */
+	async getUnidades() {
+		return cached('all_unidades', async () => {
+			const { data, error } = await this.supabase
+				.from('unidades')
+				.select('id_unidade, nome, sigla, id_unidade_pai');
+
+			if (error) {
+				console.warn('[getUnidades] indisponível:', error.message);
+				return [];
+			}
+			return data ?? [];
+		});
+	}
+
 	/**
 	 * Lista TODAS as matrizes com informações do curso (para index de fluxogramas por matriz).
 	 * Cada linha representa um par (curso, matriz).
