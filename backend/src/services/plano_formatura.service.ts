@@ -29,6 +29,7 @@ import type {
     CargaIntegralizada,
 } from "../types/planejamento";
 import { ordemPeriodo, periodoPorMes } from "./periodo_letivo.service";
+import { isDisciplinaIntegralizada } from "../utils/historico_sigaa";
 
 // =============================================================
 // Constantes do scoring
@@ -815,7 +816,8 @@ export interface DisciplinaFluxo {
 }
 
 /**
- * Extrai do fluxograma_atual do aluno as matérias concluídas (APR/CUMP) e as em
+ * Extrai do fluxograma_atual do aluno as matérias concluídas (APR/CUMP/DISP, pela
+ * mesma regra do fluxograma: `isDisciplinaIntegralizada`) e as em
  * curso (MATR). Exportada para as tools do agente consultarem o histórico real.
  */
 export function parseFluxograma(fluxograma_atual_str: string | null | undefined): {
@@ -832,8 +834,7 @@ export function parseFluxograma(fluxograma_atual_str: string | null | undefined)
 
     try {
         for (const disc of todas) {
-            const status = String(disc.status ?? "").toUpperCase();
-            if (status === "APR" || status === "CUMP") completed.add(norm(disc.codigo));
+            if (isDisciplinaIntegralizada(String(disc.status ?? ""))) completed.add(norm(disc.codigo));
         }
 
         currentSemester.push(...matriculasEmCurso(todas));
@@ -939,7 +940,7 @@ function matriculasEmCurso(todas: any[]): DisciplinaFluxo[] {
     const bloqueados = new Set<string>();
     for (const d of todas) {
         const st = String(d.status ?? "").toUpperCase();
-        if (st !== "APR" && st !== "CUMP" && st !== "DISP") continue;
+        if (!isDisciplinaIntegralizada(st)) continue;
         const o = chavePeriodo(d.ano_periodo);
         if (o != null && atual != null && o < atual) continue;
         for (const c of codigosDe(d)) bloqueados.add(c);
