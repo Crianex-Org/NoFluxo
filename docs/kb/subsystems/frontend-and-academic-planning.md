@@ -333,7 +333,13 @@ e configuração servida não foram verificados.
 `/planejamento/turmas` oferece pesquisa de turmas por disciplina, docente, horário
 ou local. `vagaAssinaturasStore` e `vagaNotificacaoService` integram seguir matéria
 ou turma, notificações e leitura de avisos. O botão de seguir exige assinaturas
-carregadas e turma com vagas conhecidas esgotadas. A chegada de aviso depende do
+carregadas e turma com vagas conhecidas esgotadas. No `TurmasVagasPanel`
+(/disciplinas), com oferta estimada (férias, `ofertaEstimada=true`) a listagem vem
+de `periodoOferta`, mas "Seguir toda a matéria" grava em `periodo` (o que vai
+começar; `periodoAssinaturaMateria`), porque o trigger de vaga só avisa no mesmo
+`ano_periodo`; as turmas estimadas mostram "Período encerrado" desabilitado. A
+aba Turmas do fluxograma (`SubjectClassesTab`/`SeguirVagaButton`) ainda não tem
+essa distinção. A chegada de aviso depende do
 pipeline de dados/servidor; o frontend não prova que o scraper ou notificações
 operaram em produção.
 

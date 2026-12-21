@@ -32,6 +32,19 @@ export function avisoOfertaEstimada(
 }
 
 /**
+ * Período em que uma assinatura de vaga da matéria inteira deve ser gravada. O
+ * trigger de vaga (backend/docs/database_triggers.sql) só avisa assinaturas do MESMO
+ * `ano_periodo` da turma que mudou: com a oferta estimada (semestre encerrado), a
+ * assinatura precisa mirar `periodo` — o que vai começar — para disparar quando o
+ * SIGAA publicar as turmas dele. Fora disso, o período da oferta exibida.
+ */
+export function periodoAssinaturaMateria(
+	letivo: Pick<PeriodoLetivo, 'periodo' | 'periodoOferta' | 'ofertaEstimada'>
+): string {
+	return letivo.ofertaEstimada ? letivo.periodo : letivo.periodoOferta;
+}
+
+/**
  * Período letivo regular seguinte: AAAA.1 → AAAA.2 → (AAAA+1).1. Função pura para
  * uso offline (ex.: encadear semestres de um plano); para "o próximo do período
  * vigente" use o `proximo` que vem do serviço.
