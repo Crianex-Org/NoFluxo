@@ -3,7 +3,8 @@
 	import PageMeta from '$lib/components/seo/PageMeta.svelte';
 	import PageBackground from '$lib/components/effects/PageBackground.svelte';
 	import { searchTurmas, getPeriodoLetivo, type TurmaComMateria } from '$lib/services/turmas.service';
-	import { avisoOfertaEstimada } from '$lib/utils/periodo-letivo';
+	import type { PeriodoLetivo } from '$lib/utils/periodo-letivo';
+	import AvisoPeriodoLetivo from '$lib/components/planejamento/AvisoPeriodoLetivo.svelte';
 	import { vagaAssinaturasStore } from '$lib/stores/vaga-assinaturas.store.svelte';
 	import { authStore } from '$lib/stores/auth';
 	import { gradeStore, slotMaskFromHorario } from '$lib/stores/grade.store.svelte';
@@ -27,7 +28,7 @@
 	let erro = $state<string | null>(null);
 	let periodo = $state<string | null>(null);
 	let periodoOferta = $state<string | null>(null);
-	let avisoEstimativa = $state<string | null>(null);
+	let letivoAtual = $state<PeriodoLetivo | null>(null);
 	/** Termo que gerou os resultados atuais — evita mostrar "nada encontrado" antes da 1ª busca. */
 	let termoBuscado = $state('');
 
@@ -43,7 +44,7 @@
 			.then((l) => {
 				periodo = l.periodo; // estado salvo (pool) segue o período letivo
 				periodoOferta = l.periodoOferta; // consulta de turmas
-				avisoEstimativa = avisoOfertaEstimada(l);
+				letivoAtual = l;
 			})
 			.catch(() => (periodo = null));
 		if (!vagaAssinaturasStore.carregado) void vagaAssinaturasStore.load();
@@ -224,14 +225,7 @@
 				</p>
 			</div>
 		</div>
-		{#if avisoEstimativa}
-			<p
-				data-testid="aviso-oferta-estimada"
-				class="mt-3 rounded-xl border border-amber-300/30 bg-amber-500/10 px-3 py-2 text-xs leading-snug text-amber-800 dark:text-amber-200/90"
-			>
-				{avisoEstimativa}
-			</p>
-		{/if}
+		<AvisoPeriodoLetivo letivo={letivoAtual} class="mt-3" />
 	</header>
 
 	<div class="relative mb-4">

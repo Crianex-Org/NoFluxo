@@ -7,7 +7,14 @@
 import { createSupabaseBrowserClient } from '$lib/supabase/client';
 import { searchMaterias } from './materias.service';
 import { apiRequest } from '$lib/utils/api';
-import { proximoPeriodo, type PeriodoLetivo } from '$lib/utils/periodo-letivo';
+import {
+	proximoPeriodo,
+	normalizarFase,
+	normalizarJanelas,
+	normalizarDataPura,
+	normalizarOrigemFase,
+	type PeriodoLetivo
+} from '$lib/utils/periodo-letivo';
 
 export { proximoPeriodo };
 export type { PeriodoLetivo };
@@ -61,13 +68,21 @@ async function buscarPeriodoLetivo(): Promise<PeriodoLetivo> {
 	// Resposta antiga (sem os campos novos) ou inválida: a oferta é a do próprio período.
 	const ofertaValida = RE_PERIODO.test(String(data.periodoOferta ?? ''));
 	const periodoOferta = ofertaValida ? (data.periodoOferta as string) : periodo;
+	const emAulas = data.emAulas === true;
 	return {
 		periodo,
 		proximo: RE_PERIODO.test(String(data.proximo ?? '')) ? (data.proximo as string) : proximoPeriodo(periodo),
-		emAulas: data.emAulas === true,
+		emAulas,
 		fonte: data.fonte,
 		periodoOferta,
-		ofertaEstimada: ofertaValida && data.ofertaEstimada === true && periodoOferta !== periodo
+		ofertaEstimada: ofertaValida && data.ofertaEstimada === true && periodoOferta !== periodo,
+		// Campos novos: resposta antiga → fase derivada de emAulas e janelas todas null.
+		fase: normalizarFase(data.fase, emAulas),
+		janelas: normalizarJanelas(data.janelas),
+		dataInicio: normalizarDataPura(data.dataInicio),
+		dataFim: normalizarDataPura(data.dataFim),
+		janelasProximo: normalizarJanelas(data.janelasProximo),
+		origemFase: normalizarOrigemFase(data.origemFase)
 	};
 }
 

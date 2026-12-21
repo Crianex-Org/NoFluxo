@@ -281,6 +281,19 @@ O montador em `/planejamento/grade`:
   consultadas em `periodoOferta`; estado salvo continua chaveado por `periodo`.
   `grade-pool.service.ts` forma candidatas da matriz do aluno; o semestre do plano
   serve como ordem de preferência, não como fonte exclusiva das disciplinas.
+- `PeriodoLetivo` traz também `fase` (`em_aulas|ferias|matricula|rematricula|
+  matricula_extraordinaria`) e `janelas` (ISO -03:00, `null` = sem dado); a
+  validação em `turmas.service.ts` deriva `fase` de `emAulas` e zera janelas em
+  resposta antiga e descarta janelas malformadas sem lançar. Helpers em
+  `utils/periodo-letivo.ts` (`rotuloFase`, `resumoJanelas`, formato dd/MM e HH:mm em
+  America/Sao_Paulo); `AvisoPeriodoLetivo.svelte` junta fase e oferta estimada num
+  bloco âmbar em `/planejamento/grade` e `/planejamento/turmas`. Também vêm
+  `dataInicio`/`dataFim` ('AAAA-MM-DD', data pura, validada; formatada sem fuso:
+  "2027.1 começa em 15/03"), `janelasProximo` (janelas do `proximo`; ausente = vazias)
+  e `origemFase` (`periodo|proximo|null`; desconhecido = null). Com `origemFase`
+  `proximo` os rótulos citam o período ("Matrícula 2026.2: 24/06 a 30/06"); em aulas
+  o aviso lista só janelas futuras já divulgadas do próximo (máx. 3 linhas), senão
+  nada.
 - Inclui matrícula atual e, quando o histórico permite, pré-seleciona a turma
   real. `gradeStore` trava essa seleção para não trocar a matrícula no solver.
   O aluno pode desligar `incluirCursando`, liberando horário e crédito dessas

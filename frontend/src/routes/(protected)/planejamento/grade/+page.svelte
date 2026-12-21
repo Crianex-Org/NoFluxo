@@ -46,7 +46,8 @@
 		getLimiteInclusao,
 		temOfertaNoPeriodo
 	} from '$lib/services/turmas.service';
-	import { avisoOfertaEstimada } from '$lib/utils/periodo-letivo';
+	import type { PeriodoLetivo } from '$lib/utils/periodo-letivo';
+	import AvisoPeriodoLetivo from '$lib/components/planejamento/AvisoPeriodoLetivo.svelte';
 	import { preferenciasGradeService } from '$lib/services/preferencias-grade.service';
 	import { filtrarNaoCursados } from '$lib/utils/subject-codes';
 	import {
@@ -126,7 +127,7 @@
 	/** Período letivo vigente (backend, `GET /planejamento/periodo-letivo`). */
 	let periodoAtual = $state<string | null>(null);
 	/** Aviso quando a oferta exibida do período vigente é estimada (ofertaEstimada). */
-	let avisoEstimativa = $state<string | null>(null);
+	let letivoAtual = $state<PeriodoLetivo | null>(null);
 	/**
 	 * O semestre seguinte e se a oferta dele já foi coletada. "Próximo semestre"
 	 * usa essa oferta quando ela existe; antes disso, a do vigente como estimativa.
@@ -431,7 +432,7 @@
 
 			const letivo = await getPeriodoLetivo();
 			periodoAtual = letivo.periodo; // chave do estado salvo; a oferta é consultada em `periodoOferta` (service)
-			avisoEstimativa = avisoOfertaEstimada(letivo);
+			letivoAtual = letivo;
 			// Só informa (trancamento simulado); nunca segura a tela.
 			void getLimiteInclusao(periodoAtual).then((d) => (limiteInclusao = d));
 			const seguinte = letivo.proximo;
@@ -934,14 +935,9 @@
 		</div>
 	</div>
 {:else}
-	{#if avisoEstimativa && periodo === periodoAtual}
-		<div class="relative z-10 mx-auto w-full max-w-6xl px-4 pt-3">
-			<p
-				data-testid="aviso-oferta-estimada"
-				class="rounded-xl border border-amber-300/30 bg-amber-500/10 px-3 py-2 text-xs leading-snug text-amber-800 dark:text-amber-200/90"
-			>
-				{avisoEstimativa}
-			</p>
+	{#if letivoAtual && periodo === periodoAtual}
+		<div class="relative z-10 mx-auto w-full max-w-6xl px-4 pt-3 empty:hidden">
+			<AvisoPeriodoLetivo letivo={letivoAtual} />
 		</div>
 	{/if}
 	<MontadorGradeView
