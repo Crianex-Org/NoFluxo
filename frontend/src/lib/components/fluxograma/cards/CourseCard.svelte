@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { MinimalCursoModel } from '$lib/types/curso';
-	import { GraduationCap, BookOpen } from 'lucide-svelte';
+	import { GraduationCap, BookOpen, MapPin } from 'lucide-svelte';
 
 	interface Props {
 		curso: MinimalCursoModel;
@@ -49,8 +49,24 @@
 		{curso.nomeCurso}
 	</h3>
 
+	{#if curso.campus || curso.unidade}
+		<p class="mb-1 flex min-w-0 items-center gap-2">
+			{#if curso.campus}
+				<span class="inline-flex w-fit shrink-0 items-center gap-1 rounded-md border border-sky-600/40 bg-sky-500/15 px-2 py-0.5 text-xs font-semibold text-sky-800 dark:border-sky-400/40 dark:text-sky-200">
+					<MapPin class="h-3 w-3 shrink-0" />
+					{curso.campus}
+				</span>
+			{/if}
+			{#if curso.unidade?.sigla}
+				<span class="truncate text-xs text-muted-foreground" title={curso.unidade.nome}>
+					{curso.unidade.sigla}
+				</span>
+			{/if}
+		</p>
+	{/if}
+
 	<!-- Tipo do curso e turno em destaque (quando existir) -->
-	{#if curso.tipoCurso || curso.turno || curso.campus}
+	{#if curso.tipoCurso || curso.turno}
 		<p class="mb-2 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-foreground/85">
 			{#if curso.tipoCurso}
 				<span class="font-medium text-foreground/80">{curso.tipoCurso}</span>
@@ -60,12 +76,6 @@
 			{/if}
 			{#if curso.turno}
 				<span class="font-medium text-primary/90">{formatTurno(curso.turno)}</span>
-			{/if}
-			{#if curso.campus}
-				{#if curso.tipoCurso || curso.turno}
-					<span class="text-muted-foreground/60">·</span>
-				{/if}
-				<span class="font-medium text-foreground/80">{curso.campus}</span>
 			{/if}
 		</p>
 	{/if}

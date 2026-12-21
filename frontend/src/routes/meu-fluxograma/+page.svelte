@@ -324,6 +324,8 @@
 							matrizCurricular={store.state.courseData.matrizCurricular}
 							tipoCurso={store.state.courseData.tipoCurso}
 							turno={store.state.courseData.turno}
+							campus={store.state.courseData.campus}
+							unidade={store.state.courseData.unidade}
 							{matrizes}
 							{curriculoCompletoAtual}
 							onMatrizChange={handleMatrizChange}

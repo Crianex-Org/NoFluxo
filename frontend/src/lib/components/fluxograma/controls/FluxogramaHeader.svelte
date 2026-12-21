@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import {
-		ArrowLeft,
+		ArrowLeft, MapPin,
 		Camera,
 		RefreshCw,
 		Home,
@@ -31,6 +31,9 @@
 		tipoCurso?: string | null;
 		/** Diurno / Noturno — vem de cursos.turno (ou inferido do currículo). Não exibe se vazio. */
 		turno?: string | null;
+		/** cursos.campus; não exibe se vazio. */
+		campus?: string | null;
+		unidade?: { sigla: string; nome: string } | null;
 		/** Lista de matrizes do mesmo curso para o seletor "Trocar matriz" */
 		matrizes?: Array<{ curriculoCompleto: string; status?: string | null }>;
 		curriculoCompletoAtual?: string | null;
@@ -49,6 +52,8 @@
 		matrizCurricular = '',
 		tipoCurso = null,
 		turno = null,
+		campus = null,
+		unidade = null,
 		matrizes = [],
 		curriculoCompletoAtual = null,
 		onMatrizChange,
@@ -57,6 +62,7 @@
 		showFluxogramViewMenu = false,
 		onOpenFluxogramHelp
 	}: Props = $props();
+	let unidadeAberta = $state(false);
 
 	const store = fluxogramaStore;
 	let showConfirmDelete = $state(false);
@@ -145,6 +151,28 @@
 					>
 						{courseName}
 					</h1>
+					{#if campus || unidade}
+						<!-- Uma linha só; tocar mostra o nome completo da unidade. -->
+						<button
+							type="button"
+							class="flex max-w-full min-w-0 items-center gap-1.5 text-left"
+							aria-expanded={unidade ? unidadeAberta : undefined}
+							onclick={() => (unidadeAberta = !unidadeAberta)}
+						>
+							{#if campus}
+								<span class="inline-flex w-fit shrink-0 items-center gap-1 rounded-md border border-sky-600/40 bg-sky-500/15 px-2 py-0.5 text-xs font-semibold text-sky-800 dark:border-sky-400/40 dark:text-sky-200" title="Campus">
+									<MapPin class="h-3 w-3 shrink-0" />
+									{campus}
+								</span>
+							{/if}
+							{#if unidade?.sigla}
+								<span class="truncate text-xs text-muted-foreground">{unidade.sigla}</span>
+							{/if}
+						</button>
+						{#if unidadeAberta && unidade}
+							<p class="text-xs text-muted-foreground">{unidade.nome}</p>
+						{/if}
+					{/if}
 					<div
 						class="mt-1.5 flex flex-wrap items-center gap-x-1.5 gap-y-1 {cabecalho.recolhido ? 'md:mt-0' : ''}"
 					>
