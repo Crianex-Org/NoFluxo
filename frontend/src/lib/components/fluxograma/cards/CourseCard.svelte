@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { MinimalCursoModel } from '$lib/types/curso';
-	import { GraduationCap, BookOpen } from 'lucide-svelte';
+	import { GraduationCap, BookOpen, MapPin } from 'lucide-svelte';
 
 	interface Props {
 		curso: MinimalCursoModel;
@@ -48,6 +48,22 @@
 	<h3 class="mb-1 line-clamp-2 text-sm font-semibold leading-tight text-foreground">
 		{curso.nomeCurso}
 	</h3>
+
+	{#if curso.campus || curso.unidade}
+		<p class="mb-1 flex min-w-0 items-center gap-2">
+			{#if curso.campus}
+				<span class="inline-flex w-fit shrink-0 items-center gap-1 rounded-md border border-sky-600/40 bg-sky-500/15 px-2 py-0.5 text-xs font-semibold text-sky-800 dark:border-sky-400/40 dark:text-sky-200">
+					<MapPin class="h-3 w-3 shrink-0" />
+					{curso.campus}
+				</span>
+			{/if}
+			{#if curso.unidade?.sigla}
+				<span class="truncate text-xs text-muted-foreground" title={curso.unidade.nome}>
+					{curso.unidade.sigla}
+				</span>
+			{/if}
+		</p>
+	{/if}
 
 	<!-- Tipo do curso e turno em destaque (quando existir) -->
 	{#if curso.tipoCurso || curso.turno}

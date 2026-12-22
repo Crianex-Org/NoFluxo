@@ -10,9 +10,11 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
  * console, e a renovação da sessão passa a depender de qual cliente ganhou.
  */
 let criados = 0;
+let opcoes: { cookieOptions?: { name?: string } } | undefined;
 
 vi.mock('@supabase/ssr', () => ({
-	createBrowserClient: () => {
+	createBrowserClient: (_url: string, _chave: string, o: typeof opcoes) => {
+		opcoes = o;
 		criados++;
 		return { id: criados } as unknown as never;
 	}
@@ -29,6 +31,12 @@ beforeEach(() => {
 });
 
 describe('createSupabaseBrowserClient', () => {
+	it('em produção, mantém o nome do cookie de sessão', async () => {
+		const { createSupabaseBrowserClient } = await import('./client');
+		createSupabaseBrowserClient();
+		expect(opcoes?.cookieOptions?.name).toBe('sb-auth-token');
+	});
+
 	it('no browser, devolve sempre a mesma instância', async () => {
 		const janela = globalThis.window;
 		// O ambiente padrão do vitest aqui é node; a memoização é justamente a que

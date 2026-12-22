@@ -9,6 +9,8 @@
     "setup:python": "python scripts/setup_env.py",
     "setup:node": "pnpm install",
     "dev": "pnpm --filter frontend dev",
+    "dev:local": "node scripts/dev.mjs local",
+    "dev:prod": "node scripts/dev.mjs prod",
     "dev:frontend": "pnpm --filter frontend dev",
     "dev:backend": "pnpm --filter backend dev",
     "build": "pnpm run build:frontend && pnpm run build:backend",

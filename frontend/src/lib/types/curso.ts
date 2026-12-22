@@ -57,6 +57,15 @@ export interface CursoModel {
 	curriculoCompleto?: string | null;
 	/** DIURNO ou NOTURNO */
 	turno?: string | null;
+	/** Darcy, Gama, Ceilândia ou Planaltina */
+	campus?: string | null;
+	unidade?: UnidadeAcademica | null;
+}
+
+/** Faculdade ou instituto responsável pelo curso (tabela unidades). */
+export interface UnidadeAcademica {
+	sigla: string;
+	nome: string;
 }
 
 export interface MinimalCursoModel {
@@ -68,6 +77,9 @@ export interface MinimalCursoModel {
 	classificacao: CourseClassification | string;
 	/** DIURNO ou NOTURNO */
 	turno?: string | null;
+	/** Darcy, Gama, Ceilândia ou Planaltina; null quando não consta nos Dados Abertos */
+	campus?: string | null;
+	unidade?: UnidadeAcademica | null;
 	status?: string | null;
 }
 

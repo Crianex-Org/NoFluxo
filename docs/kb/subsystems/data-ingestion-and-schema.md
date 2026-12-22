@@ -93,6 +93,27 @@ separate operations. All five ingestion scripts have `--dry-run`, but dry runs
 still initialize the Supabase client and read database state; they are not
 offline validation commands.
 
+### Campus and academic units (2026-12-21)
+
+`DBA/scraping/scraping_campus_unidade.py` reads the official Dados Abertos UnB
+datasets `cursos-de-graduacao` and `unidades-academicas`. It fills
+`public.unidades` (all units; `id_unidade_pai` is NULL when the parent is not in
+the dataset) and `cursos.campus`, `cursos.id_unidade` (most specific unit; the
+faculty of a department is its parent) and `cursos.id_curso_sigaa`. The bridge
+from dataset course id to `cursos.id_curso` is the SIGAA curriculum page, cached
+in `mapeamento_opcao_cache.json`. A dataset record matched by code is never
+borrowed by name for a homonym; unmatched courses stay NULL.
+
+It is a manual step (dry run by default, `--apply` writes); no workflow runs it,
+so newly ingested courses have no campus. The migration
+`20261221_cursos_campus_unidade.sql` and the matrix cleanup
+`20261221b_limpeza_matrizes_duplicadas.sql` were exercised on a local stack
+(`supabase/local-dev/`); this document does not prove they are applied anywhere else.
+
+`get_or_create_curso` identifies a course only by its code. The former lookup by
+name, shift and degree attached matrices to homonyms (Enfermagem Ceilândia on the
+Darcy course).
+
 ### 01 — courses, matrices, subjects and curriculum membership
 
 `01_insert_cursos_matrizes_materias.py::main` loads caches and processes the

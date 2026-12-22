@@ -435,6 +435,21 @@ mobile (`navbar/MobileDrawer.svelte`) segue a mesma ordem. Coberto por
 `Navbar.a11y.test.ts`.
 Isso documenta a implementação; conformidade WCAG integral requer auditoria.
 
+## Campus e unidade dos cursos — 21/12/2026
+
+`cursos.campus` e a unidade (`cursos.id_unidade` -> `unidades`, resolvida para a
+faculdade ou instituto por `lib/utils/unidade.ts`) aparecem no card e no
+cabeçalho do fluxograma como campus em destaque e sigla; no cabeçalho, tocar
+mostra o nome completo. `/fluxogramas` filtra o campus por botões e a unidade
+pela busca, que lista as unidades conforme se digita; tipo e turno ficam em
+"Filtros". Os modais de curso mostram o campus. Sem dado (ou sem a tabela
+`unidades` no banco), nada disso aparece.
+
+O cookie de sessão do Supabase local tem nome próprio
+(`lib/supabase/nome-cookie-sessao.ts`), porque cookies de `localhost` valem para
+qualquer porta. `npm run dev:local` / `dev:prod` (`scripts/dev.mjs`) sobem
+front, back e mcp_agent apontando para um banco só.
+
 ## Source evidence
 
 Os principais pontos para reconferir esta página são:

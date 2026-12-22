@@ -1,4 +1,5 @@
 import { createBrowserClient } from '@supabase/ssr';
+import { nomeCookieSessao } from './nome-cookie-sessao';
 import { PUBLIC_SUPABASE_URL, PUBLIC_SUPABASE_ANON_KEY } from '$env/static/public';
 
 /**
@@ -87,7 +88,7 @@ function criarCliente() {
 			}
 		},
 		cookieOptions: {
-			name: 'sb-auth-token',
+			name: nomeCookieSessao(PUBLIC_SUPABASE_URL),
 			maxAge: 60 * 60 * 24 * 7, // 7 days
 			path: '/',
 			sameSite: 'lax'
