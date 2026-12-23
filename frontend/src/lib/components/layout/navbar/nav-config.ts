@@ -1,9 +1,10 @@
 // frontend/src/lib/components/layout/navbar/nav-config.ts
-import { LayoutDashboard, Bot, Upload, GitBranch, GraduationCap, CalendarDays, Calculator, ArrowRightLeft } from 'lucide-svelte';
+import { LayoutDashboard, Upload, GitBranch, GraduationCap, CalendarDays, Calculator, ArrowRightLeft } from 'lucide-svelte';
+import DarcyIcon from '$lib/components/icons/DarcyIcon.svelte';
 import { ROUTES } from '$lib/config/routes';
 
-/** Tipo de um ícone lucide-svelte (componente Svelte). */
-export type NavIcon = typeof GitBranch;
+/** Ícone de menu: lucide-svelte ou o próprio do Darcy. */
+export type NavIcon = typeof GitBranch | typeof DarcyIcon;
 
 export interface NavChild {
 	href: string;
@@ -46,7 +47,7 @@ export function buildNavEntries(args: {
 			icon: CalendarDays
 		},
 		{ href: ROUTES.SIMULADOR_IRA, label: 'Simulador de IRA', icon: Calculator },
-		{ href: ROUTES.ASSISTENTE, label: 'Assistente IA', icon: Bot }
+		{ href: ROUTES.ASSISTENTE, label: 'Assistente IA', icon: DarcyIcon }
 	];
 
 	// Mudança de Curso abre o seletor de curso no Meu Fluxograma (precisa de histórico carregado).

@@ -7,7 +7,8 @@
 	import MateriaNaturezaBadge from '$lib/components/materia/MateriaNaturezaBadge.svelte';
 	import ResponsiveSheet from '$lib/components/ui/ResponsiveSheet.svelte';
 	import type { Turno } from '$lib/utils/horario-slots';
-	import { Ban, Bot, Check, Info, Lock, Trash2, TriangleAlert } from 'lucide-svelte';
+	import { Ban, Check, Info, Lock, Trash2, TriangleAlert } from 'lucide-svelte';
+	import DarcyIcon from '$lib/components/icons/DarcyIcon.svelte';
 
 	/**
 	 * Detalhes da disciplina: é aqui que se escolhe ou troca a turma. Abre tanto
@@ -174,7 +175,7 @@
 						aria-expanded={pedidoAberto}
 						class="inline-flex touch-manipulation items-center gap-1.5 rounded-full border border-ai/30 bg-ai-soft px-3 py-1.5 text-[11px] font-medium text-ai transition-colors hover:bg-primary/15"
 					>
-						<Bot class="h-3.5 w-3.5" /> Prefiro um horário ou professor específico
+						<DarcyIcon class="h-3.5 w-3.5" /> Prefiro um horário ou professor específico
 					</button>
 					{#if pedidoAberto}
 						<div class="mg-sunken mt-2 space-y-2.5 rounded-xl p-3">
@@ -210,7 +211,7 @@
 								</label>
 							{/if}
 							<button type="button" onclick={pedirPraDarcy} class="mg-btn mg-btn-secondary w-full text-xs">
-								<Bot class="h-3.5 w-3.5" /> Perguntar pra Darcy
+								<DarcyIcon class="h-3.5 w-3.5" /> Perguntar pra Darcy
 							</button>
 						</div>
 					{/if}

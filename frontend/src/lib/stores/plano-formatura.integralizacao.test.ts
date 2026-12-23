@@ -407,3 +407,27 @@ describe('paridade entre canvas e PDF/impressão', () => {
 		);
 	});
 });
+
+describe('aplicarPlanoDoChat', () => {
+	it('liga o efeito de "Darcy trabalhando" no canvas', async () => {
+		const { embaralhoStore } = await import('./embaralho.store.svelte');
+		vi.useFakeTimers();
+		embaralhoStore.pedir(0);
+		vi.runAllTimers();
+		expect(embaralhoStore.ativo).toBe(false);
+
+		planoFormaturaStore.aplicarPlanoDoChat({
+			semestresRestantes: 0,
+			plano: [],
+			materiasNaoAlocadas: [],
+			chObrigatoriaFaltante: 0,
+			chOptativaFaltante: 0,
+			chComplementarFaltante: 0
+		});
+
+		expect(embaralhoStore.ativo).toBe(true);
+		vi.runAllTimers();
+		vi.useRealTimers();
+		planoFormaturaStore.limparMemoria();
+	});
+});

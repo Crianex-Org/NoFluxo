@@ -9,6 +9,7 @@ import { pct } from '$lib/utils/percentual-integralizacao';
 import { fluxogramaStore } from '$lib/stores/fluxograma.store.svelte';
 import { planoFormaturaService } from '$lib/services/plano-formatura.service';
 import { darcyStore } from '$lib/stores/darcy.store.svelte';
+import { embaralhoStore } from '$lib/stores/embaralho.store.svelte';
 import type {
 	PlanoFormatura,
 	PlanoFormaturav2,
@@ -438,6 +439,7 @@ function createPlanoFormaturaStore() {
 		aplicarPlanoDoChat(novo: PlanoFormaturav2): void {
 			plano = novo;
 			status = 'success';
+			embaralhoStore.pedir();
 		},
 
 		/** Restrições que a Darcy alterou — atualiza e persiste em background. */

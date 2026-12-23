@@ -1,5 +1,6 @@
 <script lang="ts">
-	import { Bot, Check, Loader2, X } from 'lucide-svelte';
+	import { Check, Loader2, X } from 'lucide-svelte';
+	import DarcyIcon from '$lib/components/icons/DarcyIcon.svelte';
 	import { ticketService } from '$lib/services/ticket.service';
 	import { OPCOES_PEDIDO, type OpcaoPedido } from '$lib/utils/darcy-cota';
 	import type { Ticket } from '$lib/types/ticket';
@@ -78,7 +79,7 @@
 </script>
 
 <section class="darcy-pedido">
-	<h3 class="section-title flex items-center gap-1.5"><Bot class="h-3.5 w-3.5" /> Pedido de mais perguntas no Darcy</h3>
+	<h3 class="section-title flex items-center gap-1.5"><DarcyIcon class="h-3.5 w-3.5" /> Pedido de mais perguntas no Darcy</h3>
 
 	<dl class="resumo">
 		<div><dt>Pediu</dt><dd>{OPCOES_PEDIDO[pedida]}</dd></div>

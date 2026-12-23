@@ -1,6 +1,8 @@
 <script lang="ts">
 	import { SvelteFlow, Background, Controls, type Node, type Edge, Position, MarkerType } from '@xyflow/svelte';
 	import '@xyflow/svelte/dist/style.css';
+	import DarcyTrabalhando from '$lib/components/chat/DarcyTrabalhando.svelte';
+	import { embaralhoStore } from '$lib/stores/embaralho.store.svelte';
 	import { browser } from '$app/environment';
 	import { resolvedTheme } from '$lib/stores/theme';
 	import type { PlanoFormatura } from '$lib/types/plano-formatura';
@@ -295,6 +297,7 @@
 <div
 	class="planner-flow relative h-[68dvh] min-h-[360px] w-full overflow-hidden rounded-xl border border-border bg-background lg:h-full lg:min-h-[600px] dark:bg-[#090c12]"
 	class:modo-toque={modoToque}
+	class:flow-pensando={embaralhoStore.ativo}
 >
 	<!--
 		Sem `fitView`: encaixar o plano inteiro na largura do celular levava a escala
@@ -334,6 +337,8 @@
 		/>
 		<Controls showLock={false} />
 	</SvelteFlow>
+
+	<DarcyTrabalhando ativo={embaralhoStore.ativo} />
 
 	{#if modoToque}
 		<p
@@ -384,6 +389,28 @@
 		--xy-minimap-node-background-color: #2b2b2b;
 		--planner-edge: rgba(255, 255, 255, 0.2);
 		--planner-edge-coreq: rgba(168, 85, 247, 0.45);
+	}
+
+	/*
+	 * Darcy mexendo no plano: desfoca nós e arestas. Só `filter`/`opacity` — o
+	 * `transform` do viewport e dos nós é do xyflow.
+	 */
+	.planner-flow :global(.svelte-flow__viewport) {
+		transition:
+			filter 0.6s ease,
+			opacity 0.6s ease;
+	}
+	.flow-pensando :global(.svelte-flow__viewport) {
+		filter: blur(2.5px) saturate(1.3);
+		opacity: 0.75;
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.flow-pensando :global(.svelte-flow__viewport) {
+			filter: none;
+		}
+	}
+	:global(.a11y-reduced-motion) .flow-pensando :global(.svelte-flow__viewport) {
+		filter: none;
 	}
 
 	/* Botões dos Controls no tamanho mínimo de alvo de toque. */

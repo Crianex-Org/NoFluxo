@@ -8,7 +8,8 @@
 	import { gradeStore } from '$lib/stores/grade.store.svelte';
 	import { embaralhoStore } from '$lib/stores/embaralho.store.svelte';
 	import type { EstadoMontador } from '$lib/services/chat.service';
-	import { Bot } from 'lucide-svelte';
+	import DarcyMascote from '$lib/components/icons/DarcyMascote.svelte';
+	import DarcyAnimacao from '$lib/components/chat/DarcyAnimacao.svelte';
 	import { scale } from 'svelte/transition';
 	import { backOut, cubicOut } from 'svelte/easing';
 	import type { AcaoGradeChat, OpcaoGradeChat } from '$lib/types/plano-formatura';
@@ -70,6 +71,10 @@
 	});
 
 	let isChatOpen = $state(false);
+	// Estrela girando ao abrir e gota quicando ao fechar.
+	let animacao = $state<DarcyAnimacao>();
+	let botaoChat = $state<HTMLElement>();
+	let painelChat = $state<HTMLElement>();
 	let prefillText = $state('');
 	let prefillNonce = $state(0);
 
@@ -82,7 +87,7 @@
 			darcyCotaStore.abrirLogin();
 			return;
 		}
-		isChatOpen = true;
+		animacao?.abrir(() => (isChatOpen = true));
 	}
 
 	// Um controle fora deste componente (ex.: "Pedir pra Darcy" no card de uma
@@ -269,6 +274,7 @@
 <!-- Painel flutuante -->
 {#if isChatOpen}
 	<div
+		bind:this={painelChat}
 		class="border-border bg-card/95 shadow-nofluxoLg sm:bg-card/90 fixed z-[var(--z-chat)] flex flex-col overflow-hidden border backdrop-blur-3xl dark:bg-[#090c12]/90 dark:shadow-[0_8px_30px_rgb(0,0,0,0.5)] dark:sm:bg-[#090c12]/60
 			{isMobile
 			? 'right-0 bottom-0 left-0 h-[85dvh] w-full rounded-t-3xl pb-[env(safe-area-inset-bottom)]'
@@ -295,14 +301,14 @@
 			{prefillNonce}
 			onNovaConversa={(o) => darcyStore.novaConversa(o)}
 			conversasAnteriores
-			onFechar={() => (isChatOpen = false)}
+			onFechar={() => animacao?.fechar(() => (isChatOpen = false))}
 			onRestaurar={resetChat}
 		>
 			{#snippet emptyState()}
 				<div
 					class="border-ai/40 bg-ai-soft mb-4 flex h-16 w-16 shrink-0 items-center justify-center rounded-3xl border backdrop-blur-md dark:border-pink-500/50 dark:bg-pink-500/10 dark:shadow-[0_0_30px_rgba(236,72,153,0.15)]"
 				>
-					<Bot class="text-ai h-8 w-8 dark:text-pink-400" />
+					<DarcyMascote class="h-12 w-12" />
 				</div>
 				<h3 class="text-foreground text-xl font-semibold tracking-tight">Recomende e monte</h3>
 				<p class="text-muted-foreground mt-2 max-w-[280px] text-[12px] leading-relaxed">
@@ -323,6 +329,7 @@
 {#if !isChatOpen}
 	<button
 		type="button"
+		bind:this={botaoChat}
 		onclick={abrirChat}
 		class="border-ai/40 bg-card/90 shadow-nofluxoLg hover:border-ai hover:bg-accent fixed z-[var(--z-fab)] flex items-center justify-center border backdrop-blur-md transition-all duration-300 hover:scale-105 active:scale-95 dark:border-pink-500/50 dark:bg-[#1e1e24]/80 dark:shadow-[0_8px_30px_rgba(236,72,153,0.3)] dark:hover:border-pink-400 dark:hover:bg-[#2a2a32]
 			{isMobile ? 'right-4 bottom-4 h-14 w-14 rounded-full' : 'right-6 bottom-6 h-12 w-12 rounded-xl'}"
@@ -331,6 +338,8 @@
 		in:scale={{ start: 0.5, duration: 400, easing: backOut, delay: 100 }}
 		out:scale={{ start: 0.5, duration: 200, easing: cubicOut }}
 	>
-		<Bot class="{isMobile ? 'h-7 w-7' : 'h-6 w-6'} text-ai dark:text-pink-400" />
+		<DarcyMascote class={isMobile ? 'h-10 w-10' : 'h-9 w-9'} />
 	</button>
 {/if}
+
+<DarcyAnimacao bind:this={animacao} aberto={isChatOpen} botao={botaoChat} painel={painelChat} />

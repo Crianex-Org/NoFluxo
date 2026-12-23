@@ -25,9 +25,9 @@
 		CalendarRange,
 		Calculator,
 		UserRound,
-		Bot,
 		ArrowLeftRight
 	} from 'lucide-svelte';
+	import DarcyIcon from '$lib/components/icons/DarcyIcon.svelte';
 	import ReleaseAbertura, { movimentoReduzido } from './ReleaseAbertura.svelte';
 	import { authStore } from '$lib/stores/auth';
 	import { ROUTES } from '$lib/config/routes';
@@ -45,11 +45,11 @@
 		type IconeDestaque
 	} from '$lib/config/release';
 
-	const ICONES: Record<IconeDestaque, typeof Sparkles> = {
+	const ICONES: Record<IconeDestaque, typeof Sparkles | typeof DarcyIcon> = {
 		grade: CalendarRange,
 		ira: Calculator,
 		perfil: UserRound,
-		darcy: Bot,
+		darcy: DarcyIcon,
 		curso: ArrowLeftRight
 	};
 
