@@ -363,7 +363,7 @@ aleatória, deslizamento (`animate:flip`) quando o bloco muda de lugar e balanç
 hover (`utils/grade-motion.ts`). Enquanto a Darcy responde, ou por um intervalo curto
 após montagem/ação do chat (`stores/embaralho.store.svelte.ts`), os blocos da visão
 semanal desfocam e flutuam. É só visual; “reduzir movimento” desliga. A agenda do
-celular tem apenas a entrada. Não houve verificação visual automatizada.
+celular desfoca do mesmo jeito. Não houve verificação visual automatizada.
 
 ### Darcy, suporte e administração
 
@@ -372,6 +372,12 @@ em `components/icons/`: `DarcyMascote` (cores fixas; botão flutuante, chat vazi
 cabeçalho do chat e modal de login) e `DarcyIcon` (uma cor, `currentColor`; menu,
 botões e listas). O `Bot` do lucide resta apenas no card "Custos de IA" do dashboard
 admin, que trata de provedores de modelo.
+
+No botão flutuante (Montador e Plano), a estrela gira e o chat abre; ao fechar, ela volta
+como gota, quicando e respingando (`DarcyAnimacao`, linha do tempo em
+`utils/darcy-abertura.ts`). `DarcyTrabalhando` aparece sobre a grade desfocada enquanto ela
+muda ou a Darcy responde e, no plano, só quando a Darcy o altera (`aplicarPlanoDoChat` pede
+o efeito ao `embaralhoStore`). É só visual; "reduzir movimento" desliga as animações.
 
 **Aviso de resposta do suporte (derived-code).** O sino (`NotificationsMenu`,
 no desktop e na barra do celular, só para conta real) soma as notificações de

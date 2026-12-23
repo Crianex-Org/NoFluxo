@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { flip } from 'svelte/animate';
+	import DarcyTrabalhando from '$lib/components/chat/DarcyTrabalhando.svelte';
 	import { cubicInOut } from 'svelte/easing';
 	import { balancar, entrarSorteado, semMovimento } from '$lib/utils/grade-motion';
 	import { darcyStore } from '$lib/stores/darcy.store.svelte';
@@ -104,7 +105,7 @@
 		});
 	});
 
-	/** Enquanto a Darcy responde ou a grade é montada, os blocos desfocam e flutuam. */
+	/** Enquanto a Darcy responde ou a grade é montada, os blocos desfocam e o mascote aparece. */
 	const pensando = $derived(embaralhoStore.ativo || darcyStore.carregando);
 
 	const haOculto = $derived(temAlgo && slotsVisiveis.length < SLOTS_DIA.length);
@@ -143,88 +144,91 @@
 		</p>
 	</div>
 {:else if modo === 'grade'}
-	<div class="mg-sunken overflow-x-auto rounded-xl">
-		<div
-			class="grid min-w-[34rem]"
-			style="grid-template-columns: 3.4rem repeat({diasVisiveis.length}, minmax(0, 1fr)); grid-template-rows: 2.75rem repeat({slotsVisiveis.length}, minmax(2.15rem, auto));"
-		>
+	<div class="relative isolate">
+		<div class="mg-sunken overflow-x-auto rounded-xl">
 			<div
-				class="border-border text-muted-foreground flex items-center justify-center border-b text-[10px] tracking-wide uppercase"
-				style="grid-column: 1; grid-row: 1;"
+				class="grid min-w-[34rem]"
+				style="grid-template-columns: 3.4rem repeat({diasVisiveis.length}, minmax(0, 1fr)); grid-template-rows: 2.75rem repeat({slotsVisiveis.length}, minmax(2.15rem, auto));"
 			>
-				Horário
-			</div>
-			{#each diasVisiveis as dia, di (dia.cod)}
-				{@const n = gridPorDia.find((c) => c.dia.cod === dia.cod)?.blocos.length ?? 0}
 				<div
-					class="border-border flex flex-col items-center justify-center gap-0.5 border-b border-l"
-					style="grid-column: {di + 2}; grid-row: 1;"
+					class="border-border text-muted-foreground flex items-center justify-center border-b text-[10px] tracking-wide uppercase"
+					style="grid-column: 1; grid-row: 1;"
 				>
-					<span class="text-foreground/85 text-[11px] font-semibold tracking-wide uppercase"
-						>{dia.label}</span
-					>
-					<span class="text-muted-foreground text-[10px]">{n > 0 ? aulas(n) : 'livre'}</span>
-				</div>
-			{/each}
-
-			{#each slotsVisiveis as { slot }, vi (slot.label)}
-				<div
-					class="flex flex-col items-center justify-start pt-1.5 text-center {slot.modulo === 1 &&
-					vi > 0
-						? 'border-border border-t'
-						: ''}"
-					style="grid-column: 1; grid-row: {vi + 2};"
-				>
-					<span class="text-foreground/70 text-[10px] font-semibold tabular-nums"
-						>{slot.inicio}</span
-					>
-					<span class="text-muted-foreground font-mono text-[9px]">{slot.label}</span>
+					Horário
 				</div>
 				{#each diasVisiveis as dia, di (dia.cod)}
+					{@const n = gridPorDia.find((c) => c.dia.cod === dia.cod)?.blocos.length ?? 0}
 					<div
-						class="border-border/70 border-l {slot.modulo === 1 && vi > 0
-							? 'border-t-border border-t'
-							: ''}"
-						style="grid-column: {di + 2}; grid-row: {vi + 2};"
-					></div>
-				{/each}
-			{/each}
-
-			{#each blocosNaGrade as { chave, bloco, di, linha } (chave)}
-				{@const cor = gradeStore.corDaMateria(bloco.codigo)}
-				<button
-					type="button"
-					animate:flip={{ duration: semMovimento() ? 0 : 700, easing: cubicInOut }}
-					use:entrarSorteado
-					use:balancar
-					onclick={() => onBlocoClick(bloco.codigo)}
-					onmouseenter={() => gradeStore.setHover(bloco.codigo)}
-					onmouseleave={() => gradeStore.setHover(null)}
-					title="{bloco.codigo} · {nomeMateria(bloco.codigo)} · {faixaHoraria(
-						bloco.offsetStart,
-						bloco.span
-					)}"
-					class="z-10 m-1 flex min-w-0 touch-manipulation flex-col items-start overflow-hidden rounded-lg border p-1.5 text-left {cor.cell} {cor.text} {hoverClasses(
-						bloco.codigo
-					)}"
-					style="grid-column: {di + 2}; grid-row: {linha + 2} / span {bloco.span}; --atraso: {(di *
-						3 +
-						linha) %
-						7};"
-					class:bloco-pensando={pensando}
-				>
-					<span class="font-mono text-[11px] leading-tight font-bold">{bloco.codigo}</span>
-					<span class="mt-0.5 w-full truncate text-[10px] leading-tight opacity-80"
-						>{nomeMateria(bloco.codigo)}</span
+						class="border-border flex flex-col items-center justify-center gap-0.5 border-b border-l"
+						style="grid-column: {di + 2}; grid-row: 1;"
 					>
-					{#if bloco.span > 1}
-						<span class="mt-auto pt-0.5 text-[9px] tabular-nums opacity-70"
-							>{faixaHoraria(bloco.offsetStart, bloco.span)}</span
+						<span class="text-foreground/85 text-[11px] font-semibold tracking-wide uppercase"
+							>{dia.label}</span
 						>
-					{/if}
-				</button>
-			{/each}
+						<span class="text-muted-foreground text-[10px]">{n > 0 ? aulas(n) : 'livre'}</span>
+					</div>
+				{/each}
+
+				{#each slotsVisiveis as { slot }, vi (slot.label)}
+					<div
+						class="flex flex-col items-center justify-start pt-1.5 text-center {slot.modulo === 1 &&
+						vi > 0
+							? 'border-border border-t'
+							: ''}"
+						style="grid-column: 1; grid-row: {vi + 2};"
+					>
+						<span class="text-foreground/70 text-[10px] font-semibold tabular-nums"
+							>{slot.inicio}</span
+						>
+						<span class="text-muted-foreground font-mono text-[9px]">{slot.label}</span>
+					</div>
+					{#each diasVisiveis as dia, di (dia.cod)}
+						<div
+							class="border-border/70 border-l {slot.modulo === 1 && vi > 0
+								? 'border-t-border border-t'
+								: ''}"
+							style="grid-column: {di + 2}; grid-row: {vi + 2};"
+						></div>
+					{/each}
+				{/each}
+
+				{#each blocosNaGrade as { chave, bloco, di, linha } (chave)}
+					{@const cor = gradeStore.corDaMateria(bloco.codigo)}
+					<button
+						type="button"
+						animate:flip={{ duration: semMovimento() ? 0 : 700, easing: cubicInOut }}
+						use:entrarSorteado
+						use:balancar
+						onclick={() => onBlocoClick(bloco.codigo)}
+						onmouseenter={() => gradeStore.setHover(bloco.codigo)}
+						onmouseleave={() => gradeStore.setHover(null)}
+						title="{bloco.codigo} · {nomeMateria(bloco.codigo)} · {faixaHoraria(
+							bloco.offsetStart,
+							bloco.span
+						)}"
+						class="z-10 m-1 flex min-w-0 touch-manipulation flex-col items-start overflow-hidden rounded-lg border p-1.5 text-left {cor.cell} {cor.text} {hoverClasses(
+							bloco.codigo
+						)}"
+						style="grid-column: {di + 2}; grid-row: {linha + 2} / span {bloco.span}; --atraso: {(di *
+							3 +
+							linha) %
+							7};"
+						class:bloco-pensando={pensando}
+					>
+						<span class="font-mono text-[11px] leading-tight font-bold">{bloco.codigo}</span>
+						<span class="mt-0.5 w-full truncate text-[10px] leading-tight opacity-80"
+							>{nomeMateria(bloco.codigo)}</span
+						>
+						{#if bloco.span > 1}
+							<span class="mt-auto pt-0.5 text-[9px] tabular-nums opacity-70"
+								>{faixaHoraria(bloco.offsetStart, bloco.span)}</span
+							>
+						{/if}
+					</button>
+				{/each}
+			</div>
 		</div>
+		<DarcyTrabalhando ativo={pensando} />
 	</div>
 	{#if haOculto || mostrarTudo}
 		<button
@@ -237,46 +241,51 @@
 		</button>
 	{/if}
 {:else}
-	<div class="space-y-5">
-		{#each agendaPorDia as coluna (coluna.dia.cod)}
-			<section>
-				<div class="mb-2 flex items-center justify-between px-0.5">
-					<p class="text-foreground/70 text-[11px] font-semibold tracking-[0.12em] uppercase">
-						{DIA_LONGO[coluna.dia.cod]}
-					</p>
-					<span class="text-muted-foreground text-[11px]">{aulas(coluna.blocos.length)}</span>
-				</div>
-				<ul class="space-y-2">
-					{#each coluna.blocos as bloco (bloco.codigo + '-' + bloco.offsetStart)}
-						{@const cor = gradeStore.corDaMateria(bloco.codigo)}
-						<li use:entrarSorteado>
-							<button
-								type="button"
-								onclick={() => onBlocoClick(bloco.codigo)}
-								class="mg-panel relative grid min-h-16 w-full touch-manipulation grid-cols-[3.25rem_minmax(0,1fr)_auto_auto] items-center gap-2.5 overflow-hidden rounded-xl py-2.5 pr-3 pl-4 text-left"
-							>
-								<span class="absolute inset-y-3 left-0 w-[3px] rounded-r {cor.dot}"></span>
-								<span class="text-foreground text-[13px] font-semibold tabular-nums"
-									>{SLOTS_DIA[bloco.offsetStart].inicio}</span
+	<div class="relative isolate">
+		<div class="space-y-5">
+			{#each agendaPorDia as coluna, ci (coluna.dia.cod)}
+				<section>
+					<div class="mb-2 flex items-center justify-between px-0.5">
+						<p class="text-foreground/70 text-[11px] font-semibold tracking-[0.12em] uppercase">
+							{DIA_LONGO[coluna.dia.cod]}
+						</p>
+						<span class="text-muted-foreground text-[11px]">{aulas(coluna.blocos.length)}</span>
+					</div>
+					<ul class="space-y-2">
+						{#each coluna.blocos as bloco, bi (bloco.codigo + '-' + bloco.offsetStart)}
+							{@const cor = gradeStore.corDaMateria(bloco.codigo)}
+							<li use:entrarSorteado>
+								<button
+									type="button"
+									onclick={() => onBlocoClick(bloco.codigo)}
+									class="mg-panel relative grid min-h-16 w-full touch-manipulation grid-cols-[3.25rem_minmax(0,1fr)_auto_auto] items-center gap-2.5 overflow-hidden rounded-xl py-2.5 pr-3 pl-4 text-left"
+									style="--atraso: {(ci * 3 + bi) % 7};"
+									class:bloco-pensando={pensando}
 								>
-								<span class="min-w-0">
-									<span class="text-foreground block font-mono text-xs font-bold"
-										>{bloco.codigo}</span
+									<span class="absolute inset-y-3 left-0 w-[3px] rounded-r {cor.dot}"></span>
+									<span class="text-foreground text-[13px] font-semibold tabular-nums"
+										>{SLOTS_DIA[bloco.offsetStart].inicio}</span
 									>
-									<span class="text-muted-foreground mt-0.5 block truncate text-[11px]"
-										>{nomeMateria(bloco.codigo)}</span
+									<span class="min-w-0">
+										<span class="text-foreground block font-mono text-xs font-bold"
+											>{bloco.codigo}</span
+										>
+										<span class="text-muted-foreground mt-0.5 block truncate text-[11px]"
+											>{nomeMateria(bloco.codigo)}</span
+										>
+									</span>
+									<span class="text-muted-foreground font-mono text-[10px]"
+										>{faixaModulos(bloco.offsetStart, bloco.span)}</span
 									>
-								</span>
-								<span class="text-muted-foreground font-mono text-[10px]"
-									>{faixaModulos(bloco.offsetStart, bloco.span)}</span
-								>
-								<ChevronRight class="text-muted-foreground/70 h-4 w-4" />
-							</button>
-						</li>
-					{/each}
-				</ul>
-			</section>
-		{/each}
+									<ChevronRight class="text-muted-foreground/70 h-4 w-4" />
+								</button>
+							</li>
+						{/each}
+					</ul>
+				</section>
+			{/each}
+		</div>
+		<DarcyTrabalhando ativo={pensando} />
 	</div>
 {/if}
 

@@ -43,11 +43,16 @@
 		Eye
 	} from 'lucide-svelte';
 	import DarcyMascote from '$lib/components/icons/DarcyMascote.svelte';
+	import DarcyAnimacao from '$lib/components/chat/DarcyAnimacao.svelte';
 
 	// Preferência compartilhada com o montador de grade e persistida no navegador.
 	let displayUnit = $derived(unidadeCargaStore.unidade);
 	let hoveredCode = $state<string | null>(null);
 	let isChatOpen = $state(false);
+	// Estrela girando ao abrir e gota quicando ao fechar.
+	let animacao = $state<DarcyAnimacao>();
+	let botaoChat = $state<HTMLElement>();
+	let painelChat = $state<HTMLElement>();
 	let authState = $derived($authStore);
 
 	let chatW = $state(384);
@@ -79,7 +84,7 @@
 	// Minimizar = voltar ao botão flutuante do bot. Tamanho e posição ficam
 	// guardados, então reabrir volta onde estava.
 	function fecharChat() {
-		isChatOpen = false;
+		animacao?.fechar(() => (isChatOpen = false));
 	}
 
 	// ─── Redimensionar pelo canto superior esquerdo ──────────────────────────
@@ -684,6 +689,7 @@
 	<!-- Chat panel (floating fixed) -->
 	{#if isChatOpen}
 		<div 
+			bind:this={painelChat}
 			class="fixed z-[var(--z-chat)] flex flex-col bg-background/95 sm:bg-background/80 backdrop-blur-3xl overflow-hidden border border-border shadow-nofluxoLg origin-bottom-right dark:bg-[#090c12]/90 dark:sm:bg-[#090c12]/60 dark:border-foreground/10 dark:shadow-[0_8px_30px_rgb(0,0,0,0.5)]
 				{isMobile ? 'bottom-0 left-0 right-0 w-full h-[85vh] rounded-t-3xl rounded-b-none' : 'rounded-2xl'}" 
 			style={isMobile
@@ -712,7 +718,8 @@
 	{#if !isChatOpen}
 		<button
 			type="button"
-			onclick={() => isChatOpen = true}
+			bind:this={botaoChat}
+			onclick={() => animacao?.abrir(() => (isChatOpen = true))}
 			class="fixed z-[var(--z-fab)] flex items-center justify-center bg-card/90 backdrop-blur-md shadow-nofluxoLg transition-all duration-300 hover:bg-muted hover:scale-105 active:scale-95 cursor-pointer border border-pink-500/50 hover:border-pink-600 dark:bg-[#1e1e24]/80 dark:shadow-[0_8px_30px_rgba(236,72,153,0.3)] dark:hover:bg-[#2a2a32] dark:hover:border-pink-400
 				{isMobile ? 'bottom-4 right-4 h-14 w-14 rounded-full' : 'bottom-6 right-6 h-12 w-12 rounded-xl'}"
 			aria-label="Toggle IA"
@@ -722,6 +729,8 @@
 			<DarcyMascote class={isMobile ? 'h-10 w-10' : 'h-9 w-9'} />
 		</button>
 	{/if}
+
+	<DarcyAnimacao bind:this={animacao} aberto={isChatOpen} botao={botaoChat} painel={painelChat} />
 </div>
 
 <!-- Exportar PDF: mesma folha do Montador de Grade (Compartilhar / Baixar / Visualizar) -->
