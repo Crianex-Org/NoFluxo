@@ -771,6 +771,9 @@ body[data-fluxograma-focus-mode='true'] .navbar-glass {
 		--ring: 258 100% 33%;
 		--ai: 258 100% 28%;
 		--ai-soft: 258 100% 94%;
+		--crianex: 0 0% 0%;
+		--crianex-violeta: 0 0% 0%;
+		--crianex-magenta: 0 0% 0%;
 		--nf-shadow-card: 0 0 0 1px hsl(var(--foreground));
 		--nf-shadow-card-lg: 0 0 0 2px hsl(var(--foreground));
 		--nf-shadow-pill: 0 0 0 1px hsl(var(--foreground));
@@ -808,6 +811,9 @@ body[data-fluxograma-focus-mode='true'] .navbar-glass {
 		--ring: 55 100% 50%;
 		--ai: 55 100% 70%;
 		--ai-soft: 55 100% 12%;
+		--crianex: 0 0% 100%;
+		--crianex-violeta: 0 0% 100%;
+		--crianex-magenta: 0 0% 100%;
 		--nf-shadow-card: 0 0 0 1px hsl(var(--foreground));
 		--nf-shadow-card-lg: 0 0 0 2px hsl(var(--foreground));
 		--nf-shadow-pill: 0 0 0 1px hsl(var(--foreground));
