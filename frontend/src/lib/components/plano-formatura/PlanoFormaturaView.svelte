@@ -36,13 +36,13 @@
 		Loader2,
 		AlertTriangle,
 		BookOpenCheck,
-		Bot,
 		Download,
 		Sparkles,
 		Calculator,
 		Share2,
 		Eye
 	} from 'lucide-svelte';
+	import DarcyMascote from '$lib/components/icons/DarcyMascote.svelte';
 
 	// Preferência compartilhada com o montador de grade e persistida no navegador.
 	let displayUnit = $derived(unidadeCargaStore.unidade);
@@ -719,7 +719,7 @@
 			in:scale={{ start: 0.5, duration: 400, easing: backOut, delay: 100 }}
 			out:scale={{ start: 0.5, duration: 200, easing: cubicOut }}
 		>
-			<Bot class="{isMobile ? 'h-7 w-7' : 'h-6 w-6'} text-pink-600 dark:text-pink-400" />
+			<DarcyMascote class={isMobile ? 'h-10 w-10' : 'h-9 w-9'} />
 		</button>
 	{/if}
 </div>

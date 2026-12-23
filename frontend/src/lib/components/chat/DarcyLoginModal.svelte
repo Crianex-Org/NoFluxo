@@ -1,7 +1,7 @@
 <script lang="ts">
 	import * as Dialog from '$lib/components/ui/dialog';
 	import { page } from '$app/stores';
-	import { Bot } from 'lucide-svelte';
+	import DarcyMascote from '$lib/components/icons/DarcyMascote.svelte';
 	import { darcyCotaStore } from '$lib/stores/darcy-cota.store.svelte';
 
 	/**
@@ -24,7 +24,7 @@
 			<div
 				class="mb-2 flex h-12 w-12 items-center justify-center rounded-2xl border border-primary/40 bg-primary/10"
 			>
-				<Bot class="h-6 w-6 text-primary" />
+				<DarcyMascote class="h-9 w-9" />
 			</div>
 			<Dialog.Title class="text-base text-foreground">Faça login para usar o assistente</Dialog.Title>
 			<Dialog.Description class="text-sm text-muted-foreground">

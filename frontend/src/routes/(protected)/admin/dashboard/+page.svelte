@@ -51,6 +51,7 @@
 		ShieldCheck,
 		ShieldAlert
 	} from 'lucide-svelte';
+	import DarcyIcon from '$lib/components/icons/DarcyIcon.svelte';
 
 	let loading = $state(true);
 	let error = $state<string | null>(null);
@@ -582,7 +583,7 @@
 		<!-- Darcy: uso das cotas hoje -->
 		{#if darcyUso}
 			<section class="card mt-5">
-				<h2 class="card-title"><Bot class="h-4 w-4" /> Darcy hoje — cotas de perguntas</h2>
+				<h2 class="card-title"><DarcyIcon class="h-4 w-4" /> Darcy hoje — cotas de perguntas</h2>
 				<div class="ticket-grid">
 					<div class="ticket-block">
 						<span class="block-title">Perguntas hoje</span>

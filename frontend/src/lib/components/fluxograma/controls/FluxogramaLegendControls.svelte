@@ -1,5 +1,6 @@
 <script lang="ts">
-import { Bot, GraduationCap, Info } from 'lucide-svelte';
+import { GraduationCap, Info } from 'lucide-svelte';
+import DarcyIcon from '$lib/components/icons/DarcyIcon.svelte';
 	import { fluxogramaStore } from '$lib/stores/fluxograma.store.svelte';
 	import { fluxogramaCabecalhoStore as cabecalho } from '$lib/stores/fluxograma-cabecalho.store.svelte';
 	import { ROUTES } from '$lib/config/routes';
@@ -61,7 +62,7 @@ import { Bot, GraduationCap, Info } from 'lucide-svelte';
 					href={ROUTES.ASSISTENTE}
 					class="inline-flex min-h-9 flex-1 items-center justify-center gap-1.5 rounded-lg border border-primary/40 bg-primary/[0.12] px-3 py-1.5 text-xs font-medium text-primary transition-colors dark:text-purple-200 hover:border-primary/55 hover:bg-primary/[0.22] sm:min-h-0 sm:flex-none sm:justify-center"
 				>
-					<Bot class="h-3.5 w-3.5 shrink-0" />
+					<DarcyIcon class="h-3.5 w-3.5 shrink-0" />
 					Assistente
 				</a>
 			{/if}

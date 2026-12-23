@@ -367,6 +367,12 @@ celular tem apenas a entrada. Não houve verificação visual automatizada.
 
 ### Darcy, suporte e administração
 
+**Mascote do Darcy (derived-code).** O assistente é representado por dois componentes
+em `components/icons/`: `DarcyMascote` (cores fixas; botão flutuante, chat vazio,
+cabeçalho do chat e modal de login) e `DarcyIcon` (uma cor, `currentColor`; menu,
+botões e listas). O `Bot` do lucide resta apenas no card "Custos de IA" do dashboard
+admin, que trata de provedores de modelo.
+
 **Aviso de resposta do suporte (derived-code).** O sino (`NotificationsMenu`,
 no desktop e na barra do celular, só para conta real) soma as notificações de
 vaga aos chamados com `unread_count > 0` vindos de `get_my_tickets`

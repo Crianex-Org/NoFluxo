@@ -7,7 +7,6 @@
 	import {
 		Sparkles,
 		SendHorizontal,
-		Bot,
 		CalendarPlus,
 		Scaling,
 		X,
@@ -19,6 +18,7 @@
 		History,
 		Check
 	} from 'lucide-svelte';
+	import DarcyMascote from '$lib/components/icons/DarcyMascote.svelte';
 	import { formatHorarioSigaa, compactarFaixasHorarias, formatLocalSigaa } from '$lib/utils/sigaa';
 	import ChatWrapper from '$lib/components/chat/ChatWrapper.svelte';
 	import ChatBubble from '$lib/components/chat/ChatBubble.svelte';
@@ -442,7 +442,7 @@
 		<div
 			class="border-foreground/10 bg-foreground/5 inline-flex max-w-full items-center gap-2 overflow-hidden rounded-full border px-3 py-1 shadow-sm backdrop-blur-md"
 		>
-			<Sparkles class="h-3.5 w-3.5 shrink-0 text-pink-600 dark:text-pink-400" />
+			<DarcyMascote pequeno class="h-5 w-5 shrink-0" />
 			<span class="text-foreground shrink-0 text-[11px] font-bold tracking-[0.16em] uppercase"
 				>{title.toUpperCase()}</span
 			>
@@ -541,7 +541,7 @@
 								<div
 									class="mb-4 flex h-16 w-16 shrink-0 items-center justify-center rounded-3xl border border-pink-500/50 bg-pink-500/10 shadow-sm backdrop-blur-md dark:shadow-[0_0_30px_rgba(236,72,153,0.15)]"
 								>
-									<Bot class="h-8 w-8 text-pink-600 dark:text-pink-400" />
+									<DarcyMascote class="h-12 w-12" />
 								</div>
 								<h3 class="text-foreground text-xl font-semibold tracking-tight">
 									Pergunte à nossa IA

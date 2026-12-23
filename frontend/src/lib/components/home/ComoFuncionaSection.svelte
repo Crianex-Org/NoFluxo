@@ -4,10 +4,10 @@
 		ClipboardList,
 		PlusCircle,
 		CheckCircle,
-		Bot,
 		ArrowRightLeft,
 		GitCompare
 	} from 'lucide-svelte';
+	import DarcyIcon from '$lib/components/icons/DarcyIcon.svelte';
 
 	const features = [
 		{
@@ -29,7 +29,7 @@
 				'Curioso pra saber como ficaria seu histórico em outro curso? Simule a integralização e veja o que aproveita.'
 		},
 		{
-			icon: Bot,
+			icon: DarcyIcon,
 			title: 'Assistente de IA',
 			description:
 				'Converse com a IA pra descobrir optativas alinhadas ao que te interessa e tirar dúvidas sobre matérias do seu curso.'

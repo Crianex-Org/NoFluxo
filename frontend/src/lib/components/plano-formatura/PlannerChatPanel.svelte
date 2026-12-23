@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { planoFormaturaStore } from '$lib/stores/plano-formatura.store.svelte';
 	import { fluxogramaStore } from '$lib/stores/fluxograma.store.svelte';
-	import { Bot } from 'lucide-svelte';
+	import DarcyMascote from '$lib/components/icons/DarcyMascote.svelte';
 	import { numeroDoSemestre } from './plano-impressao';
 	import ChatPanel from '$lib/components/chat/ChatPanel.svelte';
 	import { authStore } from '$lib/stores/auth';
@@ -115,7 +115,7 @@
 >
 	{#snippet emptyState()}
 		<div class="w-16 h-16 rounded-3xl bg-pink-500/10 border border-pink-500/50 flex items-center justify-center mb-4 shadow-[0_0_30px_rgba(236,72,153,0.15)] backdrop-blur-md shrink-0">
-			<Bot class="h-8 w-8 text-pink-600 dark:text-pink-400" />
+			<DarcyMascote class="h-12 w-12" />
 		</div>
 		<h3 class="text-xl font-semibold text-foreground tracking-tight">Pergunte à nossa IA</h3>
 		<p class="text-[12px] text-muted-foreground mt-2 max-w-[280px] leading-relaxed">
