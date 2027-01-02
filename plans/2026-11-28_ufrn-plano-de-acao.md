@@ -161,7 +161,7 @@ O `redirect_uri` da credencial é `mobile.sti.ufrn.br`, então a UFRN não devol
 colar o endereço de retorno. Quando a UFRN cadastrar um endereço do NoFluxo (a própria `/upload-historico`), basta
 trocar `UFRN_MOBILE_REDIRECT_URI`; o card detecta e conclui sozinho.
 
-**Importação do histórico: feita nesta branch, falta o ensaio com o aluno real.** `POST /sigaa/importar-historico`
+**Importação do histórico: feita nesta branch e testada com uma conta real da UFRN.** `POST /sigaa/importar-historico`
 (autenticada, teste fechado, 10 por usuário a cada 15 minutos) renova o access token, lê o `id-curriculo` do
 discente, acha a matriz pelo `id_externo` e lê `/matricula/v1/matriculas-componentes` com o token do aluno (o M2M é
 recusado nessa rota). Cada `id-componente` vira código e nome pelo catálogo; os que faltam são buscados na API, até
@@ -171,9 +171,9 @@ recusado nessa rota). Cada `id-componente` vira código e nome pelo catálogo; o
 "Importar histórico do SIGAA" do card segue o fluxo do upload (casar, revisar, salvar). Corrigido junto: a seleção
 de vínculo gravava `id-matriz-curricular`; agora grava `id-curriculo`. Evidência: `backend/tests-ts/sigaa-historico.test.ts`,
 `backend/tests-ts/sigaa-conexao.test.ts`, `frontend/src/lib/stores/uploadStore.sigaa.test.ts` e
-`frontend/src/lib/components/upload/ConectarSigaa.a11y.test.ts`. **Não verificado:** o formato real de
-`/matriculas-componentes` (`media-final`, situações presentes), que só aparece com o login do aluno. Professor e
-turma não vêm (exigiriam uma chamada por turma); a menção é a média numérica.
+`frontend/src/lib/components/upload/ConectarSigaa.a11y.test.ts`. O mantenedor importou o próprio
+histórico com a conta dele da UFRN (informado em 02/01/2027). Professor e turma não vêm (exigiriam uma chamada por
+turma); a menção é a média numérica.
 
 ## Regras para produção
 

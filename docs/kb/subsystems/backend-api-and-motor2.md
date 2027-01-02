@@ -724,7 +724,7 @@ Simulados continuam desmontados em produção; o código de exames e o caminho l
 
 ## `POST /sigaa/importar-historico` — 28/11/2026
 
-`SigaaConexaoService.importarHistorico` renova o access token, lê o `id-curriculo` do discente, resolve a matriz da UFRN no banco e converte `/matricula/v1/matriculas-componentes` (token do aluno) no JSON do parser de PDF, com `id_curso_selecionado` e `matriz_selecionada` (`backend/src/services/sigaa_historico.service.ts`). Códigos novos: `VINCULO_NECESSARIO`, `CATALOGO_AUSENTE`, `SITUACAO_DESCONHECIDA`, `HISTORICO_VAZIO`; 10 importações por usuário a cada 15 minutos. Exige `UFRN_API_KEY`. A seleção de vínculo passou a gravar `id-curriculo` em `id_matriz_externo`. Evidência: `backend/tests-ts/sigaa-historico.test.ts` e `backend/tests-ts/sigaa-conexao.test.ts`. O formato real das matrículas ainda não foi visto com um aluno.
+`SigaaConexaoService.importarHistorico` renova o access token, lê o `id-curriculo` do discente, resolve a matriz da UFRN no banco e converte `/matricula/v1/matriculas-componentes` (token do aluno) no JSON do parser de PDF, com `id_curso_selecionado` e `matriz_selecionada` (`backend/src/services/sigaa_historico.service.ts`). Códigos novos: `VINCULO_NECESSARIO`, `CATALOGO_AUSENTE`, `SITUACAO_DESCONHECIDA`, `HISTORICO_VAZIO`; 10 importações por usuário a cada 15 minutos. Exige `UFRN_API_KEY`. A seleção de vínculo passou a gravar `id-curriculo` em `id_matriz_externo`. Evidência: `backend/tests-ts/sigaa-historico.test.ts` e `backend/tests-ts/sigaa-conexao.test.ts`. O mantenedor importou o próprio histórico com a conta dele da UFRN (informado em 02/01/2027).
 
 ## Universidade do usuário como tenant (EPIC #394, PR4/PR7) — 29/11/2026
 
