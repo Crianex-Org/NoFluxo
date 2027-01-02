@@ -9,10 +9,12 @@
  */
 
 import { gerarPlanoCompletov2 } from "../src/services/plano_formatura.service";
-import { periodoPorMes } from "../src/services/periodo_letivo.service";
+import { periodoPorMes, proximoPeriodo } from "../src/services/periodo_letivo.service";
 import type { MateriaInput, CargaIntegralizada, PreferenciasPlano } from "../src/types/planejamento";
 
 describe("Motor 2 v2", () => {
+    afterEach(() => jest.useRealTimers());
+
     const mockPreferencias: PreferenciasPlano = {
         limiteCreditos: 300,
         objetivo: "equilibrado",
@@ -127,14 +129,17 @@ describe("Motor 2 v2", () => {
         expect(resultado.plano[0].semestre).toBe(periodoPorMes());
     });
 
-    test("gerarPlanoCompletov2 — com MATR em curso, primeiro semestre do plano fica um a frente do corrente", () => {
+    // Datas fixas (um caso por semestre): com "2026.2" escrito à mão, o teste quebrou na virada do ano.
+    test.each(["2026-10-15", "2027-01-02"])("gerarPlanoCompletov2 — com MATR em curso em %s, primeiro semestre do plano fica um a frente do corrente", (hoje) => {
+        jest.useFakeTimers({ now: new Date(`${hoje}T15:00:00Z`) });
+        const corrente = periodoPorMes();
         const fluxogramaComMatr = JSON.stringify({
             dados_fluxograma: [
                 [
                     { codigo: "ENE0001", status: "APR", ano_periodo: "2023.1", tipo_dado: "integralizado" },
                 ],
                 [
-                    { codigo: "ENE0002", status: "MATR", ano_periodo: "2026.2", tipo_dado: "cursando" },
+                    { codigo: "ENE0002", status: "MATR", ano_periodo: corrente, tipo_dado: "cursando" },
                 ],
             ],
         });
@@ -166,7 +171,8 @@ describe("Motor 2 v2", () => {
         expect(comMatr.plano[0].semestre).toBeDefined();
         // O plano de quem ja esta cursando o semestre atual deve comecar exatamente
         // um semestre depois do plano de quem ainda nao tem nada matriculado.
-        expect(comMatr.plano[0].semestre).not.toBe(semMatr.plano[0].semestre);
+        expect(semMatr.plano[0].semestre).toBe(corrente);
+        expect(comMatr.plano[0].semestre).toBe(proximoPeriodo(corrente));
     });
 
     test("gerarPlanoCompletov2 — monitoria em curso nao abate as optativas faltantes", () => {
