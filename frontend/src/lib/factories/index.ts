@@ -14,6 +14,7 @@ import type {
 import { isMateriaAprovada } from '$lib/types/user';
 import { iraOuNull } from '$lib/utils/ira';
 import { ehUniversidade } from '$lib/config/universidades';
+import type { HistoricoIra } from '$lib/utils/ira-simulador';
 import type {
 	CursoModel,
 	MinimalCursoModel,
@@ -160,12 +161,36 @@ export function createDadosFluxogramaUserFromJson(
 		equivalenciasPdf: parseEquivalenciasPdfFromJson(
 			json.equivalencias_pdf ?? json.equivalenciasPdf
 		),
+		historicoIra: parseHistoricoIraFromJson(json.historico_ira ?? json.historicoIra),
 		schemaVersion:
 			json.schema_version != null
 				? Number(json.schema_version)
 				: json.schemaVersion != null
 					? Number(json.schemaVersion)
 					: undefined
+	};
+}
+
+/** Normaliza o histórico de menções do IRA (aceita snake_case e camelCase). */
+function parseHistoricoIraFromJson(raw: unknown): HistoricoIra | undefined {
+	if (raw == null || typeof raw !== 'object') return undefined;
+	const r = raw as Record<string, unknown>;
+	if (!Array.isArray(r.registros)) return undefined;
+	const primeiro = r.primeiro_periodo ?? r.primeiroPeriodo;
+	return {
+		primeiroPeriodo: primeiro != null && String(primeiro).trim() !== '' ? String(primeiro).trim() : null,
+		registros: (r.registros as unknown[])
+			.filter((x): x is Record<string, unknown> => x != null && typeof x === 'object')
+			.map((x) => ({
+				codigo: String(x.codigo ?? '').trim().toUpperCase(),
+				nome: x.nome != null ? String(x.nome) : null,
+				mencao: String(x.mencao ?? '').trim().toUpperCase(),
+				creditos: Number(x.creditos) || 0,
+				anoPeriodo:
+					x.ano_periodo != null || x.anoPeriodo != null
+						? String(x.ano_periodo ?? x.anoPeriodo).trim()
+						: null
+			}))
 	};
 }
 
@@ -223,6 +248,20 @@ export function dadosFluxogramaUserToJson(
 						...(e.nomeCumpriu ? { nome_cumpriu: e.nomeCumpriu } : {}),
 						...(e.nomeEquivalente ? { nome_equivalente: e.nomeEquivalente } : {})
 					}))
+				}
+			: {}),
+		...(dados.historicoIra
+			? {
+					historico_ira: {
+						primeiro_periodo: dados.historicoIra.primeiroPeriodo,
+						registros: dados.historicoIra.registros.map((r) => ({
+							codigo: r.codigo,
+							...(r.nome ? { nome: r.nome } : {}),
+							mencao: r.mencao,
+							creditos: r.creditos,
+							ano_periodo: r.anoPeriodo
+						}))
+					}
 				}
 			: {}),
 		...(dados.schemaVersion != null ? { schema_version: dados.schemaVersion } : {})
@@ -323,7 +362,8 @@ export function normalizeDadosFluxogramaFromStored(
 			dadosFluxograma,
 			optativasPlanejadas: parseOptativasPlanejadasFromJson(
 				raw.optativasPlanejadas ?? raw.optativas_planejadas
-			)
+			),
+			historicoIra: parseHistoricoIraFromJson(raw.historicoIra ?? raw.historico_ira)
 		};
 	}
 	return null;

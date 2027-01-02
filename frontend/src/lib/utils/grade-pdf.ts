@@ -305,6 +305,15 @@ export async function gerarGradePdf(modelo: ModeloGradePdf): Promise<File> {
 				doc.text(`${m.codigoOfertado ?? m.codigo}  T${m.turma.turma}`, tx, ty);
 				ty += 3.3;
 				doc.setFont('helvetica', 'normal');
+				// A sala vem antes do nome: num bloco baixo é ela que não pode sumir
+				// (o nome completo está na tabela).
+				const sala = formatLocalCompacto(m.turma.local);
+				if (sala && ty <= limite) {
+					doc.setFontSize(7);
+					const linha = doc.splitTextToSize(t(sala), larguraTexto) as string[];
+					doc.text(linha.length > 1 ? reticencias(doc, linha[0], larguraTexto) : linha[0], tx, ty);
+					ty += 3.3;
+				}
 				doc.setFontSize(7);
 				const nomeLinhas = doc.splitTextToSize(t(nomeLegivel(m.nome)), larguraTexto) as string[];
 				for (let k = 0; k < nomeLinhas.length && ty <= limite; k++) {
@@ -313,11 +322,6 @@ export async function gerarGradePdf(modelo: ModeloGradePdf): Promise<File> {
 					const corta = k < nomeLinhas.length - 1 && ty + 3 > limite;
 					doc.text(corta ? reticencias(doc, nomeLinhas[k], larguraTexto) : nomeLinhas[k], tx, ty);
 					ty += 3;
-				}
-				const sala = formatLocalCompacto(m.turma.local);
-				if (sala && ty + 0.4 <= limite) {
-					doc.setFontSize(6.5);
-					doc.text(doc.splitTextToSize(t(sala), larguraTexto)[0] as string, tx, ty + 0.4);
 				}
 			}
 		});

@@ -10,7 +10,10 @@ Claude precisava ler o prompt inteiro (instruções, definições de tools, hist
 Cada pergunta fora do escopo pagava esse custo só para ouvir "não".
 
 Fonte: [`backend/src/services/chat/escopo_gate.ts`](../backend/src/services/chat/escopo_gate.ts)
-e [`backend/src/services/llm/maritaca_texto.ts`](../backend/src/services/llm/maritaca_texto.ts).
+e `chamarClaudeTexto` em [`backend/src/services/llm/claude_chat.ts`](../backend/src/services/llm/claude_chat.ts).
+
+> Até 19/11/2026 o filtro chamava a Maritaca (`s5-free`). A Maritaca foi descontinuada
+> e o filtro passou para a Claude, no mesmo modelo de classificação do backend (#430).
 
 ## Fluxo
 
@@ -20,11 +23,11 @@ flowchart TD
     B -- falhou --> X[401 / 503 / 429]
     B -- ok, pergunta reservada --> C{Comando direto<br/>/turmas?}
     C -- sim --> AG
-    C -- não --> D{Filtro ligado?<br/>MARITACA_API_KEY e<br/>DARCY_FILTRO_ESCOPO != false}
+    C -- não --> D{Filtro ligado?<br/>ANTHROPIC_API_KEY e<br/>DARCY_FILTRO_ESCOPO != false}
     D -- não --> AG
     D -- sim --> E{classificarLocal:<br/>botão do site ou<br/>continuação curta?}
     E -- sim --> AG
-    E -- não --> F[Maritaca s5-free<br/>responde 0 ou 1]
+    E -- não --> F[Claude Haiku<br/>responde 0 ou 1]
     F -- "0 (dentro)" --> AG[Fluxo normal: contexto,<br/>embeddings, tools, Claude]
     F -- "erro, timeout, 429,<br/>resposta ilegível" --> AG
     F -- "1 (fora)" --> R[200: recusa padrão<br/>foraDeEscopo: true]
@@ -45,7 +48,7 @@ de qualquer trabalho caro (em `/planejamento/chat`, antes de `montarContextoAgen
 As rotas `analyze*` (RAGFlow / Sabiá) não passam pelo filtro: recebem um nome de
 matéria, não uma conversa.
 
-## O que é enviado à Maritaca
+## O que é enviado ao modelo
 
 Um único prompt `user`, montado por `montarPromptEscopo`:
 
@@ -58,15 +61,14 @@ Um único prompt `user`, montado por `montarPromptEscopo`:
 - a mensagem do aluno (até 1.000 caracteres) dentro de `<mensagem>`, com o aviso de que
   o texto é dado a avaliar e não instrução.
 
-Parâmetros da chamada (`chamarMaritacaTexto`):
+Parâmetros da chamada (`chamarClaudeTexto`):
 
 | Parâmetro | Valor | Motivo |
 |---|---|---|
-| `model` | `s5-free` (`MARITACA_MODELS.FILTRO_ESCOPO`) | Gratuito; trocável por `MARITACA_MODEL_FILTRO_ESCOPO` |
-| `reasoning_effort` | `"none"` | O S5 raciocina por padrão em `xhigh` e o raciocínio conta no limite de saída: com limite pequeno ele voltaria sem texto |
+| `model` | `claude-haiku-5-5` (`CLAUDE_MODELS.FILTRO_ESCOPO`) | Trocável por `CLAUDE_MODEL_FILTRO_ESCOPO` (cai em `CLAUDE_MODEL_CLASSIFICACAO`) |
+| `output_config.effort` | `"low"` | Classificação curta, sem raciocínio longo |
 | `max_tokens` | 16 | A resposta é um dígito; a folga cobre algum preâmbulo |
-| `temperature` | não enviada | Com `reasoning_effort: "none"` o `s5-free` só aceita o padrão (1) e recusa `0` com HTTP 400 |
-| timeout | 8 s | O filtro fica na frente de toda pergunta |
+| timeout | 8 s, sem retentativa | O filtro fica na frente de toda pergunta |
 
 `lerVereditoEscopo` aceita o primeiro `0`/`1` isolado nos primeiros 20 caracteres
 (`"0"`, `" 1\n"`, `"Resposta: 0"`); qualquer outra coisa é ilegível.
@@ -84,15 +86,12 @@ Comandos diretos (`/turmas COD`) já respondem do banco sem LLM e nem chegam ao 
 
 ## Falhas: a pergunta segue (fail-open)
 
-Erro de rede, timeout, HTTP de erro (403 sem créditos, 429 do limite de 60 req/min do
-`s5-free`), resposta ilegível ou filtro desligado → a pergunta vai para o fluxo normal.
+Erro de rede, timeout, HTTP de erro (sem créditos, 429 de limite da API), resposta ilegível ou filtro desligado → a pergunta vai para o fluxo normal.
 Bloquear uma pergunta acadêmica é pior que gastar tokens com uma fora do escopo. A recusa
 nas instruções do orquestrador ([`orquestrador_agent.ts`](../backend/src/services/chat/orquestrador_agent.ts))
 continua como segunda barreira e usa o mesmo texto (`RESPOSTA_FORA_DE_ESCOPO`).
 
-Consequência: se o `s5-free` sair do ar (é uma oferta temporária da Maritaca), a Darcy
-continua funcionando, só deixa de economizar. Trocar `MARITACA_MODEL_FILTRO_ESCOPO`
-para `s5-nano` (pago, barato) resolve sem deploy de código.
+Consequência: se o filtro falhar, a Darcy continua funcionando, só deixa de economizar.
 
 ## Resposta da rota quando bloqueia
 
@@ -118,22 +117,21 @@ quando presentes). Em `/chat/send` a recusa não é gravada na sessão.
   continua funcionando.
 - **Liberada:** o uso do filtro entra na mesma chamada de log do agente
   (`usage: [filtro, ...agente]`), e na falha do agente também.
-- `total_tokens` zerado pela Maritaca é recalculado como prompt + completion.
 
 ## Configuração
 
 | Variável | Padrão | Efeito |
 |---|---|---|
-| `MARITACA_API_KEY` | — | Sem ela o filtro fica desligado |
+| `ANTHROPIC_API_KEY` | — | Sem ela o filtro fica desligado |
 | `DARCY_FILTRO_ESCOPO` | ligado | `false` desliga sem deploy |
-| `MARITACA_MODEL_FILTRO_ESCOPO` | `s5-free` | Modelo do filtro |
+| `CLAUDE_MODEL_FILTRO_ESCOPO` | `claude-haiku-5-5` | Modelo do filtro |
 
 ## Testes
 
 - [`backend/tests-ts/escopo-gate.test.ts`](../backend/tests-ts/escopo-gate.test.ts):
-  leitura do veredito, prompt (isolamento e cortes), corpo enviado (modelo,
-  `reasoning_effort`, `max_tokens`), troca de modelo por variável, atalhos locais,
-  fail-open (rede, timeout, 429, resposta ilegível), filtro desligado, extração do
+  leitura do veredito, prompt (isolamento e cortes), chamada enviada (modelo,
+  `max_tokens`, timeout), troca de modelo por variável, atalhos locais,
+  fail-open (rede, timeout, erro da API, resposta ilegível), filtro desligado, extração do
   contexto do histórico e da sessão.
 - Bloco "filtro de escopo antes do agente" em
   [`backend/tests-ts/darcy-login-cota.test.ts`](../backend/tests-ts/darcy-login-cota.test.ts):
@@ -146,15 +144,11 @@ cd backend && npx jest tests-ts/escopo-gate.test.ts tests-ts/darcy-login-cota.te
 
 ## Limites e pendências
 
-- **Precisão não medida.** Nenhum teste chama a Maritaca de verdade, e não houve
+- **Precisão não medida.** Nenhum teste chama o modelo de verdade, e não houve
   avaliação com perguntas reais. Para medir: comparar os vereditos com os temas que o
   job de classificação grava em `ai_pergunta_temas` (`fora_de_escopo`).
 - **Economia líquida depende da proporção de perguntas fora do escopo.** Toda pergunta
-  acadêmica ganha uma chamada a mais (latência de rede da Maritaca); com o `s5-free` o
-  custo em dinheiro dessa chamada é zero enquanto a oferta durar.
-- **Preço no dashboard.** `s5-free` não tem linha em `ai_pricing`: aparece em "modelos
-  sem preço" com custo R$ 0. Cadastrar preço 0 acenderia o aviso "Preços não
-  configurados" (a consulta trata qualquer preço zero assim).
-- **Política de privacidade.** A página `/privacidade` descreve a Maritaca como usada só
-  por rotas antigas; com o filtro, toda pergunta à Darcy passa por ela. Os termos de uso
-  de dados da oferta gratuita precisam ser conferidos antes de atualizar o texto.
+  acadêmica ganha uma chamada a mais ao Haiku (latência e um prompt curto, ~400 tokens
+  de entrada e 1 de saída), bem menor que a chamada do agente que ela evita.
+- **Política de privacidade.** Com o filtro na Claude, a Maritaca não recebe mais as
+  perguntas da Darcy; vale conferir se `/privacidade` ainda a cita.

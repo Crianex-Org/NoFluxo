@@ -87,6 +87,44 @@ describe("conversão para a Messages API", () => {
         expect((messages[2].content as any[]).map((b) => b.tool_use_id)).toEqual(["a", "b"]);
     });
 
+    it("turnos anteriores vão sem thinking; o turno atual mantém (sessão cortada não dá 400)", () => {
+        const turno = (n: number) => {
+            const cru = [
+                { type: "thinking", thinking: "", signature: `sig${n}` },
+                { type: "redacted_thinking", data: `r${n}` },
+                { type: "text", text: `vou consultar ${n}` },
+                { type: "tool_use", id: `t${n}`, name: "consultar_integralizacao", input: {} },
+            ];
+            const [call] = paraSaidaAgente({ content: cru, stop_reason: "tool_use" } as any) as any[];
+            return {
+                cru,
+                itens: [
+                    { role: "user", content: `pergunta ${n}` },
+                    call,
+                    { type: "function_call_result", callId: `t${n}`, output: `r${n}` },
+                ],
+            };
+        };
+        // Sessão já cortada no começo de um turno: os turnos 2 e 3 ficaram, o 1 saiu.
+        const t2 = turno(2);
+        const t3 = turno(3);
+        const { messages } = paraRequisicaoClaude({
+            input: [
+                ...t2.itens,
+                { type: "message", role: "assistant", status: "completed", content: [{ type: "output_text", text: "resposta 2" }] },
+                ...t3.itens,
+            ] as any,
+        });
+        const blocos = messages.flatMap((m) => (Array.isArray(m.content) ? m.content : [])) as any[];
+        const tipos = (id: string) => (messages.find((m) => Array.isArray(m.content)
+            && (m.content as any[]).some((b) => b.id === id))!.content as any[]).map((b) => b.type);
+
+        expect(tipos("t2")).toEqual(["text", "tool_use"]);
+        expect(tipos("t3")).toEqual(["thinking", "redacted_thinking", "text", "tool_use"]);
+        expect(blocos.filter((b) => b.type === "thinking").map((b) => b.signature)).toEqual(["sig3"]);
+        expect(messages.at(-2)).toEqual({ role: "assistant", content: t3.cru });
+    });
+
     it("tools de função viram tools da Claude; outro tipo falha alto", () => {
         const parameters = { type: "object", properties: { tema: { type: "string" } }, required: ["tema"] };
         expect(paraToolsClaude({

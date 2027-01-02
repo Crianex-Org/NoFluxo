@@ -41,6 +41,7 @@
 				normalizeSearchText(c.nomeCurso).includes(q) ||
 				(c.tipoCurso && normalizeSearchText(c.tipoCurso).includes(q)) ||
 				(c.turno && normalizeSearchText(c.turno).includes(q)) ||
+				(c.campus && normalizeSearchText(c.campus).includes(q)) ||
 				(c.matrizCurricular && normalizeSearchText(c.matrizCurricular).includes(q))
 		);
 	});
@@ -182,7 +183,7 @@
 									class="flex w-full flex-col items-stretch gap-1 rounded-lg border border-border bg-foreground/5 px-4 py-3 text-left transition-colors hover:bg-foreground/10 hover:border-amber-500/30 disabled:opacity-50"
 								>
 									<div class="flex items-start justify-between gap-2">
-										<span class="font-medium text-foreground/90">{curso.nomeCurso}</span>
+										<span class="font-medium text-foreground/90">{curso.nomeCurso}{curso.campus ? ` · ${curso.campus}` : ''}</span>
 										<span class="shrink-0 text-xs text-amber-700 dark:text-amber-400">Ver fluxograma →</span>
 									</div>
 									<p class="text-xs">

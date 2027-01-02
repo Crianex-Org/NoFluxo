@@ -1,9 +1,14 @@
 <script lang="ts">
 	import { planoFormaturaStore } from '$lib/stores/plano-formatura.store.svelte';
 	import { fluxogramaStore } from '$lib/stores/fluxograma.store.svelte';
-	import { Bot } from 'lucide-svelte';
+	import DarcyMascote from '$lib/components/icons/DarcyMascote.svelte';
+	import { numeroDoSemestre } from './plano-impressao';
 	import ChatPanel from '$lib/components/chat/ChatPanel.svelte';
 	import { authStore } from '$lib/stores/auth';
+	import { darcyStore } from '$lib/stores/darcy.store.svelte';
+
+	/** Ações da janela flutuante, desenhadas pelo dock do `ChatPanel`. */
+	let { onFechar, onRestaurar }: { onFechar: () => void; onRestaurar: () => void } = $props();
 
 	let authState = $derived($authStore);
 	const semestreAtual = $derived(authState.user?.dadosFluxograma?.semestreAtual ?? 1);
@@ -42,7 +47,7 @@
 		if (!plano || !plano.plano || plano.plano.length === 0) {
 			// Fallbacks
 			starters.push({ prefix: 'Como', badge: 'antecipar', suffix: 'minha formatura?', message: 'Como posso antecipar minha formatura?' });
-			starters.push({ prefix: 'Quais as turmas', badge: 'disponíveis?', suffix: '', message: 'Mostre as turmas ofertadas esse semestre' });
+			starters.push({ prefix: 'Quanto', badge: 'falta', suffix: 'pra me formar?', message: 'Quanto falta pra eu me formar?' });
 			return starters;
 		}
 
@@ -52,7 +57,8 @@
 		};
 		const heaviest = plano.plano.reduce((prev, curr) => (calcPeso(prev) > calcPeso(curr) ? prev : curr));
 		if (heaviest && (calcPeso(heaviest) >= 30 || heaviest.creditos >= 20)) {
-			const num = semestreAtual + heaviest.indice + 1;
+			const temMATR = 'semestreAtual' in plano && (plano.semestreAtual?.materias?.length ?? 0) > 0;
+			const num = numeroDoSemestre(heaviest, heaviest.indice, semestreAtual, temMATR);
 			starters.push({
 				prefix: 'Semestre',
 				badge: `${num}`,
@@ -69,7 +75,7 @@
 			const m = criticas[0] as any;
 			starters.push({ prefix: 'Ver turmas de', badge: nomeParaBadge(m.codigo), suffix: '', message: `/turmas ${m.codigo}` });
 		} else {
-			starters.push({ prefix: 'Buscar', badge: 'turmas disponíveis', suffix: '', message: 'Mostre turmas com vagas sobrando' });
+			starters.push({ prefix: 'O que pegar no', badge: 'próximo semestre', suffix: '?', message: 'O que eu devo pegar no próximo semestre?' });
 		}
 
 		// 3. Adiar matéria próxima
@@ -80,8 +86,8 @@
 		}
 
 		// 4. Perguntas Gerais Fixas
-		starters.push({ prefix: 'Como posso', badge: 'adiantar', suffix: 'o curso?', message: 'Como posso antecipar minha formatura?' });
-		starters.push({ prefix: 'Tem como', badge: 'reduzir', suffix: 'a carga global?', message: 'Tem como reduzir a carga de créditos do meu plano?' });
+		starters.push({ prefix: 'Como', badge: 'antecipar', suffix: 'minha formatura?', message: 'Como posso antecipar minha formatura?' });
+		starters.push({ prefix: 'Tem como', badge: 'reduzir', suffix: 'a carga do plano?', message: 'Tem como reduzir a carga de créditos do meu plano?' });
 
 		const uniqueStarters = Array.from(new Map(starters.map(item => [item.message, item])).values());
 		return uniqueStarters.slice(0, 4);
@@ -102,10 +108,14 @@
 	assistantName="Darcy AI"
 	placeholder="Ex: Adie Física 1 para o próximo semestre..."
 	{onSend}
+	onNovaConversa={(o) => darcyStore.novaConversa(o)}
+	conversasAnteriores
+	{onFechar}
+	{onRestaurar}
 >
 	{#snippet emptyState()}
 		<div class="w-16 h-16 rounded-3xl bg-pink-500/10 border border-pink-500/50 flex items-center justify-center mb-4 shadow-[0_0_30px_rgba(236,72,153,0.15)] backdrop-blur-md shrink-0">
-			<Bot class="h-8 w-8 text-pink-600 dark:text-pink-400" />
+			<DarcyMascote class="h-12 w-12" />
 		</div>
 		<h3 class="text-xl font-semibold text-foreground tracking-tight">Pergunte à nossa IA</h3>
 		<p class="text-[12px] text-muted-foreground mt-2 max-w-[280px] leading-relaxed">

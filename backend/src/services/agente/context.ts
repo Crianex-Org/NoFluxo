@@ -8,12 +8,14 @@
  * Design: docs/chat-agente-planejador-spec.md
  */
 
+import type { FatoConsultado } from "./fatos";
 import { gerarPlanoCompletov2 } from "../plano_formatura.service";
 import type {
     MateriaInput,
     PlanoFormaturav2,
     PreferenciasPlano,
     MateriaPlano,
+    OfertaVerao,
 } from "../../types/planejamento";
 import type { LlmUsage } from "../../utils/ai_usage_logger";
 import type { Universidade } from "../../config/universidade";
@@ -25,6 +27,11 @@ import type { Universidade } from "../../config/universidade";
 export interface MensagemChat {
     role: "user" | "assistant";
     content: string;
+    /**
+     * Só em mensagem do assistente: o que as tools devolveram naquele turno
+     * (ver agente/fatos.ts). Vem do cliente, já validado pelo controller.
+     */
+    fatos?: FatoConsultado[];
 }
 
 export interface RestricoesPlanoInternas {
@@ -55,6 +62,12 @@ export interface AgenteContexto {
     preferencias: PreferenciasPlano;
     restricoes: RestricoesPlanoInternas;
     codigosComOferta: Set<string>;
+    /** Período letivo de referência (periodo_letivo.service); ausente no contexto leve. */
+    periodoAtivo?: string;
+    /** Aulas do período de referência rolando? (false em férias); ausente = true. */
+    emAulas?: boolean;
+    /** Oferta do verão (AAAA.4); ausente no contexto leve. */
+    ofertaVerao?: OfertaVerao;
     /**
      * Quando true, tools de recomendação (buscar_materias_unb) devolvem só matérias
      * com turma ofertada no período ativo. Ligado pelo chat embutido no Montador de
@@ -76,6 +89,8 @@ export interface AgenteContexto {
 
 export interface AgenteResultado {
     reply: string;
+    /** Resumo do que as tools devolveram neste turno; o cliente reenvia no histórico. */
+    fatos?: FatoConsultado[];
     plano?: PlanoFormaturav2;
     restricoes: RestricoesPlanoInternas;
     /** Uso de tokens por chamada ao LLM (tracking de custo no dashboard admin). */
@@ -158,7 +173,10 @@ export function gerarPlanoDoContexto(ctx: AgenteContexto): PlanoFormaturav2 {
                 adicionarEm: ctx.restricoes.adicionarEm,
             },
         },
-        ctx.codigosComOferta
+        ctx.codigosComOferta,
+        ctx.periodoAtivo,
+        ctx.ofertaVerao,
+        ctx.emAulas ?? true
     );
 }
 
@@ -214,7 +232,8 @@ export function resumoDoPlano(plano: PlanoFormaturav2, ctx: AgenteContexto): Rec
         chComplementarFaltante: plano.chComplementarFaltante,
         cargaPorSemestre: plano.plano.map((s) => ({
             indice: s.indice,
-            numeroSemestre: ctx.numeroPeriodo + s.indice + 1,
+            // Verão não é semestre numerado. Número calculado no Motor 2 (numerarSemestresDoPlano).
+            numeroSemestre: s.tipo === "verao" ? null : (s.numeroSemestre ?? ctx.numeroPeriodo + s.indice + 1),
             semestreLabel: s.semestre,
             creditos: s.creditos,
         })),

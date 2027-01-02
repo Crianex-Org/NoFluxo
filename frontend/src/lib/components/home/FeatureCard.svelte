@@ -1,6 +1,9 @@
 <script lang="ts">
+	import type { Component } from 'svelte';
+
+	/** Ícone do lucide-svelte (classe) ou componente Svelte 5 próprio, como o DarcyIcon. */
 	// eslint-disable-next-line @typescript-eslint/no-explicit-any
-	type IconComponent = new (...args: any[]) => any;
+	type IconComponent = (new (...args: any[]) => any) | Component<any>;
 
 	interface Props {
 		icon: IconComponent;

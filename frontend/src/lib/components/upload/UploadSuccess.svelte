@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { CheckCircle, RotateCcw, ArrowRight } from 'lucide-svelte';
+	import { CircleCheckBig, RotateCcw, ArrowRight } from 'lucide-svelte';
 	import ProcessingResults from './ProcessingResults.svelte';
 	import type { CasarDisciplinasResponse, UploadPdfResponse } from '$lib/services/upload.service';
 
@@ -15,12 +15,12 @@
 
 <div class="success-wrap">
 	<div class="success-icon">
-		<CheckCircle class="size-10 text-emerald-700 sm:size-12 dark:text-emerald-400" stroke-width="2" />
+		<CircleCheckBig class="size-10 text-emerald-700 sm:size-12 dark:text-emerald-400" stroke-width="2" />
 	</div>
 
 	<div class="success-text">
-		<h3 class="success-title">Processamento concluído</h3>
-		<p class="success-sub">Seu histórico foi processado. Revise os dados abaixo antes de abrir o fluxograma.</p>
+		<h3 class="success-title">Histórico lido</h3>
+		<p class="success-sub">Confira o resumo e abra seu fluxograma.</p>
 	</div>
 
 	<div class="results w-full min-w-0">
@@ -30,7 +30,7 @@
 	<div class="actions">
 		<button type="button" class="btn-primary nf-cta-glow" onclick={onsave}>
 			<ArrowRight class="size-4" />
-			Visualizar fluxograma
+			Abrir fluxograma
 		</button>
 		<button type="button" class="btn-secondary" onclick={onreset}>
 			<RotateCcw class="size-4" />

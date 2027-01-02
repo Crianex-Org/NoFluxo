@@ -1,6 +1,7 @@
 <script lang="ts">
+	import type { Snippet } from 'svelte';
 	import {
-		ArrowLeft,
+		ArrowLeft, MapPin,
 		Camera,
 		RefreshCw,
 		Home,
@@ -23,12 +24,16 @@
 	import { parseCurriculoCompleto } from '$lib/types/matriz';
 
 	interface Props {
+		simulationActions?: Snippet;
 		courseName: string;
 		matrizCurricular?: string;
 		/** Ex.: Bacharelado, Licenciatura — vem da tabela cursos.tipo_curso */
 		tipoCurso?: string | null;
 		/** Diurno / Noturno — vem de cursos.turno (ou inferido do currículo). Não exibe se vazio. */
 		turno?: string | null;
+		/** cursos.campus; não exibe se vazio. */
+		campus?: string | null;
+		unidade?: { sigla: string; nome: string } | null;
 		/** Lista de matrizes do mesmo curso para o seletor "Trocar matriz" */
 		matrizes?: Array<{ curriculoCompleto: string; status?: string | null }>;
 		curriculoCompletoAtual?: string | null;
@@ -42,10 +47,13 @@
 	}
 
 	let {
+		simulationActions,
 		courseName,
 		matrizCurricular = '',
 		tipoCurso = null,
 		turno = null,
+		campus = null,
+		unidade = null,
 		matrizes = [],
 		curriculoCompletoAtual = null,
 		onMatrizChange,
@@ -54,6 +62,7 @@
 		showFluxogramViewMenu = false,
 		onOpenFluxogramHelp
 	}: Props = $props();
+	let unidadeAberta = $state(false);
 
 	const store = fluxogramaStore;
 	let showConfirmDelete = $state(false);
@@ -119,7 +128,7 @@
 	style="background: hsl(var(--card) / 0.85); backdrop-filter: blur(16px) saturate(1.4); -webkit-backdrop-filter: blur(16px) saturate(1.4); border-color: hsl(var(--border) / 0.9);"
 >
 	<div
-		class="flex w-full max-w-full min-w-0 flex-col gap-2 md:flex-row md:flex-wrap md:items-center md:justify-between md:gap-3"
+		class="flex w-full max-w-full min-w-0 flex-col gap-2 md:flex-row md:flex-wrap md:items-center md:justify-between md:gap-x-3 {cabecalho.recolhido ? 'md:gap-y-1' : 'md:gap-y-3'}"
 	>
 		<div class="flex min-w-0 flex-1 flex-col gap-0 md:min-w-0">
 			<div class="flex min-w-0 items-center gap-1.5 sm:gap-2">
@@ -142,6 +151,28 @@
 					>
 						{courseName}
 					</h1>
+					{#if campus || unidade}
+						<!-- Uma linha só; tocar mostra o nome completo da unidade. -->
+						<button
+							type="button"
+							class="flex max-w-full min-w-0 items-center gap-1.5 text-left"
+							aria-expanded={unidade ? unidadeAberta : undefined}
+							onclick={() => (unidadeAberta = !unidadeAberta)}
+						>
+							{#if campus}
+								<span class="inline-flex w-fit shrink-0 items-center gap-1 rounded-md border border-sky-600/40 bg-sky-500/15 px-2 py-0.5 text-xs font-semibold text-sky-800 dark:border-sky-400/40 dark:text-sky-200" title="Campus">
+									<MapPin class="h-3 w-3 shrink-0" />
+									{campus}
+								</span>
+							{/if}
+							{#if unidade?.sigla}
+								<span class="truncate text-xs text-muted-foreground">{unidade.sigla}</span>
+							{/if}
+						</button>
+						{#if unidadeAberta && unidade}
+							<p class="text-xs text-muted-foreground">{unidade.nome}</p>
+						{/if}
+					{/if}
 					<div
 						class="mt-1.5 flex flex-wrap items-center gap-x-1.5 gap-y-1 {cabecalho.recolhido ? 'md:mt-0' : ''}"
 					>
@@ -173,10 +204,6 @@
 							<p class="min-w-0 truncate text-xs text-muted-foreground sm:text-sm">{matrizCurricular}</p>
 						{/if}
 					</div>
-					{#if cabecalho.recolhido}
-						<!-- Recolhido, a barra da legenda some: a legenda vem compacta para cá -->
-						<FluxogramaLegendaStatus compacta class="hidden md:flex" />
-					{/if}
 				</div>
 			</div>
 		</div>
@@ -186,7 +213,7 @@
 			md+: flex em linha (md:contents repassa filhos ao flex pai).
 		-->
 		<div
-			class="flex w-full min-w-0 shrink-0 flex-col gap-2 md:w-auto md:flex-row md:flex-wrap md:items-center md:justify-end md:gap-2"
+			class="flex w-full min-w-0 shrink-0 flex-col gap-2 md:w-auto md:max-w-full md:flex-row md:flex-wrap md:items-center md:justify-end md:gap-2"
 		>
 			{#if matrizes.length > 1 && onMatrizChange}
 				<div
@@ -206,6 +233,9 @@
 					</select>
 					<span class="hidden shrink-0 text-xs text-muted-foreground md:inline">Trocar matriz</span>
 				</div>
+			{/if}
+			{#if simulationActions}
+				<div class="flex flex-wrap items-center gap-2 md:contents">{@render simulationActions()}</div>
 			{/if}
 			{#if showBackToMyFluxogram}
 				<button
@@ -331,6 +361,10 @@
 				{/if}
 			</button>
 		</div>
+		{#if cabecalho.recolhido}
+			<!-- Abaixo do curso, alinhada ao título, sem comprimir as ações à direita. -->
+			<FluxogramaLegendaStatus compacta class="hidden w-full pl-11 md:flex md:flex-nowrap md:whitespace-nowrap" />
+		{/if}
 	</div>
 
 	<ScreenshotChoiceModal

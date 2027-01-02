@@ -135,6 +135,10 @@ for (const curso of CURSOS) {
 	test(`modo Todas: setas não cruzam cards — ${curso}`, async ({ page }) => {
 		test.setTimeout(240_000);
 		await abrirFluxograma(page, curso);
+		// a tela abre em "Diretas"; sem isso o teste media os arcos do hover acidental
+		await page.mouse.move(2, 2);
+		await page.getByRole('button', { name: 'Todas', exact: true }).click();
+		await page.waitForTimeout(2500);
 		const { cards, paths, url } = await coletar(page);
 
 		// Algumas matrizes (licenciaturas do campo, p.ex.) não declaram nenhum pré-requisito.

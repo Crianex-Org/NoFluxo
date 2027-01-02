@@ -1,6 +1,6 @@
 # Plano — Darcy recomendar optativas da matriz do aluno
 
-Data: 17/11/2026 · Estado: implementado em 17/11/2026 (local, sem commit) · Área: backend, agente planejador
+Data: 17/11/2026 · Estado: implementado em 17/11/2026 (commit `67bd67e3`) · Área: backend, agente planejador
 
 ## 1. Problema
 

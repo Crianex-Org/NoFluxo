@@ -8,6 +8,7 @@ import {
 	createCoRequisitoModelFromJson,
 	createEquivalenciaModelFromJson
 } from '$lib/factories';
+import { resolverUnidade, type UnidadeRow } from '$lib/utils/unidade';
 import { getCodigosFromExpressaoLogica } from '$lib/utils/expressao-logica';
 
 /**
@@ -73,6 +74,8 @@ class FluxogramaService {
 		// 3) Matriz representativa (curriculo_completo) por curso, direto da tabela matrizes.
 		const matrizesResumo = await supabaseDataService.getMatrizesResumoPorCurso();
 
+		const unidades = await this.unidadesPorId();
+
 		// 4) Monta MinimalCursoModel com base em cursos + créditos + matriz.
 		return cursosRows.map((c: Record<string, unknown>, index: number) => {
 			const rawId = c.id_curso ?? c.idCurso;
@@ -107,7 +110,9 @@ class FluxogramaService {
 				creditos,
 				classificacao: '',
 				tipoCurso: tipoCursoRaw !== '' ? tipoCursoRaw : '',
-				turno
+				turno,
+				campus: c.campus != null ? String(c.campus) : null,
+				unidade: resolverUnidade(c.id_unidade, unidades)
 			};
 		});
 	}
@@ -209,7 +214,22 @@ class FluxogramaService {
 	async getCourseDataByCurriculoCompleto(curriculoCompleto: string): Promise<CursoModel> {
 		if (!curriculoCompleto?.trim()) throw new Error('curriculo_completo não informado');
 		const raw = await supabaseDataService.getCourseFlowchartDataByCurriculoCompleto(curriculoCompleto.trim());
-		return this.buildCursoModelFromRaw(raw);
+		return this.comUnidade(this.buildCursoModelFromRaw(raw), raw.curso);
+	}
+
+	/** A unidade é informação extra: falha ao buscá-la não impede o fluxograma. */
+	private async unidadesPorId(): Promise<Map<number, UnidadeRow>> {
+		try {
+			const linhas = (await supabaseDataService.getUnidades()) as UnidadeRow[];
+			return new Map(linhas.map((u) => [u.id_unidade, u]));
+		} catch {
+			return new Map();
+		}
+	}
+
+	private async comUnidade(curso: CursoModel, linha: Record<string, unknown>): Promise<CursoModel> {
+		curso.unidade = resolverUnidade(linha.id_unidade, await this.unidadesPorId());
+		return curso;
 	}
 
 	/**
@@ -226,7 +246,7 @@ class FluxogramaService {
 			coRequisitos: raw.coRequisitos?.length ?? 0,
 			equivalencias: raw.equivalencias?.length ?? 0
 		});
-		return this.buildCursoModelFromRaw(raw);
+		return this.comUnidade(this.buildCursoModelFromRaw(raw), raw.curso);
 	}
 
 	private buildCursoModelFromRaw(raw: {
@@ -288,7 +308,8 @@ class FluxogramaService {
 			preRequisitos: preRequisitosInCurso,
 			coRequisitos: coRequisitosInCurso,
 			curriculoCompleto: curriculoCompleto ?? undefined,
-			turno: turnoResolved ?? null
+			turno: turnoResolved ?? null,
+			campus: (raw.curso as { campus?: string | null }).campus ?? null
 		};
 
 		const materiaByNorm = new Map(materias.map((m) => [codigoNorm(m.codigoMateria), m]));

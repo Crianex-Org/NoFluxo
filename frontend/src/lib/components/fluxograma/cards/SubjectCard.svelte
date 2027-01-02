@@ -1,10 +1,13 @@
 <script lang="ts">
 	import type { MateriaModel } from '$lib/types/materia';
+	import { isMateriaAprovada, type DadosMateria } from '$lib/types/user';
 	import { getStatusLabel } from '$lib/types/materia';
 	import {
 		SubjectStatusEnum,
 		canBeTaken,
+		codigoNaMatriz,
 		hasPrerequisites,
+		isModuloLivre,
 		isOptativa,
 		type SubjectStatusValue
 	} from '$lib/types/materia';
@@ -18,9 +21,16 @@
 	import MateriaNaturezaBadge from '$lib/components/materia/MateriaNaturezaBadge.svelte';
 	import { Check, Circle, CircleDashed, Clock, Lock, X } from 'lucide-svelte';
 	import { subjectCardAriaLabel } from './subject-card-colors';
+	import { textoDoItemRodape } from '$lib/utils/export-conexoes';
 
 	interface Props {
 		materia: MateriaModel;
+		/**
+		 * Tentativa específica do histórico que este card representa. Disciplina
+		 * repetível tem um card por semestre cursado: o status é o daquela
+		 * tentativa, não o do código (#468).
+		 */
+		tentativa?: DadosMateria;
 		/** Optativa colocada manualmente no fluxograma (badge). */
 		showOptBadge?: boolean;
 		/** Abrir modal de detalhes (nome evita conflito com `onclick` do Svelte no `<button>`) */
@@ -30,19 +40,25 @@
 		onlongpress?: () => void;
 	}
 
-	let { materia, showOptBadge = false, onOpenDetails, onOpenChain, onlongpress }: Props = $props();
+	let { materia, tentativa, showOptBadge = false, onOpenDetails, onOpenChain, onlongpress }: Props = $props();
 
 	const store = fluxogramaStore;
 	/** Garante re-render ao mudar histórico / optativas (store em .svelte.ts). */
 	let status = $derived.by(() => {
 		void store.diagramLayoutRevision;
 		void store.userFluxograma;
+		if (tentativa) {
+			// Cards de tentativa só existem para aprovação ou matrícula em curso.
+			return isMateriaAprovada(tentativa)
+				? SubjectStatusEnum.COMPLETED
+				: SubjectStatusEnum.IN_PROGRESS;
+		}
 		return store.getSubjectStatus(materia);
 	});
 	let userData = $derived.by(() => {
 		void store.diagramLayoutRevision;
 		void store.userFluxograma;
-		return store.getSubjectUserData(materia.codigoMateria);
+		return tentativa ?? store.getSubjectUserData(materia.codigoMateria);
 	});
 	let concluidaPorEquivalencia = $derived(
 		status === SubjectStatusEnum.COMPLETED && userData?.tipoDado === 'equivalencia'
@@ -54,16 +70,14 @@
 	 */
 	/**
 	 * Módulo livre: componente cursado FORA da matriz do curso (monitoria,
-	 * eletiva de outro curso — os itens "#" do SIGAA). Esses cards são
-	 * sintetizados pelo store com idMateria negativo; classificá-los como
-	 * optativa estava errado.
+	 * eletiva de outro curso — os itens "#" do SIGAA) que também não vale uma
+	 * optativa por equivalência (isModuloLivre). O card fora da matriz que vale
+	 * optativa leva a etiqueta de optativa.
 	 */
-	let ehModuloLivre = $derived(materia.idMateria < 0);
+	let ehModuloLivre = $derived(isModuloLivre(materia));
 	let ehOptativa = $derived(!ehModuloLivre && (showOptBadge || isOptativa(materia)));
 	/** "Optatória": optativa exigida como pré-requisito de obrigatória. */
-	let obrigatoriasQueExigem = $derived(
-		store.optatorias.get(materia.codigoMateria.trim().toUpperCase()) ?? []
-	);
+	let obrigatoriasQueExigem = $derived(store.optatorias.get(codigoNaMatriz(materia)) ?? []);
 	let ehOptatoria = $derived(ehOptativa && obrigatoriasQueExigem.length > 0);
 	/** Etiqueta de natureza a renderizar; 'obrigatoria' não rende nada. */
 	let naturezaBadge: 'obrigatoria' | 'optativa' | 'modulo_livre' | 'optatoria' = $derived(
@@ -94,6 +108,18 @@
 	let connectionsEnabled = $derived(store.state.connectionMode !== 'off');
 	/** No modo "Todas", desktop usa clique para fixar foco (como 1º toque no mobile); hover usa só pré-visualização */
 	let isAllConnectionsMode = $derived(store.state.connectionMode === 'all');
+
+	/**
+	 * Modo "Todas" com o desenho da exportação: o card ganha altura para as portas das
+	 * setas e, quando um pré/co-requisito pula semestres, o rodapé "Também requer (sem. N)".
+	 */
+	let layoutTodas = $derived(isAllConnectionsMode ? store.layoutModoTodas : null);
+	let codigoNormalizado = $derived(materia.codigoMateria.trim().toUpperCase());
+	let rodapeTodas = $derived(layoutTodas?.rodapes.get(codigoNormalizado) ?? null);
+	/** Altura mínima do bloco de cima (portas ficam entre o topo do card e o rodapé). */
+	let alturaCorpoTodas = $derived(
+		Math.max(0, (layoutTodas?.alturaPortas.get(codigoNormalizado) ?? 0) - 11)
+	);
 	let isDirectConnectionsMode = $derived(store.state.connectionMode === 'direct');
 	/** Cadeia: pré-requisitos e desbloqueios transitivos (a matéria toda até o foco). */
 	let isChainConnectionsMode = $derived(store.state.connectionMode === 'chain');
@@ -417,6 +443,10 @@
 >
 	<!-- WCAG 1.4.1: o status não pode depender só da cor — texto para leitores de tela. -->
 	<span class="sr-only">Status: {getStatusLabel(status)}</span>
+	<div
+		class="flex flex-col"
+		style:min-height={alturaCorpoTodas ? `${alturaCorpoTodas}px` : undefined}
+	>
 	<div class="mb-1 flex shrink-0 items-center justify-between gap-1">
 		<span class="flex min-w-0 items-center gap-1 text-[length:clamp(11px,5.8cqw,13.5px)] font-semibold uppercase tracking-wider opacity-100">
 			<StatusIcon class="h-3 w-3 shrink-0" strokeWidth={2.75} aria-hidden="true" />
@@ -442,6 +472,36 @@
 		<p class="mt-1 text-[length:clamp(9px,4.8cqw,11px)] font-medium leading-snug dark:opacity-75" aria-live="polite">
 			libera {directDependents.size}
 		</p>
+	{/if}
+	</div>
+
+	<!-- Modo "Todas": dependência de semestre não vizinho (sem seta), como na exportação -->
+	{#if rodapeTodas && layoutTodas}
+		<div
+			data-rodape-todas
+			class="mt-1.5 flex flex-col gap-0.5 border-t border-border pt-1 text-[12px] font-semibold leading-[15px]"
+			style:color={layoutTodas.cores.rotulo}
+		>
+			{#each rodapeTodas as linha (linha.rotulo)}
+				<div class="flex items-start gap-1.5">
+					<span class="flex-none font-extrabold">{linha.rotulo}</span>
+					<div class="flex flex-col">
+						{#each linha.itens as item (item.codigo)}
+							<div>
+								<span
+									class="font-bold"
+									style:color={item.tipo === 'co'
+										? layoutTodas.cores.co
+										: (layoutTodas.cores.origem.get(item.codigo) ?? layoutTodas.cores.neutra)}
+									>{item.codigo}</span
+								>
+								{textoDoItemRodape(item)}
+							</div>
+						{/each}
+					</div>
+				</div>
+			{/each}
+		</div>
 	{/if}
 
 	<!-- Etiquetas no canto inferior direito: natureza (opt./optatória) empilha

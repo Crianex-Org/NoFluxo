@@ -59,6 +59,8 @@ test('alto contraste ligado: home sem violações e tokens sobrescritos', async 
 	await expect(page.locator('html')).toHaveClass(/a11y-high-contrast/);
 	const fg = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--foreground').trim());
 	expect(fg).toBe('0 0% 0%');
+	const wordmarkNex = page.locator('.home-footer .wordmark .nex');
+	await expect(wordmarkNex).toHaveCSS('color', 'rgb(0, 0, 0)');
 	const results = await new AxeBuilder({ page }).withTags(TAGS).analyze();
 	expect(results.violations, JSON.stringify(results.violations, null, 2)).toEqual([]);
 });

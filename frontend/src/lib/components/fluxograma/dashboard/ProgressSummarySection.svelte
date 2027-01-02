@@ -6,6 +6,7 @@
 	import { getTotalCreditsCompleted, getCurrentSubjectCodes } from '$lib/types/user';
 	import { GraduationCap, Calendar, X, Loader2 } from 'lucide-svelte';
 	import { formatarIraParaExibicao, IRA_NAO_ENCONTRADO } from '$lib/utils/ira';
+	import { pct } from '$lib/utils/percentual-integralizacao';
 	import IntegralizacaoSection from '$lib/components/fluxograma/dashboard/IntegralizacaoSection.svelte';
 	import { portal } from '$lib/actions/portal';
 
@@ -60,9 +61,9 @@
 		integralizacaoLoading
 			? null
 			: integralizacao && integralizacao.exigido.chTotal > 0
-				? Math.round((integralizacao.realizado.chTotal / integralizacao.exigido.chTotal) * 100)
+				? pct(integralizacao.exigido.chTotal, integralizacao.realizado.chTotal)
 				: totalCredits > 0
-					? Math.round((completedCredits / totalCredits) * 100)
+					? pct(totalCredits, completedCredits)
 					: null
 	);
 	let progressSublabel = $derived(
@@ -192,7 +193,7 @@
 						{#if simulacaoMatr}
 							{@const pctSimulado =
 								integralizacao && integralizacao.exigido.chTotal > 0
-									? Math.round((simulacaoMatr.totalSimulado / integralizacao.exigido.chTotal) * 100)
+									? pct(integralizacao.exigido.chTotal, simulacaoMatr.totalSimulado)
 									: null}
 							<div
 								class="mt-2 flex flex-col items-start gap-1 sm:items-end"

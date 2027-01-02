@@ -19,7 +19,7 @@ jobs:
     # O Playwright do frontend (1.58) não instala o Chromium no ubuntu-26.04
     # ("does not support chromium on ubuntu26.04-x64"). Voltar para
     # ubuntu-latest junto com a atualização do Playwright nos dois lockfiles.
-    runs-on: ubuntu-24.04
+    runs-on: ${{ (github.event_name == 'push' || (github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]' && github.event.pull_request.user.login != 'dependabot[bot]')) && 'nofluxo-ci-toolchain' || 'ubuntu-24.04' }}
     timeout-minutes: 20
     continue-on-error: true
     env:
@@ -42,7 +42,11 @@ jobs:
       - name: Testes unitários de acessibilidade (axe + jsdom)
         run: npm run test:a11y
       - name: Instalar Chromium do Playwright
+        if: runner.environment == 'github-hosted'
         run: npx playwright install --with-deps chromium
+      - name: Instalar Chromium na imagem ARC
+        if: runner.environment == 'self-hosted'
+        run: npx playwright install chromium
       - name: Varredura axe nas rotas públicas
         run: npm run test:e2e:a11y
       - name: Relatório do Playwright

@@ -63,11 +63,11 @@ or the live Supabase schema matches these files.
 | Area | Entry points and role |
 |---|---|
 | Catalogue structures | `DBA/scraping/scraping_ementa.py::scrape_estruturas`, `extract_dados_por_nivel`, `extract_prazos_cargas` collect curricular structures and graduation metadata. |
-| Subject relationships | `DBA/scraping/scraping_equivalencias.py::processar_departamento`, `coleta_dados`, `salvar_por_departamento` collect subject details, prerequisites, corequisites and generic/course-specific equivalences. |
+| Subject relationships | `DBA/scraping/scraping_equivalencias.py::processar_departamento`, `coleta_dados`, `salvar_por_departamento` collect subject details, prerequisites, corequisites and generic/course-specific equivalences. The session visits `SIGAA_HOME_URL` before the component search (without it SIGAA answers the search POST with 302 to `/sigaa/public/` and every department came back empty, #108); a result page with neither `table.listagem` nor the `SIGAA_BUSCA_VAZIA` notice raises and enters the retry loop. HTML parsing is pure: `parse_detalhes_componente` → `extrair_detalhes` (only the `visualizacao` table's own rows) and `extrair_equivalencias_especificas` (each `tr` once, active rows only — no end-of-validity date). |
 | Offerings | `DBA/scraping/scraping_turmas.py::main`, `processar_departamento`, `coleta_dados` collect classes for an explicit year/semester. |
 | Department inventory | `DBA/scraping/atualizar_departamentos_id.py::coletar_ids_departamento` and `DBA/scraping/departamentos_ID_unb.csv` support department traversal. |
 | Academic calendar | `DBA/scraping/scraping_calendario_academico.py::parse_calendario`, `scrape_calendario_academico` collect regular `.1`/`.2` periods from the SAA calendar page. |
-| Database synchronization | `DBA/database/01_insert_cursos_matrizes_materias.py` through `05_insert_calendario_academico.py` provide the ingestion operations described below. |
+| Database synchronization | `DBA/database/01_insert_cursos_matrizes_materias.py` through `06_insert_calendario_eventos.py` provide the ingestion operations described below. |
 | Logical expressions | `DBA/database/expressao_parser.py::parse_expression` converts textual subject expressions to JSONB trees; `diff_utils.py::diff_campos` implements field synchronization rules. |
 | Retained Python PDF parser | `DBA/parse_pdf/pdf_parser_final.py::upload_pdf` exposes a Flask test/development endpoint. |
 | Current browser PDF parser | `frontend/src/lib/services/pdf/pdfParser.ts::parsePdf` orchestrates PDF.js positional discipline extraction and text metadata extraction. |
@@ -92,6 +92,27 @@ workflows run catalogue, relationship, offering and calendar synchronization as
 separate operations. All five ingestion scripts have `--dry-run`, but dry runs
 still initialize the Supabase client and read database state; they are not
 offline validation commands.
+
+### Campus and academic units (2026-12-21)
+
+`DBA/scraping/scraping_campus_unidade.py` reads the official Dados Abertos UnB
+datasets `cursos-de-graduacao` and `unidades-academicas`. It fills
+`public.unidades` (all units; `id_unidade_pai` is NULL when the parent is not in
+the dataset) and `cursos.campus`, `cursos.id_unidade` (most specific unit; the
+faculty of a department is its parent) and `cursos.id_curso_sigaa`. The bridge
+from dataset course id to `cursos.id_curso` is the SIGAA curriculum page, cached
+in `mapeamento_opcao_cache.json`. A dataset record matched by code is never
+borrowed by name for a homonym; unmatched courses stay NULL.
+
+It is a manual step (dry run by default, `--apply` writes); no workflow runs it,
+so newly ingested courses have no campus. The migration
+`20261221_cursos_campus_unidade.sql` and the matrix cleanup
+`20261221b_limpeza_matrizes_duplicadas.sql` were exercised on a local stack
+(`supabase/local-dev/`); this document does not prove they are applied anywhere else.
+
+`get_or_create_curso` identifies a course only by its code. The former lookup by
+name, shift and degree attached matrices to homonyms (Enfermagem Ceilândia on the
+Darcy course).
 
 ### 01 — courses, matrices, subjects and curriculum membership
 
@@ -200,9 +221,58 @@ The generated `limite_matricula_25pct` column is deliberately omitted from
 writes. A metadata-only change in `texto_bruto` does not trigger an upsert when
 all existing dates are unchanged.
 
-The scraper locates year sections and regular semester ranges in the SAA HTML;
-special periods such as `.4` are omitted. This depends on the page's structure
+The scraper locates year sections and semester ranges `.1`, `.2` and summer `.4`
+in the SAA HTML (summer line observed as `2026.4 (verão): 11/01 a 17/02/2027`,
+start without year, crossing the year boundary; `ano` stays 2026). Other special
+periods are omitted. Validation accepts `AAAA.[124]`; a local, unapplied migration
+relaxes any DB format CHECK, and production RPCs `periodo_letivo_atual()`/
+`periodo_letivo_vigente` should ignore `.4` (not verifiable from the repo). This depends on the page's structure
 and is not proof of current calendar accuracy.
+
+### 06 — calendar events from SAA PDFs (2026-12-20, source + local tests only)
+
+`DBA/scraping/scraping_calendario_eventos.py` discovers the PDF links on the SAA
+calendar page by link text/accordion ("Calendário de Matrícula 2027.1
+(15/12/2026)", "Calendário por Atividades …", "Calendário de Verão … – 2026.4
+(…)"); the date in parentheses is the PDF version and the newest per
+(type, period) wins (URL naming is not trusted). A recognized link without the
+"(dd/mm/aaaa)" version is kept as the oldest possible version (used only when no
+other link for that period exists; `pdf_versao` null) and raises one
+`::warning::` per link. `baixar_pdf` accepts only
+`https://saa.unb.br` (no foreign-host redirects, ≤ 2 MB, PDF Content-Type and
+`%PDF` signature), in memory. `extrair_paginas_pdf` uses pdfplumber
+(`DBA/scraping/requirements.txt`) lazily; parsers are pure functions over
+words/tables: `parse_matricula` (x-coordinate columns, 12 events + `periodo_aulas`),
+`parse_verao` (table, no rematrícula, year rollover) and best-effort
+`parse_atividades` (período letivo/aulas, 25/50/75% marks, retirada,
+trancamentos, consolidação de menção, desligamento, legend holidays). Hours come
+only from descriptions; otherwise 00:00 / 23:59:59 at -03:00; an end "23h59"
+becomes 23:59:59. `validar_evento` drops (with `::warning::`) rows whose
+start > end, short-window events > 60 days, **timed** description dates
+("HHh … do dia DD/MM") diverging from the date column, or dates outside
+[aulas start − 120 d, aulas end + 60 d] — detects the real 2026.2
+"30/01 e 31/07/2026" typo. A date quoted without hour mid-sentence ("… vaga na
+matrícula até 01/03/2027") that diverges is only a `::warning::`; the event is
+kept with the column dates. `ordem`: MMDD of the date for single-day types
+(`feriado`, `ponto_facultativo`, `marco_25/50/75pct`; 02/04 → 402), stable when a
+PDF rectification inserts a holiday; other types 0, or 0, 1, … by start when a
+(periodo, tipo, executor) has several windows.
+
+`DBA/database/06_insert_calendario_eventos.py` upserts into
+`public.calendario_academico_eventos` on `(periodo, tipo, executor, ordem)`,
+always with `fonte='scraper'`, after reading existing keys and **skipping
+`fonte='manual'` rows** (reported count; the table trigger is a second guard).
+If a (periodo, tipo, executor) group's new key set differs from the stored one
+**and** the group has a manual row, the whole group is not written
+(`::warning::`), so a manual edit is never overwritten or duplicated by a shifted
+`ordem`; a manual holiday inserted by hand should use `ordem` = MMDD.
+One failed PDF is a warning; write failure exits 1; missing table/columns exit 2
+with an error naming `supabase/migrations/20261220130000_calendario_academico_eventos.sql`.
+Stale scraper rows are not deleted: orphans inside collected groups are reported
+as `::warning::`. Manual check on 2026-12-20 (re-run after the review fixes) against the five
+downloaded PDFs: 12/12 events for 2026.1 and 2027.1, 11/12 for 2026.2 (the typo
+row rejected as intended), Verão 2026.4 17 events, Atividades 2027.1 all target
+types. Workflow application and DB state not verified.
 
 ## Scheduled pipelines
 
@@ -214,7 +284,7 @@ not inspected.
 | `.github/workflows/scrape_ementa.yml` | Manual or day 1 at 00:00 UTC: curricular scraper → script 01. |
 | `.github/workflows/scrape_equivalencias.yml` | Manual or successful `Scrape Ementa`: relationship scraper → script 02. |
 | `.github/workflows/scrape_turmas_lite.yml` | Manual, successful `Scrape Equivalencias`, or 30-minute cron: decision RPC → offering scraper → script 03 → script 04. |
-| `.github/workflows/scrape_calendario.yml` | Manual or Monday at 02:00 UTC: SAA calendar scraper → script 05. |
+| `.github/workflows/scrape_calendario.yml` | Manual or Monday at 02:00 UTC: SAA calendar scraper → script 05 → script 06 (calendar PDFs, `continue-on-error`). |
 
 The offering workflow's `jobDecisao` calls `scraping_turmas_decisao`. Calendar
 phase/admin mode determine the cron cadence. `rapida` enables every tick;
@@ -224,6 +294,12 @@ Missing RPC data falls back to daily cadence and, when the period is missing,
 the month-based semester formula. `scraping_turmas.py::ano_periodo_atual` has
 the same formula as a standalone fallback; workflow-provided arguments take
 precedence, and each resulting row retains the period extracted from SIGAA.
+In December and January (America/Sao_Paulo), the matrix also includes the summer
+period `AAAA.4` (classes in Jan/Feb; in January `AAAA` is the previous year, to
+cover extraordinary enrollment) on manual runs,
+the monthly chain and the 03:00 UTC cron tick. The calendar now also stores `.4`;
+the workflow's "next period" lookup filters `periodo=not.like.*.4`, so summer never
+becomes the current or next period, and script 04 reconciles it on its own.
 
 Ementa/equivalence workflows include auto-commit actions for collected JSONs,
 while `.gitignore` excludes those dataset paths. Their definitions show the
@@ -315,9 +391,13 @@ newly measured evidence.
   malformed parentheses and tree validation.
 - `DBA/tests/test_upload_pdf.py` exercises the Flask endpoint's missing-file 400
   response. Its successful PDF upload case is explicitly skipped.
-- `DBA/tests/test_scraping_equivalencias.py` defines its own copies of utility
-  functions. Those tests establish expectations for the copies, not that the
-  current production scraper's network/session behavior works.
+- `DBA/tests/test_scraping_equivalencias.py` imports the production scraper and
+  parses `DBA/tests/fixtures/sigaa_componente_CIC0097.html` (trimmed public
+  SIGAA page, 27/10/2026): CIC0097's specific equivalence `( FGA0137 )` per
+  curriculum without nested-table duplicates, generic vs specific separation,
+  E/OU specific expressions through `expressao_parser`, validity filtering, and
+  the home warm-up/retry flow with a fake session. Real network behavior is not
+  exercised by the suite; the scraper module is not in the coverage gate.
 - `DBA/database/test_diff_campos.py` is a standalone assertion script for the
   production diff helper, outside the standard `DBA/tests` suite.
 - `backend/tests-ts/db/casar-disciplinas.pglite.test.ts` and

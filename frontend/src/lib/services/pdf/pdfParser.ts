@@ -35,6 +35,7 @@ import {
 } from './pdfDataExtractor';
 import { extractDisciplinasFromPositions } from './pdfPositionExtractor';
 import { REGEX_IRA_HISTORICO, iraStringParaNumero } from '$lib/utils/ira';
+import { normalizarMencao, type HistoricoIra } from '$lib/utils/ira-simulador';
 
 const LOG_PREFIX = '[PDF-Parser]';
 
@@ -54,6 +55,11 @@ export interface ParsedPdfResult {
 	semestre_atual: string | null;
 	numero_semestre: number | null;
 	suspensoes: string[];
+	/**
+	 * Todas as tentativas com menção, ANTES da consolidação — reprovações já
+	 * superadas também entram no IRA (Resolução CEG 0001/2020).
+	 */
+	historico_ira: HistoricoIra;
 	/** CH integralizada (obrigatória, optativa, complementar) da tabela "Carga Horária Integralizada/Pendente" */
 	carga_horaria_integralizada: {
 		obrigatoria: number;
@@ -149,6 +155,33 @@ function consolidarDisciplinasRegularesParaPersistencia(
 	return out.sort((a, b) => a.index - b.index).map((w) => w.item);
 }
 
+/**
+ * Tentativas que entram no IRA: menção de SS a SR e período. Ficam fora os
+ * aproveitamentos (CUMP/DISP: não cursados com menção na UnB) e a reprovação
+ * por falta (REPF), que o SIGAA não soma — sem essa exclusão o IRA recalculado
+ * não fecha com o impresso no histórico (#315).
+ */
+export function extrairHistoricoIra(disciplinas: DisciplinaExtraida[]): HistoricoIra {
+	const FORA = new Set(['CUMP', 'DISP', 'REPF']);
+	const periodos = disciplinas
+		.map((d) => String(d.ano_periodo ?? '').trim())
+		.filter((p) => /^\d{4}\.\d$/.test(p))
+		.sort();
+	const registros = disciplinas
+		.filter(
+			(d) =>
+				!FORA.has(String(d.status ?? '').trim().toUpperCase()) && normalizarMencao(d.mencao) !== null
+		)
+		.map((d) => ({
+			codigo: String(d.codigo ?? '').trim().toUpperCase(),
+			nome: d.nome?.trim() || null,
+			mencao: normalizarMencao(d.mencao)!,
+			creditos: Number(d.creditos) || 0,
+			anoPeriodo: String(d.ano_periodo ?? '').trim() || null
+		}));
+	return { primeiroPeriodo: periodos[0] ?? null, registros };
+}
+
 // ─── Regex-based extractors for non-discipline data ───
 
 function extrairEquivalencias(text: string): EquivalenciaExtraida[] {
@@ -174,6 +207,33 @@ function extrairEquivalencias(text: string): EquivalenciaExtraida[] {
 const MSG_NAO_E_HISTORICO =
 	'Este PDF não parece ser um histórico escolar do SIGAA/UnB. ' +
 	'Baixe o histórico em SIGAA > Ensino > Emitir Histórico e envie o arquivo gerado.';
+
+/**
+ * Teto de texto extraído antes das regex de extração (que rodam no navegador do
+ * aluno). Um histórico real, mesmo com ~150 disciplinas, gera só dezenas de KB de
+ * texto; 2 MB é ~20x o pior caso real e ainda barra um PDF preparado para estourar
+ * tempo/memória nas regex (achado de segurança A16). O limite roda ANTES da extração.
+ */
+const LIMITE_TEXTO_CHARS = 2_000_000;
+
+const MSG_HISTORICO_GRANDE =
+	'Este PDF gerou texto demais para ser processado com segurança no navegador. ' +
+	'Envie o histórico escolar padrão do SIGAA (Ensino > Emitir Histórico), sem páginas ou anexos extras.';
+
+/**
+ * Barra texto extraído acima do teto seguro, com erro tratado em português (o
+ * uploadStore mostra `err.message` direto no toast). Exportada para teste direto:
+ * o pdf.js do harness de teste limita o texto que consegue reconstruir, então a
+ * guarda não dá para exercitar ponta-a-ponta por um PDF sintético.
+ */
+export function garantirTamanhoDeTextoSeguro(texto: string): void {
+	if (texto.length > LIMITE_TEXTO_CHARS) {
+		console.error(
+			`${LOG_PREFIX} Extracted text too large (${texto.length} chars > ${LIMITE_TEXTO_CHARS}) — aborting`
+		);
+		throw new Error(MSG_HISTORICO_GRANDE);
+	}
+}
 
 /**
  * Assinatura mínima do histórico do SIGAA. Qualquer outro PDF com texto
@@ -214,6 +274,10 @@ export async function parsePdf(file: File): Promise<ParsedPdfResult> {
 		);
 	}
 
+	// Guarda de tamanho ANTES das regex de extração: evita que um PDF preparado
+	// (texto muito maior que qualquer histórico real) trave o navegador do aluno.
+	garantirTamanhoDeTextoSeguro(textoTotal);
+
 	if (!pareceHistoricoSigaa(textoTotal)) {
 		console.error(`${LOG_PREFIX} Text does not look like a SIGAA histórico — aborting`);
 		throw new Error(MSG_NAO_E_HISTORICO);
@@ -248,6 +312,7 @@ export async function parsePdf(file: File): Promise<ParsedPdfResult> {
 		disciplinas = extractDisciplinasFromPositions(positionedPages);
 		console.log(`${LOG_PREFIX} Position-based extraction — ${disciplinas.length} disciplines`);
 	}
+	const historicoIra = extrairHistoricoIra(disciplinas);
 	disciplinas = consolidarDisciplinasRegularesParaPersistencia(disciplinas);
 	console.timeEnd(`${LOG_PREFIX} disciplineExtraction`);
 
@@ -397,6 +462,7 @@ export async function parsePdf(file: File): Promise<ParsedPdfResult> {
 		semestre_atual: semestreAtual,
 		numero_semestre: numeroSemestre,
 		suspensoes,
+		historico_ira: historicoIra,
 		carga_horaria_integralizada: cargaHorariaIntegralizada
 	};
 }

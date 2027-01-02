@@ -1,0 +1,4756 @@
+{
+  "414112": {
+    "opcoes": [
+      8117
+    ],
+    "estruturas": [
+      {
+        "opcao": 8117,
+        "matriz": "1",
+        "criado": 2020,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 8117,
+        "matriz": "-2",
+        "criado": 2018,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 8117,
+        "matriz": "-3",
+        "criado": 2017,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 8117,
+        "matriz": "-4",
+        "criado": 2016,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 8117,
+        "matriz": "-5",
+        "criado": 2015,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 8117,
+        "matriz": "-6",
+        "criado": 2014,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 8117,
+        "matriz": "-7",
+        "criado": 2011,
+        "status": "Ativa"
+      }
+    ]
+  },
+  "414099": {
+    "opcoes": [
+      8150
+    ],
+    "estruturas": [
+      {
+        "opcao": 8150,
+        "matriz": "1",
+        "criado": 2018,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 8150,
+        "matriz": "-2",
+        "criado": 2017,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 8150,
+        "matriz": "-3",
+        "criado": 2015,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 8150,
+        "matriz": "-4",
+        "criado": 2014,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 8150,
+        "matriz": "-5",
+        "criado": 2011,
+        "status": "Ativa"
+      }
+    ]
+  },
+  "414196": {
+    "opcoes": [
+      6165
+    ],
+    "estruturas": [
+      {
+        "opcao": 6165,
+        "matriz": "1",
+        "criado": 2018,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 6165,
+        "matriz": "-2",
+        "criado": 2011,
+        "status": "Inativa"
+      },
+      {
+        "opcao": 6165,
+        "matriz": "-3",
+        "criado": 2010,
+        "status": "Inativa"
+      },
+      {
+        "opcao": 6165,
+        "matriz": "-4",
+        "criado": 2004,
+        "status": "Inativa"
+      },
+      {
+        "opcao": 6165,
+        "matriz": "-5",
+        "criado": 2000,
+        "status": "Inativa"
+      }
+    ]
+  },
+  "414181": {
+    "opcoes": [
+      5673
+    ],
+    "estruturas": [
+      {
+        "opcao": 5673,
+        "matriz": "1",
+        "criado": 2016,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 5673,
+        "matriz": "-2",
+        "criado": 2010,
+        "status": "Ativa"
+      }
+    ]
+  },
+  "414180": {
+    "opcoes": [
+      5126
+    ],
+    "estruturas": [
+      {
+        "opcao": 5126,
+        "matriz": "1",
+        "criado": 2016,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 5126,
+        "matriz": "-2",
+        "criado": 2013,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 5126,
+        "matriz": "-3",
+        "criado": 2005,
+        "status": "Ativa"
+      }
+    ]
+  },
+  "414931": {
+    "opcoes": [
+      8192
+    ],
+    "estruturas": [
+      {
+        "opcao": 8192,
+        "matriz": "2",
+        "criado": 2020,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 8192,
+        "matriz": "1",
+        "criado": 2013,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 8192,
+        "matriz": "-2",
+        "criado": 2006,
+        "status": "Ativa"
+      }
+    ]
+  },
+  "414437": {
+    "opcoes": [
+      5711
+    ],
+    "estruturas": [
+      {
+        "opcao": 5711,
+        "matriz": "1",
+        "criado": 2020,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 5711,
+        "matriz": "-3",
+        "criado": 2016,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 5711,
+        "matriz": "-2",
+        "criado": 2016,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 5711,
+        "matriz": "-4",
+        "criado": 2012,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 5711,
+        "matriz": "-6",
+        "criado": 2009,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 5711,
+        "matriz": "-5",
+        "criado": 2009,
+        "status": "Ativa"
+      }
+    ]
+  },
+  "702696": {
+    "opcoes": [
+      5720
+    ],
+    "estruturas": [
+      {
+        "opcao": 5720,
+        "matriz": "1",
+        "criado": 2020,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 5720,
+        "matriz": "-2",
+        "criado": 2016,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 5720,
+        "matriz": "-3",
+        "criado": 2009,
+        "status": "Ativa"
+      }
+    ]
+  },
+  "414436": {
+    "opcoes": [
+      5371
+    ],
+    "estruturas": [
+      {
+        "opcao": 5371,
+        "matriz": "1",
+        "criado": 2020,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 5371,
+        "matriz": "-2",
+        "criado": 2019,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 5371,
+        "matriz": "-3",
+        "criado": 2017,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 5371,
+        "matriz": "-4",
+        "criado": 2016,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 5371,
+        "matriz": "-5",
+        "criado": 2016,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 5371,
+        "matriz": "-6",
+        "criado": 2012,
+        "status": "Ativa"
+      }
+    ]
+  },
+  "414553": {
+    "opcoes": [
+      1376,
+      5657
+    ],
+    "estruturas": [
+      {
+        "opcao": 1376,
+        "matriz": "-2",
+        "criado": 2019,
+        "status": "Inativa"
+      },
+      {
+        "opcao": 5657,
+        "matriz": "1",
+        "criado": 2018,
+        "status": "Inativa"
+      },
+      {
+        "opcao": 5657,
+        "matriz": "-2",
+        "criado": 2016,
+        "status": "Inativa"
+      },
+      {
+        "opcao": 5657,
+        "matriz": "-3",
+        "criado": 2016,
+        "status": "Inativa"
+      },
+      {
+        "opcao": 5657,
+        "matriz": "-4",
+        "criado": 2013,
+        "status": "Inativa"
+      },
+      {
+        "opcao": 5657,
+        "matriz": "-5",
+        "criado": 2009,
+        "status": "Inativa"
+      },
+      {
+        "opcao": 5657,
+        "matriz": "-6",
+        "criado": 2004,
+        "status": "Inativa"
+      }
+    ]
+  },
+  "434774": {
+    "opcoes": [
+      4936
+    ],
+    "estruturas": [
+      {
+        "opcao": 4936,
+        "matriz": "2",
+        "criado": 2020,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 4936,
+        "matriz": "1",
+        "criado": 2013,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 4936,
+        "matriz": "-2",
+        "criado": 2007,
+        "status": "Ativa"
+      }
+    ]
+  },
+  "414552": {
+    "opcoes": [
+      5649
+    ],
+    "estruturas": [
+      {
+        "opcao": 5649,
+        "matriz": "2",
+        "criado": 2026,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 5649,
+        "matriz": "1",
+        "criado": 2018,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 5649,
+        "matriz": "-2",
+        "criado": 2016,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 5649,
+        "matriz": "-3",
+        "criado": 2014,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 5649,
+        "matriz": "-4",
+        "criado": 2013,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 5649,
+        "matriz": "-5",
+        "criado": 2003,
+        "status": "Ativa"
+      }
+    ]
+  },
+  "414544": {
+    "opcoes": [
+      1376
+    ],
+    "estruturas": [
+      {
+        "opcao": 1376,
+        "matriz": "1",
+        "criado": 2019,
+        "status": "Ativa"
+      }
+    ]
+  },
+  "414551": {
+    "opcoes": [
+      5665
+    ],
+    "estruturas": [
+      {
+        "opcao": 5665,
+        "matriz": "1",
+        "criado": 2019,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 5665,
+        "matriz": "-2",
+        "criado": 2018,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 5665,
+        "matriz": "-3",
+        "criado": 2016,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 5665,
+        "matriz": "-4",
+        "criado": 2016,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 5665,
+        "matriz": "-5",
+        "criado": 2004,
+        "status": "Ativa"
+      }
+    ]
+  },
+  "414940": {
+    "opcoes": [
+      8222
+    ],
+    "estruturas": [
+      {
+        "opcao": 8222,
+        "matriz": "1",
+        "criado": 2019,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 8222,
+        "matriz": "-2",
+        "criado": 2016,
+        "status": "Inativa"
+      },
+      {
+        "opcao": 8222,
+        "matriz": "-3",
+        "criado": 2016,
+        "status": "Inativa"
+      },
+      {
+        "opcao": 8222,
+        "matriz": "-4",
+        "criado": 2011,
+        "status": "Inativa"
+      },
+      {
+        "opcao": 8222,
+        "matriz": "-5",
+        "criado": 2006,
+        "status": "Inativa"
+      }
+    ]
+  },
+  "414371": {
+    "opcoes": [
+      2771
+    ],
+    "estruturas": [
+      {
+        "opcao": 2771,
+        "matriz": "1",
+        "criado": 2015,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 2771,
+        "matriz": "-2",
+        "criado": 2011,
+        "status": "Ativa"
+      }
+    ]
+  },
+  "414599": {
+    "opcoes": [
+      1856
+    ],
+    "estruturas": [
+      {
+        "opcao": 1856,
+        "matriz": "4",
+        "criado": 2026,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 1856,
+        "matriz": "3",
+        "criado": 2025,
+        "status": "Inativa"
+      },
+      {
+        "opcao": 1856,
+        "matriz": "2",
+        "criado": 2021,
+        "status": "Inativa"
+      },
+      {
+        "opcao": 1856,
+        "matriz": "1",
+        "criado": 2018,
+        "status": "Inativa"
+      },
+      {
+        "opcao": 1856,
+        "matriz": "-2",
+        "criado": 2016,
+        "status": "Inativa"
+      },
+      {
+        "opcao": 1856,
+        "matriz": "-3",
+        "criado": 2015,
+        "status": "Inativa"
+      },
+      {
+        "opcao": 1856,
+        "matriz": "-4",
+        "criado": 2015,
+        "status": "Inativa"
+      },
+      {
+        "opcao": 1856,
+        "matriz": "-5",
+        "criado": 2012,
+        "status": "Inativa"
+      },
+      {
+        "opcao": 1856,
+        "matriz": "-6",
+        "criado": 2012,
+        "status": "Inativa"
+      },
+      {
+        "opcao": 1856,
+        "matriz": "-7",
+        "criado": 2011,
+        "status": "Inativa"
+      }
+    ]
+  },
+  "414892": {
+    "opcoes": [
+      8591
+    ],
+    "estruturas": [
+      {
+        "opcao": 8591,
+        "matriz": "2",
+        "criado": 2026,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 8591,
+        "matriz": "1",
+        "criado": 2019,
+        "status": "Inativa"
+      },
+      {
+        "opcao": 8591,
+        "matriz": "-2",
+        "criado": 2016,
+        "status": "Inativa"
+      },
+      {
+        "opcao": 8591,
+        "matriz": "-3",
+        "criado": 2011,
+        "status": "Inativa"
+      },
+      {
+        "opcao": 8591,
+        "matriz": "-4",
+        "criado": 2008,
+        "status": "Inativa"
+      },
+      {
+        "opcao": 8591,
+        "matriz": "-5",
+        "criado": 2006,
+        "status": "Inativa"
+      },
+      {
+        "opcao": 8591,
+        "matriz": "-6",
+        "criado": 1998,
+        "status": "Inativa"
+      }
+    ]
+  },
+  "414667": {
+    "opcoes": [
+      2321
+    ],
+    "estruturas": [
+      {
+        "opcao": 2321,
+        "matriz": "3",
+        "criado": 2014,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 2321,
+        "matriz": "-3",
+        "criado": 2009,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 2321,
+        "matriz": "2",
+        "criado": 2014,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 2321,
+        "matriz": "-2",
+        "criado": 2009,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 2321,
+        "matriz": "4",
+        "criado": 2014,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 2321,
+        "matriz": "-4",
+        "criado": 2009,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 2321,
+        "matriz": "1",
+        "criado": 2014,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 2321,
+        "matriz": "-1",
+        "criado": 2009,
+        "status": "Ativa"
+      }
+    ]
+  },
+  "414391": {
+    "opcoes": [
+      2216
+    ],
+    "estruturas": [
+      {
+        "opcao": 2216,
+        "matriz": "1",
+        "criado": 2017,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 2216,
+        "matriz": "-2",
+        "criado": 2017,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 2216,
+        "matriz": "-3",
+        "criado": 2016,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 2216,
+        "matriz": "-4",
+        "criado": 2016,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 2216,
+        "matriz": "-5",
+        "criado": 2014,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 2216,
+        "matriz": "-6",
+        "criado": 2013,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 2216,
+        "matriz": "-7",
+        "criado": 2005,
+        "status": "Ativa"
+      }
+    ]
+  },
+  "414393": {
+    "opcoes": [],
+    "estruturas": []
+  },
+  "414392": {
+    "opcoes": [
+      2259
+    ],
+    "estruturas": [
+      {
+        "opcao": 2259,
+        "matriz": "2",
+        "criado": 2021,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 2259,
+        "matriz": "1",
+        "criado": 2016,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 2259,
+        "matriz": "-2",
+        "criado": 2016,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 2259,
+        "matriz": "-3",
+        "criado": 2015,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 2259,
+        "matriz": "-4",
+        "criado": 2014,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 2259,
+        "matriz": "-5",
+        "criado": 2013,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 2259,
+        "matriz": "-6",
+        "criado": 2012,
+        "status": "Ativa"
+      }
+    ]
+  },
+  "414131": {
+    "opcoes": [
+      8583
+    ],
+    "estruturas": [
+      {
+        "opcao": 8583,
+        "matriz": "2",
+        "criado": 2021,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 8583,
+        "matriz": "1",
+        "criado": 2019,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 8583,
+        "matriz": "-2",
+        "criado": 2017,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 8583,
+        "matriz": "-3",
+        "criado": 2012,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 8583,
+        "matriz": "-4",
+        "criado": 2008,
+        "status": "Ativa"
+      }
+    ]
+  },
+  "414130": {
+    "opcoes": [
+      8516
+    ],
+    "estruturas": [
+      {
+        "opcao": 8516,
+        "matriz": "2",
+        "criado": 2021,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 8516,
+        "matriz": "1",
+        "criado": 2019,
+        "status": "Inativa"
+      },
+      {
+        "opcao": 8516,
+        "matriz": "-2",
+        "criado": 2017,
+        "status": "Inativa"
+      },
+      {
+        "opcao": 8516,
+        "matriz": "-3",
+        "criado": 2012,
+        "status": "Inativa"
+      }
+    ]
+  },
+  "414699": {
+    "opcoes": [
+      3221
+    ],
+    "estruturas": [
+      {
+        "opcao": 3221,
+        "matriz": "2",
+        "criado": 2026,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 3221,
+        "matriz": "1",
+        "criado": 2017,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 3221,
+        "matriz": "-2",
+        "criado": 2016,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 3221,
+        "matriz": "-3",
+        "criado": 2011,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 3221,
+        "matriz": "-4",
+        "criado": 2011,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 3221,
+        "matriz": "-5",
+        "criado": 2007,
+        "status": "Ativa"
+      }
+    ]
+  },
+  "702703": {
+    "opcoes": [
+      2291
+    ],
+    "estruturas": [
+      {
+        "opcao": 2291,
+        "matriz": "1",
+        "criado": 2020,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 2291,
+        "matriz": "-2",
+        "criado": 2014,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 2291,
+        "matriz": "-3",
+        "criado": 2013,
+        "status": "Inativa"
+      },
+      {
+        "opcao": 2291,
+        "matriz": "-4",
+        "criado": 2009,
+        "status": "Ativa"
+      }
+    ]
+  },
+  "702702": {
+    "opcoes": [
+      2283
+    ],
+    "estruturas": [
+      {
+        "opcao": 2283,
+        "matriz": "1",
+        "criado": 2020,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 2283,
+        "matriz": "-2",
+        "criado": 2014,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 2283,
+        "matriz": "-3",
+        "criado": 2013,
+        "status": "Ativa"
+      }
+    ]
+  },
+  "414404": {
+    "opcoes": [
+      3115
+    ],
+    "estruturas": [
+      {
+        "opcao": 3115,
+        "matriz": "1",
+        "criado": 2019,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 3115,
+        "matriz": "-2",
+        "criado": 2019,
+        "status": "Inativa"
+      },
+      {
+        "opcao": 3115,
+        "matriz": "-3",
+        "criado": 2017,
+        "status": "Inativa"
+      },
+      {
+        "opcao": 3115,
+        "matriz": "-4",
+        "criado": 2016,
+        "status": "Inativa"
+      },
+      {
+        "opcao": 3115,
+        "matriz": "-5",
+        "criado": 2016,
+        "status": "Inativa"
+      },
+      {
+        "opcao": 3115,
+        "matriz": "-6",
+        "criado": 2012,
+        "status": "Inativa"
+      },
+      {
+        "opcao": 3115,
+        "matriz": "-7",
+        "criado": 2005,
+        "status": "Inativa"
+      }
+    ]
+  },
+  "702695": {
+    "opcoes": [
+      3166
+    ],
+    "estruturas": [
+      {
+        "opcao": 3166,
+        "matriz": "1",
+        "criado": 2020,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 3166,
+        "matriz": "-2",
+        "criado": 2019,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 3166,
+        "matriz": "-3",
+        "criado": 2017,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 3166,
+        "matriz": "-5",
+        "criado": 2016,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 3166,
+        "matriz": "-4",
+        "criado": 2016,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 3166,
+        "matriz": "-6",
+        "criado": 2005,
+        "status": "Ativa"
+      }
+    ]
+  },
+  "414407": {
+    "opcoes": [
+      3131
+    ],
+    "estruturas": [
+      {
+        "opcao": 3131,
+        "matriz": "2",
+        "criado": 2026,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 3131,
+        "matriz": "1",
+        "criado": 2019,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 3131,
+        "matriz": "-2",
+        "criado": 2016,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 3131,
+        "matriz": "-3",
+        "criado": 2016,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 3131,
+        "matriz": "-4",
+        "criado": 1997,
+        "status": "Ativa"
+      }
+    ]
+  },
+  "414425": {
+    "opcoes": [
+      3123
+    ],
+    "estruturas": [
+      {
+        "opcao": 3123,
+        "matriz": "2",
+        "criado": 2023,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 3123,
+        "matriz": "1",
+        "criado": 2019,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 3123,
+        "matriz": "-2",
+        "criado": 2016,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 3123,
+        "matriz": "-3",
+        "criado": 2016,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 3123,
+        "matriz": "-4",
+        "criado": 2012,
+        "status": "Ativa"
+      }
+    ]
+  },
+  "414608": {
+    "opcoes": [
+      1899
+    ],
+    "estruturas": [
+      {
+        "opcao": 1899,
+        "matriz": "1",
+        "criado": 2016,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 1899,
+        "matriz": "-2",
+        "criado": 2015,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 1899,
+        "matriz": "-3",
+        "criado": 2012,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 1899,
+        "matriz": "-4",
+        "criado": 2007,
+        "status": "Ativa"
+      }
+    ]
+  },
+  "414151": {
+    "opcoes": [
+      8354
+    ],
+    "estruturas": [
+      {
+        "opcao": 8354,
+        "matriz": "1",
+        "criado": 2019,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 8354,
+        "matriz": "-2",
+        "criado": 2016,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 8354,
+        "matriz": "-3",
+        "criado": 2016,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 8354,
+        "matriz": "-4",
+        "criado": 2013,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 8354,
+        "matriz": "-5",
+        "criado": 2011,
+        "status": "Ativa"
+      }
+    ]
+  },
+  "414137": {
+    "opcoes": [
+      8362
+    ],
+    "estruturas": [
+      {
+        "opcao": 8362,
+        "matriz": "2",
+        "criado": 2024,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 8362,
+        "matriz": "1",
+        "criado": 2019,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 8362,
+        "matriz": "-2",
+        "criado": 2016,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 8362,
+        "matriz": "-3",
+        "criado": 2010,
+        "status": "Ativa"
+      }
+    ]
+  },
+  "414164": {
+    "opcoes": [
+      8311
+    ],
+    "estruturas": [
+      {
+        "opcao": 8311,
+        "matriz": "1",
+        "criado": 2016,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 8311,
+        "matriz": "-2",
+        "criado": 2016,
+        "status": "Inativa"
+      },
+      {
+        "opcao": 8311,
+        "matriz": "-3",
+        "criado": 2011,
+        "status": "Inativa"
+      }
+    ]
+  },
+  "414156": {
+    "opcoes": [
+      8338
+    ],
+    "estruturas": [
+      {
+        "opcao": 8338,
+        "matriz": "1",
+        "criado": 2019,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 8338,
+        "matriz": "-2",
+        "criado": 2017,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 8338,
+        "matriz": "-3",
+        "criado": 2016,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 8338,
+        "matriz": "-4",
+        "criado": 2016,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 8338,
+        "matriz": "-5",
+        "criado": 2013,
+        "status": "Ativa"
+      }
+    ]
+  },
+  "414966": {
+    "opcoes": [],
+    "estruturas": []
+  },
+  "414970": {
+    "opcoes": [
+      5380
+    ],
+    "estruturas": [
+      {
+        "opcao": 5380,
+        "matriz": "3",
+        "criado": 2026,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 5380,
+        "matriz": "2",
+        "criado": 2020,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 5380,
+        "matriz": "1",
+        "criado": 2017,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 5380,
+        "matriz": "-2",
+        "criado": 2015,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 5380,
+        "matriz": "-3",
+        "criado": 2012,
+        "status": "Ativa"
+      }
+    ]
+  },
+  "414971": {
+    "opcoes": [
+      5398
+    ],
+    "estruturas": [
+      {
+        "opcao": 5398,
+        "matriz": "2",
+        "criado": 2026,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 5398,
+        "matriz": "1",
+        "criado": 2017,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 5398,
+        "matriz": "-2",
+        "criado": 2015,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 5398,
+        "matriz": "-3",
+        "criado": 2012,
+        "status": "Ativa"
+      }
+    ]
+  },
+  "414221": {
+    "opcoes": [
+      8885
+    ],
+    "estruturas": [
+      {
+        "opcao": 8885,
+        "matriz": "1",
+        "criado": 2019,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 8885,
+        "matriz": "-2",
+        "criado": 2017,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 8885,
+        "matriz": "-3",
+        "criado": 2016,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 8885,
+        "matriz": "-4",
+        "criado": 2011,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 8885,
+        "matriz": "-5",
+        "criado": 2006,
+        "status": "Ativa"
+      }
+    ]
+  },
+  "414220": {
+    "opcoes": [
+      8486
+    ],
+    "estruturas": [
+      {
+        "opcao": 8486,
+        "matriz": "1",
+        "criado": 2019,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 8486,
+        "matriz": "-2",
+        "criado": 2017,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 8486,
+        "matriz": "-3",
+        "criado": 2017,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 8486,
+        "matriz": "-4",
+        "criado": 2016,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 8486,
+        "matriz": "-5",
+        "criado": 2011,
+        "status": "Ativa"
+      }
+    ]
+  },
+  "414453": {
+    "opcoes": [
+      5444
+    ],
+    "estruturas": [
+      {
+        "opcao": 5444,
+        "matriz": "1",
+        "criado": 2009,
+        "status": "Inativa"
+      }
+    ]
+  },
+  "414881": {
+    "opcoes": [
+      9636
+    ],
+    "estruturas": [
+      {
+        "opcao": 9636,
+        "matriz": "1",
+        "criado": 2019,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 9636,
+        "matriz": "-2",
+        "criado": 2015,
+        "status": "Ativa"
+      }
+    ]
+  },
+  "414882": {
+    "opcoes": [],
+    "estruturas": []
+  },
+  "414885": {
+    "opcoes": [
+      9628
+    ],
+    "estruturas": [
+      {
+        "opcao": 9628,
+        "matriz": "1",
+        "criado": 2019,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 9628,
+        "matriz": "-2",
+        "criado": 2016,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 9628,
+        "matriz": "-3",
+        "criado": 2015,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 9628,
+        "matriz": "-4",
+        "criado": 2007,
+        "status": "Ativa"
+      }
+    ]
+  },
+  "414886": {
+    "opcoes": [
+      761
+    ],
+    "estruturas": [
+      {
+        "opcao": 761,
+        "matriz": "1",
+        "criado": 2019,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 761,
+        "matriz": "-2",
+        "criado": 2015,
+        "status": "Ativa"
+      }
+    ]
+  },
+  "414274": {
+    "opcoes": [
+      7315
+    ],
+    "estruturas": [
+      {
+        "opcao": 7315,
+        "matriz": "2",
+        "criado": 2024,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 7315,
+        "matriz": "1",
+        "criado": 2016,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 7315,
+        "matriz": "-2",
+        "criado": 2013,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 7315,
+        "matriz": "-3",
+        "criado": 2012,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 7315,
+        "matriz": "-4",
+        "criado": 2004,
+        "status": "Ativa"
+      }
+    ]
+  },
+  "414276": {
+    "opcoes": [
+      60810
+    ],
+    "estruturas": [
+      {
+        "opcao": 60810,
+        "matriz": "2",
+        "criado": 2024,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 60810,
+        "matriz": "1",
+        "criado": 2016,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 60810,
+        "matriz": "-2",
+        "criado": 2012,
+        "status": "Ativa"
+      }
+    ]
+  },
+  "414275": {
+    "opcoes": [],
+    "estruturas": []
+  },
+  "15958221": {
+    "opcoes": [
+      1000
+    ],
+    "estruturas": [
+      {
+        "opcao": 1000,
+        "matriz": "2",
+        "criado": 2024,
+        "status": "Ativa"
+      }
+    ]
+  },
+  "414295": {
+    "opcoes": [
+      7412
+    ],
+    "estruturas": [
+      {
+        "opcao": 7412,
+        "matriz": "1",
+        "criado": 2015,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 7412,
+        "matriz": "-2",
+        "criado": 2010,
+        "status": "Ativa"
+      }
+    ]
+  },
+  "414902": {
+    "opcoes": [
+      7072
+    ],
+    "estruturas": [
+      {
+        "opcao": 7072,
+        "matriz": "2",
+        "criado": 2024,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 7072,
+        "matriz": "1",
+        "criado": 2020,
+        "status": "Inativa"
+      },
+      {
+        "opcao": 7072,
+        "matriz": "-2",
+        "criado": 2018,
+        "status": "Inativa"
+      },
+      {
+        "opcao": 7072,
+        "matriz": "-3",
+        "criado": 2015,
+        "status": "Inativa"
+      },
+      {
+        "opcao": 7072,
+        "matriz": "-4",
+        "criado": 2008,
+        "status": "Inativa"
+      }
+    ]
+  },
+  "414915": {
+    "opcoes": [
+      6009
+    ],
+    "estruturas": [
+      {
+        "opcao": 6009,
+        "matriz": "1",
+        "criado": 2018,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 6009,
+        "matriz": "-2",
+        "criado": 2008,
+        "status": "Ativa"
+      }
+    ]
+  },
+  "414916": {
+    "opcoes": [
+      60836
+    ],
+    "estruturas": [
+      {
+        "opcao": 60836,
+        "matriz": "3",
+        "criado": 2026,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 60836,
+        "matriz": "2",
+        "criado": 2021,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 60836,
+        "matriz": "1",
+        "criado": 2018,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 60836,
+        "matriz": "-2",
+        "criado": 2012,
+        "status": "Ativa"
+      }
+    ]
+  },
+  "414345": {
+    "opcoes": [
+      6254
+    ],
+    "estruturas": [
+      {
+        "opcao": 6254,
+        "matriz": "2",
+        "criado": 2021,
+        "status": "Inativa"
+      },
+      {
+        "opcao": 6254,
+        "matriz": "1",
+        "criado": 2018,
+        "status": "Inativa"
+      },
+      {
+        "opcao": 6254,
+        "matriz": "-2",
+        "criado": 2016,
+        "status": "Inativa"
+      },
+      {
+        "opcao": 6254,
+        "matriz": "-3",
+        "criado": 2010,
+        "status": "Inativa"
+      }
+    ]
+  },
+  "414919": {
+    "opcoes": [
+      6297
+    ],
+    "estruturas": [
+      {
+        "opcao": 6297,
+        "matriz": "3",
+        "criado": 2027,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 6297,
+        "matriz": "2",
+        "criado": 2021,
+        "status": "Inativa"
+      },
+      {
+        "opcao": 6297,
+        "matriz": "1",
+        "criado": 2018,
+        "status": "Inativa"
+      },
+      {
+        "opcao": 6297,
+        "matriz": "-2",
+        "criado": 2015,
+        "status": "Inativa"
+      },
+      {
+        "opcao": 6297,
+        "matriz": "-3",
+        "criado": 2014,
+        "status": "Inativa"
+      },
+      {
+        "opcao": 6297,
+        "matriz": "-4",
+        "criado": 2013,
+        "status": "Inativa"
+      },
+      {
+        "opcao": 6297,
+        "matriz": "-5",
+        "criado": 2008,
+        "status": "Inativa"
+      }
+    ]
+  },
+  "414350": {
+    "opcoes": [
+      6220
+    ],
+    "estruturas": [
+      {
+        "opcao": 6220,
+        "matriz": "1",
+        "criado": 2016,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 6220,
+        "matriz": "-2",
+        "criado": 2009,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 6220,
+        "matriz": "-3",
+        "criado": 2005,
+        "status": "Ativa"
+      }
+    ]
+  },
+  "414610": {
+    "opcoes": [
+      1741
+    ],
+    "estruturas": [
+      {
+        "opcao": 1741,
+        "matriz": "3",
+        "criado": 2026,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 1741,
+        "matriz": "2",
+        "criado": 2024,
+        "status": "Inativa"
+      },
+      {
+        "opcao": 1741,
+        "matriz": "1",
+        "criado": 2016,
+        "status": "Inativa"
+      },
+      {
+        "opcao": 1741,
+        "matriz": "-2",
+        "criado": 2009,
+        "status": "Inativa"
+      }
+    ]
+  },
+  "414922": {
+    "opcoes": [
+      6289
+    ],
+    "estruturas": [
+      {
+        "opcao": 6289,
+        "matriz": "2",
+        "criado": 2024,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 6289,
+        "matriz": "1",
+        "criado": 2018,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 6289,
+        "matriz": "-2",
+        "criado": 2016,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 6289,
+        "matriz": "-3",
+        "criado": 2013,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 6289,
+        "matriz": "-4",
+        "criado": 2008,
+        "status": "Ativa"
+      }
+    ]
+  },
+  "414326": {
+    "opcoes": [
+      6017
+    ],
+    "estruturas": [
+      {
+        "opcao": 6017,
+        "matriz": "3",
+        "criado": 2026,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 6017,
+        "matriz": "2",
+        "criado": 2021,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 6017,
+        "matriz": "1",
+        "criado": 2016,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 6017,
+        "matriz": "-2",
+        "criado": 2014,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 6017,
+        "matriz": "-3",
+        "criado": 2009,
+        "status": "Ativa"
+      }
+    ]
+  },
+  "414330": {
+    "opcoes": [
+      6351
+    ],
+    "estruturas": [
+      {
+        "opcao": 6351,
+        "matriz": "3",
+        "criado": 2024,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 6351,
+        "matriz": "2",
+        "criado": 2020,
+        "status": "Inativa"
+      },
+      {
+        "opcao": 6351,
+        "matriz": "1",
+        "criado": 2018,
+        "status": "Inativa"
+      },
+      {
+        "opcao": 6351,
+        "matriz": "-2",
+        "criado": 2017,
+        "status": "Inativa"
+      },
+      {
+        "opcao": 6351,
+        "matriz": "-3",
+        "criado": 2016,
+        "status": "Inativa"
+      },
+      {
+        "opcao": 6351,
+        "matriz": "-4",
+        "criado": 2015,
+        "status": "Inativa"
+      },
+      {
+        "opcao": 6351,
+        "matriz": "-5",
+        "criado": 2005,
+        "status": "Inativa"
+      }
+    ]
+  },
+  "414924": {
+    "opcoes": [
+      6360
+    ],
+    "estruturas": [
+      {
+        "opcao": 6360,
+        "matriz": "2",
+        "criado": 2024,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 6360,
+        "matriz": "1",
+        "criado": 2017,
+        "status": "Inativa"
+      },
+      {
+        "opcao": 6360,
+        "matriz": "-2",
+        "criado": 2008,
+        "status": "Inativa"
+      }
+    ]
+  },
+  "414360": {
+    "opcoes": [
+      6335
+    ],
+    "estruturas": [
+      {
+        "opcao": 6335,
+        "matriz": "3",
+        "criado": 2026,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 6335,
+        "matriz": "2",
+        "criado": 2022,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 6335,
+        "matriz": "1",
+        "criado": 2019,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 6335,
+        "matriz": "-2",
+        "criado": 2018,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 6335,
+        "matriz": "-3",
+        "criado": 2016,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 6335,
+        "matriz": "-4",
+        "criado": 2015,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 6335,
+        "matriz": "-5",
+        "criado": 2013,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 6335,
+        "matriz": "-6",
+        "criado": 2009,
+        "status": "Ativa"
+      }
+    ]
+  },
+  "414926": {
+    "opcoes": [
+      6131
+    ],
+    "estruturas": [
+      {
+        "opcao": 6131,
+        "matriz": "3",
+        "criado": 2025,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 6131,
+        "matriz": "2",
+        "criado": 2021,
+        "status": "Inativa"
+      },
+      {
+        "opcao": 6131,
+        "matriz": "1",
+        "criado": 2020,
+        "status": "Inativa"
+      },
+      {
+        "opcao": 6131,
+        "matriz": "-2",
+        "criado": 2016,
+        "status": "Inativa"
+      },
+      {
+        "opcao": 6131,
+        "matriz": "-3",
+        "criado": 2013,
+        "status": "Inativa"
+      },
+      {
+        "opcao": 6131,
+        "matriz": "-4",
+        "criado": 2008,
+        "status": "Inativa"
+      }
+    ]
+  },
+  "414342": {
+    "opcoes": [
+      6521
+    ],
+    "estruturas": [
+      {
+        "opcao": 6521,
+        "matriz": "2",
+        "criado": 2024,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 6521,
+        "matriz": "1",
+        "criado": 2020,
+        "status": "Inativa"
+      },
+      {
+        "opcao": 6521,
+        "matriz": "-2",
+        "criado": 2017,
+        "status": "Inativa"
+      },
+      {
+        "opcao": 6521,
+        "matriz": "-3",
+        "criado": 2013,
+        "status": "Inativa"
+      },
+      {
+        "opcao": 6521,
+        "matriz": "-4",
+        "criado": 2012,
+        "status": "Inativa"
+      },
+      {
+        "opcao": 6521,
+        "matriz": "-5",
+        "criado": 2005,
+        "status": "Inativa"
+      }
+    ]
+  },
+  "414368": {
+    "opcoes": [
+      6424
+    ],
+    "estruturas": [
+      {
+        "opcao": 6424,
+        "matriz": "2",
+        "criado": 2026,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 6424,
+        "matriz": "1",
+        "criado": 2016,
+        "status": "Inativa"
+      },
+      {
+        "opcao": 6424,
+        "matriz": "-2",
+        "criado": 2013,
+        "status": "Inativa"
+      },
+      {
+        "opcao": 6424,
+        "matriz": "-3",
+        "criado": 2005,
+        "status": "Inativa"
+      }
+    ]
+  },
+  "414333": {
+    "opcoes": [
+      6912
+    ],
+    "estruturas": [
+      {
+        "opcao": 6912,
+        "matriz": "2",
+        "criado": 2022,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 6912,
+        "matriz": "1",
+        "criado": 2018,
+        "status": "Inativa"
+      },
+      {
+        "opcao": 6912,
+        "matriz": "-2",
+        "criado": 2016,
+        "status": "Inativa"
+      },
+      {
+        "opcao": 6912,
+        "matriz": "-3",
+        "criado": 2005,
+        "status": "Inativa"
+      }
+    ]
+  },
+  "414862": {
+    "opcoes": [
+      60844
+    ],
+    "estruturas": [
+      {
+        "opcao": 60844,
+        "matriz": "2",
+        "criado": 2027,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 60844,
+        "matriz": "1",
+        "criado": 2015,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 60844,
+        "matriz": "-2",
+        "criado": 2012,
+        "status": "Ativa"
+      }
+    ]
+  },
+  "414620": {
+    "opcoes": [
+      1716
+    ],
+    "estruturas": [
+      {
+        "opcao": 1716,
+        "matriz": "3",
+        "criado": 2024,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 1716,
+        "matriz": "2",
+        "criado": 2021,
+        "status": "Inativa"
+      },
+      {
+        "opcao": 1716,
+        "matriz": "1",
+        "criado": 2019,
+        "status": "Inativa"
+      },
+      {
+        "opcao": 1716,
+        "matriz": "-2",
+        "criado": 2016,
+        "status": "Inativa"
+      },
+      {
+        "opcao": 1716,
+        "matriz": "-3",
+        "criado": 2014,
+        "status": "Inativa"
+      },
+      {
+        "opcao": 1716,
+        "matriz": "-4",
+        "criado": 1997,
+        "status": "Inativa"
+      }
+    ]
+  },
+  "414906": {
+    "opcoes": [
+      7013
+    ],
+    "estruturas": [
+      {
+        "opcao": 7013,
+        "matriz": "2",
+        "criado": 2024,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 7013,
+        "matriz": "1",
+        "criado": 2016,
+        "status": "Inativa"
+      },
+      {
+        "opcao": 7013,
+        "matriz": "-2",
+        "criado": 2014,
+        "status": "Inativa"
+      },
+      {
+        "opcao": 7013,
+        "matriz": "-3",
+        "criado": 2008,
+        "status": "Inativa"
+      }
+    ]
+  },
+  "414286": {
+    "opcoes": [
+      7692
+    ],
+    "estruturas": [
+      {
+        "opcao": 7692,
+        "matriz": "1",
+        "criado": 2015,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 7692,
+        "matriz": "-2",
+        "criado": 2013,
+        "status": "Ativa"
+      }
+    ]
+  },
+  "414287": {
+    "opcoes": [
+      7609
+    ],
+    "estruturas": [
+      {
+        "opcao": 7609,
+        "matriz": "2",
+        "criado": 2018,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 7609,
+        "matriz": "1",
+        "criado": 2015,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 7609,
+        "matriz": "-2",
+        "criado": 2013,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 7609,
+        "matriz": "-3",
+        "criado": 2010,
+        "status": "Ativa"
+      }
+    ]
+  },
+  "414713": {
+    "opcoes": [
+      3336
+    ],
+    "estruturas": [
+      {
+        "opcao": 3336,
+        "matriz": "1",
+        "criado": 2017,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 3336,
+        "matriz": "-2",
+        "criado": 2017,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 3336,
+        "matriz": "-3",
+        "criado": 2014,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 3336,
+        "matriz": "-4",
+        "criado": 2013,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 3336,
+        "matriz": "-5",
+        "criado": 2012,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 3336,
+        "matriz": "-6",
+        "criado": 2005,
+        "status": "Ativa"
+      }
+    ]
+  },
+  "414714": {
+    "opcoes": [
+      3344
+    ],
+    "estruturas": [
+      {
+        "opcao": 3344,
+        "matriz": "1",
+        "criado": 2017,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 3344,
+        "matriz": "-2",
+        "criado": 2014,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 3344,
+        "matriz": "-3",
+        "criado": 2013,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 3344,
+        "matriz": "-4",
+        "criado": 2012,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 3344,
+        "matriz": "-5",
+        "criado": 2005,
+        "status": "Ativa"
+      }
+    ]
+  },
+  "414715": {
+    "opcoes": [
+      3352
+    ],
+    "estruturas": [
+      {
+        "opcao": 3352,
+        "matriz": "1",
+        "criado": 2016,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 3352,
+        "matriz": "-2",
+        "criado": 2010,
+        "status": "Ativa"
+      }
+    ]
+  },
+  "414664": {
+    "opcoes": [
+      931
+    ],
+    "estruturas": [
+      {
+        "opcao": 931,
+        "matriz": "1",
+        "criado": 2017,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 931,
+        "matriz": "-2",
+        "criado": 2017,
+        "status": "Inativa"
+      }
+    ]
+  },
+  "414663": {
+    "opcoes": [
+      1112
+    ],
+    "estruturas": [
+      {
+        "opcao": 1112,
+        "matriz": "2",
+        "criado": 2027,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 1112,
+        "matriz": "1",
+        "criado": 2016,
+        "status": "Inativa"
+      },
+      {
+        "opcao": 1112,
+        "matriz": "-2",
+        "criado": 2014,
+        "status": "Inativa"
+      },
+      {
+        "opcao": 1112,
+        "matriz": "-3",
+        "criado": 2014,
+        "status": "Inativa"
+      },
+      {
+        "opcao": 1112,
+        "matriz": "-4",
+        "criado": 2007,
+        "status": "Inativa"
+      },
+      {
+        "opcao": 1112,
+        "matriz": "-5",
+        "criado": 1997,
+        "status": "Inativa"
+      }
+    ]
+  },
+  "414657": {
+    "opcoes": [
+      1147
+    ],
+    "estruturas": [
+      {
+        "opcao": 1147,
+        "matriz": "1",
+        "criado": 2018,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 1147,
+        "matriz": "-2",
+        "criado": 2017,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 1147,
+        "matriz": "-3",
+        "criado": 2016,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 1147,
+        "matriz": "-4",
+        "criado": 2014,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 1147,
+        "matriz": "-5",
+        "criado": 2006,
+        "status": "Ativa"
+      }
+    ]
+  },
+  "414662": {
+    "opcoes": [
+      1155
+    ],
+    "estruturas": [
+      {
+        "opcao": 1155,
+        "matriz": "1",
+        "criado": 2014,
+        "status": "Inativa"
+      }
+    ]
+  },
+  "414908": {
+    "opcoes": [
+      7137
+    ],
+    "estruturas": [
+      {
+        "opcao": 7137,
+        "matriz": "2",
+        "criado": 2024,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 7137,
+        "matriz": "1",
+        "criado": 2017,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 7137,
+        "matriz": "-2",
+        "criado": 2015,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 7137,
+        "matriz": "-3",
+        "criado": 2008,
+        "status": "Ativa"
+      }
+    ]
+  },
+  "414909": {
+    "opcoes": [
+      60852
+    ],
+    "estruturas": [
+      {
+        "opcao": 60852,
+        "matriz": "2",
+        "criado": 2024,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 60852,
+        "matriz": "1",
+        "criado": 2012,
+        "status": "Inativa"
+      }
+    ]
+  },
+  "414669": {
+    "opcoes": [
+      1236
+    ],
+    "estruturas": [
+      {
+        "opcao": 1236,
+        "matriz": "2",
+        "criado": 2026,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 1236,
+        "matriz": "1",
+        "criado": 2018,
+        "status": "Inativa"
+      },
+      {
+        "opcao": 1236,
+        "matriz": "-2",
+        "criado": 2013,
+        "status": "Inativa"
+      }
+    ]
+  },
+  "414687": {
+    "opcoes": [
+      3867
+    ],
+    "estruturas": [
+      {
+        "opcao": 3867,
+        "matriz": "2",
+        "criado": 2020,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 3867,
+        "matriz": "1",
+        "criado": 2016,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 3867,
+        "matriz": "-2",
+        "criado": 2009,
+        "status": "Inativa"
+      }
+    ]
+  },
+  "414731": {
+    "opcoes": [
+      3859
+    ],
+    "estruturas": [
+      {
+        "opcao": 3859,
+        "matriz": "2",
+        "criado": 2020,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 3859,
+        "matriz": "1",
+        "criado": 2017,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 3859,
+        "matriz": "-2",
+        "criado": 2016,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 3859,
+        "matriz": "-3",
+        "criado": 2005,
+        "status": "Ativa"
+      }
+    ]
+  },
+  "414730": {
+    "opcoes": [
+      3841
+    ],
+    "estruturas": [
+      {
+        "opcao": 3841,
+        "matriz": "1",
+        "criado": 2014,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 3841,
+        "matriz": "-2",
+        "criado": 2005,
+        "status": "Ativa"
+      }
+    ]
+  },
+  "414677": {
+    "opcoes": [
+      1228
+    ],
+    "estruturas": [
+      {
+        "opcao": 1228,
+        "matriz": "2",
+        "criado": 2025,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 1228,
+        "matriz": "1",
+        "criado": 2016,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 1228,
+        "matriz": "-2",
+        "criado": 2016,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 1228,
+        "matriz": "-3",
+        "criado": 2009,
+        "status": "Ativa"
+      }
+    ]
+  },
+  "414888": {
+    "opcoes": [
+      6157
+    ],
+    "estruturas": [
+      {
+        "opcao": 6157,
+        "matriz": "2",
+        "criado": 2026,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 6157,
+        "matriz": "1",
+        "criado": 2017,
+        "status": "Inativa"
+      },
+      {
+        "opcao": 6157,
+        "matriz": "-2",
+        "criado": 2008,
+        "status": "Inativa"
+      }
+    ]
+  },
+  "414198": {
+    "opcoes": [
+      6262
+    ],
+    "estruturas": [
+      {
+        "opcao": 6262,
+        "matriz": "2",
+        "criado": 2025,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 6262,
+        "matriz": "1",
+        "criado": 2014,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 6262,
+        "matriz": "-2",
+        "criado": 2010,
+        "status": "Ativa"
+      }
+    ]
+  },
+  "414093": {
+    "opcoes": [
+      8184
+    ],
+    "estruturas": [
+      {
+        "opcao": 8184,
+        "matriz": "1",
+        "criado": 2019,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 8184,
+        "matriz": "-2",
+        "criado": 2015,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 8184,
+        "matriz": "-3",
+        "criado": 2012,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 8184,
+        "matriz": "-4",
+        "criado": 2010,
+        "status": "Inativa"
+      }
+    ]
+  },
+  "414889": {
+    "opcoes": [
+      6190
+    ],
+    "estruturas": [
+      {
+        "opcao": 6190,
+        "matriz": "2",
+        "criado": 2020,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 6190,
+        "matriz": "1",
+        "criado": 2006,
+        "status": "Ativa"
+      }
+    ]
+  },
+  "414745": {
+    "opcoes": [
+      3425
+    ],
+    "estruturas": [
+      {
+        "opcao": 3425,
+        "matriz": "1",
+        "criado": 2020,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 3425,
+        "matriz": "-2",
+        "criado": 2019,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 3425,
+        "matriz": "-3",
+        "criado": 2018,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 3425,
+        "matriz": "-4",
+        "criado": 2017,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 3425,
+        "matriz": "-6",
+        "criado": 2016,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 3425,
+        "matriz": "-5",
+        "criado": 2016,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 3425,
+        "matriz": "-7",
+        "criado": 2015,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 3425,
+        "matriz": "-8",
+        "criado": 2013,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 3425,
+        "matriz": "-9",
+        "criado": 2012,
+        "status": "Inativa"
+      }
+    ]
+  },
+  "414748": {
+    "opcoes": [
+      3476
+    ],
+    "estruturas": [
+      {
+        "opcao": 3476,
+        "matriz": "1",
+        "criado": 2020,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 3476,
+        "matriz": "-2",
+        "criado": 2017,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 3476,
+        "matriz": "-3",
+        "criado": 2016,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 3476,
+        "matriz": "-4",
+        "criado": 2009,
+        "status": "Ativa"
+      }
+    ]
+  },
+  "702700": {
+    "opcoes": [
+      3417
+    ],
+    "estruturas": [
+      {
+        "opcao": 3417,
+        "matriz": "1",
+        "criado": 2020,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 3417,
+        "matriz": "-2",
+        "criado": 2019,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 3417,
+        "matriz": "-3",
+        "criado": 2018,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 3417,
+        "matriz": "-4",
+        "criado": 2017,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 3417,
+        "matriz": "-6",
+        "criado": 2016,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 3417,
+        "matriz": "-5",
+        "criado": 2016,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 3417,
+        "matriz": "-7",
+        "criado": 2015,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 3417,
+        "matriz": "-8",
+        "criado": 2013,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 3417,
+        "matriz": "-9",
+        "criado": 2012,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 3417,
+        "matriz": "-10",
+        "criado": 2010,
+        "status": "Ativa"
+      }
+    ]
+  },
+  "414165": {
+    "opcoes": [
+      850
+    ],
+    "estruturas": [
+      {
+        "opcao": 850,
+        "matriz": "3",
+        "criado": 2026,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 850,
+        "matriz": "2",
+        "criado": 2021,
+        "status": "Inativa"
+      },
+      {
+        "opcao": 850,
+        "matriz": "1",
+        "criado": 2019,
+        "status": "Inativa"
+      },
+      {
+        "opcao": 850,
+        "matriz": "-2",
+        "criado": 2017,
+        "status": "Inativa"
+      },
+      {
+        "opcao": 850,
+        "matriz": "-3",
+        "criado": 2016,
+        "status": "Inativa"
+      }
+    ]
+  },
+  "414779": {
+    "opcoes": [
+      4553
+    ],
+    "estruturas": [
+      {
+        "opcao": 4553,
+        "matriz": "2",
+        "criado": 2026,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 4553,
+        "matriz": "1",
+        "criado": 2016,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 4553,
+        "matriz": "-2",
+        "criado": 2005,
+        "status": "Ativa"
+      }
+    ]
+  },
+  "414782": {
+    "opcoes": [
+      4154
+    ],
+    "estruturas": [
+      {
+        "opcao": 4154,
+        "matriz": "2",
+        "criado": 2024,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 4154,
+        "matriz": "1",
+        "criado": 2015,
+        "status": "Inativa"
+      },
+      {
+        "opcao": 4154,
+        "matriz": "-2",
+        "criado": 2007,
+        "status": "Inativa"
+      }
+    ]
+  },
+  "414796": {
+    "opcoes": [
+      4227
+    ],
+    "estruturas": [
+      {
+        "opcao": 4227,
+        "matriz": "2",
+        "criado": 2026,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 4227,
+        "matriz": "1",
+        "criado": 2016,
+        "status": "Inativa"
+      },
+      {
+        "opcao": 4227,
+        "matriz": "-2",
+        "criado": 2015,
+        "status": "Inativa"
+      },
+      {
+        "opcao": 4227,
+        "matriz": "-3",
+        "criado": 2010,
+        "status": "Inativa"
+      }
+    ]
+  },
+  "414795": {
+    "opcoes": [
+      4219
+    ],
+    "estruturas": [
+      {
+        "opcao": 4219,
+        "matriz": "2",
+        "criado": 2026,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 4219,
+        "matriz": "1",
+        "criado": 2016,
+        "status": "Inativa"
+      },
+      {
+        "opcao": 4219,
+        "matriz": "-2",
+        "criado": 2010,
+        "status": "Inativa"
+      }
+    ]
+  },
+  "414809": {
+    "opcoes": [
+      4316
+    ],
+    "estruturas": [
+      {
+        "opcao": 4316,
+        "matriz": "2",
+        "criado": 2024,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 4316,
+        "matriz": "1",
+        "criado": 2016,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 4316,
+        "matriz": "-2",
+        "criado": 2014,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 4316,
+        "matriz": "-3",
+        "criado": 2010,
+        "status": "Ativa"
+      }
+    ]
+  },
+  "702701": {
+    "opcoes": [
+      4324
+    ],
+    "estruturas": [
+      {
+        "opcao": 4324,
+        "matriz": "3",
+        "criado": 2024,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 4324,
+        "matriz": "2",
+        "criado": 2021,
+        "status": "Inativa"
+      },
+      {
+        "opcao": 4324,
+        "matriz": "1",
+        "criado": 2020,
+        "status": "Inativa"
+      },
+      {
+        "opcao": 4324,
+        "matriz": "-2",
+        "criado": 2016,
+        "status": "Inativa"
+      },
+      {
+        "opcao": 4324,
+        "matriz": "-3",
+        "criado": 2014,
+        "status": "Inativa"
+      },
+      {
+        "opcao": 4324,
+        "matriz": "-4",
+        "criado": 2010,
+        "status": "Inativa"
+      },
+      {
+        "opcao": 4324,
+        "matriz": "-5",
+        "criado": 2005,
+        "status": "Inativa"
+      }
+    ]
+  },
+  "414844": {
+    "opcoes": [
+      4120
+    ],
+    "estruturas": [
+      {
+        "opcao": 4120,
+        "matriz": "2",
+        "criado": 2026,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 4120,
+        "matriz": "1",
+        "criado": 2015,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 4120,
+        "matriz": "-2",
+        "criado": 2014,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 4120,
+        "matriz": "-3",
+        "criado": 2010,
+        "status": "Ativa"
+      }
+    ]
+  },
+  "414845": {
+    "opcoes": [
+      4146
+    ],
+    "estruturas": [
+      {
+        "opcao": 4146,
+        "matriz": "2",
+        "criado": 2026,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 4146,
+        "matriz": "1",
+        "criado": 2016,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 4146,
+        "matriz": "-2",
+        "criado": 2014,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 4146,
+        "matriz": "-3",
+        "criado": 2008,
+        "status": "Ativa"
+      }
+    ]
+  },
+  "414772": {
+    "opcoes": [
+      4910
+    ],
+    "estruturas": [
+      {
+        "opcao": 4910,
+        "matriz": "2",
+        "criado": 2024,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 4910,
+        "matriz": "1",
+        "criado": 2016,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 4910,
+        "matriz": "-2",
+        "criado": 2013,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 4910,
+        "matriz": "-3",
+        "criado": 2007,
+        "status": "Ativa"
+      }
+    ]
+  },
+  "414843": {
+    "opcoes": [
+      4111
+    ],
+    "estruturas": [
+      {
+        "opcao": 4111,
+        "matriz": "2",
+        "criado": 2027,
+        "status": "Inativa"
+      },
+      {
+        "opcao": 4111,
+        "matriz": "1",
+        "criado": 2016,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 4111,
+        "matriz": "-2",
+        "criado": 2010,
+        "status": "Inativa"
+      },
+      {
+        "opcao": 4111,
+        "matriz": "-3",
+        "criado": 2008,
+        "status": "Inativa"
+      }
+    ]
+  },
+  "414848": {
+    "opcoes": [
+      4430
+    ],
+    "estruturas": [
+      {
+        "opcao": 4430,
+        "matriz": "2",
+        "criado": 2027,
+        "status": "Inativa"
+      },
+      {
+        "opcao": 4430,
+        "matriz": "1",
+        "criado": 2015,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 4430,
+        "matriz": "-2",
+        "criado": 2014,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 4430,
+        "matriz": "-3",
+        "criado": 2005,
+        "status": "Ativa"
+      }
+    ]
+  },
+  "414775": {
+    "opcoes": [
+      4626
+    ],
+    "estruturas": [
+      {
+        "opcao": 4626,
+        "matriz": "2",
+        "criado": 2025,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 4626,
+        "matriz": "1",
+        "criado": 2016,
+        "status": "Inativa"
+      },
+      {
+        "opcao": 4626,
+        "matriz": "-2",
+        "criado": 2009,
+        "status": "Inativa"
+      }
+    ]
+  },
+  "414813": {
+    "opcoes": [
+      4529
+    ],
+    "estruturas": [
+      {
+        "opcao": 4529,
+        "matriz": "2",
+        "criado": 2026,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 4529,
+        "matriz": "1",
+        "criado": 2008,
+        "status": "Inativa"
+      },
+      {
+        "opcao": 4529,
+        "matriz": "-2",
+        "criado": 2008,
+        "status": "Inativa"
+      }
+    ]
+  },
+  "414822": {
+    "opcoes": [
+      4511
+    ],
+    "estruturas": [
+      {
+        "opcao": 4511,
+        "matriz": "1",
+        "criado": 2008,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 4511,
+        "matriz": "-2",
+        "criado": 2008,
+        "status": "Inativa"
+      }
+    ]
+  },
+  "414849": {
+    "opcoes": [
+      698
+    ],
+    "estruturas": [
+      {
+        "opcao": 698,
+        "matriz": "2",
+        "criado": 2027,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 698,
+        "matriz": "1",
+        "criado": 2019,
+        "status": "Inativa"
+      },
+      {
+        "opcao": 698,
+        "matriz": "-2",
+        "criado": 2016,
+        "status": "Inativa"
+      },
+      {
+        "opcao": 698,
+        "matriz": "-3",
+        "criado": 2015,
+        "status": "Inativa"
+      }
+    ]
+  },
+  "414823": {
+    "opcoes": [
+      4090
+    ],
+    "estruturas": [
+      {
+        "opcao": 4090,
+        "matriz": "2",
+        "criado": 2026,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 4090,
+        "matriz": "1",
+        "criado": 2010,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 4090,
+        "matriz": "-2",
+        "criado": 2009,
+        "status": "Inativa"
+      }
+    ]
+  },
+  "414638": {
+    "opcoes": [
+      1325
+    ],
+    "estruturas": [
+      {
+        "opcao": 1325,
+        "matriz": "2",
+        "criado": 2025,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 1325,
+        "matriz": "1",
+        "criado": 2017,
+        "status": "Inativa"
+      },
+      {
+        "opcao": 1325,
+        "matriz": "-2",
+        "criado": 2016,
+        "status": "Inativa"
+      },
+      {
+        "opcao": 1325,
+        "matriz": "-3",
+        "criado": 2016,
+        "status": "Inativa"
+      },
+      {
+        "opcao": 1325,
+        "matriz": "-4",
+        "criado": 2014,
+        "status": "Inativa"
+      },
+      {
+        "opcao": 1325,
+        "matriz": "-5",
+        "criado": 2005,
+        "status": "Inativa"
+      }
+    ]
+  },
+  "414640": {
+    "opcoes": [
+      1368
+    ],
+    "estruturas": [
+      {
+        "opcao": 1368,
+        "matriz": "2",
+        "criado": 2025,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 1368,
+        "matriz": "1",
+        "criado": 2016,
+        "status": "Inativa"
+      },
+      {
+        "opcao": 1368,
+        "matriz": "-2",
+        "criado": 2014,
+        "status": "Inativa"
+      },
+      {
+        "opcao": 1368,
+        "matriz": "-3",
+        "criado": 2005,
+        "status": "Inativa"
+      }
+    ]
+  },
+  "414639": {
+    "opcoes": [
+      1341
+    ],
+    "estruturas": [
+      {
+        "opcao": 1341,
+        "matriz": "2",
+        "criado": 2024,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 1341,
+        "matriz": "1",
+        "criado": 2016,
+        "status": "Inativa"
+      },
+      {
+        "opcao": 1341,
+        "matriz": "-2",
+        "criado": 2014,
+        "status": "Inativa"
+      },
+      {
+        "opcao": 1341,
+        "matriz": "-3",
+        "criado": 2011,
+        "status": "Inativa"
+      }
+    ]
+  },
+  "414280": {
+    "opcoes": [
+      7111
+    ],
+    "estruturas": [
+      {
+        "opcao": 7111,
+        "matriz": "2",
+        "criado": 2021,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 7111,
+        "matriz": "1",
+        "criado": 2016,
+        "status": "Inativa"
+      },
+      {
+        "opcao": 7111,
+        "matriz": "-2",
+        "criado": 2015,
+        "status": "Inativa"
+      },
+      {
+        "opcao": 7111,
+        "matriz": "-3",
+        "criado": 2010,
+        "status": "Inativa"
+      },
+      {
+        "opcao": 7111,
+        "matriz": "-4",
+        "criado": 2004,
+        "status": "Inativa"
+      }
+    ]
+  },
+  "414202": {
+    "opcoes": [
+      6181
+    ],
+    "estruturas": [
+      {
+        "opcao": 6181,
+        "matriz": "1",
+        "criado": 2016,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 6181,
+        "matriz": "-2",
+        "criado": 2012,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 6181,
+        "matriz": "-3",
+        "criado": 2012,
+        "status": "Inativa"
+      },
+      {
+        "opcao": 6181,
+        "matriz": "-4",
+        "criado": 2010,
+        "status": "Inativa"
+      }
+    ]
+  },
+  "702704": {
+    "opcoes": [
+      8265
+    ],
+    "estruturas": [
+      {
+        "opcao": 8265,
+        "matriz": "1",
+        "criado": 2020,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 8265,
+        "matriz": "-2",
+        "criado": 2016,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 8265,
+        "matriz": "-3",
+        "criado": 2012,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 8265,
+        "matriz": "-4",
+        "criado": 2009,
+        "status": "Ativa"
+      }
+    ]
+  },
+  "414459": {
+    "opcoes": [
+      434
+    ],
+    "estruturas": [
+      {
+        "opcao": 434,
+        "matriz": "3",
+        "criado": 2025,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 434,
+        "matriz": "2",
+        "criado": 2022,
+        "status": "Inativa"
+      },
+      {
+        "opcao": 434,
+        "matriz": "1",
+        "criado": 2013,
+        "status": "Inativa"
+      },
+      {
+        "opcao": 434,
+        "matriz": "-2",
+        "criado": 2013,
+        "status": "Inativa"
+      }
+    ]
+  },
+  "414460": {
+    "opcoes": [
+      5606
+    ],
+    "estruturas": [
+      {
+        "opcao": 5606,
+        "matriz": "2",
+        "criado": 2026,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 5606,
+        "matriz": "1",
+        "criado": 2016,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 5606,
+        "matriz": "-2",
+        "criado": 2009,
+        "status": "Ativa"
+      }
+    ]
+  },
+  "414430": {
+    "opcoes": [
+      5509
+    ],
+    "estruturas": [
+      {
+        "opcao": 5509,
+        "matriz": "2",
+        "criado": 2020,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 5509,
+        "matriz": "1",
+        "criado": 2016,
+        "status": "Inativa"
+      },
+      {
+        "opcao": 5509,
+        "matriz": "-2",
+        "criado": 2014,
+        "status": "Ativa"
+      }
+    ]
+  },
+  "702698": {
+    "opcoes": [
+      5622
+    ],
+    "estruturas": [
+      {
+        "opcao": 5622,
+        "matriz": "-2",
+        "criado": 2006,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 5622,
+        "matriz": "-3",
+        "criado": 2006,
+        "status": "Inativa"
+      }
+    ]
+  },
+  "414465": {
+    "opcoes": [
+      5223
+    ],
+    "estruturas": [
+      {
+        "opcao": 5223,
+        "matriz": "1",
+        "criado": 2007,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 5223,
+        "matriz": "-2",
+        "criado": 2006,
+        "status": "Ativa"
+      }
+    ]
+  },
+  "414469": {
+    "opcoes": [
+      5541
+    ],
+    "estruturas": [
+      {
+        "opcao": 5541,
+        "matriz": "1",
+        "criado": 2007,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 5541,
+        "matriz": "-2",
+        "criado": 2007,
+        "status": "Inativa"
+      }
+    ]
+  },
+  "414473": {
+    "opcoes": [
+      5614
+    ],
+    "estruturas": [
+      {
+        "opcao": 5614,
+        "matriz": "2",
+        "criado": 2023,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 5614,
+        "matriz": "1",
+        "criado": 2013,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 5614,
+        "matriz": "-2",
+        "criado": 2007,
+        "status": "Ativa"
+      }
+    ]
+  },
+  "414479": {
+    "opcoes": [
+      5266
+    ],
+    "estruturas": [
+      {
+        "opcao": 5266,
+        "matriz": "1",
+        "criado": 2013,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 5266,
+        "matriz": "-2",
+        "criado": 2013,
+        "status": "Inativa"
+      }
+    ]
+  },
+  "414484": {
+    "opcoes": [
+      5576
+    ],
+    "estruturas": [
+      {
+        "opcao": 5576,
+        "matriz": "1",
+        "criado": 2013,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 5576,
+        "matriz": "-2",
+        "criado": 2013,
+        "status": "Inativa"
+      }
+    ]
+  },
+  "414489": {
+    "opcoes": [
+      5584
+    ],
+    "estruturas": [
+      {
+        "opcao": 5584,
+        "matriz": "1",
+        "criado": 2013,
+        "status": "Ativa"
+      }
+    ]
+  },
+  "414495": {
+    "opcoes": [
+      5550
+    ],
+    "estruturas": [
+      {
+        "opcao": 5550,
+        "matriz": "1",
+        "criado": 2013,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 5550,
+        "matriz": "-2",
+        "criado": 2013,
+        "status": "Ativa"
+      }
+    ]
+  },
+  "414500": {
+    "opcoes": [
+      5592
+    ],
+    "estruturas": [
+      {
+        "opcao": 5592,
+        "matriz": "1",
+        "criado": 2013,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 5592,
+        "matriz": "-2",
+        "criado": 2006,
+        "status": "Ativa"
+      }
+    ]
+  },
+  "414504": {
+    "opcoes": [
+      5622
+    ],
+    "estruturas": [
+      {
+        "opcao": 5622,
+        "matriz": "1",
+        "criado": 2017,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 5622,
+        "matriz": "-2",
+        "criado": 2017,
+        "status": "Inativa"
+      }
+    ]
+  },
+  "414509": {
+    "opcoes": [
+      5274
+    ],
+    "estruturas": [
+      {
+        "opcao": 5274,
+        "matriz": "1",
+        "criado": 2013,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 5274,
+        "matriz": "-2",
+        "criado": 2013,
+        "status": "Inativa"
+      }
+    ]
+  },
+  "414513": {
+    "opcoes": [
+      5631
+    ],
+    "estruturas": [
+      {
+        "opcao": 5631,
+        "matriz": "1",
+        "criado": 2013,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 5631,
+        "matriz": "-2",
+        "criado": 2013,
+        "status": "Inativa"
+      }
+    ]
+  },
+  "1841275": {
+    "opcoes": [
+      5568
+    ],
+    "estruturas": [
+      {
+        "opcao": 5568,
+        "matriz": "1",
+        "criado": 2013,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 5568,
+        "matriz": "-2",
+        "criado": 2013,
+        "status": "Inativa"
+      }
+    ]
+  },
+  "414523": {
+    "opcoes": [
+      5258
+    ],
+    "estruturas": [
+      {
+        "opcao": 5258,
+        "matriz": "1",
+        "criado": 2013,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 5258,
+        "matriz": "-2",
+        "criado": 2013,
+        "status": "Inativa"
+      }
+    ]
+  },
+  "414528": {
+    "opcoes": [
+      5525
+    ],
+    "estruturas": [
+      {
+        "opcao": 5525,
+        "matriz": "1",
+        "criado": 2013,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 5525,
+        "matriz": "-2",
+        "criado": 2013,
+        "status": "Inativa"
+      }
+    ]
+  },
+  "414533": {
+    "opcoes": [
+      5282
+    ],
+    "estruturas": [
+      {
+        "opcao": 5282,
+        "matriz": "1",
+        "criado": 2013,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 5282,
+        "matriz": "-2",
+        "criado": 2013,
+        "status": "Inativa"
+      }
+    ]
+  },
+  "414538": {
+    "opcoes": [
+      5517
+    ],
+    "estruturas": [
+      {
+        "opcao": 5517,
+        "matriz": "1",
+        "criado": 2013,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 5517,
+        "matriz": "-2",
+        "criado": 2013,
+        "status": "Inativa"
+      }
+    ]
+  },
+  "414543": {
+    "opcoes": [
+      5533
+    ],
+    "estruturas": [
+      {
+        "opcao": 5533,
+        "matriz": "1",
+        "criado": 2013,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 5533,
+        "matriz": "-2",
+        "criado": 2013,
+        "status": "Inativa"
+      }
+    ]
+  },
+  "414314": {
+    "opcoes": [
+      7510
+    ],
+    "estruturas": [
+      {
+        "opcao": 7510,
+        "matriz": "2",
+        "criado": 2027,
+        "status": "Inativa"
+      },
+      {
+        "opcao": 7510,
+        "matriz": "1",
+        "criado": 2019,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 7510,
+        "matriz": "-2",
+        "criado": 2012,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 7510,
+        "matriz": "-3",
+        "criado": 2008,
+        "status": "Ativa"
+      }
+    ]
+  },
+  "414321": {
+    "opcoes": [
+      7218
+    ],
+    "estruturas": [
+      {
+        "opcao": 7218,
+        "matriz": "1",
+        "criado": 2010,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 7218,
+        "matriz": "-2",
+        "criado": 2009,
+        "status": "Inativa"
+      }
+    ]
+  },
+  "414229": {
+    "opcoes": [
+      9229
+    ],
+    "estruturas": [
+      {
+        "opcao": 9229,
+        "matriz": "1",
+        "criado": 2019,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 9229,
+        "matriz": "-2",
+        "criado": 2016,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 9229,
+        "matriz": "-3",
+        "criado": 2016,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 9229,
+        "matriz": "-4",
+        "criado": 2012,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 9229,
+        "matriz": "-5",
+        "criado": 2007,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 9229,
+        "matriz": "-6",
+        "criado": 2001,
+        "status": "Inativa"
+      }
+    ]
+  },
+  "414230": {
+    "opcoes": [
+      9245
+    ],
+    "estruturas": [
+      {
+        "opcao": 9245,
+        "matriz": "1",
+        "criado": 2019,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 9245,
+        "matriz": "-2",
+        "criado": 2016,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 9245,
+        "matriz": "-3",
+        "criado": 2016,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 9245,
+        "matriz": "-4",
+        "criado": 2012,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 9245,
+        "matriz": "-5",
+        "criado": 2007,
+        "status": "Ativa"
+      }
+    ]
+  },
+  "414231": {
+    "opcoes": [
+      9296
+    ],
+    "estruturas": [
+      {
+        "opcao": 9296,
+        "matriz": "2",
+        "criado": 2020,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 9296,
+        "matriz": "1",
+        "criado": 2016,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 9296,
+        "matriz": "-2",
+        "criado": 2013,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 9296,
+        "matriz": "-3",
+        "criado": 2007,
+        "status": "Ativa"
+      }
+    ]
+  },
+  "414961": {
+    "opcoes": [
+      2721
+    ],
+    "estruturas": [
+      {
+        "opcao": 2721,
+        "matriz": "1",
+        "criado": 2017,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 2721,
+        "matriz": "-2",
+        "criado": 2017,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 2721,
+        "matriz": "-3",
+        "criado": 2016,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 2721,
+        "matriz": "-4",
+        "criado": 2014,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 2721,
+        "matriz": "-5",
+        "criado": 2012,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 2721,
+        "matriz": "-6",
+        "criado": 2008,
+        "status": "Ativa"
+      }
+    ]
+  },
+  "414962": {
+    "opcoes": [
+      2739
+    ],
+    "estruturas": [
+      {
+        "opcao": 2739,
+        "matriz": "1",
+        "criado": 2017,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 2739,
+        "matriz": "-2",
+        "criado": 2017,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 2739,
+        "matriz": "-3",
+        "criado": 2016,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 2739,
+        "matriz": "-4",
+        "criado": 2014,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 2739,
+        "matriz": "-5",
+        "criado": 2012,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 2739,
+        "matriz": "-6",
+        "criado": 2008,
+        "status": "Ativa"
+      }
+    ]
+  },
+  "414960": {
+    "opcoes": [
+      2712
+    ],
+    "estruturas": [
+      {
+        "opcao": 2712,
+        "matriz": "1",
+        "criado": 2017,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 2712,
+        "matriz": "-2",
+        "criado": 2017,
+        "status": "Inativa"
+      },
+      {
+        "opcao": 2712,
+        "matriz": "-3",
+        "criado": 2016,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 2712,
+        "matriz": "-4",
+        "criado": 2014,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 2712,
+        "matriz": "-5",
+        "criado": 2012,
+        "status": "Inativa"
+      }
+    ]
+  },
+  "414870": {
+    "opcoes": [
+      1449
+    ],
+    "estruturas": [
+      {
+        "opcao": 1449,
+        "matriz": "2",
+        "criado": 2026,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 1449,
+        "matriz": "1",
+        "criado": 2016,
+        "status": "Inativa"
+      },
+      {
+        "opcao": 1449,
+        "matriz": "-2",
+        "criado": 2016,
+        "status": "Inativa"
+      },
+      {
+        "opcao": 1449,
+        "matriz": "-3",
+        "criado": 2014,
+        "status": "Inativa"
+      },
+      {
+        "opcao": 1449,
+        "matriz": "-4",
+        "criado": 2009,
+        "status": "Inativa"
+      }
+    ]
+  },
+  "414871": {
+    "opcoes": [
+      1503
+    ],
+    "estruturas": [
+      {
+        "opcao": 1503,
+        "matriz": "2",
+        "criado": 2024,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 1503,
+        "matriz": "1",
+        "criado": 2016,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 1503,
+        "matriz": "-2",
+        "criado": 2014,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 1503,
+        "matriz": "-3",
+        "criado": 2005,
+        "status": "Ativa"
+      }
+    ]
+  },
+  "414873": {
+    "opcoes": [
+      1589
+    ],
+    "estruturas": [
+      {
+        "opcao": 1589,
+        "matriz": "2",
+        "criado": 2024,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 1589,
+        "matriz": "1",
+        "criado": 2018,
+        "status": "Inativa"
+      },
+      {
+        "opcao": 1589,
+        "matriz": "-2",
+        "criado": 2016,
+        "status": "Inativa"
+      },
+      {
+        "opcao": 1589,
+        "matriz": "-3",
+        "criado": 2015,
+        "status": "Inativa"
+      },
+      {
+        "opcao": 1589,
+        "matriz": "-4",
+        "criado": 2010,
+        "status": "Inativa"
+      }
+    ]
+  },
+  "414899": {
+    "opcoes": [
+      3727
+    ],
+    "estruturas": [
+      {
+        "opcao": 3727,
+        "matriz": "1",
+        "criado": 2017,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 3727,
+        "matriz": "-2",
+        "criado": 2005,
+        "status": "Ativa"
+      }
+    ]
+  },
+  "414912": {
+    "opcoes": [
+      7153
+    ],
+    "estruturas": [
+      {
+        "opcao": 7153,
+        "matriz": "2",
+        "criado": 2024,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 7153,
+        "matriz": "1",
+        "criado": 2019,
+        "status": "Inativa"
+      },
+      {
+        "opcao": 7153,
+        "matriz": "-2",
+        "criado": 2016,
+        "status": "Inativa"
+      },
+      {
+        "opcao": 7153,
+        "matriz": "-3",
+        "criado": 2012,
+        "status": "Inativa"
+      },
+      {
+        "opcao": 7153,
+        "matriz": "-4",
+        "criado": 2008,
+        "status": "Inativa"
+      }
+    ]
+  },
+  "414291": {
+    "opcoes": [
+      7161
+    ],
+    "estruturas": [
+      {
+        "opcao": 7161,
+        "matriz": "1",
+        "criado": 2020,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 7161,
+        "matriz": "-2",
+        "criado": 2010,
+        "status": "Ativa"
+      }
+    ]
+  },
+  "414765": {
+    "opcoes": [
+      3522
+    ],
+    "estruturas": [
+      {
+        "opcao": 3522,
+        "matriz": "1",
+        "criado": 2017,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 3522,
+        "matriz": "-2",
+        "criado": 2016,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 3522,
+        "matriz": "-3",
+        "criado": 2014,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 3522,
+        "matriz": "-4",
+        "criado": 2010,
+        "status": "Ativa"
+      }
+    ]
+  },
+  "414764": {
+    "opcoes": [
+      3514
+    ],
+    "estruturas": [
+      {
+        "opcao": 3514,
+        "matriz": "1",
+        "criado": 2016,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 3514,
+        "matriz": "-2",
+        "criado": 2014,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 3514,
+        "matriz": "-3",
+        "criado": 2008,
+        "status": "Ativa"
+      }
+    ]
+  },
+  "694213": {
+    "opcoes": [
+      5151
+    ],
+    "estruturas": [
+      {
+        "opcao": 5151,
+        "matriz": "-2",
+        "criado": 3013,
+        "status": "Inativa"
+      },
+      {
+        "opcao": 5151,
+        "matriz": "1",
+        "criado": 2014,
+        "status": "Ativa"
+      }
+    ]
+  },
+  "414435": {
+    "opcoes": [
+      60828
+    ],
+    "estruturas": [
+      {
+        "opcao": 60828,
+        "matriz": "2",
+        "criado": 2020,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 60828,
+        "matriz": "1",
+        "criado": 2017,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 60828,
+        "matriz": "-2",
+        "criado": 2013,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 60828,
+        "matriz": "-3",
+        "criado": 2012,
+        "status": "Ativa"
+      }
+    ]
+  },
+  "414914": {
+    "opcoes": [
+      7145
+    ],
+    "estruturas": [
+      {
+        "opcao": 7145,
+        "matriz": "2",
+        "criado": 2024,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 7145,
+        "matriz": "1",
+        "criado": 2018,
+        "status": "Inativa"
+      },
+      {
+        "opcao": 7145,
+        "matriz": "-2",
+        "criado": 2015,
+        "status": "Inativa"
+      },
+      {
+        "opcao": 7145,
+        "matriz": "-3",
+        "criado": 2008,
+        "status": "Inativa"
+      }
+    ]
+  },
+  "414088": {
+    "opcoes": [
+      6271
+    ],
+    "estruturas": [
+      {
+        "opcao": 6271,
+        "matriz": "2",
+        "criado": 2019,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 6271,
+        "matriz": "1",
+        "criado": 2017,
+        "status": "Ativa"
+      },
+      {
+        "opcao": 6271,
+        "matriz": "-2",
+        "criado": 2010,
+        "status": "Ativa"
+      }
+    ]
+  }
+}

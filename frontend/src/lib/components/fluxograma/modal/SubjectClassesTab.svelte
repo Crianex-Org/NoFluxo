@@ -5,6 +5,8 @@
 	import { formatLocalSigaa, formatVagas, horarioLegivel } from '$lib/utils/sigaa';
 	import { vagaAssinaturasStore } from '$lib/stores/vaga-assinaturas.store.svelte';
 	import SeguirVagaButton from '$lib/components/materia/SeguirVagaButton.svelte';
+	import { getPeriodoLetivo } from '$lib/services/turmas.service';
+	import { avisoOfertaEstimada } from '$lib/utils/periodo-letivo';
 	import { Loader2 } from 'lucide-svelte';
 
 	interface Props {
@@ -19,11 +21,16 @@
 	let turmasLoading = $state(false);
 	let turmasError = $state<string | null>(null);
 	let turmasCarregadasPara = $state<number | null>(null);
+	let avisoEstimativa = $state<string | null>(null);
 
 	$effect(() => {
 		if (!isActive || turmasCarregadasPara === materia.idMateria) return;
 		turmasLoading = true;
 		turmasError = null;
+		// Sem período explícito: a oferta é consultada em `periodoOferta` (ver turmas.service).
+		getPeriodoLetivo()
+			.then((l) => (avisoEstimativa = avisoOfertaEstimada(l)))
+			.catch(() => (avisoEstimativa = null));
 		getOfertaDeMateria(materia.codigoMateria, materia.idMateria, courseData.equivalencias ?? [])
 			.then((rows) => {
 				turmas = rows;
@@ -45,6 +52,14 @@
 </script>
 
 <div class="space-y-2">
+	{#if avisoEstimativa}
+		<p
+			data-testid="aviso-oferta-estimada"
+			class="rounded-lg border border-amber-300/30 bg-amber-500/10 px-3 py-2 text-xs leading-snug text-amber-800 dark:text-amber-200/90"
+		>
+			{avisoEstimativa}
+		</p>
+	{/if}
 	{#if turmasLoading}
 		<div class="flex items-center justify-center gap-2 py-6 text-sm text-muted-foreground">
 			<Loader2 class="h-4 w-4 animate-spin" />

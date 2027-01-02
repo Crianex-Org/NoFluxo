@@ -1,5 +1,6 @@
 @import 'tailwindcss';
 @import './lib/styles/nofluxo-ds.css';
+@import './lib/styles/montador.css';
 @config '../tailwind.config.ts';
 
 /**
@@ -10,6 +11,15 @@
  */
 @layer base {
 	:root {
+		/*
+		 * Camadas (z-index) — ordem única: botão do chat < painel do chat < overlays
+		 * (sheet/gaveta, diálogos, menus, tooltips). Overlay SEMPRE acima do chat: um
+		 * menu ou modal aberto pelo aluno nunca pode ficar escondido atrás da Darcy.
+		 * Acima disso ficam só tour (120+), toasts e menu mobile do site.
+		 */
+		--z-fab: 90;
+		--z-chat: 100;
+		--z-overlay: 110;
 		color-scheme: light;
 		--background: 255 71% 99%;
 		--foreground: 260 24% 10%;
@@ -761,6 +771,9 @@ body[data-fluxograma-focus-mode='true'] .navbar-glass {
 		--ring: 258 100% 33%;
 		--ai: 258 100% 28%;
 		--ai-soft: 258 100% 94%;
+		--crianex: 0 0% 0%;
+		--crianex-violeta: 0 0% 0%;
+		--crianex-magenta: 0 0% 0%;
 		--nf-shadow-card: 0 0 0 1px hsl(var(--foreground));
 		--nf-shadow-card-lg: 0 0 0 2px hsl(var(--foreground));
 		--nf-shadow-pill: 0 0 0 1px hsl(var(--foreground));
@@ -798,6 +811,9 @@ body[data-fluxograma-focus-mode='true'] .navbar-glass {
 		--ring: 55 100% 50%;
 		--ai: 55 100% 70%;
 		--ai-soft: 55 100% 12%;
+		--crianex: 0 0% 100%;
+		--crianex-violeta: 0 0% 100%;
+		--crianex-magenta: 0 0% 100%;
 		--nf-shadow-card: 0 0 0 1px hsl(var(--foreground));
 		--nf-shadow-card-lg: 0 0 0 2px hsl(var(--foreground));
 		--nf-shadow-pill: 0 0 0 1px hsl(var(--foreground));

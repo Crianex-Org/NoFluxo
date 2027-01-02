@@ -944,3 +944,18 @@ Amends: none
   recebem 403 `SIGAA_TESTE_FECHADO`, e desconectar vale para todos. O login por senha tem limite de tentativas
   por IP (10) e por usuário (5) a cada 15 minutos. Volta ao OAuth e à lista aberta (`*`) depois.
 
+### DEC-SUPPORT-001 — Confirmação do usuário sobre resolução no suporte
+
+Decision status: effective
+Implementation status: implemented-local
+Evidence class: owner-confirmed
+Accepted by: pedido no chat para adicionar confirmação do usuário no suporte; usuário esclareceu que o suporte deve continuar responsável por encerrar o chamado, sem migration
+Accepted at: 2026-12-11
+Supersedes: none
+Amends: none
+
+Oferecer no chat de suporte uma opção para o usuário informar se a resposta
+resolveu sua dúvida ou problema. Enviar a escolha como mensagem pelo fluxo
+existente e manter o encerramento com a equipe de suporte, conforme esclarecido
+pelo usuário. A implementação local está descrita no dossier de frontend;
+não exige migration nem alteração da API. Publicação não executada.

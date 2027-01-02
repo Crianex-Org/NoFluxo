@@ -1,21 +1,22 @@
 <script lang="ts">
 	import { SvelteFlow, Background, Controls, type Node, type Edge, Position, MarkerType } from '@xyflow/svelte';
 	import '@xyflow/svelte/dist/style.css';
+	import DarcyTrabalhando from '$lib/components/chat/DarcyTrabalhando.svelte';
+	import { embaralhoStore } from '$lib/stores/embaralho.store.svelte';
 	import { browser } from '$app/environment';
 	import { resolvedTheme } from '$lib/stores/theme';
 	import type { PlanoFormatura } from '$lib/types/plano-formatura';
 	import type { CursoModel } from '$lib/types/curso';
 	import { getCodigosFromExpressaoLogica } from '$lib/utils/expressao-logica';
+	import {
+		calcularIntegralizacaoPorSemestre,
+		type IntegralizacaoSemestre
+	} from '$lib/stores/plano-formatura.store.svelte';
 	import SvelteFlowMateriaNode from './SvelteFlowMateriaNode.svelte';
 	import SvelteFlowHeaderNode from './SvelteFlowHeaderNode.svelte';
+	import SvelteFlowSlotNode from './SvelteFlowSlotNode.svelte';
 	import type { MateriaPlano } from '$lib/types/plano-formatura';
-	import {
-		criarPctIntegralizado,
-		horasDoSemestre,
-		integralizacaoDo,
-		rotuloSemestreEmCurso,
-		rotuloSemestrePlano
-	} from './plano-impressao';
+	import { avisoVeraoVazio, rotuloSemestreEmCurso, rotuloSemestrePlano } from './plano-impressao';
 
 	interface Props {
 		plano: PlanoFormatura;
@@ -24,14 +25,25 @@
 		semestreAtual?: number;
 		onChatAction?: (msg: string) => void;
 		displayUnit?: 'creditos' | 'horas';
+		/** IRA (atual ou simulado) a exibir no cabeçalho de cada coluna. */
+		iraColunas?: { emCurso?: string; plano?: (string | undefined)[] };
 	}
 
-	let { plano, curso, materiasMATR = [], semestreAtual = 1, onChatAction, displayUnit = 'creditos' }: Props = $props();
+	let {
+		plano,
+		curso,
+		materiasMATR = [],
+		semestreAtual = 1,
+		onChatAction,
+		displayUnit = 'creditos',
+		iraColunas
+	}: Props = $props();
 
 	// Registra o custom node
 	const nodeTypes = {
 		materia: SvelteFlowMateriaNode,
-		header: SvelteFlowHeaderNode
+		header: SvelteFlowHeaderNode,
+		slot: SvelteFlowSlotNode
 	};
 
 	/**
@@ -99,24 +111,31 @@
 		const temMATR = Boolean(materiasMATR && materiasMATR.length > 0);
 
 		// Projeção de integralização: acumula as horas da matriz já vencidas e as de
-		// cada coluna, mostrando no cabeçalho quantos % o aluno terá integralizado ao
-		// fim daquele semestre. Slots genéricos (optativa/complementar) contam pelo ch.
-		const integ = integralizacaoDo(plano);
-		const pctIntegralizado = criarPctIntegralizado(plano);
-		let horasAcumuladas = integ?.horasIntegralizadas ?? 0;
+		// cada coluna, mostrando no cabeçalho a carga do semestre, as horas acumuladas
+		// integralizadas (% quando houver matriz) e o IRA ao fim daquele semestre.
+		const integColunas = calcularIntegralizacaoPorSemestre(plano, materiasMATR);
+		const formatarCargaSemestre = (col: IntegralizacaoSemestre | null | undefined): string | undefined => {
+			if (!col) return undefined;
+			return displayUnit === 'horas' ? `${col.horasDoSemestre}h` : `${col.creditosDoSemestre} cr`;
+		};
+		const juntar = (...partes: (string | undefined)[]) => partes.filter(Boolean).join(' · ') || undefined;
 
 		// 1. Renderiza a coluna do semestre ATUAL (materias matriculadas) se houver
 		if (temMATR) {
 			const xPos = START_X + (currentColumnIndex * COLUMN_WIDTH);
+			const colEmCurso = integColunas?.emCurso;
 
-			horasAcumuladas += integ?.horasEmCurso ?? 0;
 			newNodes.push({
 				id: 'header-matr',
 				type: 'header',
 				position: { x: xPos, y: START_Y - 100 },
 				data: {
 					label: rotuloSemestreEmCurso(semestreAtual),
-					sublabel: pctIntegralizado(horasAcumuladas)
+					sublabel: juntar(
+						formatarCargaSemestre(colEmCurso),
+						colEmCurso?.rotuloIntegralizacao,
+						iraColunas?.emCurso
+					)
 				},
 				draggable: false,
 				selectable: false
@@ -132,7 +151,9 @@
 						id: nodeId,
 						type: 'materia',
 						position: { x: xPos, y: yPos },
-						data: { materia: item, tipoSemestre: 'estimado', onChatAction, displayUnit }
+						// Em curso é histórico (vem do fluxograma_atual): sem ações rápidas,
+						// senão "Adiar" aqui parecia mexer numa matrícula já feita.
+						data: { materia: item, tipoSemestre: 'estimado', onChatAction: undefined, displayUnit }
 					});
 				}
 			});
@@ -143,14 +164,23 @@
 		plano.plano.forEach((semestre, index) => {
 			const xPos = START_X + (currentColumnIndex * COLUMN_WIDTH);
 			
-			horasAcumuladas += horasDoSemestre(semestre);
+			const colSemestre = integColunas?.plano[index];
+			const iraSemestre =
+				iraColunas?.plano?.[index] ?? (!temMATR && index === 0 ? iraColunas?.emCurso : undefined);
+
+			// Renderiza um cabeçalho pro semestre
 			newNodes.push({
 				id: `header-${semestre.indice}`,
 				type: 'header',
 				position: { x: xPos, y: START_Y - 100 },
 				data: {
 					label: rotuloSemestrePlano(semestre, index, semestreAtual, temMATR),
-					sublabel: pctIntegralizado(horasAcumuladas)
+					sublabel: juntar(
+						avisoVeraoVazio(semestre),
+						formatarCargaSemestre(colSemestre),
+						colSemestre?.rotuloIntegralizacao,
+						iraSemestre
+					)
 				},
 				draggable: false,
 				selectable: false
@@ -166,7 +196,24 @@
 						id: nodeId,
 						type: 'materia',
 						position: { x: xPos, y: yPos },
-						data: { materia: item, tipoSemestre: semestre.tipo, onChatAction, displayUnit }
+						data: {
+							materia: item,
+							tipoSemestre: semestre.tipo,
+							// Adiar/priorizar valem para semestres regulares, não para o verão.
+							onChatAction: semestre.tipo === 'verao' ? undefined : onChatAction,
+							displayUnit
+						}
+					});
+				} else {
+					// Slot de optativa/complementar: as horas já contam no cabeçalho do
+					// semestre; sem o card, "420h" aparecia com 180h de matérias visíveis.
+					newNodes.push({
+						id: `slot-${index}-${rowIndex}`,
+						type: 'slot',
+						position: { x: xPos, y: START_Y + rowIndex * ROW_HEIGHT },
+						data: { slot: item },
+						draggable: false,
+						selectable: false
 					});
 				}
 			});
@@ -250,6 +297,7 @@
 <div
 	class="planner-flow relative h-[68dvh] min-h-[360px] w-full overflow-hidden rounded-xl border border-border bg-background lg:h-full lg:min-h-[600px] dark:bg-[#090c12]"
 	class:modo-toque={modoToque}
+	class:flow-pensando={embaralhoStore.ativo}
 >
 	<!--
 		Sem `fitView`: encaixar o plano inteiro na largura do celular levava a escala
@@ -289,6 +337,8 @@
 		/>
 		<Controls showLock={false} />
 	</SvelteFlow>
+
+	<DarcyTrabalhando ativo={embaralhoStore.ativo} />
 
 	{#if modoToque}
 		<p
@@ -339,6 +389,28 @@
 		--xy-minimap-node-background-color: #2b2b2b;
 		--planner-edge: rgba(255, 255, 255, 0.2);
 		--planner-edge-coreq: rgba(168, 85, 247, 0.45);
+	}
+
+	/*
+	 * Darcy mexendo no plano: desfoca nós e arestas. Só `filter`/`opacity` — o
+	 * `transform` do viewport e dos nós é do xyflow.
+	 */
+	.planner-flow :global(.svelte-flow__viewport) {
+		transition:
+			filter 0.6s ease,
+			opacity 0.6s ease;
+	}
+	.flow-pensando :global(.svelte-flow__viewport) {
+		filter: blur(2.5px) saturate(1.3);
+		opacity: 0.75;
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.flow-pensando :global(.svelte-flow__viewport) {
+			filter: none;
+		}
+	}
+	:global(.a11y-reduced-motion) .flow-pensando :global(.svelte-flow__viewport) {
+		filter: none;
 	}
 
 	/* Botões dos Controls no tamanho mínimo de alvo de toque. */

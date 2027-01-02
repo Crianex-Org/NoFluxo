@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { render, cleanup } from '@testing-library/svelte';
+import { render, cleanup, fireEvent } from '@testing-library/svelte';
 
 // jsdom sem matchMedia/localStorage funcionais: os stores de tema e a11y leem os dois ao importar.
 vi.hoisted(() => {
@@ -34,6 +34,9 @@ vi.mock('$lib/supabase/client', () => ({
 
 import MobileDrawer from './MobileDrawer.svelte';
 import { ROUTES } from '$lib/config/routes';
+import { buildNavEntries } from './nav-config';
+import { A11Y_OPTIONS } from '$lib/components/a11y/a11y-options';
+import type { UserModel } from '$lib/types';
 
 afterEach(cleanup);
 
@@ -69,5 +72,61 @@ describe('MobileDrawer visitante', () => {
 		const iEntrar = hrefs.indexOf(ROUTES.LOGIN);
 		expect(iEntrar).toBeGreaterThan(-1);
 		expect(hrefs[iEntrar + 1]).toBe(ROUTES.SIGNUP);
+	});
+});
+
+/** Drawer logado: navegação e conta à vista; tema/acessibilidade recolhidos. */
+describe('MobileDrawer logado', () => {
+	function montar() {
+		return render(MobileDrawer, {
+			props: {
+				open: true,
+				entries: buildNavEntries({ isAnonymous: false, hasHistorico: true }),
+				pathname: ROUTES.FLUXOGRAMAS,
+				isAuthenticated: true,
+				isAnonymous: false,
+				user: { nomeCompleto: 'Ana Souza', email: 'ana@exemplo.com' } as UserModel,
+				isAdmin: false,
+				onClose: () => {},
+				onLogout: () => {}
+			}
+		});
+	}
+
+	it('não renderiza os interruptores de acessibilidade até expandir as preferências', async () => {
+		const { container, getByRole } = montar();
+		expect(container.querySelectorAll('[role="switch"]').length).toBe(0);
+
+		const toggle = getByRole('button', { name: /aparência e acessibilidade/i });
+		expect(toggle.getAttribute('aria-expanded')).toBe('false');
+		await fireEvent.click(toggle);
+
+		expect(toggle.getAttribute('aria-expanded')).toBe('true');
+		expect(container.querySelectorAll('[role="switch"]').length).toBe(A11Y_OPTIONS.length);
+	});
+
+	it('mostra Planejamento como lista rotulada de atalhos em grade', () => {
+		const { getByRole } = montar();
+		const grupo = getByRole('list', { name: 'Planejamento' });
+		const hrefs = [...grupo.querySelectorAll('a')].map((a) => a.getAttribute('href'));
+		expect(hrefs).toEqual([
+			ROUTES.PLANO_FORMATURA,
+			ROUTES.MONTADOR_GRADE,
+			ROUTES.SIMULADOR_IRA,
+			ROUTES.ASSISTENTE,
+			`${ROUTES.MEU_FLUXOGRAMA}?mudanca=1`
+		]);
+	});
+
+	it('põe navegação antes do perfil e mantém Sair no rodapé fixo', () => {
+		const { container, getByRole } = montar();
+		const hrefs = [...container.querySelectorAll('a')].map((a) => a.getAttribute('href'));
+		expect(hrefs.indexOf(ROUTES.FLUXOGRAMAS)).toBeLessThan(hrefs.indexOf(ROUTES.PERFIL));
+		expect(container.querySelector('nav a[aria-current="page"]')?.getAttribute('href')).toBe(
+			ROUTES.FLUXOGRAMAS
+		);
+
+		const sair = getByRole('button', { name: /sair/i });
+		expect(sair.closest('footer')).not.toBeNull();
 	});
 });

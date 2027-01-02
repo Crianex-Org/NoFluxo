@@ -181,6 +181,10 @@ turma não vêm (exigiriam uma chamada por turma); a menção é a média numér
 - Nenhuma linha da UFRN em produção antes de PR2, PR3 e PR7 estarem em produção.
 - `20261129` em produção depois da `20261125` (a função lê `matrizes.universidade` e recusa aplicar sem ela). Antes de
   aplicar, guardar o `pg_get_functiondef` do `casar_disciplinas` de produção para poder voltar.
+- `20261125c` só depois do deploy deste código e antes da primeira linha da UFRN: ela troca a chave de
+  `calendario_academico` para `(universidade, periodo)`, e o script 05 antigo (upsert por `periodo`) deixa de gravar.
+  O código novo funciona com a `20261125` sozinha.
+- `20261129` já inclui a `20261015130000_casar_disciplinas_turma.sql` da `main`; não reaplicar a de outubro depois.
 - `PUBLIC_UNIVERSIDADES` fica sem definir (só UnB) no build de produção até o PR7 (frontend, backend e `20261129`)
   estar em produção: com `ufrn`, qualquer cadastro novo pode escolher a UFRN.
 - Calendário da UFRN em `calendario_academico` só depois de `periodo_letivo_*` receberem a universidade; vetores,

@@ -29,10 +29,10 @@ function configurarEnv({ sabia, ragflow }: { sabia: boolean; ragflow: boolean })
     process.env = { ...envOriginal };
     process.env.SABIA_API_URL = URL_SABIA;
     if (sabia) {
-        process.env.MARITACA_API_KEY = 'fake';
+        process.env.ANTHROPIC_API_KEY = 'fake';
         process.env.GOOGLE_API_KEY = 'fake';
     } else {
-        delete process.env.MARITACA_API_KEY;
+        delete process.env.ANTHROPIC_API_KEY;
         delete process.env.GOOGLE_API_KEY;
     }
     if (ragflow) {

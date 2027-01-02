@@ -22,6 +22,7 @@ import { MateriasController } from './controllers/materias_controller';
 import { AssistenteController } from './controllers/assistente_controller';
 import { PlanejamentoController } from './controllers/PlanejamentoController';
 import { ChatController } from './controllers/chat_controller';
+import { AnalyticsController } from './controllers/analytics_controller';
 import { ContaController, criarServicoConta } from './controllers/conta_controller';
 import { SigaaController } from './controllers/sigaa_controller';
 import { iniciarReconciliacaoExclusao } from './services/conta_exclusao_job';
@@ -66,6 +67,7 @@ const controllers: EndpointController[] = [
     AssistenteController,
     PlanejamentoController,
     ChatController,
+    AnalyticsController,
     ContaController,
     SigaaController,
 ];

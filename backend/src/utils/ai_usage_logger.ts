@@ -53,6 +53,12 @@ export interface LlmUsage {
 export interface ContextoIA {
     userId?: string;
     perguntaId?: string;
+    /**
+     * Chamadas de tool desta pergunta, preenchidas por medirTool. Usado pelo
+     * orquestrador do /chat/send, cujas tools ficam dentro de atuadores (o
+     * planejador mede no próprio loop).
+     */
+    toolCalls?: ToolCallLog[];
 }
 
 const contextoIA = new AsyncLocalStorage<ContextoIA>();
@@ -228,7 +234,13 @@ export function classificarResultadoTool(resultado: string): { vazio: boolean; e
     if (Array.isArray(v)) return { vazio: v.length === 0, erro: false };
     if (!v || typeof v !== "object") return { vazio: false, erro: false };
     const obj = v as Record<string, unknown>;
-    const erro = Boolean(obj.erro ?? obj.error);
+    // Contrato das tools (agente/tool_registry.ts): erro = falha do sistema,
+    // erro_de_uso = chamada errada do modelo (os dois contam como erro);
+    // situacao = resultado de negócio sem dado (matéria sem turma, já concluída…),
+    // que conta como vazio. Até 24/11/2026 "sem turma" vinha como erro, e
+    // consultar_turmas_materia aparecia com ~63% de erro no dashboard.
+    const erro = Boolean(obj.erro ?? obj.error ?? obj.erro_de_uso);
+    if (!erro && typeof obj.situacao === "string") return { vazio: true, erro: false };
     const listas = Object.values(obj).filter(Array.isArray) as unknown[][];
     return { vazio: !erro && listas.length > 0 && listas.every((l) => l.length === 0), erro };
 }
@@ -240,6 +252,23 @@ export function classificarResultadoTool(resultado: string): { vazio: boolean; e
  * agente gasta tokens à toa. Fire-and-forget; sem `pergunta_id` no contexto
  * (scripts, testes) não grava nada.
  */
+/**
+ * Executa uma tool e anota a chamada em `contextoIAAtual().toolCalls`, quando
+ * houver lista no contexto (ver ContextoIA). Sem lista, só executa.
+ */
+export async function medirTool(nome: string, fn: () => Promise<string>): Promise<string> {
+    const inicio = Date.now();
+    const lista = contextoIAAtual().toolCalls;
+    try {
+        const resultado = await fn();
+        lista?.push({ tool: nome, durationMs: Date.now() - inicio, resultadoChars: resultado.length, ...classificarResultadoTool(resultado) });
+        return resultado;
+    } catch (e) {
+        lista?.push({ tool: nome, durationMs: Date.now() - inicio, resultadoChars: 0, vazio: false, erro: true });
+        throw e;
+    }
+}
+
 export function logAiToolCalls(calls: ToolCallLog[], perguntaId?: string | null): void {
     const pergunta_id = perguntaId ?? contextoIAAtual().perguntaId ?? null;
     if (!pergunta_id || calls.length === 0) return;

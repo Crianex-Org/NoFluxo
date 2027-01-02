@@ -19,6 +19,22 @@ export interface MateriaModel {
 	mencao?: string | null;
 	professor?: string | null;
 	preRequisitos?: MateriaModel[];
+	/** Card fora da matriz que vale uma optativa dela por equivalência (código da optativa). */
+	equivaleOptativa?: string;
+}
+
+/**
+ * Módulo livre: card sintetizado para matéria fora da matriz (id negativo) que
+ * também não vale uma optativa por equivalência. As que cumprem obrigatória nem
+ * viram card. Mesma regra do backend (services/agente/modulo_livre_cursado.ts).
+ */
+export function isModuloLivre(materia: MateriaModel): boolean {
+	return materia.idMateria < 0 && !materia.equivaleOptativa;
+}
+
+/** Código pelo qual o card conta na matriz: o da optativa que ele vale, ou o próprio. */
+export function codigoNaMatriz(materia: MateriaModel): string {
+	return (materia.equivaleOptativa ?? materia.codigoMateria).trim().toUpperCase();
 }
 
 export const SubjectStatusEnum = {

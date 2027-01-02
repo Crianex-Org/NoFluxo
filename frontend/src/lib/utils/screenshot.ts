@@ -37,6 +37,24 @@ export function naturalCaptureSize(element: HTMLElement): { width: number; heigh
 	};
 }
 
+/** Maior lado do canvas da captura (px). */
+export const MAX_LADO_CANVAS = 12000;
+/** Maior área do canvas da captura (px): limite de canvas do Safari/iOS. */
+export const MAX_AREA_CANVAS = 16_000_000;
+
+/**
+ * Escala da captura para um conteúdo de `width × height` px CSS: até 3x (texto
+ * nítido), limitada pelo maior lado (≤ 12000) e pela área (≤ 16 Mpx). Piso de
+ * 0.1 só para a conta não degenerar em conteúdo absurdo.
+ */
+export function escalaDeCaptura(width: number, height: number): number {
+	const w = Math.max(width, 1);
+	const h = Math.max(height, 1);
+	const porLado = MAX_LADO_CANVAS / Math.max(w, h);
+	const porArea = Math.sqrt(MAX_AREA_CANVAS / (w * h));
+	return Math.max(0.1, Math.min(3, porLado, porArea));
+}
+
 export interface CaptureOptions {
 	/**
 	 * Pré-requisitos (de → para). Quando presente, a imagem sai com o desenho
@@ -47,11 +65,21 @@ export interface CaptureOptions {
 	nomes?: Record<string, string>;
 }
 
-export async function captureScreenshot(
+export interface CapturaCanvas {
+	canvas: HTMLCanvasElement;
+	/** Pixels do canvas por px CSS (1 px CSS = `escala` px no canvas). */
+	escala: number;
+}
+
+/**
+ * Captura o elemento num canvas com padding e fundo opaco do tema. Quando
+ * `options.conexoes` vem, monta antes a cópia com as conexões da exportação e
+ * a remove ao terminar.
+ */
+export async function capturarCanvasComEscala(
 	element: HTMLElement,
-	filename = 'fluxograma.png',
 	options: CaptureOptions = {}
-): Promise<void> {
+): Promise<CapturaCanvas> {
 	let removerCopia: (() => void) | null = null;
 	try {
 		if (options.conexoes) {
@@ -69,53 +97,67 @@ export async function captureScreenshot(
 			// html2canvas não instalado — usa fallback
 		}
 
-		let canvas: HTMLCanvasElement;
-
-		if (html2canvas) {
-			// Resolução: 3x para texto nítido, limitado pelo tamanho máximo de canvas
-			const { width, height } = naturalCaptureSize(element);
-			const MAX_CANVAS_DIM = 12000;
-			const scale = Math.max(2, Math.min(3, MAX_CANVAS_DIM / Math.max(width, height, 1)));
-
-			canvas = await html2canvas(element, {
-				backgroundColor: bgColor,
-				scale,
-				width,
-				height,
-				useCORS: true,
-				logging: false,
-				allowTaint: false,
-				onclone: (doc: Document, clonedEl: HTMLElement) => {
-					clonedEl.style.zoom = '1';
-					clonedEl.style.overflow = 'visible';
-					clonedEl.style.background = bgColor;
-					// html2canvas pinta box-shadow/backdrop-filter como manchas claras
-					// ("escudo" em volta dos cards) — zera tudo no clone para a
-					// captura sair limpa; só afeta a imagem, não a tela real.
-					const style = doc.createElement('style');
-					style.textContent = `
-						*, *::before, *::after {
-							box-shadow: none !important;
-							text-shadow: none !important;
-							filter: none !important;
-							backdrop-filter: none !important;
-							-webkit-backdrop-filter: none !important;
-						}
-					`;
-					doc.head.appendChild(style);
-				}
-			});
-			canvas = addPaddingAndRoundedCorners(canvas, bgColor);
-		} else {
-			canvas = await captureWithSvgFallback(element, bgColor);
+		if (!html2canvas) {
+			return { canvas: await captureWithSvgFallback(element, bgColor), escala: 2 };
 		}
 
+		// Resolução: até 3x para texto nítido, limitada por lado e por área do canvas
+		const { width, height } = naturalCaptureSize(element);
+		const scale = escalaDeCaptura(width, height);
+
+		const bruto = await html2canvas(element, {
+			backgroundColor: bgColor,
+			scale,
+			width,
+			height,
+			useCORS: true,
+			logging: false,
+			allowTaint: false,
+			onclone: (doc: Document, clonedEl: HTMLElement) => {
+				clonedEl.style.zoom = '1';
+				clonedEl.style.overflow = 'visible';
+				clonedEl.style.background = bgColor;
+				// html2canvas pinta box-shadow/backdrop-filter como manchas claras
+				// ("escudo" em volta dos cards) — zera tudo no clone para a
+				// captura sair limpa; só afeta a imagem, não a tela real.
+				const style = doc.createElement('style');
+				style.textContent = `
+					*, *::before, *::after {
+						box-shadow: none !important;
+						text-shadow: none !important;
+						filter: none !important;
+						backdrop-filter: none !important;
+						-webkit-backdrop-filter: none !important;
+					}
+				`;
+				doc.head.appendChild(style);
+			}
+		});
+		return { canvas: addPaddingAndRoundedCorners(bruto, bgColor), escala: scale };
+	} finally {
+		removerCopia?.();
+	}
+}
+
+/** Captura o elemento num canvas (ver `capturarCanvasComEscala`). */
+export async function capturarCanvas(
+	element: HTMLElement,
+	options: CaptureOptions = {}
+): Promise<HTMLCanvasElement> {
+	return (await capturarCanvasComEscala(element, options)).canvas;
+}
+
+export async function captureScreenshot(
+	element: HTMLElement,
+	filename = 'fluxograma.png',
+	options: CaptureOptions = {}
+): Promise<void> {
+	try {
+		const canvas = await capturarCanvas(element, options);
 		downloadCanvas(canvas, filename);
 	} catch (error) {
 		console.error('Screenshot failed:', error);
 		throw new Error('Não foi possível capturar a imagem do fluxograma.');
-	} finally {
-		removerCopia?.();
 	}
 }
 

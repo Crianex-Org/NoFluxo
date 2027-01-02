@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { formatarIraParaExibicao, iraOuNull, iraStringParaNumero } from '$lib/utils/ira';
+import { formatarIra, formatarIraParaExibicao, iraOuNull, iraStringParaNumero } from '$lib/utils/ira';
 import {
 	buildDadosFluxogramaUserFromCasarResponse,
 	createDadosFluxogramaUserFromJson,
@@ -68,6 +68,24 @@ describe('formatarIraParaExibicao', () => {
 	});
 	it('texto do histórico tem prioridade', () => {
 		expect(formatarIraParaExibicao(null, '4,1234')).toBe('4,1234');
-		expect(formatarIraParaExibicao(4.1, null)).toBe('4,1');
+		expect(formatarIraParaExibicao(4.1, null)).toBe('4,1000');
+	});
+});
+
+describe('formatarIra: sempre 4 casas, sem arredondar', () => {
+	it('completa com zeros até 4 casas', () => {
+		expect(formatarIra(4)).toBe('4,0000');
+		expect(formatarIra(3.5)).toBe('3,5000');
+	});
+	it('corta a 5ª casa em diante em vez de arredondar para cima', () => {
+		expect(formatarIra(3.45678)).toBe('3,4567');
+		expect(formatarIra(4.99996)).toBe('4,9999');
+	});
+	it('não perde a última casa pelo ruído binário (4,1234 * 10⁴ = 41233,999…)', () => {
+		expect(formatarIra(4.1234)).toBe('4,1234');
+		expect(formatarIra(0.29)).toBe('0,2900');
+	});
+	it('valor inválido dá string vazia', () => {
+		expect(formatarIra(Number.NaN)).toBe('');
 	});
 });

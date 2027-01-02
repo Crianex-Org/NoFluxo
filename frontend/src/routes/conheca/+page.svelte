@@ -10,7 +10,6 @@
 	import {
 		GitBranch,
 		GraduationCap,
-		Bot,
 		TrendingDown,
 		ShieldAlert,
 		BarChart3,
@@ -20,6 +19,7 @@
 		ArrowRight,
 		ArrowDown
 	} from 'lucide-svelte';
+	import DarcyIcon from '$lib/components/icons/DarcyIcon.svelte';
 
 	/** Alunos ativos exibidos no hero. `null` esconde o número (preencher com o dado real). */
 	const ALUNOS_ATIVOS = null as number | null;
@@ -63,7 +63,7 @@
 				'Monta o caminho até a formatura com o que falta cursar e recalcula a cada matéria concluída. Você sempre sabe quantos semestres faltam.'
 		},
 		{
-			icon: Bot,
+			icon: DarcyIcon,
 			titulo: 'Darcy AI',
 			texto:
 				'Assistente que monta grade e tira dúvidas sobre o seu curso em linguagem natural. Conhece o currículo e o seu histórico.',
@@ -152,7 +152,7 @@
 			<ul class="hero-itens">
 				<li><GitBranch class="size-4" aria-hidden="true" /> Fluxograma interativo</li>
 				<li><GraduationCap class="size-4" aria-hidden="true" /> Plano de Formatura</li>
-				<li><Bot class="size-4" aria-hidden="true" /> Darcy AI <span class="hero-selo">Claude</span></li>
+				<li><DarcyIcon class="size-4" /> Darcy AI <span class="hero-selo">Claude</span></li>
 			</ul>
 
 			{#if ALUNOS_ATIVOS !== null}

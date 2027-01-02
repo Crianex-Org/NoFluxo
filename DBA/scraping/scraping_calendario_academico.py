@@ -7,13 +7,13 @@ import re
 import time
 
 """
-ESSE SCRAPING EXTRAI OS PERÍODOS LETIVOS REGULARES (.1 e .2) DO CALENDÁRIO
+ESSE SCRAPING EXTRAI OS PERÍODOS LETIVOS (.1, .2 E O VERÃO .4) DO CALENDÁRIO
 ACADÊMICO DE GRADUAÇÃO DA UNB (https://saa.unb.br/calendario-academico-graduacao/).
 
+O verão aparece como "2026.4 (verão): 11/01 a 17/02/2027": início sem ano, cruzando
+a virada do ano; o rótulo (`ano`/`periodo`) fica 2026 e as datas 2027-01-11..2027-02-17.
 
-
-Períodos especiais (verão ".4", inverno) são
-ignorados; apenas ".1" e ".2" são extraídos.
+Outros períodos especiais são ignorados; apenas ".1", ".2" e ".4" são extraídos.
 """
 
 URL_CALENDARIO = "https://saa.unb.br/calendario-academico-graduacao/"
@@ -27,10 +27,10 @@ HEADERS = {"User-Agent": "Mozilla/5.0"}
 # "Períodos letivos de 2026" / "Período letivo de 2027"
 RE_ANO_HEADER = re.compile(r"per[ií]odos?\s+letivos?\s+de\s+(\d{4})", re.IGNORECASE)
 
-# "2026.1: 16/03 a 18/07/2026" -> captura só semestres regulares (1 ou 2).
-
+# "2026.1: 16/03 a 18/07/2026" e "2026.4 (verão): 11/01 a 17/02/2027" -> captura
+# semestres 1, 2 e 4 (o sufixo "(verão)" opcional vem antes dos dois-pontos).
 RE_PERIODO = re.compile(
-    r"(?P<ano>\d{4})\.(?P<sem>[12])\s*:?\s*"
+    r"(?P<ano>\d{4})\.(?P<sem>[124])(?:\s*\([^)]*\))?\s*:?\s*"
     r"(?P<inicio>\d{1,2}/\d{1,2}(?:/\d{4})?)\s*a\s*"
     r"(?P<fim>\d{1,2}/\d{1,2}/\d{4})",
     re.IGNORECASE,
@@ -157,7 +157,7 @@ def _encontrar_cabecalhos_de_ano(soup):
 def parse_calendario(html):
     """
     Recebe o HTML da página do calendário acadêmico e retorna a lista de
-    períodos letivos regulares (.1 e .2), no schema:
+    períodos letivos (.1, .2 e .4), no schema:
     {ano, periodo, data_inicio, data_fim, texto_bruto}.
     """
     soup = BeautifulSoup(html, "html.parser")
@@ -178,8 +178,8 @@ def parse_calendario(html):
         for linha in _extrair_linhas(content_div):
             for match in RE_PERIODO.finditer(linha):
                 sem = match.group("sem")
-                if sem not in ("1", "2"):
-                    continue  # ignora .4 (verão) e quaisquer outros especiais
+                if sem not in ("1", "2", "4"):
+                    continue  # defesa extra: só .1, .2 e .4 (verão)
 
                 ano = int(match.group("ano"))
                 periodo = f"{ano}.{sem}"
@@ -219,7 +219,7 @@ def scrape_calendario_academico(url=URL_CALENDARIO, salvar=True):
     resp.raise_for_status()
 
     resultados = parse_calendario(resp.text)
-    print(f"Períodos letivos regulares encontrados: {len(resultados)}")
+    print(f"Períodos letivos encontrados: {len(resultados)}")
     for r in resultados:
         print(f"  {r['periodo']}: {r['data_inicio']} a {r['data_fim']}")
 

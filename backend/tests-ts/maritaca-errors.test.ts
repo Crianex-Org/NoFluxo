@@ -44,6 +44,13 @@ describe("isMaritacaSemCreditos", () => {
         expect(isMaritacaSemCreditos(new Error("Maritaca API error: 429 rate limit exceeded"))).toBe(false);
     });
 
+    it("reconhece a Claude sem saldo repassada como texto pelo mcp_agent (Sabiá)", () => {
+        const doPython = new Error(
+            "Error code: 400 - {'type': 'error', 'error': {'type': 'invalid_request_error', 'message': 'Your credit balance is too low to access the Anthropic API.'}}"
+        );
+        expect(isMaritacaSemCreditos(doPython)).toBe(true);
+    });
+
     it("ignora erros não relacionados e valores vazios", () => {
         expect(isMaritacaSemCreditos(new Error("ECONNREFUSED"))).toBe(false);
         expect(isMaritacaSemCreditos(undefined)).toBe(false);

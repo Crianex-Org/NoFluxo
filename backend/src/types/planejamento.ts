@@ -10,11 +10,33 @@
  * Spec completa: docs/motor2.md
  */
 
+import type {
+    PeriodoLetivoResumo,
+    FasePeriodoLetivo,
+    JanelaCalendario,
+    JanelasMatricula,
+    JanelasDoCalendario,
+    OrigemFase,
+} from "../services/periodo_letivo.service";
+
 /** Objetivo do aluno — afeta priorizacao na distribuicao por semestres. */
 export type ObjetivoPlano = "velocidade" | "equilibrado";
 
 /** Tipo do semestre na saida do plano. */
-export type TipoSemestre = "recomendado" | "estimado";
+export type TipoSemestre = "recomendado" | "estimado" | "verao";
+
+/** Oferta do período de verão (AAAA.4) disponível para o plano. */
+export interface OfertaVerao {
+    periodo: string;
+    /** Códigos da matriz com turma no verão (já com equivalências). */
+    codigos: Set<string>;
+    /**
+     * Verão cadastrado no calendário acadêmico (obterVeraoDoCalendario): a coluna
+     * aparece mesmo sem nenhuma matéria do aluno ofertada (vazia, com aviso na tela).
+     * Ausente/false = período pela fórmula por mês; coluna só com oferta.
+     */
+    doCalendario?: boolean;
+}
 
 /**
  * Restricoes opcionais impostas pelo aluno no planejamento.
@@ -170,12 +192,18 @@ export interface ComplementarSlot {
 export interface SemestrePlano {
     /** Rotulo do semestre (ex: "2025.2"). Pode ser opcional se o caller nao quiser calcular datas. */
     semestre?: string;
-    /** Indice (0-based) do semestre dentro do plano. */
+    /** Indice (0-based) do semestre regular dentro do plano; -1 na coluna de verao. */
     indice: number;
-    /** Tipo: o proximo semestre eh "recomendado"; os demais sao "estimado". */
+    /** Tipo: o proximo semestre eh "recomendado"; os demais sao "estimado"; "verao" = periodo .4. */
     tipo: TipoSemestre;
     /** Soma de creditos do semestre. */
     creditos: number;
+    /**
+     * Numero do semestre do aluno nesta coluna (ex.: 9 = 9o semestre). Calculado so
+     * aqui no backend (numerarSemestresDoPlano) e usado por todas as telas e pelo
+     * agente, para a numeracao ser uma so. Ausente no verao e sem semestre_atual.
+     */
+    numeroSemestre?: number;
     /**
      * INTERNO: Valor exato em horas para evitar arredondamento duplo.
      * Evita perda de ~3-14h por semestre causada por conversão horas→creditos→horas.
@@ -252,3 +280,14 @@ export interface PlanoFormatura {
     /** Materias que nao foram alocadas (degree audit incompleto, ciclos, etc). */
     materiasNaoAlocadas: string[];
 }
+/**
+ * Período letivo de referência do plano (services/periodo_letivo.service.ts).
+ * Contrato de GET /planejamento/periodo-letivo e do campo `periodoLetivo` de
+ * POST /planejamento/gerar-plano. Inclui `fase` (em_aulas | ferias | matricula |
+ * rematricula | matricula_extraordinaria) e `janelas` (ISO-8601 -03:00) lidas de
+ * public.calendario_academico_eventos.
+ */
+export type { PeriodoLetivoResumo, FasePeriodoLetivo, JanelaCalendario, JanelasMatricula, JanelasDoCalendario, OrigemFase };
+
+/** Corpo 200 de POST /planejamento/gerar-plano. */
+export type RespostaGerarPlano = PlanoFormaturav2 & { periodoLetivo: PeriodoLetivoResumo };

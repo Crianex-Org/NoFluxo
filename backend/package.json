@@ -3,6 +3,9 @@
   "version": "3.0.0",
   "description": "Backend do projeto No Fluxo com TypeScript, Express.js e Supabase",
   "main": "dist/index.js",
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "build": "tsc",
     "build-and-start": "npm run build && npm run start",
@@ -25,7 +28,9 @@
     "test:studies": "jest --testPathPatterns='studies-.*\\.test\\.ts$' --runInBand",
     "studies:http": "tsx src/studies-http.ts",
     "contas:reconciliar": "tsx scripts/reconciliar_exclusoes.ts",
-    "ia:e2e": "tsx --env-file=.env scripts/e2e_claude_qualidade.ts"
+    "ia:e2e": "tsx --env-file=.env scripts/e2e_claude_qualidade.ts",
+    "ia:conversas": "tsx --env-file=.env scripts/darcy_conversas.ts",
+    "ia:busca": "tsx --env-file=.env scripts/darcy_busca.ts"
   },
   "keywords": [
     "typescript",
@@ -37,27 +42,27 @@
   "author": "Squad 03",
   "license": "GPL-3.0-only",
   "dependencies": {
-    "@anthropic-ai/sdk": "^1.8.0",
-    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@anthropic-ai/sdk": "^1.25.0",
+    "@modelcontextprotocol/sdk": "^1.32.3",
     "@openai/agents": "^0.21.0",
-    "@supabase/supabase-js": "^2.119.0",
-    "axios": "^1.21.1",
+    "@supabase/supabase-js": "^2.121.0",
+    "axios": "^1.23.0",
     "body-parser": "^2.4.0",
     "cors": "^2.8.6",
     "dotenv": "^18.0.10",
     "express": "^5.3.0",
-    "express-rate-limit": "^8.7.4",
-    "form-data": "^4.0.3",
+    "express-rate-limit": "^8.7.6",
+    "form-data": "^4.0.7",
     "helmet": "^7.1.0",
-    "openai": "^7.56.0",
+    "openai": "^7.82.1",
     "pg": "^8.23.1",
     "ts-fsrs": "5.4.2",
     "winston": "^3.19.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@electric-sql/pglite": "^0.5.16",
-    "@electric-sql/pglite-pgvector": "^0.0.17",
+    "@electric-sql/pglite": "^0.6.4",
+    "@electric-sql/pglite-pgvector": "^0.2.0",
     "@types/body-parser": "^1.19.6",
     "@types/cors": "^2.8.17",
     "@types/express": "^5.0.6",
@@ -72,7 +77,7 @@
     "nodemon": "^3.0.2",
     "ts-jest": "^29.4.15",
     "ts-node": "^10.9.1",
-    "tsx": "^4.23.15",
+    "tsx": "^4.23.16",
     "typescript": "^5.9.3"
   },
   "jest": {

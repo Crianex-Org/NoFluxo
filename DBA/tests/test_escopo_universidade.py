@@ -40,8 +40,9 @@ def com_geradas(tabela, linha):
 
 
 class Resposta:
-    def __init__(self, data):
+    def __init__(self, data, count=None):
         self.data = data
+        self.count = count
 
 
 class BancoFalso:
@@ -78,9 +79,11 @@ class Consulta:
         self.conflito = []
         self.intervalo = None
         self.limite = None
+        self.contar = False
 
     # --- construção da consulta -------------------------------------------
-    def select(self, colunas="*"):
+    def select(self, colunas="*", count=None):
+        self.contar = count == "exact"
         achado = re.search(r"(\w+)!inner\(", colunas)
         self.embutida = achado.group(1) if achado else None
         return self
@@ -180,11 +183,12 @@ class Consulta:
 
         if self.operacao == "select":
             resultado = [dict(vista) for _, vista in alvo]
+            total = len(resultado) if self.contar else None
             if self.intervalo:
                 resultado = resultado[self.intervalo[0] : self.intervalo[1] + 1]
             if self.limite is not None:
                 resultado = resultado[: self.limite]
-            return Resposta(resultado)
+            return Resposta(resultado, total)
         if self.operacao == "delete":
             ids = {id(linha) for linha, _ in alvo}
             self.banco.tabelas[self.tabela] = [x for x in linhas if id(x) not in ids]
@@ -390,6 +394,33 @@ def test_04_reconciliacao_so_apaga_turmas_obsoletas_da_unb(
     # 100 (UnB, obsoleta em 2026.2) sai; 101 (tocada na rodada) e 102 (outro período) ficam.
     assert restantes == [101, 102, 200, 201]
     assert linhas_ufrn(banco) == ufrn_antes
+
+
+def test_04_turma_de_outra_universidade_na_rodada_nao_libera_a_exclusao(
+    carregar_script, monkeypatch
+):
+    banco = catalogo_misto()
+    # A coleta da UnB não tocou nada, mas uma carga da UFRN rodou no mesmo intervalo.
+    banco.linhas("turmas", id_turmas=101)[0]["last_updated_at"] = "2026-11-01T00:00:00Z"
+    banco.linhas("turmas", id_turmas=200)[0]["last_updated_at"] = "2026-11-28T12:00:00Z"
+    script = carregar_script("database/04_reconciliar_turmas", banco)
+    inicio = "2026-11-28T00:00:00Z"
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        ["04.py", "--ano-periodo", "2026.2", "--run-started-at", inicio],
+    )
+
+    assert script.contar_turmas_tocadas("2026.2", inicio) == 0
+    script.main()
+
+    assert sorted(t["id_turmas"] for t in banco.tabelas["turmas"]) == [
+        100,
+        101,
+        102,
+        200,
+        201,
+    ]
 
 
 def test_01_normalizacao_de_legado_ignora_outra_universidade_e_ids_gerados(

@@ -7,7 +7,7 @@ pydantic>=2.11.7,<3
 
 # APIs de IA
 google-generativeai==0.8.3
-openai>=1.68.0
+anthropic>=2.10.0,<3
 
 # Banco de Dados
 supabase>=2.24.0,<2.25.0

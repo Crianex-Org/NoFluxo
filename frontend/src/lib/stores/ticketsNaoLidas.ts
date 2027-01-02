@@ -2,15 +2,22 @@
 // O polling é iniciado uma única vez pelo AccountMenu; o resto do app só lê o store.
 import { writable } from 'svelte/store';
 import { ticketService } from '$lib/services/ticket.service';
+import type { Ticket } from '$lib/types/ticket';
 
 export const ticketsNaoLidas = writable(0);
+/** Chamados com resposta ainda não lida — listados no sino da navbar. */
+export const ticketsComResposta = writable<Ticket[]>([]);
 
 let timer: ReturnType<typeof setInterval> | null = null;
 
 /** Re-consulta o total de não lidas (silencioso: sem sessão → mantém o valor). */
 export async function atualizarTicketsNaoLidas(): Promise<void> {
 	try {
-		ticketsNaoLidas.set(await ticketService.countUnreadTickets());
+		const comResposta = (await ticketService.listMyTickets()).filter(
+			(t) => (t.unread_count ?? 0) > 0
+		);
+		ticketsComResposta.set(comResposta);
+		ticketsNaoLidas.set(comResposta.reduce((soma, t) => soma + (t.unread_count ?? 0), 0));
 	} catch {
 		// sem sessão Supabase (anônimo/deslogado) ou rede — badge fica como está
 	}

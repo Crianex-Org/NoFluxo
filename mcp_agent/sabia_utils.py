@@ -1,59 +1,88 @@
 """
-Funções puras (sem rede, sem Supabase/Gemini/Maritaca) usadas pelo api_producao.
+Funções puras (sem rede, sem Supabase/Gemini/Claude) usadas pelo api_producao.
 
 Ficam fora do api_producao.py porque importar aquele módulo já configura os
-clientes globais (Supabase, Gemini, Maritaca); aqui dá para testar o parse da
+clientes globais (Supabase, Gemini, Claude); aqui dá para testar o parse da
 resposta do Sabiá e a normalização dos termos de busca isoladamente.
 """
 
 import json
+import os
 import re
 import uuid
 from math import ceil
 
-# Cliente da Maritaca (SDK OpenAI). O padrão do SDK é 600s de timeout e 2
-# retries: com o provedor pendurado, uma única request do aluno ficava presa por
-# até ~30 min segurando worker do uvicorn.
+# Cliente da Claude (SDK Anthropic). Até 11/2026 era a Maritaca, descontinuada
+# (#430); os tetos abaixo vieram de lá e continuam valendo. O padrão do SDK é
+# 600s de timeout e 2 retries: com o provedor pendurado, uma única request do
+# aluno ficava presa por muito tempo segurando worker do uvicorn.
 #
 # O read timeout do httpx conta o tempo SEM receber byte, não a resposta
 # inteira. Isso só funciona como "timeout de inatividade" no STREAM, em que os
-# tokens chegam aos poucos. SEM stream a Maritaca só manda o 1º byte quando a
-# geração termina, então o read timeout vira o teto da geração INTEIRA. Por isso
-# cada tipo de chamada tem o seu teto (connect sempre curto):
+# tokens chegam aos poucos. SEM stream o 1º byte só chega quando a geração
+# termina, então o read timeout vira o teto da geração INTEIRA. Por isso cada
+# tipo de chamada tem o seu teto (connect sempre curto):
 #   - padrão do cliente (geração em stream): 90s sem chunk;
-#   - roteamento (sabiazinho-4, sem stream, resposta curta de tool call): 60s;
-#   - geração final sem stream do /recomendar (sabia-4, max_tokens=5000): 240s.
+#   - roteamento (sem stream, resposta curta de tool call): 60s;
+#   - geração final sem stream do /recomendar (max_tokens=5000): 240s.
 # Nenhuma delas faz retry: o SDK também re-tenta em timeout, o que re-gera (e
 # cobra) a resposta inteira e dobra o pior caso, estourando o teto do backend
 # (SABIA_TIMEOUT_MS / SABIA_STREAM_IDLE_TIMEOUT_MS em sabia.service.ts).
-MARITACA_CONNECT_TIMEOUT_S = 10.0
-MARITACA_TIMEOUT_S = 90.0
-MARITACA_ROTEAMENTO_TIMEOUT_S = 60.0
-MARITACA_GERACAO_SEM_STREAM_TIMEOUT_S = 240.0
-MARITACA_MAX_RETRIES = 0
+LLM_CONNECT_TIMEOUT_S = 10.0
+LLM_TIMEOUT_S = 90.0
+LLM_ROTEAMENTO_TIMEOUT_S = 60.0
+LLM_GERACAO_SEM_STREAM_TIMEOUT_S = 240.0
+LLM_MAX_RETRIES = 0
+
+# Modelos: os mesmos nomes de variável do backend (backend/src/config/claude.ts).
+# O nome gravado em ai_usage_log.model casa com ai_pricing no custo do dashboard.
+MODELO_PADRAO = "claude-haiku-5-5"
+
+
+def modelo_roteamento(env=None):
+    """Escolha da ferramenta: classificação curta (CLAUDE_MODEL_CLASSIFICACAO)."""
+    env = os.environ if env is None else env
+    return env.get("CLAUDE_MODEL_CLASSIFICACAO") or MODELO_PADRAO
+
+
+def modelo_geracao(env=None):
+    """Geração da lista/explicação (CLAUDE_MODEL_AGENTE)."""
+    env = os.environ if env is None else env
+    return env.get("CLAUDE_MODEL_AGENTE") or MODELO_PADRAO
 
 
 def _timeout_httpx(read_s):
     # Import tardio: mantém este módulo importável sem as dependências (testes).
-    import httpx
+    # O SDK da Anthropic usa o httpx2 e recusa um httpx.Timeout: a classe vem
+    # do próprio SDK.
+    from anthropic import Timeout
 
-    return httpx.Timeout(read_s, connect=MARITACA_CONNECT_TIMEOUT_S)
+    return Timeout(read_s, connect=LLM_CONNECT_TIMEOUT_S)
 
 
-def maritaca_opcoes_roteamento():
-    """`with_options(...)` da 1ª chamada (roteamento, sem stream)."""
+def claude_client_kwargs(api_key):
+    """Argumentos do `Anthropic(...)`, com timeout e retries limitados."""
     return {
-        "timeout": _timeout_httpx(MARITACA_ROTEAMENTO_TIMEOUT_S),
-        "max_retries": MARITACA_MAX_RETRIES,
+        "api_key": api_key,
+        "timeout": _timeout_httpx(LLM_TIMEOUT_S),
+        "max_retries": LLM_MAX_RETRIES,
     }
 
 
-def maritaca_opcoes_geracao_sem_stream():
+def opcoes_roteamento():
+    """`with_options(...)` da 1ª chamada (roteamento, sem stream)."""
+    return {
+        "timeout": _timeout_httpx(LLM_ROTEAMENTO_TIMEOUT_S),
+        "max_retries": LLM_MAX_RETRIES,
+    }
+
+
+def opcoes_geracao_sem_stream():
     """`with_options(...)` da geração final SEM stream (/recomendar): o read
     timeout aqui é o teto da geração inteira."""
     return {
-        "timeout": _timeout_httpx(MARITACA_GERACAO_SEM_STREAM_TIMEOUT_S),
-        "max_retries": MARITACA_MAX_RETRIES,
+        "timeout": _timeout_httpx(LLM_GERACAO_SEM_STREAM_TIMEOUT_S),
+        "max_retries": LLM_MAX_RETRIES,
     }
 
 
@@ -61,10 +90,67 @@ def pior_caso_recomendar_s():
     """Pior caso de /recomendar no Python só com as chamadas de LLM (sem
     retries): roteamento + geração final, cada uma com seu connect."""
     return (
-        MARITACA_ROTEAMENTO_TIMEOUT_S
-        + MARITACA_GERACAO_SEM_STREAM_TIMEOUT_S
-        + 2 * MARITACA_CONNECT_TIMEOUT_S
+        LLM_ROTEAMENTO_TIMEOUT_S
+        + LLM_GERACAO_SEM_STREAM_TIMEOUT_S
+        + 2 * LLM_CONNECT_TIMEOUT_S
     )
+
+
+def tools_para_claude(tools):
+    """Tools no formato de Chat Completions -> formato da Messages API."""
+    return [
+        {
+            "name": t["function"]["name"],
+            "description": t["function"].get("description", ""),
+            "input_schema": t["function"].get(
+                "parameters", {"type": "object", "properties": {}}
+            ),
+        }
+        for t in tools
+    ]
+
+
+def _campo(obj, nome, padrao=None):
+    """Lê atributo do objeto do SDK ou chave de dict (testes usam dicts)."""
+    if isinstance(obj, dict):
+        return obj.get(nome, padrao)
+    return getattr(obj, nome, padrao)
+
+
+def texto_da_resposta(resposta):
+    """Junta os blocos de texto de uma resposta da Claude."""
+    partes = []
+    for bloco in _campo(resposta, "content", None) or []:
+        if _campo(bloco, "type") == "text":
+            partes.append(_campo(bloco, "text", "") or "")
+    return "".join(partes)
+
+
+def tool_use_da_resposta(resposta):
+    """(nome, args) do primeiro bloco `tool_use`, ou None."""
+    for bloco in _campo(resposta, "content", None) or []:
+        if _campo(bloco, "type") == "tool_use":
+            args = _campo(bloco, "input", {})
+            return _campo(bloco, "name"), args if isinstance(args, dict) else {}
+    return None
+
+
+def linha_uso_claude(usage, modelo):
+    """Tokens da resposta no formato do ai_usage_log (mesma conta do backend,
+    claude_usage.ts): prompt = entrada equivalente a preço cheio, completion =
+    saída, total = tokens reais."""
+    if usage is None:
+        return None
+    entrada = _campo(usage, "input_tokens", 0) or 0
+    saida = _campo(usage, "output_tokens", 0) or 0
+    gravacao = _campo(usage, "cache_creation_input_tokens", 0) or 0
+    leitura = _campo(usage, "cache_read_input_tokens", 0) or 0
+    return {
+        "model": modelo,
+        "prompt_tokens": round(entrada + 1.25 * gravacao + 0.1 * leitura),
+        "completion_tokens": saida,
+        "total_tokens": entrada + gravacao + leitura + saida,
+    }
 
 
 # Teto de termos expandidos por busca semântica: cada termo vira 1 embedding
@@ -72,21 +158,21 @@ def pior_caso_recomendar_s():
 MAX_TERMOS_BUSCA = 4
 MAX_CHARS_TERMO = 80
 
+# Modo detalhado do /buscar-materias (backend: services/agente/busca_ranqueada.ts):
+# quantas candidatas cada termo pede ao match_materias. O padrão de 20 é o de
+# sempre; o módulo livre pede mais porque a maior parte some nos filtros do
+# backend (matriz do aluno, genéricas, sem turma). Medido em 24/11/2026: com 20,
+# sobravam 4 módulos livres com turma; com 60, 10. A tabela não tem índice
+# vetorial, então o banco já calcula a distância para todas as linhas e pedir
+# mais quase não custa (~100 ms com 20, ~103 ms com 60).
+CANDIDATAS_POR_TERMO_PADRAO = 20
+CANDIDATAS_POR_TERMO_MAX = 100
+
 # Prefixos de item de lista que o modelo usa antes do código: "1. ", "2) ",
 # "- ", "* ", "• ", "**" (negrito), inclusive combinados ("1. **CIC0004").
 _PREFIXO_LISTA = re.compile(r"^\s*(?:\d+[.)]\s*|[*\-•]\s*)+")
 _CODIGO = re.compile(r"([A-Z]{3}\d{4})")
 _NOTA = re.compile(r"Nota:\s*\**\s*(\d+(?:[.,]\d+)?)")
-
-
-def maritaca_client_kwargs(api_key):
-    """Argumentos do `OpenAI(...)` da Maritaca, com timeout e retries limitados."""
-    return {
-        "api_key": api_key,
-        "base_url": "https://chat.maritaca.ai/api",
-        "timeout": _timeout_httpx(MARITACA_TIMEOUT_S),
-        "max_retries": MARITACA_MAX_RETRIES,
-    }
 
 
 def normalizar_termos_busca(termos_busca) -> list:
@@ -102,6 +188,48 @@ def normalizar_termos_busca(termos_busca) -> list:
         if isinstance(t, str) and t.strip()
     )
     return list(dict.fromkeys(termos))[:MAX_TERMOS_BUSCA]
+
+
+def limitar_candidatas_por_termo(valor) -> int:
+    """`candidatas_por_termo` do pedido, entre o padrão e o teto. Valor ausente,
+    inválido ou menor que o padrão vira o padrão."""
+    try:
+        n = int(valor)
+    except (TypeError, ValueError):
+        return CANDIDATAS_POR_TERMO_PADRAO
+    return max(CANDIDATAS_POR_TERMO_PADRAO, min(n, CANDIDATAS_POR_TERMO_MAX))
+
+
+def combinar_candidatas_por_termo(resultados_por_termo: list) -> list:
+    """Junta os resultados do match_materias de cada termo SEM cortar e sem
+    escolher uma semelhança só: cada código aparece uma vez, com a semelhança
+    em cada termo, na ordem dos termos (0.0 onde não apareceu). Quem dá a nota
+    e corta é o backend, depois dos filtros do aluno.
+
+    Antes a junção guardava só a maior semelhança e cortava em 25: optativas do
+    aluno pertinentes a vários termos perdiam a vaga para matérias de outros
+    cursos que só combinavam com o termo literal (a CIC0287 em "inteligência
+    artificial", 24/11/2026)."""
+    n_termos = len(resultados_por_termo)
+    por_codigo: dict = {}
+    for i, linhas in enumerate(resultados_por_termo):
+        for item in linhas or []:
+            cod = str(item.get("codigo_materia") or "").strip().upper()
+            if not cod:
+                continue
+            atual = por_codigo.get(cod)
+            if atual is None:
+                atual = {
+                    "codigo": cod,
+                    "nome": item.get("nome_materia"),
+                    "semelhancas": [0.0] * n_termos,
+                }
+                por_codigo[cod] = atual
+            sim = round(float(item.get("similaridade") or 0), 4)
+            atual["semelhancas"][i] = max(atual["semelhancas"][i], sim)
+    return sorted(
+        por_codigo.values(), key=lambda c: max(c["semelhancas"]), reverse=True
+    )
 
 
 def _uuid_ou_none(valor):

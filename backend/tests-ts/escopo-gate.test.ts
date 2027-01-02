@@ -1,8 +1,10 @@
 /**
- * Filtro de escopo da Darcy (services/chat/escopo_gate.ts). Maritaca simulada
- * no fetch.
+ * Filtro de escopo da Darcy (services/chat/escopo_gate.ts). Claude simulada no
+ * `messages.create` do client.
  */
 
+import Anthropic from "@anthropic-ai/sdk";
+import { getClaudeClient } from "../src/config/claude";
 import {
     avaliarEscopo,
     lerVereditoEscopo,
@@ -11,24 +13,23 @@ import {
     ultimaRespostaDosItens,
 } from "../src/services/chat/escopo_gate";
 
-function simularMaritaca(texto: string, status = 200) {
-    return jest.spyOn(global, "fetch").mockResolvedValue({
-        ok: status < 400,
-        status,
-        text: async () => "erro",
-        json: async () => ({
-            choices: [{ message: { content: texto } }],
-            usage: { prompt_tokens: 180, completion_tokens: 1, total_tokens: 0 },
-        }),
-    } as any);
+function respostaClaude(texto: string) {
+    return {
+        stop_reason: "end_turn",
+        content: [{ type: "text", text: texto }],
+        usage: { input_tokens: 180, output_tokens: 1 },
+    };
 }
 
-const corpoEnviado = (fetchMock: jest.SpyInstance) => JSON.parse(fetchMock.mock.calls[0][1].body);
+function simularClaude(texto: string, client = getClaudeClient()) {
+    return jest.spyOn(client.messages, "create").mockResolvedValue(respostaClaude(texto) as any);
+}
 
 const envOriginal = { ...process.env };
 beforeEach(() => {
-    process.env = { ...envOriginal, MARITACA_API_KEY: "test-key" };
-    delete process.env.MARITACA_MODEL_FILTRO_ESCOPO;
+    process.env = { ...envOriginal, ANTHROPIC_API_KEY: "test-key" };
+    delete process.env.CLAUDE_MODEL_FILTRO_ESCOPO;
+    delete process.env.CLAUDE_MODEL_CLASSIFICACAO;
     delete process.env.DARCY_FILTRO_ESCOPO;
     jest.spyOn(console, "error").mockImplementation(() => undefined);
 });
@@ -68,63 +69,69 @@ describe("montarPromptEscopo", () => {
 });
 
 describe("avaliarEscopo", () => {
-    it("'1' do s5-free bloqueia e devolve o uso (total recalculado)", async () => {
-        const fetchMock = simularMaritaca("1");
+    it("'1' da Claude bloqueia e devolve o uso no formato do log", async () => {
+        simularClaude("1");
         const r = await avaliarEscopo("me passa uma receita de bolo");
         expect(r).toEqual({
             dentro: false,
             origem: "modelo",
-            usage: [{ model: "s5-free", prompt_tokens: 180, completion_tokens: 1, total_tokens: 181 }],
+            usage: [expect.objectContaining({ model: "claude-haiku-5-5", prompt_tokens: 180, completion_tokens: 1, total_tokens: 181 })],
         });
-        expect(fetchMock.mock.calls[0][0]).toBe("https://chat.maritaca.ai/api/chat/completions");
-        expect((fetchMock.mock.calls[0][1] as any).headers.Authorization).toBe("Bearer test-key");
     });
 
-    it("pede o S5 sem raciocínio e com saída curta", async () => {
-        const fetchMock = simularMaritaca("0");
+    it("pede saída curta, esforço baixo e corta a espera em 8 s sem retentativa", async () => {
+        const create = simularClaude("0");
         await avaliarEscopo("quais optativas de IA tem?");
-        expect(corpoEnviado(fetchMock)).toMatchObject({ model: "s5-free", reasoning_effort: "none" });
-        // O s5-free recusa temperature != 1 com reasoning_effort none (HTTP 400).
-        expect(corpoEnviado(fetchMock)).not.toHaveProperty("temperature");
-        expect(corpoEnviado(fetchMock).max_tokens).toBeLessThanOrEqual(16);
+        const [corpo, opcoes] = create.mock.calls[0];
+        expect(corpo).toMatchObject({ model: "claude-haiku-5-5", output_config: { effort: "low" } });
+        expect(corpo.max_tokens).toBeLessThanOrEqual(16);
+        expect(opcoes).toEqual({ timeout: 8000, maxRetries: 0 });
     });
 
-    it("MARITACA_MODEL_FILTRO_ESCOPO troca o modelo", async () => {
-        process.env.MARITACA_MODEL_FILTRO_ESCOPO = "s5-nano";
-        // O config é lido no import: módulo isolado para pegar a variável.
+    it("CLAUDE_MODEL_FILTRO_ESCOPO troca o modelo", async () => {
+        process.env.CLAUDE_MODEL_FILTRO_ESCOPO = "claude-sonnet-5-5";
+        // O config é lido no import: módulo isolado (com o próprio client) para pegar a variável.
         let avaliarIsolado = avaliarEscopo;
+        let clientIsolado = getClaudeClient();
         jest.isolateModules(() => {
             avaliarIsolado = require("../src/services/chat/escopo_gate").avaliarEscopo;
+            clientIsolado = require("../src/config/claude").getClaudeClient();
         });
-        const fetchMock = simularMaritaca("0");
+        const create = simularClaude("0", clientIsolado);
         await avaliarIsolado("quais optativas de IA tem?");
-        expect(corpoEnviado(fetchMock).model).toBe("s5-nano");
+        expect(create.mock.calls[0][0].model).toBe("claude-sonnet-5-5");
     });
 
     it("'0' do modelo libera", async () => {
-        simularMaritaca("0");
+        simularClaude("0");
         expect((await avaliarEscopo("quantos créditos faltam pra eu formar?")).dentro).toBe(true);
     });
 
     it("texto de botão e continuação passam sem chamar o modelo", async () => {
-        const fetchMock = simularMaritaca("1");
+        const create = simularClaude("1");
         expect(await avaliarEscopo("sim")).toEqual({ dentro: true, origem: "local", usage: [] });
         expect((await avaliarEscopo("Adie a matéria MAT0025")).origem).toBe("local");
-        expect(fetchMock).not.toHaveBeenCalled();
+        expect(create).not.toHaveBeenCalled();
     });
 
     it("fail-open: erro de rede ou timeout deixa a pergunta seguir", async () => {
-        jest.spyOn(global, "fetch").mockRejectedValue(new Error("The operation was aborted due to timeout"));
+        jest.spyOn(getClaudeClient().messages, "create").mockRejectedValue(new Error("Request timed out."));
         expect(await avaliarEscopo("qualquer coisa")).toEqual({ dentro: true, origem: "falha", usage: [] });
     });
 
-    it("fail-open: HTTP de erro (ex.: 403 sem créditos, 429 do limite do s5-free) deixa seguir", async () => {
-        simularMaritaca("1", 429);
+    it("fail-open: erro da API (ex.: sem créditos, limite) deixa seguir", async () => {
+        const semCredito = new Anthropic.BadRequestError(
+            400,
+            { type: "error", error: { type: "invalid_request_error", message: "Your credit balance is too low" } },
+            "Your credit balance is too low",
+            new Headers()
+        );
+        jest.spyOn(getClaudeClient().messages, "create").mockRejectedValue(semCredito);
         expect(await avaliarEscopo("qualquer coisa")).toEqual({ dentro: true, origem: "falha", usage: [] });
     });
 
     it("fail-open: resposta ilegível deixa seguir, mas registra o uso", async () => {
-        simularMaritaca("Não sei");
+        simularClaude("Não sei");
         const r = await avaliarEscopo("qualquer coisa");
         expect(r.dentro).toBe(true);
         expect(r.origem).toBe("falha");
@@ -133,14 +140,21 @@ describe("avaliarEscopo", () => {
 
     it("DARCY_FILTRO_ESCOPO=false desliga sem chamar o modelo", async () => {
         process.env.DARCY_FILTRO_ESCOPO = "false";
-        const fetchMock = simularMaritaca("1");
+        const create = simularClaude("1");
         expect(await avaliarEscopo("receita de bolo")).toEqual({ dentro: true, origem: "desligado", usage: [] });
-        expect(fetchMock).not.toHaveBeenCalled();
+        expect(create).not.toHaveBeenCalled();
     });
 
-    it("sem MARITACA_API_KEY o filtro fica desligado", async () => {
-        delete process.env.MARITACA_API_KEY;
+    it("sem ANTHROPIC_API_KEY o filtro fica desligado", async () => {
+        delete process.env.ANTHROPIC_API_KEY;
         expect((await avaliarEscopo("receita de bolo")).origem).toBe("desligado");
+    });
+
+    it("não chama mais a Maritaca", async () => {
+        const fetchSpy = jest.spyOn(global, "fetch");
+        simularClaude("0");
+        await avaliarEscopo("quais optativas de IA tem?");
+        expect(fetchSpy).not.toHaveBeenCalled();
     });
 });
 

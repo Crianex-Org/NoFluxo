@@ -22,14 +22,14 @@ export function isMensagemSabiaPublica(msg: unknown): boolean {
 
 /**
  * Tetos das chamadas ao mcp_agent. Sem `signal`, um upstream pendurado (Python
- * ou Maritaca) deixava a request do aluno esperando sem limite.
+ * ou o provedor de IA) deixava a request do aluno esperando sem limite.
  *
- * /recomendar é SEM stream: faz o roteamento (sabiazinho-4, até 60s) e a geração
- * final (sabia-4, até 240s — sem stream o read timeout do httpx é o teto da
+ * /recomendar é SEM stream: faz o roteamento (Claude, até 60s) e a geração
+ * final (Claude, até 240s — sem stream o read timeout do httpx é o teto da
  * geração inteira), cada uma com connect de 10s e sem retry (ver
  * mcp_agent/sabia_utils.py). O teto aqui fica ACIMA dessa soma (320s) mais a
  * busca no banco, para o backend não devolver 504 enquanto o Python ainda gera
- * (e a Maritaca cobra). test_sabia_utils.py confere essa relação.
+ * (e o provedor cobra). test_sabia_utils.py confere essa relação.
  *
  * /buscar-materias é só embedding + RPC. O stream usa timeout de INATIVIDADE
  * (tempo máximo sem chegar chunk), não total, para não cortar geração longa; ele
@@ -117,7 +117,7 @@ export interface ResultadoStreamSabia {
     entregouConteudo: boolean;
     /**
      * Algum byte chegou do Python. O primeiro evento (`thinking`) sai antes da
-     * 1ª chamada à Maritaca; depois dele o gerador segue e o modelo cobra mesmo
+     * 1ª chamada ao modelo; depois dele o gerador segue e o modelo cobra mesmo
      * que o cliente saia. Só sem nada recebido a pergunta pode ser estornada.
      */
     recebeuDoUpstream: boolean;
@@ -125,7 +125,7 @@ export interface ResultadoStreamSabia {
     concluiu: boolean;
     /**
      * Mensagem crua do evento `error` do Python (não vai ao cliente): o
-     * controller a usa para marcar a falha por falta de créditos da Maritaca.
+     * controller a usa para marcar a falha por falta de créditos do provedor.
      */
     erroUpstream?: string;
 }
@@ -142,6 +142,46 @@ function idsDaPergunta(): { user_id: string | null; pergunta_id: string | null }
     return { user_id: ctx.userId ?? null, pergunta_id: ctx.perguntaId ?? null };
 }
 
+/** Candidata do catálogo no modo detalhado: semelhança em cada termo (0 onde não apareceu). */
+export interface CandidataDetalhada {
+    codigo: string;
+    nome: string;
+    semelhancas: number[];
+}
+
+export interface BuscaDetalhada {
+    termos: string[];
+    vetoresTermos: number[][];
+    candidatas: CandidataDetalhada[];
+}
+
+/**
+ * Valida a resposta do modo detalhado. Resposta sem `vetores_termos` (versão
+ * antiga do Python, ou a busca falhou e voltou `materias: []`) vira null, e
+ * quem chama cai no caminho de hoje. Função pura.
+ */
+export function lerBuscaDetalhada(json: unknown): BuscaDetalhada | null {
+    const d = json as { termos?: unknown; vetores_termos?: unknown; candidatas?: unknown } | null;
+    if (!d || !Array.isArray(d.vetores_termos) || d.vetores_termos.length === 0 || !Array.isArray(d.candidatas)) {
+        return null;
+    }
+    const vetoresTermos = d.vetores_termos.map((v) => (Array.isArray(v) ? v.map(Number) : []));
+    if (vetoresTermos.some((v) => v.length === 0 || v.some((x) => !Number.isFinite(x)))) return null;
+    const n = vetoresTermos.length;
+    const candidatas: CandidataDetalhada[] = [];
+    for (const c of d.candidatas as any[]) {
+        const codigo = typeof c?.codigo === 'string' ? c.codigo.trim().toUpperCase() : '';
+        if (!/^[A-Z]{3}\d{4}$/.test(codigo)) continue;
+        const sem = Array.isArray(c.semelhancas) ? c.semelhancas.map(Number) : [];
+        candidatas.push({
+            codigo,
+            nome: typeof c.nome === 'string' ? c.nome : codigo,
+            semelhancas: Array.from({ length: n }, (_, i) => (Number.isFinite(sem[i]) ? sem[i] : 0)),
+        });
+    }
+    return { termos: Array.isArray(d.termos) ? d.termos.map(String) : [], vetoresTermos, candidatas };
+}
+
 export class SabiaService {
     private readonly apiUrl: string;
     private readonly available: boolean;
@@ -149,25 +189,26 @@ export class SabiaService {
     private pingEmVoo: Promise<boolean> | null = null;
 
     constructor() {
-        this.apiUrl = process.env.SABIA_API_URL ?? 'http://localhost:8000';
+        this.apiUrl = process.env.SABIA_API_URL ?? 'http://127.0.0.1:8000';
 
 
         // Check if required env vars are set
         logger.info('[SabiaService] Checking environment variables...');
         logger.info(`[SabiaService] SABIA_API_URL: ${this.apiUrl}`);
-        logger.info(`[SabiaService] MARITACA_API_KEY: ${process.env.MARITACA_API_KEY ? 'set' : 'MISSING'}`);
+        logger.info(`[SabiaService] ANTHROPIC_API_KEY: ${process.env.ANTHROPIC_API_KEY ? 'set' : 'MISSING'}`);
         logger.info(`[SabiaService] GOOGLE_API_KEY: ${process.env.GOOGLE_API_KEY ? 'set' : 'MISSING'}`);
         logger.info(`[SabiaService] SUPABASE_URL: ${process.env.SUPABASE_URL ? process.env.SUPABASE_URL.substring(0, 30) + '...' : 'MISSING'}`);
         
-        const hasMaritaca = !!process.env.MARITACA_API_KEY;
+        // O mcp_agent chama a Claude desde 19/11/2026 (#430); antes era a Maritaca.
+        const hasClaude = !!process.env.ANTHROPIC_API_KEY;
         const hasGoogle = !!process.env.GOOGLE_API_KEY;
         const hasSupabase = !!(process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY);
         
-        this.available = hasMaritaca && hasGoogle && hasSupabase;
+        this.available = hasClaude && hasGoogle && hasSupabase;
 
         if (!this.available) {
             logger.warn('[SabiaService] Sabiá AI agent unavailable — missing configuration');
-            if (!hasMaritaca) logger.warn('[SabiaService] Missing: MARITACA_API_KEY');
+            if (!hasClaude) logger.warn('[SabiaService] Missing: ANTHROPIC_API_KEY');
             if (!hasGoogle) logger.warn('[SabiaService] Missing: GOOGLE_API_KEY (for Gemini embeddings)');
             if (!hasSupabase) logger.warn('[SabiaService] Missing: SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY');
         } else {
@@ -329,17 +370,62 @@ export class SabiaService {
     }
 
     /**
+     * Modo detalhado do /buscar-materias, para a busca ranqueada
+     * (services/agente/busca_ranqueada.ts): devolve os vetores dos termos e TODAS
+     * as candidatas do catálogo com a semelhança em cada termo, sem o corte em
+     * 25 que o Python faz no modo normal. O backend compara os vetores dos termos
+     * com as optativas do aluno e corta depois dos filtros dele.
+     *
+     * `null` quando o serviço está fora, falha ou é a versão antiga (responde sem
+     * `vetores_termos`): quem chama segue o caminho de `buscarMaterias`.
+     */
+    async buscarMateriasDetalhado(
+        termosBusca: string[],
+        opts: { candidatasPorTermo?: number } = {}
+    ): Promise<BuscaDetalhada | null> {
+        if (!this.available) return null;
+        const termos = [...new Set(
+            termosBusca
+                .filter((t) => typeof t === 'string' && t.trim().length > 0)
+                .map((t) => t.trim().slice(0, MAX_CHARS_TERMO).trim()),
+        )].slice(0, MAX_TERMOS_BUSCA);
+        if (termos.length === 0) return null;
+        try {
+            const response = await fetch(`${this.apiUrl}/buscar-materias`, {
+                method: 'POST',
+                headers: this.buildHeaders(),
+                body: JSON.stringify({
+                    termos_busca: termos,
+                    detalhado: true,
+                    ...(opts.candidatasPorTermo ? { candidatas_por_termo: opts.candidatasPorTermo } : {}),
+                    ...idsDaPergunta(),
+                }),
+                signal: AbortSignal.timeout(SABIA_BUSCA_TIMEOUT_MS),
+            });
+            if (!response.ok) {
+                logger.error(`[SabiaService] /buscar-materias (detalhado) retornou ${response.status}`);
+                return null;
+            }
+            return lerBuscaDetalhada(await response.json());
+        } catch (error) {
+            const msg = error instanceof Error ? error.message : String(error);
+            logger.error(`[SabiaService] Falha em buscarMateriasDetalhado: ${msg}`);
+            return null;
+        }
+    }
+
+    /**
      * Stream the Sabiá AI response via SSE, piping events from the FastAPI server.
      *
      * O Python emite um evento `usage` (`stage: "usage"`) antes do `done` com os
-     * tokens gastos nas chamadas Maritaca da requisição — parseado aqui e NÃO
+     * tokens gastos nas chamadas ao modelo da requisição — parseado aqui e NÃO
      * repassado pro cliente (o front não o consome). Todo o resto do stream passa
      * cru, como antes. Bufferiza por `\n\n` (delimitador de evento SSE) porque um
      * evento pode chegar partido entre dois `read()` do TCP.
      *
      * `clientSignal` é abortado pelo controller quando o aluno fecha a conexão:
      * aí o fetch/reader do upstream é abortado na hora (antes o backend seguia
-     * lendo — e a Maritaca cobrando — até o fim natural do stream) e nada mais é
+     * lendo — e o provedor cobrando — até o fim natural do stream) e nada mais é
      * escrito em `res`; retorna `aborted: true`. Se o upstream ficar
      * SABIA_STREAM_IDLE_TIMEOUT_MS sem mandar nada, lança SabiaTimeoutError.
      * Em erro, `res` fica aberto para o controller escrever o evento de erro.

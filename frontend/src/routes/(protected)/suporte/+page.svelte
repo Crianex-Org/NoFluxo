@@ -1,5 +1,7 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
+	import { onMount, untrack } from 'svelte';
+	import { goto } from '$app/navigation';
+	import { page } from '$app/stores';
 	import PageMeta from '$lib/components/seo/PageMeta.svelte';
 	import PageBackground from '$lib/components/effects/PageBackground.svelte';
 	import * as Dialog from '$lib/components/ui/dialog';
@@ -52,12 +54,25 @@
 	const CATEGORIES: TicketCategory[] = ['bug', 'sugestao', 'duvida'];
 
 	onMount(() => {
-		// deep-link do menu/badge: /suporte?tab=meus abre direto em "Meus chamados"
-		if (new URLSearchParams(window.location.search).get('tab') === 'meus') {
-			activeTab = 'meus';
-		}
 		void loadMyTickets();
 	});
+
+	// deep-link do menu/sino: ?tab=meus abre "Meus chamados"; &ticket=N abre o chat.
+	// É um effect porque o sino também é clicado já estando em /suporte.
+	$effect(() => {
+		const params = $page.url.searchParams;
+		const ticketId = Number(params.get('ticket'));
+		if (params.get('tab') === 'meus') activeTab = 'meus';
+		if (ticketId) untrack(() => void abrirPorId(ticketId));
+	});
+
+	async function abrirPorId(id: number) {
+		await loadMyTickets();
+		const ticket = myTickets.find((t) => t.id === id);
+		if (ticket) abrirChamado(ticket);
+		// limpa o parâmetro para um novo clique na mesma notificação reabrir o chat
+		await goto('/suporte?tab=meus', { replaceState: true, noScroll: true, keepFocus: true });
+	}
 
 	async function loadMyTickets() {
 		loadingList = true;

@@ -19,10 +19,16 @@ describe('Exportar PDF do Plano de Formatura', () => {
 		expect(view).toContain('<PlanoFormaturaPrint');
 	});
 
-	it('canvas e impressão usam os mesmos rótulos e % integralizado', () => {
+	it('canvas e impressão usam os mesmos rótulos de semestre', () => {
 		expect(flow).toContain("from './plano-impressao'");
-		for (const fn of ['rotuloSemestreEmCurso(', 'rotuloSemestrePlano(', 'criarPctIntegralizado(']) {
+		for (const fn of ['rotuloSemestreEmCurso(', 'rotuloSemestrePlano(']) {
 			expect(flow).toContain(fn);
 		}
+	});
+
+	// O cabeçalho do canvas vem de calcularIntegralizacaoPorSemestre (carga, horas e IRA).
+	it('o cabeçalho do canvas usa o cálculo de integralização do store', () => {
+		expect(flow).toContain('calcularIntegralizacaoPorSemestre(');
+		expect(flow).toContain('iraColunas');
 	});
 });

@@ -61,6 +61,9 @@ regexes = [
     '''// Token SHA256: [0-9a-f]{64}''',
     # Nome da chave no FlutterSecureStorage, não um segredo
     '''_deletionKey = 'nofluxo_[a-z0-9_]+';''',
+    # Nome da chave de armazenamento local das notificações do app (conferido em
+    # 2026-12-08: 'planner-notifications-v1'). Só minúsculas, dígitos e hífens.
+    '''_ledgerKey = '[a-z0-9]+(-[a-z0-9]+)+';''',
     # JWT falso dos testes de exclusão de conta ({"sub":"x"}, assinatura inventada)
     '''eyJ[A-Za-z0-9_-]+\.eyJzdWIiOiJ4In0\.assinaturaassinatura''',
     # Prosa do PLANO.md ("Auth429, filas/ACKs/troca de conta")

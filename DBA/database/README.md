@@ -37,6 +37,7 @@ python 01_insert_cursos_matrizes_materias.py --dry-run
 python 02_insert_pre_requisitos_equivalencias.py --dry-run
 python 03_insert_turmas.py --dry-run
 python 05_insert_calendario_academico.py --dry-run
+python 06_insert_calendario_eventos.py --dry-run   # baixa os PDFs da SAA
 ```
 
 Remover `--dry-run` habilita escrita. O 01 inclui normalização estrutural de IDs
@@ -149,6 +150,10 @@ code de falha. Sem arquivos, o comando retorna normalmente.
 O início precisa vir de `--run-started-at` ou `RUN_STARTED_AT` e corresponder ao
 timestamp registrado **antes** da coleta/03. Outros períodos ficam fora.
 
+Antes de excluir, `contar_turmas_tocadas` conta as turmas **da UnB** gravadas na
+rodada; zero pula a reconciliação. Carga de outra universidade no mesmo intervalo
+não conta.
+
 Exemplo de inspeção; valores devem corresponder à rodada real:
 
 ```bash
@@ -162,19 +167,55 @@ não basta para concluir que foram canceladas. É uma operação destrutiva.
 ### 05 — calendário acadêmico
 
 Entrada padrão: `DBA/dados/calendario-academico-graduacao.json`; `--json CAMINHO`
-permite outra fonte. Valida `AAAA.[12]`, ano inteiro consistente e fim posterior
+permite outra fonte. Valida `AAAA.[124]` (`.4` = verão, jan/fev do ano seguinte; rótulo `ano` = ano do `periodo`), ano inteiro consistente e fim posterior
 ao início; converte datas `DD/MM/YYYY` para ISO. Upsert por
-`(universidade, periodo)` quando há período novo ou datas alteradas. Enquanto
-existir a unicidade global de `periodo`, um período já gravado por outra
-universidade faz o upsert falhar (`23505`) em vez de sobrescrever. `texto_bruto` sozinho não dispara atualização.
+`(universidade, periodo)`, sempre da UnB, quando há período novo ou datas alteradas.
+Enquanto existir a unicidade global de `periodo`, um período já gravado por outra
+universidade faz o upsert falhar (`23505`) em vez de sobrescrever. `texto_bruto`
+sozinho não dispara atualização.
 Não envia `limite_matricula_25pct`, que o contrato espera como coluna gerada.
 Linhas inválidas são puladas; nenhuma válida aborta.
+
+Como a tabela passa a ter `AAAA.4`, um eventual CHECK de formato de `periodo` no
+banco precisa aceitar `^\d{4}\.[124]$`: a migration local
+`supabase/migrations/20261220120000_calendario_academico_aceita_verao.sql`
+(idempotente, **não aplicada**) recria esse CHECK. As RPCs de produção
+`periodo_letivo_atual()`/`periodo_letivo_vigente` devem ignorar
+`periodo LIKE '%.4'` (o backend já ignora `.4` em `obterPeriodoLetivo`); o repo não
+tem o DDL delas, então a revisão é manual no banco.
+
+### 06 — eventos do calendário (PDFs da SAA)
+
+Tabela `public.calendario_academico_eventos` (migration
+`supabase/migrations/20261220130000_calendario_academico_eventos.sql`, aplicada
+manualmente). Coleta via `DBA/scraping/scraping_calendario_eventos.py` (ou
+`--json CAMINHO` com a saída do scraper). Chave/upsert:
+`(periodo, tipo, executor, ordem)`; `ordem` é a posição cronológica dentro de
+`(periodo, tipo, executor)` (ex.: vários `feriado`), 0 para eventos únicos.
+
+- **Linha `fonte='manual'` nunca é sobrescrita**: o loader lê as chaves dos
+  períodos coletados e pula as manuais, informando quantas. Tudo o que ele grava
+  vai com `fonte='scraper'`. (O trigger da tabela também protege, mas o pulo
+  explícito no loader é a regra.)
+- Horário só vem da descrição ("de 07h do dia X até 23h59 do dia Y", "até às
+  12h"); sem horário: início 00:00 e fim 23:59:59, fuso -03:00. "Até X" grava
+  `data_inicio` nulo; "A partir de X", `data_fim` nulo.
+- Linha suspeita **não é gravada** (vira `::warning::`): início > fim; intervalo
+  > 60 dias em matrícula/rematrícula/processamento/resultado/ajuste/
+  extraordinária; datas da descrição divergentes da coluna; datas fora de
+  [início das aulas − 120 dias, fim das aulas + 60 dias]. Caso real: 2026.2
+  "30/01 e 31/07/2026" no processamento.
+- Falha de download/parse de um PDF vira aviso e os demais seguem; falha ao gravar
+  → exit 1; tabela inexistente → `::error::` apontando a migration, exit 2.
+  No workflow `scrape_calendario.yml` é o passo 3, com `continue-on-error`.
+- Não apaga linhas antigas do scraper que sumiram de uma versão nova do PDF.
 
 ## Catálogo da UFRN (EPIC #394, F3)
 
 `DBA/ufrn/importar_catalogo.py` carrega o catálogo da UFRN pela API (`DBA/ufrn/api_ufrn.py`, token M2M de
 `UFRN_M2M_CLIENT_ID`, `UFRN_M2M_CLIENT_SECRET` e `UFRN_API_KEY`), enquanto o portal de dados abertos está fora do
-ar. Os scripts 01 a 05 continuam só da UnB.
+ar. Os scripts 01 a 06 continuam só da UnB (`calendario_academico_eventos`, do 06,
+ainda não tem coluna `universidade`).
 
 | Campo | Contrato |
 |---|---|

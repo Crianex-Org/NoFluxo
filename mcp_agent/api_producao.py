@@ -7,20 +7,29 @@ import json
 import re
 import time
 from pydantic import BaseModel
-from openai import OpenAI
+import anthropic
 import google.generativeai as genai
 from supabase import create_client
 from dotenv import load_dotenv
 from tool_call_utils import extrair_tool_call_texto, termo_materia
 from sabia_utils import (
     MAX_TERMOS_BUSCA,
+    CANDIDATAS_POR_TERMO_PADRAO,
     codigos_validos_de,
+    combinar_candidatas_por_termo,
+    limitar_candidatas_por_termo,
+    claude_client_kwargs,
+    linha_uso_claude,
     linha_uso_embeddings,
-    maritaca_client_kwargs,
-    maritaca_opcoes_geracao_sem_stream,
-    maritaca_opcoes_roteamento,
+    modelo_geracao,
+    modelo_roteamento,
     normalizar_termos_busca,
+    opcoes_geracao_sem_stream,
+    opcoes_roteamento,
     parse_resposta_sabia,
+    texto_da_resposta,
+    tool_use_da_resposta,
+    tools_para_claude,
 )
 
 
@@ -33,7 +42,7 @@ for key in (
     "GOOGLE_API_KEY",
     "SUPABASE_URL",
     "SUPABASE_SERVICE_ROLE_KEY",
-    "MARITACA_API_KEY",
+    "ANTHROPIC_API_KEY",
     "ALLOWED_ORIGINS",
     "MCP_AGENT_API_KEY",
 ):
@@ -68,11 +77,17 @@ genai.configure(api_key=os.environ.get("GOOGLE_API_KEY"))
 supabase = create_client(
     os.environ.get("SUPABASE_URL"), os.environ.get("SUPABASE_SERVICE_ROLE_KEY")
 )
+# Claude (Anthropic) desde 19/11/2026; antes era a Maritaca, descontinuada (#430).
 # Timeout e retries limitados (ver sabia_utils): o padrão do SDK (600s x 3
-# tentativas) deixava a request presa com a Maritaca pendurada. O padrão do
+# tentativas) deixava a request presa com o provedor pendurado. O padrão do
 # cliente vale para o stream; as chamadas sem stream usam with_options com o
 # teto próprio (sem stream, o read timeout limita a geração inteira).
-client_maritaca = OpenAI(**maritaca_client_kwargs(os.environ.get("MARITACA_API_KEY")))
+# Sem ANTHROPIC_API_KEY o cliente sobe e cada chamada falha com erro de auth.
+client_claude = anthropic.Anthropic(
+    **claude_client_kwargs(os.environ.get("ANTHROPIC_API_KEY") or "sem-chave")
+)
+MODELO_ROTEAMENTO = modelo_roteamento()
+MODELO_GERACAO = modelo_geracao()
 
 # Configuração do FastAPI
 app = FastAPI(title="Darcy AI - API da UnB", version="1.0")
@@ -195,6 +210,9 @@ TOOLS = [
 ]
 
 
+TOOLS_CLAUDE = tools_para_claude(TOOLS)
+
+
 # --- NOVA FUNÇÃO: O FLUXO DIRETO PELA MATRIZ (COM LIMPEZA REGEX) ---
 def ferramenta_buscar_optativas(matriz_curricular: str) -> str:
     # (REGEX):
@@ -290,11 +308,20 @@ def ferramenta_buscar_optativas(matriz_curricular: str) -> str:
 
 
 def ferramenta_buscar_materias_unb(
-    termos_busca: list, estado: dict | None = None
+    termos_busca: list,
+    estado: dict | None = None,
+    detalhado: bool = False,
+    candidatas_por_termo: int = CANDIDATAS_POR_TERMO_PADRAO,
 ) -> str:
     """Busca semântica. `estado`, se passado, recebe "ok": False quando a busca
-    falha (a função engole o erro e devolve "[]" para o modelo seguir)."""
-    print(f"\n[DEBUG] 🧠 Termos recebidos da Maritaca: {termos_busca}")
+    falha (a função engole o erro e devolve "[]" para o modelo seguir).
+
+    `detalhado` (só o backend pede, em /buscar-materias): devolve os vetores dos
+    termos e TODAS as candidatas com a semelhança em cada termo, sem o corte em
+    25. O backend compara os vetores dos termos com as optativas do aluno e dá a
+    nota combinada depois dos filtros dele. Sem `detalhado`, a resposta é a de
+    sempre (o /recomendar e os clientes antigos não mudam)."""
+    print(f"\n[DEBUG] 🧠 Termos recebidos do modelo: {termos_busca}")
     try:
         # Filtrar termos vazios/duplicados e limitar a MAX_TERMOS_BUSCA antes de
         # enviar para o Gemini: cada termo custa 1 embedding + 1 RPC no Supabase.
@@ -316,8 +343,12 @@ def ferramenta_buscar_materias_unb(
 
         vetores = result.get("embeddings") or result.get("embedding")
         resultados_finais = {}
+        resultados_por_termo = []
+        match_count = (
+            limitar_candidatas_por_termo(candidatas_por_termo) if detalhado else 20
+        )
 
-        # 2. BUSCA NO BANCO: 1 por 1 para cada palavra-chave gerada pela Maritaca
+        # 2. BUSCA NO BANCO: 1 por 1 para cada palavra-chave gerada pelo modelo
         for i, vetor in enumerate(vetores):
             termo_atual = termos_validos[i]
             print(f"[DEBUG] 🔍 Consultando Supabase para: '{termo_atual}'...")
@@ -327,9 +358,10 @@ def ferramenta_buscar_materias_unb(
                 {
                     "query_embedding": vetor,
                     "match_threshold": 0.6,
-                    "match_count": 20,  # Puxa as 5 melhores de cada termo
+                    "match_count": match_count,
                 },
             ).execute()
+            resultados_por_termo.append(res.data or [])
 
             print(
                 f"[DEBUG] Resultados para '{termo_atual}': {len(res.data or [])} encontrados."
@@ -349,6 +381,16 @@ def ferramenta_buscar_materias_unb(
                     ):
                         resultados_finais[cod] = item
 
+        if detalhado:
+            return json.dumps(
+                {
+                    "termos": termos_validos,
+                    "vetores_termos": [list(map(float, v)) for v in vetores],
+                    "candidatas": combinar_candidatas_por_termo(resultados_por_termo),
+                },
+                ensure_ascii=False,
+            )
+
         # Formatação final
         lista_retorno = [
             {
@@ -359,7 +401,7 @@ def ferramenta_buscar_materias_unb(
             for item in resultados_finais.values()
         ]
 
-        # Ordena e limita a 25 para economizar tokens na resposta da Maritaca
+        # Ordena e limita a 25 para economizar tokens na resposta do modelo
         lista_retorno = sorted(
             lista_retorno, key=lambda x: x["similaridade"], reverse=True
         )[:25]
@@ -440,30 +482,50 @@ def ferramenta_explicar_materia(termo: str) -> dict:
         return {"encontrada": False, "termo": termo}
 
 
-def resolver_tool_call(msg_ia):
+def resolver_tool_call(resposta):
     """Resolve (nome_ferramenta, args) da tool call escolhida pelo modelo.
 
-    Tenta primeiro o campo estruturado `tool_calls`; se estiver vazio, cai no
+    Tenta primeiro o bloco estruturado `tool_use`; se não houver, cai no
     fallback que parseia uma tool call emitida como TEXTO no conteúdo (evita que
     a tag "<tool_call>..." vaze crua para o usuário). Retorna (None, None) quando
     o modelo respondeu direto, sem ferramenta.
     """
-    if getattr(msg_ia, "tool_calls", None):
-        tool_call = msg_ia.tool_calls[0]  # Usa apenas a primeira para economia extrema
-        try:
-            args = json.loads(tool_call.function.arguments)
-        except (ValueError, TypeError):
-            args = {}
-        if not isinstance(args, dict):
-            args = {}
-        return tool_call.function.name, args
+    estruturada = tool_use_da_resposta(resposta)
+    if estruturada:
+        return estruturada
 
-    fallback = extrair_tool_call_texto(getattr(msg_ia, "content", None))
+    fallback = extrair_tool_call_texto(texto_da_resposta(resposta))
     if fallback:
         print(f"[DEBUG] Tool call recuperada do texto (fallback): {fallback[0]}")
         return fallback
 
     return None, None
+
+
+def _rotear(interesse: str):
+    """1ª chamada: só para o modelo ESCOLHER a ferramenta (roteamento)."""
+    return client_claude.with_options(**opcoes_roteamento()).messages.create(
+        model=MODELO_ROTEAMENTO,
+        max_tokens=1024,
+        system=ROUTING_PROMPT,
+        messages=[{"role": "user", "content": interesse}],
+        tools=TOOLS_CLAUDE,
+        tool_choice={"type": "auto"},
+    )
+
+
+def _params_geracao(final_prompt: str, interesse: str, dados_banco: str) -> dict:
+    """Parâmetros da geração final. A Messages API só tem um `system`: as
+    instruções e os dados do banco vão juntos nele."""
+    return {
+        "model": MODELO_GERACAO,
+        "max_tokens": 5000,
+        "system": (
+            f"{final_prompt}\n\n"
+            f"DADOS DO BANCO (baseie-se SOMENTE nestes dados):\n{dados_banco}"
+        ),
+        "messages": [{"role": "user", "content": interesse}],
+    }
 
 
 # 3. ENDPOINT DE HEALTH CHECK (para monitoramento)
@@ -487,6 +549,10 @@ class BuscaMaterias(BaseModel):
     # ferramenta do Darcy). Vão para o ai_usage_log junto das embeddings.
     user_id: str | None = None
     pergunta_id: str | None = None
+    # Modo detalhado (backend, busca ranqueada): vetores dos termos e todas as
+    # candidatas com a semelhança por termo, sem o corte em 25.
+    detalhado: bool = False
+    candidatas_por_termo: int | None = None
 
 
 def _log_ai_usage_embeddings(
@@ -518,7 +584,11 @@ async def buscar_materias(busca: BuscaMaterias):
             status_code=400, detail="Informe ao menos um termo em 'termos_busca'."
         )
     inicio = time.time()
-    resultado_json = ferramenta_buscar_materias_unb(termos)
+    resultado_json = ferramenta_buscar_materias_unb(
+        termos,
+        detalhado=busca.detalhado,
+        candidatas_por_termo=busca.candidatas_por_termo or CANDIDATAS_POR_TERMO_PADRAO,
+    )
     duration_ms = int((time.time() - inicio) * 1000)
     _log_ai_usage_embeddings(
         "buscar-materias",
@@ -532,7 +602,9 @@ async def buscar_materias(busca: BuscaMaterias):
         materias = json.loads(resultado_json)
     except Exception:
         materias = []
-    return {"materias": materias}
+    if busca.detalhado and isinstance(materias, dict):
+        return materias
+    return {"materias": materias if isinstance(materias, list) else []}
 
 
 # 4. O ENDPOINT PRINCIPAL DA API
@@ -547,47 +619,23 @@ async def recomendar_materias(consulta: Consulta):
     usage_calls = []
 
     def _coletar_usage(resp, modelo: str):
-        u = getattr(resp, "usage", None)
-        if u is None:
-            return
-        prompt_tokens = getattr(u, "prompt_tokens", 0) or 0
-        completion_tokens = getattr(u, "completion_tokens", 0) or 0
-        # A Maritaca nem sempre preenche `total_tokens` no objeto de usage
-        # (fica None), então cai no fallback `or 0` e zera mesmo com
-        # prompt/completion > 0. Recalcula a partir da soma quando ausente.
-        total_tokens = getattr(u, "total_tokens", 0) or (
-            prompt_tokens + completion_tokens
-        )
-        usage_calls.append(
-            {
-                "model": modelo,
-                "prompt_tokens": prompt_tokens,
-                "completion_tokens": completion_tokens,
-                "total_tokens": total_tokens,
-            }
-        )
+
+        linha = linha_uso_claude(getattr(resp, "usage", None), modelo)
+
+        if linha is not None:
+
+            usage_calls.append(linha)
 
     try:
         # 1ª chamada: só para o modelo ESCOLHER a ferramenta (roteamento).
-        response = client_maritaca.with_options(
-            **maritaca_opcoes_roteamento()
-        ).chat.completions.create(
-            model="sabiazinho-4",
-            messages=[
-                {"role": "system", "content": ROUTING_PROMPT},
-                {"role": "user", "content": consulta.interesse},
-            ],
-            tools=TOOLS,
-            tool_choice="auto",
-        )
-        _coletar_usage(response, "sabiazinho-4")
+        response = _rotear(consulta.interesse)
+        _coletar_usage(response, MODELO_ROTEAMENTO)
 
-        msg_ia = response.choices[0].message
-        nome_ferramenta, args = resolver_tool_call(msg_ia)
+        nome_ferramenta, args = resolver_tool_call(response)
 
         # Modelo respondeu direto, sem ferramenta.
         if not nome_ferramenta:
-            resposta_texto = msg_ia.content or ""
+            resposta_texto = texto_da_resposta(response)
             return {
                 "success": True,
                 "disciplinas": parse_resposta_sabia(resposta_texto),
@@ -628,22 +676,13 @@ async def recomendar_materias(consulta: Consulta):
 
         # 2ª chamada: geração final com o prompt certo para cada modo.
         final_prompt = EXPLICACAO_PROMPT if modo == "explicacao" else SYSTEM_PROMPT
-        final_response = client_maritaca.with_options(
-            **maritaca_opcoes_geracao_sem_stream()
-        ).chat.completions.create(
-            model="sabia-4",
-            messages=[
-                {"role": "system", "content": final_prompt},
-                {"role": "user", "content": consulta.interesse},
-                {
-                    "role": "system",
-                    "content": f"DADOS DO BANCO (baseie-se SOMENTE nestes dados):\n{dados_banco}",
-                },
-            ],
-            max_tokens=5000,  # Aumentado para comportar mais disciplinas
+        final_response = client_claude.with_options(
+            **opcoes_geracao_sem_stream()
+        ).messages.create(
+            **_params_geracao(final_prompt, consulta.interesse, dados_banco)
         )
-        _coletar_usage(final_response, "sabia-4")
-        resposta_texto = final_response.choices[0].message.content or ""
+        _coletar_usage(final_response, MODELO_GERACAO)
+        resposta_texto = texto_da_resposta(final_response)
         print(f"\n[DEBUG] Texto bruto da IA:\n{resposta_texto}\n")
 
         # Modo explicação é prosa: não extrai lista de disciplinas. No modo lista,
@@ -682,24 +721,12 @@ async def recomendar_materias_stream(consulta: Consulta):
         usage_calls = []
 
         def _coletar_usage(resp, modelo: str):
-            u = getattr(resp, "usage", None)
-            if u is None:
-                return
-            prompt_tokens = getattr(u, "prompt_tokens", 0) or 0
-            completion_tokens = getattr(u, "completion_tokens", 0) or 0
-            # Mesma ressalva do endpoint não-stream: `total_tokens` pode vir
-            # None da Maritaca, então recalcula a partir da soma quando ausente.
-            total_tokens = getattr(u, "total_tokens", 0) or (
-                prompt_tokens + completion_tokens
-            )
-            usage_calls.append(
-                {
-                    "model": modelo,
-                    "prompt_tokens": prompt_tokens,
-                    "completion_tokens": completion_tokens,
-                    "total_tokens": total_tokens,
-                }
-            )
+
+            linha = linha_uso_claude(getattr(resp, "usage", None), modelo)
+
+            if linha is not None:
+
+                usage_calls.append(linha)
 
         def _fim(stage: str, **kwargs) -> str:
             # Todo fim de stream (done ou error) leva antes o evento `usage`:
@@ -712,25 +739,14 @@ async def recomendar_materias_stream(consulta: Consulta):
             yield _sse_event("thinking", message="Analisando seu interesse...")
 
             # 1ª chamada: só para o modelo ESCOLHER a ferramenta (roteamento).
-            response = client_maritaca.with_options(
-                **maritaca_opcoes_roteamento()
-            ).chat.completions.create(
-                model="sabiazinho-4",
-                messages=[
-                    {"role": "system", "content": ROUTING_PROMPT},
-                    {"role": "user", "content": consulta.interesse},
-                ],
-                tools=TOOLS,
-                tool_choice="auto",
-            )
-            _coletar_usage(response, "sabiazinho-4")
+            response = _rotear(consulta.interesse)
+            _coletar_usage(response, MODELO_ROTEAMENTO)
 
-            msg_ia = response.choices[0].message
-            nome_ferramenta, args = resolver_tool_call(msg_ia)
+            nome_ferramenta, args = resolver_tool_call(response)
 
             # Modelo respondeu direto, sem ferramenta.
             if not nome_ferramenta:
-                yield _fim("done", resultado=msg_ia.content or "")
+                yield _fim("done", resultado=texto_da_resposta(response))
                 return
 
             # Stage 2: Searching & Roteamento
@@ -772,37 +788,16 @@ async def recomendar_materias_stream(consulta: Consulta):
                 yield _sse_event("generating", message="Gerando recomendações...")
                 final_prompt = SYSTEM_PROMPT
 
-            stream = client_maritaca.chat.completions.create(
-                model="sabia-4",
-                messages=[
-                    {"role": "system", "content": final_prompt},
-                    {"role": "user", "content": consulta.interesse},
-                    {
-                        "role": "system",
-                        "content": f"DADOS DO BANCO (baseie-se SOMENTE nestes dados):\n{dados_banco}",
-                    },
-                ],
-                max_tokens=5000,
-                stream=True,
-                # Sem isto a Maritaca não manda o chunk final com `usage` e os
-                # tokens da geração (a parte cara) nunca chegavam ao log.
-                stream_options={"include_usage": True},
-            )
-
             resposta_texto = ""
             codigos_emitidos = set()
             # Só emite card de código que veio da ferramenta (ver /recomendar).
             codigos_validos = codigos_validos_de(dados_banco)
 
-            for chunk in stream:
-                # Chunk final de usage (include_usage) vem sem choices.
-                if getattr(chunk, "usage", None) is not None:
-                    _coletar_usage(chunk, "sabia-4")
-                if not chunk.choices:
-                    continue
-                delta = chunk.choices[0].delta
-                if delta.content:
-                    resposta_texto += delta.content
+            with client_claude.messages.stream(
+                **_params_geracao(final_prompt, consulta.interesse, dados_banco)
+            ) as stream:
+                for pedaco in stream.text_stream:
+                    resposta_texto += pedaco
 
                     # No modo explicação a resposta é prosa: não emite cards de disciplina.
                     if modo != "lista":
@@ -819,6 +814,9 @@ async def recomendar_materias_stream(consulta: Consulta):
                         if disc["codigo"] not in codigos_emitidos:
                             codigos_emitidos.add(disc["codigo"])
                             yield _sse_event("disciplina", data=disc)
+
+                # Uso da geração (a parte cara) vem na mensagem final do stream.
+                _coletar_usage(stream.get_final_message(), MODELO_GERACAO)
 
             # Parse any remaining text after stream ends (apenas no modo lista)
             if modo == "lista":

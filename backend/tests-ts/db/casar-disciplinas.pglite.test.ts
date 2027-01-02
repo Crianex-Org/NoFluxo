@@ -9,10 +9,12 @@
 
 import { Job, rodarCenarios, rodarNoBanco } from "./pglite_supabase";
 
-// Os cenários rodam sobre a versão vigente: a do pré-mortem e, por cima, a que restringe a busca de curso à
-// universidade de quem chama (sem login, UnB; o catálogo daqui é todo da UnB, então o resultado não muda).
+// Os cenários rodam sobre a versão vigente: a do pré-mortem, a que preserva a turma e, por cima, a que restringe a
+// busca de curso à universidade de quem chama (sem login, UnB; o catálogo daqui é todo da UnB, então o resultado
+// não muda).
 const MIGRATIONS = [
     "20260928_casar_disciplinas_premortem.sql",
+    "20261015130000_casar_disciplinas_turma.sql",
     "20261125_universidade_multi_tenant.sql",
     "20261125c_unicidades_compostas.sql",
     "20261129_casar_disciplinas_universidade.sql",
@@ -239,6 +241,10 @@ const CENARIOS = {
         [disc("MAT0025", "CALCULO 1", "MATR"), disc("FIS9999", "FISICA")]
     ),
     r17_rep_sem_equivalencia: engsoftAluno("", [disc("MAT0025", "CALCULO 1", "REP")]),
+    turma_preservada: engsoftAluno("", [
+        { ...disc("MAT0025", "CALCULO 1", "MATR"), turma: "02" },
+        { ...disc("XXX9999", "NAO EXISTE", "MATR"), turma: "18" },
+    ]),
     r17_rep_equivalencia_incompleta: engsoftAluno(EQ_A_E_B_TEXTO, [
         disc("MAT0025", "CALCULO 1", "REP"),
         disc("AAA0001", "A"),
@@ -442,6 +448,16 @@ describe("R15 — disciplina de outra matriz com equivalência na matriz atual",
         expect(out.materias_pendentes).toEqual([]);
         expect(out.materias_optativas).toEqual([]);
         expect(out.resumo).toMatchObject({ total_obrigatorias: 1, percentual_conclusao_obrigatorias: 100 });
+    });
+});
+
+describe("turma do histórico", () => {
+    it("disciplinas_casadas devolve a turma, casada ou não", () => {
+        const out = r("turma_preservada");
+        const porCodigo = Object.fromEntries(
+            out.disciplinas_casadas.map((d: Json) => [d.codigo_historico, d.turma])
+        );
+        expect(porCodigo).toEqual({ MAT0025: "02", XXX9999: "18" });
     });
 });
 

@@ -2,6 +2,8 @@
 	import { X, Search } from 'lucide-svelte';
 	import { clickOutside } from '$lib/actions/clickOutside';
 	import { fade, fly } from 'svelte/transition';
+	import { onMount } from 'svelte';
+	import { supabaseDataService } from '$lib/services/supabase-data.service';
 	import type { CourseSelectionError } from '$lib/services/upload.service';
 
 	interface SelectedCourse {
@@ -23,12 +25,30 @@
 	let selectedOptionKey = $state<string | null>(null);
 	let searchQuery = $state('');
 
+	// As opções (RPC casar_disciplinas e modo manual) trazem id_curso, mas não o campus,
+	// que é o que separa homônimos como Enfermagem Darcy e Ceilândia.
+	let campusPorCurso = $state(new Map<number, string>());
+
+	onMount(async () => {
+		try {
+			const cursos = (await supabaseDataService.getAllCursos()) ?? [];
+			campusPorCurso = new Map(
+				cursos.flatMap((c) => (c.campus ? [[Number(c.id_curso), String(c.campus)]] : []))
+			);
+		} catch (e) {
+			console.warn('[CourseSelectionModal] campus indisponível:', e);
+		}
+	});
+
+	const campusDe = (idCurso?: number) => (idCurso != null ? campusPorCurso.get(idCurso) : undefined);
+
 	let filteredCourses = $derived.by(() => {
 		if (!searchQuery) return courseError.cursos_disponiveis;
 		const normalize = (str: string) => str.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 		const query = normalize(searchQuery);
 		return courseError.cursos_disponiveis.filter(curso => 
-			normalize(curso.nome_curso).includes(query)
+			normalize(curso.nome_curso).includes(query) ||
+			normalize(campusDe(curso.id_curso) ?? '').includes(query)
 		);
 	});
 
@@ -112,7 +132,9 @@
 								class:active={selectedOptionKey === optionKey}
 							></div>
 							<span class="text-sm text-foreground/90">
-								{curso.nome_curso}{#if curso.turno}
+								{curso.nome_curso}{#if campusDe(curso.id_curso)}
+									<span class="text-muted-foreground">{` · ${campusDe(curso.id_curso)}`}</span>
+								{/if}{#if curso.turno}
 									<span class="text-muted-foreground"> ({curso.turno === 'NOTURNO' ? 'Noturno' : curso.turno === 'DIURNO' ? 'Diurno' : curso.turno})</span>
 								{/if}{#if curso.matriz_curricular}
 									<span class="text-muted-foreground"> — {curso.matriz_curricular}</span>

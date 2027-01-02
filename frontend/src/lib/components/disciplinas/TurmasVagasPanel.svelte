@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { vagaNotificacaoService } from '$lib/services/vaga-notificacao.service';
-	import { getPeriodoAtivo } from '$lib/services/turmas.service';
+	import { getPeriodoLetivo } from '$lib/services/turmas.service';
+	import { avisoOfertaEstimada, periodoAssinaturaMateria } from '$lib/utils/periodo-letivo';
 	import { getOfertaDeMateria, type TurmaResolvida } from '$lib/services/oferta-turmas.service';
 	import type { LinhaEquivalencia } from '$lib/utils/oferta-equivalencia';
 	import type { VagaAssinatura } from '$lib/types/notificacao';
@@ -36,7 +37,17 @@
 	let acaoEmAndamento = $state<string | null>(null);
 	let erroAcao = $state<string | null>(null);
 
+	/** Período cuja oferta está sendo exibida (`periodoOferta`). */
 	let periodoAtual = $state<string | null>(null);
+	let avisoEstimativa = $state<string | null>(null);
+	/**
+	 * Período em que "Seguir toda a matéria" grava a assinatura. Com a oferta estimada
+	 * é o período que vai começar (o trigger de vaga só dispara no mesmo ano_periodo);
+	 * senão, o da oferta exibida.
+	 */
+	let periodoAssinatura = $state<string | null>(null);
+	/** true quando as linhas exibidas são do semestre encerrado (estimativa). */
+	let ofertaEstimada = $state(false);
 
 	/**
 	 * A assinatura de vaga é gravada contra a matéria que de fato tem a oferta — que é o
@@ -64,7 +75,13 @@
 		carregandoTurmas = true;
 		erroTurmas = null;
 		try {
-			periodoAtual = await getPeriodoAtivo();
+			const letivo = await getPeriodoLetivo();
+			// A consulta usa o período da oferta exibida (o das linhas de `turmas`); a
+			// assinatura da matéria inteira mira `periodo` quando a oferta é estimada.
+			periodoAtual = letivo.periodoOferta;
+			periodoAssinatura = periodoAssinaturaMateria(letivo);
+			ofertaEstimada = letivo.ofertaEstimada;
+			avisoEstimativa = avisoOfertaEstimada(letivo);
 			turmas = await getOfertaDeMateria(
 				codigoMateria ?? '',
 				idMateria,
@@ -132,29 +149,38 @@
 				</span>
 			{/if}
 		</p>
-		{#if !carregandoTurmas && !erroTurmas && turmas.length > 0 && periodoAtual}
+		{#if !carregandoTurmas && !erroTurmas && turmas.length > 0 && periodoAssinatura}
+			{@const periodoToda = periodoAssinatura}
+			{@const seguindoToda = encontrarAssinatura(null, periodoToda)}
 			<button
 				type="button"
-				disabled={acaoEmAndamento === assinaturaKey(null, periodoAtual)}
-				onclick={() => alternarSeguir(null, periodoAtual!)}
-				class="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors disabled:opacity-50 {encontrarAssinatura(
-					null,
-					periodoAtual
-				)
+				disabled={acaoEmAndamento === assinaturaKey(null, periodoToda)}
+				onclick={() => alternarSeguir(null, periodoToda)}
+				title={ofertaEstimada ? `Avisa quando abrir vaga nas turmas de ${periodoToda}` : undefined}
+				class="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors disabled:opacity-50 {seguindoToda
 					? 'border-primary/45 bg-primary/15 text-accent-foreground hover:bg-primary/25'
 					: 'border-border bg-muted/60 text-foreground/70 hover:bg-muted'}"
 			>
-				{#if acaoEmAndamento === assinaturaKey(null, periodoAtual)}
+				{#if acaoEmAndamento === assinaturaKey(null, periodoToda)}
 					<Loader2 class="h-3 w-3 animate-spin" />
-				{:else if encontrarAssinatura(null, periodoAtual)}
+				{:else if seguindoToda}
 					<Bell class="h-3 w-3" />
 				{:else}
 					<BellOff class="h-3 w-3" />
 				{/if}
-				{encontrarAssinatura(null, periodoAtual) ? 'Seguindo toda a matéria' : 'Seguir toda a matéria'}
+				{seguindoToda ? 'Seguindo toda a matéria' : 'Seguir toda a matéria'}
 			</button>
 		{/if}
 	</div>
+
+	{#if avisoEstimativa}
+		<p
+			data-testid="aviso-oferta-estimada"
+			class="mb-2 rounded-xl border border-amber-300/30 bg-amber-500/10 px-3 py-2 text-[11px] leading-snug text-amber-800 dark:text-amber-200/90"
+		>
+			{avisoEstimativa}
+		</p>
+	{/if}
 
 	{#if erroAcao}
 		<p class="mb-2 text-xs text-red-700 dark:text-red-300/85">{erroAcao}</p>
@@ -210,6 +236,19 @@
 							</p>
 						{/if}
 					</div>
+					{#if ofertaEstimada && !seguindo}
+						<!-- Turma do semestre encerrado (estimativa): não vai mais abrir vaga, e o
+						     trigger só avisa no mesmo ano_periodo. Quem quiser aviso segue a matéria. -->
+						<button
+							type="button"
+							disabled
+							title={`Turma de ${t.ano_periodo}, período encerrado. Use "Seguir toda a matéria" para ser avisado nas turmas de ${periodoAssinatura ?? 'o próximo período'}.`}
+							class="inline-flex shrink-0 cursor-not-allowed items-center gap-1.5 rounded-full border border-border bg-muted/40 px-2.5 py-1 text-[11px] font-medium text-muted-foreground opacity-70"
+						>
+							<BellOff class="h-3 w-3" />
+							Período encerrado
+						</button>
+					{:else}
 					<button
 						type="button"
 						disabled={acaoEmAndamento === key}
@@ -227,6 +266,7 @@
 						{/if}
 						{seguindo ? 'Parar de seguir' : 'Seguir esta turma'}
 					</button>
+					{/if}
 				</div>
 			{/each}
 		</div>

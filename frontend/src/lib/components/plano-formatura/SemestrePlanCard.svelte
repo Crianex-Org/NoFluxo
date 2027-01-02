@@ -2,6 +2,7 @@
 	import type { SemestrePlano } from '$lib/types/plano-formatura';
 	import MateriaPlanCard from './MateriaPlanCard.svelte';
 	import SlotCard from './SlotCard.svelte';
+	import { numeroDoSemestre } from './plano-impressao';
 	import { CalendarDays, BookOpen } from 'lucide-svelte';
 
 	interface Props {
@@ -21,8 +22,8 @@
 	const isFirst = $derived(index === 0);
 	const isRecomendado = $derived(semestre.tipo === 'recomendado');
 
-	/** Número do semestre: semestreAtual + index + 1 (pois começa depois do atual) */
-	const numeroSemestre = $derived(semestreAtual + index + 1);
+	/** Número do semestre: vem do backend (numeroDoSemestre); a conta local é só legado. */
+	const numeroSemestre = $derived(numeroDoSemestre(semestre, index, semestreAtual, true));
 
 	/** Label do header: "Semestre [N+X] (Recomendado)" ou "Semestre [N+X] (Estimado)" */
 	const headerLabel = $derived(

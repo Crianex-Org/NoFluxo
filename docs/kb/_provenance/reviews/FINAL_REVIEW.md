@@ -80,3 +80,29 @@ mantém a apresentação da main e acrescenta o router KB, e inventário/snapsho
 renovados após essa revisão. Runtime/workflows desta PR não diferem da main de base.
 CSV ledgers usam LF, com checks de whitespace também sobre o conteúdo staged.
 Trabalho concorrente `docs/capacity/` e `output/` continua excluído do commit/PR.
+
+
+## Revisão pontual — confirmação no suporte (2026-12-11)
+
+DEC-SUPPORT-001: o usuário esclareceu que o suporte deve continuar responsável
+por encerrar o chamado. `TicketChat.svelte` envia a escolha por
+`ticketService.sendMessage`, como mensagem comum no histórico. Removidos a
+migration nova, sua RPC, os testes SQL e o callback de mudança automática de
+status preparados na versão anterior; nada chegou a ser aplicado remotamente.
+O serviço e a página de suporte voltaram ao contrato original. Dossiers de
+frontend e projeto atualizados; dados/backend/segurança não recebem alterações.
+
+Os oito testes jsdom do fluxo final passaram: confirmação sem encerrar,
+negativa com rascunho/foco preservados, chamado encerrado sem botões,
+bloqueio de cliques duplicados, falha com nova tentativa, perspectiva admin,
+histórico já respondido e troca de chamado durante envio. ESLint dos arquivos
+frontend alterados e `git diff --check` passaram. A primeira execução usou cópia
+temporária sem `.env` real porque `.svelte-kit` no checkout pertence ao root.
+Após atualizar `feat/suporte` com `origin/main`, os oito testes foram executados
+novamente no contêiner frontend e passaram. A expectativa da resposta negativa
+acompanha o texto atual do componente: “Ainda preciso de ajuda. Não foi resolvido.”
+
+`kb:check` e `kb:snapshot` continuam bloqueados pelos links antigos ausentes e
+inconsistências de inventário/ledger já observados antes da mudança; snapshot
+não renovado. Sem SQL remoto ou deploy. Commit e envio da `feat/suporte` são
+etapas distintas da publicação do sistema.

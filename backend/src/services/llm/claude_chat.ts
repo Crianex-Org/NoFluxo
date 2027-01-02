@@ -11,7 +11,7 @@
  */
 
 import Anthropic from "@anthropic-ai/sdk";
-import { getClaudeClient } from "../../config/claude";
+import { esforcoDoChat, getClaudeClient } from "../../config/claude";
 import type { LlmMessage } from "../agente/context";
 import type { LlmUsage } from "../../utils/ai_usage_logger";
 import { CACHE_EFEMERO, comCacheNaUltimaTool, systemComCache, tokensDaClaude } from "./claude_usage";
@@ -118,8 +118,8 @@ export async function chamarClaudeChat(params: {
     const resposta = await getClaudeClient().messages.create({
         model: params.model,
         max_tokens: MAX_TOKENS,
-        // Chat com tools: esforço médio equilibra custo e qualidade das chamadas.
-        output_config: { effort: "medium" },
+        // Chat com tools: esforço configurável (config/claude.ts, padrão "low").
+        output_config: { effort: esforcoDoChat() },
         // Cache de prompt em três pontos: fim das tools (igual para todos os
         // alunos do mesmo contexto), fim das instruções e, pelo marcador de
         // topo, fim da conversa — a 2ª e a 3ª chamada do loop de tools releem
@@ -158,18 +158,25 @@ export async function chamarClaudeChat(params: {
     };
 }
 
-/** Chamada única de texto (classificação). Devolve o texto e o uso cobrado. */
+/**
+ * Chamada única de texto (classificação, resumo). Devolve o texto e o uso cobrado.
+ * `timeoutMs` corta a espera (sem retentativa) para quem está no caminho da resposta.
+ */
 export async function chamarClaudeTexto(params: {
     model: string;
     prompt: string;
     maxTokens: number;
+    timeoutMs?: number;
 }): Promise<{ texto: string; usage: LlmUsage }> {
-    const resposta = await getClaudeClient().messages.create({
-        model: params.model,
-        max_tokens: params.maxTokens,
-        output_config: { effort: "low" },
-        messages: [{ role: "user", content: params.prompt }],
-    });
+    const resposta = await getClaudeClient().messages.create(
+        {
+            model: params.model,
+            max_tokens: params.maxTokens,
+            output_config: { effort: "low" },
+            messages: [{ role: "user", content: params.prompt }],
+        },
+        params.timeoutMs ? { timeout: params.timeoutMs, maxRetries: 0 } : undefined
+    );
     const texto = resposta.content
         .filter((b): b is Anthropic.TextBlock => b.type === "text")
         .map((b) => b.text)

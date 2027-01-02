@@ -73,7 +73,6 @@ LOG_MATERIAS_EVERY = 25
 
 # Caches carregados no início (evitam SELECT por arquivo)
 CACHE_CURSOS_BY_ID = {}  # id_curso -> row completo de cursos
-CACHE_CURSOS_BY_NOME = {}  # (nome_curso, turno, tipo_curso) -> id_curso
 CACHE_MATRIZ_BY_CURRICULO = {}  # curriculo_completo -> row completo de matrizes
 CACHE_MATRIZ_BY_CURSO_VERSAO_ANO = {}  # (id_curso, versao, ano_vigor) -> row
 CACHE_MATRIZ_BY_ID = {}  # id_matriz -> row (para flush de updates)
@@ -270,10 +269,6 @@ def load_cache_cursos():
             i = row.get("id_curso")
             if i is not None:
                 CACHE_CURSOS_BY_ID[i] = row
-                nome = (row.get("nome_curso") or "").strip()
-                turno = row.get("turno")
-                tipo = row.get("tipo_curso")
-                CACHE_CURSOS_BY_NOME[(nome, turno, tipo)] = i
         if len(r.data or []) < FETCH_PAGE:
             break
         offset += FETCH_PAGE
@@ -297,11 +292,8 @@ def get_or_create_curso(codigo_base, nome_curso, tipo_curso, turno=None):
             UPDATES_CURSOS.setdefault(id_curso, {}).update(mud)
             row.update(mud)
         return id_curso
-    # 2) Cache por (nome_curso, turno, tipo_curso)
-    key_nome = (nome_curso or "", turno, tipo_curso)
-    if key_nome in CACHE_CURSOS_BY_NOME:
-        return CACHE_CURSOS_BY_NOME[key_nome]
-    # 3) Inserir e adicionar ao cache
+    # 2) Inserir e adicionar ao cache. Nunca reaproveitar curso por nome: ha
+    # homonimos em campi e modalidades diferentes (Enfermagem, Turismo).
     if DRY_RUN:
         return -1
     global CONTAGEM_NOVOS_CURSOS
@@ -323,7 +315,6 @@ def get_or_create_curso(codigo_base, nome_curso, tipo_curso, turno=None):
             "turno": turno,
         }
         CACHE_CURSOS_BY_ID[new_id] = row
-        CACHE_CURSOS_BY_NOME[key_nome] = new_id
         CONTAGEM_NOVOS_CURSOS += 1
         return new_id
     except Exception as e:
@@ -344,7 +335,6 @@ def get_or_create_curso(codigo_base, nome_curso, tipo_curso, turno=None):
                 "turno": turno,
             }
             CACHE_CURSOS_BY_ID[new_id] = row
-            CACHE_CURSOS_BY_NOME[key_nome] = new_id
             CONTAGEM_NOVOS_CURSOS += 1
             return new_id
         raise

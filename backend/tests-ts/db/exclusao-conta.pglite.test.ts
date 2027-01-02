@@ -27,7 +27,9 @@ const semTransacao = (nome: string) =>
 
 /** Antes das migrations: auth.users, default privileges do Supabase, FKs omitidas pelo export, tabelas fora do baseline. */
 const PRELUDIO = `
-  CREATE TABLE auth.users (id uuid PRIMARY KEY, email text, banned_until timestamptz, raw_app_meta_data jsonb);
+  -- O runner da release já cria auth.users (só o id); aqui entram as colunas que a exclusão usa.
+  CREATE TABLE IF NOT EXISTS auth.users (id uuid PRIMARY KEY);
+  ALTER TABLE auth.users ADD COLUMN IF NOT EXISTS email text, ADD COLUMN IF NOT EXISTS banned_until timestamptz, ADD COLUMN IF NOT EXISTS raw_app_meta_data jsonb;
   CREATE TABLE auth.audit_log_entries (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), created_at timestamptz NOT NULL DEFAULT now(), payload json);
   ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON TABLES TO anon, authenticated, service_role;
   ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT EXECUTE ON FUNCTIONS TO anon, authenticated, service_role;

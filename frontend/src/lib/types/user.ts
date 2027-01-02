@@ -4,6 +4,7 @@
  */
 
 import type { Universidade } from '$lib/config/universidades';
+import type { HistoricoIra } from '$lib/utils/ira-simulador';
 
 export type SubjectStatus = 'APR' | 'CUMP' | 'DISP' | 'MATR' | 'REP' | 'TRC' | 'PLANEJADO' | '-';
 
@@ -30,6 +31,12 @@ export interface DadosMateria {
 	nomeEquivalente?: string | null;
 	/** Inclusão manual do usuário (não vem do histórico oficial). */
 	isManual?: boolean;
+	/**
+	 * Status que esta disciplina tinha no histórico importado, quando o usuário
+	 * trocou o status à mão por cima dele. Presente só nesse caso; remover a
+	 * alteração manual devolve o registro original.
+	 */
+	statusOriginal?: string | null;
 	/** Nível (semestre) em que a matéria deve ser alocada. */
 	nivelDestino?: number | string | null;
 	/** Nível oficial de origem da matriz (quando conhecido). */
@@ -55,6 +62,8 @@ export interface DadosFluxogramaUser {
 	anoAtual: string;
 	matrizCurricular: string;
 	semestreAtual: number;
+	/** Quantidade de semestres cursados/decorridos no curso de origem. */
+    semestresCursados?: number;
 	dadosFluxograma: DadosMateria[][];
 	/** Planejamento de optativas no fluxograma (semestre + código). */
 	optativasPlanejadas?: OptativaPlanejadaRef[];
@@ -64,6 +73,12 @@ export interface DadosFluxogramaUser {
 	 * injetando entradas CUMP/equivalencia no dados_fluxograma no upload.
 	 */
 	equivalenciasPdf?: EquivalenciaPdf[];
+	/**
+	 * Todas as tentativas com menção (inclusive reprovações já superadas) e o
+	 * período de ingresso — base do IRA recalculado/simulado (#315). Ausente em
+	 * uploads anteriores ao simulador.
+	 */
+	historicoIra?: HistoricoIra;
 	/**
 	 * Versão do schema com que o upload gerou este dado (ver
 	 * FLUXOGRAMA_SCHEMA_VERSION em $lib/config/release). Ausente = upload

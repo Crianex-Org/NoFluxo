@@ -37,6 +37,9 @@ function consulta(tabela: string) {
         eq: (c: string, v: unknown) => (eqs.push([c, v]), b),
         in: (c: string, vs: unknown[]) => (ins.push([c, vs]), b),
         like: (c: string, p: string) => (likes.push([c, p]), b),
+        // As buscas por nome comparam o nome exato em memória; aqui basta não filtrar.
+        ilike: () => b,
+        or: () => b,
         order: () => b,
         limit: (n: number) => ((limite = n), b),
         maybeSingle: () => ((modo = "maybe"), b),
@@ -75,6 +78,18 @@ jest.mock("../src/supabase_wrapper", () => ({
     },
 }));
 
+// Período letivo de referência fixo (o serviço real depende da data de hoje).
+jest.mock("../src/services/periodo_letivo.service", () => {
+    const real = jest.requireActual("../src/services/periodo_letivo.service");
+    return {
+        ...real,
+        obterPeriodoLetivo: async () => {
+            const periodo = "2026.2";
+            return { periodo, proximo: real.proximoPeriodo(periodo), emAulas: true, dataInicio: null, dataFim: null, fonte: "calendario" };
+        },
+    };
+});
+
 jest.mock("../src/utils/controller_logger", () => ({
     createControllerLogger: () => ({ debug: jest.fn(), info: jest.fn(), warn: jest.fn(), http: jest.fn(), error: jest.fn() }),
 }));
@@ -86,7 +101,12 @@ import {
     universidadeDoContexto,
     universidadeDoUsuario,
 } from "../src/services/universidade.service";
-import { resolveIdMatriz } from "../src/services/agente/matriz_optativas";
+import { matrizPorCurriculo, obterMatrizDoAluno, resolveIdMatriz } from "../src/services/agente/matriz_optativas";
+import { _limparCacheVetores, codigosComTurmaNoPeriodo, vetoresDasOptativas } from "../src/services/agente/busca_ranqueada";
+import { nomesDasMaterias as nomesDosPreRequisitos, preRequisitosPendentes } from "../src/services/agente/prerequisitos";
+import { resolverMateria } from "../src/services/agente/resolver_materia";
+import { candidatosJaCumpridos } from "../src/services/chat/actuators/ja_cumpridas";
+import { nomesDasMaterias } from "../src/services/chat/nomes_materias";
 import { consultarInformacoesMateriaTool, consultarTurmasMateria } from "../src/services/agente/tools/materia_tools";
 import { criarContextoLeve } from "../src/services/agente/context";
 import { DificuldadeAgenteService } from "../src/services/dificuldade_agente.service";
@@ -123,6 +143,13 @@ beforeEach(() => {
         { id_materia: 40, turma: "01", docente: "DOCENTE UFRN", ano_periodo: "2026.2" },
     ];
     db.pre_requisitos = [];
+    db.equivalencias = [];
+    db.materias_por_curso = [];
+    db.materias_vetorizadas = [
+        { codigo_materia: "MAT0025", embedding: [1, 0], universidade: "unb" },
+        { codigo_materia: "MAT0025", embedding: [0, 1], universidade: "ufrn" },
+    ];
+    _limparCacheVetores();
 });
 
 describe("universidadeDoUsuario", () => {
@@ -215,6 +242,55 @@ describe("buscas por código e por texto do currículo", () => {
         const pool: any[] = [];
         await injetarOptativasAdicionadas(pool, ["MAT0025"], "ufrn");
         expect(pool).toEqual([expect.objectContaining({ codigo: "MAT0025", nome: "CALCULO I", carga_horaria: 90 })]);
+    });
+});
+
+describe("módulos da Darcy que buscam por código (chat unificado, busca ranqueada, Montador)", () => {
+    const ninguem = { concluidas: new Set<string>(), emCurso: new Set<string>() };
+
+    it("o cache de vetores não serve o vetor de uma universidade para a outra", async () => {
+        expect((await vetoresDasOptativas(["MAT0025"], "unb")).get("MAT0025")).toEqual([1, 0]);
+        expect((await vetoresDasOptativas(["MAT0025"], "ufrn")).get("MAT0025")).toEqual([0, 1]);
+        expect((await vetoresDasOptativas(["MAT0025"], "unb")).get("MAT0025")).toEqual([1, 0]);
+    });
+
+    it("oferta no período é a das turmas da matéria da universidade", async () => {
+        db.turmas = [{ id_materia: 20, ano_periodo: "2026.2" }];
+        expect(await codigosComTurmaNoPeriodo(["MAT0025"], "unb")).toEqual(new Set(["MAT0025"]));
+        expect(await codigosComTurmaNoPeriodo(["MAT0025"], "ufrn")).toEqual(new Set());
+    });
+
+    it("nomes dos chips e dos pré-requisitos vêm do catálogo da universidade", async () => {
+        expect(await nomesDasMaterias("Veja MAT0025.", "ufrn")).toEqual({ MAT0025: "CALCULO I" });
+        expect(await nomesDasMaterias("Veja MAT0025.", "unb")).toEqual({ MAT0025: "CALCULO 1" });
+        expect((await nomesDosPreRequisitos(["MAT0025"], "ufrn")).get("MAT0025")).toBe("CALCULO I");
+    });
+
+    it("pré-requisito pendente é o da matéria da universidade", async () => {
+        db.pre_requisitos = [{ id_materia: 20, expressao_logica: "MAT0001" }];
+        expect((await preRequisitosPendentes(["MAT0025"], ninguem, "unb")).get("MAT0025")).toBe("MAT0001");
+        expect((await preRequisitosPendentes(["MAT0025"], ninguem, "ufrn")).size).toBe(0);
+    });
+
+    it("equivalência da outra universidade não dispensa o aluno", async () => {
+        db.equivalencias = [{ id_materia: 20, expressao_logica: "ABC0001" }];
+        const cumpridas = new Set(["ABC0001"]);
+        expect(await candidatosJaCumpridos(["MAT0025"], cumpridas, "unb")).toEqual(new Set(["MAT0025"]));
+        expect(await candidatosJaCumpridos(["MAT0025"], cumpridas, "ufrn")).toEqual(new Set());
+    });
+
+    it("matéria pelo nome é procurada só no catálogo do aluno", async () => {
+        db.materias[1].codigo_materia = "DIM0025";
+        expect(await resolverMateria({ nome: "Cálculo 1" }, criarContextoLeve("1"))).toEqual({ codigo: "MAT0025" });
+        expect(await resolverMateria({ nome: "Cálculo 1" }, criarContextoLeve("2"))).toEqual({ codigo: "DIM0025" });
+    });
+
+    it("a matriz do aluno leva a universidade dele, com plano no contexto ou pelo currículo", async () => {
+        const materia = { codigo: "MAT0025", nome: "CALCULO I", creditos: 6, nivel: 1, obrigatoria: true } as any;
+        const comPlano = { ...criarContextoLeve("2"), idCurso: "1", materias: [materia], fluxogramaAtual: JSON.stringify({ dados_fluxograma: [] }) };
+        expect((await obterMatrizDoAluno(comPlano))?.universidade).toBe("ufrn");
+        expect((await matrizPorCurriculo(CURRICULO, "aluno@ufrn.br"))?.universidade).toBe("ufrn");
+        expect((await matrizPorCurriculo(CURRICULO))?.universidade).toBe("unb");
     });
 });
 

@@ -7,6 +7,7 @@
 	// Importar a store já aplica as classes de acessibilidade no <html> e as mantém em dia.
 	import '$lib/stores/a11y';
 	import { authService } from '$lib/services/auth.service';
+	import { registrarAcesso } from '$lib/services/analytics.service';
 	import { checkAuth, isPublicRoute } from '$lib/guards/authGuard';
 	import { isAuthRoute } from '$lib/config/routes';
 	import Navbar from '$lib/components/layout/Navbar.svelte';
@@ -58,7 +59,9 @@
 	// WCAG 2.4.3: em navegação SPA o foco vai para o conteúdo principal, não fica perdido no
 	// link clicado. Só depois da primeira navegação (na carga inicial o foco fica no documento).
 	let firstNavigation = true;
-	afterNavigate(() => {
+	afterNavigate((nav) => {
+		// Analytics de uso (#353): conta também a carga inicial.
+		void registrarAcesso(nav.to?.route.id);
 		if (firstNavigation) {
 			firstNavigation = false;
 			return;

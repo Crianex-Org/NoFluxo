@@ -13,3 +13,6 @@ tqdm>=4.66.0
 supabase==2.31.0
 tenacity==8.2.3
 python-dotenv>=1.2.2
+# PDFs do calendário da SAA (scraping_calendario_eventos.py): só extração de
+# texto/coordenadas via pdfminer; nada do PDF é executado.
+pdfplumber>=0.11.4,<0.12

@@ -1,6 +1,6 @@
 /**
- * Filtro de escopo da Darcy: uma chamada curta à Maritaca (s5-free, sem
- * raciocínio) ANTES do fluxo normal
+ * Filtro de escopo da Darcy: uma chamada curta à Claude (modelo de
+ * classificação, esforço baixo) ANTES do fluxo normal
  * (orquestrador / planejador), que só responde "0" (dentro do escopo acadêmico)
  * ou "1" (fora). Fora do escopo, a rota devolve RESPOSTA_FORA_DE_ESCOPO sem
  * montar contexto, sem tools, sem histórico e sem busca semântica — é aí que
@@ -15,9 +15,9 @@
  * passam sem modelo (classificarLocal, o mesmo do job de temas).
  */
 
-import { MARITACA_MODELS } from "../../config/maritaca";
+import { CLAUDE_MODELS, isClaudeConfigured } from "../../config/claude";
 import type { LlmUsage } from "../../utils/ai_usage_logger";
-import { chamarMaritacaTexto, isMaritacaTextoConfigurada } from "../llm/maritaca_texto";
+import { chamarClaudeTexto } from "../llm/claude_chat";
 import { classificarLocal } from "../perguntas_temas.service";
 
 export const RESPOSTA_FORA_DE_ESCOPO =
@@ -31,14 +31,14 @@ const TIMEOUT_MS = 8000;
 
 export interface VereditoEscopo {
     dentro: boolean;
-    /** local: sem modelo; modelo: decidido pela Maritaca; falha/desligado: fail-open. */
+    /** local: sem modelo; modelo: decidido pela Claude; falha/desligado: fail-open. */
     origem: "local" | "modelo" | "falha" | "desligado";
     /** Uso cobrado pelo filtro (vazio quando não chamou o modelo). */
     usage: LlmUsage[];
 }
 
 export function filtroEscopoLigado(): boolean {
-    return process.env.DARCY_FILTRO_ESCOPO !== "false" && isMaritacaTextoConfigurada();
+    return process.env.DARCY_FILTRO_ESCOPO !== "false" && isClaudeConfigured();
 }
 
 const cortar = (t: string, max: number) => {
@@ -74,13 +74,12 @@ export async function avaliarEscopo(pergunta: string, ultimaRespostaDarcy?: stri
     if (classificarLocal(pergunta)) return { dentro: true, origem: "local", usage: [] };
 
     try {
-        const { texto, usage } = await chamarMaritacaTexto({
-            model: MARITACA_MODELS.FILTRO_ESCOPO,
+        const { texto, usage } = await chamarClaudeTexto({
+            model: CLAUDE_MODELS.FILTRO_ESCOPO,
             prompt: montarPromptEscopo(pergunta, ultimaRespostaDarcy),
             // Folga sobre o dígito caso o modelo ainda raciocine um pouco.
             maxTokens: 16,
             timeoutMs: TIMEOUT_MS,
-            reasoningEffort: "none",
         });
         const veredito = lerVereditoEscopo(texto);
         if (veredito === null) return { dentro: true, origem: "falha", usage: [usage] };

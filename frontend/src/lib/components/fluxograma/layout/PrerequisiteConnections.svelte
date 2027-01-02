@@ -7,8 +7,6 @@
 		getSubjectChain
 	} from '$lib/utils/curriculum-graph';
 	import {
-		allocateTransitYs,
-		assignLanesForGap,
 		buildArcPath,
 		buildGaps,
 		buildRoutedPath,
@@ -18,10 +16,36 @@
 		type ColumnGap,
 		type ColumnRect,
 		type EdgeGeometry,
-		type FarLineInput,
 		type FarRouting,
 		type Interval
 	} from '$lib/utils/prerequisite-routing';
+	import { onDestroy } from 'svelte';
+	import { arestasDiretas } from '$lib/utils/export-arestas';
+	import {
+		atribuirCoresDeOrigem,
+		caminhoComPontes,
+		corCoRequisito,
+		corDaTrilha,
+		corNeutra,
+		corRotuloRodape,
+		corTextoDaTrilha,
+		pontaAberta,
+		pontaCheia,
+		PONTA_PX,
+		rotearConexoes,
+		tracoDaRota,
+		verticaisDasRotas,
+		type Aresta,
+		type Caixa
+	} from '$lib/utils/export-conexoes';
+	import {
+		chaveDeMapa,
+		margensDasColunas,
+		planejarModoTodas,
+		sequenciasDeContinuacao,
+		type ColunaDaTela
+	} from '$lib/utils/conexoes-modo-todas';
+	import type { LayoutModoTodas } from '$lib/stores/fluxograma.store.svelte';
 
 	const store = fluxogramaStore;
 
@@ -43,6 +67,32 @@
 	}
 
 	let lines = $state<ConnectionLine[]>([]);
+
+	/** Modo "Todas": rotas já traçadas pelo roteador da exportação (export-conexoes). */
+	interface RotaTodas {
+		chave: string;
+		de: string;
+		para: string;
+		d: string;
+		cor: string;
+		largura: number;
+		tracejado?: string;
+		/** Ponta cheia (pré) = polygon; aberta (co) = polyline. */
+		pontas: { cheia: boolean; pontos: string }[];
+	}
+	interface PontoTodas {
+		chave: string;
+		de: string;
+		x: number;
+		y: number;
+		cor: string;
+	}
+	let rotasTodas = $state<RotaTodas[]>([]);
+	let pontosTodas = $state<PontoTodas[]>([]);
+	/** Chave do último layout enviado ao store (evita re-render quando nada mudou). */
+	let chaveLayoutTodas = '';
+	/** Quantas vezes seguidas o layout mudou sem um cálculo "principal" (limita o laço de convergência). */
+	let passosDeConvergencia = 0;
 	let svgWidth = $state(0);
 	let svgHeight = $state(0);
 
@@ -177,6 +227,7 @@
 			}
 		};
 
+		if (connectionMode !== 'all') limparModoTodas();
 		if (connectionMode === 'off' || !courseData) return clear();
 		if ((connectionMode === 'direct' || connectionMode === 'chain') && !hoveredCode) return clear();
 
@@ -261,47 +312,12 @@
 				}
 			}
 		} else if (isAllMode) {
-			for (const materia of courseData.materias) {
-				for (const prereq of materia.preRequisitos ?? []) {
-					const line = makeLine(
-						layout,
-						prereq.codigoMateria,
-						materia.codigoMateria,
-						'prerequisite',
-						true
-					);
-					if (line) newLines.push(line);
-				}
+			// Mesmo desenho da exportação (portas, troncos, pontes, cor por origem, rodapé).
+			const mudou = calcularModoTodas(container, containerRect, zoom, courseData);
+			if (mudou && passosDeConvergencia < 6) {
+				passosDeConvergencia++;
+				scheduleFollowUpsAfterDensity();
 			}
-
-			if (courseData.coRequisitos) {
-				const materiaMap = new Map(courseData.materias.map((m) => [m.idMateria, m]));
-				const drawnPairs = new Set<string>();
-				for (const coReq of courseData.coRequisitos) {
-					const fromMateria = materiaMap.get(coReq.idMateria);
-					if (!fromMateria) continue;
-					const pairKey = [fromMateria.codigoMateria, coReq.codigoMateriaCoRequisito]
-						.sort()
-						.join('-');
-					if (drawnPairs.has(pairKey)) continue;
-					drawnPairs.add(pairKey);
-					const line = makeLine(
-						layout,
-						fromMateria.codigoMateria,
-						coReq.codigoMateriaCoRequisito,
-						'corequisite',
-						true
-					);
-					if (line) newLines.push(line);
-				}
-			}
-
-			// Arestas que pulam colunas nunca vão em linha reta por cima dos cards do meio:
-			// atravessam por uma faixa livre. Só no modo "Todas" — os vãos largos entre colunas
-			// existem justamente para abrir esses corredores. Diretas e Cadeia usam o arco
-			// simples (mesmo desenho de sempre): são setas de hover, transitórias, e cruzar
-			// perto de um card no meio de uma cadeia longa é aceitável nesse contexto.
-			assignFarRouting(newLines, layout);
 		}
 
 		assignSameColumnBulges(newLines);
@@ -309,8 +325,9 @@
 
 		// Compute per-semester connection density and push to store
 		if (isAllMode) {
-			computeAndSetDensity(newLines);
+			computeAndSetDensity(densidadeTodas);
 			if (allowFollowUp) {
+				passosDeConvergencia = 0;
 				scheduleFollowUpsAfterDensity();
 			}
 		} else {
@@ -320,6 +337,180 @@
 				cancelScheduledFollowUps();
 			}
 		}
+	}
+
+	/** Arestas do último cálculo do modo "Todas", só para a densidade (espaço entre cards). */
+	let densidadeTodas: { fromCode: string; toCode: string }[] = [];
+
+	function limparModoTodas() {
+		if (rotasTodas.length) rotasTodas = [];
+		if (pontosTodas.length) pontosTodas = [];
+		densidadeTodas = [];
+		chaveLayoutTodas = '';
+		if (store.layoutModoTodas) store.setLayoutModoTodas(null);
+	}
+
+	/** Posição natural de cada código na coluna do semestre (independe da reordenação do modo). */
+	function ordemNaturalPorSemestre(): Map<number, Map<string, number>> {
+		const out = new Map<number, Map<string, number>>();
+		const add = (sem: number, codigo: string) => {
+			if (!out.has(sem)) out.set(sem, new Map());
+			const m = out.get(sem)!;
+			const cod = normSubjectCode(codigo);
+			if (!m.has(cod)) m.set(cod, m.size);
+		};
+		for (const [sem, lista] of store.subjectsBySemester) for (const m of lista) add(sem, m.codigoMateria);
+		for (const [sem, lista] of store.optativasBySemester) for (const o of lista) add(sem, o.materia.codigoMateria);
+		for (const [sem, lista] of store.extrasCursadasBySemester)
+			for (const e of lista) add(sem, e.materia.codigoMateria);
+		return out;
+	}
+
+	/**
+	 * Modo "Todas": mede colunas/cards, planeja (ordem, rodapés, portas), roteia com o
+	 * roteador da exportação e guarda as rotas para o SVG. Devolve true se o layout
+	 * enviado ao store mudou (a tela vai se rearrumar e precisa de nova medição).
+	 */
+	function calcularModoTodas(
+		containerEl: HTMLElement,
+		containerRect: DOMRect,
+		zoom: number,
+		courseData: NonNullable<typeof store.state.courseData>
+	): boolean {
+		const colunasEl = [...containerEl.querySelectorAll<HTMLElement>('.semester-column')].sort(
+			(a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left
+		);
+		const natural = ordemNaturalPorSemestre();
+		const colunas: ColunaDaTela[] = colunasEl.map((el) => {
+			const semestre = Number(el.dataset.semester);
+			const nat = natural.get(semestre);
+			const codigos = [...el.querySelectorAll<HTMLElement>('[data-subject-code]')]
+				.map((c) => normSubjectCode(c.dataset.subjectCode ?? ''))
+				.filter(Boolean)
+				.map((c, i) => ({ c, i, n: nat?.get(c) ?? Infinity }))
+				.sort((a, b) => a.n - b.n || a.i - b.i)
+				.map((x) => x.c);
+			return { semestre, codigos };
+		});
+		const presentes = colunas.flatMap((c) => c.codigos);
+		const arestas = arestasDiretas(courseData, presentes) as Aresta[];
+		densidadeTodas = arestas.map((a) => ({ fromCode: normSubjectCode(a.de), toCode: normSubjectCode(a.para) }));
+		const plano = planejarModoTodas(colunas, arestas);
+		const escuro = document.documentElement.classList.contains('dark');
+
+		// caixas no espaço sem zoom; as portas ficam acima do rodapé "Também requer"
+		const caixas = new Map<string, Caixa>();
+		colunasEl.forEach((colEl, ci) => {
+			for (const card of colEl.querySelectorAll<HTMLElement>('[data-subject-code]')) {
+				const cod = normSubjectCode(card.dataset.subjectCode ?? '');
+				if (plano.colunaDe.get(cod) !== ci || caixas.has(cod)) continue;
+				const r = card.getBoundingClientRect();
+				const rod = card.querySelector('[data-rodape-todas]');
+				const baixo = rod ? rod.getBoundingClientRect().top - 6 : r.bottom;
+				caixas.set(cod, {
+					left: (r.left - containerRect.left) / zoom,
+					right: (r.right - containerRect.left) / zoom,
+					top: (r.top - containerRect.top) / zoom,
+					bottom: (baixo - containerRect.top) / zoom
+				});
+			}
+		});
+
+		const { rotas, faixas, ramificacoes } = rotearConexoes(
+			caixas,
+			{ vizinhas: plano.comSeta, colchetes: plano.colchetes, longas: plano.longas },
+			plano.colunaDe
+		);
+		const vaoBase = Number.parseFloat(getComputedStyle(containerEl).columnGap) || 0;
+		const margens = margensDasColunas(faixas, colunasEl.length, vaoBase);
+		// cor por sequência: a continuação herda a cor (Cálculo 1 → Cálculo 2 → …)
+		const indice = atribuirCoresDeOrigem(
+			rotas,
+			arestas,
+			plano.colunaDe,
+			escuro,
+			sequenciasDeContinuacao([...plano.comSeta, ...plano.longas], plano.colunaDe)
+		);
+		const corOrigem = (cod: string) => {
+			const i = indice.get(cod);
+			return i === undefined ? undefined : corDaTrilha(i, escuro);
+		};
+		const cores = { origem: corOrigem, co: corCoRequisito(escuro), neutra: corNeutra(escuro) };
+
+		const verticais = verticaisDasRotas(rotas);
+		const fmt = (p: [number, number][]) =>
+			p.map(([x, y]) => `${Math.round(x * 10) / 10},${Math.round(y * 10) / 10}`).join(' ');
+		const novas: RotaTodas[] = rotas.map((r, i) => {
+			const n = r.pontos.length;
+			const [xs, ys] = r.pontos[0];
+			const [xt, yt] = r.pontos[n - 1];
+			const [px, py] = r.pontos[n - 2];
+			const traco = tracoDaRota(r, cores);
+			const co = r.tipo === 'co';
+			const corpo = r.pontos.map((p) => [...p] as [number, number]);
+			if (!co) {
+				// o traço para na base da ponta cheia (senão fura a ponta)
+				const dx = Math.sign(xt - px) || 0;
+				const dy = Math.sign(yt - py) || 0;
+				corpo[n - 1] = [xt - dx * (PONTA_PX - 2), yt - dy * (PONTA_PX - 2)];
+			}
+			const pontas: RotaTodas['pontas'] = co
+				? [{ cheia: false, pontos: fmt(pontaAberta(xt, yt, xt - px, yt - py, PONTA_PX, 6)) }]
+				: [{ cheia: true, pontos: fmt(pontaCheia(xt, yt, xt - px, yt - py)) }];
+			if (co && r.mutuo) {
+				const [qx, qy] = r.pontos[1];
+				pontas.push({ cheia: false, pontos: fmt(pontaAberta(xs, ys, xs - qx, ys - qy, PONTA_PX, 6)) });
+			}
+			return {
+				chave: `${r.aresta.de}>${r.aresta.para}:${r.tipo}:${i}`,
+				de: normSubjectCode(r.aresta.de),
+				para: normSubjectCode(r.aresta.para),
+				d: caminhoComPontes(corpo, r.aresta.de, verticais),
+				cor: traco.cor,
+				largura: traco.largura,
+				tracejado: traco.tracejado,
+				pontas
+			};
+		});
+		rotasTodas = novas;
+		pontosTodas = ramificacoes.map((rm, i) => ({
+			chave: `${rm.de}:${i}`,
+			de: normSubjectCode(rm.de),
+			x: Math.round(rm.x * 10) / 10,
+			y: Math.round(rm.y * 10) / 10,
+			cor: rm.tipo === 'co' ? cores.co : (corOrigem(rm.de) ?? cores.neutra)
+		}));
+
+		const corTexto = new Map<string, string>();
+		for (const [cod, i] of indice) corTexto.set(cod, corTextoDaTrilha(i, escuro));
+		const margem = new Map<number, number>();
+		colunas.forEach((c, ci) => {
+			if (margens[ci]) margem.set(c.semestre, margens[ci]);
+		});
+		const layout: LayoutModoTodas = {
+			posicao: plano.posicao,
+			rodapes: plano.rodapes,
+			alturaPortas: plano.alturaPortas,
+			margem,
+			cores: {
+				origem: corTexto,
+				neutra: corNeutra(escuro),
+				co: corCoRequisito(escuro),
+				rotulo: corRotuloRodape(escuro)
+			}
+		};
+		const chave = [
+			chaveDeMapa(layout.posicao),
+			chaveDeMapa(layout.rodapes),
+			chaveDeMapa(layout.alturaPortas),
+			chaveDeMapa(layout.margem),
+			chaveDeMapa(layout.cores.origem),
+			escuro
+		].join('|');
+		if (chave === chaveLayoutTodas) return false;
+		chaveLayoutTodas = chave;
+		store.setLayoutModoTodas(layout);
+		return true;
 	}
 
 	function makeLine(
@@ -346,69 +537,6 @@
 		};
 	}
 
-	/**
-	 * Rota das arestas que pulam colunas: faixa vertical em cada vão (saída e entrada) e
-	 * travessia horizontal numa faixa livre de cards. Só usada no modo "Todas".
-	 */
-	function assignFarRouting(allLines: ConnectionLine[], layout: DiagramLayout) {
-		const cardMargin = 10;
-		const { gaps } = layout;
-		if (gaps.length === 0) return;
-
-		const far: { line: ConnectionLine; index: number; exitGap: number; entryGap: number }[] = [];
-		for (let i = 0; i < allLines.length; i++) {
-			const line = allLines[i];
-			if (line.shape !== 'forward-far') continue;
-			const exitGap = line.sourceCol;
-			const entryGap = line.targetCol - 1;
-			if (exitGap < 0 || entryGap >= gaps.length || exitGap > entryGap) continue;
-			far.push({ line, index: i, exitGap, entryGap });
-		}
-		if (far.length === 0) return;
-
-		const byExit = new Map<number, { lineIndex: number; y1: number; y2: number }[]>();
-		const byEntry = new Map<number, { lineIndex: number; y1: number; y2: number }[]>();
-		for (const f of far) {
-			const entry = { lineIndex: f.index, y1: f.line.y1, y2: f.line.y2 };
-			if (!byExit.has(f.exitGap)) byExit.set(f.exitGap, []);
-			byExit.get(f.exitGap)!.push(entry);
-			if (!byEntry.has(f.entryGap)) byEntry.set(f.entryGap, []);
-			byEntry.get(f.entryGap)!.push(entry);
-		}
-
-		const exitLanes = new Map<number, number>();
-		for (const [gapIdx, inGap] of byExit) {
-			for (const [lineIdx, x] of assignLanesForGap(inGap, gaps[gapIdx])) exitLanes.set(lineIdx, x);
-		}
-		const entryLanes = new Map<number, number>();
-		for (const [gapIdx, inGap] of byEntry) {
-			for (const [lineIdx, x] of assignLanesForGap(inGap, gaps[gapIdx])) entryLanes.set(lineIdx, x);
-		}
-
-		const transitYs = allocateTransitYs(
-			far.map(
-				(f): FarLineInput => ({
-					lineIndex: f.index,
-					sourceCol: f.line.sourceCol,
-					targetCol: f.line.targetCol,
-					y1: f.line.y1,
-					y2: f.line.y2
-				})
-			),
-			layout.cardIntervalsByColumn,
-			layout.bounds,
-			cardMargin
-		);
-
-		for (const f of far) {
-			f.line.routing = {
-				exitLaneX: exitLanes.get(f.index) ?? gaps[f.exitGap].centerX,
-				entryLaneX: entryLanes.get(f.index) ?? gaps[f.entryGap].centerX,
-				transitY: transitYs.get(f.index) ?? Math.min(f.line.y1, f.line.y2) - 30
-			};
-		}
-	}
-
 	/** “U”s do mesmo semestre ganham raios diferentes para não virarem uma curva só. */
 	function assignSameColumnBulges(allLines: ConnectionLine[]) {
 		const perColumn = new Map<number, ConnectionLine[]>();
@@ -429,7 +557,7 @@
 	 * Count connections per semester and push to the store.
 	 * For each line, increment count for both the source and target subject's semester.
 	 */
-	function computeAndSetDensity(allLines: ConnectionLine[]) {
+	function computeAndSetDensity(allLines: { fromCode: string; toCode: string }[]) {
 		// code → semestre exibido (optativa planejada sobrepõe nivel 0 da matriz no mapa)
 		const codeToSemester = new Map<string, number>();
 		const plannedSem = store.optativaPlanejadaSemestrePorCodigo;
@@ -499,6 +627,11 @@
 
 	// ─── Reactivity ──────────────────────────────────────────────────
 
+	// Sem o diagrama montado, o layout do modo "Todas" não pode reordenar colunas de outra tela.
+	onDestroy(() => {
+		if (store.layoutModoTodas) store.setLayoutModoTodas(null);
+	});
+
 	$effect(() => {
 		const _hovered = store.state.hoveredSubjectCode;
 		void store.state.hoverPreviewSubjectCode;
@@ -523,6 +656,10 @@
 
 		if (el && ro) ro.observe(el);
 
+		// tema claro/escuro: as cores do modo "Todas" são concretas, recalcula na troca
+		const temaObs = new MutationObserver(() => calculateConnections(true));
+		temaObs.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+
 		// Dois frames: aguarda commit de layout do Svelte e primeiras transições de gap/zoom.
 		requestAnimationFrame(() => {
 			requestAnimationFrame(() => {
@@ -531,11 +668,67 @@
 		});
 
 		return () => {
+			temaObs.disconnect();
 			ro?.disconnect();
 			if (resizeDebounce) clearTimeout(resizeDebounce);
 		};
 	});
 </script>
+
+{#if rotasTodas.length > 0 || pontosTodas.length > 0}
+	{@const focoTodas = normSubjectCode(
+		store.state.hoverPreviewSubjectCode ?? store.state.hoveredSubjectCode ?? ''
+	)}
+	<svg
+		class="pointer-events-none absolute left-0 top-0 overflow-visible"
+		width={svgWidth}
+		height={svgHeight}
+		style="z-index: 5;"
+		data-conexoes-todas
+	>
+		{#each rotasTodas as r (r.chave)}
+			{@const relacionada = !focoTodas || r.de === focoTodas || r.para === focoTodas}
+			<g
+				data-de={r.de}
+				data-para={r.para}
+				style:opacity={relacionada ? 1 : 0.15}
+				style="transition: opacity 0.2s ease;"
+			>
+				<path
+					d={r.d}
+					fill="none"
+					stroke={r.cor}
+					stroke-width={focoTodas && relacionada ? r.largura + 0.5 : r.largura}
+					stroke-dasharray={r.tracejado}
+					stroke-linejoin="round"
+				/>
+				{#each r.pontas as ponta, k (k)}
+					{#if ponta.cheia}
+						<polygon points={ponta.pontos} fill={r.cor} />
+					{:else}
+						<polyline
+							points={ponta.pontos}
+							fill="none"
+							stroke={r.cor}
+							stroke-width={r.largura}
+							stroke-linecap="round"
+							stroke-linejoin="round"
+						/>
+					{/if}
+				{/each}
+			</g>
+		{/each}
+		{#each pontosTodas as p (p.chave)}
+			<circle
+				cx={p.x}
+				cy={p.y}
+				r="5"
+				fill={p.cor}
+				style:opacity={!focoTodas || p.de === focoTodas ? 1 : 0.15}
+			/>
+		{/each}
+	</svg>
+{/if}
 
 {#if lines.length > 0}
 	<svg

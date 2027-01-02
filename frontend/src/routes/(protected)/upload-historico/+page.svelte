@@ -4,12 +4,11 @@
 	import FileDropzone from '$lib/components/upload/FileDropzone.svelte';
 	import UploadProgress from '$lib/components/upload/UploadProgress.svelte';
 	import UploadSuccess from '$lib/components/upload/UploadSuccess.svelte';
-	import HelpButton from '$lib/components/upload/HelpButton.svelte';
 	import HelpModal from '$lib/components/upload/HelpModal.svelte';
 	import CourseSelectionModal from '$lib/components/upload/CourseSelectionModal.svelte';
 	import ConectarSigaa from '$lib/components/upload/ConectarSigaa.svelte';
 	import { uploadStore } from '$lib/stores/uploadStore';
-	import { AlertTriangle, RotateCcw } from 'lucide-svelte';
+	import { AlertTriangle, RotateCcw, HelpCircle, PencilLine } from 'lucide-svelte';
 	import { fluxogramaService } from '$lib/services/fluxograma.service';
 	import type { CourseSelectionError } from '$lib/services/upload.service';
 	import { authStore } from '$lib/stores/auth';
@@ -75,28 +74,18 @@
 		class="glow glow--bottom pointer-events-none absolute right-0 -bottom-20 h-[400px] w-[400px] rounded-full"
 	></div>
 	<div class="relative z-[1] w-full max-w-2xl min-w-0">
-		<header class="mb-6 text-center sm:mb-9">
+		<header class="mb-6 text-center sm:mb-8">
 			<h1 class="text-foreground text-3xl font-black tracking-tight sm:text-4xl">
 				Importar histórico
 			</h1>
-			<p class="text-muted-foreground mx-auto mt-2 max-w-[480px] text-[15px] sm:text-base">
-				Envie o PDF do seu histórico oficial da {universidade.sigla}. Os dados são usados só para montar seu
-				fluxograma nesta plataforma.
+			<p class="text-muted-foreground mx-auto mt-2 max-w-[440px] text-[15px] sm:text-base">
+				Envie o PDF do histórico da {universidade.sigla} e montamos seu fluxograma.
 			</p>
 		</header>
 
 		{#if $uploadStore.state === 'initial'}
 			<!-- Só aparece para contas da UFRN com a integração configurada (EPIC #394, F5). -->
 			<ConectarSigaa />
-			<div class="mb-6 flex justify-center">
-				<button
-					type="button"
-					class="flex w-full items-center justify-center gap-2 rounded-xl border border-primary/30 bg-primary/10 px-6 py-3.5 text-[15px] font-semibold text-accent-foreground shadow-sm transition-all hover:border-primary/50 hover:bg-primary/20 hover:text-foreground sm:w-auto sm:py-2.5 sm:text-sm sm:font-medium dark:text-purple-300 dark:hover:text-purple-200"
-					onclick={openManualMode}
-				>
-					Preencha manualmente
-				</button>
-			</div>
 		{/if}
 
 		<div class="upload-shell">
@@ -163,17 +152,32 @@
 			{/if}
 		</div>
 
-		<div class="mt-6 flex justify-center">
-			<HelpButton onclick={() => (showHelp = true)} />
-		</div>
-
 		{#if $uploadStore.fileName && $uploadStore.state !== 'initial'}
 			<p class="text-muted-foreground mt-4 text-center text-xs">
-				Arquivo selecionado: <span class="text-foreground/90 font-medium"
-					>{$uploadStore.fileName}</span
-				>
+				Arquivo: <span class="text-foreground/90 font-medium">{$uploadStore.fileName}</span>
 			</p>
 		{/if}
+
+		<!--
+			Saídas secundárias como links, fora do card: o dropzone é a única ação
+			principal da tela. "Preencha manualmente" só faz sentido antes do envio.
+		-->
+		<div class="mt-5 flex flex-col items-center justify-center gap-1 sm:flex-row sm:gap-5">
+			<button type="button" class="text-link" onclick={() => (showHelp = true)}>
+				<HelpCircle class="size-4 shrink-0" aria-hidden="true" />
+				Como baixar o histórico?
+			</button>
+			{#if $uploadStore.state === 'initial'}
+				<button
+					type="button"
+					class="text-link text-foreground hover:text-foreground"
+					onclick={openManualMode}
+				>
+					<PencilLine class="size-4 shrink-0" aria-hidden="true" />
+					Sem o PDF? Preencha manualmente
+				</button>
+			{/if}
+		</div>
 	</div>
 </main>
 
@@ -353,5 +357,27 @@
 
 	.secondary-btn:hover {
 		color: hsl(var(--foreground));
+	}
+
+	.text-link {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.4rem;
+		min-height: 2.5rem;
+		padding: 0.25rem 0.5rem;
+		border: none;
+		background: none;
+		font-size: 0.875rem;
+		font-weight: 500;
+		color: hsl(var(--foreground));
+		text-decoration: underline;
+		text-decoration-color: hsl(var(--foreground) / 0.35);
+		text-underline-offset: 4px;
+		cursor: pointer;
+		transition: text-decoration-color 0.15s ease;
+	}
+
+	.text-link:hover {
+		text-decoration-color: hsl(var(--foreground));
 	}
 </style>
