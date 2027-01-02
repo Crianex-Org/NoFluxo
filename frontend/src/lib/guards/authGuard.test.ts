@@ -134,4 +134,9 @@ describe('isPublicRoute', () => {
 		expect(isPublicRoute('/excluir-conta/')).toBe(true);
 		expect(isPublicRoute('/excluir-conta/outra')).toBe(false);
 	});
+
+	// Há login, mas ainda não há linha em public.users: o guard trataria como deslogado.
+	it('abre /primeiro-acesso, que confere a sessão por conta própria', () => {
+		expect(isPublicRoute('/primeiro-acesso')).toBe(true);
+	});
 });

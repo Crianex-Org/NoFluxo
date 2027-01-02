@@ -12,6 +12,7 @@
  * Contrato em `docs/darcy-unificada.md` ("Ações sobre a grade").
  */
 
+import type { Universidade } from "../../config/universidade";
 import { tool } from "@openai/agents";
 import { z } from "zod";
 import { SupabaseWrapper } from "../../supabase_wrapper";
@@ -262,11 +263,16 @@ export async function carregarTurmasPorIds(ids: readonly number[]): Promise<Map<
 }
 
 /** Turmas de uma matéria no período (linhas cruas, para card e análise). */
-async function carregarTurmasDaMateria(codigo: string, periodo: string): Promise<LinhaTurma[] | null> {
+async function carregarTurmasDaMateria(
+    codigo: string,
+    periodo: string,
+    universidade: Universidade
+): Promise<LinhaTurma[] | null> {
     const supabase = SupabaseWrapper.get();
     const { data: materia } = await supabase
         .from("materias")
         .select("id_materia")
+        .eq("universidade", universidade)
         .eq("codigo_materia", codigo)
         .maybeSingle();
     if (!materia) return null;
@@ -323,7 +329,9 @@ export const SEM_GRADE_ABERTA = JSON.stringify({
 export function criarToolsAcoesGrade(
     estado: EstadoMontador | null,
     periodoAtivo: string,
-    registrar: (acoes: AcaoGrade[]) => void
+    registrar: (acoes: AcaoGrade[]) => void,
+    /** Universidade do aluno: o código da matéria só é único dentro dela. */
+    obterUniversidade: () => Promise<Universidade>
 ) {
     const idsDaGrade = estado?.grade.map((g) => g.idTurma) ?? [];
 
@@ -363,7 +371,7 @@ export function criarToolsAcoesGrade(
         execute: async ({ codigo }) => {
             if (!estado) return SEM_GRADE_ABERTA;
             const cod = norm(codigo);
-            const linhas = await carregarTurmasDaMateria(cod, periodoAtivo);
+            const linhas = await carregarTurmasDaMateria(cod, periodoAtivo, await obterUniversidade());
             if (linhas === null) return JSON.stringify({ erro: `Matéria ${cod} não encontrada.` });
             if (linhas.length === 0) return JSON.stringify({ codigo: cod, turmas: [], aviso: "Sem turma ofertada neste período." });
             const turmasGrade = await carregarTurmasPorIds(idsDaGrade);

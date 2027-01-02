@@ -3,6 +3,7 @@ import type { MatrizModel } from '$lib/types/matriz';
 import { parseCurriculoCompleto } from '$lib/types/matriz';
 import type { ExpressaoLogicaRecursiva } from '$lib/utils/expressao-logica';
 import { getCodigosFromExpressaoLogica } from '$lib/utils/expressao-logica';
+import { universidadeDoCatalogo } from '$lib/services/universidade-atual';
 
 /** Metadados para registro no histórico de envios (acompanhamento ao longo dos anos) */
 export interface HistoricoEnvioMetadata {
@@ -141,10 +142,13 @@ export class SupabaseDataService {
 	async getMatrizByCurriculoCompleto(curriculoCompleto: string): Promise<MatrizModel | null> {
 		const s = curriculoCompleto.trim();
 		if (!s) return null;
+		// curriculo_completo só é único dentro da universidade (20261125c).
+		const universidade = await universidadeDoCatalogo();
 
 		const { data: byExact, error: errExact } = await this.supabase
 			.from('matrizes')
 			.select('*')
+			.eq('universidade', universidade)
 			.eq('curriculo_completo', s)
 			.maybeSingle();
 
@@ -175,6 +179,7 @@ export class SupabaseDataService {
 		const { data: rows, error: errCode } = await this.supabase
 			.from('matrizes')
 			.select('*')
+			.eq('universidade', universidade)
 			.in('id_curso', idCursosToTry)
 			.eq('versao', versao)
 			.order('ano_vigor', { ascending: false, nullsFirst: false })
@@ -250,16 +255,17 @@ export class SupabaseDataService {
 				try {
 					const { data: cursoRow } = await this.supabase
 						.from('cursos')
-						.select('codigo_curso')
+						.select('codigo_curso, universidade')
 						.eq('id_curso', idCurso)
 						.maybeSingle();
-					const codigoCurso = String(
-						(cursoRow as { codigo_curso?: string } | null)?.codigo_curso ?? ''
-					).trim();
-					if (codigoCurso) {
+					const curso = cursoRow as { codigo_curso?: string; universidade?: string } | null;
+					const codigoCurso = String(curso?.codigo_curso ?? '').trim();
+					if (codigoCurso && curso?.universidade) {
+						// O prefixo do currículo só vale dentro da universidade do próprio curso.
 						const { data: dataByCodigo } = await this.supabase
 							.from('matrizes')
 							.select('*')
+							.eq('universidade', curso.universidade)
 							.like('curriculo_completo', `${codigoCurso}/%`)
 							.order('ano_vigor', { ascending: false, nullsFirst: false });
 						if (dataByCodigo && dataByCodigo.length > 0) {
@@ -325,10 +331,12 @@ export class SupabaseDataService {
 	 * Get all courses — REPLACES: GET /cursos/all-cursos
 	 */
 	async getAllCursos() {
-		return cached('all_cursos', async () => {
+		const universidade = await universidadeDoCatalogo();
+		return cached(`all_cursos_${universidade}`, async () => {
 			const { data, error } = await this.supabase
 				.from('cursos')
 				.select('*')
+				.eq('universidade', universidade)
 				.order('nome_curso');
 
 			if (error) throw new Error(`Erro ao buscar cursos: ${error.message}`);
@@ -356,10 +364,12 @@ export class SupabaseDataService {
 	 * Cada linha representa um par (curso, matriz).
 	 */
 	async getAllMatrizesWithCurso() {
-		return cached('all_matrizes_with_curso', async () => {
+		const universidade = await universidadeDoCatalogo();
+		return cached(`all_matrizes_with_curso_${universidade}`, async () => {
 			const { data, error } = await this.supabase
 				.from('matrizes')
 				.select('id_matriz, id_curso, curriculo_completo, ano_vigor, status, cursos(id_curso, nome_curso, tipo_curso, turno)')
+				.eq('universidade', universidade)
 				.order('curriculo_completo');
 
 			if (error) throw new Error(`Erro ao buscar matrizes com curso: ${error.message}`);
@@ -375,9 +385,11 @@ export class SupabaseDataService {
 	async getMatrizesResumoPorCurso(): Promise<
 		Map<number, { id_matriz: number; curriculo_completo: string | null; ano_vigor: string | null }>
 	> {
+		const universidade = await universidadeDoCatalogo();
 		const { data, error } = await this.supabase
 			.from('matrizes')
 			.select('id_matriz, id_curso, curriculo_completo, ano_vigor')
+			.eq('universidade', universidade)
 			.order('ano_vigor', { ascending: false, nullsFirst: false });
 
 		if (error) throw new Error(`Erro ao buscar matrizes resumo: ${error.message}`);
@@ -525,9 +537,11 @@ export class SupabaseDataService {
 	async getMateriasByCode(codes: string[]) {
 		if (codes.length === 0) return [];
 
+		const universidade = await universidadeDoCatalogo();
 		const { data, error } = await this.supabase
 			.from('materias')
 			.select('codigo_materia, nome_materia')
+			.eq('universidade', universidade)
 			.in('codigo_materia', codes);
 
 		if (error) throw new Error(`Erro ao buscar matérias: ${error.message}`);
@@ -673,9 +687,11 @@ export class SupabaseDataService {
 	 */
 	async getCourseFlowchartData(courseName: string) {
 		const courseNameRaw = courseName.trim();
+		const universidade = await universidadeDoCatalogo();
 		const { data: cursos, error: cursoError } = await this.supabase
 			.from('cursos')
 			.select('*')
+			.eq('universidade', universidade)
 			.eq('nome_curso', courseNameRaw)
 			.limit(1);
 
@@ -686,7 +702,8 @@ export class SupabaseDataService {
 			const normalizedInput = this.normalizeSearchText(courseNameRaw);
 			const { data: allCursos, error: allCursosError } = await this.supabase
 				.from('cursos')
-				.select('*');
+				.select('*')
+				.eq('universidade', universidade);
 			if (allCursosError) throw new Error(`Curso não encontrado: ${courseName}`);
 			curso =
 				(allCursos ?? []).find(

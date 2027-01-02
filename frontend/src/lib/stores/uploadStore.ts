@@ -168,8 +168,67 @@ function createUploadStore() {
 		}
 	}
 
+	/** Fase 2 (casar com a matriz) e resultado: igual para o PDF e para o histórico do SIGAA. */
+	async function casarEMostrar(extracted: UploadPdfResponse) {
+		update((s) => ({ ...s, state: 'processing' }));
+		console.time('[UploadStore] Phase 2: casarDisciplinas');
+		startProgressSimulation(50, 85, 4000);
+		const result = await uploadService.casarDisciplinas(extracted);
+		stopProgressSimulation();
+		console.timeEnd('[UploadStore] Phase 2: casarDisciplinas');
+
+		// Check for course selection needed
+		if ('type' in result && result.type === 'COURSE_SELECTION') {
+			update((s) => ({
+				...s,
+				progress: 60,
+				state: 'processing',
+				courseSelectionError: result as CourseSelectionError,
+				showCourseSelection: true,
+				courseSelectionPending: false
+			}));
+			return;
+		}
+
+		// Success
+		planoFormaturaStore.reset();
+		update((s) => ({
+			...s,
+			progress: 100,
+			state: 'success',
+			disciplinasCasadas: result as CasarDisciplinasResponse
+		}));
+		toast.success('Histórico processado com sucesso!');
+	}
+
 	return {
 		subscribe,
+
+		/**
+		 * Histórico já lido do SIGAA (backend `/sigaa/importar-historico`), no formato do parser de PDF.
+		 * Pula a leitura do PDF e segue o mesmo caminho: casar, revisar e salvar.
+		 */
+		async processarHistoricoSigaa(extracted: UploadPdfResponse) {
+			update((s) => ({
+				...s,
+				state: 'processing',
+				progress: 50,
+				fileName: 'Histórico do SIGAA',
+				error: null,
+				extractedData: extracted,
+				disciplinasCasadas: null,
+				courseSelectionError: null,
+				showCourseSelection: false
+			}));
+			try {
+				await casarEMostrar(extracted);
+			} catch (err) {
+				stopProgressSimulation();
+				const message = err instanceof Error ? err.message : 'Erro ao processar o histórico do SIGAA.';
+				update((s) => ({ ...s, state: 'error', error: message }));
+				toast.error(message);
+			}
+		},
 
 		async uploadFile(file: File) {
 			update((s) => ({
@@ -193,36 +252,7 @@ function createUploadStore() {
 				console.timeEnd('[UploadStore] Phase 1: parsePdfLocally');
 				update((s) => ({ ...s, progress: 50, extractedData: extracted }));
 
-				// Phase 2: Match disciplines (50-90%)
-				update((s) => ({ ...s, state: 'processing' }));
-				console.time('[UploadStore] Phase 2: casarDisciplinas');
-				startProgressSimulation(50, 85, 4000);
-				const result = await uploadService.casarDisciplinas(extracted);
-				stopProgressSimulation();
-				console.timeEnd('[UploadStore] Phase 2: casarDisciplinas');
-
-				// Check for course selection needed
-				if ('type' in result && result.type === 'COURSE_SELECTION') {
-					update((s) => ({
-						...s,
-						progress: 60,
-						state: 'processing',
-						courseSelectionError: result as CourseSelectionError,
-						showCourseSelection: true,
-						courseSelectionPending: false
-					}));
-					return;
-				}
-
-				// Success
-				planoFormaturaStore.reset();
-				update((s) => ({
-					...s,
-					progress: 100,
-					state: 'success',
-					disciplinasCasadas: result as CasarDisciplinasResponse
-				}));
-				toast.success('Histórico processado com sucesso!');
+				await casarEMostrar(extracted);
 			} catch (err) {
 				stopProgressSimulation();
 				const message = err instanceof Error ? err.message : 'Erro desconhecido ao processar o PDF.';

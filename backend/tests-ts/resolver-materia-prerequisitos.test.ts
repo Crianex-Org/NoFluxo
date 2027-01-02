@@ -24,6 +24,9 @@ function ilike(valor: string, padrao: string): boolean {
     return new RegExp(re, "iu").test(valor);
 }
 
+// Coluna ausente na linha do teste = default do banco (users/cursos/matrizes/materias: 'unb').
+const mockValorDaColuna = (r: Record<string, any>, c: string) => (c === "universidade" ? r[c] ?? "unb" : r[c]);
+
 jest.mock("../src/supabase_wrapper", () => ({
     SupabaseWrapper: {
         get: () => ({
@@ -33,7 +36,7 @@ jest.mock("../src/supabase_wrapper", () => ({
                     const b: any = {
                         ilike: (col: string, p: string) => { linhas = linhas.filter((l) => ilike(String(l[col] ?? ""), p)); return b; },
                         in: (col: string, vs: unknown[]) => { linhas = linhas.filter((l) => vs.includes(l[col])); return b; },
-                        eq: (col: string, v: unknown) => { linhas = linhas.filter((l) => l[col] === v); return b; },
+                        eq: (col: string, v: unknown) => { linhas = linhas.filter((l) => mockValorDaColuna(l, col) === v); return b; },
                         limit: () => b,
                         then: (resolve: (v: any) => any) => resolve({ data: linhas, error: null }),
                     };
@@ -121,7 +124,8 @@ describe("pré-requisitos", () => {
     it("descreve com nomes e status do aluno", async () => {
         const r = await descreverPreRequisitos(
             [{ expressao_logica: { operador: "OU", condicoes: ["MAT0025", "MAT0024"] } }],
-            { concluidas: new Set(["MAT0025"]), emCurso: new Set() }
+            { concluidas: new Set(["MAT0025"]), emCurso: new Set() },
+            "unb"
         );
         expect(r.expressao).toBe("MAT0025 OU MAT0024");
         expect(r.aluno_cumpre).toBe(true);
@@ -132,7 +136,7 @@ describe("pré-requisitos", () => {
     });
 
     it("sem linha em pre_requisitos: não tem pré-requisito", async () => {
-        expect(await descreverPreRequisitos([])).toEqual({ tem_pre_requisito: false });
+        expect(await descreverPreRequisitos([], undefined, "unb")).toEqual({ tem_pre_requisito: false });
     });
 });
 
@@ -157,14 +161,14 @@ describe("preRequisitosPendentes (recomendação de optativas, bateria de 24/11/
         const r = await preRequisitosPendentes(["cic0287", "CIC0193", "CIC0290", "CIC0300", "ZZZ9999"], {
             concluidas: new Set(["MAT0025"]),
             emCurso: new Set(["CIC0093"]),
-        });
+        }, "unb");
         expect([...r.entries()]).toEqual([["CIC0287", "CIC0286"]]);
     });
 
     it("sem códigos ou sem dados, devolve vazio", async () => {
         const historico = { concluidas: new Set<string>(), emCurso: new Set<string>() };
-        expect((await preRequisitosPendentes([], historico)).size).toBe(0);
-        expect((await preRequisitosPendentes(["ZZZ9999"], historico)).size).toBe(0);
+        expect((await preRequisitosPendentes([], historico, "unb")).size).toBe(0);
+        expect((await preRequisitosPendentes(["ZZZ9999"], historico, "unb")).size).toBe(0);
     });
 });
 

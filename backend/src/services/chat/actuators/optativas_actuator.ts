@@ -29,6 +29,8 @@ import {
     resolveIdMatriz,
     substitutosDasOptativas,
 } from "../../agente/matriz_optativas";
+import { universidadeDoUsuario } from "../../universidade.service";
+import type { Universidade } from "../../../config/universidade";
 import { preRequisitosPendentes } from "../../agente/prerequisitos";
 import { buscarRanqueado, type TipoBusca } from "../../agente/busca_ranqueada";
 import { removeAccents } from "../../../utils/text.utils";
@@ -50,7 +52,10 @@ type MateriaBusca = {
 const sabia = new SabiaService();
 
 /** Mantém só as matérias com turma ofertada no período letivo ativo. */
-export async function filtrarPorOfertaAtiva(materias: MateriaBusca[]): Promise<MateriaBusca[]> {
+export async function filtrarPorOfertaAtiva(
+    materias: MateriaBusca[],
+    universidade: Universidade
+): Promise<MateriaBusca[]> {
     const codigos = materias.map((m) => norm(m.codigo)).filter(Boolean);
     if (codigos.length === 0) return [];
 
@@ -61,6 +66,7 @@ export async function filtrarPorOfertaAtiva(materias: MateriaBusca[]): Promise<M
     const { data: mats } = await supabase
         .from("materias")
         .select("id_materia, codigo_materia")
+        .eq("universidade", universidade)
         .in("codigo_materia", codigos);
     const idPorCodigo = new Map<string, number>(
         (mats ?? []).map((m: any) => [norm(m.codigo_materia), Number(m.id_materia)])
@@ -147,10 +153,12 @@ export async function buscarOptativas(
         }
     }
 
+    // Universidade do aluno pelo email do login; sem email (chat deslogado), UnB.
+    const universidade = await universidadeDoUsuario({ email });
     let materias: MateriaBusca[] = await sabia.buscarMaterias(termosBusca);
 
     // Matriz do aluno resolvida uma vez: serve ao complemento por nome e ao filtro.
-    const idMatriz = curriculoCompleto ? await resolveIdMatriz(curriculoCompleto) : null;
+    const idMatriz = curriculoCompleto ? await resolveIdMatriz(curriculoCompleto, universidade) : null;
     const optativasDaMatriz = idMatriz != null ? await optativasDaMatrizComNome(idMatriz) : null;
     // Código novo que substitui uma optativa da matriz conta como ela, como no
     // planejador (equivale_a). Antes era descartado como "de outro curso".
@@ -172,7 +180,7 @@ export async function buscarOptativas(
     }
 
     if (apenasComOferta && materias.length > 0) {
-        materias = await filtrarPorOfertaAtiva(materias);
+        materias = await filtrarPorOfertaAtiva(materias, universidade);
     }
 
     // Filtra pelas optativas DA MATRIZ do aluno. Degrada sempre pra "não filtra": sem
@@ -210,7 +218,8 @@ export async function buscarOptativas(
         const cumpridas = new Set<string>([...historico.concluidas, ...historico.emCurso]);
         const jaCumpridos = await candidatosJaCumpridos(
             materias.map((m) => m.codigo),
-            cumpridas
+            cumpridas,
+            universidade
         );
         // Substituta de optativa que o aluno já cumpriu também sai.
         for (const m of materias) if (m.equivale_a && cumpridas.has(m.equivale_a)) jaCumpridos.add(norm(m.codigo));
@@ -225,7 +234,11 @@ export async function buscarOptativas(
     // o Montador recomendava CIC0287 para quem não fez CIC0286, e no semestre que se
     // monta ali o aluno nem consegue se matricular nela.
     if (historico && materias.length > 0) {
-        const pendentes = await preRequisitosPendentes(materias.map((m) => m.equivale_a ?? m.codigo), historico);
+        const pendentes = await preRequisitosPendentes(
+            materias.map((m) => m.equivale_a ?? m.codigo),
+            historico,
+            universidade
+        );
         materias = materias.map((m) => {
             const falta = pendentes.get(norm(m.equivale_a ?? m.codigo));
             return falta ? { ...m, pre_requisito_pendente: falta } : m;

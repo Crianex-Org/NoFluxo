@@ -32,6 +32,12 @@ describe('rotas conhecidas do analytics (backend)', () => {
 		expect(backend.has('/404')).toBe(true);
 	});
 
+	it('incluem o primeiro acesso, onde o aluno escolhe a universidade', () => {
+		const rota = normalizarRotaAnalytics('/primeiro-acesso');
+		expect(deveRegistrarRota(rota)).toBe(true);
+		expect(rotasDoBackend()).toContain(rota);
+	});
+
 	it('não guardam rota que não existe mais', () => {
 		const paginas = new Set([...rotasDasPaginas(), '/404']);
 		const sobrando = rotasDoBackend().filter((r) => !paginas.has(r));

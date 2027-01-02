@@ -2,8 +2,24 @@ import { createSupabaseBrowserClient } from '$lib/supabase/client';
 import { authStore } from '$lib/stores/auth';
 import type { UserModel } from '$lib/types';
 import { createUserModelFromJson } from '$lib/factories';
+import type { Universidade } from '$lib/config/universidades';
 import { parseAuthError } from '$lib/types/errors';
 import type { User, Session } from '@supabase/supabase-js';
+
+/**
+ * Resultado das buscas e cadastros em public.users. `semCadastro`: há login, mas a linha ainda não
+ * existe. `primeiroAcesso`: a linha nasce em /primeiro-acesso, com a universidade escolhida.
+ */
+export type ResultadoUsuario =
+	| { success: true; user: UserModel }
+	| { success: false; error: string; semCadastro?: boolean; primeiroAcesso?: boolean };
+
+/** Nome para public.users: o do cadastro por email, o do Google ou, sem nenhum, o começo do email. */
+export function nomeDoLogin(user: Pick<User, 'email' | 'user_metadata'>): string {
+	const m = (user.user_metadata ?? {}) as Record<string, unknown>;
+	const nome = [m.display_name, m.name, m.full_name].find((v) => typeof v === 'string' && v.trim());
+	return (nome as string | undefined)?.trim() || (user.email ?? '').split('@')[0];
+}
 
 export class AuthService {
 	private supabase = createSupabaseBrowserClient();
@@ -37,9 +53,7 @@ export class AuthService {
 		}
 	}
 
-	async databaseSearchUser(): Promise<
-		{ success: true; user: UserModel } | { success: false; error: string }
-	> {
+	async databaseSearchUser(): Promise<ResultadoUsuario> {
 		try {
 			const { data: authUser } = await this.supabase.auth.getUser();
 			if (!authUser.user) {
@@ -52,8 +66,11 @@ export class AuthService {
 				.eq('auth_id', authUser.user.id)
 				.maybeSingle();
 
-			if (error || !data) {
-				return { success: false, error: error?.message || 'User not found' };
+			if (error) {
+				return { success: false, error: error.message };
+			}
+			if (!data) {
+				return { success: false, error: 'User not found', semCadastro: true };
 			}
 
 			const user = createUserModelFromJson(data as Record<string, unknown>);
@@ -73,8 +90,9 @@ export class AuthService {
 	 */
 	async databaseRegisterUser(
 		email: string,
-		nomeCompleto: string
-	): Promise<{ success: true; user: UserModel } | { success: false; error: string }> {
+		nomeCompleto: string,
+		universidade: Universidade
+	): Promise<ResultadoUsuario> {
 		try {
 			const { data: authUser } = await this.supabase.auth.getUser();
 			if (!authUser.user) {
@@ -86,7 +104,8 @@ export class AuthService {
 				.insert({
 					email,
 					nome_completo: nomeCompleto,
-					auth_id: authUser.user.id
+					auth_id: authUser.user.id,
+					universidade
 				})
 				.select()
 				.single();
@@ -116,8 +135,29 @@ export class AuthService {
 		}
 	}
 
+	/** Login feito sem linha em public.users: ela nasce em /primeiro-acesso, com a universidade. */
+	private pedirPrimeiroAcesso(): ResultadoUsuario {
+		authStore.setLoading(false);
+		return { success: false, error: '', primeiroAcesso: true };
+	}
+
+	/** Grava public.users com a universidade escolhida em /primeiro-acesso e entra no app. */
+	async concluirPrimeiroAcesso(universidade: Universidade): Promise<ResultadoUsuario> {
+		try {
+			const { data } = await this.supabase.auth.getUser();
+			if (!data.user?.email) {
+				return { success: false, error: 'Sua sessão expirou. Entre de novo.' };
+			}
+			const result = await this.databaseRegisterUser(data.user.email, nomeDoLogin(data.user), universidade);
+			if (result.success) authStore.setUser(result.user);
+			return result;
+		} catch (error) {
+			return { success: false, error: parseAuthError(error).message };
+		}
+	}
+
 	/**
-	 * Sign up with email and password
+	 * Sign up with email and password. Cria só o login: public.users nasce em /primeiro-acesso.
 	 */
 	async signUp(
 		email: string,
@@ -147,21 +187,7 @@ export class AuthService {
 				return { success: false, error: msg };
 			}
 
-			// Register in database (direct Supabase insert)
-			const dbResult = await this.databaseRegisterUser(
-				email,
-				displayName || email.split('@')[0]
-			);
-
-			if (!dbResult.success) {
-				// Rollback: sign out from Supabase
-				await this.supabase.auth.signOut();
-				const msg = parseAuthError(dbResult.error).message;
-				authStore.setError(msg);
-				return { success: false, error: msg };
-			}
-
-			authStore.setUser(dbResult.user);
+			authStore.setLoading(false);
 			return { success: true, user: data.user };
 		} catch (error) {
 			const msg = parseAuthError(error).message;
@@ -173,10 +199,7 @@ export class AuthService {
 	/**
 	 * Sign in with email and password
 	 */
-	async signIn(
-		email: string,
-		password: string
-	): Promise<{ success: true; user: UserModel } | { success: false; error: string }> {
+	async signIn(email: string, password: string): Promise<ResultadoUsuario> {
 		try {
 			authStore.setLoading(true);
 
@@ -201,6 +224,8 @@ export class AuthService {
 			const result = await this.databaseSearchUser();
 
 			if (!result.success) {
+				// Cadastro interrompido antes da escolha da universidade: volta para ela.
+				if (result.semCadastro) return this.pedirPrimeiroAcesso();
 				authStore.setError(
 					'Usuário autenticado, mas não encontrado no banco de dados interno. Contate o suporte.'
 				);
@@ -245,9 +270,7 @@ export class AuthService {
 	 * Exchange OAuth code for session and then handle callback (register/lookup user).
 	 * Use this on the /auth/callback page so the same client that did the exchange is used for getSession and DB — fixes new-user Google login.
 	 */
-	async exchangeCodeForSessionAndHandleCallback(
-		code: string
-	): Promise<{ success: true; user: UserModel } | { success: false; error: string }> {
+	async exchangeCodeForSessionAndHandleCallback(code: string): Promise<ResultadoUsuario> {
 		try {
 			const { data, error: exchangeError } = await this.supabase.auth.exchangeCodeForSession(code);
 
@@ -282,46 +305,28 @@ export class AuthService {
 	 * Handle OAuth callback and sync with backend.
 	 * @param sessionOptional Se vier do exchangeCodeForSession, usa essa sessão; senão chama getUser().
 	 */
-	async handleOAuthCallback(sessionOptional?: Session): Promise<
-		{ success: true; user: UserModel } | { success: false; error: string }
-	> {
+	async handleOAuthCallback(sessionOptional?: Session): Promise<ResultadoUsuario> {
 		try {
 			authStore.setLoading(true);
 
-			let email: string;
-			let displayName: string;
-
-			if (sessionOptional?.user?.email) {
-				email = sessionOptional.user.email;
-				displayName =
-					sessionOptional.user.user_metadata?.name ||
-					sessionOptional.user.user_metadata?.full_name ||
-					'';
-			} else {
+			// A sessão do exchange basta; sem ela, confere com getUser() que há login com email.
+			if (!sessionOptional?.user?.email) {
 				const { data: authData, error: userError } = await this.supabase.auth.getUser();
 				if (userError || !authData?.user?.email) {
 					const msg = parseAuthError(userError ?? new Error('Sessão inválida ou usuário sem e-mail')).message;
 					authStore.setError(msg);
 					return { success: false, error: msg };
 				}
-				email = authData.user.email;
-				displayName =
-					authData.user.user_metadata?.name ||
-					authData.user.user_metadata?.full_name ||
-					'';
 			}
 
-			// Tentar encontrar usuário no banco; se não existir (novo usuário Google), registrar
-			let result = await this.databaseSearchUser();
-
-			if (!result.success) {
-				result = await this.databaseRegisterUser(email, displayName);
-			}
+			// Usuário novo do Google (ou cadastro interrompido): escolhe a universidade em /primeiro-acesso.
+			const result = await this.databaseSearchUser();
 
 			if (result.success) {
 				authStore.setUser(result.user);
 				return { success: true, user: result.user };
 			}
+			if (result.semCadastro) return this.pedirPrimeiroAcesso();
 
 			const msg = parseAuthError(result.error).message;
 			authStore.setError(msg);

@@ -3,6 +3,7 @@
  * turma existe e é da matéria, não colide, turnos, ordem das ações.
  */
 import { colisoes, normalizarAcao, simularAcoes, type AcaoGrade, type TurmaInfo } from "../src/services/chat/grade_acoes";
+import { SupabaseWrapper } from "../src/supabase_wrapper";
 
 const turma = (idTurma: number, codigo: string, horario: string, t = "01"): TurmaInfo => ({
     idTurma,
@@ -170,5 +171,70 @@ describe("tool desfazer_alteracao_grade", () => {
     it("fora do Montador responde que precisa da grade aberta", async () => {
         const r = await chamar(null, {});
         expect(r.saida.erro).toMatch(/grade aberta/);
+    });
+});
+
+describe("tool analisar_turmas_na_grade — universidade do aluno", () => {
+    // eslint-disable-next-line @typescript-eslint/no-var-requires
+    const { RunContext } = require("@openai/agents");
+    const { criarToolsAcoesGrade } = require("../src/services/chat/grade_acoes");
+
+    type Linha = Record<string, unknown>;
+    const TABELAS: Record<string, Linha[]> = {
+        // Mesmo código nas duas universidades; DIM0001 só existe na UFRN.
+        materias: [
+            { id_materia: 1, codigo_materia: "MAT0026", universidade: "unb" },
+            { id_materia: 2, codigo_materia: "MAT0026", universidade: "ufrn" },
+            { id_materia: 3, codigo_materia: "DIM0001", universidade: "ufrn" },
+        ],
+        turmas: [
+            { id_turmas: 10, id_materia: 1, turma: "01", horario: "24M12", vagas_sobrando: 5, ano_periodo: "2026.2" },
+            { id_turmas: 20, id_materia: 2, turma: "01", horario: "35T23", vagas_sobrando: 5, ano_periodo: "2026.2" },
+            { id_turmas: 30, id_materia: 3, turma: "01", horario: "6M12", vagas_sobrando: 5, ano_periodo: "2026.2" },
+        ],
+    };
+
+    /** PostgREST mínimo: `maybeSingle` com mais de uma linha devolve erro, como o real. */
+    function tabela(linhas: Linha[]) {
+        const filtros: Array<[string, unknown]> = [];
+        const achadas = () => linhas.filter((l) => filtros.every(([c, v]) => l[c] === v));
+        const q = {
+            select: () => q,
+            eq: (coluna: string, valor: unknown) => {
+                filtros.push([coluna, valor]);
+                return q;
+            },
+            limit: async () => ({ data: achadas(), error: null }),
+            maybeSingle: async () => {
+                const r = achadas();
+                return r.length > 1 ? { data: null, error: { code: "PGRST116" } } : { data: r[0] ?? null, error: null };
+            },
+        };
+        return q;
+    }
+
+    beforeEach(() => {
+        jest.spyOn(SupabaseWrapper, "get").mockReturnValue({ from: (t: string) => tabela(TABELAS[t]) } as any);
+    });
+    afterEach(() => jest.restoreAllMocks());
+
+    async function analisar(universidade: "unb" | "ufrn", codigo: string) {
+        const estado = { tipo: "montador", grade: [], creditos: 0, turnos: ["M", "T", "N"], incluirCursando: true, horarioLivre: "0" };
+        const tools = criarToolsAcoesGrade(estado, "2026.2", () => undefined, async () => universidade);
+        const t = tools.find((x: { name: string }) => x.name === "analisar_turmas_na_grade");
+        return JSON.parse(String(await t.invoke(new RunContext(), JSON.stringify({ codigo }))));
+    }
+
+    it.each([
+        ["unb", 10],
+        ["ufrn", 20],
+    ] as const)("código repetido: aluno da %s vê só a turma da própria universidade", async (universidade, idTurma) => {
+        const r = await analisar(universidade, "MAT0026");
+        expect(r.turmas.map((t: { idTurma: number }) => t.idTurma)).toEqual([idTurma]);
+    });
+
+    it("matéria que só existe na outra universidade não é encontrada", async () => {
+        expect((await analisar("unb", "DIM0001")).erro).toMatch(/não encontrada/);
+        expect((await analisar("ufrn", "DIM0001")).turmas).toHaveLength(1);
     });
 });

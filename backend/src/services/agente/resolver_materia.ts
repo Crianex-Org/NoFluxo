@@ -13,6 +13,7 @@ import { SupabaseWrapper } from "../../supabase_wrapper";
 import { removeAccents } from "../../utils/text.utils";
 import { norm, type AgenteContexto } from "./context";
 import { obterMatrizDoAluno } from "./matriz_optativas";
+import { universidadeDoContexto } from "../universidade.service";
 
 const ROMANOS: Record<string, string> = {
     I: "1", II: "2", III: "3", IV: "4", V: "5", VI: "6", VII: "7", VIII: "8", IX: "9", X: "10",
@@ -67,15 +68,17 @@ export async function resolverMateria(
     const daMatriz = ctx.materias.filter((m) => normalizarNomeMateria(m.nome) === alvo);
     if (daMatriz.length === 1) return { codigo: norm(daMatriz[0].codigo) };
 
-    // 2. Base inteira, com preferência pela matriz do aluno entre homônimos.
+    // 2. Catálogo inteiro da universidade do aluno, com preferência pela matriz do aluno entre homônimos.
     const padroes = padroesIlikeDoNome(alvo);
     const candidatos: Array<{ codigo: string; nome: string; departamento: string | null }> = [];
     if (padroes.length > 0) {
+        const universidade = await universidadeDoContexto(ctx);
         const respostas = await Promise.all(
             padroes.map((p) =>
                 SupabaseWrapper.get()
                     .from("materias")
                     .select("codigo_materia, nome_materia, departamento")
+                    .eq("universidade", universidade)
                     .ilike("nome_materia", p)
                     .limit(500)
             )

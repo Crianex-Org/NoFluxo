@@ -220,6 +220,14 @@ DBA/turmas_2026_1/
 /.env.study-*
 frontend/package-lock.json
 
+# Supabase local do app (supabase/local-app): dump do schema de produção e estado do CLI ficam fora do Git.
+supabase/local-app/supabase/migrations/*_schema_producao.sql
+supabase/local-app/supabase/.temp/
+supabase/local-app/supabase/.branches/
+
+# Arquivo temporário de referência do worker SIGAA
+worker.js
+
 # PPCs baixados (material local)
 DBA/scraping/ppc/
 DBA/scraping/ppc.zip

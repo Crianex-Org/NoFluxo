@@ -22,6 +22,9 @@ const db: Record<string, Row[]> = {
     materias_vetorizadas: [],
 };
 
+// Coluna ausente na linha do teste = default do banco (users/cursos/matrizes/materias: 'unb').
+const valorDaColuna = (r: Record<string, any>, c: string) => (c === "universidade" ? r[c] ?? "unb" : r[c]);
+
 function makeTable(rows: Row[]) {
     return {
         select(_cols: string) {
@@ -40,7 +43,9 @@ function makeTable(rows: Row[]) {
                 then(resolve: (v: any) => any) {
                     // String(): o PostgREST compara "42" e 42 como o mesmo id_user.
                     let out = rows.filter(
-                        (r) => filtrosEq.every(([c, v]) => String(r[c]) === String(v)) && filtrosIn.every(([c, vals]) => vals.includes(r[c]))
+                        (r) =>
+                            filtrosEq.every(([c, v]) => String(valorDaColuna(r, c)) === String(v)) &&
+                            filtrosIn.every(([c, vals]) => vals.includes(r[c]))
                     );
                     if (limitN != null) out = out.slice(0, limitN);
                     return resolve({ data: single ? out[0] ?? null : out, error: null });
@@ -542,8 +547,8 @@ describe("matriz_optativas: helpers compartilhados com o atuador de optativas", 
     });
 
     it("resolveIdMatriz acha a matriz pelo currículo exato e devolve null sem currículo", async () => {
-        await expect(resolveIdMatriz("8117/-2 - 2018.2")).resolves.toBe(7);
-        await expect(resolveIdMatriz("   ")).resolves.toBeNull();
+        await expect(resolveIdMatriz("8117/-2 - 2018.2", "unb")).resolves.toBe(7);
+        await expect(resolveIdMatriz("   ", "unb")).resolves.toBeNull();
     });
 
     it("optativasDaMatriz devolve só as optativas (tipo_natureza 1), com o código normalizado", async () => {

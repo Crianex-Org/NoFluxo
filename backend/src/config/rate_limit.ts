@@ -151,6 +151,67 @@ export function createContaStatusLimiter(limites: ContaLimits = resolveContaLimi
     return contaLimiter(limites.statusPor15Min);
 }
 
+/**
+ * "Conectar SIGAA" por usuário e senha (temporário, em teste fechado): cada chamada tenta um login no SIGAA
+ * da UFRN. Sem um limite apertado, o backend vira um testador de senhas contra a UFRN e o IP do NoFluxo
+ * pode ser bloqueado lá. Dois limites com janela de 15 min, em memória e por pod: por IP aqui, antes da
+ * autenticação, e por usuário no controller, depois dela (`criarLimitePorChave`).
+ */
+export const ROTA_SIGAA_SCRAPE = "/sigaa/conectar-scrape";
+export const SIGAA_SCRAPE_JANELA_MS = 15 * 60 * 1000;
+
+export interface SigaaScrapeLimits {
+    porIp: number;
+    porUsuario: number;
+}
+
+export function resolveSigaaScrapeLimits(env: NodeJS.ProcessEnv = process.env): SigaaScrapeLimits {
+    return {
+        porIp: inteiroPositivo(env.RATE_LIMIT_SIGAA_SCRAPE_IP_PER_15MIN, 10),
+        porUsuario: inteiroPositivo(env.RATE_LIMIT_SIGAA_SCRAPE_USUARIO_PER_15MIN, 5),
+    };
+}
+
+export function createSigaaScrapeLimiter(
+    limites: SigaaScrapeLimits = resolveSigaaScrapeLimits({}),
+): RateLimitRequestHandler {
+    return rateLimit({
+        windowMs: SIGAA_SCRAPE_JANELA_MS,
+        limit: limites.porIp,
+        standardHeaders: true,
+        legacyHeaders: false,
+        message: { codigo: "MUITAS_TENTATIVAS", error: "Muitas tentativas. Tente novamente mais tarde." },
+    });
+}
+
+/**
+ * Janela fixa em memória por chave (ex.: id do usuário já autenticado). `permitir` conta a tentativa e diz se
+ * ela cabe no limite. Por pod e zerada a cada deploy, como os limiters por IP.
+ */
+export function criarLimitePorChave(
+    limite: number,
+    janelaMs: number,
+    agora: () => number = Date.now,
+): { permitir(chave: string): boolean } {
+    const baldes = new Map<string, { inicio: number; usadas: number }>();
+    return {
+        permitir(chave: string): boolean {
+            const t = agora();
+            if (baldes.size > 10_000) {
+                for (const [k, b] of baldes) if (t - b.inicio >= janelaMs) baldes.delete(k);
+            }
+            const b = baldes.get(chave);
+            if (!b || t - b.inicio >= janelaMs) {
+                baldes.set(chave, { inicio: t, usadas: 1 });
+                return true;
+            }
+            if (b.usadas >= limite) return false;
+            b.usadas += 1;
+            return true;
+        },
+    };
+}
+
 /** Aplica trust proxy + limiters. Chamar ANTES de registrar as rotas. */
 export function applyRateLimits(app: Express, env: NodeJS.ProcessEnv = process.env): void {
     const limites = resolveLimits(env);
@@ -162,4 +223,5 @@ export function applyRateLimits(app: Express, env: NodeJS.ProcessEnv = process.e
     app.use(ROTAS_CONTA.excluir, createContaExcluirLimiter(conta));
     app.use(ROTAS_CONTA.resumo, createContaResumoLimiter(conta));
     app.use(ROTAS_CONTA.status, createContaStatusLimiter(conta));
+    app.use(ROTA_SIGAA_SCRAPE, createSigaaScrapeLimiter(resolveSigaaScrapeLimits(env)));
 }

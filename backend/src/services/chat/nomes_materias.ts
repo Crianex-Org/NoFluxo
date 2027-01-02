@@ -11,6 +11,7 @@
  * Nunca lança: sem nomes, o chip volta a mostrar o código.
  */
 
+import type { Universidade } from "../../config/universidade";
 import { SupabaseWrapper } from "../../supabase_wrapper";
 
 /** Mesmo padrão do chip no frontend (ChatPanel.svelte, parseMessage). */
@@ -24,13 +25,17 @@ export function codigosDoTexto(texto: string): string[] {
     return [...unicos].slice(0, MAX_CODIGOS_NOMES);
 }
 
-export async function nomesDasMaterias(texto: string | null | undefined): Promise<Record<string, string>> {
+export async function nomesDasMaterias(
+    texto: string | null | undefined,
+    universidade: Universidade
+): Promise<Record<string, string>> {
     const codigos = codigosDoTexto(texto ?? "");
     if (codigos.length === 0) return {};
     try {
         const { data, error } = await SupabaseWrapper.get()
             .from("materias")
             .select("codigo_materia, nome_materia")
+            .eq("universidade", universidade)
             .in("codigo_materia", codigos);
         if (error || !data) return {};
         const nomes: Record<string, string> = {};

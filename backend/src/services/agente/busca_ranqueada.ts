@@ -17,6 +17,7 @@
  *      corte; cortes separados por tipo de pedido.
  */
 
+import type { Universidade } from "../../config/universidade";
 import { SupabaseWrapper } from "../../supabase_wrapper";
 import type { BuscaDetalhada } from "../sabia.service";
 import { norm } from "./context";
@@ -105,13 +106,19 @@ export function _limparCacheVetores(): void {
  * tabela). Medido em 24/11: ler as 133 optativas da matriz 1856/3 leva ~220 ms
  * com a conexão aquecida e 4,9 s com ela fria; com o cache, isso acontece uma
  * vez por hora por instância. Código sem vetor fica de fora do mapa. Nunca
- * lança: em falha, devolve só o que já estava em cache.
+ * lança: em falha, devolve só o que já estava em cache. O código só é único dentro
+ * da universidade, então a chave do cache leva as duas coisas.
  */
-export async function vetoresDasOptativas(codigos: string[], agora: number = Date.now()): Promise<Map<string, number[]>> {
+export async function vetoresDasOptativas(
+    codigos: string[],
+    universidade: Universidade,
+    agora: number = Date.now()
+): Promise<Map<string, number[]>> {
+    const chave = (codigo: string) => `${universidade}:${codigo}`;
     const mapa = new Map<string, number[]>();
     const faltando: string[] = [];
     for (const c of new Set(codigos.map(norm).filter(Boolean))) {
-        const hit = cacheVetores.get(c);
+        const hit = cacheVetores.get(chave(c));
         if (hit && hit.expira > agora) {
             if (hit.vetor) mapa.set(c, hit.vetor);
         } else {
@@ -124,6 +131,7 @@ export async function vetoresDasOptativas(codigos: string[], agora: number = Dat
         const { data, error } = await SupabaseWrapper.get()
             .from("materias_vetorizadas")
             .select("codigo_materia, embedding")
+            .eq("universidade", universidade)
             .in("codigo_materia", faltando);
         if (error) return mapa;
         if (cacheVetores.size + faltando.length > MAX_VETORES_EM_CACHE) cacheVetores.clear();
@@ -135,7 +143,7 @@ export async function vetoresDasOptativas(codigos: string[], agora: number = Dat
         for (const c of faltando) {
             const v = lidos.get(c) ?? null;
             // Sem vetor também vai para o cache: não reconsulta a cada pergunta.
-            cacheVetores.set(c, { vetor: v, expira: agora + TTL_VETORES_MS });
+            cacheVetores.set(chave(c), { vetor: v, expira: agora + TTL_VETORES_MS });
             if (v) mapa.set(c, v);
         }
     } catch {
@@ -237,13 +245,20 @@ export interface ParamsBusca {
  * anterior em férias sem turma publicada do próximo).
  * null = falha na consulta (quem chama não filtra). Nunca lança.
  */
-export async function codigosComTurmaNoPeriodo(codigos: string[]): Promise<Set<string> | null> {
+export async function codigosComTurmaNoPeriodo(
+    codigos: string[],
+    universidade: Universidade
+): Promise<Set<string> | null> {
     const unicos = [...new Set(codigos.map(norm).filter(Boolean))];
     if (unicos.length === 0) return new Set();
     try {
         const supabase = SupabaseWrapper.get();
         const { periodoOferta: periodo } = await resolverPeriodoDeOferta(supabase, await obterPeriodoLetivo(supabase));
-        const { data: mats } = await supabase.from("materias").select("id_materia, codigo_materia").in("codigo_materia", unicos);
+        const { data: mats } = await supabase
+            .from("materias")
+            .select("id_materia, codigo_materia")
+            .eq("universidade", universidade)
+            .in("codigo_materia", unicos);
         const codigoPorId = new Map<number, string>(((mats ?? []) as any[]).map((m) => [Number(m.id_materia), norm(m.codigo_materia)]));
         if (codigoPorId.size === 0) return new Set();
         const { data: turmas } = await supabase
@@ -270,13 +285,14 @@ export async function codigosComTurmaNoPeriodo(codigos: string[]): Promise<Set<s
  */
 export async function buscarRanqueado(p: ParamsBusca): Promise<ResultadoBusca | null> {
     const { matriz, tipo } = p;
+    const { universidade } = matriz;
     const cotas = COTAS[tipo];
     // Vetores das optativas (e substitutas) em paralelo com o Python: no cache
     // frio, a leitura leva de 0,2 a 0,4 s e não depende dos termos.
     const pool = cotas.optativas > 0 ? [...matriz.optativas.keys(), ...matriz.equivaleA.keys()] : [];
     const [det, vetores] = await Promise.all([
         p.sabia.buscarMateriasDetalhado?.(p.termos, { candidatasPorTermo: candidatasPorTermo(tipo) }) ?? Promise.resolve(null),
-        pool.length > 0 ? vetoresDasOptativas(pool) : Promise.resolve(new Map<string, number[]>()),
+        pool.length > 0 ? vetoresDasOptativas(pool, universidade) : Promise.resolve(new Map<string, number[]>()),
     ]);
     if (!det) return null;
 
@@ -355,9 +371,9 @@ export async function buscarRanqueado(p: ParamsBusca): Promise<ResultadoBusca | 
     const cumpridas = new Set([...matriz.concluidas, ...matriz.emCurso]);
     const codigosCandidatos = [...optativas, ...moduloLivre].map((m) => m.codigo);
     const [ja, comTurma, pend] = await Promise.all([
-        cumpridas.size > 0 ? jaCumpridasPorEquivalencia(codigosCandidatos, cumpridas) : Promise.resolve(new Set<string>()),
-        codigosComTurmaNoPeriodo(codigosCandidatos),
-        optativas.length > 0 ? preRequisitosPendentes(optativas.map((m) => m.equivale_a ?? m.codigo), matriz) : Promise.resolve(new Map<string, string>()),
+        cumpridas.size > 0 ? jaCumpridasPorEquivalencia(codigosCandidatos, cumpridas, universidade) : Promise.resolve(new Set<string>()),
+        codigosComTurmaNoPeriodo(codigosCandidatos, universidade),
+        optativas.length > 0 ? preRequisitosPendentes(optativas.map((m) => m.equivale_a ?? m.codigo), matriz, universidade) : Promise.resolve(new Map<string, string>()),
     ]);
 
     // Equivalência satisfeita pelo que o aluno cursou (catálogo inteiro).

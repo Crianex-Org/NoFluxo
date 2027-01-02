@@ -2,6 +2,8 @@
 
 import sys
 from pathlib import Path
+from types import SimpleNamespace
+from urllib.parse import parse_qs, urlsplit
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scraping"))
 
@@ -117,3 +119,23 @@ def test_registro_ja_casado_por_codigo_nao_e_reaproveitado_por_nome():
     primeiro, segundo = sc.casar([CURSO, a_distancia], [presencial], cache)
     assert primeiro["metodo"] == "opcao_sigaa"
     assert (segundo["status"], segundo["campus"]) == ("pendencia", "")
+
+
+def test_le_do_supabase_so_os_cursos_da_unb(monkeypatch):
+    """O casamento e por nome, que se repete na UFRN (EPIC #394)."""
+    urls = []
+
+    def http_get_falso(url, headers=None, timeout=30):
+        urls.append(url)
+        return b'[{"id_curso": 7412}]'
+
+    monkeypatch.setenv("SUPABASE_URL", "http://supabase.test/")
+    monkeypatch.setenv("SUPABASE_SERVICE_ROLE_KEY", "chave-de-teste")
+    monkeypatch.setattr(sc, "http_get", http_get_falso)
+
+    args = SimpleNamespace(cursos_json=None, cursos_csv=None)
+    assert sc.ler_cursos_supabase(args) == [{"id_curso": 7412}]
+
+    partes = urlsplit(urls[0])
+    assert partes.path == "/rest/v1/cursos"
+    assert parse_qs(partes.query)["universidade"] == ["eq.unb"]

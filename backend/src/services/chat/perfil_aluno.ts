@@ -305,6 +305,7 @@ async function calcularPerfil(
         fluxogramaAtual: dados.fluxogramaAtual,
         idUser: dados.idUser,
         idCurso: dados.idCurso,
+        universidade: dados.universidade,
         numeroPeriodo: dados.numeroPeriodo,
         preferencias: { limiteCreditos: prefs.limiteCreditos, objetivo: prefs.objetivo, trabalha: prefs.trabalha },
         restricoes,

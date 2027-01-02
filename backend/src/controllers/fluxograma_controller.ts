@@ -12,6 +12,7 @@ import {
     parseExpressaoLogicaFromDb
 } from "../utils/expressao_logica";
 import { calcularIntegralizacao } from "../services/integralizacao.service";
+import { universidadeDaRequisicao } from "../services/universidade.service";
 import { isDisciplinaIntegralizada } from "../utils/historico_sigaa";
 
 // Helper interfaces for better type safety
@@ -360,6 +361,7 @@ export const FluxogramaController: EndpointController = {
             const { data, error } = await SupabaseWrapper.get()
                 .from("cursos")
                 .select("*,materias_por_curso(nivel,tipo_natureza,materias(*))")
+                .eq("universidade", await universidadeDaRequisicao(req))
                 .like("nome_curso", "%" + escaparTermoLike(nome_curso) + "%")
                 .limit(BUSCA_CURSO_LIMIT);
 
@@ -446,6 +448,8 @@ export const FluxogramaController: EndpointController = {
             logger.info("=== DISCIPLINE MATCHING STARTED ===");
 
             try {
+                // Cursos só da universidade de quem chama (sem token, UnB), como no RPC casar_disciplinas.
+                const universidade = await universidadeDaRequisicao(req);
                 const { dados_extraidos } = req.body;
 
                 if (!dados_extraidos) {
@@ -483,6 +487,7 @@ export const FluxogramaController: EndpointController = {
                     const { data: todosCursos } = await SupabaseWrapper.get()
                         .from("cursos")
                         .select("id_curso, nome_curso, matriz_curricular, turno")
+                        .eq("universidade", universidade)
                         .order("nome_curso");
 
                     return res.status(400).json({
@@ -504,6 +509,7 @@ export const FluxogramaController: EndpointController = {
                     const { data: todosCursos } = await SupabaseWrapper.get()
                         .from("cursos")
                         .select("id_curso, nome_curso, matriz_curricular, turno")
+                        .eq("universidade", universidade)
                         .order("nome_curso");
 
                     logger.info(`Cursos encontrados: ${todosCursos}`);
@@ -522,6 +528,7 @@ export const FluxogramaController: EndpointController = {
                             const { data, error: queryError } = await SupabaseWrapper.get()
                                 .from("cursos")
                                 .select("*,materias_por_curso(id_materia,nivel,tipo_natureza,materias(*))")
+                                .eq("universidade", universidade)
                                 .eq("nome_curso", cursoSelecionado.nome_curso);
 
                             materiasBanco = data;
@@ -540,6 +547,7 @@ export const FluxogramaController: EndpointController = {
                     let query = SupabaseWrapper.get()
                         .from("cursos")
                         .select("*,materias_por_curso(id_materia,nivel,tipo_natureza,materias(*))")
+                    .eq("universidade", universidade)
                         .like("nome_curso", "%" + escaparTermoLike(String(curso_extraido)) + "%");
 
 
@@ -567,7 +575,8 @@ export const FluxogramaController: EndpointController = {
                     logger.error(`Curso não encontrado: ${curso_extraido}`);
                     const { data: todosCursos } = await SupabaseWrapper.get()
                         .from("cursos")
-                        .select("id_curso, nome_curso, matriz_curricular, turno");
+                        .select("id_curso, nome_curso, matriz_curricular, turno")
+                        .eq("universidade", universidade);
 
                     return res.status(404).json({
                         error: "Curso não encontrado",
@@ -600,6 +609,7 @@ export const FluxogramaController: EndpointController = {
                 const { data: outrasMatrizes } = await SupabaseWrapper.get()
                     .from("cursos")
                     .select("*,materias_por_curso(id_materia,nivel,tipo_natureza,materias(*))")
+                        .eq("universidade", universidade)
                     .eq("nome_curso", curso.nome_curso);
 
                 logger.info(`Loaded ${outrasMatrizes?.length || 0} course matrices`);
@@ -992,7 +1002,11 @@ export const FluxogramaController: EndpointController = {
                 if (!curriculoCompleto?.trim()) {
                     return res.status(400).json({ error: "curriculoCompleto é obrigatório" });
                 }
-                const result = await calcularIntegralizacao(curriculoCompleto.trim(), cargaHorariaIntegralizada ?? null);
+                const result = await calcularIntegralizacao(
+                    curriculoCompleto.trim(),
+                    cargaHorariaIntegralizada ?? null,
+                    await universidadeDaRequisicao(req)
+                );
                 if (!result) {
                     return res.status(404).json({ error: "Matriz não encontrada para o currículo informado" });
                 }

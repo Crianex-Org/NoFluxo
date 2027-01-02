@@ -59,6 +59,8 @@ import {
 import { RESPOSTA_FORA_DE_ESCOPO, avaliarEscopo, ultimaRespostaDoHistorico } from "../services/chat/escopo_gate";
 import { nomesDasMaterias } from "../services/chat/nomes_materias";
 import { DificuldadeAgenteService } from "../services/dificuldade_agente.service";
+import { universidadeDoUsuario } from "../services/universidade.service";
+import { UNIVERSIDADE_PADRAO, type Universidade } from "../config/universidade";
 import { mensagemDoCliente } from "../services/agente/fatos";
 import type {
     MateriaInput,
@@ -191,6 +193,8 @@ function parseBody(body: unknown): { input?: PlanoInput; error?: string } {
 
 interface DadosPlano {
     idUser: string;
+    /** Do aluno (users.universidade): escopo das buscas por código e por texto do currículo. */
+    universidade: Universidade;
     idCurso: string;
     numeroPeriodo: number;
     preferencias: PreferenciasPlano;
@@ -241,7 +245,8 @@ export async function resolverPeriodoOferta(
  */
 export async function injetarOptativasAdicionadas(
     pool: MateriaInput[],
-    codigosRaw: string[] | undefined
+    codigosRaw: string[] | undefined,
+    universidade: Universidade
 ): Promise<void> {
     const codigos = [...new Set((codigosRaw ?? []).map((c) => c.trim().toUpperCase()).filter(Boolean))];
     const faltando = codigos.filter(
@@ -252,6 +257,7 @@ export async function injetarOptativasAdicionadas(
     const { data, error } = await SupabaseWrapper.get()
         .from("materias")
         .select("id_materia, codigo_materia, nome_materia, carga_horaria, dificuldade_estimada, motivo_dificuldade")
+        .eq("universidade", universidade)
         .in("codigo_materia", faltando);
     if (error || !data) return;
 
@@ -312,7 +318,9 @@ export async function montarDadosPlano(
         }
 
         const { curriculoCompleto, numeroPeriodo, preferencias: bodyPreferencias } = input;
-        const matriz = await resolveMatriz(curriculoCompleto);
+        // O texto do currículo e o código da matéria só são únicos dentro da universidade.
+        const universidade = await universidadeDoUsuario({ idUser });
+        const matriz = await resolveMatriz(curriculoCompleto, universidade);
         if (!matriz) {
             return { status: 404, error: "Matriz curricular não encontrada" };
         }
@@ -460,6 +468,7 @@ export async function montarDadosPlano(
             const { data: substitutosRows, error: erroSubstitutos } = await SupabaseWrapper.get()
                 .from("materias")
                 .select("id_materia, codigo_materia")
+                .eq("universidade", universidade)
                 .in("codigo_materia", codigosSubstitutos);
             // Degrada: sem os ids dos substitutos, a oferta cai no comportamento antigo
             // (so o codigo proprio) em vez de derrubar a requisicao inteira.
@@ -530,13 +539,13 @@ export async function montarDadosPlano(
 
         // Optativas adicionadas via chat podem estar FORA da matriz — sem linha em
         // materias_por_curso não existe MateriaInput para o alocador considerar.
-        await injetarOptativasAdicionadas(materiasMapeadas, preferencias.restricoes?.adicionar);
+        await injetarOptativasAdicionadas(materiasMapeadas, preferencias.restricoes?.adicionar, universidade);
 
         // 6. LAZY LOADING DA DIFICULDADE
         const materiasSemDificuldade = materiasMapeadas.filter(m => m.dificuldadeEstimada == null);
         if (materiasSemDificuldade.length > 0) {
             try {
-                await DificuldadeAgenteService.avaliarESalvarDificuldades(materiasSemDificuldade);
+                await DificuldadeAgenteService.avaliarESalvarDificuldades(materiasSemDificuldade, universidade);
             } catch (err) {
                 console.error(`Erro ao tentar fazer lazy load da dificuldade: ${err}`);
             }
@@ -546,6 +555,7 @@ export async function montarDadosPlano(
         return {
             dados: {
                 idUser,
+                universidade,
                 idCurso: String(matriz.id_curso),
                 numeroPeriodo,
                 preferencias,
@@ -597,7 +607,7 @@ export async function montarContextoAgente(
 
     // Optativas já adicionadas em conversas anteriores precisam existir no pool
     // para o alocador (as persistidas via preferências já foram injetadas).
-    await injetarOptativasAdicionadas(dados.materiasMapeadas, restricoes.adicionar);
+    await injetarOptativasAdicionadas(dados.materiasMapeadas, restricoes.adicionar, dados.universidade);
 
     const ctx: AgenteContexto = {
         materias: dados.materiasMapeadas,
@@ -605,6 +615,7 @@ export async function montarContextoAgente(
         exigidaMatriz: dados.exigidaMatriz,
         fluxogramaAtual: dados.fluxogramaAtual,
         idUser: dados.idUser,
+        universidade: dados.universidade,
         idCurso: dados.idCurso,
         numeroPeriodo: dados.numeroPeriodo,
         preferencias: dados.preferencias,
@@ -663,7 +674,8 @@ interface MatrizRow {
 }
 
 async function resolveMatriz(
-    curriculoCompleto: string
+    curriculoCompleto: string,
+    universidade: Universidade
 ): Promise<MatrizRow | null> {
     const cc = curriculoCompleto.trim();
 
@@ -678,6 +690,7 @@ async function resolveMatriz(
             .select(
                 "id_matriz, id_curso, curriculo_completo, ch_total_exigida, ch_obrigatoria_exigida, ch_optativa_exigida, ch_complementar_exigida"
             )
+            .eq("universidade", universidade)
             .eq("curriculo_completo", cc)
             .maybeSingle();
 
@@ -699,6 +712,7 @@ async function resolveMatriz(
             .select(
                 "id_matriz, id_curso, curriculo_completo, ch_total_exigida, ch_obrigatoria_exigida, ch_optativa_exigida, ch_complementar_exigida"
             )
+            .eq("universidade", universidade)
             .like("curriculo_completo", prefix + "%")
             .order("curriculo_completo")
             .limit(1);
@@ -715,7 +729,10 @@ async function resolveMatriz(
  * plano, e o fluxograma_atual do aluno não guarda nome; sem este lookup o card
  * do semestre em curso mostraria o próprio código no lugar do nome.
  */
-async function resolverNomesSemestreAtual(plano: PlanoFormaturav2 | undefined): Promise<void> {
+async function resolverNomesSemestreAtual(
+    plano: PlanoFormaturav2 | undefined,
+    universidade: Universidade
+): Promise<void> {
     const pendentes = (plano?.semestreAtual?.materias ?? []).filter(
         (m) => !m.nome || m.nome.trim().toUpperCase() === m.codigo.trim().toUpperCase()
     );
@@ -724,6 +741,7 @@ async function resolverNomesSemestreAtual(plano: PlanoFormaturav2 | undefined): 
     const { data, error } = await SupabaseWrapper.get()
         .from("materias")
         .select("codigo_materia, nome_materia, carga_horaria")
+        .eq("universidade", universidade)
         .in("codigo_materia", pendentes.map((m) => m.codigo));
     // Degrada: sem o lookup, o card segue mostrando o código.
     if (error || !data) return;
@@ -825,7 +843,7 @@ export const PlanejamentoController: EndpointController = {
                         dados.periodoLetivo.emAulas
                     );
 
-                    await resolverNomesSemestreAtual(plano);
+                    await resolverNomesSemestreAtual(plano, dados.universidade);
 
                     logger.info(`Plano gerado: ${plano.semestresRestantes} semestres, ${plano.materiasNaoAlocadas.length} não-alocadas`);
 
@@ -994,9 +1012,10 @@ export const PlanejamentoController: EndpointController = {
                     }
 
                     // nomes: códigos citados na resposta, para o chip do chat (ver nomes_materias.ts).
+                    const universidade = ctx.universidade ?? UNIVERSIDADE_PADRAO;
                     const [, nomes] = await Promise.all([
-                        resolverNomesSemestreAtual(resultado.plano),
-                        nomesDasMaterias(resultado.reply),
+                        resolverNomesSemestreAtual(resultado.plano, universidade),
+                        nomesDasMaterias(resultado.reply, universidade),
                     ]);
 
                     // O modelo já respondeu (e cobrou): quem saiu gasta a pergunta, só não recebe a resposta.

@@ -79,7 +79,7 @@ describe("consultarModuloLivreNoBanco", () => {
             { codigo: "OBR1500", cargaHoraria: 60 },
             { codigo: "EQV0001", cargaHoraria: 60 },
             { codigo: "LIV0001" },
-        ]);
+        ], "unb");
         expect(r!.disciplinas.map((d) => d.codigo)).toEqual(["LIV0001"]);
         expect(opsDe("materias_por_curso", "range")).toEqual([[0, 999], [1000, 1999]]);
         expect(opsDe("equivalencias", "range")).toEqual([[0, 999], [1000, 1999], [2000, 2999]]);
@@ -87,7 +87,7 @@ describe("consultarModuloLivreNoBanco", () => {
 
     test("múltiplo exato de 1000 faz uma consulta extra vazia e termina", async () => {
         tabelas.materias_por_curso = Array.from({ length: 1000 }, (_, i) => mpc(`OBR${i}`, i));
-        await consultarModuloLivreNoBanco(CURRICULO, cursou);
+        await consultarModuloLivreNoBanco(CURRICULO, cursou, "unb");
         expect(opsDe("materias_por_curso", "range")).toHaveLength(2);
     });
 
@@ -99,7 +99,8 @@ describe("consultarModuloLivreNoBanco", () => {
         ];
         const r = await consultarModuloLivreNoBanco(
             CURRICULO,
-            ["AAA0001", "BBB0001", "CCC0001"].map((codigo) => ({ codigo, cargaHoraria: 60 }))
+            ["AAA0001", "BBB0001", "CCC0001"].map((codigo) => ({ codigo, cargaHoraria: 60 })),
+            "unb"
         );
         expect(opsDe("equivalencias", "in")).toEqual([["id_materia", [1]]]);
         expect(opsDe("equivalencias", "or")).toEqual([]);
@@ -107,7 +108,7 @@ describe("consultarModuloLivreNoBanco", () => {
     });
 
     test("catálogo tem prioridade; sem teto na matriz, conta tudo", async () => {
-        const r = await consultarModuloLivreNoBanco(CURRICULO, [{ codigo: "LIV0001", nome: "outro", cargaHoraria: 90 }]);
+        const r = await consultarModuloLivreNoBanco(CURRICULO, [{ codigo: "LIV0001", nome: "outro", cargaHoraria: 90 }], "unb");
         expect(r).toEqual({
             horasCursadas: 30,
             disciplinas: [{ codigo: "LIV0001", nome: "LIVRE", horas: 30 }],
@@ -121,7 +122,8 @@ describe("consultarModuloLivreNoBanco", () => {
         tabelas.matrizes[0].ch_maxima_componentes_eletivos = 360;
         const r = await consultarModuloLivreNoBanco(
             CURRICULO,
-            Array.from({ length: 8 }, (_, i) => ({ codigo: `LIV${i}`, cargaHoraria: 60 }))
+            Array.from({ length: 8 }, (_, i) => ({ codigo: `LIV${i}`, cargaHoraria: 60 })),
+            "unb"
         );
         expect([r!.horasCursadas, r!.tetoHoras, r!.horasQueContam]).toEqual([480, 360, 360]);
     });
@@ -137,22 +139,23 @@ describe("consultarModuloLivreNoBanco", () => {
         ];
         const r = await consultarModuloLivreNoBanco(
             CURRICULO,
-            ["AAA0001", "BBB0001", "CCC0001", "DDD0001", "EEE0001", "FFF0001", "GGG0001"].map((codigo) => ({ codigo, creditos: 2 }))
+            ["AAA0001", "BBB0001", "CCC0001", "DDD0001", "EEE0001", "FFF0001", "GGG0001"].map((codigo) => ({ codigo, creditos: 2 })),
+            "unb"
         );
         expect(r!.disciplinas).toEqual([{ codigo: "DDD0001", nome: "DDD0001", horas: 30 }]);
     });
 
     test.each(["matrizes", "materias_por_curso", "equivalencias", "materias"])("erro de banco em %s é propagado", async (t) => {
         erros[t] = `falha ${t}`;
-        await expect(consultarModuloLivreNoBanco(CURRICULO, cursou)).rejects.toThrow(`falha ${t}`);
+        await expect(consultarModuloLivreNoBanco(CURRICULO, cursou, "unb")).rejects.toThrow(`falha ${t}`);
     });
 
     test("matriz inexistente, vazia ou currículo em branco => null", async () => {
-        expect(await consultarModuloLivreNoBanco("  ", cursou)).toBeNull();
+        expect(await consultarModuloLivreNoBanco("  ", cursou, "unb")).toBeNull();
         tabelas.materias_por_curso = [];
-        expect(await consultarModuloLivreNoBanco(CURRICULO, cursou)).toBeNull();
+        expect(await consultarModuloLivreNoBanco(CURRICULO, cursou, "unb")).toBeNull();
         tabelas.matrizes = [];
-        expect(await consultarModuloLivreNoBanco("9999/1", cursou)).toBeNull();
+        expect(await consultarModuloLivreNoBanco("9999/1", cursou, "unb")).toBeNull();
     });
 });
 
@@ -187,7 +190,8 @@ describe("tool consultar_modulo_livre_cursado", () => {
         expect(r.horasCursadas).toBe(30);
         expect(r.horasQueContam).toBe(30);
         expect(r.criterio).toContain("Estimativa");
-        expect(opsDe("users", "eq")).toEqual([]);
+        // Só a universidade do aluno (pelo id_user); o e-mail não é consultado.
+        expect(opsDe("users", "eq")).toEqual([["id_user", "7"]]);
     });
 
     test("matriz do fluxograma tem prioridade sobre o histórico", async () => {
@@ -197,13 +201,14 @@ describe("tool consultar_modulo_livre_cursado", () => {
         tabelas.historicos_usuarios = [];
         expect((await rodar()).horasCursadas).toBe(30);
         expect(consultasAoHistorico()).toBe(0);
-        expect(opsDe("matrizes", "eq")).toEqual([["curriculo_completo", CURRICULO]]);
+        expect(opsDe("matrizes", "eq")).toEqual([["universidade", "unb"], ["curriculo_completo", CURRICULO]]);
     });
 
     test("sem idUser: resolve pelo e-mail do login", async () => {
         const r = await rodar({ ...criarContextoLeve(), emailAluno: "a@exemplo.test" });
         expect(r.horasCursadas).toBe(30);
-        expect(opsDe("users", "eq")).toEqual([["email", "a@exemplo.test"]]);
+        // id_user e universidade, as duas pelo e-mail do login.
+        expect(opsDe("users", "eq")).toEqual([["email", "a@exemplo.test"], ["email", "a@exemplo.test"]]);
     });
 
     test("anônimo (sem idUser nem e-mail) => sem_historico, sem consultar o banco", async () => {

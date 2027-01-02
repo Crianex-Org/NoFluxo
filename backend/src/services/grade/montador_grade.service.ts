@@ -444,7 +444,11 @@ export async function montarGrade(params: ParametrosMontador): Promise<Resultado
     if (essencialNorm && !codigosParaResolver.includes(essencialNorm)) codigosParaResolver.push(essencialNorm);
 
     const { data: materiasRows } = codigosParaResolver.length
-        ? await supabase.from("materias").select("id_materia, codigo_materia").in("codigo_materia", codigosParaResolver)
+        ? await supabase
+              .from("materias")
+              .select("id_materia, codigo_materia")
+              .eq("universidade", dados.universidade)
+              .in("codigo_materia", codigosParaResolver)
         : { data: [] as any[] };
     const idPorCodigo = new Map<string, number>(
         ((materiasRows ?? []) as any[]).map((m) => [norm(m.codigo_materia), Number(m.id_materia)])

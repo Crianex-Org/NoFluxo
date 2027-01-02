@@ -13,6 +13,7 @@ import { buscarIdUserPorEmail, curriculoDoUltimoHistorico } from "../../chat/alu
 import { lerFluxogramaAtual, parseFluxograma } from "../../plano_formatura.service";
 import { norm, type AgenteContexto } from "../context";
 import { consultarModuloLivreNoBanco, integralizadasDe } from "../modulo_livre_cursado";
+import { universidadeDoContexto } from "../../universidade.service";
 import type { AgentTool } from "../tool_registry";
 import { resolverMateria, PROPRIEDADES_CODIGO_OU_NOME } from "../resolver_materia";
 
@@ -148,7 +149,11 @@ async function consultarModuloLivreCursado(ctx: AgenteContexto): Promise<string>
     const curriculo = lido.matrizCurricular || (await curriculoDoUltimoHistorico(idUser));
     if (!curriculo) return SEM_HISTORICO;
 
-    const r = await consultarModuloLivreNoBanco(curriculo, integralizadasDe(lido.disciplinas));
+    const r = await consultarModuloLivreNoBanco(
+        curriculo,
+        integralizadasDe(lido.disciplinas),
+        await universidadeDoContexto(ctx)
+    );
     if (!r) {
         return JSON.stringify({
             situacao: "sem_matriz",

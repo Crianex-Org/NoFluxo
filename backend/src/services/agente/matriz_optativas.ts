@@ -18,6 +18,8 @@ import { SupabaseWrapper } from "../../supabase_wrapper";
 import { curriculoDoUltimoHistorico, resolveIdUserPorEmail } from "../chat/aluno_identidade";
 import { construirSubstitutosPorCodigo, parseFluxograma } from "../plano_formatura.service";
 import { hasPlanoContext, norm, type AgenteContexto } from "./context";
+import type { Universidade } from "../../config/universidade";
+import { universidadeDoContexto, universidadeDoUsuario } from "../universidade.service";
 import { candidatosJaCumpridos } from "../chat/actuators/ja_cumpridas";
 
 export interface OptativaDaMatriz {
@@ -30,6 +32,8 @@ export interface OptativaDaMatriz {
 
 export interface MatrizDoAluno {
     origem: "plano" | "servidor";
+    /** Do aluno: escopo das consultas por código feitas a partir da matriz. */
+    universidade: Universidade;
     curriculoCompleto?: string;
     /** Optativas (tipo_natureza = 1) da matriz, por código normalizado. */
     optativas: Map<string, OptativaDaMatriz>;
@@ -55,8 +59,12 @@ export interface MatrizDoAluno {
  * PlanejamentoController. null = não encontrada; LANÇA em erro de banco.
  * `select("*")`: nem todo banco tem as colunas mais novas (ex.:
  * ch_maxima_componentes_eletivos), e nomeá-las faria a consulta falhar.
+ * O texto do currículo só é único dentro da universidade (20261125c), por isso ela é obrigatória.
  */
-export async function buscarMatrizPorCurriculo(curriculoCompleto: string): Promise<Record<string, any> | null> {
+export async function buscarMatrizPorCurriculo(
+    curriculoCompleto: string,
+    universidade: Universidade
+): Promise<Record<string, any> | null> {
     const cc = curriculoCompleto.trim();
     if (!cc) return null;
     const supabase = SupabaseWrapper.get();
@@ -64,6 +72,7 @@ export async function buscarMatrizPorCurriculo(curriculoCompleto: string): Promi
     const { data: exato, error } = await supabase
         .from("matrizes")
         .select("*")
+        .eq("universidade", universidade)
         .eq("curriculo_completo", cc)
         .maybeSingle();
     if (error) throw new Error(error.message);
@@ -74,6 +83,7 @@ export async function buscarMatrizPorCurriculo(curriculoCompleto: string): Promi
     const { data: rows, error: erroPrefixo } = await supabase
         .from("matrizes")
         .select("*")
+        .eq("universidade", universidade)
         .like("curriculo_completo", prefix + "%")
         .order("curriculo_completo")
         .limit(1);
@@ -82,9 +92,9 @@ export async function buscarMatrizPorCurriculo(curriculoCompleto: string): Promi
 }
 
 /** id_matriz de buscarMatrizPorCurriculo. Nunca lança: erro degrada para null. */
-export async function resolveIdMatriz(curriculoCompleto: string): Promise<number | null> {
+export async function resolveIdMatriz(curriculoCompleto: string, universidade: Universidade): Promise<number | null> {
     try {
-        const matriz = await buscarMatrizPorCurriculo(curriculoCompleto);
+        const matriz = await buscarMatrizPorCurriculo(curriculoCompleto, universidade);
         return matriz ? Number(matriz.id_matriz) : null;
     } catch {
         return null;
@@ -166,7 +176,7 @@ export async function cumpridasDoAluno(email: string): Promise<{ concluidas: Set
     }
 }
 
-function daOrigemPlano(ctx: AgenteContexto): MatrizDoAluno {
+function daOrigemPlano(ctx: AgenteContexto, universidade: Universidade): MatrizDoAluno {
     const optativas = new Map<string, OptativaDaMatriz>();
     const obrigatorias = new Set<string>();
     const noPlano = new Set<string>((ctx.restricoes?.adicionar ?? []).map((c) => norm(c)));
@@ -197,6 +207,7 @@ function daOrigemPlano(ctx: AgenteContexto): MatrizDoAluno {
     const { completed, currentSemester } = parseFluxograma(ctx.fluxogramaAtual);
     return {
         origem: "plano",
+        universidade,
         optativas,
         obrigatorias,
         concluidas: new Set<string>([...completed].map((c) => norm(c))),
@@ -227,12 +238,14 @@ export async function matrizDoAlunoNoServidor(email: string): Promise<MatrizDoAl
  * Matriz de um currículo (`curriculo_completo`). Com `email`, liga o histórico
  * do aluno (concluídas e em curso); sem ele, as duas vêm vazias. Usada pelo
  * Montador, que recebe o currículo no corpo do /chat/send, quando o aluno não
- * tem histórico salvo. null = matriz não encontrada. Nunca lança.
+ * tem histórico salvo. A universidade é a do aluno do e-mail; sem ele, UnB.
+ * null = matriz não encontrada. Nunca lança.
  */
 export async function matrizPorCurriculo(curriculoCompleto: string, email?: string): Promise<MatrizDoAluno | null> {
     try {
         const supabase = SupabaseWrapper.get();
-        const idMatriz = await resolveIdMatriz(curriculoCompleto);
+        const universidade = await universidadeDoUsuario({ email });
+        const idMatriz = await resolveIdMatriz(curriculoCompleto, universidade);
         if (idMatriz == null) return null;
 
         const { data: mpc, error } = await supabase
@@ -266,6 +279,7 @@ export async function matrizPorCurriculo(curriculoCompleto: string, email?: stri
         ]);
         return {
             origem: "servidor",
+            universidade,
             curriculoCompleto,
             optativas,
             obrigatorias,
@@ -325,9 +339,10 @@ export async function substitutosDasOptativas(idMatriz: number): Promise<Map<str
  */
 export function jaCumpridasPorEquivalencia(
     codigosCandidatos: string[],
-    cumpridas: Set<string>
+    cumpridas: Set<string>,
+    universidade: Universidade
 ): Promise<Set<string>> {
-    return candidatosJaCumpridos(codigosCandidatos, cumpridas);
+    return candidatosJaCumpridos(codigosCandidatos, cumpridas, universidade);
 }
 
 // Uma resolução por contexto (= por pergunta): as duas tools podem pedir a matriz.
@@ -335,7 +350,7 @@ const cache = new WeakMap<AgenteContexto, Promise<MatrizDoAluno | null>>();
 
 /** Matriz do aluno para as tools do planejador: plano, senão servidor, senão null. */
 export function obterMatrizDoAluno(ctx: AgenteContexto): Promise<MatrizDoAluno | null> {
-    if (hasPlanoContext(ctx)) return Promise.resolve(daOrigemPlano(ctx));
+    if (hasPlanoContext(ctx)) return universidadeDoContexto(ctx).then((u) => daOrigemPlano(ctx, u));
     if (!ctx.emailAluno) return Promise.resolve(null);
     let pendente = cache.get(ctx);
     if (!pendente) {

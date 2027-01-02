@@ -101,7 +101,7 @@ describe("texto do /turmas quando não há turma", () => {
 
     it("atalho do /chat/send diz que não encontrou, sem lista vazia", async () => {
         mockConsultarTurmas.mockResolvedValue(JSON.stringify(SEM_TURMAS));
-        const texto = await responderAtalhoTurmas("FGA0053");
+        const texto = await responderAtalhoTurmas("FGA0053", "unb");
         expect(texto).toBe(SEM_TURMAS.mensagem);
         expect(texto).not.toMatch(/Aqui estão as turmas/);
     });

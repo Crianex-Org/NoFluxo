@@ -25,6 +25,9 @@ jest.mock("../src/services/periodo_letivo.service", () => {
     };
 });
 
+// Coluna ausente na linha do teste = default do banco (users/cursos/matrizes/materias: 'unb').
+const mockValorDaColuna = (r: Record<string, any>, c: string) => (c === "universidade" ? r[c] ?? "unb" : r[c]);
+
 jest.mock("../src/supabase_wrapper", () => ({
     SupabaseWrapper: {
         get: () => ({
@@ -34,7 +37,7 @@ jest.mock("../src/supabase_wrapper", () => ({
                     let linhas: any[] = tabela === "materias" ? [...materias] : [...turmas];
                     let unico = false;
                     const b: any = {
-                        eq: (c: string, v: unknown) => { linhas = linhas.filter((l) => l[c] === v); return b; },
+                        eq: (c: string, v: unknown) => { linhas = linhas.filter((l) => mockValorDaColuna(l, c) === v); return b; },
                         order: () => b,
                         limit: () => b,
                         maybeSingle: () => { unico = true; return b; },

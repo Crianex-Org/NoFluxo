@@ -9,7 +9,16 @@
 
 import { Job, rodarCenarios, rodarNoBanco } from "./pglite_supabase";
 
-const MIGRATIONS = ["20260928_casar_disciplinas_premortem.sql", "20261015130000_casar_disciplinas_turma.sql"];
+// Os cenários rodam sobre a versão vigente: a do pré-mortem, a que preserva a turma e, por cima, a que restringe a
+// busca de curso à universidade de quem chama (sem login, UnB; o catálogo daqui é todo da UnB, então o resultado
+// não muda).
+const MIGRATIONS = [
+    "20260928_casar_disciplinas_premortem.sql",
+    "20261015130000_casar_disciplinas_turma.sql",
+    "20261125_universidade_multi_tenant.sql",
+    "20261125c_unicidades_compostas.sql",
+    "20261129_casar_disciplinas_universidade.sql",
+];
 
 type Json = Record<string, any>;
 

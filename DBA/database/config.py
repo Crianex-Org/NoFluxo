@@ -8,6 +8,12 @@ from pathlib import Path
 
 # Raiz do projeto DBA
 DBA_ROOT = Path(__file__).resolve().parent.parent
+
+# Os scripts 01 a 05 carregam só a UnB (EPIC #394, DEC-UFRN-001); a UFRN terá
+# importador próprio. Toda leitura e escrita deles em tabela com a coluna
+# `universidade` filtra por este valor, para nunca tocar linhas de outra
+# universidade. Exige a migration 20261125_universidade_multi_tenant.sql.
+UNIVERSIDADE = "unb"
 # Dados
 PASTA_ESTRUTURAS = DBA_ROOT / "dados" / "estruturas-curriculares"
 PASTA_MATERIAS = DBA_ROOT / "dados" / "materias"

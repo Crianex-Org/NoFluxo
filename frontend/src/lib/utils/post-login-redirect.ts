@@ -18,6 +18,11 @@ export function resolvePostLoginRedirect(candidatePath: string, hasFluxograma: b
 	return hasFluxograma ? ROUTES.MEU_FLUXOGRAMA : ROUTES.UPLOAD_HISTORICO;
 }
 
+/** /primeiro-acesso levando o destino pós-login; a página o filtra de novo com resolvePostLoginRedirect. */
+export function rotaPrimeiroAcesso(destino = ''): string {
+	return destino ? `${ROUTES.PRIMEIRO_ACESSO}?next=${encodeURIComponent(destino)}` : ROUTES.PRIMEIRO_ACESSO;
+}
+
 /**
  * `redirectTo` do OAuth Google quando há um `?redirect=` interno seguro; `undefined` (usa o
  * padrão do auth.service) quando não há ou quando o candidato é rejeitado.

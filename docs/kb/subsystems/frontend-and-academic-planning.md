@@ -1086,6 +1086,23 @@ Curtir atualiza a linha local e reconcilia a contagem do ACK, com reversão
 quando o envio falha. O leitor carrega MathJax quando há delimitadores de
 matemática, mantendo o mesmo CSP, sanitização e protocolo de prontidão.
 
+
+## Card "Conectar SIGAA" no upload (EPIC #394, F5) — 28/11/2026
+
+`/upload-historico` monta `ConectarSigaa.svelte` no estado inicial, acima da área de envio do PDF. O card só renderiza quando `GET /sigaa/status` responde `disponivel: true` (conta da UFRN e integração configurada); para a UnB, ou se o status falhar, não renderiza nada. "Conectar SIGAA" pede a URL ao backend e abre a UFRN em outra aba; como o `redirect_uri` atual é `mobile.sti.ufrn.br`, o aluno cola o endereço de retorno (ou só o código) e o card conclui com o state guardado. Se o `redirect_uri` for a própria página, o card navega na mesma aba e, na volta, tira `code`/`state` do endereço com `replaceState` antes de concluir. Cliente da API e leitura do retorno em `lib/services/sigaa-conexao.service.ts`. Testes: `sigaa-conexao.service.test.ts`, `ConectarSigaa.a11y.test.ts` (fluxos e axe) e o contraste do card em `uploadTema.contrast.test.ts`. O texto da página e o link do SIGAA no modal de ajuda seguem a universidade da conta (`dadosUniversidade`, `lib/config/universidades.ts`); a dica do dropzone é neutra.
+
+## "Importar histórico do SIGAA" no card — 28/11/2026
+
+Com vínculo escolhido, o card `ConectarSigaa.svelte` mostra o botão de importação; o resultado entra em `uploadStore.processarHistoricoSigaa`, que pula a leitura do PDF e segue o mesmo caminho (`casar_disciplinas`, revisão, salvar). Montador de grade e plano de formatura dependem desse fluxograma salvo; o montador ainda não tem turmas da UFRN (F4). Evidência: `frontend/src/lib/stores/uploadStore.sigaa.test.ts`, `frontend/src/lib/components/upload/ConectarSigaa.a11y.test.ts` e `frontend/src/lib/services/sigaa-conexao.service.test.ts`.
+
+## Escolha da universidade no primeiro acesso — 28/11/2026
+
+`/primeiro-acesso` (`EscolhaUniversidade.svelte`, sem navbar, `ssr = false`) aparece depois do cadastro por email, do primeiro login com Google e de login com cadastro interrompido, levando o destino em `?next=`. Oferece as universidades de `PUBLIC_UNIVERSIDADES` como grupo de rádio; com uma só, grava sem perguntar e mostra só "Preparando sua conta...". Quem já tem linha em `users` é redirecionado. O cadastro por email perdeu a mensagem "Conta criada com sucesso" e vai direto para a página. `UserModel.universidade` vem de `createUserModelFromJson` (só valores do enum) e é o ponto de leitura da universidade no frontend; nenhuma tela filtra por ela ainda (PR7). Evidência: `EscolhaUniversidade.a11y.test.ts` (axe sem violações), `SignupForm.primeiro-acesso.a11y.test.ts`, `LoginForm.a11y.test.ts`, `routes/auth/callback/callback.primeiro-acesso.a11y.test.ts`, `factories/user-model.test.ts`.
+
+## Catálogo filtrado pela universidade do aluno (EPIC #394, PR7) — 29/11/2026
+
+`universidadeDoCatalogo()` (`frontend/src/lib/services/universidade-atual.ts`) devolve `authStore.user.universidade` (UnB para visitante, modo anônimo e valor desconhecido) e, com a sessão ainda carregando, espera `authService.ensureSessionBootstrapped()`: as páginas buscam o catálogo no `onMount`, antes do layout carregar o usuário. Filtram por ela as consultas de entrada: `supabase-data.service` (`getAllCursos`, `getAllMatrizesWithCurso` e `getMatrizesResumoPorCurso`, com cache por universidade; `getMatrizByCurriculoCompleto`, inclusive o fallback código/versão; `getCourseFlowchartData`; `getMateriasByCode`; o fallback por prefixo de `getMatrizesByCurso` usa a universidade do próprio curso), `materias.service` (`searchMaterias`, `getMateriasByCodigos`), `turmas.service.searchTurmas` (descarta turma achada por docente/horário/sala cuja matéria é de outra) e a busca e o grafo global de `/disciplinas`. Consultas por `id_materia`/`id_matriz` não mudam. Teste: `frontend/src/lib/services/catalogo-universidade.test.ts` e `universidade-atual.test.ts`. Fora: `periodo_letivo_atual` não olha a universidade (ver o plano de ação da UFRN).
+
 ## Selo de módulo livre no fluxograma — 04/12/2026 (local)
 
 `extrasCursadasBySemester` em `stores/fluxograma.store.svelte.ts` sintetiza cards

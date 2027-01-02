@@ -16,6 +16,7 @@ def _carregar_loader():
     fake_cfg.PASTA_MATERIAS = DBA_DIR
     fake_cfg.SUPABASE_URL = "x"
     fake_cfg.SUPABASE_KEY = "x"
+    fake_cfg.UNIVERSIDADE = "unb"
     antigos = {k: sys.modules.get(k) for k in ("supabase", "config")}
     path_antigo = list(sys.path)
     sys.modules["supabase"] = fake_sb

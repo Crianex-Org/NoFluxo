@@ -1,16 +1,18 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { render, screen, fireEvent, cleanup } from '@testing-library/svelte';
+import { render, screen, fireEvent, cleanup, waitFor } from '@testing-library/svelte';
 
 const mocks = vi.hoisted(() => ({
 	signInWithGoogle: vi.fn(async () => {}),
+	signIn: vi.fn(),
+	goto: vi.fn(),
 	url: new URL('http://localhost:3000/login?redirect=%2Fexcluir-conta')
 }));
 
-vi.mock('$app/navigation', () => ({ goto: vi.fn() }));
+vi.mock('$app/navigation', () => ({ goto: mocks.goto }));
 vi.mock('$app/state', () => ({ page: { url: mocks.url } }));
 vi.mock('$lib/services/auth.service', () => ({
-	authService: { signInWithGoogle: mocks.signInWithGoogle, signIn: vi.fn() }
+	authService: { signInWithGoogle: mocks.signInWithGoogle, signIn: mocks.signIn }
 }));
 
 import LoginForm from './LoginForm.svelte';
@@ -32,5 +34,18 @@ describe('LoginForm — botão Google', () => {
 		render(LoginForm);
 		await fireEvent.click(screen.getByRole('button', { name: /google/i }));
 		expect(mocks.signInWithGoogle).toHaveBeenCalledWith(undefined);
+	});
+});
+
+describe('LoginForm — conta sem universidade escolhida', () => {
+	it('manda para /primeiro-acesso levando o ?redirect=', async () => {
+		mocks.url.search = '?redirect=%2Fplanejamento';
+		mocks.signIn.mockResolvedValue({ success: false, error: '', primeiroAcesso: true });
+		render(LoginForm);
+		await fireEvent.input(screen.getByLabelText('Email'), { target: { value: 'ana@ufrn.br' } });
+		await fireEvent.input(screen.getByLabelText('Senha'), { target: { value: 'Senha!123' } });
+		await fireEvent.click(screen.getByRole('button', { name: 'Entrar' }));
+		await waitFor(() => expect(mocks.goto).toHaveBeenCalledWith('/primeiro-acesso?next=%2Fplanejamento'));
+		expect(screen.queryByTestId('login-error')).toBeNull();
 	});
 });

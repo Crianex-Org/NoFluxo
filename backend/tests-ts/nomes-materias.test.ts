@@ -5,13 +5,21 @@
  */
 
 var mockIn = jest.fn();
+var mockEq = jest.fn();
 var mockFrom = jest.fn();
 jest.mock("../src/supabase_wrapper", () => ({
     SupabaseWrapper: {
         get: () => ({
             from: (tabela: string) => {
                 mockFrom(tabela);
-                return { select: () => ({ in: (...a: unknown[]) => mockIn(...a) }) };
+                return {
+                    select: () => ({
+                        eq: (...a: unknown[]) => {
+                            mockEq(...a);
+                            return { in: (...b: unknown[]) => mockIn(...b) };
+                        },
+                    }),
+                };
             },
         }),
     },
@@ -47,8 +55,9 @@ describe("nomesDasMaterias", () => {
             ],
             error: null,
         });
-        const nomes = await nomesDasMaterias("Recomendo CIC0287 e MAT0025.");
+        const nomes = await nomesDasMaterias("Recomendo CIC0287 e MAT0025.", "unb");
         expect(mockFrom).toHaveBeenCalledWith("materias");
+        expect(mockEq).toHaveBeenCalledWith("universidade", "unb");
         expect(mockIn).toHaveBeenCalledTimes(1);
         expect(mockIn).toHaveBeenCalledWith("codigo_materia", ["CIC0287", "MAT0025"]);
         expect(nomes).toEqual({ CIC0287: "REDES NEURAIS ARTIFICIAIS E APRENDIZAGEM PROFUNDA", MAT0025: "CÁLCULO 1" });
@@ -63,19 +72,19 @@ describe("nomesDasMaterias", () => {
             ],
             error: null,
         });
-        expect(await nomesDasMaterias("CIC0004")).toEqual({ CIC0004: "ALGORITMOS E PROGRAMAÇÃO DE COMPUTADORES" });
+        expect(await nomesDasMaterias("CIC0004", "unb")).toEqual({ CIC0004: "ALGORITMOS E PROGRAMAÇÃO DE COMPUTADORES" });
     });
 
     it("resposta sem código não consulta o banco", async () => {
-        expect(await nomesDasMaterias("Qual área te interessa?")).toEqual({});
-        expect(await nomesDasMaterias(undefined)).toEqual({});
+        expect(await nomesDasMaterias("Qual área te interessa?", "unb")).toEqual({});
+        expect(await nomesDasMaterias(undefined, "unb")).toEqual({});
         expect(mockFrom).not.toHaveBeenCalled();
     });
 
     it("erro do banco degrada para vazio (o chip mostra o código)", async () => {
         mockIn.mockResolvedValueOnce({ data: null, error: { message: "timeout" } });
-        expect(await nomesDasMaterias("CIC0287")).toEqual({});
+        expect(await nomesDasMaterias("CIC0287", "unb")).toEqual({});
         mockIn.mockRejectedValueOnce(new Error("rede"));
-        expect(await nomesDasMaterias("CIC0287")).toEqual({});
+        expect(await nomesDasMaterias("CIC0287", "unb")).toEqual({});
     });
 });

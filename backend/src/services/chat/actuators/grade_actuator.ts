@@ -41,6 +41,7 @@ import { slotMaskFromHorario, type ErroMontagem, type OpcaoGrade } from "../../.
 import { createMaritacaModel } from "../model_provider";
 import { medirTool } from "../../../utils/ai_usage_logger";
 import type { PlanoInput } from "../../../types/planejamento";
+import type { Universidade } from "../../../config/universidade";
 import { montarGrade, type ParametrosMontador, type TurmaOferta } from "../../grade/montador_grade.service";
 
 export interface CandidatoGrade {
@@ -88,11 +89,12 @@ function parseExprOrNull(raw: unknown): ExpressaoLogicaRecursiva | null {
 
 
 /** Vetor médio das matérias já concluídas — "perfil temático" do aluno. */
-async function calcularVetorPerfil(completedCodes: string[]): Promise<number[] | null> {
+async function calcularVetorPerfil(completedCodes: string[], universidade: Universidade): Promise<number[] | null> {
     if (completedCodes.length === 0) return null;
     const { data, error } = await SupabaseWrapper.get()
         .from("materias_vetorizadas")
         .select("codigo_materia, embedding")
+        .eq("universidade", universidade)
         .in("codigo_materia", completedCodes);
     if (error || !data) return null;
 
@@ -119,7 +121,8 @@ async function calcularVetorPerfil(completedCodes: string[]): Promise<number[] |
  */
 async function calcularSimilaridadesCandidatos(
     vetorPerfil: number[],
-    codigosCandidatos: string[]
+    codigosCandidatos: string[],
+    universidade: Universidade
 ): Promise<Map<string, number>> {
     const mapa = new Map<string, number>();
     if (codigosCandidatos.length === 0) return mapa;
@@ -127,6 +130,7 @@ async function calcularSimilaridadesCandidatos(
         const { data, error } = await SupabaseWrapper.get()
             .from("materias_vetorizadas")
             .select("codigo_materia, embedding")
+            .eq("universidade", universidade)
             .in("codigo_materia", codigosCandidatos);
         if (error || !data) return mapa;
         for (const item of data as any[]) {
@@ -228,6 +232,7 @@ export async function recomendarPorHorarioLivre(
     const { data: materiasRows, error: erroMaterias } = await supabase
         .from("materias")
         .select("id_materia, codigo_materia")
+        .eq("universidade", dados.universidade)
         .in("codigo_materia", codigosParaResolver);
 
     if (erroMaterias) {
@@ -305,9 +310,9 @@ export async function recomendarPorHorarioLivre(
         .filter((m) => !m.obrigatoria && codigosComTurmaNoLivre.has(norm(m.codigo)))
         .map((m) => norm(m.codigo));
     const codigosCompletos = [...completed];
-    const vetorPerfil = await calcularVetorPerfil(codigosCompletos);
+    const vetorPerfil = await calcularVetorPerfil(codigosCompletos, dados.universidade);
     const similaridades = vetorPerfil
-        ? await calcularSimilaridadesCandidatos(vetorPerfil, codigosCandidatosOptativas)
+        ? await calcularSimilaridadesCandidatos(vetorPerfil, codigosCandidatosOptativas, dados.universidade)
         : new Map<string, number>();
 
     // Co-requisitos: "deve cursar NO MESMO semestre, não antes" (docs/unb-domain.md).

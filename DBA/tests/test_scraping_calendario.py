@@ -72,6 +72,7 @@ def _carregar_loader():
     fake_cfg.DBA_ROOT = Path(".")
     fake_cfg.SUPABASE_URL = "x"
     fake_cfg.SUPABASE_KEY = "x"
+    fake_cfg.UNIVERSIDADE = "unb"
     antigos = {k: sys.modules.get(k) for k in ("supabase", "config")}
     sys.modules["supabase"] = fake_sb
     sys.modules["config"] = fake_cfg
@@ -155,6 +156,8 @@ class _Tabela:
 
     def upsert(self, linhas, on_conflict=None):
         self.c.chamadas.append([r["periodo"] for r in linhas])
+        self.c.conflitos.append(on_conflict)
+        self.c.universidades |= {r.get("universidade") for r in linhas}
         self._linhas = linhas
         return self
 
@@ -172,6 +175,8 @@ class _Tabela:
 class _Cliente:
     def __init__(self, rejeita_verao=False, rejeita_regulares=False):
         self.chamadas = []
+        self.conflitos = []
+        self.universidades = set()
         self.rejeita_verao = rejeita_verao
         self.rejeita_regulares = rejeita_regulares
 
@@ -210,3 +215,5 @@ def test_gravar_tudo_ok(loader, monkeypatch):
     monkeypatch.setattr(loader, "db", lambda op, *a, **k: op(*a, **k))
     assert loader.gravar_periodos(_linhas()) is True
     assert len(cli.chamadas) == 2
+    assert cli.conflitos == ["universidade,periodo"] * 2
+    assert cli.universidades == {"unb"}

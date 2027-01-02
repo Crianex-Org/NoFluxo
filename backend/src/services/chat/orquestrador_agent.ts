@@ -31,6 +31,7 @@ import type { CenarioPersistido } from "../grade/grade_estado.service";
 import { MASCARA_SEMANA_LIVRE, type EstadoMontador as EstadoMontadorTipo, type EstadoSuperficie, type Superficie } from "./superficie";
 import { RESPOSTA_FORA_DE_ESCOPO } from "./escopo_gate";
 import { medirTool } from "../../utils/ai_usage_logger";
+import { universidadeDoContexto } from "../universidade.service";
 
 // =========================================================
 // Canal lateral: efeitos que a resposta devolve além do texto
@@ -393,9 +394,14 @@ export function createOrquestradorAgent(opts: OpcoesOrquestrador | string): Agen
     // Ações pontuais sobre a grade: registradas em toda tela (mesmo conjunto de
     // tools), mas só agem com a grade aberta no Montador.
     tools.push(
-        ...criarToolsAcoesGrade(noMontador ? estadoMontador : null, periodoAtivo, (acoes) => {
-            efeitos.acoesGrade = acoes.length > 0 ? acoes : null;
-        })
+        ...criarToolsAcoesGrade(
+            noMontador ? estadoMontador : null,
+            periodoAtivo,
+            (acoes) => {
+                efeitos.acoesGrade = acoes.length > 0 ? acoes : null;
+            },
+            () => universidadeDoContexto(ctx)
+        )
     );
 
     const agent = new Agent({

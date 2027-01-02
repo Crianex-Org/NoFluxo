@@ -17,6 +17,8 @@ const PUBLIC_ROUTES_EXACT = [
 	'/login-anonimo',
 	'/auth/callback',
 	'/auth/reset-password',
+	// Login feito, linha em public.users ainda não: a própria página confere a sessão.
+	'/primeiro-acesso',
 	'/termos',
 	'/privacidade',
 	'/conheca',

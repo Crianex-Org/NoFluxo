@@ -12,7 +12,8 @@ jest.mock("../src/supabase_wrapper", () => ({
             from: (tabela: string) => ({
                 select: (cols: string) => {
                     selects.push(`${tabela}:${cols}`);
-                    return {
+                    const consulta = {
+                        eq: () => consulta,
                         in: async () => {
                             if (tabela === "materias") {
                                 const comDificuldade = cols.includes("dificuldade_estimada");
@@ -33,6 +34,7 @@ jest.mock("../src/supabase_wrapper", () => ({
                             return { data: [], error: null };
                         },
                     };
+                    return consulta;
                 },
             }),
         }),
@@ -45,7 +47,7 @@ import type { MateriaInput } from "../src/types/planejamento";
 describe("injetarOptativasAdicionadas", () => {
     it("traz a dificuldade salva, e só a que não tem continua sem", async () => {
         const pool: MateriaInput[] = [];
-        await injetarOptativasAdicionadas(pool, ["fga0264", "DIN0035"]);
+        await injetarOptativasAdicionadas(pool, ["fga0264", "DIN0035"], "unb");
 
         const fga = pool.find((m) => m.codigo === "FGA0264");
         const din = pool.find((m) => m.codigo === "DIN0035");

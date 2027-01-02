@@ -119,8 +119,11 @@ function mockSupabaseMaterias(
             if (table === "materias") {
                 return {
                     select: jest.fn().mockReturnValue({
+                        // .eq("universidade", …).eq("codigo_materia", …)
                         eq: jest.fn().mockReturnValue({
-                            limit: jest.fn().mockResolvedValue({ data: materiasRows }),
+                            eq: jest.fn().mockReturnValue({
+                                limit: jest.fn().mockResolvedValue({ data: materiasRows }),
+                            }),
                         }),
                     }),
                 };

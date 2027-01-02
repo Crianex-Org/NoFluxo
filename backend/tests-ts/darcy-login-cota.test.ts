@@ -1008,7 +1008,7 @@ describe("nomes das matérias citadas na resposta", () => {
         await assistente("chat")(req, res);
 
         expect(res.statusCode).toBe(200);
-        expect(mockNomesDasMaterias).toHaveBeenCalledWith("Recomendo CIC0135.");
+        expect(mockNomesDasMaterias).toHaveBeenCalledWith("Recomendo CIC0135.", "unb");
         expect(res.body).toMatchObject({ reply: "Recomendo CIC0135.", nomes: { CIC0135: "INTRODUÇÃO À CIÊNCIA DA COMPUTAÇÃO" } });
     });
 
@@ -1019,7 +1019,7 @@ describe("nomes das matérias citadas na resposta", () => {
         const { req, res } = mockReqRes({ body: { message: "optativas de IA" }, token: TOKEN });
         await chatSend()(req, res);
 
-        expect(mockNomesDasMaterias).toHaveBeenCalledWith("Veja CIC0287.");
+        expect(mockNomesDasMaterias).toHaveBeenCalledWith("Veja CIC0287.", "unb");
         expect(res.body).toMatchObject({ reply: "Veja CIC0287.", nomes: { CIC0287: "REDES NEURAIS ARTIFICIAIS E APRENDIZAGEM PROFUNDA" } });
     });
 

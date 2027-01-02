@@ -10,6 +10,8 @@ import { hasPlanoContext, norm, type AgenteContexto } from "../context";
 import { obterMatrizDoAluno } from "../matriz_optativas";
 import { removeAccents } from "../../../utils/text.utils";
 import type { AgentTool } from "../tool_registry";
+import { UNIVERSIDADE_PADRAO, type Universidade } from "../../../config/universidade";
+import { universidadeDoContexto } from "../../universidade.service";
 import { resolverMateria, PROPRIEDADES_CODIGO_OU_NOME } from "../resolver_materia";
 import { descreverPreRequisitos, preRequisitosPendentes } from "../prerequisitos";
 import { buscarRanqueado, type ResultadoBusca, type TipoBusca } from "../busca_ranqueada";
@@ -72,9 +74,13 @@ const COLUNAS_TURMA = "id_turmas, turma, docente, horario, local, vagas_ofertada
  * tool olha os dois: no Plano de Formatura o "próximo semestre" é o seguinte, e o
  * Darcy dizia não ter a oferta dele mesmo com ela no banco. Com `periodo`, olha só
  * aquele. `oferta_publicada` separa "o SIGAA ainda não publicou o período" de
- * "publicou, mas esta matéria não tem turma nele".
+ * "publicou, mas esta matéria não tem turma nele". O código só é único dentro da
+ * universidade (20261125c).
  */
-export async function consultarTurmasMateria(args: Record<string, unknown>): Promise<string> {
+export async function consultarTurmasMateria(
+    args: Record<string, unknown>,
+    universidade: Universidade = UNIVERSIDADE_PADRAO
+): Promise<string> {
     const codigo = typeof args.codigo === "string" ? norm(args.codigo) : "";
     if (!codigo) return JSON.stringify({ erro_de_uso: "Código da matéria não fornecido." });
     const periodoPedido = typeof args.periodo === "string" ? args.periodo.trim() : "";
@@ -87,6 +93,7 @@ export async function consultarTurmasMateria(args: Record<string, unknown>): Pro
         const { data: materiaData, error: materiaError } = await supabase
             .from("materias")
             .select("id_materia, nome_materia")
+            .eq("universidade", universidade)
             .eq("codigo_materia", codigo)
             .maybeSingle();
 
@@ -184,7 +191,11 @@ export async function consultarTurmasMateria(args: Record<string, unknown>): Pro
     }
 }
 
-export async function consultarInformacoesMateria(args: Record<string, unknown>, ctx?: AgenteContexto): Promise<string> {
+export async function consultarInformacoesMateria(
+    args: Record<string, unknown>,
+    universidade: Universidade,
+    ctx?: AgenteContexto
+): Promise<string> {
     const codigo = typeof args.codigo === "string" ? norm(args.codigo) : "";
     if (!codigo) return JSON.stringify({ erro_de_uso: "Código da matéria não fornecido." });
 
@@ -193,6 +204,7 @@ export async function consultarInformacoesMateria(args: Record<string, unknown>,
         const { data, error } = await supabase
             .from("materias")
             .select("id_materia, nome_materia, ementa, departamento, carga_horaria")
+            .eq("universidade", universidade)
             .eq("codigo_materia", codigo)
             .maybeSingle();
 
@@ -210,7 +222,8 @@ export async function consultarInformacoesMateria(args: Record<string, unknown>,
         const matriz = ctx ? await obterMatrizDoAluno(ctx) : null;
         const preRequisitos = await descreverPreRequisitos(
             (preRows ?? []) as Array<{ expressao_logica: unknown }>,
-            matriz ? { concluidas: matriz.concluidas, emCurso: matriz.emCurso } : undefined
+            matriz ? { concluidas: matriz.concluidas, emCurso: matriz.emCurso } : undefined,
+            universidade
         );
 
         return JSON.stringify({
@@ -244,7 +257,9 @@ export const consultarInformacoesMateriaTool: AgentTool = {
             },
         },
     },
-    execute: porCodigoOuNome((codigo, ctx) => consultarInformacoesMateria({ codigo }, ctx)),
+    execute: porCodigoOuNome(async (codigo, ctx) =>
+        consultarInformacoesMateria({ codigo }, await universidadeDoContexto(ctx), ctx)
+    ),
 };
 
 /**
@@ -253,7 +268,10 @@ export const consultarInformacoesMateriaTool: AgentTool = {
  * professor); não consulta a tabela crua `avaliacoes_disciplinas` em hipótese
  * alguma, para não expor feedback verbatim nem dado ligado a professor.
  */
-export async function consultarOpinioesDisciplina(args: Record<string, unknown>): Promise<string> {
+export async function consultarOpinioesDisciplina(
+    args: Record<string, unknown>,
+    universidade: Universidade
+): Promise<string> {
     const codigo = typeof args.codigo === "string" ? norm(args.codigo) : "";
     if (!codigo) return JSON.stringify({ erro_de_uso: "Código da matéria não fornecido." });
 
@@ -261,7 +279,8 @@ export async function consultarOpinioesDisciplina(args: Record<string, unknown>)
         const supabase = SupabaseWrapper.get();
         const { data: materiaData, error: materiaError } = await supabase
             .from("materias")
-            .select("nome_materia")
+            .select("id_materia, nome_materia")
+            .eq("universidade", universidade)
             .eq("codigo_materia", codigo)
             .maybeSingle();
 
@@ -273,7 +292,8 @@ export async function consultarOpinioesDisciplina(args: Record<string, unknown>)
         const { data, error } = await supabase
             .from("materias_estatisticas_avaliacoes")
             .select("n_avaliacoes, dificuldade_media, dificuldade_desvio_padrao, pct_recomendaria, carga_atividades_media, distribuicao_material")
-            .eq("codigo_materia", codigo)
+            // A view agrupa por id_materia: pelo código viriam as duas universidades.
+            .eq("id_materia", materiaData.id_materia)
             .maybeSingle();
 
         if (error) {
@@ -330,7 +350,9 @@ export const consultarOpinioesDisciplinaTool: AgentTool = {
             },
         },
     },
-    execute: porCodigoOuNome((codigo) => consultarOpinioesDisciplina({ codigo })),
+    execute: porCodigoOuNome(async (codigo, ctx) =>
+        consultarOpinioesDisciplina({ codigo }, await universidadeDoContexto(ctx))
+    ),
 };
 
 type MateriaBusca = { codigo: string; nome: string; similaridade: number };
@@ -340,7 +362,7 @@ type MateriaBusca = { codigo: string; nome: string; similaridade: number };
  * Usado quando o chat está embutido no Montador de Grade (ctx.apenasComOferta):
  * não faz sentido recomendar optativa que o aluno não consegue matricular agora.
  */
-async function filtrarPorOfertaAtiva(materias: MateriaBusca[]): Promise<MateriaBusca[]> {
+async function filtrarPorOfertaAtiva(materias: MateriaBusca[], universidade: Universidade): Promise<MateriaBusca[]> {
     const codigos = materias.map((m) => norm(m.codigo)).filter(Boolean);
     if (codigos.length === 0) return [];
 
@@ -350,6 +372,7 @@ async function filtrarPorOfertaAtiva(materias: MateriaBusca[]): Promise<MateriaB
     const { data: mats } = await supabase
         .from("materias")
         .select("id_materia, codigo_materia")
+        .eq("universidade", universidade)
         .in("codigo_materia", codigos);
     const idPorCodigo = new Map<string, number>(
         (mats ?? []).map((m: any) => [norm(m.codigo_materia), Number(m.id_materia)])
@@ -400,7 +423,7 @@ async function buscarMateriasUnb(args: Record<string, unknown>, ctx: AgenteConte
     let materias = await sabia.buscarMaterias(termos);
 
     if (ctx.apenasComOferta && materias.length > 0) {
-        materias = await filtrarPorOfertaAtiva(materias);
+        materias = await filtrarPorOfertaAtiva(materias, await universidadeDoContexto(ctx));
         if (materias.length === 0) {
             return JSON.stringify({
                 aviso: "Nenhuma disciplina sobre esse tema tem turma ofertada no período atual.",
@@ -436,7 +459,9 @@ async function buscarMateriasUnb(args: Record<string, unknown>, ctx: AgenteConte
         .slice(0, 10)
         .map((o) => ({ codigo: o.codigo, nome: o.nome, similaridade: 0 }));
     // As da busca semântica já passaram pelo filtro de oferta; as achadas pelo nome não.
-    if (ctx.apenasComOferta && porNome.length > 0) porNome = await filtrarPorOfertaAtiva(porNome);
+    if (ctx.apenasComOferta && porNome.length > 0) {
+        porNome = await filtrarPorOfertaAtiva(porNome, await universidadeDoContexto(ctx));
+    }
 
     const optativasDoCurso: Array<Record<string, unknown>> = [];
     const foraDaMatriz: MateriaBusca[] = [];
@@ -470,7 +495,8 @@ async function buscarMateriasUnb(args: Record<string, unknown>, ctx: AgenteConte
 
     const semPreRequisito = await preRequisitosPendentes(
         optativasDoCurso.map((o) => String(o.equivale_a ?? o.codigo)),
-        matriz
+        matriz,
+        await universidadeDoContexto(ctx)
     );
     for (const o of optativasDoCurso) {
         const falta = semPreRequisito.get(norm(String(o.equivale_a ?? o.codigo)));
@@ -600,7 +626,10 @@ export async function listarOptativasDoCurso(args: Record<string, unknown>, ctx:
     // Oferta: com plano já vem no contexto; sem plano, consulta as turmas do período.
     let comOferta = matriz.comOferta;
     if (!comOferta && pendentes.length > 0) {
-        const ofertadas = await filtrarPorOfertaAtiva(pendentes.map((o) => ({ codigo: o.codigo, nome: o.nome, similaridade: 0 })));
+        const ofertadas = await filtrarPorOfertaAtiva(
+            pendentes.map((o) => ({ codigo: o.codigo, nome: o.nome, similaridade: 0 })),
+            await universidadeDoContexto(ctx)
+        );
         comOferta = new Set(ofertadas.map((m) => norm(m.codigo)));
     }
     const apenasComOferta = args.apenas_com_oferta !== false;
@@ -612,7 +641,11 @@ export async function listarOptativasDoCurso(args: Record<string, unknown>, ctx:
         );
 
     const mostradas = lista.slice(0, limite);
-    const semPreRequisito = await preRequisitosPendentes(mostradas.map((o) => o.codigo), matriz);
+    const semPreRequisito = await preRequisitosPendentes(
+        mostradas.map((o) => o.codigo),
+        matriz,
+        await universidadeDoContexto(ctx)
+    );
 
     // Horas de optativa que faltam no currículo (dado oficial, só com plano).
     const horasFaltantes = hasPlanoContext(ctx)
@@ -682,7 +715,7 @@ export const listarOptativasDoCursoTool: AgentTool = {
  * "FCE", "FUP", "UAC", "UED", "BSA", "ICC"). O campo turmas.local é texto livre
  * com o prédio/campus; um ILIKE por termo já pega as ofertas certas.
  */
-async function buscarMateriasPorLocal(args: Record<string, unknown>): Promise<string> {
+async function buscarMateriasPorLocal(args: Record<string, unknown>, universidade: Universidade): Promise<string> {
     const raw = Array.isArray(args.locais) ? args.locais : [];
     const termos = raw
         .filter((t): t is string => typeof t === "string" && t.trim().length > 0)
@@ -721,6 +754,8 @@ async function buscarMateriasPorLocal(args: Record<string, unknown>): Promise<st
         const { data: mats } = await supabase
             .from("materias")
             .select("id_materia, codigo_materia, nome_materia")
+            // `turmas` não tem universidade: as turmas de matéria de outra ficam sem info e saem.
+            .eq("universidade", universidade)
             .in("id_materia", ids);
         const infoById = new Map<number, { codigo: string; nome: string }>(
             (mats ?? []).map((m: any) => [Number(m.id_materia), { codigo: m.codigo_materia, nome: m.nome_materia }])
@@ -771,7 +806,7 @@ export const buscarMateriasPorLocalTool: AgentTool = {
             },
         },
     },
-    execute: async (args) => ({ resultado: await buscarMateriasPorLocal(args) }),
+    execute: async (args, ctx) => ({ resultado: await buscarMateriasPorLocal(args, await universidadeDoContexto(ctx)) }),
 };
 
 export const consultarTurmasMateriaTool: AgentTool = {
@@ -801,15 +836,16 @@ export const consultarTurmasMateriaTool: AgentTool = {
         },
     },
     execute: async (args, ctx) => {
+        const universidade = await universidadeDoContexto(ctx);
         // Lote: uma chamada de tool em vez de N (31 de 52 perguntas com turmas
         // chamavam a tool 3+ vezes, uma chegou a 19 — telemetria de 10-23/11/2026).
         const codigos = Array.isArray(args.codigos)
             ? [...new Set(args.codigos.filter((c): c is string => typeof c === "string").map(norm).filter(Boolean))].slice(0, 8)
             : [];
         if (codigos.length > 0) {
-            const resultados = await Promise.all(codigos.map((codigo) => consultarTurmasMateria({ codigo, periodo: args.periodo })));
+            const resultados = await Promise.all(codigos.map((codigo) => consultarTurmasMateria({ codigo, periodo: args.periodo }, universidade)));
             return { resultado: JSON.stringify({ resultados: resultados.map((r) => JSON.parse(r)) }) };
         }
-        return porCodigoOuNome((codigo) => consultarTurmasMateria({ codigo, periodo: args.periodo }))(args, ctx);
+        return porCodigoOuNome((codigo) => consultarTurmasMateria({ codigo, periodo: args.periodo }, universidade))(args, ctx);
     },
 };

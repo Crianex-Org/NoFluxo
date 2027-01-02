@@ -13,6 +13,7 @@ import type { AgentTool, ToolResult } from "../tool_registry";
 import type { MateriaPlano } from "../../../types/planejamento";
 import { parseFluxograma } from "../../plano_formatura.service";
 import { SupabaseWrapper } from "../../../supabase_wrapper";
+import { universidadeDoContexto } from "../../universidade.service";
 import { getCodigosFromExpressaoLogica, parseExpressaoLogicaFromDb } from "../../../utils/expressao_logica";
 import { nomesDasMaterias } from "../prerequisitos";
 
@@ -40,7 +41,7 @@ export async function preRequisitosForaDoPlano(
     }
     const emCurso = new Set(currentSemester.map((m) => norm(m.codigo)));
     const faltando = codigos.filter((c) => !completed.has(c) && !emCurso.has(c) && !noPlano.has(c));
-    const nomes = await nomesDasMaterias(faltando);
+    const nomes = await nomesDasMaterias(faltando, await universidadeDoContexto(ctx));
     return faltando.map((c) => ({ codigo: c, nome: nomes.get(c) ?? null }));
 }
 
@@ -262,13 +263,14 @@ async function adicionarOptativa(
         const { data } = await SupabaseWrapper.get()
             .from("materias")
             .select("id_materia, codigo_materia, nome_materia, carga_horaria")
+            .eq("universidade", await universidadeDoContexto(ctx))
             .eq("codigo_materia", codigo)
             .limit(1);
         const row = (data ?? [])[0] as
             | { id_materia: number; codigo_materia: string; nome_materia: string | null; carga_horaria: number | null }
             | undefined;
         if (!row) {
-            return { resultado: JSON.stringify({ situacao: "materia_inexistente", mensagem: `Não existe matéria com o código ${codigo}.` }) };
+            return { resultado: JSON.stringify({ situacao: "materia_inexistente", mensagem: `Não existe matéria com o código ${codigo} no catálogo da sua universidade.` }) };
         }
         const { data: preRows } = await SupabaseWrapper.get()
             .from("pre_requisitos")

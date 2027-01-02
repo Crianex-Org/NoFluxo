@@ -13,6 +13,9 @@ type Linha = Record<string, any>;
 const db: Record<string, Linha[]> = {};
 const periodosConsultadosEmTurmas: string[] = [];
 
+// Coluna ausente na linha do teste = default do banco (users/cursos/matrizes/materias: 'unb').
+const valorDaColuna = (r: Record<string, any>, c: string) => (c === "universidade" ? r[c] ?? "unb" : r[c]);
+
 /** Query builder mínimo: eq/in filtram, o resto só encadeia. */
 function tabela(nome: string) {
     let linhas = [...(db[nome] ?? [])];
@@ -20,7 +23,7 @@ function tabela(nome: string) {
         select: () => b,
         eq: (col: string, v: unknown) => {
             if (nome === "turmas" && col === "ano_periodo") periodosConsultadosEmTurmas.push(String(v));
-            linhas = linhas.filter((l) => l[col] === v);
+            linhas = linhas.filter((l) => valorDaColuna(l, col) === v);
             return b;
         },
         in: (col: string, vs: unknown[]) => {

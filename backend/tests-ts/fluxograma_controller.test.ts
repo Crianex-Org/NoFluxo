@@ -95,7 +95,9 @@ describe('FluxogramaController', () => {
       // Mock select().like().limit() para cursos
       const mockLimit = jest.fn().mockResolvedValue({ data: mockCursosData, error: null });
       const mockLike = jest.fn(() => ({ limit: mockLimit }));
-      const mockSelectCursos = jest.fn(() => ({ like: mockLike }));
+      // Cursos só da universidade de quem chama (sem token, UnB) antes do like.
+      const mockEqUniversidade = jest.fn(() => ({ like: mockLike }));
+      const mockSelectCursos = jest.fn(() => ({ eq: mockEqUniversidade }));
       mockFrom.mockImplementationOnce(() => ({ select: mockSelectCursos }));
 
       // Mock para equivalencias: select().or() (tabela equivalencias + join materias)
@@ -116,6 +118,7 @@ describe('FluxogramaController', () => {
       const handler = FluxogramaController.routes["fluxograma"].value;
       await handler(mockRequest as Request, mockResponse as Response);
 
+      expect(mockEqUniversidade).toHaveBeenCalledWith('universidade', 'unb');
       expect(statusSpy).toHaveBeenCalledWith(200);
       expect(jsonSpy).toHaveBeenCalledWith(mockCursosData);
     });
@@ -127,7 +130,9 @@ describe('FluxogramaController', () => {
       // Mock select().like().limit() para cursos (erro)
       const mockLimit = jest.fn().mockResolvedValue({ data: null, error: mockError });
       const mockLike = jest.fn(() => ({ limit: mockLimit }));
-      const mockSelectCursos = jest.fn(() => ({ like: mockLike }));
+      // Cursos só da universidade de quem chama (sem token, UnB) antes do like.
+      const mockEqUniversidade = jest.fn(() => ({ like: mockLike }));
+      const mockSelectCursos = jest.fn(() => ({ eq: mockEqUniversidade }));
       mockFrom.mockImplementationOnce(() => ({ select: mockSelectCursos }));
 
       const handler = FluxogramaController.routes["fluxograma"].value;

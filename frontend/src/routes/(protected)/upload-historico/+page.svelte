@@ -6,10 +6,16 @@
 	import UploadSuccess from '$lib/components/upload/UploadSuccess.svelte';
 	import HelpModal from '$lib/components/upload/HelpModal.svelte';
 	import CourseSelectionModal from '$lib/components/upload/CourseSelectionModal.svelte';
+	import ConectarSigaa from '$lib/components/upload/ConectarSigaa.svelte';
 	import { uploadStore } from '$lib/stores/uploadStore';
 	import { AlertTriangle, RotateCcw, HelpCircle, PencilLine } from 'lucide-svelte';
 	import { fluxogramaService } from '$lib/services/fluxograma.service';
 	import type { CourseSelectionError } from '$lib/services/upload.service';
+	import { authStore } from '$lib/stores/auth';
+	import { dadosUniversidade } from '$lib/config/universidades';
+
+	// O texto segue a universidade da conta (users.universidade), não a UnB fixa.
+	const universidade = $derived(dadosUniversidade($authStore.user?.universidade));
 
 	let showHelp = $state(false);
 	let showManualSelection = $state(false);
@@ -73,9 +79,14 @@
 				Importar histórico
 			</h1>
 			<p class="text-muted-foreground mx-auto mt-2 max-w-[440px] text-[15px] sm:text-base">
-				Envie o PDF do histórico da UnB e montamos seu fluxograma.
+				Envie o PDF do histórico da {universidade.sigla} e montamos seu fluxograma.
 			</p>
 		</header>
+
+		{#if $uploadStore.state === 'initial'}
+			<!-- Só aparece para contas da UFRN com a integração configurada (EPIC #394, F5). -->
+			<ConectarSigaa />
+		{/if}
 
 		<div class="upload-shell">
 			{#if $uploadStore.state === 'initial'}

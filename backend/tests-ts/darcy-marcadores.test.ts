@@ -17,6 +17,9 @@ const db: Record<string, Row[]> = {};
 let proximoId = 1;
 const tabela = (nome: string): Row[] => (db[nome] ??= []);
 
+// Coluna ausente na linha do teste = default do banco (users/cursos/matrizes/materias: 'unb').
+const valorDaColuna = (r: Record<string, any>, c: string) => (c === "universidade" ? r[c] ?? "unb" : r[c]);
+
 function tableFrom(nome: string) {
     const filtros: Array<(r: Row) => boolean> = [];
     let ordem: { col: string; asc: boolean } | null = null;
@@ -51,7 +54,7 @@ function tableFrom(nome: string) {
             return { data: null, error: null };
         },
         // eslint-disable-next-line eqeqeq
-        eq: (c: string, v: any) => (filtros.push((r) => r[c] == v), b),
+        eq: (c: string, v: any) => (filtros.push((r) => valorDaColuna(r, c) == v), b),
         is: (c: string, v: any) => (filtros.push((r) => (r[c] ?? null) === v), b),
         order: (c: string, o: { ascending: boolean }) => ((ordem = { col: c, asc: o.ascending }), b),
         limit: (n: number) => ((limite = n), b),
@@ -198,7 +201,7 @@ describe("[TURMA] com 9 campos", () => {
 
     it("o atalho /turmas sai com o mesmo marcador de 9 campos", async () => {
         semearTurmas();
-        const reply = await responderAtalhoTurmas("IFD0171");
+        const reply = await responderAtalhoTurmas("IFD0171", "unb");
         expect(reply).toContain("[TURMA|B|RAFAEL MORGADO|24M12|PJC BT 12|30/40|2026.2|IFD0171|321]");
     });
 });

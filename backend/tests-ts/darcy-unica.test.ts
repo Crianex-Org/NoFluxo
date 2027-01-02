@@ -24,6 +24,9 @@ function tabela(nome: string): Row[] {
     return db[nome];
 }
 
+// Coluna ausente na linha do teste = default do banco (users/cursos/matrizes/materias: 'unb').
+const valorDaColuna = (r: Record<string, any>, c: string) => (c === "universidade" ? r[c] ?? "unb" : r[c]);
+
 function tableFrom(nome: string) {
     const filtros: Array<(r: Row) => boolean> = [];
     let ordenacao: { col: string; ascending: boolean } | null = null;
@@ -78,7 +81,7 @@ function tableFrom(nome: string) {
             return r;
         },
         // eslint-disable-next-line eqeqeq
-        eq: (col: string, val: any) => (filtros.push((r) => r[col] == val), builder),
+        eq: (col: string, val: any) => (filtros.push((r) => valorDaColuna(r, col) == val), builder),
         is: (col: string, val: any) => (filtros.push((r) => (r[col] ?? null) === val), builder),
         in: (col: string, vals: any[]) => (filtros.push((r) => vals.some((v) => v == r[col])), builder),
         order: (col: string, opts: { ascending: boolean }) => ((ordenacao = { col, ascending: opts.ascending }), builder),
@@ -567,7 +570,7 @@ describe("atalho /turmas e histórico", () => {
         expect(res.statusCode).toBe(200);
         expect(res.body.reply).toContain("**IFD0171 - Física 1** (2026.2)");
         expect(res.body.reply).toContain("Turma B — 24M12");
-        expect(consultarTurmasMock).toHaveBeenCalledWith({ codigo: "IFD0171" });
+        expect(consultarTurmasMock).toHaveBeenCalledWith({ codigo: "IFD0171" }, "unb");
         expect(mockCreate).not.toHaveBeenCalled();
 
         const hist = fakeRes();

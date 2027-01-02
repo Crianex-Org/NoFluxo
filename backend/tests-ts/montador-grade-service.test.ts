@@ -110,11 +110,13 @@ function mockarDados(overrides: {
     numeroPeriodo?: number;
     cargaHorariaIntegralizada?: typeof CARGA_ZERADA;
     exigidaMatriz?: typeof EXIGIDA_PADRAO;
+    universidade?: "unb" | "ufrn";
 }) {
     montarDadosPlanoMock.mockResolvedValueOnce({
         dados: {
             idUser: "42",
             idCurso: "1",
+            universidade: overrides.universidade ?? "unb",
             numeroPeriodo: overrides.numeroPeriodo ?? 3,
             cargaHorariaIntegralizada: overrides.cargaHorariaIntegralizada ?? CARGA_ZERADA,
             exigidaMatriz: overrides.exigidaMatriz ?? EXIGIDA_PADRAO,
@@ -162,8 +164,8 @@ beforeEach(() => {
         rpc: async () => ({ data: "2026.2", error: null }),
     }));
     db.users.push({ email: "aluno@unb.br", id_user: 42 });
-    db.materias.push({ id_materia: 1, codigo_materia: "FGA0001" });
-    db.materias.push({ id_materia: 2, codigo_materia: "FGA0002" });
+    db.materias.push({ id_materia: 1, codigo_materia: "FGA0001", universidade: "unb" });
+    db.materias.push({ id_materia: 2, codigo_materia: "FGA0002", universidade: "unb" });
 });
 
 describe("montarGrade — caso básico (sem essencial)", () => {
@@ -179,6 +181,26 @@ describe("montarGrade — caso básico (sem essencial)", () => {
         const primeira = resultado.opcoes[0];
         expect(primeira.resultado.selecao.has("FGA0001")).toBe(true);
         expect(primeira.resultado.selecao.has("FGA0002")).toBe(true);
+    });
+});
+
+describe("montarGrade — universidade do aluno", () => {
+    it.each([
+        ["unb", 10],
+        ["ufrn", 20],
+    ] as const)("código repetido: aluno da %s recebe a turma da própria universidade", async (universidade, idTurma) => {
+        const turma = { id_materia: 1, turma: "A", docente: null, horario: "2M12", local: null, ano_periodo: "2026.2", vagas_ofertadas: 40, vagas_ocupadas: 10, vagas_sobrando: 30 };
+        db.materias.push({ id_materia: 101, codigo_materia: "FGA0001", universidade: "ufrn" });
+        db.turmas.push({ ...turma, id_turmas: 10 });
+        db.turmas.push({ ...turma, id_turmas: 20, id_materia: 101, horario: "3T23" });
+        mockarDados({ universidade, materiasMapeadas: [FGA0001_ESSENCIAL] });
+
+        const resultado = await montarGrade(PARAMS_PADRAO);
+
+        expect(resultado.opcoes.length).toBeGreaterThan(0);
+        for (const opcao of resultado.opcoes) {
+            expect(opcao.resultado.selecao.get("FGA0001")?.turma.id_turmas).toBe(idTurma);
+        }
     });
 });
 

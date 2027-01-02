@@ -545,3 +545,7 @@ Piloto separado da Darcy executou Claude API e recolheu resultados de agente dir
 ## Fluxo completo de transcrição — revisão delimitada de 02/11/2026
 
 Consumidor conferido para Voyage Large/Lite 1024, cosseno top60 e grades nativos Jev1.14, conforme fonte atual do Avali-v2. Resposta bruta e uso são persistidos antes de interpretação, no journal cumulativo existente. Ensaios novos são offline/diretos; não houve nova chamada paga nem alteração da Darcy. Ver [implementação, comandos e limites](../../nofluxo-dos-estudos/TRANSCRICAO-FLUXO-COMPLETO.md). A nota não renova a revisão integral do dossier.
+
+## Tools e atuadores do Darcy por universidade (EPIC #394, PR7) — 29/11/2026
+
+As buscas por código e por texto do currículo das tools (`materia_tools`, `plano_tools`, `matriz_optativas.resolveIdMatriz`) e dos atuadores (`optativas`, `modulo_livre`, `grade`, este também em `materias_vetorizadas`) filtram pela universidade do aluno: a do contexto com plano, senão `universidadeDoContexto` (idUser/email do login), senão UnB; no chat da Assistente, a do usuário do token. `consultar_opinioes_disciplina` lê a view de avaliações por `id_materia`. Fora: a busca semântica do Sabiá (`/buscar-materias`, `mcp_agent`) ainda varre `materias_vetorizadas` inteira, então para o aluno da UFRN ela devolve códigos da UnB até a F6.

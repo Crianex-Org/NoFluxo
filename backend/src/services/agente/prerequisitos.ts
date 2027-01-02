@@ -15,6 +15,7 @@ import {
     satisfazExpressaoLogica,
     type ExpressaoLogicaRecursiva,
 } from "../../utils/expressao_logica";
+import type { Universidade } from "../../config/universidade";
 import { norm } from "./context";
 
 /** "MAT0025 OU (CIC0004 E CIC0007)". Função pura. */
@@ -39,13 +40,17 @@ export interface PreRequisitosDescritos {
 }
 
 /** Nomes das matérias pelos códigos (uma consulta). Nunca lança. */
-export async function nomesDasMaterias(codigos: string[]): Promise<Map<string, string>> {
+export async function nomesDasMaterias(
+    codigos: string[],
+    universidade: Universidade
+): Promise<Map<string, string>> {
     const mapa = new Map<string, string>();
     if (codigos.length === 0) return mapa;
     try {
         const { data } = await SupabaseWrapper.get()
             .from("materias")
             .select("codigo_materia, nome_materia")
+            .eq("universidade", universidade)
             .in("codigo_materia", codigos);
         for (const r of (data ?? []) as any[]) mapa.set(norm(r.codigo_materia), r.nome_materia ?? null);
     } catch {
@@ -60,7 +65,8 @@ export async function nomesDasMaterias(codigos: string[]): Promise<Map<string, s
  */
 export async function descreverPreRequisitos(
     linhas: Array<{ expressao_logica: unknown }>,
-    historico?: { concluidas: Set<string>; emCurso: Set<string> }
+    historico: { concluidas: Set<string>; emCurso: Set<string> } | undefined,
+    universidade: Universidade
 ): Promise<PreRequisitosDescritos> {
     const expressoes = linhas
         .map((l) => parseExpressaoLogicaFromDb(l.expressao_logica))
@@ -70,7 +76,7 @@ export async function descreverPreRequisitos(
     const expr: ExpressaoLogicaRecursiva =
         expressoes.length === 1 ? expressoes[0] : { operador: "E", condicoes: expressoes };
     const codigos = [...new Set(getCodigosFromExpressaoLogica(expr))];
-    const nomes = await nomesDasMaterias(codigos);
+    const nomes = await nomesDasMaterias(codigos, universidade);
 
     const statusDe = (c: string): StatusCodigo | undefined => {
         if (!historico) return undefined;
@@ -99,7 +105,8 @@ export async function descreverPreRequisitos(
  */
 export async function preRequisitosPendentes(
     codigos: string[],
-    historico: { concluidas: Set<string>; emCurso: Set<string> }
+    historico: { concluidas: Set<string>; emCurso: Set<string> },
+    universidade: Universidade
 ): Promise<Map<string, string>> {
     const pendentes = new Map<string, string>();
     const unicos = [...new Set(codigos.map(norm).filter(Boolean))];
@@ -109,6 +116,7 @@ export async function preRequisitosPendentes(
         const { data: mats } = await supabase
             .from("materias")
             .select("id_materia, codigo_materia")
+            .eq("universidade", universidade)
             .in("codigo_materia", unicos);
         const codigoPorId = new Map<number, string>(
             ((mats ?? []) as any[]).map((m) => [Number(m.id_materia), norm(m.codigo_materia)])

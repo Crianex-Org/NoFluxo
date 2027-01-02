@@ -1,0 +1,68 @@
+# Supabase local do app (frontend/backend/DBA), isolado da pilha de estudos (supabase/local-study).
+# Uso: supabase start --workdir supabase/local-app   (passo a passo em supabase/local-app/README.md)
+# Referência: https://supabase.com/docs/guides/local-development/cli/config
+project_id = "nofluxo-app-local"
+
+[api]
+enabled = true
+port = 58431
+schemas = ["public", "graphql_public"]
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
+
+[db]
+port = 58432
+shadow_port = 58430
+# Produção roda PostgreSQL 15.8 (mesma versão do ensaio em docs/nofluxo-dos-estudos).
+major_version = 15
+health_timeout = "2m"
+
+[db.pooler]
+enabled = false
+port = 58439
+pool_mode = "transaction"
+default_pool_size = 20
+max_client_conn = 100
+
+[db.migrations]
+enabled = true
+schema_paths = []
+
+[db.seed]
+enabled = true
+sql_paths = ["./seed.sql"]
+
+[studio]
+enabled = true
+port = 58433
+api_url = "http://127.0.0.1"
+
+[local_smtp]
+enabled = false
+port = 58434
+
+# Anexos de ticket e exclusão de conta usam Storage; o chat de ticket usa Realtime.
+[storage]
+enabled = true
+
+[realtime]
+enabled = true
+
+[auth]
+enabled = true
+site_url = "http://localhost:5173"
+additional_redirect_urls = ["http://localhost:5173/**", "http://127.0.0.1:5173/**"]
+jwt_expiry = 3600
+enable_signup = true
+enable_anonymous_sign_ins = false
+
+[auth.email]
+# CLI 3.x: `enabled` substitui `enable_signup` (obsoleto, sai na v4).
+enabled = true
+enable_confirmations = false
+
+[edge_runtime]
+enabled = false
+
+[analytics]
+enabled = false

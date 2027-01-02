@@ -13,6 +13,7 @@ import type {
 } from '$lib/types/user';
 import { isMateriaAprovada } from '$lib/types/user';
 import { iraOuNull } from '$lib/utils/ira';
+import { ehUniversidade } from '$lib/config/universidades';
 import type { HistoricoIra } from '$lib/utils/ira-simulador';
 import type {
 	CursoModel,
@@ -613,6 +614,7 @@ export function createUserModelFromJson(json: Record<string, unknown>): UserMode
 		idUser: Number(json.id_user),
 		email: String(json.email ?? ''),
 		nomeCompleto: String(json.nome_completo ?? ''),
+		...(ehUniversidade(json.universidade) && { universidade: json.universidade }),
 		dadosFluxograma,
 		optativasManuais: parseOptativasManuais(dadosUserRow?.optativas_manuais),
 		cargaHorariaIntegralizada: cargaHorariaIntegralizada ?? undefined,

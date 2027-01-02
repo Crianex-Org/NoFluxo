@@ -18,6 +18,9 @@ const db: Record<string, Row[]> = {
 };
 const consultas: string[] = [];
 
+// Coluna ausente na linha do teste = default do banco (users/cursos/matrizes/materias: 'unb').
+const valorDaColuna = (r: Record<string, any>, c: string) => (c === "universidade" ? r[c] ?? "unb" : r[c]);
+
 function makeTable(nome: string) {
     return {
         select(_cols: string) {
@@ -34,7 +37,7 @@ function makeTable(nome: string) {
                 maybeSingle() { single = true; return b; },
                 then(resolve: (v: any) => any) {
                     const out = (db[nome] ?? []).filter(
-                        (r) => eqs.every(([c, v]) => r[c] === v) && ins.every(([c, vs]) => vs.includes(r[c]))
+                        (r) => eqs.every(([c, v]) => valorDaColuna(r, c) === v) && ins.every(([c, vs]) => vs.includes(r[c]))
                     );
                     return resolve({ data: single ? out[0] ?? null : out, error: null });
                 },
@@ -95,6 +98,7 @@ function materia(codigo: string, opts: { pertinencia?: number; turma?: boolean; 
 function matriz(over: Partial<MatrizDoAluno> = {}): MatrizDoAluno {
     return {
         origem: "servidor",
+        universidade: "unb",
         curriculoCompleto: "1856/3",
         optativas: new Map(),
         obrigatorias: new Set(),
@@ -134,7 +138,7 @@ describe("codigosComTurmaNoPeriodo em férias", () => {
         mockPeriodo.emAulas = false;
         materia("CIC0287", { turma: true }); // turma em 2026.2
         materia("CIC0306");
-        expect(await codigosComTurmaNoPeriodo(["CIC0287", "CIC0306"])).toEqual(new Set(["CIC0287"]));
+        expect(await codigosComTurmaNoPeriodo(["CIC0287", "CIC0306"], "unb")).toEqual(new Set(["CIC0287"]));
     });
 
     it("com turma do próximo período publicada, usa a dele", async () => {
@@ -143,7 +147,7 @@ describe("codigosComTurmaNoPeriodo em férias", () => {
         materia("CIC0287", { turma: true }); // 2026.2
         materia("CIC0306");
         db.turmas.push({ id_materia: 2, ano_periodo: "2027.1" });
-        expect(await codigosComTurmaNoPeriodo(["CIC0287", "CIC0306"])).toEqual(new Set(["CIC0306"]));
+        expect(await codigosComTurmaNoPeriodo(["CIC0287", "CIC0306"], "unb")).toEqual(new Set(["CIC0306"]));
     });
 });
 
@@ -173,14 +177,14 @@ describe("nota e genéricas", () => {
 describe("vetoresDasOptativas", () => {
     it("lê só os códigos pedidos, uma vez por hora; código sem vetor também vai para o cache", async () => {
         materia("CIC0287", { pertinencia: 0.8 });
-        const a = await vetoresDasOptativas(["cic0287", "CIC0306"], 1000);
+        const a = await vetoresDasOptativas(["cic0287", "CIC0306"], "unb", 1000);
         expect([...a.keys()]).toEqual(["CIC0287"]);
         const leituras = consultas.filter((c) => c === "materias_vetorizadas").length;
 
-        await vetoresDasOptativas(["CIC0287", "CIC0306"], 2000);
+        await vetoresDasOptativas(["CIC0287", "CIC0306"], "unb", 2000);
         expect(consultas.filter((c) => c === "materias_vetorizadas").length).toBe(leituras);
 
-        await vetoresDasOptativas(["CIC0287"], 1000 + 61 * 60 * 1000);
+        await vetoresDasOptativas(["CIC0287"], "unb", 1000 + 61 * 60 * 1000);
         expect(consultas.filter((c) => c === "materias_vetorizadas").length).toBe(leituras + 1);
     });
 });

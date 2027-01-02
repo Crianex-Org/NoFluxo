@@ -175,9 +175,12 @@ def ler_cursos_supabase(args):
             "informe --cursos-json/--cursos-csv ou defina "
             "SUPABASE_URL e SUPABASE_SERVICE_ROLE_KEY"
         )
+    # Só cursos da UnB: os dados abertos são dela e o casamento é por nome, que se
+    # repete entre universidades (EPIC #394). Exige a migration 20261125.
     dados = http_get(
         f"{url.rstrip('/')}/rest/v1/cursos"
         "?select=id_curso,nome_curso,tipo_curso,turno,campus"
+        "&universidade=eq.unb"
         "&order=id_curso&limit=10000",
         headers={"apikey": chave, "Authorization": f"Bearer {chave}"},
     )

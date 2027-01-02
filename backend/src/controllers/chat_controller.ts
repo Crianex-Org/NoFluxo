@@ -63,6 +63,7 @@ import {
     ultimaRespostaDosItens,
 } from "../services/chat/escopo_gate";
 import { CLAUDE_MODELS } from "../config/claude";
+import { universidadeDoUsuario } from "../services/universidade.service";
 import { AI_SEM_CREDITOS_BODY, isMaritacaSemCreditos } from "../config/maritaca_errors";
 
 type Autenticado = { authId: string; email: string };
@@ -136,7 +137,7 @@ export const ChatController: EndpointController = {
             const codigoTurmas = codigoDoAtalhoTurmas(corpo.message);
             if (codigoTurmas) {
                 const session = new SupabaseSession(usuario.id);
-                const reply = await responderAtalhoTurmas(codigoTurmas);
+                const reply = await responderAtalhoTurmas(codigoTurmas, await universidadeDoUsuario({ authId: usuario.id }));
                 await session.addItems(itensDaTroca(corpo.message, reply));
                 return res.status(200).json({ reply });
             }
@@ -239,7 +240,7 @@ export const ChatController: EndpointController = {
                 }
 
                 // Nomes dos códigos citados, para o chip do chat (ver nomes_materias.ts).
-                const nomes = await nomesDasMaterias(reply);
+                const nomes = await nomesDasMaterias(reply, await universidadeDoUsuario({ authId: usuario.id }));
 
                 // Depois da resposta, sem segurar o aluno: o que saiu da janela vira memória.
                 void consolidarMemoria(usuario.id);

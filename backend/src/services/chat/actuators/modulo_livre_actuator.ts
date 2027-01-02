@@ -23,6 +23,8 @@ import { SupabaseWrapper } from "../../../supabase_wrapper";
 import { obterPeriodoLetivo, resolverPeriodoDeOferta } from "../../periodo_letivo.service";
 import { SabiaService } from "../../sabia.service";
 import { createMaritacaModel } from "../model_provider";
+import { universidadeDoUsuario } from "../../universidade.service";
+import type { Universidade } from "../../../config/universidade";
 import { medirTool } from "../../../utils/ai_usage_logger";
 import { buscarRanqueado, ehDisciplinaGenerica } from "../../agente/busca_ranqueada";
 import { matrizDoAlunoNoServidor, matrizPorCurriculo, type MatrizDoAluno } from "../../agente/matriz_optativas";
@@ -50,7 +52,7 @@ interface IdMatrizRow {
  * Nunca lança — degrada pra null em qualquer erro/ausência, mesmo contrato
  * de resolveIdMatriz em optativas_actuator.ts.
  */
-async function resolveIdMatriz(curriculoCompleto: string): Promise<number | null> {
+async function resolveIdMatriz(curriculoCompleto: string, universidade: Universidade): Promise<number | null> {
     const cc = curriculoCompleto.trim();
     if (!cc) return null;
 
@@ -60,6 +62,7 @@ async function resolveIdMatriz(curriculoCompleto: string): Promise<number | null
         const { data: exato } = await supabase
             .from("matrizes")
             .select("id_matriz")
+            .eq("universidade", universidade)
             .eq("curriculo_completo", cc)
             .maybeSingle();
         if (exato) return Number((exato as IdMatrizRow).id_matriz);
@@ -69,6 +72,7 @@ async function resolveIdMatriz(curriculoCompleto: string): Promise<number | null
             const { data: rows } = await supabase
                 .from("matrizes")
                 .select("id_matriz")
+                .eq("universidade", universidade)
                 .like("curriculo_completo", prefix + "%")
                 .order("curriculo_completo")
                 .limit(1);
@@ -114,7 +118,10 @@ async function codigosDaMatriz(idMatriz: number): Promise<Set<string>> {
 }
 
 /** Mantém só as matérias com turma ofertada no período letivo ativo. */
-async function filtrarPorOfertaAtiva(materias: MateriaBusca[]): Promise<MateriaBusca[]> {
+async function filtrarPorOfertaAtiva(
+    materias: MateriaBusca[],
+    universidade: Universidade
+): Promise<MateriaBusca[]> {
     const codigos = materias.map((m) => norm(m.codigo)).filter(Boolean);
     if (codigos.length === 0) return [];
 
@@ -125,6 +132,7 @@ async function filtrarPorOfertaAtiva(materias: MateriaBusca[]): Promise<MateriaB
     const { data: mats } = await supabase
         .from("materias")
         .select("id_materia, codigo_materia")
+        .eq("universidade", universidade)
         .in("codigo_materia", codigos);
     const idPorCodigo = new Map<string, number>(
         (mats ?? []).map((m: any) => [norm(m.codigo_materia), Number(m.id_materia)])
@@ -203,7 +211,9 @@ export async function sugerirModuloLivre(
         }
     }
 
-    const idMatriz = await resolveIdMatriz(curriculoCompleto);
+    // Universidade do aluno pelo email do login; sem email (chat deslogado), UnB.
+    const universidade = await universidadeDoUsuario({ email });
+    const idMatriz = await resolveIdMatriz(curriculoCompleto, universidade);
     if (idMatriz == null) {
         return {
             materias: [],
@@ -237,7 +247,7 @@ export async function sugerirModuloLivre(
     materias = materias.filter((m) => !codigosMatriz.has(norm(m.codigo)) && !ehDisciplinaGenerica(m.nome));
 
     if (apenasComOferta && materias.length > 0) {
-        materias = await filtrarPorOfertaAtiva(materias);
+        materias = await filtrarPorOfertaAtiva(materias, universidade);
     }
 
     let filtrouPorHistorico = false;
@@ -245,7 +255,8 @@ export async function sugerirModuloLivre(
         const cumpridas = await cumpridasDoAluno(email);
         const jaCumpridos = await candidatosJaCumpridos(
             materias.map((m) => m.codigo),
-            cumpridas
+            cumpridas,
+            universidade
         );
         if (jaCumpridos.size > 0) {
             const antes = materias.length;

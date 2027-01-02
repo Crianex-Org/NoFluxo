@@ -8,7 +8,11 @@ Esse JSON é produzido por DBA/scraping/scraping_calendario_academico.py, que
 extrai os períodos letivos (.1, .2 e o verão .4) do calendário da SAA.
 
 Regras:
-- Chave: periodo (ex.: "2026.1"; verão "2026.4" = jan/fev de 2027). UPSERT com on_conflict="periodo".
+- Chave: (universidade, periodo), com universidade fixa na UnB (config.UNIVERSIDADE) e
+  periodo como "2026.1" (verão "2026.4" = jan/fev de 2027).
+  UPSERT com on_conflict="universidade,periodo": nunca sobrescreve o calendário de
+  outra universidade. Enquanto existir a unicidade global de periodo, um período já
+  gravado por outra universidade faz o UPSERT falhar em vez de sobrescrever.
 - As datas do JSON vêm em DD/MM/YYYY (formato BR) e são convertidas para
   YYYY-MM-DD (a coluna é date).
 - limite_matricula_25pct NÃO é enviada: é coluna GENERATED ALWAYS, o Postgres
@@ -34,7 +38,7 @@ from pathlib import Path
 from supabase import create_client
 from tenacity import retry, stop_after_attempt, wait_exponential
 
-from config import DBA_ROOT, SUPABASE_URL, SUPABASE_KEY
+from config import DBA_ROOT, SUPABASE_URL, SUPABASE_KEY, UNIVERSIDADE
 
 JSON_PADRAO = DBA_ROOT / "dados" / "calendario-academico-graduacao.json"
 
@@ -120,25 +124,26 @@ MIGRATION_VERAO = (
 
 def gravar_periodos(linhas):
     """
-    Upsert em dois lotes: regulares (.1/.2) e verão (.4).
+    Upsert em dois lotes: regulares (.1/.2) e verão (.4), sempre da UNIVERSIDADE.
     Falha nos regulares propaga (fatal). Falha no .4 (ex.: CHECK de formato
     ainda sem a migration) vira aviso e não impede os regulares.
     Devolve True quando os regulares foram gravados.
     """
+    linhas = [{**x, "universidade": UNIVERSIDADE} for x in linhas]
     regulares = [x for x in linhas if not x["periodo"].endswith(".4")]
     verao = [x for x in linhas if x["periodo"].endswith(".4")]
 
     if regulares:
         db(
             supabase.table("calendario_academico")
-            .upsert(regulares, on_conflict="periodo")
+            .upsert(regulares, on_conflict="universidade,periodo")
             .execute
         )
     if verao:
         try:
             db(
                 supabase.table("calendario_academico")
-                .upsert(verao, on_conflict="periodo")
+                .upsert(verao, on_conflict="universidade,periodo")
                 .execute
             )
         except Exception as e:
@@ -178,6 +183,7 @@ def buscar_existentes():
     res = db(
         supabase.table("calendario_academico")
         .select("periodo, data_inicio, data_fim, limite_matricula_25pct")
+        .eq("universidade", UNIVERSIDADE)
         .order("periodo")
         .execute
     )

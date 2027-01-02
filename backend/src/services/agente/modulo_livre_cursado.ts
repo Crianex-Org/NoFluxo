@@ -11,6 +11,7 @@
  * curso seria contada como módulo livre.
  */
 
+import type { Universidade } from "../../config/universidade";
 import { SupabaseWrapper } from "../../supabase_wrapper";
 import { isDisciplinaIntegralizada } from "../../utils/historico_sigaa";
 import {
@@ -181,9 +182,10 @@ async function todasAsLinhas(
 /** null = matriz não encontrada ou sem matérias cadastradas. */
 export async function consultarModuloLivreNoBanco(
     curriculoCompleto: string,
-    integralizadas: DisciplinaIntegralizada[]
+    integralizadas: DisciplinaIntegralizada[],
+    universidade: Universidade
 ): Promise<ModuloLivreCursado | null> {
-    const matriz = await buscarMatrizPorCurriculo(curriculoCompleto);
+    const matriz = await buscarMatrizPorCurriculo(curriculoCompleto, universidade);
     if (!matriz) return null;
     const idMatriz = Number(matriz.id_matriz);
     const supabase = SupabaseWrapper.get();
@@ -215,6 +217,7 @@ export async function consultarModuloLivreNoBanco(
         const { data: mats, error } = await supabase
             .from("materias")
             .select("codigo_materia, nome_materia, carga_horaria")
+            .eq("universidade", universidade)
             .in("codigo_materia", codigos);
         if (error) throw new Error(error.message);
         for (const m of (mats ?? []) as any[]) {

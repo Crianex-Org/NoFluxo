@@ -8,6 +8,7 @@
  */
 
 import type { AgentInputItem } from "@openai/agents";
+import type { Universidade } from "../../config/universidade";
 import { consultarTurmasMateria } from "../agente/tools/materia_tools";
 
 /** A mensagem é um atalho `/turmas`? Devolve o código, ou `null`. */
@@ -43,9 +44,9 @@ export function textoTurmasParaAluno(turmasData: Record<string, any>): string {
     return `Aqui estão as turmas que encontrei para ${materia}${periodoStr}:\n\n` + turmas.join("\n");
 }
 
-/** Resposta do atalho `/turmas COD`. */
-export async function responderAtalhoTurmas(codigo: string): Promise<string> {
-    return textoTurmasParaAluno(JSON.parse(await consultarTurmasMateria({ codigo })));
+/** Resposta do atalho `/turmas COD`, no catálogo da universidade do aluno. */
+export async function responderAtalhoTurmas(codigo: string, universidade: Universidade): Promise<string> {
+    return textoTurmasParaAluno(JSON.parse(await consultarTurmasMateria({ codigo }, universidade)));
 }
 
 /**

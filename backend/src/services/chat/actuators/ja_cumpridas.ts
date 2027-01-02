@@ -12,6 +12,7 @@
  */
 
 import type { MateriaInput } from "../../../types/planejamento";
+import type { Universidade } from "../../../config/universidade";
 import { SupabaseWrapper } from "../../../supabase_wrapper";
 import {
     construirSubstitutosPorCodigo,
@@ -72,12 +73,13 @@ export async function cumpridasDoAluno(email: string): Promise<Set<string>> {
  *
  * Passe único, igual a expandirCumpridasComEquivalencias (commit 7e7075f4): compara
  * sempre contra o que foi cursado de verdade. A busca varre o catálogo inteiro da
- * UnB, não só a matriz, então a equivalência é resolvida aqui direto na tabela —
+ * universidade, não só a matriz, então a equivalência é resolvida aqui direto na tabela —
  * inclusive para matéria cursada fora da matriz do aluno.
  */
 export async function candidatosJaCumpridos(
     codigosCandidatos: string[],
-    cumpridas: Set<string>
+    cumpridas: Set<string>,
+    universidade: Universidade
 ): Promise<Set<string>> {
     const jaCumpridos = new Set<string>();
     if (cumpridas.size === 0) return jaCumpridos;
@@ -90,6 +92,7 @@ export async function candidatosJaCumpridos(
         const { data: mats } = await supabase
             .from("materias")
             .select("id_materia, codigo_materia")
+            .eq("universidade", universidade)
             .in("codigo_materia", [...new Set([...codigos, ...cumpridas])]);
         const codigoPorId = new Map<number, string>(
             (mats ?? []).map((m: any) => [Number(m.id_materia), norm(m.codigo_materia)])

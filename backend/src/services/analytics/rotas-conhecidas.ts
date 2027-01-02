@@ -31,6 +31,7 @@ export const ROTAS_CONHECIDAS: ReadonlySet<string> = new Set([
     "/planejamento/grade",
     "/planejamento/turmas",
     "/plano-formatura",
+    "/primeiro-acesso",
     "/privacidade",
     "/signup",
     "/simulador-ira",

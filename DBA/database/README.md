@@ -77,6 +77,14 @@ preenche `id_materia_requisito`/`id_materia_corequisito` individuais.
 
 ## Operações de ingestão
 
+**Escopo: só UnB.** Os scripts 01 a 05 carregam apenas a UnB (EPIC #394,
+DEC-UFRN-001); a UFRN terá importador próprio. `config.UNIVERSIDADE = "unb"`
+filtra toda leitura e escrita em `cursos`, `matrizes`, `materias` e
+`calendario_academico`, e entra explícito nos inserts. `turmas` e as tabelas
+de requisitos não têm a coluna: ficam presas à UnB pelas matérias e matrizes
+lidas com esse filtro. Exige a migration `20261125_universidade_multi_tenant.sql`
+aplicada antes de rodar. Testes: `DBA/tests/test_escopo_universidade.py`.
+
 ### 01 — cursos, matrizes, matérias e vínculos
 
 Entrada: `DBA/dados/estruturas-curriculares/*.json`, com apoio dos detalhes em
@@ -97,8 +105,9 @@ vínculo por matriz/matéria.
   não vazios também corrigem diferenças, mas CH só preenche atual ausente/zero.
 - Vínculo: nível e natureza corrigem diferenças; zero é válido.
 
-Antes da carga, `normalizar_cursos_id_legado` trata IDs `>=100000` como legado
-`codigo_base+100000`: tenta criar curso base, reatribuir FKs de matrizes e
+Antes da carga, `normalizar_cursos_id_legado` trata como legado
+`codigo_base+100000` os cursos da UnB com ID entre 100000 e 999999999. A partir
+de 1.000.000.000 o ID vem do IDENTITY da migration 20261125 e nunca é legado. Tenta criar curso base, reatribuir FKs de matrizes e
 equivalências e excluir curso legado. Algumas falhas de FK são capturadas; a
 mensagem de conclusão não garante normalização completa. Não há transação única.
 
@@ -135,10 +144,15 @@ code de falha. Sem arquivos, o comando retorna normalmente.
 
 ### 04 — exclusão de turmas não tocadas na rodada
 
-`listar_turmas_obsoletas` seleciona só o `--ano-periodo` informado com
+`listar_turmas_obsoletas` seleciona só turmas de matérias da UnB (join
+`materias!inner`) no `--ano-periodo` informado com
 `last_updated_at < run_started_at`; `apagar_turmas` exclui IDs selecionados.
 O início precisa vir de `--run-started-at` ou `RUN_STARTED_AT` e corresponder ao
 timestamp registrado **antes** da coleta/03. Outros períodos ficam fora.
+
+Antes de excluir, `contar_turmas_tocadas` conta as turmas **da UnB** gravadas na
+rodada; zero pula a reconciliação. Carga de outra universidade no mesmo intervalo
+não conta.
 
 Exemplo de inspeção; valores devem corresponder à rodada real:
 
@@ -154,8 +168,11 @@ não basta para concluir que foram canceladas. É uma operação destrutiva.
 
 Entrada padrão: `DBA/dados/calendario-academico-graduacao.json`; `--json CAMINHO`
 permite outra fonte. Valida `AAAA.[124]` (`.4` = verão, jan/fev do ano seguinte; rótulo `ano` = ano do `periodo`), ano inteiro consistente e fim posterior
-ao início; converte datas `DD/MM/YYYY` para ISO. Upsert por `periodo` quando há
-período novo ou datas alteradas. `texto_bruto` sozinho não dispara atualização.
+ao início; converte datas `DD/MM/YYYY` para ISO. Upsert por
+`(universidade, periodo)`, sempre da UnB, quando há período novo ou datas alteradas.
+Enquanto existir a unicidade global de `periodo`, um período já gravado por outra
+universidade faz o upsert falhar (`23505`) em vez de sobrescrever. `texto_bruto`
+sozinho não dispara atualização.
 Não envia `limite_matricula_25pct`, que o contrato espera como coluna gerada.
 Linhas inválidas são puladas; nenhuma válida aborta.
 
@@ -192,6 +209,33 @@ manualmente). Coleta via `DBA/scraping/scraping_calendario_eventos.py` (ou
   → exit 1; tabela inexistente → `::error::` apontando a migration, exit 2.
   No workflow `scrape_calendario.yml` é o passo 3, com `continue-on-error`.
 - Não apaga linhas antigas do scraper que sumiram de uma versão nova do PDF.
+
+## Catálogo da UFRN (EPIC #394, F3)
+
+`DBA/ufrn/importar_catalogo.py` carrega o catálogo da UFRN pela API (`DBA/ufrn/api_ufrn.py`, token M2M de
+`UFRN_M2M_CLIENT_ID`, `UFRN_M2M_CLIENT_SECRET` e `UFRN_API_KEY`), enquanto o portal de dados abertos está fora do
+ar. Os scripts 01 a 06 continuam só da UnB (`calendario_academico_eventos`, do 06,
+ainda não tem coluna `universidade`).
+
+| Campo | Contrato |
+|---|---|
+| `universidade` | Sempre `ufrn`; toda escrita filtra por ela ou por ids de matérias da UFRN. |
+| `cursos.id_externo` | `id-curso` da UFRN. `id_curso` é o IDENTITY do NoFluxo (a partir de 1.000.000.000); `turno` fica nulo (na UFRN o turno é do currículo). |
+| `matrizes.id_externo` | Id do currículo na API (`id-matriz-curricular` de `/curso/v1/matrizes-curriculares`), igual ao `id-curriculo` do discente. |
+| `matrizes.curriculo_completo` | `id_curso/codigo - ano.periodo - TURNO[ - ÊNFASE]`, ex. `1000000003/03 - 2019.1 - NOTURNO`; o código antes da barra é o `id_curso`, como na UnB. |
+| `matrizes.ch_obrigatoria_exigida` | `ch-total-minima − ch-optativas-minima − ch-complementar-minima`; o relatório avisa se a soma das obrigatórias divergir. |
+| `materias` | Upsert por `(universidade, codigo_materia)`; `id_externo` = `id-componente`. Nome em maiúsculas sem acentos. |
+| `materias_por_curso` | `nivel` = `semestre-oferta`; `tipo_natureza` = 0 se `nivel > 0`, senão 1 (a API devolve `disciplina-obrigatoria` nulo). A grade do currículo é substituída inteira. |
+| `pre_requisitos`, `co_requisitos` | Expressão inteira por matéria, substituída a cada carga, como o script 02. |
+| `equivalencias` | Expressão de `equivalentes` do componente, com `id_curso` e `curriculo` nulos (vale para todos os cursos). |
+
+Expressão com código de ponto (`DIM0541.1`) ou token inválido não é gravada: vai para o relatório
+(`--relatorio arquivo.json`). Sem `--permitir-remoto`, o script recusa `SUPABASE_URL` que não seja local.
+
+```bash
+SUPABASE_URL=http://127.0.0.1:58431 SUPABASE_SERVICE_ROLE_KEY=... \
+  python DBA/ufrn/importar_catalogo.py --curriculo 133797961 [--curso ID] [--ativos] [--dry-run]
+```
 
 ## Schema e verificação
 

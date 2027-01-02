@@ -713,6 +713,25 @@ não define a flag. Teste: `backend/tests-ts/studies-university-only.test.ts`.
 Simulados continuam desmontados em produção; o código de exames e o caminho local
 `cgu-infra-dev`/`local_review` permanecem para a ferramenta editorial.
 
+
+## Rotas `/sigaa/*` do "Conectar SIGAA" (EPIC #394, F5) — 28/11/2026
+
+`SigaaController` (`backend/src/controllers/sigaa_controller.ts`, registrado em `index.ts`): `GET /sigaa/status` (`disponivel`, `conectado`, `login`, `conectado_em`), `POST /sigaa/iniciar` (`url`, `state`), `POST /sigaa/concluir` (`{ code, state }`) e `POST /sigaa/desconectar`, todas autenticadas e com `Cache-Control: no-store`. A lógica fica em `services/sigaa_conexao.service.ts` (repositório, cliente do SIGAA e relógio injetados; respostas `{ http, body }` com `codigo` estável: `SIGAA_SO_UFRN`, `SIGAA_INDISPONIVEL`, `PEDIDO_INVALIDO`, `STATE_INVALIDO`, `STATE_EXPIRADO`, `SIGAA_RECUSOU`, `SIGAA_RESPOSTA_INESPERADA`, `SIGAA_JA_CONECTADO`). O cliente é `UFRNSigaaService` (`getAuthorizationUrl`, `exchangeCodeForTokens`, `getUsuarioInfo`). Segurança do state e do token: [SUB-security](auth-security-and-privacy.md). Testes: `tests-ts/sigaa-conexao.test.ts` (cifra, serviço, controller e registro no `index.ts`). A importação do histórico pelo token ainda não existe.
+
+## `/ufrn/*` removidas; limite no login por senha do SIGAA — 28/11/2026
+
+`UFRNAuthController` saiu do `index.ts` e do repositório: as rotas `/sigaa/*` cobrem a conexão com login no NoFluxo e sem devolver tokens. `POST /sigaa/conectar-scrape` ganhou limite por IP (`config/rate_limit.ts`) e por usuário (controller). Detalhes em [SUB-security](auth-security-and-privacy.md).
+
+## `POST /sigaa/importar-historico` — 28/11/2026
+
+`SigaaConexaoService.importarHistorico` renova o access token, lê o `id-curriculo` do discente, resolve a matriz da UFRN no banco e converte `/matricula/v1/matriculas-componentes` (token do aluno) no JSON do parser de PDF, com `id_curso_selecionado` e `matriz_selecionada` (`backend/src/services/sigaa_historico.service.ts`). Códigos novos: `VINCULO_NECESSARIO`, `CATALOGO_AUSENTE`, `SITUACAO_DESCONHECIDA`, `HISTORICO_VAZIO`; 10 importações por usuário a cada 15 minutos. Exige `UFRN_API_KEY`. A seleção de vínculo passou a gravar `id-curriculo` em `id_matriz_externo`. Evidência: `backend/tests-ts/sigaa-historico.test.ts` e `backend/tests-ts/sigaa-conexao.test.ts`. O mantenedor importou o próprio histórico com a conta dele da UFRN (informado em 02/01/2027).
+
+## Universidade do usuário como tenant (EPIC #394, PR4/PR7) — 29/11/2026
+
+`backend/src/services/universidade.service.ts`: `universidadeDaRequisicao(req)` (token → `users.auth_id`; sem `Authorization`, UnB sem chamar o Auth), `universidadeDoUsuario({authId, idUser, email})` e `universidadeDoContexto(ctx)` para as tools; cache de 5 minutos (o aluno não altera a coluna). Nenhum cabeçalho define a universidade. `montarDadosPlano` resolve pelo `idUser` e devolve `universidade` em `DadosPlano` e no `AgenteContexto`; com ela filtram `resolveMatriz`, substitutos, `injetarOptativasAdicionadas`, `resolverNomesSemestreAtual` e `DificuldadeAgenteService.avaliarESalvarDificuldades`, cuja escrita em `materias` antes pegava o código nas duas universidades. Rotas públicas legadas (`/cursos/all-cursos`, `/materias/*`, `GET /fluxograma/fluxograma`, `POST /fluxograma/casar_disciplinas`, `POST /fluxograma/integralizacao`) usam a universidade do token, se houver. Teste: `backend/tests-ts/universidade-tenant.test.ts`. Ensaio local: integralização com currículo da UFRN responde 200 só com token da UFRN.
+
+Na integração com a `main` (02/01/2027, local), o mesmo filtro entrou nos módulos da Darcy única que buscam por código ou nome, todos com `universidade` obrigatória na assinatura: `buscarMatrizPorCurriculo`, `resolveIdMatriz`, `vetoresDasOptativas` (o cache de vetores passou a ter a universidade na chave), `codigosComTurmaNoPeriodo`, `nomesDasMaterias` (chips e pré-requisitos), `preRequisitosPendentes`, `candidatosJaCumpridos`, `resolverMateria`, `consultarModuloLivreNoBanco`, `montador_grade.service` e as ações do Montador. `MatrizDoAluno` leva a universidade, e `montarPerfilAluno` a repassa ao contexto do chat. Ainda sem filtro: candidatas semânticas do Sabiá, leituras de `calendario_academico` e `calendario_academico_eventos` e os nomes de pré-requisito de `fluxograma_controller`. Mesmo teste: `backend/tests-ts/universidade-tenant.test.ts`.
+
 ### Módulo livre já cursado e helpers compartilhados — 04/12/2026 (local)
 
 A tool `consultar_modulo_livre_cursado` está descrita no [dossier da Darcy](darcy-ai-orchestration.md). Mudanças de apoio no backend:
