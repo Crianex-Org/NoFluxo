@@ -12,6 +12,11 @@
 	import { AlertTriangle, RotateCcw } from 'lucide-svelte';
 	import { fluxogramaService } from '$lib/services/fluxograma.service';
 	import type { CourseSelectionError } from '$lib/services/upload.service';
+	import { authStore } from '$lib/stores/auth';
+	import { dadosUniversidade } from '$lib/config/universidades';
+
+	// O texto segue a universidade da conta (users.universidade), não a UnB fixa.
+	const universidade = $derived(dadosUniversidade($authStore.user?.universidade));
 
 	let showHelp = $state(false);
 	let showManualSelection = $state(false);
@@ -75,7 +80,7 @@
 				Importar histórico
 			</h1>
 			<p class="text-muted-foreground mx-auto mt-2 max-w-[480px] text-[15px] sm:text-base">
-				Envie o PDF do seu histórico oficial da UnB. Os dados são usados só para montar seu
+				Envie o PDF do seu histórico oficial da {universidade.sigla}. Os dados são usados só para montar seu
 				fluxograma nesta plataforma.
 			</p>
 		</header>

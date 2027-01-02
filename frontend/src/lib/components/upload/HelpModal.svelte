@@ -2,6 +2,8 @@
 	import { X } from 'lucide-svelte';
 	import { clickOutside } from '$lib/actions/clickOutside';
 	import { fade, fly } from 'svelte/transition';
+	import { authStore } from '$lib/stores/auth';
+	import { dadosUniversidade } from '$lib/config/universidades';
 
 	interface Props {
 		open: boolean;
@@ -9,6 +11,8 @@
 	}
 
 	let { open, onclose }: Props = $props();
+
+	const universidade = $derived(dadosUniversidade($authStore.user?.universidade));
 
 	const steps = [
 		{
@@ -26,7 +30,7 @@
 		},
 		{
 			number: 3,
-			title: 'Faça o upload do PDF para o NoFluxoUNB',
+			title: 'Faça o upload do PDF para o NoFluxo',
 			description:
 				'Salve o arquivo PDF gerado em seu computador e faça o upload nesta página.',
 			image: '/help/historico_baixado.png',
@@ -98,7 +102,7 @@
 									<p class="mt-0.5 text-sm text-muted-foreground">
 										Entre no
 										<a
-											href="https://sig.unb.br/sigaa/"
+											href={universidade.sigaaUrl}
 											target="_blank"
 											rel="noopener noreferrer"
 											class="font-medium text-primary underline hover:text-accent-foreground dark:text-blue-400 dark:hover:text-blue-300"

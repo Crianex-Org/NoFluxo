@@ -2,6 +2,8 @@
 	import { Upload, FileText, FileType2 } from 'lucide-svelte';
 	import { validatePdfFile } from '$lib/utils/fileValidation';
 	import { toast } from 'svelte-sonner';
+	import { authStore } from '$lib/stores/auth';
+	import { dadosUniversidade } from '$lib/config/universidades';
 
 	interface Props {
 		onfileselected: (file: File) => void;
@@ -9,6 +11,8 @@
 	}
 
 	let { onfileselected, disabled = false }: Props = $props();
+
+	const universidade = $derived(dadosUniversidade($authStore.user?.universidade));
 
 	let isDragging = $state(false);
 	let fileInput: HTMLInputElement | undefined = $state();
@@ -126,7 +130,7 @@
 		Selecionar arquivo
 	</button>
 
-	<p class="dropzone-hint">Somente PDF (máx. 10MB). O documento deve ser o histórico oficial da UnB.</p>
+	<p class="dropzone-hint">Somente PDF (máx. 10MB). O documento deve ser o histórico oficial da {universidade.sigla}.</p>
 </div>
 
 <style>
